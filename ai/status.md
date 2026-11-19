@@ -207,6 +207,21 @@
   - **Code review:** Completed 4 iterative passes of two-axis code review (`/code-review`), finding and resolving all issues across standards (Kotlin formatting, diacritics, localized string cleanup, kotlinx JSON serialization, and `remember` in composables) and spec (accurate HUD lifecycle casing, session scoping, and cascade cache invalidation). All tests pass: 198 JS page tests, 100% Gradle unit tests, and lintDebug.
 - Minified ARM64 Dev APK from `8849e5f7` (on `main`): package `com.vpr.screenlate.debug`, label `Screenlate Dev`, version `1.1.0-8849e5f7-min` (`10100`), `32,572,738` bytes, debug-signed, `application-debuggable`. SHA-256 `C283E0E392A9F496B632C23A537061A3182E17D20CE3D3CFD8E7951C910B0302`.
   - APK and R8 mapping (`screenlate-dev-8849e5f7-min.mapping.txt`) saved under ignored `testdata/local-research/builds/`.
+## Sentence audio handoff checkpoint (2026-11-19)
+
+- Owner requested a fresh-session handoff and stopping implementation when account weekly remaining usage
+  falls below 2%. [Exact handoff](notes/sentence-audio-handoff.md) records branch, tested code, remaining work,
+  commands, environment and that usage rule; account identifiers/actual usage values stay out of the repo.
+- Branch `codex/sentence-audio-recording`: `51f0d44a` and `e2e92de6` are pushed. Latest probe adds optional
+  shared projection screenshot/audio capture and API34+ full-display consent; build/lint pass, runtime
+  API29/API37 checks are NOT completed. App recording UI/integration remains unimplemented.
+- API29 image installed and isolated AVD created. Launch hit host Windows commit-memory exhaustion;
+  API37 stayed offline, its owned PID 13292 was stopped for handoff. Original populated/corrupt AVD data is
+  untouched. No intentional tone remains running; pre-existing API24 emulator 5554 was left alone.
+- Resume from the handoff's next action after reading the binding plan. Do not restart the design or mark
+  whole phases complete. Latest core validation remains 44 JVM tests, module lint/Android-test assembly;
+  earlier full project checks and 195 page tests passed.
+
 ## Protected audio timelines and capture queue (2026-11-19)
 
 - Continuing on `codex/sentence-audio-recording`; first verified milestone `51f0d44a` is pushed to origin.
