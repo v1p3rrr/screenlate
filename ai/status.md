@@ -304,6 +304,20 @@
   - **Code review:** Completed 4 iterative passes of two-axis code review (`/code-review`), finding and resolving all issues across standards (Kotlin formatting, diacritics, localized string cleanup, kotlinx JSON serialization, and `remember` in composables) and spec (accurate HUD lifecycle casing, session scoping, and cascade cache invalidation). All tests pass: 198 JS page tests, 100% Gradle unit tests, and lintDebug.
 - Minified ARM64 Dev APK from `8849e5f7` (on `main`): package `com.vpr.screenlate.debug`, label `Screenlate Dev`, version `1.1.0-8849e5f7-min` (`10100`), `32,572,738` bytes, debug-signed, `application-debuggable`. SHA-256 `C283E0E392A9F496B632C23A537061A3182E17D20CE3D3CFD8E7951C910B0302`.
   - APK and R8 mapping (`screenlate-dev-8849e5f7-min.mapping.txt`) saved under ignored `testdata/local-research/builds/`.
+## Protected audio timelines and capture queue (2026-11-19)
+
+- Continuing on `codex/sentence-audio-recording`; first verified milestone `51f0d44a` is pushed to origin.
+- Added integer frame-clock conversion, session/scan context IDs, fixed displayed revisions with explicit
+  Refresh, and bounded reusable PCM capture buffers. Overflow/discontinuity preserves the accepted prefix
+  and prohibits resuming across a gap; source/input arrays and active reader buffers are isolated.
+- 44 JVM tests pass, including combined timeline/actual-file retention across long reading and cap/ring
+  rollover, stale-session rejection and concurrent producer/writer frame checks. Module lint and Android-test
+  assembly pass. No app UI/recorder coordinator integration yet; phases remain partial.
+- Next platform work: Android10/API29 shared projection and current API37 audio-only capture. API29 image
+  installation is being prepared; all sound-generating test emulators use `-no-audio` and bounded sources.
+- Resume references: [plan](plans/2026-11-19-sentence-audio-recording.md),
+  [measurement/gate note](notes/sentence-audio-engineering.md). Existing unrelated submodule/untracked images
+  are untouched. App and Anki collection data are untouched.
 
 ## Sentence audio implementation started on a separate branch (2026-11-19)
 
