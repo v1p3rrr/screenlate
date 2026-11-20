@@ -207,6 +207,21 @@
   - **Code review:** Completed 4 iterative passes of two-axis code review (`/code-review`), finding and resolving all issues across standards (Kotlin formatting, diacritics, localized string cleanup, kotlinx JSON serialization, and `remember` in composables) and spec (accurate HUD lifecycle casing, session scoping, and cascade cache invalidation). All tests pass: 198 JS page tests, 100% Gradle unit tests, and lintDebug.
 - Minified ARM64 Dev APK from `8849e5f7` (on `main`): package `com.vpr.screenlate.debug`, label `Screenlate Dev`, version `1.1.0-8849e5f7-min` (`10100`), `32,572,738` bytes, debug-signed, `application-debuggable`. SHA-256 `C283E0E392A9F496B632C23A537061A3182E17D20CE3D3CFD8E7951C910B0302`.
   - APK and R8 mapping (`screenlate-dev-8849e5f7-min.mapping.txt`) saved under ignored `testdata/local-research/builds/`.
+## Sentence audio: Code review fixes, docs, and validation (2026-11-20)
+
+- Completed on branch `codex/sentence-audio-recording`:
+  - Addressed code review feedback:
+    - `AudioPreviewPlayer`: Seeking during active playback now seamlessly resumes playback from the new frame position without requiring a manual pause/play toggle.
+    - `AnkiNotes`: Note creation halts and returns `AddResult.Failed` if sentence audio media export to AnkiDroid fails, eliminating silent card creation without requested audio.
+    - `PcmBlockQueue` / `PcmStorageCoordinator`: Replaced busy-wait sleep in the writer thread with timed wait/notify `poll(timeoutMillis)` in `PcmBlockQueue`.
+    - Localized all UI strings across all 27 locales (duration +/- step controls, empty export toast, export failure toast).
+    - `audio-editor.js` and `AudioEditorController.kt`: Dynamic label localization, empty export guard, and localized toast notifications on export errors.
+    - `LookupPage.kt`, `PopupNotes.kt`, `OverlayController.kt`: Shared `defaultEditor` preference correctly wired when `withAudio` is not explicitly set.
+  - **Phase 7 (Docs & Validation):**
+    - Updated `docs/architecture.md`, `docs/development.md`, and `docs/usage.md` with sentence audio recording, overlay editor, and Anki pipeline details.
+    - Updated `ai/test-model.md` run log and REC cases.
+    - Verified with full unit tests (`./gradlew testDebugUnitTest :build-logic:convention:test`), page tests (`npm --prefix scripts/page-tests test`: 208 tests passed), and lint checks (`./gradlew lintDebug :app:lintVitalRelease`).
+
 ## Sentence audio: Overlay editor UI, Kotlin bridge, Anki export and settings integration (2026-11-19)
 
 - Completed on branch `codex/sentence-audio-recording`:
