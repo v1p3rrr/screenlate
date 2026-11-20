@@ -304,6 +304,23 @@
   - **Code review:** Completed 4 iterative passes of two-axis code review (`/code-review`), finding and resolving all issues across standards (Kotlin formatting, diacritics, localized string cleanup, kotlinx JSON serialization, and `remember` in composables) and spec (accurate HUD lifecycle casing, session scoping, and cascade cache invalidation). All tests pass: 198 JS page tests, 100% Gradle unit tests, and lintDebug.
 - Minified ARM64 Dev APK from `8849e5f7` (on `main`): package `com.vpr.screenlate.debug`, label `Screenlate Dev`, version `1.1.0-8849e5f7-min` (`10100`), `32,572,738` bytes, debug-signed, `application-debuggable`. SHA-256 `C283E0E392A9F496B632C23A537061A3182E17D20CE3D3CFD8E7951C910B0302`.
   - APK and R8 mapping (`screenlate-dev-8849e5f7-min.mapping.txt`) saved under ignored `testdata/local-research/builds/`.
+## Sentence audio: Two-way settings recording control and Dev update build (2026-11-20)
+
+- Completed on branch `codex/sentence-audio-recording`:
+  - **Shared Runtime Recording Control:**
+    - Created `SentenceRecordingControl` bridge in `:overlay` connecting the UI/Settings layer to `OverlayController.startSentenceRecording()` and `stopSentenceRecording()`.
+    - `AudioSettingsViewModel` now observes `sentenceRecorder.recordingState` directly, exposing real-time `isRecording: StateFlow<Boolean>`.
+    - Toggling the recording switch in Audio Settings now initiates the actual Android `MediaProjection` consent flow via `ScreenlateAccessibilityService` and starts capture with the red dot indicator on the bubble, rather than merely writing a decoupled boolean to DataStore.
+    - If the Accessibility Service is stopped when toggling recording from Settings, the user is alerted with a localized warning toast (`R.string.home_bubble_stopped`).
+    - Added quick-navigation button from the `{sentence-audio}` missing-marker hint directly to Anki settings (`AnkiRoute`).
+  - **Verification:**
+    - Full project unit tests (`./gradlew testDebugUnitTest :build-logic:convention:test`) passed.
+    - Page tests (`npm --prefix scripts/page-tests test`): 211 tests passed.
+    - Translations test (`com.vpr.screenlate.TranslationsTest`) passed across all 27 locales.
+  - **Dev APK build (`11f7e14a`):**
+    - Minified ARM64 Dev APK: `testdata/local-research/builds/screenlate-dev-11f7e14a-min.apk` (25,289,416 bytes, SHA-256 `49EE24D28E8927E431AB27F28AB06E83204F1BB01D354C59658F8949CCF5A93A`), debug-signed with the standard Dev certificate (`3d48893b...`) allowing in-place update over existing install without data loss.
+    - R8 Mapping: `testdata/local-research/builds/screenlate-dev-11f7e14a-min.mapping.txt`.
+
 ## Sentence audio: Code review fixes, docs, and validation (2026-11-20)
 
 - Completed on branch `codex/sentence-audio-recording`:
