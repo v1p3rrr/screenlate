@@ -304,6 +304,29 @@
   - **Code review:** Completed 4 iterative passes of two-axis code review (`/code-review`), finding and resolving all issues across standards (Kotlin formatting, diacritics, localized string cleanup, kotlinx JSON serialization, and `remember` in composables) and spec (accurate HUD lifecycle casing, session scoping, and cascade cache invalidation). All tests pass: 198 JS page tests, 100% Gradle unit tests, and lintDebug.
 - Minified ARM64 Dev APK from `8849e5f7` (on `main`): package `com.vpr.screenlate.debug`, label `Screenlate Dev`, version `1.1.0-8849e5f7-min` (`10100`), `32,572,738` bytes, debug-signed, `application-debuggable`. SHA-256 `C283E0E392A9F496B632C23A537061A3182E17D20CE3D3CFD8E7951C910B0302`.
   - APK and R8 mapping (`screenlate-dev-8849e5f7-min.mapping.txt`) saved under ignored `testdata/local-research/builds/`.
+## Sentence audio: Stop time race fix, window sizing and drag handle (`ea86ccb3`) (2026-11-20)
+
+- Completed on branch `codex/sentence-audio-recording`:
+  - **Stop Time Race Fix (`IllegalArgumentException: Elapsed time must not move backwards`):**
+    - Fixed race in `PcmStorageCoordinator.stop()`: stop timestamp was captured before stopping audio source and draining writer thread; while writer drained queued blocks, it advanced `ContextRetention` with later timestamps, after which applying the stale stop timestamp caused `require(nowMillis >= lastMillis)` to throw.
+    - Updated `PcmStorageCoordinator.stop()` to coordinate the final stop timestamp after the writer finishes draining (`maxOf(stopMillis ?: nowMillis(), nowMillis())`), retaining the entire accepted audio prefix and maintaining retention rules.
+    - Added monotonicity guards in `ScanAudioTimeline.stop()` (`effectiveMillis = maxOf(nowMillis, lastSeenMillis)`) and `ContextRetention.stop()` (`effectiveMillis = maxOf(nowMillis, lastMillis)`).
+    - Simplified `SentenceRecorder.stop()` to invoke `coord.stop()` without passing pre-drain timestamps.
+    - Added unit test `stopCoordinatesWithWriterDrainWhenWriterAdvancesTime` in `PcmStorageCoordinatorTest`, reproducing the exact race and verifying clean shutdown and prefix retention.
+    - Added boundary regression tests in `ContextRetentionTest` and `ScanAudioTimelineTest`.
+  - **Overlay Editor Sizing and Window Dragging:**
+    - Fixed audio editor window sizing in `PopupPlacement.audioEditorSize()`: allocates comfortable 65% screen height in portrait (88% when expanded) and 90%/95% in landscape, replacing cramped 35% dictionary popup height.
+    - Added draggable window header with visual drag handle (`.sl-drag-handle`) and pointer capture in `audio-editor.js`, wired via `LookupPage.onDragWindow(dx, dy)` and `AudioEditorController.onAudioDragWindow` to `PopupController.dragBy(dx, dy)` bounded within screen margins.
+    - Hid dictionary header (`.header[hidden] { display: none !important; }`) when audio editor opens, regaining ~40px of vertical space.
+    - Hid floating bubble (`bubbleView.visibility = View.GONE` with `FLAG_NOT_TOUCHABLE`) while audio editor is active to prevent touch interception and accidental popup dismissals when nudging or dragging.
+    - Fixed timeline display relative to actual retained bounds `[sourceStart, sourceEnd]` rather than raw session duration.
+  - **Verification:**
+    - Full project unit tests (`./gradlew testDebugUnitTest :build-logic:convention:test`) passed.
+    - Page tests (`npm --prefix scripts/page-tests test`): all 212 tests passed.
+  - **Dev APK build (`ea86ccb3`):**
+    - Minified ARM64 Dev APK: `testdata/local-research/builds/screenlate-dev-ea86ccb3-min.apk` (25,291,428 bytes, SHA-256 `D830D5C7703EEAE9A1E0A3252042342B3C7BA48A8A7BB06C3A723B426BD99CB2`), debug-signed with standard certificate (`3d48893b...`) for seamless in-place update.
+    - R8 Mapping: `testdata/local-research/builds/screenlate-dev-ea86ccb3-min.mapping.txt`.
+
 ## Sentence audio: Two-way settings recording control and Dev update build (2026-11-20)
 
 - Completed on branch `codex/sentence-audio-recording`:
