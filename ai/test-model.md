@@ -4372,3 +4372,21 @@ No owner app, Accessibility setting or Anki data was changed. Physical-device na
 | GRP6-5 | Sanskrit (`sa`): `SearchResolution.LETTER` + akshara-safe `shownMatchLengths`, Vedic accent cleanup, `S/s/5 → ऽ` OCR fix, sandhi word-end rules, `Tiro Devanagari Sanskrit` | N | U `SanskritSupportTest`, `LanguageRulesIsolationTest`, `FontCatalogFileTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
 | BGD10 | Release source-set isolation: standard release builds compile no-op `src/release/` stubs (`BackgroundDiagnostics`, `ProcessDiagnostics`, `DiagnosticsHud`, `AboutDiagnosticsCard`) without `Monitor` or HUD windows; `-Pscreenlate.diagnostics` swaps `src/debug/` into release for diagnostic Dev builds | N | U `BackgroundDiagnosticsTest`, `ProcessDiagnosticsTest`, `SettingsIndexTest`, I `BackgroundDiagnosticsDeviceTest`, `:app:lintVitalRelease` | 2026-12-05 (API 24 + release JAR check) |
 | LNG01 | First-run & Languages "Not enabled" ordering and search: 13 popular languages (`ja`, `en`, `zh`, `ko`, `es`, `fr`, `de`, `it`, `pt`, `ru`, `ar`, `hi`, `tr`) shown first under "Popular", remaining languages sorted by `Collator` under "Other languages" without duplicates, plus live search by localized/English/native name and 2+ char ISO code | N | U `LanguageOrderTest`, I `FirstRunRequestTest` | 2026-12-05 (API 24 + unit) |
+
+
+## Sentence audio operation redesign, API30 (2026-11-22)
+
+- 5 editor-owner and 3 pending-note JVM regressions pass: double Save/Add, failed encode retry, delayed
+  old-export cleanup, immutable edit/source revisions, retained cleanup ownership and ordinary versus
+  audio context closure. Core media adds cross-scan read rejection; fake Anki adds 3 frozen-target cases.
+- 215 page tests pass, including identified current-edit commands, unresolved export remaining visible,
+  double-save prevention, failed retry, stale native-result rejection and Refresh source-bound extension.
+- Isolated API30 overlay tests pass for actual WebView/Main identified commands and the production
+  editor/PCM/Opus path with confirmed-note-only reuse (2 tests; initial run 1.079s). No capture or Anki data.
+- Final API30 rerun passes 3 tests in 1.285s, adding shared playback and teardown without WebView
+  resurrection. Full checks pass (3m34s), final affected checks pass (42s). Test package uninstalled and
+  owned headless/no-audio emulator powered off.
+- Partial evidence for REC59/64/65/66/67/80. Keep categories N: pre-chooser capture, rotation/crop,
+  Ready-clock admission, Back/scan arbitration, active-language changes and transfer recovery remain.
+- Required builds/checks, final native rerun and environment cleanup are recorded in the engineering
+  checkpoint and ignored local editor logs. Do not infer physical-device acceptance from these fixtures.
