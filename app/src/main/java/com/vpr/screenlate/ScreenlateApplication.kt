@@ -5,6 +5,8 @@ import android.content.res.Configuration as ResourcesConfiguration
 import android.content.res.Resources
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.vpr.screenlate.core.anki.audio.SentenceAudioStaging
+import com.vpr.screenlate.core.anki.audio.TtsWorkspace
 import com.vpr.screenlate.core.common.diagnostics.BackgroundDiagnostics
 import com.vpr.screenlate.core.common.diagnostics.ProcessDiagnostics
 import com.vpr.screenlate.core.common.locale.AppLanguage
@@ -72,6 +74,7 @@ class ScreenlateApplication : Application(), Configuration.Provider {
         ProcessDiagnostics.recordTrimMemory(level)
         BackgroundDiagnostics.event("trim_$level")
         Log.w(TAG, "onTrimMemory: ${ProcessDiagnostics.trimLevelName(level)} ($level)")
+        releaseRebuildableAudioCaches()
     }
 
     override fun onCreate() {
@@ -97,12 +100,12 @@ class ScreenlateApplication : Application(), Configuration.Provider {
                 // A failed check must not stop the app from starting; the home screen checks again.
                 runCatching { dictionaryRepair.repair() }.onFailure { Log.w(TAG, "Dictionary repair failed: ${it.javaClass.simpleName}") }
             }
+            launch {
+                runCatching { SentenceRecorder.cleanupOrphanedStorage(this@ScreenlateApplication) }
+                runCatching { SentenceAudioStaging.cleanupOrphansOnStartup(this@ScreenlateApplication) }
+                runCatching { TtsWorkspace.cleanupOrphansOnStartup(this@ScreenlateApplication) }
+            }
         }
-    }
-
-    override fun onTrimMemory(level: Int) {
-        super.onTrimMemory(level)
-        releaseRebuildableAudioCaches()
     }
 
     override fun onLowMemory() {
@@ -111,6 +114,7 @@ class ScreenlateApplication : Application(), Configuration.Provider {
     }
 
     private fun releaseRebuildableAudioCaches() {
+        if (!SentenceRecorder.hasInitializedInstance(this)) return
         applicationScope.launch(Dispatchers.IO) { sentenceRecorder.get().releaseRebuildableCaches() }
     }
 
