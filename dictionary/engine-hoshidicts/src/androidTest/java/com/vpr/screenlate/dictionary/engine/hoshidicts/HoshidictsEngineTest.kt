@@ -222,7 +222,7 @@ class HoshidictsEngineTest {
               ["睦","","non-lemma","",0,[["睦月",["transliteration"]]],7,""],
               ["混ぜる","まぜる","","v1",0,["to mix"],8,""],
               ["混ぜない","","non-lemma","v",0,[["混ぜる",["imperfective negative"]]],9,""],
-              ["書","しょ","","n",0,["writing",["書く",["stem"]]],10,""],
+              ["書","","","n",0,["writing",["書く",["stem"]]],10,""],
               ["書く","かく","","v5",0,["to write"],11,""],
               ["逸れる","それる","","v1",0,["to stray"],12,""],
               ["逸れる","はぐれる","","v1",0,["to lose one's way"],13,""],
