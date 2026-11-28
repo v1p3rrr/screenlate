@@ -3,6 +3,7 @@ package com.vpr.screenlate.anki
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -56,10 +57,10 @@ class AnkiProfileEditorsTest {
                 }
             }
         }
-        compose.onNodeWithText("Meaning").performClick()
+        compose.onNode(hasSetTextAction()).performClick()
         compose.runOnIdle { language.value = Language.ENGLISH }
-        compose.onNodeWithText("Meaning").assertTextContains("EnglishTemplate")
-        compose.onNodeWithText("Meaning").performClick().performTextInput("New")
+        compose.onNode(hasSetTextAction()).assertTextContains("EnglishTemplate")
+        compose.onNode(hasSetTextAction()).performClick().performTextInput("New")
         compose.runOnIdle {
             assertThat(templates.getValue(Language.JAPANESE)).isEqualTo("JapaneseTemplate")
             assertThat(templates.getValue(Language.ENGLISH)).contains("EnglishTemplate")
