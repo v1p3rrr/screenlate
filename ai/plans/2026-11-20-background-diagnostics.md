@@ -60,6 +60,11 @@
 
 - 2026-11-24: Owner confirms archived c129a5e7 and audio 3d2835b0 trials. New journal proves two fresh-disabled c834 PowerGenie stops and two audio-build PowerGenie stops, with no new matching recording CRASH. c129 new starts are absent; its reported failure is not mapped to PowerGenie by this export, and a Nov 22 SIGNALED PID remains unassigned. Complete the existing clean-start observation without a new behavior decision; keep system/per-package policy as leading direction and all optimizations deferred. [Evidence](../notes/oem-background-limits.md#fresh-disabled-and-audio-branch-follow-up-2026-11-24).
 
+- 2026-11-28 (Post-v1.2.0 backlog):
+  - Isolate `DiagnosticsHud`, `ProcessDiagnostics`, `BackgroundDiagnostics`, and the About diagnostics card into `src/debug/` with no-op `src/release/` stubs (for now, release builds gate the UI in `AboutScreen` and `SettingsIndex` via `BuildConfig.DEBUG` and skip collecting diagnostic flows when unavailable).
+  - Improve release notes rendering inside the app (About → Updates).
+  - Consolidate all scattered future plans across `ai/plans/` and `ai/notes/` into one backlog document later (not now).
+
 ## Audio crash handoff
 
 The owner's log records a main-process CRASH at 2026-11-20 11:22:36.056, PID 27795. The Java exception is

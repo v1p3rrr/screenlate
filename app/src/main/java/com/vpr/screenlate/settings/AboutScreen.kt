@@ -77,9 +77,6 @@ fun AboutScreen(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val dictionaries by viewModel.dictionaries.collectAsStateWithLifecycle()
-    val lastExit by viewModel.lastExitRecord.collectAsStateWithLifecycle()
-    val diagnostics by viewModel.diagnosticsSnapshot.collectAsStateWithLifecycle()
-    val hudEnabled by viewModel.diagnosticsHudEnabled.collectAsStateWithLifecycle()
     val appIcon = remember(context, density) {
         runCatching {
             val drawable = context.packageManager.getApplicationIcon(context.packageName)
@@ -200,6 +197,9 @@ fun AboutScreen(
                 if (saveFailed) Hint(stringResource(R.string.about_logs_save_failed))
             }
             if (viewModel.isDiagnosticsAvailable) {
+                val lastExit by viewModel.lastExitRecord.collectAsStateWithLifecycle()
+                val diagnostics by viewModel.diagnosticsSnapshot.collectAsStateWithLifecycle()
+                val hudEnabled by viewModel.diagnosticsHudEnabled.collectAsStateWithLifecycle()
                 SectionCard(title = stringResource(R.string.about_diagnostics_title)) {
                     Hint(stringResource(R.string.about_diagnostics_hint))
 

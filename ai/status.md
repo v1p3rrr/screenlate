@@ -1,5 +1,11 @@
 # Status
 
+## Release v1.2.0 preparation (2026-11-28)
+
+- Gated `AboutScreen` diagnostics flow subscriptions (`lastExitRecord`, `diagnosticsSnapshot`, `diagnosticsHudEnabled`) inside `if (viewModel.isDiagnosticsAvailable)` so release builds neither show nor poll diagnostics in About (`SettingsIndex` already gates the item behind `BuildConfig.DEBUG`, and `DiagnosticsHud.show()` / `BackgroundDiagnostics.install()` already require `FLAG_DEBUGGABLE`).
+- Added [.github/release-notes/v1.2.0.md](../.github/release-notes/v1.2.0.md) (confirmed `docs/index.html` already lists 27 interface languages).
+- Recorded post-release backlog items in [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md): `src/debug/` + `src/release/` isolation for diagnostics, improved in-app release notes display, and future consolidation of scattered plans into a single document.
+
 ## Popup header sentence copy & pinned first-run bar (2026-11-27)
 
 - Added a sentence copy button directly to the right of the translate button in the popup header (`popup.html`, `popup.css`, `popup.js`, `PageState.kt`): shown whenever the top source header is visible and a full sentence exists (regardless of whether sentence translation is enabled), copies the full sentence (`state.sentence`) on tap, and hides in compact mode, on pushed views (returning on Back), on message views, and when the sentence is blank (`SearchScreen`). Added `overlay_copy_sentence` across all 27 locales and documented under `Popup elements` in [docs/usage.md](docs/usage.md).
