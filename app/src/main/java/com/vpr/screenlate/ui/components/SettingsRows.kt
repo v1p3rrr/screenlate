@@ -124,7 +124,6 @@ fun <T> Segments(
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
     enabled: Boolean = true,
-    compact: Boolean = false,
 ) {
     SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, option ->
@@ -134,7 +133,6 @@ fun <T> Segments(
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 colors = AccentDefaults.segmentedButtonColors(),
-                contentPadding = if (compact) PaddingValues(horizontal = 8.dp, vertical = 8.dp) else SegmentedButtonDefaults.ContentPadding,
                 // The fill marks the choice. A check mark takes room the label does not account for, which pushed
                 // long labels to the edge or cut them.
                 icon = {},

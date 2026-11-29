@@ -1,5 +1,6 @@
 package com.vpr.screenlate.recognition
 
+import android.os.Build
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -66,6 +67,8 @@ class RecognitionSettingsViewModel @Inject constructor(
     fun setSmallText(mode: SmallTextMode) = launch { repository.setSmallText(mode) }
 
     fun setOcrSaving(enabled: Boolean) = launch { repository.setOcrSaving(enabled) }
+
+    fun setMultiWindowCapture(enabled: Boolean) = launch { repository.setMultiWindowCapture(enabled) }
 
     fun setTextSource(source: TextSource) = launch { repository.setTextSource(source) }
 
@@ -176,6 +179,16 @@ fun RecognitionSettingsScreen(
                     hint = stringResource(R.string.bubble_ocr_saving_hint),
                     enabled = recognizes && settings.effectiveOcrEngines(offlineMode) == OcrEngines.BOTH,
                 )
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    SwitchRow(
+                        stringResource(R.string.recognition_multi_window_capture),
+                        settings.multiWindowCapture,
+                        viewModel::setMultiWindowCapture,
+                        hint = stringResource(R.string.recognition_multi_window_capture_hint),
+                        enabled = recognizes,
+                        info = stringResource(R.string.recognition_multi_window_capture_info),
+                    )
+                }
                 val modelsActive = settings.effectiveOcrEngines(offlineMode) != OcrEngines.CLOUD
                 OcrModelRows(enabled = recognizes && modelsActive, openLanguage = ocrModels, allowOpen = modelsActive)
             }

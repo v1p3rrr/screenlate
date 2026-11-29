@@ -69,18 +69,6 @@ enum class SmallTextMode {
     ALWAYS,
 }
 
-/** How Screenlate pauses and optionally resumes a foreground media player when the bubble leaves the dock. */
-enum class VideoPauseMode {
-    /** Match the foreground package via [android.media.session.MediaSessionManager] using notification access. */
-    MEDIA_SESSION,
-
-    /** Try [MEDIA_SESSION] first; fall back to an audio-focus request if no controllable session matches. */
-    MEDIA_SESSION_OR_AUDIO_FOCUS,
-
-    /** Request audio focus directly without querying notification-listener media sessions. */
-    AUDIO_FOCUS,
-}
-
 /**
  * @property dockPosition where the docked bubble sits along its edge: a fraction of the screen height at the sides, of
  *   its width at the top and bottom.
@@ -108,6 +96,7 @@ data class OverlaySettings(
     val showSourceText: Boolean = true,
     val ocrEngines: OcrEngines = OcrEngines.BOTH,
     val ocrSaving: Boolean = false,
+    val multiWindowCapture: Boolean = false,
     val keepAlive: Boolean = false,
     val hideAfterAdd: Boolean = false,
     val hideOffWord: Boolean = false,
@@ -117,7 +106,6 @@ data class OverlaySettings(
     val diagnosticsHud: Boolean = false,
     val videoAutoPause: Boolean = false,
     val videoAutoResume: Boolean = false,
-    val videoPauseMode: VideoPauseMode = VideoPauseMode.MEDIA_SESSION,
 ) {
     /** Effective OCR engines to use, coercing to [OcrEngines.DEVICE] when [offline] is true. */
     fun effectiveOcrEngines(offline: Boolean): OcrEngines = if (offline) OcrEngines.DEVICE else ocrEngines
@@ -163,6 +151,7 @@ class OverlaySettingsRepository @Inject constructor(
             ocrEngines = prefs[OCR_ENGINES]?.let { stored -> OcrEngines.entries.firstOrNull { it.name == stored } }
                 ?: defaults.ocrEngines,
             ocrSaving = prefs[OCR_SAVING] ?: defaults.ocrSaving,
+            multiWindowCapture = prefs[MULTI_WINDOW_CAPTURE] ?: defaults.multiWindowCapture,
             keepAlive = prefs[KEEP_ALIVE] ?: defaults.keepAlive,
             hideAfterAdd = prefs[HIDE_AFTER_ADD] ?: defaults.hideAfterAdd,
             hideOffWord = prefs[HIDE_OFF_WORD] ?: defaults.hideOffWord,
@@ -172,9 +161,6 @@ class OverlaySettingsRepository @Inject constructor(
             diagnosticsHud = prefs[DIAGNOSTICS_HUD] ?: defaults.diagnosticsHud,
             videoAutoPause = prefs[VIDEO_AUTO_PAUSE] ?: defaults.videoAutoPause,
             videoAutoResume = prefs[VIDEO_AUTO_RESUME] ?: defaults.videoAutoResume,
-            videoPauseMode = prefs[VIDEO_PAUSE_MODE]
-                ?.let { stored -> VideoPauseMode.entries.firstOrNull { it.name == stored } }
-                ?: defaults.videoPauseMode,
         )
     }
 
@@ -254,6 +240,10 @@ class OverlaySettingsRepository @Inject constructor(
         dataStore.edit { it[OCR_SAVING] = enabled }
     }
 
+    suspend fun setMultiWindowCapture(enabled: Boolean) {
+        dataStore.edit { it[MULTI_WINDOW_CAPTURE] = enabled }
+    }
+
     suspend fun setKeepAlive(enabled: Boolean) {
         dataStore.edit { it[KEEP_ALIVE] = enabled }
     }
@@ -297,36 +287,34 @@ class OverlaySettingsRepository @Inject constructor(
         }
     }
 
-    suspend fun setVideoPauseMode(mode: VideoPauseMode) {
-        dataStore.edit { it[VIDEO_PAUSE_MODE] = mode.name }
-    }
+    companion object {
+        const val VIDEO_AUTO_RESUME_TOUCHED_KEY = "popup_video_auto_resume_touched"
 
-    private companion object {
-        val BUBBLE_VISIBLE = booleanPreferencesKey("overlay_bubble_visible")
-        val DOCK_SIDE = stringPreferencesKey("overlay_dock_side")
+        private val BUBBLE_VISIBLE = booleanPreferencesKey("overlay_bubble_visible")
+        private val DOCK_SIDE = stringPreferencesKey("overlay_dock_side")
         // The key keeps its first name, from when the bubble docked only at the sides.
-        val DOCK_POSITION = floatPreferencesKey("overlay_dock_y")
-        val DOCK_TOP_BOTTOM = booleanPreferencesKey("overlay_dock_top_bottom")
-        val AIM_MODE = stringPreferencesKey("overlay_aim_mode")
-        val HIGHLIGHT_WORD = booleanPreferencesKey("overlay_highlight_word")
-        val HAPTICS = booleanPreferencesKey("overlay_haptics")
-        val HIDDEN_PACKAGES = stringSetPreferencesKey("overlay_hidden_packages")
-        val TEXT_SOURCE = stringPreferencesKey("overlay_text_source")
-        val BUBBLE_SIZE = intPreferencesKey("overlay_bubble_size_dp")
-        val SMALL_TEXT = stringPreferencesKey("overlay_small_text")
-        val SHOW_SOURCE_TEXT = booleanPreferencesKey("overlay_show_source_text")
-        val OCR_ENGINES = stringPreferencesKey("overlay_ocr_engines")
-        val OCR_SAVING = booleanPreferencesKey("overlay_ocr_saving")
-        val KEEP_ALIVE = booleanPreferencesKey("overlay_keep_alive")
-        val HIDE_AFTER_ADD = booleanPreferencesKey("popup_hide_after_add")
-        val HIDE_OFF_WORD = booleanPreferencesKey("popup_hide_off_word")
-        val HIDE_ON_OUTSIDE_TAP = booleanPreferencesKey("popup_hide_outside_tap")
-        val BUBBLE_USE_APP_COLOR = booleanPreferencesKey("overlay_bubble_use_app_color")
-        val BUBBLE_CUSTOM_COLOR = intPreferencesKey("overlay_bubble_custom_color")
-        val DIAGNOSTICS_HUD = booleanPreferencesKey("overlay_diagnostics_hud")
-        val VIDEO_AUTO_PAUSE = booleanPreferencesKey("popup_video_auto_pause")
-        val VIDEO_AUTO_RESUME = booleanPreferencesKey("popup_video_auto_resume")
-        val VIDEO_AUTO_RESUME_TOUCHED = booleanPreferencesKey("popup_video_auto_resume_touched")
-        val VIDEO_PAUSE_MODE = stringPreferencesKey("popup_video_pause_mode")
+        private val DOCK_POSITION = floatPreferencesKey("overlay_dock_y")
+        private val DOCK_TOP_BOTTOM = booleanPreferencesKey("overlay_dock_top_bottom")
+        private val AIM_MODE = stringPreferencesKey("overlay_aim_mode")
+        private val HIGHLIGHT_WORD = booleanPreferencesKey("overlay_highlight_word")
+        private val HAPTICS = booleanPreferencesKey("overlay_haptics")
+        private val HIDDEN_PACKAGES = stringSetPreferencesKey("overlay_hidden_packages")
+        private val TEXT_SOURCE = stringPreferencesKey("overlay_text_source")
+        private val BUBBLE_SIZE = intPreferencesKey("overlay_bubble_size_dp")
+        private val SMALL_TEXT = stringPreferencesKey("overlay_small_text")
+        private val SHOW_SOURCE_TEXT = booleanPreferencesKey("overlay_show_source_text")
+        private val OCR_ENGINES = stringPreferencesKey("overlay_ocr_engines")
+        private val OCR_SAVING = booleanPreferencesKey("overlay_ocr_saving")
+        private val MULTI_WINDOW_CAPTURE = booleanPreferencesKey("overlay_multi_window_capture")
+        private val KEEP_ALIVE = booleanPreferencesKey("overlay_keep_alive")
+        private val HIDE_AFTER_ADD = booleanPreferencesKey("popup_hide_after_add")
+        private val HIDE_OFF_WORD = booleanPreferencesKey("popup_hide_off_word")
+        private val HIDE_ON_OUTSIDE_TAP = booleanPreferencesKey("popup_hide_outside_tap")
+        private val BUBBLE_USE_APP_COLOR = booleanPreferencesKey("overlay_bubble_use_app_color")
+        private val BUBBLE_CUSTOM_COLOR = intPreferencesKey("overlay_bubble_custom_color")
+        private val DIAGNOSTICS_HUD = booleanPreferencesKey("overlay_diagnostics_hud")
+        private val VIDEO_AUTO_PAUSE = booleanPreferencesKey("popup_video_auto_pause")
+        private val VIDEO_AUTO_RESUME = booleanPreferencesKey("popup_video_auto_resume")
+        private val VIDEO_AUTO_RESUME_TOUCHED = booleanPreferencesKey(VIDEO_AUTO_RESUME_TOUCHED_KEY)
     }
 }

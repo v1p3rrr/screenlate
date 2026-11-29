@@ -30,6 +30,7 @@ class LegacyMediaProjectionCapturer(
     override suspend fun capture(
         pointX: Int,
         pointY: Int,
+        multiWindowCapture: Boolean,
         withoutOverlays: suspend (displayCapture: suspend () -> CapturedScreen) -> CapturedScreen,
     ): CapturedScreen {
         val projection = MediaProjectionHolder.getOrCreate(service) ?: throw CaptureException.ConsentDenied()

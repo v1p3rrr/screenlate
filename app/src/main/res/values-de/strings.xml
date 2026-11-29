@@ -1092,14 +1092,7 @@
     <string name="video_auto_pause_toggle">Beim Herausziehen pausieren</string>
     <string name="video_auto_pause_toggle_hint">Erstellt zuerst einen sauberen Screenshot und pausiert dann beim Herausziehen der Blase vom Rand. Antippen der schwebenden Blase lässt die Wiedergabe unberührt.</string>
     <string name="video_auto_resume_toggle">Beim Zurücklegen fortsetzen</string>
-    <string name="video_auto_resume_toggle_hint">Setzt die Wiedergabe beim Zurücklegen an den Rand nur fort, wenn Screenlate pausiert hat, der Player pausiert blieb und dieselbe App vorn ist.</string>
-    <string name="video_pause_mode_label">Steuerungsmethode</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Beides</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Pausiert nur den aktiven Player im Vordergrund über seine Mediensitzung; Hintergrundmusik läuft weiter. Erfordert Benachrichtigungszugriff.</string>
-    <string name="video_pause_mode_both_hint">Versucht zuerst MediaSession für den Vordergrund-Player und greift auf AudioFocus zurück, wenn keine steuerbare Sitzung gefunden wird.</string>
-    <string name="video_pause_mode_audio_focus_hint">Fordert Audiofokus ohne Benachrichtigungszugriff an. Kann auch Hintergrundmusik pausieren und wird von manchen Playern ignoriert.</string>
+    <string name="video_auto_resume_toggle_hint">Setzt beim Zurücklegen der Blase an den Rand nur fort, wenn Screenlate pausiert hat und dieselbe App vorn ist. Manuelle Steuerung (z. B. Play drücken) bricht die automatische Fortsetzung ab.</string>
     <string name="video_pause_notification_granted">Benachrichtigungszugriff erteilt. Screenlate fragt nur aktive Mediensitzungen ab und liest keine Benachrichtigungen.</string>
     <string name="video_pause_notification_missing">Benachrichtigungszugriff ist nötig, damit MediaSession nur den Vordergrund-Player steuert. Falls deaktiviert, erlaube zuerst eingeschränkte Einstellungen in der App-Info.</string>
     <string name="video_pause_notification_grant">Benachrichtigungszugriff erteilen</string>
@@ -1108,4 +1101,7 @@
     <string name="video_pause_permission_dialog_open">Einstellungen öffnen</string>
     <string name="video_pause_permission_dialog_cancel">Abbrechen</string>
     <string name="video_pause_permission_unavailable">Die Benachrichtigungseinstellungen konnten auf diesem Gerät nicht geöffnet werden.</string>
+    <string name="recognition_multi_window_capture">Minifenster und PiP scannen</string>
+    <string name="recognition_multi_window_capture_hint">Nimmt den ganzen Bildschirm auf, wenn geteilter Bildschirm, Bild-in-Bild (PiP) oder ein schwebendes App-Fenster offen ist.</string>
+    <string name="recognition_multi_window_capture_info">Standardmäßig erfasst Screenlate unter Android 14+ nur das einzelne Fenster unter der Blase, damit Overlays nicht flackern. So können schwebende Minifenster und PiP verpasst werden, wenn die Blase über dem Hintergrund liegt.\n\nIst diese Option aktiv und werden mehrere App-Fenster oder PiP erkannt, blendet Screenlate seine Overlays kurz aus und nimmt den gesamten Bildschirm auf (ca. 50 ms langsamer, leichtes Flackern).\n\nSystemleisten, Seitenleisten und System-Widgets werden ignoriert, sodass Vollbild-Apps schnell bleiben.</string>
 </resources>

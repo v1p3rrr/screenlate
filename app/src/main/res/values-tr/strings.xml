@@ -1092,14 +1092,7 @@
     <string name="video_auto_pause_toggle">Baloncuğu çekerken duraklat</string>
     <string name="video_auto_pause_toggle_hint">Önce temiz bir ekran görüntüsü alır, ardından baloncuğu kenardan çektiğinizde oynatmayı duraklatır. Açık baloncuğa dokunmak oynatıcıyı etkilemez.</string>
     <string name="video_auto_resume_toggle">Kenara dönünce devam ettir</string>
-    <string name="video_auto_resume_toggle_hint">Yalnızca Screenlate duraklattıysa, oynatıcı duraklatılmış kaldıysa ve aynı uygulama öndeyse baloncuk kenara dönünce devam ettirir.</string>
-    <string name="video_pause_mode_label">Kontrol yöntemi</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">İkisi de</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Yalnızca öndeki oynatıcıyı etkin medya oturumu üzerinden duraklatır; arka plan müziği çalmaya devam eder. Bildirim erişimi gerektirir.</string>
-    <string name="video_pause_mode_both_hint">Önce öndeki oynatıcı için MediaSession dener; kontrol edilebilir oturum yoksa AudioFocus kullanır.</string>
-    <string name="video_pause_mode_audio_focus_hint">Bildirim erişimi gerekmeden ses odağı ister. Arka plan müziğini de durdurabilir ve bazı oynatıcılar bunu yok sayar.</string>
+    <string name="video_auto_resume_toggle_hint">Yalnızca Screenlate duraklattıysa ve aynı uygulama öndeyse baloncuk kenara dönünce devam ettirir. Oynatmayı elle kontrol etmek (ör. Oynat’a basmak) otomatik devamı iptal eder.</string>
     <string name="video_pause_notification_granted">Bildirim erişimi verildi. Screenlate yalnızca etkin medya oturumlarını listeler ve bildirimleri okumaz.</string>
     <string name="video_pause_notification_missing">MediaSession’ın yalnızca görünen oynatıcıyı hedeflemesi için bildirim erişimi gerekir. Devre dışıysa önce Uygulama bilgisinden kısıtlı ayarlara izin verin.</string>
     <string name="video_pause_notification_grant">Bildirim erişimi ver</string>
@@ -1108,4 +1101,7 @@
     <string name="video_pause_permission_dialog_open">Ayarları aç</string>
     <string name="video_pause_permission_dialog_cancel">İptal</string>
     <string name="video_pause_permission_unavailable">Bu cihazda bildirim erişimi ayarları açılamadı.</string>
+    <string name="recognition_multi_window_capture">Mini pencereleri ve PiP’i tara</string>
+    <string name="recognition_multi_window_capture_hint">Bölünmüş ekran, resim içinde resim (PiP) veya kayan uygulama penceresi açıkken tüm ekranı yakalar.</string>
+    <string name="recognition_multi_window_capture_info">Android 14+ cihazlarda Screenlate, katmanların titrememesi için varsayılan olarak yalnızca baloncuğun altındaki tek pencereyi yakalar. Baloncuk arka plan üzerindeyken kayan mini pencereler veya PiP kaçabilir.\n\nBu anahtar açıkken birden fazla uygulama penceresi veya PiP algılandığında Screenlate katmanları kısaca gizleyip tüm ekranı yakalar (~50 ms daha yavaş, hafif titreşim).\n\nSistem çubukları, yan paneller ve araç takımları yoksayılır; tam ekran uygulamalar hızlı kalır.</string>
 </resources>

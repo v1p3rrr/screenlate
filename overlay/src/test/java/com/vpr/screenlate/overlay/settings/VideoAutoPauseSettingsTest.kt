@@ -27,7 +27,7 @@ class VideoAutoPauseSettingsTest {
         val initial = repository.settings.first()
         assertThat(initial.videoAutoPause).isFalse()
         assertThat(initial.videoAutoResume).isFalse()
-        assertThat(initial.videoPauseMode).isEqualTo(VideoPauseMode.MEDIA_SESSION)
+        assertThat(initial.multiWindowCapture).isFalse()
 
         // First enable turns autoResume on automatically.
         repository.setVideoAutoPause(true)
@@ -41,7 +41,7 @@ class VideoAutoPauseSettingsTest {
         assertThat(repository.settings.first().videoAutoPause).isTrue()
         assertThat(repository.settings.first().videoAutoResume).isFalse()
 
-        repository.setVideoPauseMode(VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS)
-        assertThat(repository.settings.first().videoPauseMode).isEqualTo(VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS)
+        repository.setMultiWindowCapture(true)
+        assertThat(repository.settings.first().multiWindowCapture).isTrue()
     }
 }

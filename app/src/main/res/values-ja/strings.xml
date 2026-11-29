@@ -1079,14 +1079,7 @@
     <string name="video_auto_pause_toggle">バブルを引き出したときに一時停止</string>
     <string name="video_auto_pause_toggle_hint">バブルを端から引き出すと、まずきれいなスクリーンショットを撮り、その後再生を一時停止します。浮いているバブルをタップしても再生は変わりません。</string>
     <string name="video_auto_resume_toggle">端に戻したときに再開</string>
-    <string name="video_auto_resume_toggle_hint">Screenlate が一時停止し、そのまま一時停止中で、同じアプリが前面にある場合のみバブルを端へ戻したときに再開します。</string>
-    <string name="video_pause_mode_label">制御方式</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">両方</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">前面のプレーヤーだけをメディアセッション経由で一時停止し、バックグラウンド音楽は止めません。通知アクセスが必要です。</string>
-    <string name="video_pause_mode_both_hint">まず前面アプリに MediaSession を試し、操作できるセッションがない場合のみ AudioFocus を使います。</string>
-    <string name="video_pause_mode_audio_focus_hint">通知アクセスなしでオーディオフォーカスを要求します。バックグラウンド音楽も止まることがあり、一部のプレーヤーは無視します。</string>
+    <string name="video_auto_resume_toggle_hint">Screenlate が一時停止し、同じアプリが前面にある場合のみ、バブルを端へ戻したときに再生を再開します。手動で再生操作（再生ボタンを押すなど）を行うと自動再開は取り消されます。</string>
     <string name="video_pause_notification_granted">通知アクセスが許可されています。Screenlate は有効なメディアセッション一覧のみを参照し、通知内容は読み取りません。</string>
     <string name="video_pause_notification_missing">MediaSession で前面のプレーヤーだけを制御するには通知アクセスが必要です。無効な場合はアプリ情報で制限付き設定を許可してください。</string>
     <string name="video_pause_notification_grant">通知アクセスを許可</string>
@@ -1095,4 +1088,7 @@
     <string name="video_pause_permission_dialog_open">設定を開く</string>
     <string name="video_pause_permission_dialog_cancel">キャンセル</string>
     <string name="video_pause_permission_unavailable">この端末では通知アクセス設定を開けませんでした。</string>
+    <string name="recognition_multi_window_capture">小窓と PiP をスキャン</string>
+    <string name="recognition_multi_window_capture_hint">分割画面、ピクチャー イン ピクチャー（PiP）、またはアプリのフローティング小窓が開いているときに画面全体を撮影します。</string>
+    <string name="recognition_multi_window_capture_info">Android 14 以降の初期状態では、オーバーレイのちらつきを防ぐためバブル下の単一ウィンドウのみを撮影します。そのためバブルが背景上にあると小窓や PiP が写らない場合があります。\n\nオンにすると、複数のアプリウィンドウまたは PiP を検出した際だけオーバーレイを一瞬隠して画面全体を撮影します（約 50 ms 遅くなりわずかにちらつきます）。\n\nシステムバーやサイドパネル、ウィジェットは無視されるため、全画面アプリでは高速なまま維持されます。</string>
 </resources>

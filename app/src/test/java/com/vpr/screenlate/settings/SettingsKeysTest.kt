@@ -4,6 +4,7 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.backup.BackupPreferences
 import com.vpr.screenlate.backup.BackupSection
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import org.junit.Test
 
 class SettingsKeysTest {
@@ -15,7 +16,8 @@ class SettingsKeysTest {
             "e_ink_bubble_before", "e_ink_bubble_after", "overlay_bubble_use_app_color", "overlay_bubble_custom_color",
         ),
         SettingsSection.RECOGNITION to listOf(
-            "overlay_text_source", "overlay_small_text", "overlay_ocr_engines", "overlay_ocr_saving", "ocr_model", "ocr_model_en",
+            "overlay_text_source", "overlay_small_text", "overlay_ocr_engines", "overlay_ocr_saving",
+            "overlay_multi_window_capture", "ocr_model", "ocr_model_en",
         ),
         SettingsSection.BACKGROUND to listOf("overlay_keep_alive"),
         SettingsSection.LOOKUP to listOf(
@@ -38,7 +40,8 @@ class SettingsKeysTest {
             "e_ink_font_after", "popup_hide_after_add", "popup_hide_off_word", "popup_hide_outside_tap", "popup_font_en", "popup_font_all_text_en",
             "popup_custom_css_en", "popup_pronunciation_colors", "popup_pronunciation_colors_en",
             "popup_external_google_images", "popup_external_jpdb", "popup_external_nadeshiko", "popup_external_immersion_kit",
-            "popup_collapsed_dictionaries",
+            "popup_collapsed_dictionaries", "popup_video_auto_pause", "popup_video_auto_resume",
+            OverlaySettingsRepository.VIDEO_AUTO_RESUME_TOUCHED_KEY,
         ),
         SettingsSection.TRANSLATION to listOf(
             "translation_button", "translation_anki", "translation_services", "translation_language", "translation_favorites",
@@ -141,6 +144,9 @@ class SettingsKeysTest {
         assertThat(BackupPreferences.sectionOf("anki_crop_portrait")).isNull()
         assertThat(BackupPreferences.sectionOf("anki_crop_landscape")).isNull()
         assertThat(BackupPreferences.sectionOf("popup_hide_outside_tap")).isEqualTo(BackupSection.POPUP)
+        assertThat(BackupPreferences.sectionOf("popup_video_auto_pause")).isEqualTo(BackupSection.POPUP)
+        assertThat(BackupPreferences.sectionOf("popup_video_auto_resume")).isEqualTo(BackupSection.POPUP)
+        assertThat(BackupPreferences.sectionOf(OverlaySettingsRepository.VIDEO_AUTO_RESUME_TOUCHED_KEY)).isNull()
         assertThat(SettingsKeys.languageOf("anki_remember_crop_area")).isNull()
     }
 }

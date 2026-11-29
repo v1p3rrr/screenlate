@@ -63,7 +63,6 @@ fun AudioSettingsScreen(
                     settings = stored,
                     onAutoPauseChange = viewModel::setVideoAutoPause,
                     onAutoResumeChange = viewModel::setVideoAutoResume,
-                    onPauseModeChange = viewModel::setVideoPauseMode,
                 )
             }
             AudioSettingsCards(shown, viewModel)

@@ -63,7 +63,6 @@ fun PopupSettingsScreen(onBack: () -> Unit, viewModel: PopupAppearanceViewModel 
                     settings = stored,
                     onAutoPauseChange = viewModel::setVideoAutoPause,
                     onAutoResumeChange = viewModel::setVideoAutoResume,
-                    onPauseModeChange = viewModel::setVideoPauseMode,
                 )
             }
             PopupTextSections(viewModel)

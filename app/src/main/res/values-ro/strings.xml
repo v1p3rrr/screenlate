@@ -1097,14 +1097,7 @@
     <string name="video_auto_pause_toggle">Pauză la tragerea din margine</string>
     <string name="video_auto_pause_toggle_hint">Face mai întâi o captură curată, apoi pune redarea în pauză când tragi butonul din margine. Atingerea butonului plutitor nu afectează redarea.</string>
     <string name="video_auto_resume_toggle">Reluare la revenirea la margine</string>
-    <string name="video_auto_resume_toggle_hint">Reia redarea la revenirea butonului la margine doar dacă Screenlate a pus pauză, playerul a rămas în pauză și aceeași aplicație este în prim-plan.</string>
-    <string name="video_pause_mode_label">Metodă de control</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Ambele</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Pune în pauză doar playerul din prim-plan prin sesiunea media activă; muzica din fundal continuă. Necesită acces la notificări.</string>
-    <string name="video_pause_mode_both_hint">Încearcă mai întâi MediaSession pentru playerul din prim-plan și trece la AudioFocus dacă nu există o sesiune controlabilă.</string>
-    <string name="video_pause_mode_audio_focus_hint">Cere focus audio fără acces la notificări. Poate opri și muzica de fundal, iar unele playere ignoră cererea.</string>
+    <string name="video_auto_resume_toggle_hint">Reia redarea la revenirea butonului la margine doar dacă Screenlate a pus pauză și aceeași aplicație este în prim-plan. Controlul manual al redării (de ex. apăsarea Play) anulează reluarea automată.</string>
     <string name="video_pause_notification_granted">Acces la notificări acordat. Screenlate verifică doar sesiunile media active și nu citește niciodată notificările.</string>
     <string name="video_pause_notification_missing">Este necesar accesul la notificări pentru ca MediaSession să controleze doar playerul vizibil. Dacă este dezactivat, permite mai întâi setările restricționate.</string>
     <string name="video_pause_notification_grant">Acordă acces la notificări</string>
@@ -1113,4 +1106,7 @@
     <string name="video_pause_permission_dialog_open">Deschide setările</string>
     <string name="video_pause_permission_dialog_cancel">Anulează</string>
     <string name="video_pause_permission_unavailable">Nu s-au putut deschide setările de acces la notificări pe acest dispozitiv.</string>
+    <string name="recognition_multi_window_capture">Scanează minifereastre și PiP</string>
+    <string name="recognition_multi_window_capture_hint">Capturează întregul ecran când sunt deschise ecranul împărțit, imagine în imagine (PiP) sau o fereastră plutitoare de aplicație.</string>
+    <string name="recognition_multi_window_capture_info">Implicit pe Android 14+, Screenlate capturează doar fereastra de sub buton pentru a evita pâlpâirea suprapunerilor. Astfel, minifereastrele și PiP pot lipsi când butonul se află peste fundal.\n\nCând opțiunea este activă și sunt detectate mai multe ferestre de aplicații sau PiP, Screenlate își ascunde scurt suprapunerile și capturează tot ecranul (~50 ms mai lent, ușoară pâlpâire).\n\nBarele de sistem, panourile laterale și widgeturile sunt ignorate, păstrând captura rapidă pe ecran complet.</string>
 </resources>

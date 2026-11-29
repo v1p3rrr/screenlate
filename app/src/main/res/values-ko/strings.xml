@@ -1079,14 +1079,7 @@
     <string name="video_auto_pause_toggle">버블을 꺼낼 때 일시정지</string>
     <string name="video_auto_pause_toggle_hint">가장자리에서 버블을 끌어내릴 때 먼저 깨끗한 스크린샷을 찍은 뒤 재생을 일시정지합니다. 떠 있는 버블을 탭할 때는 재생을 건드리지 않습니다.</string>
     <string name="video_auto_resume_toggle">가장자리로 돌릴 때 재개</string>
-    <string name="video_auto_resume_toggle_hint">Screenlate가 일시정지했고 일시정지 상태가 유지되었으며 같은 앱이 전면에 있을 때만 버블을 가장자리로 되돌릴 때 재생을 재개합니다.</string>
-    <string name="video_pause_mode_label">제어 방식</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">둘 다</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">활성 미디어 세션을 통해 전면 플레이어만 일시정지하며 배경 음악은 유지됩니다. 알림 접근 권한이 필요합니다.</string>
-    <string name="video_pause_mode_both_hint">먼저 전면 앱에 MediaSession을 시도하고, 제어 가능한 세션이 없으면 AudioFocus를 사용합니다.</string>
-    <string name="video_pause_mode_audio_focus_hint">알림 접근 권한 없이 오디오 포커스를 요청합니다. 배경 음악도 멈출 수 있으며 일부 플레이어는 무시합니다.</string>
+    <string name="video_auto_resume_toggle_hint">Screenlate가 일시정지했고 같은 앱이 전면에 있을 때만 버블을 가장자리로 되돌리면 재생을 재개합니다. 사용자가 직접 재생을 조작(예: 재생 누름)하면 자동 재개가 취소됩니다.</string>
     <string name="video_pause_notification_granted">알림 접근 권한이 허용되었습니다. Screenlate는 활성 미디어 세션만 확인하며 알림 내용을 읽지 않습니다.</string>
     <string name="video_pause_notification_missing">MediaSession이 전면 플레이어만 제어하려면 알림 접근 권한이 필요합니다. 비활성화된 경우 앱 정보에서 제한된 설정을 먼저 허용하세요.</string>
     <string name="video_pause_notification_grant">알림 접근 권한 허용</string>
@@ -1095,4 +1088,7 @@
     <string name="video_pause_permission_dialog_open">설정 열기</string>
     <string name="video_pause_permission_dialog_cancel">취소</string>
     <string name="video_pause_permission_unavailable">이 기기에서 알림 접근 설정을 열 수 없습니다.</string>
+    <string name="recognition_multi_window_capture">미니 창 및 PiP 스캔</string>
+    <string name="recognition_multi_window_capture_hint">분할 화면, 화면 속 화면(PiP) 또는 플로팅 앱 창이 열려 있을 때 전체 화면을 캡처합니다.</string>
+    <string name="recognition_multi_window_capture_info">Android 14+ 기본 동작에서는 오버레이 깜박임을 막기 위해 버블 아래의 단일 창만 캡처합니다. 버블이 배경 위에 있을 때는 플로팅 미니 창이나 PiP가 빠질 수 있습니다.\n\n이 스위치를 켜고 여러 앱 창 또는 PiP가 감지되면 오버레이를 잠깐 숨기고 전체 화면을 캡처합니다(약 50ms 느려지며 미세한 깜박임 발생).\n\n시스템 바, 사이드 독, 위젯은 무시되므로 전체 화면 앱에서는 빠른 캡처가 유지됩니다.</string>
 </resources>

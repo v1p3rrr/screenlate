@@ -1118,14 +1118,7 @@
     <string name="video_auto_pause_toggle">Wstrzymuj przy wyciągnięciu dymka</string>
     <string name="video_auto_pause_toggle_hint">Najpierw robi czysty zrzut ekranu, a potem wstrzymuje odtwarzanie po wyciągnięciu dymka od krawędzi. Stuknięcie otwartego dymka nie zatrzymuje wideo.</string>
     <string name="video_auto_resume_toggle">Wznawiaj przy odłożeniu do krawędzi</string>
-    <string name="video_auto_resume_toggle_hint">Wznawia po odłożeniu dymka do krawędzi tylko wtedy, gdy Screenlate wstrzymał odtwarzanie, nadal trwa pauza i ta sama aplikacja jest na ekranie.</string>
-    <string name="video_pause_mode_label">Metoda sterowania</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Obie</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Wstrzymuje tylko odtwarzacz na pierwszym planie przez jego sesję multimediów; muzyka w tle gra dalej. Wymaga dostępu do powiadomień.</string>
-    <string name="video_pause_mode_both_hint">Najpierw próbuje MediaSession dla aplikacji na pierwszym planie, a przy braku sterowalnej sesji używa AudioFocus.</string>
-    <string name="video_pause_mode_audio_focus_hint">Żąda fokusu audio bez dostępu do powiadomień. Może zatrzymać także muzykę w tle, a część odtwarzaczy ignoruje to żądanie.</string>
+    <string name="video_auto_resume_toggle_hint">Wznawia po odłożeniu dymka do krawędzi tylko wtedy, gdy Screenlate wstrzymał odtwarzanie i ta sama aplikacja jest na ekranie. Ręczne sterowanie (np. wciśnięcie Odtwarzaj) anuluje automatyczne wznowienie.</string>
     <string name="video_pause_notification_granted">Dostęp do powiadomień przyznany. Screenlate odczytuje wyłącznie listę aktywnych sesji mediów i nie czyta powiadomień.</string>
     <string name="video_pause_notification_missing">Dostęp do powiadomień jest wymagany, aby MediaSession sterował tylko widocznym odtwarzaczem. Jeśli jest zablokowany, najpierw zezwól na ustawienia ograniczone.</string>
     <string name="video_pause_notification_grant">Przyznaj dostęp do powiadomień</string>
@@ -1134,4 +1127,7 @@
     <string name="video_pause_permission_dialog_open">Otwórz ustawienia</string>
     <string name="video_pause_permission_dialog_cancel">Anuluj</string>
     <string name="video_pause_permission_unavailable">Nie udało się otworzyć ustawień dostępu do powiadomień na tym urządzeniu.</string>
+    <string name="recognition_multi_window_capture">Skanuj miniokna i PiP</string>
+    <string name="recognition_multi_window_capture_hint">Przechwytuje cały ekran, gdy otwarty jest podział ekranu, obraz w obrazie (PiP) lub pływające okno aplikacji.</string>
+    <string name="recognition_multi_window_capture_info">Domyślnie w Androidzie 14+ Screenlate przechwytuje tylko pojedyncze okno pod dymkiem, aby nakładki nie migotały. Może to pominąć pływające miniokna i PiP, gdy dymek znajduje się nad tłem.\n\nPo włączeniu i wykryciu wielu okien aplikacji lub PiP, Screenlate na ułamek sekundy ukrywa nakładki i rejestruje cały ekran (~50 ms wolniej, lekkie mignięcie).\n\nPaski systemowe, panele boczne i widżety są ignorowane, więc aplikacje pełnoekranowe zachowują szybkie przechwytywanie.</string>
 </resources>

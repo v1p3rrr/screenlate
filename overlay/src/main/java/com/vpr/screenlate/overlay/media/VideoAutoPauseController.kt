@@ -1,17 +1,12 @@
 package com.vpr.screenlate.overlay.media
 
 import android.content.Context
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
 import android.media.session.MediaController
 import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
-import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import com.vpr.screenlate.core.common.log.Log
-import com.vpr.screenlate.overlay.settings.VideoPauseMode
 
 /** Observer registered on a paused [ControlledMediaSession] to detect manual user overrides or session loss. */
 interface MediaSessionObserver {
@@ -39,63 +34,40 @@ interface PlatformMediaSessionSource {
     fun activeSessions(): List<ControlledMediaSession>
 }
 
-/** Requests and abandons transient or permanent audio focus to pause background/foreground players. */
-interface PlatformAudioFocusRequester {
-    fun setFocusLostListener(listener: (() -> Unit)?)
-    fun request(transient: Boolean): Boolean
-    fun abandon()
-}
-
+/** Outcome reported after attempting to auto-pause a foreground media session on pull-out. */
 enum class PauseOutcome {
     SKIPPED_NO_FOREGROUND_TARGET,
     PAUSED_MEDIA_SESSION,
-    PAUSED_AUDIO_FOCUS,
     NO_PERMISSION,
     NO_MATCHING_SESSION,
-    AUDIO_FOCUS_REJECTED,
 }
 
+/** Outcome reported on dock return when deciding whether to resume a previously paused session. */
 enum class ResumeOutcome {
     NONE,
     LEFT_PAUSED,
     SKIPPED_BACKGROUND,
     SKIPPED_USER_CHANGED,
     RESUMED_MEDIA_SESSION,
-    ABANDONED_AUDIO_FOCUS,
 }
 
 /**
- * Coordinates experimental auto-pause when the bubble leaves the dock and conservative auto-resume on dock return.
- * All public calls execute on the Main thread.
+ * Coordinates foreground player auto-pause via active media sessions when the bubble leaves the dock and conservative
+ * auto-resume on dock return. All public calls execute on the Main thread.
  */
 class VideoAutoPauseController(
     private val sessions: PlatformMediaSessionSource,
-    private val audioFocus: PlatformAudioFocusRequester,
 ) {
-    private sealed class PausedOwnership(val targetPackage: String) {
-        class Session(
-            targetPackage: String,
-            val controlled: ControlledMediaSession,
-            var observedPause: Boolean,
-            var observer: MediaSessionObserver? = null,
-        ) : PausedOwnership(targetPackage)
-
-        class AudioFocus(
-            targetPackage: String,
-            val transientRequest: Boolean,
-        ) : PausedOwnership(targetPackage)
-    }
+    private class PausedOwnership(
+        val targetPackage: String,
+        val controlled: ControlledMediaSession,
+        var observedPause: Boolean,
+        var observer: MediaSessionObserver? = null,
+    )
 
     private var ownership: PausedOwnership? = null
 
-    init {
-        audioFocus.setFocusLostListener {
-            if (ownership is PausedOwnership.AudioFocus) {
-                ownership = null
-            }
-        }
-    }
-
+    /** True while Screenlate is holding pause ownership for a foreground player pending dock return. */
     val hasActivePauseOwnership: Boolean
         get() = ownership != null
 
@@ -106,40 +78,20 @@ class VideoAutoPauseController(
     fun onPullOutPause(
         targetPackages: List<String>,
         ownPackage: String,
-        mode: VideoPauseMode,
-        autoResumeEnabled: Boolean,
     ): PauseOutcome {
-        clearOwnership(abandonAudioFocus = true)
+        clearOwnership()
         val candidates = targetPackages.filter { it.isNotBlank() && it != ownPackage }.distinct()
         if (candidates.isEmpty()) return PauseOutcome.SKIPPED_NO_FOREGROUND_TARGET
-
-        val outcome = when (mode) {
-            VideoPauseMode.MEDIA_SESSION -> tryMediaSession(candidates)
-            VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS -> {
-                val sessionOutcome = tryMediaSession(candidates)
-                if (sessionOutcome == PauseOutcome.PAUSED_MEDIA_SESSION) {
-                    sessionOutcome
-                } else {
-                    tryAudioFocus(candidates.first(), autoResumeEnabled)
-                }
-            }
-            VideoPauseMode.AUDIO_FOCUS -> tryAudioFocus(candidates.first(), autoResumeEnabled)
-        }
-        Log.i(TAG, "onPullOutPause(mode=$mode, targets=$candidates) -> $outcome")
-        return outcome
+        return tryMediaSession(candidates)
     }
 
     /** Convenience overload for a single foreground package. */
     fun onPullOutPause(
         foregroundPackage: String?,
         ownPackage: String,
-        mode: VideoPauseMode,
-        autoResumeEnabled: Boolean,
     ): PauseOutcome = onPullOutPause(
         targetPackages = listOfNotNull(foregroundPackage),
         ownPackage = ownPackage,
-        mode = mode,
-        autoResumeEnabled = autoResumeEnabled,
     )
 
     /** Invalidates tracked media-session ownership when [visiblePackages] no longer contains the paused app. */
@@ -147,10 +99,7 @@ class VideoAutoPauseController(
         val current = ownership ?: return
         val visible = visiblePackages.filter { it.isNotBlank() && it != ownPackage }
         if (visible.isEmpty() || current.targetPackage in visible) return
-        if (current is PausedOwnership.Session) {
-            detachObserver(current)
-            ownership = null
-        }
+        clearOwnership()
     }
 
     /** Convenience overload for foreground-package changes when window list is unavailable. */
@@ -166,52 +115,34 @@ class VideoAutoPauseController(
     fun onDock(visiblePackages: List<String>, autoResumeEnabled: Boolean): ResumeOutcome {
         val current = ownership ?: return ResumeOutcome.NONE
         ownership = null
-        return when (current) {
-            is PausedOwnership.Session -> {
-                detachObserver(current)
-                if (!autoResumeEnabled) {
-                    return ResumeOutcome.LEFT_PAUSED
-                }
-                if (current.targetPackage !in visiblePackages) {
-                    return ResumeOutcome.SKIPPED_BACKGROUND
-                }
-                if (!current.controlled.isPaused || !current.controlled.canPlay) {
-                    return ResumeOutcome.SKIPPED_USER_CHANGED
-                }
-                current.controlled.play()
-                ResumeOutcome.RESUMED_MEDIA_SESSION
-            }
-            is PausedOwnership.AudioFocus -> {
-                audioFocus.abandon()
-                if (!autoResumeEnabled) {
-                    return ResumeOutcome.LEFT_PAUSED
-                }
-                if (current.targetPackage !in visiblePackages) {
-                    return ResumeOutcome.SKIPPED_BACKGROUND
-                }
-                ResumeOutcome.ABANDONED_AUDIO_FOCUS
-            }
+        detachObserver(current)
+        if (!autoResumeEnabled) {
+            return ResumeOutcome.LEFT_PAUSED
         }
+        if (current.targetPackage !in visiblePackages) {
+            return ResumeOutcome.SKIPPED_BACKGROUND
+        }
+        if (!current.controlled.isPaused || !current.controlled.canPlay) {
+            return ResumeOutcome.SKIPPED_USER_CHANGED
+        }
+        current.controlled.play()
+        return ResumeOutcome.RESUMED_MEDIA_SESSION
     }
 
     /** Convenience overload for a single foreground package. */
     fun onDock(foregroundPackage: String?, autoResumeEnabled: Boolean): ResumeOutcome =
         onDock(listOfNotNull(foregroundPackage), autoResumeEnabled)
 
-    /** Drops callbacks and any held audio focus on service/controller teardown. */
+    /** Drops registered callbacks on service or controller teardown. */
     fun release() {
-        clearOwnership(abandonAudioFocus = true)
+        clearOwnership()
     }
 
     private fun tryMediaSession(targetPackages: List<String>): PauseOutcome {
         if (!sessions.hasPermission()) {
-            Log.i(TAG, "MediaSession skipped: notification access missing (targets=$targetPackages)")
             return PauseOutcome.NO_PERMISSION
         }
         val active = sessions.activeSessions()
-        val summary = active.joinToString("; ") {
-            "${it.packageName}(playing=${it.isPlaying},paused=${it.isPaused},canPause=${it.canPause})"
-        }
         var candidate: ControlledMediaSession? = null
         var chosenPackage: String? = null
         for (pkg in targetPackages) {
@@ -223,11 +154,10 @@ class VideoAutoPauseController(
             }
         }
         if (candidate == null || chosenPackage == null) {
-            Log.i(TAG, "MediaSession no match for targets=$targetPackages active=[$summary]")
             return PauseOutcome.NO_MATCHING_SESSION
         }
 
-        val entry = PausedOwnership.Session(
+        val entry = PausedOwnership(
             targetPackage = chosenPackage,
             controlled = candidate,
             observedPause = candidate.isPaused,
@@ -256,22 +186,11 @@ class VideoAutoPauseController(
         if (candidate.isPaused) {
             entry.observedPause = true
         }
-        Log.i(TAG, "Paused foreground player via MediaSession: $chosenPackage (active=[$summary])")
+        Log.d(TAG, "Paused foreground player via MediaSession")
         return PauseOutcome.PAUSED_MEDIA_SESSION
     }
 
-    private fun tryAudioFocus(targetPackage: String, autoResumeEnabled: Boolean): PauseOutcome {
-        val transient = autoResumeEnabled
-        if (!audioFocus.request(transient = transient)) {
-            Log.d(TAG, "AudioFocus pause request rejected")
-            return PauseOutcome.AUDIO_FOCUS_REJECTED
-        }
-        ownership = PausedOwnership.AudioFocus(targetPackage = targetPackage, transientRequest = transient)
-        Log.d(TAG, "Paused player via AudioFocus (transient=$transient)")
-        return PauseOutcome.PAUSED_AUDIO_FOCUS
-    }
-
-    private fun detachObserver(entry: PausedOwnership.Session) {
+    private fun detachObserver(entry: PausedOwnership) {
         entry.observer?.let {
             try {
                 entry.controlled.unregisterCallback(it)
@@ -282,25 +201,18 @@ class VideoAutoPauseController(
         }
     }
 
-    private fun clearOwnership(abandonAudioFocus: Boolean) {
+    private fun clearOwnership() {
         val current = ownership ?: return
         ownership = null
-        when (current) {
-            is PausedOwnership.Session -> detachObserver(current)
-            is PausedOwnership.AudioFocus -> if (abandonAudioFocus) audioFocus.abandon()
-        }
+        detachObserver(current)
     }
 
     companion object {
         private const val TAG = "VideoAutoPause"
 
-        fun create(context: Context): VideoAutoPauseController {
-            val appContext = context.applicationContext
-            return VideoAutoPauseController(
-                sessions = AndroidMediaSessionSource(appContext),
-                audioFocus = AndroidAudioFocusRequester(appContext),
-            )
-        }
+        /** Creates a controller backed by the platform [MediaSessionManager]. */
+        fun create(context: Context): VideoAutoPauseController =
+            VideoAutoPauseController(AndroidMediaSessionSource(context.applicationContext))
     }
 }
 
@@ -392,73 +304,5 @@ private class AndroidControlledSession(
             PlaybackState.STATE_PAUSED,
             PlaybackState.STATE_STOPPED,
         )
-    }
-}
-
-private class AndroidAudioFocusRequester(context: Context) : PlatformAudioFocusRequester {
-    private val audioManager: AudioManager? = context.getSystemService(AudioManager::class.java)
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var activeRequest: AudioFocusRequest? = null
-    private var focusLostListener: (() -> Unit)? = null
-    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
-        if (change == AudioManager.AUDIOFOCUS_LOSS) {
-            activeRequest = null
-            mainHandler.post { focusLostListener?.invoke() }
-        }
-    }
-
-    override fun setFocusLostListener(listener: (() -> Unit)?) {
-        focusLostListener = listener
-    }
-
-    override fun request(transient: Boolean): Boolean {
-        val am = audioManager ?: return false
-        abandon()
-        val hint = if (transient) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT else AudioManager.AUDIOFOCUS_GAIN
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val attrs = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-            val req = AudioFocusRequest.Builder(hint)
-                .setAudioAttributes(attrs)
-                .setOnAudioFocusChangeListener(focusListener)
-                .build()
-            val result = am.requestAudioFocus(req)
-            Log.i(TAG, "AudioFocus request(transient=$transient, sdk=${Build.VERSION.SDK_INT}) -> result=$result (${focusResultName(result)})")
-            if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
-                activeRequest = req
-                true
-            } else {
-                false
-            }
-        } else {
-            @Suppress("DEPRECATION")
-            val result = am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, hint)
-            Log.i(TAG, "AudioFocus legacy request(transient=$transient, sdk=${Build.VERSION.SDK_INT}) -> result=$result (${focusResultName(result)})")
-            result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
-        }
-    }
-
-    private fun focusResultName(result: Int): String = when (result) {
-        AudioManager.AUDIOFOCUS_REQUEST_FAILED -> "FAILED"
-        AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> "GRANTED"
-        AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> "DELAYED"
-        else -> "UNKNOWN"
-    }
-
-    private companion object {
-        const val TAG = "VideoAutoPause"
-    }
-
-    override fun abandon() {
-        val am = audioManager ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            activeRequest?.let { am.abandonAudioFocusRequest(it) }
-            activeRequest = null
-        } else {
-            @Suppress("DEPRECATION")
-            am.abandonAudioFocus(focusListener)
-        }
     }
 }
