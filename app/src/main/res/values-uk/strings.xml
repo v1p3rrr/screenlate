@@ -1092,4 +1092,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d хв %2$d с</string>
     <string name="sentence_recording_duration_decrease">Зменшити тривалість</string>
     <string name="sentence_recording_duration_increase">Збільшити тривалість</string>
+    <string name="video_auto_pause_card_title">Автопауза відео</string>
+    <string name="video_auto_pause_toggle">Пауза при витягуванні кнопки</string>
+    <string name="video_auto_pause_toggle_hint">Спочатку знімає чистий скриншот, а потім ставить плеєр на паузу під час витягування плаваючої кнопки від краю. Натискання на відкриту кнопку плеєр не чіпає.</string>
+    <string name="video_auto_resume_toggle">Відновлювати при поверненні до краю</string>
+    <string name="video_auto_resume_toggle_hint">Продовжує відтворення при поверненні кнопки до краю, лише якщо паузу поставив Screenlate, плеєр залишився на паузі й та сама програма на передньому плані.</string>
+    <string name="video_pause_mode_label">Спосіб керування</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Обидва</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Ставить на паузу лише активний плеєр на екрані через його медіасесію; фонова музика продовжує грати. Потрібен доступ до сповіщень.</string>
+    <string name="video_pause_mode_both_hint">Спочатку пробує MediaSession для переднього плеєра, а за відсутності керованої сесії використовує AudioFocus.</string>
+    <string name="video_pause_mode_audio_focus_hint">Запитує аудіофокус без доступу до сповіщень. Може зупиняти й фонову музику; частина плеєрів ігнорує запит.</string>
+    <string name="video_pause_notification_granted">Доступ до сповіщень надано. Screenlate запитує лише список активних медіасесій і ніколи не читає сповіщення.</string>
+    <string name="video_pause_notification_missing">Потрібен доступ до сповіщень, щоб MediaSession керував лише плеєром на екрані. Якщо перемикач неактивний, спершу дозвольте обмежені налаштування в інформації про програму.</string>
+    <string name="video_pause_notification_grant">Надати доступ до сповіщень</string>
 </resources>

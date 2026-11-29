@@ -1061,4 +1061,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d phút %2$d giây</string>
     <string name="sentence_recording_duration_decrease">Giảm thời lượng</string>
     <string name="sentence_recording_duration_increase">Tăng thời lượng</string>
+    <string name="video_auto_pause_card_title">Tự động tạm dừng video</string>
+    <string name="video_auto_pause_toggle">Tạm dừng khi kéo nút</string>
+    <string name="video_auto_pause_toggle_hint">Chụp ảnh màn hình sạch trước, rồi tạm dừng phát khi kéo nút nổi từ cạnh màn hình. Chạm nút nổi đang mở sẽ không tác động trình phát.</string>
+    <string name="video_auto_resume_toggle">Tiếp tục khi trả về cạnh</string>
+    <string name="video_auto_resume_toggle_hint">Chỉ phát tiếp khi đưa nút về cạnh nếu chính Screenlate đã tạm dừng, trình phát vẫn đang dừng và ứng dụng đó còn ở nền trước.</string>
+    <string name="video_pause_mode_label">Cách điều khiển</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Cả hai</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Chỉ tạm dừng trình phát ở nền trước qua phiên phương tiện; nhạc nền vẫn tiếp tục phát. Cần quyền truy cập thông báo.</string>
+    <string name="video_pause_mode_both_hint">Thử MediaSession cho trình phát ở nền trước trước, nếu không có phiên điều khiển được sẽ dùng AudioFocus.</string>
+    <string name="video_pause_mode_audio_focus_hint">Yêu cầu tiêu điểm âm thanh không cần quyền thông báo. Có thể dừng cả nhạc nền và một số trình phát sẽ bỏ qua.</string>
+    <string name="video_pause_notification_granted">Đã cấp quyền truy cập thông báo. Screenlate chỉ liệt kê phiên phương tiện đang chạy và không đọc thông báo.</string>
+    <string name="video_pause_notification_missing">Cần quyền truy cập thông báo để MediaSession chỉ nhắm tới trình phát đang mở. Nếu bị khóa, hãy bật cài đặt bị hạn chế trong thông tin ứng dụng trước.</string>
+    <string name="video_pause_notification_grant">Cấp quyền truy cập thông báo</string>
 </resources>

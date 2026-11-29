@@ -91,6 +91,7 @@ import com.vpr.screenlate.overlay.capture.MediaProjectionService
 import com.vpr.screenlate.overlay.capture.ScreenCapturer
 import com.vpr.screenlate.overlay.capture.SharedScreenshot
 import com.vpr.screenlate.overlay.fonts.PageAppearance
+import com.vpr.screenlate.overlay.media.VideoAutoPauseController
 import com.vpr.screenlate.overlay.popup.PopupController
 import com.vpr.screenlate.overlay.settings.AimMode
 import com.vpr.screenlate.overlay.settings.DockSide
@@ -182,6 +183,8 @@ class OverlayController(
     private val stopDiagnostics: ServiceStopDiagnostics,
     private val sentenceRecorder: SentenceRecorder? = null,
     private val recordingSettings: RecordingSettingsRepository? = null,
+    private val videoAutoPause: VideoAutoPauseController = VideoAutoPauseController.create(service),
+    private val foregroundPackageProvider: () -> String? = { null },
     private val scope: CoroutineScope,
 ) {
     /** Anki and audio dependencies, grouped to keep the constructor short. */
@@ -477,6 +480,7 @@ class OverlayController(
 
     fun stop() {
         stopSentenceRecording()
+        videoAutoPause.release()
         MediaProjectionService.stopRecordingAction = null
         SentenceRecordingControl.startRecordingAction = null
         SentenceRecordingControl.stopRecordingAction = null
@@ -518,8 +522,22 @@ class OverlayController(
     fun onForegroundApp(packageName: String) {
         if (packageName == foregroundPackage) return
         foregroundPackage = packageName
+        videoAutoPause.onForegroundAppChanged(packageName, service.packageName)
         bubbleMenu.dismiss()
         applySettings(settings)
+    }
+
+    private fun currentForegroundPackage(): String? =
+        foregroundPackage ?: foregroundPackageProvider()?.also { foregroundPackage = it }
+
+    private fun pausePlayerAfterPullOut() {
+        if (!settings.videoAutoPause) return
+        videoAutoPause.onPullOutPause(
+            foregroundPackage = currentForegroundPackage(),
+            ownPackage = service.packageName,
+            mode = settings.videoPauseMode,
+            autoResumeEnabled = settings.videoAutoResume,
+        )
     }
 
     private fun shouldShowBubble(): Boolean = settings.bubbleVisible && foregroundPackage !in settings.hiddenPackages
@@ -583,6 +601,7 @@ class OverlayController(
         if (show && !attached) attachWindows()
         if (!show && attached) {
             closeScan()
+            videoAutoPause.release()
             detachWindows()
             state = State.DOCKED
         }
@@ -887,11 +906,15 @@ class OverlayController(
      *   saved place.
      */
     private fun dock(side: DockSide = settings.dockSide, atCurrentPlace: Boolean = false) {
-        if (state != State.DOCKED) Log.d(TAG, "Bubble docked")
+        val wasFloating = state != State.DOCKED
+        if (wasFloating) Log.d(TAG, "Bubble docked")
         state = State.DOCKED
         BackgroundDiagnostics.update("bubble_docked") { it.copy(docked = true) }
         dockOnRelease = false
         closeScan()
+        if (wasFloating) {
+            videoAutoPause.onDock(currentForegroundPackage(), settings.videoAutoResume)
+        }
         takeActiveLanguage()
         haptic()
         val position = if (atCurrentPlace) {
@@ -955,7 +978,7 @@ class OverlayController(
         if (fromDock) {
             haptic()
             popup.hide()
-            startScan(flashLines = false)
+            startScan(flashLines = false, fromDock = true)
         }
         updateAimVisuals()
     }
@@ -1267,11 +1290,11 @@ class OverlayController(
     }
 
     /** Reads the lookup source of this moment: the screen, a photo's stored text, or nothing on the Camera page. */
-    private fun startScan(flashLines: Boolean) {
+    private fun startScan(flashLines: Boolean, fromDock: Boolean = false) {
         if (!attached || service.getSystemService(PowerManager::class.java)?.isInteractive == false) return
         if (popupNotes.retainsContext) {
             val token = popupNotes.pendingToken ?: return
-            val intent = { startScan(flashLines) }
+            val intent = { startScan(flashLines, fromDock) }
             val items = mutableListOf<BubbleMenu.Item>()
             if (popupNotes.canFinish) items += BubbleMenu.Item(service.getString(R.string.audio_scan_finish)) {
                 if (!popupNotes.finishForScan(token, intent)) intent()
@@ -1293,7 +1316,7 @@ class OverlayController(
         val source = lookupSources.source.value
         scanSource = source
         when (source) {
-            is LookupSource.Screen -> scanScreen(source.generation, flashLines)
+            is LookupSource.Screen -> scanScreen(source.generation, flashLines, fromDock)
             is LookupSource.Photo -> attachPhoto(source, flashLines)
             is LookupSource.NoText -> {
                 bubbleView.loading = source.recognizing
@@ -1303,7 +1326,7 @@ class OverlayController(
         }
     }
 
-    private fun scanScreen(generation: Long, flashLines: Boolean) {
+    private fun scanScreen(generation: Long, flashLines: Boolean, fromDock: Boolean) {
         Log.d(TAG, "Scan started (${if (flashLines) "tap" else "pull-out"}, text source ${settings.textSource})")
         loadDictionaryStyles()
         bubbleView.loading = true
@@ -1325,6 +1348,7 @@ class OverlayController(
                             return@launch
                         }
                         if (appPage != null && appPage.paragraphs.isNotEmpty()) {
+                            if (fromDock) pausePlayerAfterPullOut()
                             screenshotSkipped = true
                             popup.page.prepare()
                             onPage(page = appPage, final = true, lensError = null, flashLines = flashLines)
@@ -1340,7 +1364,7 @@ class OverlayController(
                 if (settings.textSource == TextSource.APP_TEXT_ONLY) {
                     screenshotSkipped = true
                     popup.page.prepare()
-                    readAppTextOnly(generation, flashLines)
+                    readAppTextOnly(generation, flashLines, fromDock)
                     return@launch
                 }
                 val started = SystemClock.elapsedRealtime()
@@ -1387,9 +1411,12 @@ class OverlayController(
                                 if (captureError is CaptureException.SecureWindow) R.string.overlay_error_secure else R.string.overlay_error_capture,
                             )
                         }
+                    } else if (fromDock && read.paragraphs.isNotEmpty()) {
+                        pausePlayerAfterPullOut()
                     }
                     return@launch
                 }
+                if (fromDock) pausePlayerAfterPullOut()
                 // Kept for {screenshot} and small-text bands until the next scan or docking; recognition holds it as well.
                 val shot = SharedScreenshot(captured).also { screenshot = it }
                 shot.retain()
@@ -1457,7 +1484,7 @@ class OverlayController(
 }
 
     /** No screenshot and no recognition: only the app's own text, for weak devices and e-ink readers. */
-    private suspend fun readAppTextOnly(generation: Long, flashLines: Boolean) {
+    private suspend fun readAppTextOnly(generation: Long, flashLines: Boolean, fromDock: Boolean) {
         val page = screenReads.readAppText(generation)
         if (!screenReads.isOpen(generation)) return
         bubbleView.loading = false
@@ -1465,6 +1492,7 @@ class OverlayController(
             showScanError(R.string.overlay_no_app_text)
             return
         }
+        if (fromDock) pausePlayerAfterPullOut()
         onPage(page = page, final = true, lensError = null, flashLines = flashLines)
     }
 

@@ -1066,4 +1066,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d منٹ %2$d سیکنڈ</string>
     <string name="sentence_recording_duration_decrease">مدت کم کریں</string>
     <string name="sentence_recording_duration_increase">مدت بڑھائیں</string>
+    <string name="video_auto_pause_card_title">ویڈیو آٹو پاز</string>
+    <string name="video_auto_pause_toggle">باہر کھینچنے پر روکیں</string>
+    <string name="video_auto_pause_toggle_hint">کنارے سے بٹن باہر کھینچنے پر پہلے صاف اسکرین شاٹ لیتا ہے اور پھر پلے بیک روکتا ہے۔ کھلے بٹن پر ٹیپ کرنے سے پلیئر متاثر نہیں ہوتا۔</string>
+    <string name="video_auto_resume_toggle">کنارے پر واپسی پر دوبارہ چلائیں</string>
+    <string name="video_auto_resume_toggle_hint">بٹن کنارے پر واپس لانے پر تبھی دوبارہ چلاتا ہے جب Screenlate نے روکا ہو، پلیئر رکا رہا ہو اور وہی ایپ سامنے ہو۔</string>
+    <string name="video_pause_mode_label">کنٹرول کا طریقہ</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">دونوں</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">فعال میڈیا سیشن کے ذریعے صرف سامنے موجود پلیئر کو روکتا ہے؛ پس منظر کی موسیقی چلتی رہتی ہے۔ اطلاعات تک رسائی درکار ہے۔</string>
+    <string name="video_pause_mode_both_hint">پہلے سامنے والے پلیئر کے لیے MediaSession آزماتا ہے اور قابلِ کنٹرول سیشن نہ ملنے پر AudioFocus استعمال کرتا ہے۔</string>
+    <string name="video_pause_mode_audio_focus_hint">اطلاعات تک رسائی کے بغیر آڈیو فوکس مانگتا ہے۔ یہ پس منظر کی موسیقی کو بھی روک سکتا ہے اور کچھ پلیئرز اسے نظر انداز کرتے ہیں۔</string>
+    <string name="video_pause_notification_granted">اطلاعات تک رسائی مل گئی ہے۔ Screenlate صرف فعال میڈیا سیشنز کی فہرست دیکھتا ہے اور اطلاعات کبھی نہیں پڑھتا۔</string>
+    <string name="video_pause_notification_missing">MediaSession کے صرف سامنے والے پلیئر کو ہدف بنانے کے لیے اطلاعات تک رسائی درکار ہے۔ اگر بند ہو تو پہلے ایپ معلومات میں محدود ترتیبات کی اجازت دیں۔</string>
+    <string name="video_pause_notification_grant">اطلاعات تک رسائی دیں</string>
 </resources>

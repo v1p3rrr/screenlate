@@ -1087,4 +1087,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Diminuir duração</string>
     <string name="sentence_recording_duration_increase">Aumentar duração</string>
+    <string name="video_auto_pause_card_title">Pausa automática de vídeo</string>
+    <string name="video_auto_pause_toggle">Pausar ao puxar o botão</string>
+    <string name="video_auto_pause_toggle_hint">Faz primeiro uma captura limpa e depois pausa a reprodução ao puxar a bolha da borda. Tocar na bolha solta não afeta o player.</string>
+    <string name="video_auto_resume_toggle">Retomar ao voltar à borda</string>
+    <string name="video_auto_resume_toggle_hint">Retoma ao devolver a bolha à borda apenas se o Screenlate tiver pausado, o player continuar pausado e o mesmo app estiver em foco.</string>
+    <string name="video_pause_mode_label">Método de controle</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Ambos</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pausa apenas o player em primeiro plano pela sessão de mídia; música em segundo plano continua tocando. Requer acesso às notificações.</string>
+    <string name="video_pause_mode_both_hint">Tenta MediaSession no player em primeiro plano primeiro e usa AudioFocus se nenhuma sessão controlável for encontrada.</string>
+    <string name="video_pause_mode_audio_focus_hint">Solicita foco de áudio sem exigir acesso às notificações. Também pode pausar música em segundo plano e alguns players ignoram.</string>
+    <string name="video_pause_notification_granted">Acesso às notificações concedido. O Screenlate apenas lista sessões de mídia ativas e nunca lê notificações.</string>
+    <string name="video_pause_notification_missing">É necessário acesso às notificações para o MediaSession atingir só o player visível. Se desativado, permita as configurações restritas primeiro.</string>
+    <string name="video_pause_notification_grant">Conceder acesso às notificações</string>
 </resources>

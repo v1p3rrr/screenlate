@@ -1126,4 +1126,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d د %2$d ث</string>
     <string name="sentence_recording_duration_decrease">تقليل المدة</string>
     <string name="sentence_recording_duration_increase">زيادة المدة</string>
+    <string name="video_auto_pause_card_title">إيقاف الفيديو مؤقتًا تلقائيًا</string>
+    <string name="video_auto_pause_toggle">إيقاف مؤقت عند السحب</string>
+    <string name="video_auto_pause_toggle_hint">يلتقط لقطة شاشة نظيفة أولًا ثم يوقف التشغيل مؤقتًا عند سحب الزر من الحافة. النقر على الزر العائم لا يؤثر في التشغيل.</string>
+    <string name="video_auto_resume_toggle">استئناف عند الإرجاع للحافة</string>
+    <string name="video_auto_resume_toggle_hint">يستأنف التشغيل عند إعادة الزر إلى الحافة فقط إذا كان Screenlate قد أوقفه وبقي متوقفًا والتطبيق نفسه في المقدمة.</string>
+    <string name="video_pause_mode_label">طريقة التحكم</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">كلاهما</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">يوقف المشغّل النشط في المقدمة فقط عبر جلسة الوسائط؛ تستمر الموسيقى في الخلفية. يتطلب إذن الوصول للإشعارات.</string>
+    <string name="video_pause_mode_both_hint">يجرّب MediaSession للمشغّل الأمامي أولًا، ويعود إلى AudioFocus عند عدم العثور على جلسة قابلة للتحكم.</string>
+    <string name="video_pause_mode_audio_focus_hint">يطلب تركيز الصوت دون إذن الإشعارات. قد يوقف موسيقى الخلفية أيضًا وتُهمله بعض المشغّلات.</string>
+    <string name="video_pause_notification_granted">تم منح إذن الوصول إلى الإشعارات. يسرد Screenlate جلسات الوسائط النشطة فقط ولا يقرأ الإشعارات أبدًا.</string>
+    <string name="video_pause_notification_missing">يلزم إذن الوصول إلى الإشعارات كي يستهدف MediaSession المشغّل الأمامي فقط. إذا كان معطلًا فاسمح بالإعدادات المقيدة من معلومات التطبيق أولًا.</string>
+    <string name="video_pause_notification_grant">منح إذن الإشعارات</string>
 </resources>

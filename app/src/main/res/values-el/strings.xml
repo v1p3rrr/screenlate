@@ -1066,4 +1066,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d λεπ. %2$d δευτ.</string>
     <string name="sentence_recording_duration_decrease">Μείωση διάρκειας</string>
     <string name="sentence_recording_duration_increase">Αύξηση διάρκειας</string>
+    <string name="video_auto_pause_card_title">Αυτόματη παύση βίντεο</string>
+    <string name="video_auto_pause_toggle">Παύση κατά το τράβηγμα</string>
+    <string name="video_auto_pause_toggle_hint">Λαμβάνει πρώτα ένα καθαρό στιγμιότυπο και έπειτα παύει την αναπαραγωγή όταν τραβάτε το κουμπί από την άκρη. Το πάτημα στο αιωρούμενο κουμπί δεν επηρεάζει την αναπαραγωγή.</string>
+    <string name="video_auto_resume_toggle">Συνέχιση κατά την επιστροφή στην άκρη</string>
+    <string name="video_auto_resume_toggle_hint">Συνεχίζει την αναπαραγωγή κατά την επιστροφή στην άκρη μόνο αν το Screenlate έκανε την παύση, παρέμεινε σε παύση και η ίδια εφαρμογή είναι στο προσκήνιο.</string>
+    <string name="video_pause_mode_label">Μέθοδος ελέγχου</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Και τα δύο</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Θέτει σε παύση μόνο τη συσκευή αναπαραγωγής στο προσκήνιο μέσω της συνεδρίας πολυμέσων· η μουσική παρασκηνίου συνεχίζει. Απαιτεί πρόσβαση στις ειδοποιήσεις.</string>
+    <string name="video_pause_mode_both_hint">Δοκιμάζει πρώτα MediaSession για την εφαρμογή στο προσκήνιο και μεταβαίνει σε AudioFocus αν δεν βρεθεί ελέγξιμη συνεδρία.</string>
+    <string name="video_pause_mode_audio_focus_hint">Ζητά εστίαση ήχου χωρίς πρόσβαση στις ειδοποιήσεις. Μπορεί να σταματήσει και τη μουσική παρασκηνίου και αγνοείται από ορισμένες εφαρμογές.</string>
+    <string name="video_pause_notification_granted">Η πρόσβαση στις ειδοποιήσεις δόθηκε. Το Screenlate ελέγχει μόνο τις ενεργές συνεδρίες πολυμέσων και δεν διαβάζει ποτέ ειδοποιήσεις.</string>
+    <string name="video_pause_notification_missing">Απαιτείται πρόσβαση στις ειδοποιήσεις ώστε το MediaSession να στοχεύει μόνο την εφαρμογή στο προσκήνιο. Αν είναι απενεργοποιημένο, επιτρέψτε πρώτα τις περιορισμένες ρυθμίσεις.</string>
+    <string name="video_pause_notification_grant">Χορήγηση πρόσβασης ειδοποιήσεων</string>
 </resources>

@@ -1074,4 +1074,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Dauer verringern</string>
     <string name="sentence_recording_duration_increase">Dauer erhöhen</string>
+    <string name="video_auto_pause_card_title">Video-Autopause</string>
+    <string name="video_auto_pause_toggle">Beim Herausziehen pausieren</string>
+    <string name="video_auto_pause_toggle_hint">Erstellt zuerst einen sauberen Screenshot und pausiert dann beim Herausziehen der Blase vom Rand. Antippen der schwebenden Blase lässt die Wiedergabe unberührt.</string>
+    <string name="video_auto_resume_toggle">Beim Zurücklegen fortsetzen</string>
+    <string name="video_auto_resume_toggle_hint">Setzt die Wiedergabe beim Zurücklegen an den Rand nur fort, wenn Screenlate pausiert hat, der Player pausiert blieb und dieselbe App vorn ist.</string>
+    <string name="video_pause_mode_label">Steuerungsmethode</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Beides</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pausiert nur den aktiven Player im Vordergrund über seine Mediensitzung; Hintergrundmusik läuft weiter. Erfordert Benachrichtigungszugriff.</string>
+    <string name="video_pause_mode_both_hint">Versucht zuerst MediaSession für den Vordergrund-Player und greift auf AudioFocus zurück, wenn keine steuerbare Sitzung gefunden wird.</string>
+    <string name="video_pause_mode_audio_focus_hint">Fordert Audiofokus ohne Benachrichtigungszugriff an. Kann auch Hintergrundmusik pausieren und wird von manchen Playern ignoriert.</string>
+    <string name="video_pause_notification_granted">Benachrichtigungszugriff erteilt. Screenlate fragt nur aktive Mediensitzungen ab und liest keine Benachrichtigungen.</string>
+    <string name="video_pause_notification_missing">Benachrichtigungszugriff ist nötig, damit MediaSession nur den Vordergrund-Player steuert. Falls deaktiviert, erlaube zuerst eingeschränkte Einstellungen in der App-Info.</string>
+    <string name="video_pause_notification_grant">Benachrichtigungszugriff erteilen</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.audio.VideoAutoPauseCard
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.languages.PronunciationColorStrings
@@ -58,6 +59,12 @@ fun PopupSettingsScreen(onBack: () -> Unit, viewModel: PopupAppearanceViewModel 
                 val pronunciation = if (profiles.several) null else shown.pronunciationColorStrings
                 PopupContentCard(current, stored.showSourceText, translation?.button, pronunciation, viewModel)
                 AutoHideCard(stored, viewModel)
+                VideoAutoPauseCard(
+                    settings = stored,
+                    onAutoPauseChange = viewModel::setVideoAutoPause,
+                    onAutoResumeChange = viewModel::setVideoAutoResume,
+                    onPauseModeChange = viewModel::setVideoPauseMode,
+                )
             }
             PopupTextSections(viewModel)
         }

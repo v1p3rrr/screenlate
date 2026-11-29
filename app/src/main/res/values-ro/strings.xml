@@ -1079,4 +1079,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Scade durata</string>
     <string name="sentence_recording_duration_increase">Crește durata</string>
+    <string name="video_auto_pause_card_title">Pauză automată video</string>
+    <string name="video_auto_pause_toggle">Pauză la tragerea din margine</string>
+    <string name="video_auto_pause_toggle_hint">Face mai întâi o captură curată, apoi pune redarea în pauză când tragi butonul din margine. Atingerea butonului plutitor nu afectează redarea.</string>
+    <string name="video_auto_resume_toggle">Reluare la revenirea la margine</string>
+    <string name="video_auto_resume_toggle_hint">Reia redarea la revenirea butonului la margine doar dacă Screenlate a pus pauză, playerul a rămas în pauză și aceeași aplicație este în prim-plan.</string>
+    <string name="video_pause_mode_label">Metodă de control</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Ambele</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pune în pauză doar playerul din prim-plan prin sesiunea media activă; muzica din fundal continuă. Necesită acces la notificări.</string>
+    <string name="video_pause_mode_both_hint">Încearcă mai întâi MediaSession pentru playerul din prim-plan și trece la AudioFocus dacă nu există o sesiune controlabilă.</string>
+    <string name="video_pause_mode_audio_focus_hint">Cere focus audio fără acces la notificări. Poate opri și muzica de fundal, iar unele playere ignoră cererea.</string>
+    <string name="video_pause_notification_granted">Acces la notificări acordat. Screenlate verifică doar sesiunile media active și nu citește niciodată notificările.</string>
+    <string name="video_pause_notification_missing">Este necesar accesul la notificări pentru ca MediaSession să controleze doar playerul vizibil. Dacă este dezactivat, permite mai întâi setările restricționate.</string>
+    <string name="video_pause_notification_grant">Acordă acces la notificări</string>
 </resources>

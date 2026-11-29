@@ -1066,4 +1066,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d মিনিট %2$d সেকেন্ড</string>
     <string name="sentence_recording_duration_decrease">সময়সীমা কমান</string>
     <string name="sentence_recording_duration_increase">সময়সীমা বাড়ান</string>
+    <string name="video_auto_pause_card_title">ভিডিও অটো-পজ</string>
+    <string name="video_auto_pause_toggle">টেনে বের করলে থামান</string>
+    <string name="video_auto_pause_toggle_hint">ধার থেকে বাটন টেনে বের করলে আগে পরিষ্কার স্ক্রিনশট নেয়, তারপর প্লেব্যাক থামায়। ভাসমান বাটনে ট্যাপ করলে প্লেয়ারে হাত দেয় না।</string>
+    <string name="video_auto_resume_toggle">ধারে ফেরালে আবার চালান</string>
+    <string name="video_auto_resume_toggle_hint">বাটন ধারে ফেরালে কেবল তখনই আবার চালায় যদি Screenlate থামিয়ে থাকে, প্লেয়ার থামানোই থাকে এবং একই অ্যাপ সামনে থাকে।</string>
+    <string name="video_pause_mode_label">নিয়ন্ত্রণ পদ্ধতি</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">উভয়</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">সক্রিয় মিডিয়া সেশনের মাধ্যমে কেবল সামনের প্লেয়ারটি থামায়; ব্যাকগ্রাউন্ড সংগীত চলতে থাকে। নোটিফিকেশন অ্যাক্সেস প্রয়োজন।</string>
+    <string name="video_pause_mode_both_hint">আগে সামনের প্লেয়ারের জন্য MediaSession চেষ্টা করে এবং নিয়ন্ত্রণযোগ্য সেশন না পেলে AudioFocus ব্যবহার করে।</string>
+    <string name="video_pause_mode_audio_focus_hint">নোটিফিকেশন অ্যাক্সেস ছাড়াই অডিও ফোকাস চায়। এটি ব্যাকগ্রাউন্ড সংগীতও থামাতে পারে এবং কিছু প্লেয়ার এটি উপেক্ষা করে।</string>
+    <string name="video_pause_notification_granted">নোটিফিকেশন অ্যাক্সেস দেওয়া হয়েছে। Screenlate কেবল সক্রিয় মিডিয়া সেশনের তালিকা দেখে এবং কখনো নোটিফিকেশন পড়ে না।</string>
+    <string name="video_pause_notification_missing">MediaSession যেন কেবল সামনের প্লেয়ারকে নিয়ন্ত্রণ করে সেজন্য নোটিফিকেশন অ্যাক্সেস প্রয়োজন। নিষ্ক্রিয় থাকলে আগে অ্যাপ তথ্যে সীমাবদ্ধ সেটিংস চালু করুন।</string>
+    <string name="video_pause_notification_grant">নোটিফিকেশন অ্যাক্সেস দিন</string>
 </resources>
