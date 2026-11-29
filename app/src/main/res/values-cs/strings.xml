@@ -1096,14 +1096,7 @@
     <string name="video_auto_pause_toggle">Pozastavit při vytažení</string>
     <string name="video_auto_pause_toggle_hint">Nejprve pořídí čistý snímek obrazovky a poté při vytažení tlačítka od okraje pozastaví přehrávání. Klepnutí na otevřené tlačítko přehrávač neovlivní.</string>
     <string name="video_auto_resume_toggle">Obnovit při návratu k okraji</string>
-    <string name="video_auto_resume_toggle_hint">Obnoví přehrávání při návratu k okraji pouze tehdy, pokud pozastavení provedl Screenlate, přehrávač zůstal pozastavený a stejná aplikace je v popředí.</string>
-    <string name="video_pause_mode_label">Způsob ovládání</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Obojí</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Pozastaví pouze přehrávač v popředí přes jeho aktivní mediální relaci; hudba na pozadí hraje dál. Vyžaduje přístup k oznámením.</string>
-    <string name="video_pause_mode_both_hint">Nejprve zkusí MediaSession pro přehrávač v popředí a při nenalezení ovladatelné relace použije AudioFocus.</string>
-    <string name="video_pause_mode_audio_focus_hint">Požádá o zvukový fokus bez přístupu k oznámením. Může zastavit i hudbu na pozadí a některé přehrávače jej ignorují.</string>
+    <string name="video_auto_resume_toggle_hint">Obnoví přehrávání při návratu tlačítka k okraji jen tehdy, když jej pozastavil Screenlate a stejná aplikace je v popředí. Ruční ovládání přehrávání (např. stisknutí Přehrát) automatické obnovení zruší.</string>
     <string name="video_pause_notification_granted">Přístup k oznámením povolen. Screenlate pouze zjišťuje aktivní mediální relace a oznámení nikdy nečte.</string>
     <string name="video_pause_notification_missing">Pro cílení MediaSession pouze na přehrávač v popředí je nutný přístup k oznámením. Pokud je zablokován, nejprve povolte omezená nastavení v informacích o aplikaci.</string>
     <string name="video_pause_notification_grant">Povolit přístup k oznámením</string>
@@ -1112,4 +1105,7 @@
     <string name="video_pause_permission_dialog_open">Otevřít nastavení</string>
     <string name="video_pause_permission_dialog_cancel">Zrušit</string>
     <string name="video_pause_permission_unavailable">Na tomto zařízení se nepodařilo otevřít nastavení přístupu k oznámením.</string>
+    <string name="recognition_multi_window_capture">Skenovat miniokna a PiP</string>
+    <string name="recognition_multi_window_capture_hint">Zachytí celou obrazovku, když je otevřená rozdělená obrazovka, obraz v obraze (PiP) nebo plovoucí okno aplikace.</string>
+    <string name="recognition_multi_window_capture_info">Ve výchozím nastavení na Androidu 14+ zachytává Screenlate jen jedno okno pod plovoucím tlačítkem, aby překryvy neblikaly. Plovoucí miniokna a PiP tak ale mohou uniknout, když tlačítko leží nad pozadím.\n\nKdyž je tento přepínač zapnutý a je zjištěno více oken aplikací nebo PiP, Screenlate na okamžik skryje překryvy a zachytí celou obrazovku (zhruba o 50 ms pomalejší s lehkým bliknutím).\n\nSystémové lišty, boční panely a widgety jsou ignorovány, takže celoobrazovkové aplikace zůstávají rychlé.</string>
 </resources>

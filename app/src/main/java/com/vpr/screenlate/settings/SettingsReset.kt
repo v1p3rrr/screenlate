@@ -98,7 +98,13 @@ object SettingsKeys {
     )
 
     /** The bubble's stored keys that the Text recognition page sets. */
-    private val recognitionKeys = setOf("overlay_text_source", "overlay_small_text", "overlay_ocr_engines", "overlay_ocr_saving")
+    private val recognitionKeys = setOf(
+        "overlay_text_source",
+        "overlay_small_text",
+        "overlay_ocr_engines",
+        "overlay_ocr_saving",
+        "overlay_multi_window_capture",
+    )
 
     /** Shared screenshot crop memory keys belonging to the Anki settings page. */
     private val sharedAnkiKeys = setOf(

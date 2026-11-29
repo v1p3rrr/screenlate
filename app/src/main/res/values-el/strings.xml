@@ -1070,14 +1070,7 @@
     <string name="video_auto_pause_toggle">Παύση κατά το τράβηγμα</string>
     <string name="video_auto_pause_toggle_hint">Λαμβάνει πρώτα ένα καθαρό στιγμιότυπο και έπειτα παύει την αναπαραγωγή όταν τραβάτε το κουμπί από την άκρη. Το πάτημα στο αιωρούμενο κουμπί δεν επηρεάζει την αναπαραγωγή.</string>
     <string name="video_auto_resume_toggle">Συνέχιση κατά την επιστροφή στην άκρη</string>
-    <string name="video_auto_resume_toggle_hint">Συνεχίζει την αναπαραγωγή κατά την επιστροφή στην άκρη μόνο αν το Screenlate έκανε την παύση, παρέμεινε σε παύση και η ίδια εφαρμογή είναι στο προσκήνιο.</string>
-    <string name="video_pause_mode_label">Μέθοδος ελέγχου</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Και τα δύο</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Θέτει σε παύση μόνο τη συσκευή αναπαραγωγής στο προσκήνιο μέσω της συνεδρίας πολυμέσων· η μουσική παρασκηνίου συνεχίζει. Απαιτεί πρόσβαση στις ειδοποιήσεις.</string>
-    <string name="video_pause_mode_both_hint">Δοκιμάζει πρώτα MediaSession για την εφαρμογή στο προσκήνιο και μεταβαίνει σε AudioFocus αν δεν βρεθεί ελέγξιμη συνεδρία.</string>
-    <string name="video_pause_mode_audio_focus_hint">Ζητά εστίαση ήχου χωρίς πρόσβαση στις ειδοποιήσεις. Μπορεί να σταματήσει και τη μουσική παρασκηνίου και αγνοείται από ορισμένες εφαρμογές.</string>
+    <string name="video_auto_resume_toggle_hint">Συνεχίζει την αναπαραγωγή κατά την επιστροφή στην άκρη μόνο αν το Screenlate έκανε την παύση και η ίδια εφαρμογή είναι στο προσκήνιο. Ο χειροκίνητος έλεγχος (π.χ. πάτημα Play) ακυρώνει την αυτόματη συνέχιση.</string>
     <string name="video_pause_notification_granted">Η πρόσβαση στις ειδοποιήσεις δόθηκε. Το Screenlate ελέγχει μόνο τις ενεργές συνεδρίες πολυμέσων και δεν διαβάζει ποτέ ειδοποιήσεις.</string>
     <string name="video_pause_notification_missing">Απαιτείται πρόσβαση στις ειδοποιήσεις ώστε το MediaSession να στοχεύει μόνο την εφαρμογή στο προσκήνιο. Αν είναι απενεργοποιημένο, επιτρέψτε πρώτα τις περιορισμένες ρυθμίσεις.</string>
     <string name="video_pause_notification_grant">Χορήγηση πρόσβασης ειδοποιήσεων</string>
@@ -1086,4 +1079,7 @@
     <string name="video_pause_permission_dialog_open">Άνοιγμα ρυθμίσεων</string>
     <string name="video_pause_permission_dialog_cancel">Ακύρωση</string>
     <string name="video_pause_permission_unavailable">Δεν ήταν δυνατό το άνοιγμα των ρυθμίσεων πρόσβασης ειδοποιήσεων σε αυτή τη συσκευή.</string>
+    <string name="recognition_multi_window_capture">Σάρωση μικρών παραθύρων και PiP</string>
+    <string name="recognition_multi_window_capture_hint">Κάνει λήψη ολόκληρης της οθόνης όταν είναι ανοιχτή η διαίρεση οθόνης, η εικόνα εντός εικόνας (PiP) ή ένα αιωρούμενο παράθυρο εφαρμογής.</string>
+    <string name="recognition_multi_window_capture_info">Από προεπιλογή στο Android 14+, το Screenlate καταγράφει μόνο το παράθυρο κάτω από το κουμπί ώστε να μην τρεμοπαίζουν οι επικαλύψεις. Έτσι μπορεί να χαθούν μικρά αιωρούμενα παράθυρα ή PiP όταν το κουμπί βρίσκεται πάνω από το φόντο.\n\nΌταν είναι ενεργό και εντοπίζονται πολλά παράθυρα εφαρμογών ή PiP, το Screenlate κρύβει στιγμιαία τις επικαλύψεις και καταγράφει όλη την οθόνη (~50 ms πιο αργό, ελαφρύ τρεμόπαιγμα).\n\nΟι γραμμές συστήματος και τα πλαϊνά πάνελ αγνοούνται, ώστε οι εφαρμογές πλήρους οθόνης να παραμένουν γρήγορες.</string>
 </resources>

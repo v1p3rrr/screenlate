@@ -27,7 +27,6 @@ import com.vpr.screenlate.overlay.settings.OverlaySettings
 import com.vpr.screenlate.overlay.settings.PopupAppearance
 import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import com.vpr.screenlate.overlay.settings.PopupAppearanceRepository
-import com.vpr.screenlate.overlay.settings.VideoPauseMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
@@ -199,8 +198,6 @@ class PopupAppearanceViewModel @Inject constructor(
     fun setVideoAutoPause(enabled: Boolean) = launch { overlaySettings.setVideoAutoPause(enabled) }
 
     fun setVideoAutoResume(enabled: Boolean) = launch { overlaySettings.setVideoAutoResume(enabled) }
-
-    fun setVideoPauseMode(mode: VideoPauseMode) = launch { overlaySettings.setVideoPauseMode(mode) }
 
     fun download(font: CatalogFont) = fonts.download(font)
 

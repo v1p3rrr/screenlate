@@ -1065,14 +1065,7 @@
     <string name="video_auto_pause_toggle">Tạm dừng khi kéo bong bóng</string>
     <string name="video_auto_pause_toggle_hint">Chụp ảnh màn hình sạch trước, rồi tạm dừng phát khi kéo bong bóng từ cạnh màn hình. Chạm bong bóng đang mở sẽ không tác động trình phát.</string>
     <string name="video_auto_resume_toggle">Tiếp tục khi trả về cạnh</string>
-    <string name="video_auto_resume_toggle_hint">Chỉ phát tiếp khi đưa bong bóng về cạnh nếu chính Screenlate đã tạm dừng, trình phát vẫn đang dừng và ứng dụng đó còn ở nền trước.</string>
-    <string name="video_pause_mode_label">Cách điều khiển</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Cả hai</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Chỉ tạm dừng trình phát ở nền trước qua phiên phương tiện; nhạc nền vẫn tiếp tục phát. Cần quyền truy cập thông báo.</string>
-    <string name="video_pause_mode_both_hint">Thử MediaSession cho trình phát ở nền trước trước, nếu không có phiên điều khiển được sẽ dùng AudioFocus.</string>
-    <string name="video_pause_mode_audio_focus_hint">Yêu cầu tiêu điểm âm thanh không cần quyền thông báo. Có thể dừng cả nhạc nền và một số trình phát sẽ bỏ qua.</string>
+    <string name="video_auto_resume_toggle_hint">Chỉ phát tiếp khi đưa bong bóng về cạnh nếu chính Screenlate đã tạm dừng và ứng dụng đó còn ở nền trước. Điều khiển phát thủ công (như bấm Phát) sẽ hủy tự động phát tiếp.</string>
     <string name="video_pause_notification_granted">Đã cấp quyền truy cập thông báo. Screenlate chỉ liệt kê phiên phương tiện đang chạy và không đọc thông báo.</string>
     <string name="video_pause_notification_missing">Cần quyền truy cập thông báo để MediaSession chỉ nhắm tới trình phát đang mở. Nếu bị khóa, hãy bật cài đặt bị hạn chế trong thông tin ứng dụng trước.</string>
     <string name="video_pause_notification_grant">Cấp quyền truy cập thông báo</string>
@@ -1081,4 +1074,7 @@
     <string name="video_pause_permission_dialog_open">Mở cài đặt</string>
     <string name="video_pause_permission_dialog_cancel">Hủy</string>
     <string name="video_pause_permission_unavailable">Không thể mở phần cài đặt quyền truy cập thông báo trên thiết bị này.</string>
+    <string name="recognition_multi_window_capture">Quét cửa sổ nhỏ và PiP</string>
+    <string name="recognition_multi_window_capture_hint">Chụp toàn màn hình khi đang mở chia đôi màn hình, hình trong hình (PiP) hoặc cửa sổ ứng dụng nổi.</string>
+    <string name="recognition_multi_window_capture_info">Mặc định trên Android 14+, Screenlate chỉ chụp một cửa sổ bên dưới bong bóng để lớp phủ không bị nháy. Điều này có thể bỏ sót cửa sổ nhỏ nổi hoặc PiP khi bong bóng nằm trên nền.\n\nKhi bật công tắc này và phát hiện nhiều cửa sổ ứng dụng hoặc PiP, Screenlate tạm ẩn lớp phủ rồi chụp toàn màn hình (chậm hơn ~50 ms, nháy nhẹ).\n\nThanh hệ thống, thanh bên và tiện ích được bỏ qua nên ứng dụng toàn màn hình vẫn nhanh.</string>
 </resources>

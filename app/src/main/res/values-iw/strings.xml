@@ -1089,17 +1089,10 @@
     <string name="sentence_recording_duration_decrease">הפחתת משך</string>
     <string name="sentence_recording_duration_increase">הגדלת משך</string>
     <string name="video_auto_pause_card_title">השהיה אוטומטית של וידאו</string>
-    <string name="video_auto_pause_toggle">השהיה במשיכת הכפתור</string>
+    <string name="video_auto_pause_toggle">השהיה במשיכת הבועה</string>
     <string name="video_auto_pause_toggle_hint">מצלם תחילה צילום מסך נקי ורק אז משהה את הנגינה כשמושכים את הבועה מהקצה. הקשה על בועה צפה אינה נוגעת בנגן.</string>
     <string name="video_auto_resume_toggle">המשך בהחזרה לקצה</string>
-    <string name="video_auto_resume_toggle_hint">מחדש את הנגינה בהחזרת הבועה לקצה רק אם Screenlate השהה אותה, הנגן נשאר מושהה ואותה אפליקציה עדיין בחזית.</string>
-    <string name="video_pause_mode_label">שיטת שליטה</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">שניהם</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">משהה רק את הנגן שבחזית דרך הפעלת המדיה שלו; מוזיקת רקע ממשיכה להתנגן. דורש גישה להתראות.</string>
-    <string name="video_pause_mode_both_hint">מנסה תחילה MediaSession לנגן שבחזית, ועובר ל-AudioFocus אם לא נמצאת הפעלת מדיה נשלטת.</string>
-    <string name="video_pause_mode_audio_focus_hint">מבקש מיקוד שמע ללא גישה להתראות. עלול לעצור גם מוזיקת רקע וחלק מהנגנים מתעלמים מבקשה זו.</string>
+    <string name="video_auto_resume_toggle_hint">מחדש את הנגינה בהחזרת הבועה לקצה רק אם Screenlate השהה אותה ואותה אפליקציה עדיין בחזית. שליטה ידנית בנגן (כמו לחיצה על הפעלה) מבטלת את החידוש האוטומטי.</string>
     <string name="video_pause_notification_granted">ניתנה גישה להתראות. Screenlate בודק רק הפעלות מדיה פעילות ולעולם אינו קורא התראות.</string>
     <string name="video_pause_notification_missing">דרושה גישה להתראות כדי ש-MediaSession ישלוט רק בנגן שבחזית. אם המתג חסום, אפשרו תחילה הגדרות מוגבלות בפרטי האפליקציה.</string>
     <string name="video_pause_notification_grant">מתן גישה להתראות</string>
@@ -1108,4 +1101,7 @@
     <string name="video_pause_permission_dialog_open">פתיחת הגדרות</string>
     <string name="video_pause_permission_dialog_cancel">ביטול</string>
     <string name="video_pause_permission_unavailable">לא ניתן לפתוח את הגדרות הגישה להתראות במכשיר זה.</string>
+    <string name="recognition_multi_window_capture">סריקת חלונות מוקטנים ו-PiP</string>
+    <string name="recognition_multi_window_capture_hint">מצלם את כל המסך כשפתוחים מסך מפוצל, תמונה-בתוך-תמונה (PiP) או חלון צף של אפליקציה.</string>
+    <string name="recognition_multi_window_capture_info">כברירת מחדל ב-Android 14+, Screenlate לוכד רק את החלון שמתחת לבועה כדי למנוע הבהוב של השכבות. לכן חלונות מוקטנים ו-PiP עלולים להתפספס כשהבועה מעל הרקע.\n\nכשהאפשרות פעילה ומזוהים כמה חלונות אפליקציות או PiP, Screenlate מסתיר לרגע את השכבות ולוכד את המסך כולו (איטי יותר בכ-50 אלפיות שנייה ועם הבהוב קל).\n\nשורות מערכת, סרגלי צד ויישומונים נזנחים כדי שאפליקציות במסך מלא יישארו מהירות.</string>
 </resources>

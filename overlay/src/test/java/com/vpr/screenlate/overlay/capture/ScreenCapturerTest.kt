@@ -1,9 +1,7 @@
 package com.vpr.screenlate.overlay.capture
 
 import android.accessibilityservice.AccessibilityService
-import android.view.Display
 import android.view.accessibility.AccessibilityEvent
-import android.view.accessibility.AccessibilityWindowInfo
 import com.google.common.truth.Truth.assertThat
 import java.util.concurrent.Executor
 import org.junit.Test
@@ -42,91 +40,45 @@ class ScreenCapturerTest {
     }
 
     @Test
-    fun `single fullscreen app with own overlay and system bars stays on window capture`() {
+    fun `single fullscreen app stays on single-window capture even when own windows exist`() {
         val windows = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.reader"),
-            window(type = AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY, pkg = "com.vpr.screenlate"),
-            window(type = AccessibilityWindowInfo.TYPE_SYSTEM, pkg = "com.android.systemui", bottom = 120),
-            window(type = AccessibilityWindowInfo.TYPE_INPUT_METHOD, pkg = "com.google.android.inputmethod.latin"),
+            appWindow(pkg = "org.example.reader"),
+            appWindow(pkg = "com.vpr.screenlate"),
         )
-        assertThat(detectMultiWindowCaptureReason(windows, "com.vpr.screenlate")).isNull()
+        assertThat(hasMultipleAppWindows(windows, "com.vpr.screenlate")).isFalse()
     }
 
     @Test
-    fun `multiple app windows or pip trigger display capture`() {
+    fun `multiple app windows or pip on default display trigger whole-display capture`() {
         val multi = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.bg"),
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.mini", right = 600, bottom = 900),
+            appWindow(pkg = "org.example.bg"),
+            appWindow(width = 600, height = 900, pkg = "org.example.mini"),
         )
-        assertThat(detectMultiWindowCaptureReason(multi, "com.vpr.screenlate")).isEqualTo("multi_app(2)")
+        assertThat(hasMultipleAppWindows(multi, "com.vpr.screenlate")).isTrue()
 
         val pip = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.video", isInPip = true),
+            appWindow(isInPip = true, pkg = "org.example.video"),
         )
-        assertThat(detectMultiWindowCaptureReason(pip, "com.vpr.screenlate")).isEqualTo("pip")
+        assertThat(hasMultipleAppWindows(pip, "com.vpr.screenlate")).isTrue()
     }
 
     @Test
-    fun `secondary display or floating oem popup triggers display capture while thin edge handle does not`() {
-        val thinHandle = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.app"),
-            window(type = AccessibilityWindowInfo.TYPE_SYSTEM, pkg = "com.vivo.sidebar", right = 36, bottom = 300),
+    fun `zero-sized app windows are ignored`() {
+        val emptySecond = listOf(
+            appWindow(pkg = "org.example.reader"),
+            appWindow(width = 0, height = 100, pkg = "org.example.ghost"),
         )
-        assertThat(detectMultiWindowCaptureReason(thinHandle, "com.vpr.screenlate")).isNull()
-
-        val workbench = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.app"),
-            window(type = AccessibilityWindowInfo.TYPE_SYSTEM, pkg = "com.vivo.smartmultiwindow", right = 700, bottom = 900),
-        )
-        assertThat(detectMultiWindowCaptureReason(workbench, "com.vpr.screenlate")).isEqualTo("floating_SYS")
-
-        val secondary = listOf(
-            window(type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.app"),
-            window(displayId = 2, type = AccessibilityWindowInfo.TYPE_APPLICATION, pkg = "org.example.mini"),
-        )
-        assertThat(detectMultiWindowCaptureReason(secondary, "com.vpr.screenlate")).isEqualTo("other_display(2)")
+        assertThat(hasMultipleAppWindows(emptySecond, "com.vpr.screenlate")).isFalse()
     }
 
-    @Test
-    fun `window snapshot log format includes geometry and omits text`() {
-        val formatted = window(
-            displayId = 0,
-            id = 7,
-            type = AccessibilityWindowInfo.TYPE_APPLICATION,
-            layer = 3,
-            right = 800,
-            bottom = 1200,
-            isActive = true,
-            isInPip = true,
-            pkg = "com.example.player",
-        ).formatForLog()
-        assertThat(formatted).isEqualTo("d0:id=7 type=APP layer=3 [0,0-800,1200] active pip pkg=com.example.player")
-    }
-
-    private fun window(
-        displayId: Int = Display.DEFAULT_DISPLAY,
-        id: Int = 1,
-        type: Int,
-        layer: Int = 0,
-        left: Int = 0,
-        top: Int = 0,
-        right: Int = 1080,
-        bottom: Int = 2400,
-        isActive: Boolean = false,
-        isFocused: Boolean = false,
+    private fun appWindow(
+        width: Int = 1080,
+        height: Int = 2400,
         isInPip: Boolean = false,
         pkg: String? = null,
-    ) = WindowSnapshot(
-        displayId = displayId,
-        id = id,
-        type = type,
-        layer = layer,
-        left = left,
-        top = top,
-        right = right,
-        bottom = bottom,
-        isActive = isActive,
-        isFocused = isFocused,
+    ) = AppWindowSnapshot(
+        width = width,
+        height = height,
         isInPip = isInPip,
         packageName = pkg,
     )

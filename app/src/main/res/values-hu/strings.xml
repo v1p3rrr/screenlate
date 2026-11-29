@@ -1070,14 +1070,7 @@
     <string name="video_auto_pause_toggle">Szünet kihúzáskor</string>
     <string name="video_auto_pause_toggle_hint">Először tiszta képernyőképet készít, majd a gomb szélről való kihúzásakor szünetelteti a lejátszást. A lebegő gombra koppintás nem érinti a lejátszót.</string>
     <string name="video_auto_resume_toggle">Folytatás visszatéréskor</string>
-    <string name="video_auto_resume_toggle_hint">A gomb szélre való visszatérésekor csak akkor folytatja, ha a Screenlate állította meg, szünetelve maradt, és ugyanaz az alkalmazás van elöl.</string>
-    <string name="video_pause_mode_label">Vezérlés módja</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Mindkettő</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Csak az előtérben lévő lejátszót szünetelteti az aktív médiamunkamenetén keresztül; a háttérzene tovább szól. Értesítési hozzáférés szükséges.</string>
-    <string name="video_pause_mode_both_hint">Először a MediaSessiont próbálja az előtérben lévő lejátszóhoz, és AudioFocusra vált, ha nincs vezérelhető munkamenet.</string>
-    <string name="video_pause_mode_audio_focus_hint">Értesítési hozzáférés nélkül kér hangfókuszt. A háttérzenét is megállíthatja, és egyes lejátszók figyelmen kívül hagyják.</string>
+    <string name="video_auto_resume_toggle_hint">A gomb szélre történő visszahúzásakor csak akkor folytatja, ha a Screenlate állította meg, és ugyanaz az alkalmazás van elöl. A kézi vezérlés (pl. Lejátszás megnyomása) törli az automatikus folytatást.</string>
     <string name="video_pause_notification_granted">Értesítési hozzáférés megadva. A Screenlate csak az aktív médiamunkameneteket kéri le, és sosem olvassa az értesítéseket.</string>
     <string name="video_pause_notification_missing">Értesítési hozzáférés szükséges, hogy a MediaSession csak a látható lejátszót kezelje. Ha le van tiltva, előbb engedélyezd a korlátozott beállításokat az alkalmazásadatoknál.</string>
     <string name="video_pause_notification_grant">Értesítési hozzáférés megadása</string>
@@ -1086,4 +1079,7 @@
     <string name="video_pause_permission_dialog_open">Beállítások megnyitása</string>
     <string name="video_pause_permission_dialog_cancel">Mégse</string>
     <string name="video_pause_permission_unavailable">Nem sikerült megnyitni az értesítési hozzáférés beállításait ezen az eszközön.</string>
+    <string name="recognition_multi_window_capture">Miniablakok és PiP beolvasása</string>
+    <string name="recognition_multi_window_capture_hint">A teljes képernyőt rögzíti, ha osztott képernyő, kép a képben (PiP) vagy lebegő alkalmazásablak van nyitva.</string>
+    <string name="recognition_multi_window_capture_info">Android 14+ rendszeren a Screenlate alapértelmezetten csak a gomb alatti egyetlen ablakot rögzíti, így a rátétek nem villognak. Emiatt a lebegő miniablakok és a PiP kimaradhatnak, ha a gomb a háttér felett van.\n\nHa ez be van kapcsolva, és több alkalmazásablak vagy PiP észlelhető, a Screenlate egy pillanatra elrejti a rátéteket, és a teljes kijelzőt rögzíti (~50 ms-mal lassabb, enyhe villanás).\n\nA rendszersávokat, oldalsó dokkokat és widgeteket figyelmen kívül hagyja, így a teljes képernyős alkalmazások gyorsak maradnak.</string>
 </resources>

@@ -1130,14 +1130,7 @@
     <string name="video_auto_pause_toggle">إيقاف مؤقت عند سحب الفقاعة</string>
     <string name="video_auto_pause_toggle_hint">يلتقط لقطة شاشة نظيفة أولًا ثم يوقف التشغيل مؤقتًا عند سحب الفقاعة من الحافة. النقر على الفقاعة العائمة لا يؤثر في التشغيل.</string>
     <string name="video_auto_resume_toggle">استئناف عند الإرجاع للحافة</string>
-    <string name="video_auto_resume_toggle_hint">يستأنف التشغيل عند إعادة الفقاعة إلى الحافة فقط إذا كان Screenlate قد أوقفه وبقي متوقفًا والتطبيق نفسه في المقدمة.</string>
-    <string name="video_pause_mode_label">طريقة التحكم</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">كلاهما</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">يوقف المشغّل النشط في المقدمة فقط عبر جلسة الوسائط؛ تستمر الموسيقى في الخلفية. يتطلب إذن الوصول للإشعارات.</string>
-    <string name="video_pause_mode_both_hint">يجرّب MediaSession للمشغّل الأمامي أولًا، ويعود إلى AudioFocus عند عدم العثور على جلسة قابلة للتحكم.</string>
-    <string name="video_pause_mode_audio_focus_hint">يطلب تركيز الصوت دون إذن الإشعارات. قد يوقف موسيقى الخلفية أيضًا وتُهمله بعض المشغّلات.</string>
+    <string name="video_auto_resume_toggle_hint">يستأنف التشغيل عند إعادة الفقاعة إلى الحافة فقط إذا كان Screenlate قد أوقفه وبقي التطبيق نفسه في المقدمة. يؤدي التحكم اليدوي بالتشغيل (مثل الضغط على تشغيل) إلى إلغاء الاستئناف التلقائي.</string>
     <string name="video_pause_notification_granted">تم منح إذن الوصول إلى الإشعارات. يسرد Screenlate جلسات الوسائط النشطة فقط ولا يقرأ الإشعارات أبدًا.</string>
     <string name="video_pause_notification_missing">يلزم إذن الوصول إلى الإشعارات كي يستهدف MediaSession المشغّل الأمامي فقط. إذا كان معطلًا فاسمح بالإعدادات المقيدة من معلومات التطبيق أولًا.</string>
     <string name="video_pause_notification_grant">منح إذن الإشعارات</string>
@@ -1146,4 +1139,7 @@
     <string name="video_pause_permission_dialog_open">فتح الإعدادات</string>
     <string name="video_pause_permission_dialog_cancel">إلغاء</string>
     <string name="video_pause_permission_unavailable">تعذّر فتح إعدادات الوصول إلى الإشعارات على هذا الجهاز.</string>
+    <string name="recognition_multi_window_capture">مسح النوافذ المصغّرة وصورة داخل صورة</string>
+    <string name="recognition_multi_window_capture_hint">يلتقط الشاشة كاملةً عند فتح تقسيم الشاشة أو وضع صورة داخل صورة (PiP) أو نافذة تطبيق عائمة.</string>
+    <string name="recognition_multi_window_capture_info">افتراضيًا على Android 14+، يلتقط Screenlate النافذة الواحدة أسفل الفقاعة فقط كي لا تومض العناصر العائمة. قد يؤدي ذلك إلى عدم ظهور النوافذ المصغّرة أو صورة داخل صورة عندما تكون الفقاعة فوق الخلفية.\n\nعند تفعيل هذا الخيار واكتشاف عدة نوافذ تطبيقات أو وضع PiP، يُخفي Screenlate عناصره العائمة للحظة ويلتقط الشاشة كاملةً بدلًا من ذلك (أبطأ بنحو 50 مللي ثانية مع وميض خفيف).\n\nتُتجاهل أشرطة النظام والأرصفة الجانبية والأدوات العائمة، لذا تحتفظ التطبيقات بملء الشاشة بالالتقاط السريع لنافذة واحدة.</string>
 </resources>

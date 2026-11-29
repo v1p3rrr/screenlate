@@ -31,7 +31,6 @@ import com.vpr.screenlate.languages.ShownLanguage
 import com.vpr.screenlate.overlay.SentenceRecordingControl
 import com.vpr.screenlate.overlay.settings.OverlaySettings
 import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
-import com.vpr.screenlate.overlay.settings.VideoPauseMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -137,10 +136,6 @@ class AudioSettingsViewModel @Inject constructor(
 
     fun setVideoAutoResume(enabled: Boolean) {
         viewModelScope.launch { overlaySettings.setVideoAutoResume(enabled) }
-    }
-
-    fun setVideoPauseMode(mode: VideoPauseMode) {
-        viewModelScope.launch { overlaySettings.setVideoPauseMode(mode) }
     }
 
     /** Whether a transcription dictionary of the shown language is installed. */

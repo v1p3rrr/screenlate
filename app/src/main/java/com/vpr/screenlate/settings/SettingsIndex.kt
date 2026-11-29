@@ -1,6 +1,7 @@
 package com.vpr.screenlate.settings
 
 import android.content.Context
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.vpr.screenlate.R
@@ -295,7 +296,7 @@ object SettingsIndex {
             summaryRes = R.string.video_auto_pause_toggle_hint,
             sectionRes = R.string.audio_title,
             iconRes = R.drawable.ic_volume_up,
-            keywords = listOf("video", "pause", "resume", "media session", "audio focus"),
+            keywords = listOf("video", "pause", "resume", "media session"),
         ),
 
         // Popup
@@ -305,7 +306,7 @@ object SettingsIndex {
             summaryRes = R.string.video_auto_pause_toggle_hint,
             sectionRes = R.string.popup_settings_title,
             iconRes = R.drawable.ic_web_asset,
-            keywords = listOf("video", "pause", "resume", "media session", "audio focus"),
+            keywords = listOf("video", "pause", "resume", "media session"),
         ),
         SettingsIndexItem(
             page = SettingsPage.POPUP,
@@ -502,7 +503,20 @@ object SettingsIndex {
             iconRes = R.drawable.ic_info,
             keywords = listOf("libraries", "notices", "licenses"),
         ),
-    ).let { list -> list + AboutDiagnosticsSupport.searchIndexItems() }
+    ).let { list ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            list + SettingsIndexItem(
+                page = SettingsPage.RECOGNITION,
+                titleRes = R.string.recognition_multi_window_capture,
+                summaryRes = R.string.recognition_multi_window_capture_hint,
+                sectionRes = R.string.recognition_title,
+                iconRes = R.drawable.ic_document_scanner,
+                keywords = listOf("pip", "mini window", "split screen", "floating"),
+            )
+        } else {
+            list
+        }
+    }.let { list -> list + AboutDiagnosticsSupport.searchIndexItems() }
 
     private val DIACRITICS = "\\p{M}+".toRegex()
 

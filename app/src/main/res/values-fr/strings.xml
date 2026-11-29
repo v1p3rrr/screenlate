@@ -1091,14 +1091,7 @@
     <string name="video_auto_pause_toggle">Mettre en pause à la sortie</string>
     <string name="video_auto_pause_toggle_hint">Prend d’abord une capture nette, puis met la lecture en pause en tirant la bulle depuis le bord. Toucher la bulle flottante ne modifie pas la lecture.</string>
     <string name="video_auto_resume_toggle">Reprendre au retour au bord</string>
-    <string name="video_auto_resume_toggle_hint">Reprend la lecture au retour au bord uniquement si Screenlate a mis en pause, si la lecture est restée en pause et si la même appli est au premier plan.</string>
-    <string name="video_pause_mode_label">Méthode de contrôle</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Les deux</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Met en pause uniquement le lecteur actif au premier plan via sa session média ; la musique en arrière-plan continue. Accès aux notifications requis.</string>
-    <string name="video_pause_mode_both_hint">Essaie d’abord MediaSession pour le lecteur au premier plan, puis utilise AudioFocus si aucune session contrôlable n’est trouvée.</string>
-    <string name="video_pause_mode_audio_focus_hint">Demande le focus audio sans accès aux notifications. Peut aussi couper la musique en arrière-plan et certains lecteurs l’ignorent.</string>
+    <string name="video_auto_resume_toggle_hint">Reprend la lecture au retour de la bulle au bord uniquement si Screenlate l’a mise en pause et si la même appli est au premier plan. Toute commande manuelle (p. ex. appuyer sur Lecture) annule la reprise automatique.</string>
     <string name="video_pause_notification_granted">Accès aux notifications accordé. Screenlate liste uniquement les sessions média actives sans jamais lire les notifications.</string>
     <string name="video_pause_notification_missing">L’accès aux notifications est requis pour que MediaSession ne cible que le lecteur visible. Si désactivé, autorisez d’abord les paramètres restreints.</string>
     <string name="video_pause_notification_grant">Autoriser l’accès aux notifications</string>
@@ -1107,4 +1100,7 @@
     <string name="video_pause_permission_dialog_open">Ouvrir les paramètres</string>
     <string name="video_pause_permission_dialog_cancel">Annuler</string>
     <string name="video_pause_permission_unavailable">Impossible d’ouvrir les paramètres d’accès aux notifications sur cet appareil.</string>
+    <string name="recognition_multi_window_capture">Analyser les mini-fenêtres et le PiP</string>
+    <string name="recognition_multi_window_capture_hint">Capture tout l’écran lorsque l’écran partagé, l’incrustation vidéo (PiP) ou une fenêtre flottante est ouverte.</string>
+    <string name="recognition_multi_window_capture_info">Par défaut sous Android 14+, Screenlate ne capture que la fenêtre sous la bulle afin d’éviter tout clignotement. Les mini-fenêtres flottantes et le PiP peuvent donc être manqués quand la bulle repose sur l’arrière-plan.\n\nLorsque cette option est activée et que plusieurs fenêtres d’appli ou un PiP sont détectés, Screenlate masque brièvement ses superpositions et capture tout l’écran (~50 ms plus lent, léger clignotement).\n\nLes barres système, panneaux latéraux et widgets sont ignorés afin que le plein écran reste rapide.</string>
 </resources>

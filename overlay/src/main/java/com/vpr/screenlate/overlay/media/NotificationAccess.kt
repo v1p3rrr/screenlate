@@ -12,9 +12,11 @@ import androidx.core.app.NotificationManagerCompat
 
 /** Checks and opens system notification-listener access needed for [ScreenlateNotificationListenerService]. */
 object NotificationAccess {
+    /** Returns the component name of [ScreenlateNotificationListenerService] for platform listener queries. */
     fun componentName(context: Context): ComponentName =
         ComponentName(context.applicationContext, ScreenlateNotificationListenerService::class.java)
 
+    /** Returns whether system notification-listener access is currently enabled for Screenlate. */
     fun isGranted(context: Context): Boolean {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
             val nm = context.getSystemService(NotificationManager::class.java)
