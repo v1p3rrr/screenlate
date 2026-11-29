@@ -1115,10 +1115,10 @@
     <string name="sentence_recording_duration_decrease">Zmniejsz czas trwania</string>
     <string name="sentence_recording_duration_increase">Zwiększ czas trwania</string>
     <string name="video_auto_pause_card_title">Auto-pauza wideo</string>
-    <string name="video_auto_pause_toggle">Wstrzymuj przy wyciągnięciu</string>
-    <string name="video_auto_pause_toggle_hint">Najpierw robi czysty zrzut ekranu, a potem wstrzymuje odtwarzanie po wyciągnięciu przycisku od krawędzi. Stuknięcie otwartego przycisku nie zatrzymuje wideo.</string>
+    <string name="video_auto_pause_toggle">Wstrzymuj przy wyciągnięciu dymka</string>
+    <string name="video_auto_pause_toggle_hint">Najpierw robi czysty zrzut ekranu, a potem wstrzymuje odtwarzanie po wyciągnięciu dymka od krawędzi. Stuknięcie otwartego dymka nie zatrzymuje wideo.</string>
     <string name="video_auto_resume_toggle">Wznawiaj przy odłożeniu do krawędzi</string>
-    <string name="video_auto_resume_toggle_hint">Wznawia po odłożeniu przycisku do krawędzi tylko wtedy, gdy Screenlate wstrzymał odtwarzanie, nadal trwa pauza i ta sama aplikacja jest na ekranie.</string>
+    <string name="video_auto_resume_toggle_hint">Wznawia po odłożeniu dymka do krawędzi tylko wtedy, gdy Screenlate wstrzymał odtwarzanie, nadal trwa pauza i ta sama aplikacja jest na ekranie.</string>
     <string name="video_pause_mode_label">Metoda sterowania</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">Obie</string>
@@ -1129,4 +1129,9 @@
     <string name="video_pause_notification_granted">Dostęp do powiadomień przyznany. Screenlate odczytuje wyłącznie listę aktywnych sesji mediów i nie czyta powiadomień.</string>
     <string name="video_pause_notification_missing">Dostęp do powiadomień jest wymagany, aby MediaSession sterował tylko widocznym odtwarzaczem. Jeśli jest zablokowany, najpierw zezwól na ustawienia ograniczone.</string>
     <string name="video_pause_notification_grant">Przyznaj dostęp do powiadomień</string>
+    <string name="video_pause_permission_dialog_title">Wymagany dostęp do powiadomień</string>
+    <string name="video_pause_permission_dialog_body">Screenlate używa dostępu do powiadomień wyłącznie do odczytu aktywnych sesji mediów na ekranie i nigdy nie czyta powiadomień.\n\nJeśli przełącznik jest wyszarzony w Androidzie 13–15, najpierw włącz opcję „Zezwól na ustawienia ograniczone” w informacjach o aplikacji.</string>
+    <string name="video_pause_permission_dialog_open">Otwórz ustawienia</string>
+    <string name="video_pause_permission_dialog_cancel">Anuluj</string>
+    <string name="video_pause_permission_unavailable">Nie udało się otworzyć ustawień dostępu do powiadomień na tym urządzeniu.</string>
 </resources>

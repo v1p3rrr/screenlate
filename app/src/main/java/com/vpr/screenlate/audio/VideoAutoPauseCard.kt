@@ -1,9 +1,12 @@
 package com.vpr.screenlate.audio
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -37,6 +40,8 @@ fun VideoAutoPauseCard(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var notificationAccessGranted by remember(context) { mutableStateOf(NotificationAccess.isGranted(context)) }
+    var showPermissionDialog by remember { mutableStateOf(false) }
+
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -47,11 +52,22 @@ fun VideoAutoPauseCard(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    fun openNotificationSettings() {
+        if (!NotificationAccess.openSettings(context)) {
+            Toast.makeText(context, R.string.video_pause_permission_unavailable, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     SectionCard(title = stringResource(R.string.video_auto_pause_card_title)) {
         SwitchRow(
             label = stringResource(R.string.video_auto_pause_toggle),
             checked = settings.videoAutoPause,
-            onChange = onAutoPauseChange,
+            onChange = { enabled ->
+                onAutoPauseChange(enabled)
+                if (enabled && !notificationAccessGranted && settings.videoPauseMode != VideoPauseMode.AUDIO_FOCUS) {
+                    showPermissionDialog = true
+                }
+            },
             hint = stringResource(R.string.video_auto_pause_toggle_hint),
         )
         SwitchRow(
@@ -79,6 +95,7 @@ fun VideoAutoPauseCard(
             },
             onSelect = onPauseModeChange,
             enabled = settings.videoAutoPause,
+            compact = true,
         )
         Hint(
             stringResource(
@@ -89,13 +106,13 @@ fun VideoAutoPauseCard(
                 },
             ),
         )
-        if (settings.videoPauseMode != VideoPauseMode.AUDIO_FOCUS) {
+        if (settings.videoAutoPause && settings.videoPauseMode != VideoPauseMode.AUDIO_FOCUS) {
             if (notificationAccessGranted) {
                 Hint(stringResource(R.string.video_pause_notification_granted))
             } else {
                 Hint(stringResource(R.string.video_pause_notification_missing))
                 OutlinedButton(
-                    onClick = { NotificationAccess.openSettings(context) },
+                    onClick = { openNotificationSettings() },
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(
@@ -105,5 +122,28 @@ fun VideoAutoPauseCard(
                 }
             }
         }
+    }
+
+    if (showPermissionDialog) {
+        AlertDialog(
+            onDismissRequest = { showPermissionDialog = false },
+            title = { Text(stringResource(R.string.video_pause_permission_dialog_title)) },
+            text = { Text(stringResource(R.string.video_pause_permission_dialog_body)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showPermissionDialog = false
+                        openNotificationSettings()
+                    },
+                ) {
+                    Text(stringResource(R.string.video_pause_permission_dialog_open))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPermissionDialog = false }) {
+                    Text(stringResource(R.string.video_pause_permission_dialog_cancel))
+                }
+            },
+        )
     }
 }

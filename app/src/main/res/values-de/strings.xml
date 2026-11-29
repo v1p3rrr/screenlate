@@ -1103,4 +1103,9 @@
     <string name="video_pause_notification_granted">Benachrichtigungszugriff erteilt. Screenlate fragt nur aktive Mediensitzungen ab und liest keine Benachrichtigungen.</string>
     <string name="video_pause_notification_missing">Benachrichtigungszugriff ist nötig, damit MediaSession nur den Vordergrund-Player steuert. Falls deaktiviert, erlaube zuerst eingeschränkte Einstellungen in der App-Info.</string>
     <string name="video_pause_notification_grant">Benachrichtigungszugriff erteilen</string>
+    <string name="video_pause_permission_dialog_title">Benachrichtigungszugriff erforderlich</string>
+    <string name="video_pause_permission_dialog_body">Screenlate nutzt den Benachrichtigungszugriff nur, um aktive Mediensitzungen des sichtbaren Players abzufragen, und liest niemals Benachrichtigungen.\n\nFalls der Schalter unter Android 13–15 ausgegraut ist, erlaube zuerst „Eingeschränkte Einstellungen zulassen“ in der App-Info.</string>
+    <string name="video_pause_permission_dialog_open">Einstellungen öffnen</string>
+    <string name="video_pause_permission_dialog_cancel">Abbrechen</string>
+    <string name="video_pause_permission_unavailable">Die Benachrichtigungseinstellungen konnten auf diesem Gerät nicht geöffnet werden.</string>
 </resources>

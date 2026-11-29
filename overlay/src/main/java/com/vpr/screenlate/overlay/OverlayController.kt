@@ -185,6 +185,7 @@ class OverlayController(
     private val recordingSettings: RecordingSettingsRepository? = null,
     private val videoAutoPause: VideoAutoPauseController = VideoAutoPauseController.create(service),
     private val foregroundPackageProvider: () -> String? = { null },
+    private val visiblePackagesProvider: () -> List<String> = { emptyList() },
     private val scope: CoroutineScope,
 ) {
     /** Anki and audio dependencies, grouped to keep the constructor short. */
@@ -522,18 +523,21 @@ class OverlayController(
     fun onForegroundApp(packageName: String) {
         if (packageName == foregroundPackage) return
         foregroundPackage = packageName
-        videoAutoPause.onForegroundAppChanged(packageName, service.packageName)
+        videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(packageName), service.packageName)
         bubbleMenu.dismiss()
         applySettings(settings)
     }
 
     private fun currentForegroundPackage(): String? =
-        foregroundPackage ?: foregroundPackageProvider()?.also { foregroundPackage = it }
+        foregroundPackageProvider()?.also { foregroundPackage = it } ?: foregroundPackage
+
+    private fun currentVisiblePackages(fallback: String? = currentForegroundPackage()): List<String> =
+        visiblePackagesProvider().ifEmpty { listOfNotNull(fallback) }
 
     private fun pausePlayerAfterPullOut() {
         if (!settings.videoAutoPause) return
         videoAutoPause.onPullOutPause(
-            foregroundPackage = currentForegroundPackage(),
+            targetPackages = currentVisiblePackages(),
             ownPackage = service.packageName,
             mode = settings.videoPauseMode,
             autoResumeEnabled = settings.videoAutoResume,
@@ -583,10 +587,14 @@ class OverlayController(
             it.copy(textSource = new.textSource.name, ocrMode = new.effectiveOcrEngines(offlineMode).name,
                 reduceOcrLoad = new.ocrSaving, hideOnOutsideTap = new.hideOnOutsideTap)
         }
+        if (previous.videoAutoPause && !new.videoAutoPause) {
+            videoAutoPause.release()
+        }
         if (popup.hideOnOutsideTap != new.hideOnOutsideTap && attached) {
             // Rebuild only on a mode change to insert/remove the backdrop below the popup and bubble.
             // Closing the scan retains the page and OCR models; ordinary popup opens keep their windows.
             closeScan()
+            videoAutoPause.release()
             detachWindows()
             state = State.DOCKED
         }
@@ -874,6 +882,7 @@ class OverlayController(
      * the bars, which moves the dock. Not while the bubble is touched: it would jump under the finger.
      */
     fun onWindowsChanged() {
+        videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(), service.packageName)
         if (attached && state == State.DOCKED && !touching) placeDocked()
     }
 
@@ -913,7 +922,7 @@ class OverlayController(
         dockOnRelease = false
         closeScan()
         if (wasFloating) {
-            videoAutoPause.onDock(currentForegroundPackage(), settings.videoAutoResume)
+            videoAutoPause.onDock(currentVisiblePackages(), settings.videoAutoResume)
         }
         takeActiveLanguage()
         haptic()

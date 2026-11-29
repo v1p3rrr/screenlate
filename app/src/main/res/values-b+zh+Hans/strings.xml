@@ -1076,10 +1076,10 @@
     <string name="sentence_recording_duration_decrease">缩短时长</string>
     <string name="sentence_recording_duration_increase">延长时间</string>
     <string name="video_auto_pause_card_title">视频自动暂停</string>
-    <string name="video_auto_pause_toggle">拖出按钮时暂停</string>
-    <string name="video_auto_pause_toggle_hint">从边缘拖出悬浮按钮时，先截取干净画面再暂停播放。点按已展开的悬浮按钮不会影响播放。</string>
+    <string name="video_auto_pause_toggle">拖出悬浮球时暂停</string>
+    <string name="video_auto_pause_toggle_hint">从边缘拖出悬浮球时，先截取干净画面再暂停播放。点按已展开的悬浮球不会影响播放。</string>
     <string name="video_auto_resume_toggle">放回边缘时恢复播放</string>
-    <string name="video_auto_resume_toggle_hint">仅当由 Screenlate 暂停、播放器保持暂停且同一应用仍在前台时，放回边缘才继续播放。</string>
+    <string name="video_auto_resume_toggle_hint">仅当由 Screenlate 暂停、播放器保持暂停且同一应用仍在前台时，将悬浮球放回边缘才继续播放。</string>
     <string name="video_pause_mode_label">控制方式</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">两者</string>
@@ -1090,4 +1090,9 @@
     <string name="video_pause_notification_granted">已授予通知访问权限。Screenlate 仅获取活动媒体会话列表，从不读取通知内容。</string>
     <string name="video_pause_notification_missing">需要通知访问权限才能让 MediaSession 仅控制前台播放器。若开关灰显，请先在应用信息中允许受限设置。</string>
     <string name="video_pause_notification_grant">授予通知访问权限</string>
+    <string name="video_pause_permission_dialog_title">需要通知访问权限</string>
+    <string name="video_pause_permission_dialog_body">Screenlate 仅通过通知访问权限读取当前屏幕播放器的活动媒体会话，绝不会读取任何通知内容。\n\n如果在 Android 13–15 上开关呈灰色，请先在“应用信息 → ⋮ → 允许受限设置”中启用。</string>
+    <string name="video_pause_permission_dialog_open">打开设置</string>
+    <string name="video_pause_permission_dialog_cancel">取消</string>
+    <string name="video_pause_permission_unavailable">无法在此设备上打开通知访问权限设置。</string>
 </resources>

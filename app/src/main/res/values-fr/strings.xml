@@ -1116,4 +1116,9 @@
     <string name="video_pause_notification_granted">Accès aux notifications accordé. Screenlate liste uniquement les sessions média actives sans jamais lire les notifications.</string>
     <string name="video_pause_notification_missing">L’accès aux notifications est requis pour que MediaSession ne cible que le lecteur visible. Si désactivé, autorisez d’abord les paramètres restreints.</string>
     <string name="video_pause_notification_grant">Autoriser l’accès aux notifications</string>
+    <string name="video_pause_permission_dialog_title">Accès aux notifications requis</string>
+    <string name="video_pause_permission_dialog_body">Screenlate utilise l’accès aux notifications uniquement pour lister les sessions média actives du lecteur à l’écran et ne lit jamais les notifications.\n\nSi le bouton est grisé sous Android 13–15, autorisez d’abord les paramètres restreints dans Infos sur l’appli.</string>
+    <string name="video_pause_permission_dialog_open">Ouvrir les paramètres</string>
+    <string name="video_pause_permission_dialog_cancel">Annuler</string>
+    <string name="video_pause_permission_unavailable">Impossible d’ouvrir les paramètres d’accès aux notifications sur cet appareil.</string>
 </resources>

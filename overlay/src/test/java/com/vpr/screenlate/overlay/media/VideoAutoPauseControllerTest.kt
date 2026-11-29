@@ -8,7 +8,6 @@ class VideoAutoPauseControllerTest {
 
     private class FakeSession(
         override val packageName: String,
-        override val tokenKey: Any = packageName,
         playing: Boolean = true,
         paused: Boolean = false,
         override val canPause: Boolean = true,
@@ -70,6 +69,11 @@ class VideoAutoPauseControllerTest {
     private class FakeAudioFocusRequester(var granted: Boolean = true) : PlatformAudioFocusRequester {
         val requests = mutableListOf<Boolean>()
         var abandonCount = 0
+        private var listener: (() -> Unit)? = null
+
+        override fun setFocusLostListener(listener: (() -> Unit)?) {
+            this.listener = listener
+        }
 
         override fun request(transient: Boolean): Boolean {
             requests += transient
@@ -79,13 +83,17 @@ class VideoAutoPauseControllerTest {
         override fun abandon() {
             abandonCount++
         }
+
+        fun simulateFocusLoss() {
+            listener?.invoke()
+        }
     }
 
     private val ownPackage = "com.vpr.screenlate.debug"
 
     @Test
     fun `media session mode pauses only foreground player and leaves background music playing`() {
-        val music = FakeSession(packageName = "com.music.app", playing = true)
+        val music = FakeSession(packageName = "com.spotify.music", playing = true)
         val player = FakeSession(packageName = "com.google.android.youtube", playing = true)
         val source = FakeSessionSource(list = listOf(music, player))
         val focus = FakeAudioFocusRequester()
@@ -105,11 +113,38 @@ class VideoAutoPauseControllerTest {
     }
 
     @Test
+    fun `media session targets visible PiP player when foreground app has no active player and keeps background music playing`() {
+        val music = FakeSession(packageName = "com.spotify.music", playing = true)
+        val pipYoutube = FakeSession(packageName = "com.google.android.youtube", playing = true)
+        val controller = VideoAutoPauseController(
+            FakeSessionSource(list = listOf(music, pipYoutube)),
+            FakeAudioFocusRequester(),
+        )
+
+        val outcome = controller.onPullOutPause(
+            targetPackages = listOf("com.android.chrome", "com.google.android.youtube"),
+            ownPackage = ownPackage,
+            mode = VideoPauseMode.MEDIA_SESSION,
+            autoResumeEnabled = true,
+        )
+
+        assertThat(outcome).isEqualTo(PauseOutcome.PAUSED_MEDIA_SESSION)
+        assertThat(pipYoutube.pauseCount).isEqualTo(1)
+        assertThat(music.pauseCount).isEqualTo(0)
+
+        // Switching the full-screen app behind PiP keeps PiP ownership while PiP stays visible.
+        controller.onVisiblePackagesChanged(listOf("com.notes.app", "com.google.android.youtube"), ownPackage)
+        assertThat(controller.onDock(listOf("com.notes.app", "com.google.android.youtube"), autoResumeEnabled = true))
+            .isEqualTo(ResumeOutcome.RESUMED_MEDIA_SESSION)
+        assertThat(pipYoutube.playCount).isEqualTo(1)
+    }
+
+    @Test
     fun `media session skips unpausable or paused sessions and picks first active pausable in priority order`() {
-        val liveStream = FakeSession(packageName = "com.player", tokenKey = "live", playing = true, canPause = false)
-        val preview = FakeSession(packageName = "com.player", tokenKey = "preview", playing = false, paused = true)
-        val video = FakeSession(packageName = "com.player", tokenKey = "main", playing = true, canPause = true)
-        val backup = FakeSession(packageName = "com.player", tokenKey = "backup", playing = true, canPause = true)
+        val liveStream = FakeSession(packageName = "com.player", playing = true, canPause = false)
+        val preview = FakeSession(packageName = "com.player", playing = false, paused = true)
+        val video = FakeSession(packageName = "com.player", playing = true, canPause = true)
+        val backup = FakeSession(packageName = "com.player", playing = true, canPause = true)
         val controller = VideoAutoPauseController(
             FakeSessionSource(list = listOf(liveStream, preview, video, backup)),
             FakeAudioFocusRequester(),
@@ -169,17 +204,14 @@ class VideoAutoPauseControllerTest {
         val controller = VideoAutoPauseController(FakeSessionSource(list = listOf(player)), FakeAudioFocusRequester())
 
         controller.onPullOutPause("org.videolan.vlc", ownPackage, VideoPauseMode.MEDIA_SESSION, autoResumeEnabled = true)
-        // Stale PLAYING callback from before remote pause arrived: should NOT drop ownership yet.
         player.observers.toList().forEach { it.onPlaybackStateChanged(isPlaying = true, isPaused = false) }
         assertThat(controller.hasActivePauseOwnership).isTrue()
 
-        // Remote pause arrives:
         player.isPlaying = false
         player.isPaused = true
         player.observers.toList().forEach { it.onPlaybackStateChanged(isPlaying = false, isPaused = true) }
         assertThat(controller.hasActivePauseOwnership).isTrue()
 
-        // Now manual Play arrives: ownership invalidates.
         player.simulateManualPlay()
         assertThat(controller.hasActivePauseOwnership).isFalse()
     }
@@ -244,22 +276,30 @@ class VideoAutoPauseControllerTest {
     }
 
     @Test
-    fun `audio focus uses permanent gain when autoResume is disabled and abandons safely on dock`() {
+    fun `audio focus loss invalidates ownership and dock abandons leaked focus in all edge branches`() {
         val focus = FakeAudioFocusRequester()
         val controller = VideoAutoPauseController(FakeSessionSource(), focus)
 
-        val pauseOutcome = controller.onPullOutPause(
-            foregroundPackage = "com.browser",
-            ownPackage = ownPackage,
-            mode = VideoPauseMode.AUDIO_FOCUS,
-            autoResumeEnabled = false,
-        )
-        assertThat(pauseOutcome).isEqualTo(PauseOutcome.PAUSED_AUDIO_FOCUS)
-        assertThat(focus.requests).containsExactly(false)
+        // Focus loss from another app invalidates ownership
+        controller.onPullOutPause("com.browser", ownPackage, VideoPauseMode.AUDIO_FOCUS, autoResumeEnabled = true)
+        focus.simulateFocusLoss()
+        assertThat(controller.hasActivePauseOwnership).isFalse()
+        assertThat(controller.onDock("com.browser", autoResumeEnabled = true)).isEqualTo(ResumeOutcome.NONE)
 
-        val dockOutcome = controller.onDock("com.browser", autoResumeEnabled = false)
-        assertThat(dockOutcome).isEqualTo(ResumeOutcome.LEFT_PAUSED)
+        // Toggling autoResume off while floating still abandons held transient focus
+        controller.onPullOutPause("com.browser", ownPackage, VideoPauseMode.AUDIO_FOCUS, autoResumeEnabled = true)
+        assertThat(controller.onDock("com.browser", autoResumeEnabled = false)).isEqualTo(ResumeOutcome.LEFT_PAUSED)
         assertThat(focus.abandonCount).isEqualTo(1)
+
+        // Docking in another app abandons focus cleanly while reporting SKIPPED_BACKGROUND
+        controller.onPullOutPause("com.browser", ownPackage, VideoPauseMode.AUDIO_FOCUS, autoResumeEnabled = true)
+        assertThat(controller.onDock("com.other.app", autoResumeEnabled = true)).isEqualTo(ResumeOutcome.SKIPPED_BACKGROUND)
+        assertThat(focus.abandonCount).isEqualTo(2)
+
+        // Pulling out with invalid foreground abandons any leftover held focus
+        controller.onPullOutPause("com.browser", ownPackage, VideoPauseMode.AUDIO_FOCUS, autoResumeEnabled = true)
+        controller.onPullOutPause(ownPackage, ownPackage, VideoPauseMode.MEDIA_SESSION, autoResumeEnabled = true)
+        assertThat(focus.abandonCount).isEqualTo(3)
     }
 
     @Test
