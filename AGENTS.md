@@ -8,7 +8,7 @@ Read the owner's local memory index at
 `C:/Users/vpr/.claude/projects/D--Documents-ClaudeProjects-Screenlate/memory/MEMORY.md` if it exists.
 Read linked notes only when relevant to the current task. If the index is absent, continue using the project instructions.
 
-1. Read `ai/status.md` (progress, open items) and the current plan in `ai/plans/` (latest dated file).
+1. Read `ai/status.md` (progress, open items), `ai/backlog.md` (consolidated master backlog), and the current plan in `ai/plans/` (latest dated file).
    For `features/camera-lookup`, also read `ai/notes/camera-lookup.md` and the camera plan's Resume / handoff section.
 2. Read the notes in `ai/notes/` that touch the area you work on:
    - `build-environment.md` — JDK/SDK paths, AGP 9 specifics, tooling gotchas;
@@ -46,6 +46,7 @@ Read linked notes only when relevant to the current task. If the index is absent
 - The owner often writes while you work. Answer each message in the same turn, and add every request or remark to the plan right away so nothing gets lost. Send short progress updates in Russian during long work.
 - The decision table in the plan is binding. Changing a decision needs the owner's confirmation; record it in the plan's changelog.
 - Plans: small updates are edited in place with a changelog line; a major re-plan is a new dated file in `ai/plans/`.
+- Backlog (`ai/backlog.md`): when new feature ideas or improvements are confirmed by the owner, add them to `ai/backlog.md`. After implementing, verifying, or settling a feature or task, mark, update, or remove it from `ai/backlog.md`.
 - Update `ai/status.md` at the end of each work session. Add notes to `ai/notes/` when you learn something a future session would otherwise rediscover (and link it here if it is a new file).
 - Commit after each finished phase or a coherent milestone and push to `origin main` (github.com/v1p3rrr/screenlate). Commit messages describe the change itself; never mention plan phases.
 - Human-facing docs (README, `docs/`, NOTICE) stay generic: no mentions of specific devices, vendors, or the apps that inspired the project. Such context belongs in `ai/`.
