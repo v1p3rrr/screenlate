@@ -74,6 +74,15 @@ class ModernAccessibilityCapturer(
     ): CapturedScreen {
         val started = SystemClock.elapsedRealtime()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            val snapshots = collectWindowSnapshots(service)
+            val multiReason = detectMultiWindowCaptureReason(snapshots, service.packageName.orEmpty())
+            Log.i(
+                TAG,
+                "Capture scan aim=($pointX,$pointY) multi=$multiReason windows=[${snapshots.joinToString("; ") { it.formatForLog() }}]",
+            )
+            if (multiReason != null) {
+                return withoutOverlays { captureDisplay() }.also { log("display:$multiReason", it, started) }
+            }
             val window = findAppWindow(pointX, pointY)
             if (window != null) {
                 val bounds = Rect().also(window::getBoundsInScreen)
@@ -97,7 +106,8 @@ class ModernAccessibilityCapturer(
     }
 
     private fun findAppWindow(x: Int, y: Int): AccessibilityWindowInfo? {
-        val appWindows = service.windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+        val appWindows = runCatching { service.windows }.getOrNull().orEmpty()
+            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
         val bounds = Rect()
         return appWindows
             .filter { window -> window.getBoundsInScreen(bounds); bounds.contains(x, y) }
@@ -161,4 +171,123 @@ class ModernAccessibilityCapturer(
         const val TAG = "ScreenCapturer"
         const val INTERVAL_MS = 350L
     }
+}
+
+internal data class WindowSnapshot(
+    val displayId: Int,
+    val id: Int,
+    val type: Int,
+    val layer: Int,
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+    val isActive: Boolean,
+    val isFocused: Boolean,
+    val isInPip: Boolean,
+    val packageName: String?,
+) {
+    val width: Int get() = right - left
+    val height: Int get() = bottom - top
+
+    fun formatForLog(): String = buildString {
+        append('d').append(displayId)
+        append(":id=").append(id)
+        append(" type=").append(windowTypeName(type))
+        append(" layer=").append(layer)
+        append(" [").append(left).append(',').append(top).append('-').append(right).append(',').append(bottom).append(']')
+        if (isActive) append(" active")
+        if (isFocused) append(" focused")
+        if (isInPip) append(" pip")
+        packageName?.let { append(" pkg=").append(it) }
+    }
+}
+
+private const val FLOATING_MIN_SIDE_PX = 200
+private const val SYSTEM_UI_PACKAGE = "com.android.systemui"
+private const val TYPE_MAGNIFICATION_OVERLAY_COMPAT = 6
+
+internal fun windowTypeName(type: Int): String = when (type) {
+    AccessibilityWindowInfo.TYPE_APPLICATION -> "APP"
+    AccessibilityWindowInfo.TYPE_INPUT_METHOD -> "IME"
+    AccessibilityWindowInfo.TYPE_SYSTEM -> "SYS"
+    AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY -> "A11Y"
+    AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER -> "DIV"
+    TYPE_MAGNIFICATION_OVERLAY_COMPAT -> "MAG"
+    else -> type.toString()
+}
+
+/**
+ * Experimental heuristic for API 34+ to use whole-display capture when multiple app windows, PiP, secondary-display
+ * windows, or non-SystemUI floating popups are present on screen.
+ */
+internal fun detectMultiWindowCaptureReason(windows: List<WindowSnapshot>, ownPackage: String): String? {
+    val visibleApps = windows.filter {
+        it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
+            it.width > 0 &&
+            it.height > 0 &&
+            it.packageName != ownPackage
+    }
+    val defaultApps = visibleApps.filter { it.displayId == Display.DEFAULT_DISPLAY }
+    if (visibleApps.any { it.isInPip }) return "pip"
+    if (defaultApps.size > 1) return "multi_app(${defaultApps.size})"
+    val otherDisplays = visibleApps.mapNotNull { it.displayId.takeIf { id -> id != Display.DEFAULT_DISPLAY } }.distinct()
+    if (otherDisplays.isNotEmpty()) return "other_display(${otherDisplays.joinToString(",")})"
+    val floating = windows.firstOrNull {
+        it.displayId == Display.DEFAULT_DISPLAY &&
+            it.type != AccessibilityWindowInfo.TYPE_APPLICATION &&
+            it.type != AccessibilityWindowInfo.TYPE_INPUT_METHOD &&
+            it.type != AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY &&
+            it.type != AccessibilityWindowInfo.TYPE_SPLIT_SCREEN_DIVIDER &&
+            it.type != TYPE_MAGNIFICATION_OVERLAY_COMPAT &&
+            !it.packageName.isNullOrBlank() &&
+            it.packageName != ownPackage &&
+            it.packageName != SYSTEM_UI_PACKAGE &&
+            it.width >= FLOATING_MIN_SIDE_PX &&
+            it.height >= FLOATING_MIN_SIDE_PX
+    }
+    return floating?.let { "floating_${windowTypeName(it.type)}" }
+}
+
+@RequiresApi(Build.VERSION_CODES.R)
+private fun collectWindowSnapshots(service: AccessibilityService): List<WindowSnapshot> {
+    val snapshots = mutableListOf<WindowSnapshot>()
+    val byDisplay = runCatching { service.windowsOnAllDisplays }.getOrNull()
+    if (byDisplay != null && byDisplay.size() > 0) {
+        for (i in 0 until byDisplay.size()) {
+            val displayId = byDisplay.keyAt(i)
+            val list = byDisplay.valueAt(i).orEmpty()
+            for (window in list) {
+                snapshots += snapshotWindow(window, displayId)
+            }
+        }
+        return snapshots
+    }
+    val defaultWindows = runCatching { service.windows }.getOrNull().orEmpty()
+    for (window in defaultWindows) {
+        snapshots += snapshotWindow(window, window.displayId)
+    }
+    return snapshots
+}
+
+@RequiresApi(Build.VERSION_CODES.R)
+private fun snapshotWindow(window: AccessibilityWindowInfo, fallbackDisplayId: Int): WindowSnapshot {
+    val bounds = Rect().also(window::getBoundsInScreen)
+    val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.isInPictureInPictureMode else false
+    val pkg = runCatching { window.root?.packageName?.toString() }.getOrNull()
+    val displayId = runCatching { window.displayId }.getOrDefault(fallbackDisplayId)
+    return WindowSnapshot(
+        displayId = displayId,
+        id = window.id,
+        type = window.type,
+        layer = window.layer,
+        left = bounds.left,
+        top = bounds.top,
+        right = bounds.right,
+        bottom = bounds.bottom,
+        isActive = window.isActive,
+        isFocused = window.isFocused,
+        isInPip = inPip,
+        packageName = pkg,
+    )
 }
