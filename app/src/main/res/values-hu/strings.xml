@@ -1081,4 +1081,9 @@
     <string name="video_pause_notification_granted">Értesítési hozzáférés megadva. A Screenlate csak az aktív médiamunkameneteket kéri le, és sosem olvassa az értesítéseket.</string>
     <string name="video_pause_notification_missing">Értesítési hozzáférés szükséges, hogy a MediaSession csak a látható lejátszót kezelje. Ha le van tiltva, előbb engedélyezd a korlátozott beállításokat az alkalmazásadatoknál.</string>
     <string name="video_pause_notification_grant">Értesítési hozzáférés megadása</string>
+    <string name="video_pause_permission_dialog_title">Értesítési hozzáférés szükséges</string>
+    <string name="video_pause_permission_dialog_body">A Screenlate az értesítési hozzáférést csak a képernyőn lévő lejátszó aktív médiamunkamenetének lekérésére használja, és sosem olvassa az értesítéseket.\n\nHa Android 13–15-ön a kapcsoló szürke, előbb engedélyezd a korlátozott beállításokat az Alkalmazásadatokban.</string>
+    <string name="video_pause_permission_dialog_open">Beállítások megnyitása</string>
+    <string name="video_pause_permission_dialog_cancel">Mégse</string>
+    <string name="video_pause_permission_unavailable">Nem sikerült megnyitni az értesítési hozzáférés beállításait ezen az eszközön.</string>
 </resources>

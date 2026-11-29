@@ -1068,4 +1068,9 @@
     <string name="video_pause_notification_granted">Akses notifikasi diberikan. Screenlate hanya melihat daftar sesi media aktif dan tidak pernah membaca notifikasi.</string>
     <string name="video_pause_notification_missing">Akses notifikasi diperlukan agar MediaSession hanya menargetkan pemutar di latar depan. Jika nonaktif, izinkan setelan terbatas di Info aplikasi dulu.</string>
     <string name="video_pause_notification_grant">Beri akses notifikasi</string>
+    <string name="video_pause_permission_dialog_title">Akses notifikasi diperlukan</string>
+    <string name="video_pause_permission_dialog_body">Screenlate memakai akses notifikasi hanya untuk melihat sesi media aktif pada pemutar di layar dan tidak pernah membaca notifikasi.\n\nJika tombol nonaktif di Android 13–15, izinkan terlebih dahulu setelan terbatas di Info aplikasi.</string>
+    <string name="video_pause_permission_dialog_open">Buka setelan</string>
+    <string name="video_pause_permission_dialog_cancel">Batal</string>
+    <string name="video_pause_permission_unavailable">Tidak dapat membuka setelan akses notifikasi di perangkat ini.</string>
 </resources>

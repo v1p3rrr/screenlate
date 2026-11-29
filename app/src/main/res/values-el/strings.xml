@@ -1081,4 +1081,9 @@
     <string name="video_pause_notification_granted">Η πρόσβαση στις ειδοποιήσεις δόθηκε. Το Screenlate ελέγχει μόνο τις ενεργές συνεδρίες πολυμέσων και δεν διαβάζει ποτέ ειδοποιήσεις.</string>
     <string name="video_pause_notification_missing">Απαιτείται πρόσβαση στις ειδοποιήσεις ώστε το MediaSession να στοχεύει μόνο την εφαρμογή στο προσκήνιο. Αν είναι απενεργοποιημένο, επιτρέψτε πρώτα τις περιορισμένες ρυθμίσεις.</string>
     <string name="video_pause_notification_grant">Χορήγηση πρόσβασης ειδοποιήσεων</string>
+    <string name="video_pause_permission_dialog_title">Απαιτείται πρόσβαση ειδοποιήσεων</string>
+    <string name="video_pause_permission_dialog_body">Το Screenlate χρησιμοποιεί την πρόσβαση ειδοποιήσεων μόνο για να εντοπίζει τις ενεργές συνεδρίες πολυμέσων στην οθόνη και δεν διαβάζει ποτέ ειδοποιήσεις.\n\nΑν ο διακόπτης είναι ανενεργός στο Android 13–15, επιτρέψτε πρώτα τις περιορισμένες ρυθμίσεις στις Πληροφορίες εφαρμογής.</string>
+    <string name="video_pause_permission_dialog_open">Άνοιγμα ρυθμίσεων</string>
+    <string name="video_pause_permission_dialog_cancel">Ακύρωση</string>
+    <string name="video_pause_permission_unavailable">Δεν ήταν δυνατό το άνοιγμα των ρυθμίσεων πρόσβασης ειδοποιήσεων σε αυτή τη συσκευή.</string>
 </resources>

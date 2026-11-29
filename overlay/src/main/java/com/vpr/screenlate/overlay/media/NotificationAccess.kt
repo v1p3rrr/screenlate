@@ -1,5 +1,6 @@
 package com.vpr.screenlate.overlay.media
 
+import android.app.Activity
 import android.app.NotificationManager
 import android.content.ActivityNotFoundException
 import android.content.ComponentName
@@ -22,23 +23,29 @@ object NotificationAccess {
         return NotificationManagerCompat.getEnabledListenerPackages(context).contains(context.packageName)
     }
 
-    fun openSettings(context: Context) {
+    /** Opens system notification-listener settings; returns false when no settings screen handles the intent. */
+    fun openSettings(context: Context): Boolean {
         val component = componentName(context).flattenToString()
         val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS)
                 .putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, component)
         } else {
             Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        try {
+        }.apply {
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return try {
             context.startActivity(intent)
+            true
         } catch (_: ActivityNotFoundException) {
-            val fallback = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val fallback = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+                if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
             try {
                 context.startActivity(fallback)
+                true
             } catch (_: ActivityNotFoundException) {
-                // Device lacks standard settings screen.
+                false
             }
         }
     }

@@ -1081,4 +1081,9 @@
     <string name="video_pause_notification_granted">नोटिफिकेशन एक्सेस मिला हुआ है। Screenlate केवल सक्रिय मीडिया सेशन की सूची देखता है और नोटिफिकेशन कभी नहीं पढ़ता।</string>
     <string name="video_pause_notification_missing">MediaSession द्वारा केवल सामने वाले प्लेयर को लक्षित करने के लिए नोटिफिकेशन एक्सेस आवश्यक है। बंद होने पर पहले ऐप जानकारी में प्रतिबंधित सेटिंग्स की अनुमति दें।</string>
     <string name="video_pause_notification_grant">नोटिफिकेशन एक्सेस दें</string>
+    <string name="video_pause_permission_dialog_title">नोटिफिकेशन एक्सेस आवश्यक है</string>
+    <string name="video_pause_permission_dialog_body">Screenlate स्क्रीन पर चल रहे प्लेयर के सक्रिय मीडिया सेशन देखने के लिए ही नोटिफिकेशन एक्सेस का उपयोग करता है और कभी नोटिफिकेशन नहीं पढ़ता।\n\nयदि Android 13–15 में स्विच बंद हो, तो पहले ऐप जानकारी में प्रतिबंधित सेटिंग्स की अनुमति दें।</string>
+    <string name="video_pause_permission_dialog_open">सेटिंग्स खोलें</string>
+    <string name="video_pause_permission_dialog_cancel">रद्द करें</string>
+    <string name="video_pause_permission_unavailable">इस डिवाइस पर नोटिफिकेशन एक्सेस सेटिंग्स नहीं खोली जा सकीं।</string>
 </resources>

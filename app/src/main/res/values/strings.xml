@@ -1093,4 +1093,9 @@
     <string name="video_pause_notification_granted">Notification access granted. Screenlate only lists active media sessions and never reads notifications.</string>
     <string name="video_pause_notification_missing">Notification access is required so MediaSession can target only the foreground player. If disabled, allow restricted settings in App info first.</string>
     <string name="video_pause_notification_grant">Grant notification access</string>
+    <string name="video_pause_permission_dialog_title">Notification access needed</string>
+    <string name="video_pause_permission_dialog_body">Screenlate uses notification access only to list active media sessions of the player on screen and never reads notifications.\n\nIf the toggle is grayed out in system settings on Android 13–15, open App info → ⋮ → Allow restricted settings first.</string>
+    <string name="video_pause_permission_dialog_open">Open settings</string>
+    <string name="video_pause_permission_dialog_cancel">Cancel</string>
+    <string name="video_pause_permission_unavailable">Notification access settings could not be opened on this device.</string>
 </resources>

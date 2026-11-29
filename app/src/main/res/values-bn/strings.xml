@@ -1081,4 +1081,9 @@
     <string name="video_pause_notification_granted">নোটিফিকেশন অ্যাক্সেস দেওয়া হয়েছে। Screenlate কেবল সক্রিয় মিডিয়া সেশনের তালিকা দেখে এবং কখনো নোটিফিকেশন পড়ে না।</string>
     <string name="video_pause_notification_missing">MediaSession যেন কেবল সামনের প্লেয়ারকে নিয়ন্ত্রণ করে সেজন্য নোটিফিকেশন অ্যাক্সেস প্রয়োজন। নিষ্ক্রিয় থাকলে আগে অ্যাপ তথ্যে সীমাবদ্ধ সেটিংস চালু করুন।</string>
     <string name="video_pause_notification_grant">নোটিফিকেশন অ্যাক্সেস দিন</string>
+    <string name="video_pause_permission_dialog_title">নোটিফিকেশন অ্যাক্সেস প্রয়োজন</string>
+    <string name="video_pause_permission_dialog_body">Screenlate কেবল স্ক্রিনের প্লেয়ারের সক্রিয় মিডিয়া সেশন দেখতে নোটিফিকেশন অ্যাক্সেস ব্যবহার করে এবং কখনোই নোটিফিকেশন পড়ে না।\n\nAndroid 13–15-এ সুইচ নিষ্ক্রিয় থাকলে আগে অ্যাপ তথ্যে সীমাবদ্ধ সেটিংস চালু করুন।</string>
+    <string name="video_pause_permission_dialog_open">সেটিংস খুলুন</string>
+    <string name="video_pause_permission_dialog_cancel">বাতিল</string>
+    <string name="video_pause_permission_unavailable">এই ডিভাইসে নোটিফিকেশন অ্যাক্সেস সেটিংস খোলা যায়নি।</string>
 </resources>

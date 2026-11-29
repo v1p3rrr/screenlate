@@ -1107,4 +1107,9 @@
     <string name="video_pause_notification_granted">Доступ до сповіщень надано. Screenlate запитує лише список активних медіасесій і ніколи не читає сповіщення.</string>
     <string name="video_pause_notification_missing">Потрібен доступ до сповіщень, щоб MediaSession керував лише плеєром на екрані. Якщо перемикач неактивний, спершу дозвольте обмежені налаштування в інформації про програму.</string>
     <string name="video_pause_notification_grant">Надати доступ до сповіщень</string>
+    <string name="video_pause_permission_dialog_title">Потрібен доступ до сповіщень</string>
+    <string name="video_pause_permission_dialog_body">Screenlate використовує доступ до сповіщень лише для пошуку активної медіасесії плеєра на екрані та ніколи не читає сповіщення.\n\nЯкщо в Android 13–15 перемикач неактивний, спершу увімкніть «Дозволити обмежені налаштування» у відомостях про програму.</string>
+    <string name="video_pause_permission_dialog_open">Відкрити налаштування</string>
+    <string name="video_pause_permission_dialog_cancel">Скасувати</string>
+    <string name="video_pause_permission_unavailable">Не вдалося відкрити налаштування доступу до сповіщень на цьому пристрої.</string>
 </resources>

@@ -1062,10 +1062,10 @@
     <string name="sentence_recording_duration_decrease">期間を短縮</string>
     <string name="sentence_recording_duration_increase">期間を延長</string>
     <string name="video_auto_pause_card_title">動画の自動一時停止</string>
-    <string name="video_auto_pause_toggle">引き出したときに一時停止</string>
-    <string name="video_auto_pause_toggle_hint">ボタンを端から引き出すと、まずきれいなスクリーンショットを撮り、その後再生を一時停止します。浮いているボタンをタップしても再生は変わりません。</string>
+    <string name="video_auto_pause_toggle">バブルを引き出したときに一時停止</string>
+    <string name="video_auto_pause_toggle_hint">バブルを端から引き出すと、まずきれいなスクリーンショットを撮り、その後再生を一時停止します。浮いているバブルをタップしても再生は変わりません。</string>
     <string name="video_auto_resume_toggle">端に戻したときに再開</string>
-    <string name="video_auto_resume_toggle_hint">Screenlate が一時停止し、そのまま一時停止中で、同じアプリが前面にある場合のみ端へ戻したときに再開します。</string>
+    <string name="video_auto_resume_toggle_hint">Screenlate が一時停止し、そのまま一時停止中で、同じアプリが前面にある場合のみバブルを端へ戻したときに再開します。</string>
     <string name="video_pause_mode_label">制御方式</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">両方</string>
@@ -1076,4 +1076,9 @@
     <string name="video_pause_notification_granted">通知アクセスが許可されています。Screenlate は有効なメディアセッション一覧のみを参照し、通知内容は読み取りません。</string>
     <string name="video_pause_notification_missing">MediaSession で前面のプレーヤーだけを制御するには通知アクセスが必要です。無効な場合はアプリ情報で制限付き設定を許可してください。</string>
     <string name="video_pause_notification_grant">通知アクセスを許可</string>
+    <string name="video_pause_permission_dialog_title">通知アクセスが必要です</string>
+    <string name="video_pause_permission_dialog_body">Screenlate は画面上のプレーヤーの有効なメディアセッションを参照するためにのみ通知アクセスを使用し、通知内容は一切読み取りません。\n\nAndroid 13〜15 でスイッチがグレー表示の場合は、先にアプリ情報 → ⋮ →「制限付き設定を許可」を有効にしてください。</string>
+    <string name="video_pause_permission_dialog_open">設定を開く</string>
+    <string name="video_pause_permission_dialog_cancel">キャンセル</string>
+    <string name="video_pause_permission_unavailable">この端末では通知アクセス設定を開けませんでした。</string>
 </resources>

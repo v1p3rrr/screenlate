@@ -1076,10 +1076,10 @@
     <string name="sentence_recording_duration_decrease">کاهش مدت</string>
     <string name="sentence_recording_duration_increase">افزایش مدت</string>
     <string name="video_auto_pause_card_title">مکث خودکار ویدیو</string>
-    <string name="video_auto_pause_toggle">مکث هنگام بیرون کشیدن دکمه</string>
-    <string name="video_auto_pause_toggle_hint">ابتدا اسکرین‌شات تمیز می‌گیرد و سپس هنگام بیرون کشیدن دکمه از لبه پخش را متوقف می‌کند. لمس دکمه باز روی پخش‌کننده اثری ندارد.</string>
+    <string name="video_auto_pause_toggle">مکث هنگام بیرون کشیدن حباب</string>
+    <string name="video_auto_pause_toggle_hint">ابتدا اسکرین‌شات تمیز می‌گیرد و سپس هنگام بیرون کشیدن حباب از لبه پخش را متوقف می‌کند. لمس حباب باز روی پخش‌کننده اثری ندارد.</string>
     <string name="video_auto_resume_toggle">ادامه هنگام بازگشت به لبه</string>
-    <string name="video_auto_resume_toggle_hint">هنگام برگرداندن دکمه به لبه فقط زمانی ادامه می‌دهد که Screenlate آن را مکث کرده، همچنان متوقف مانده و همان برنامه در پیش‌زمینه باشد.</string>
+    <string name="video_auto_resume_toggle_hint">هنگام برگرداندن حباب به لبه فقط زمانی ادامه می‌دهد که Screenlate آن را مکث کرده، همچنان متوقف مانده و همان برنامه در پیش‌زمینه باشد.</string>
     <string name="video_pause_mode_label">روش کنترل</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">هر دو</string>
@@ -1090,4 +1090,9 @@
     <string name="video_pause_notification_granted">دسترسی به اعلان‌ها داده شد. Screenlate فقط نشست‌های رسانه فعال را فهرست می‌کند و هیچ اعلانی نمی‌خواند.</string>
     <string name="video_pause_notification_missing">برای این‌که MediaSession فقط پخش‌کننده پیش‌زمینه را کنترل کند دسترسی اعلان لازم است. اگر غیرفعال است ابتدا تنظیمات محدود را در اطلاعات برنامه مجاز کنید.</string>
     <string name="video_pause_notification_grant">دادن دسترسی به اعلان‌ها</string>
+    <string name="video_pause_permission_dialog_title">نیاز به دسترسی اعلان‌ها</string>
+    <string name="video_pause_permission_dialog_body">Screenlate از دسترسی اعلان تنها برای یافتن نشست رسانه فعال پخش‌کننده روی صفحه استفاده می‌کند و هرگز اعلان‌ها را نمی‌خواند.\n\nاگر در اندروید ۱۳ تا ۱۵ کلید غیرفعال بود، ابتدا در اطلاعات برنامه گزینه «اجازه به تنظیمات محدود» را فعال کنید.</string>
+    <string name="video_pause_permission_dialog_open">باز کردن تنظیمات</string>
+    <string name="video_pause_permission_dialog_cancel">لغو</string>
+    <string name="video_pause_permission_unavailable">امکان باز کردن تنظیمات دسترسی اعلان در این دستگاه وجود ندارد.</string>
 </resources>

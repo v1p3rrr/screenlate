@@ -1094,4 +1094,9 @@
     <string name="video_pause_notification_granted">Acces la notificări acordat. Screenlate verifică doar sesiunile media active și nu citește niciodată notificările.</string>
     <string name="video_pause_notification_missing">Este necesar accesul la notificări pentru ca MediaSession să controleze doar playerul vizibil. Dacă este dezactivat, permite mai întâi setările restricționate.</string>
     <string name="video_pause_notification_grant">Acordă acces la notificări</string>
+    <string name="video_pause_permission_dialog_title">Acces la notificări necesar</string>
+    <string name="video_pause_permission_dialog_body">Screenlate folosește accesul la notificări doar pentru a găsi sesiunea media activă a playerului de pe ecran și nu citește niciodată notificările.\n\nDacă comutatorul este dezactivat pe Android 13–15, permite mai întâi setările restricționate în Informații aplicație.</string>
+    <string name="video_pause_permission_dialog_open">Deschide setările</string>
+    <string name="video_pause_permission_dialog_cancel">Anulează</string>
+    <string name="video_pause_permission_unavailable">Nu s-au putut deschide setările de acces la notificări pe acest dispozitiv.</string>
 </resources>

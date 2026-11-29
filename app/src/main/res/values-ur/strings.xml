@@ -1081,4 +1081,9 @@
     <string name="video_pause_notification_granted">اطلاعات تک رسائی مل گئی ہے۔ Screenlate صرف فعال میڈیا سیشنز کی فہرست دیکھتا ہے اور اطلاعات کبھی نہیں پڑھتا۔</string>
     <string name="video_pause_notification_missing">MediaSession کے صرف سامنے والے پلیئر کو ہدف بنانے کے لیے اطلاعات تک رسائی درکار ہے۔ اگر بند ہو تو پہلے ایپ معلومات میں محدود ترتیبات کی اجازت دیں۔</string>
     <string name="video_pause_notification_grant">اطلاعات تک رسائی دیں</string>
+    <string name="video_pause_permission_dialog_title">اطلاعات تک رسائی درکار ہے</string>
+    <string name="video_pause_permission_dialog_body">Screenlate اسکرین پر موجود پلیئر کے فعال میڈیا سیشن دیکھنے کے لیے ہی اطلاعات تک رسائی استعمال کرتا ہے اور کبھی اطلاعات نہیں پڑھتا۔\n\nاگر Android 13–15 میں سوئچ غیرفعال ہو تو پہلے ایپ معلومات میں محدود ترتیبات کی اجازت دیں۔</string>
+    <string name="video_pause_permission_dialog_open">ترتیبات کھولیں</string>
+    <string name="video_pause_permission_dialog_cancel">منسوخ کریں</string>
+    <string name="video_pause_permission_unavailable">اس ڈیوائس پر اطلاعات تک رسائی کی ترتیبات نہیں کھل سکیں۔</string>
 </resources>

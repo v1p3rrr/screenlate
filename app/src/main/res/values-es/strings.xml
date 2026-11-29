@@ -1102,4 +1102,9 @@
     <string name="video_pause_notification_granted">Acceso a notificaciones concedido. Screenlate solo consulta las sesiones multimedia activas y nunca lee notificaciones.</string>
     <string name="video_pause_notification_missing">Se necesita acceso a notificaciones para que MediaSession controle solo el reproductor visible. Si está bloqueado, permite primero los ajustes restringidos.</string>
     <string name="video_pause_notification_grant">Conceder acceso a notificaciones</string>
+    <string name="video_pause_permission_dialog_title">Acceso a notificaciones necesario</string>
+    <string name="video_pause_permission_dialog_body">Screenlate usa el acceso a notificaciones solo para listar sesiones multimedia del reproductor en pantalla y nunca lee notificaciones.\n\nSi el interruptor está deshabilitado en Android 13–15, permite primero los ajustes restringidos en Información de la aplicación.</string>
+    <string name="video_pause_permission_dialog_open">Abrir ajustes</string>
+    <string name="video_pause_permission_dialog_cancel">Cancelar</string>
+    <string name="video_pause_permission_unavailable">No se pudieron abrir los ajustes de acceso a notificaciones en este dispositivo.</string>
 </resources>
