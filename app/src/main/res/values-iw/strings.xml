@@ -1117,4 +1117,9 @@
     <string name="video_pause_notification_granted">ניתנה גישה להתראות. Screenlate בודק רק הפעלות מדיה פעילות ולעולם אינו קורא התראות.</string>
     <string name="video_pause_notification_missing">דרושה גישה להתראות כדי ש-MediaSession ישלוט רק בנגן שבחזית. אם המתג חסום, אפשרו תחילה הגדרות מוגבלות בפרטי האפליקציה.</string>
     <string name="video_pause_notification_grant">מתן גישה להתראות</string>
+    <string name="video_pause_permission_dialog_title">נדרשת גישה להתראות</string>
+    <string name="video_pause_permission_dialog_body">Screenlate משתמש בגישה להתראות רק כדי לזהות הפעלות מדיה פעילות על המסך ולעולם אינו קורא התראות.\n\nאם המתג אפור ב-Android 13–15, אפשרו תחילה הגדרות מוגבלות בפרטי האפליקציה.</string>
+    <string name="video_pause_permission_dialog_open">פתיחת הגדרות</string>
+    <string name="video_pause_permission_dialog_cancel">ביטול</string>
+    <string name="video_pause_permission_unavailable">לא ניתן לפתוח את הגדרות הגישה להתראות במכשיר זה.</string>
 </resources>

@@ -1076,10 +1076,10 @@
     <string name="sentence_recording_duration_decrease">Giảm thời lượng</string>
     <string name="sentence_recording_duration_increase">Tăng thời lượng</string>
     <string name="video_auto_pause_card_title">Tự động tạm dừng video</string>
-    <string name="video_auto_pause_toggle">Tạm dừng khi kéo nút</string>
-    <string name="video_auto_pause_toggle_hint">Chụp ảnh màn hình sạch trước, rồi tạm dừng phát khi kéo nút nổi từ cạnh màn hình. Chạm nút nổi đang mở sẽ không tác động trình phát.</string>
+    <string name="video_auto_pause_toggle">Tạm dừng khi kéo bong bóng</string>
+    <string name="video_auto_pause_toggle_hint">Chụp ảnh màn hình sạch trước, rồi tạm dừng phát khi kéo bong bóng từ cạnh màn hình. Chạm bong bóng đang mở sẽ không tác động trình phát.</string>
     <string name="video_auto_resume_toggle">Tiếp tục khi trả về cạnh</string>
-    <string name="video_auto_resume_toggle_hint">Chỉ phát tiếp khi đưa nút về cạnh nếu chính Screenlate đã tạm dừng, trình phát vẫn đang dừng và ứng dụng đó còn ở nền trước.</string>
+    <string name="video_auto_resume_toggle_hint">Chỉ phát tiếp khi đưa bong bóng về cạnh nếu chính Screenlate đã tạm dừng, trình phát vẫn đang dừng và ứng dụng đó còn ở nền trước.</string>
     <string name="video_pause_mode_label">Cách điều khiển</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">Cả hai</string>
@@ -1090,4 +1090,9 @@
     <string name="video_pause_notification_granted">Đã cấp quyền truy cập thông báo. Screenlate chỉ liệt kê phiên phương tiện đang chạy và không đọc thông báo.</string>
     <string name="video_pause_notification_missing">Cần quyền truy cập thông báo để MediaSession chỉ nhắm tới trình phát đang mở. Nếu bị khóa, hãy bật cài đặt bị hạn chế trong thông tin ứng dụng trước.</string>
     <string name="video_pause_notification_grant">Cấp quyền truy cập thông báo</string>
+    <string name="video_pause_permission_dialog_title">Cần quyền truy cập thông báo</string>
+    <string name="video_pause_permission_dialog_body">Screenlate chỉ dùng quyền truy cập thông báo để liệt kê các phiên phương tiện đang chạy trên màn hình và không bao giờ đọc thông báo.\n\nNếu công tắc bị mờ trên Android 13–15, hãy bật “Cho phép cài đặt bị hạn chế” trong Thông tin ứng dụng trước.</string>
+    <string name="video_pause_permission_dialog_open">Mở cài đặt</string>
+    <string name="video_pause_permission_dialog_cancel">Hủy</string>
+    <string name="video_pause_permission_unavailable">Không thể mở phần cài đặt quyền truy cập thông báo trên thiết bị này.</string>
 </resources>

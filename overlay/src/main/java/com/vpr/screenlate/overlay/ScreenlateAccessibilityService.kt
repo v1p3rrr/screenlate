@@ -10,6 +10,7 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityWindowInfo
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.audio.AudioFinder
@@ -127,6 +128,7 @@ class ScreenlateAccessibilityService : AccessibilityService() {
             sentenceRecorder = sentenceRecorder,
             recordingSettings = recordingSettings,
             foregroundPackageProvider = ::foregroundAppPackage,
+            visiblePackagesProvider = ::visibleAppPackages,
             scope = scope,
         ).also { it.start() }
     }
@@ -167,6 +169,26 @@ class ScreenlateAccessibilityService : AccessibilityService() {
         ?.root
         ?.packageName
         ?.toString()
+
+    /** Visible application window packages, primary foreground first then PiP/split windows by layer. */
+    private fun visibleAppPackages(): List<String> {
+        val currentWindows = windows
+        val primary = ForegroundWindow
+            .pick(currentWindows.map {
+                val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) it.isInPictureInPictureMode else false
+                ForegroundWindow.Window(it, it.type, it.isFocused, it.layer, inPip)
+            })
+            ?.root
+            ?.packageName
+            ?.toString()
+        return buildList {
+            if (!primary.isNullOrBlank()) add(primary)
+            currentWindows
+                .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+                .sortedByDescending { it.layer }
+                .mapNotNullTo(this) { it.root?.packageName?.toString() }
+        }.distinct()
+    }
 
     /** Windows that open and close are kept for the log of a stop; moved and resized ones are not. */
     private fun noteWindowsChange(event: AccessibilityEvent) {

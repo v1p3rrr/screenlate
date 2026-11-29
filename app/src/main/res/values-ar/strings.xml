@@ -1141,10 +1141,10 @@
     <string name="sentence_recording_duration_decrease">تقليل المدة</string>
     <string name="sentence_recording_duration_increase">زيادة المدة</string>
     <string name="video_auto_pause_card_title">إيقاف الفيديو مؤقتًا تلقائيًا</string>
-    <string name="video_auto_pause_toggle">إيقاف مؤقت عند السحب</string>
-    <string name="video_auto_pause_toggle_hint">يلتقط لقطة شاشة نظيفة أولًا ثم يوقف التشغيل مؤقتًا عند سحب الزر من الحافة. النقر على الزر العائم لا يؤثر في التشغيل.</string>
+    <string name="video_auto_pause_toggle">إيقاف مؤقت عند سحب الفقاعة</string>
+    <string name="video_auto_pause_toggle_hint">يلتقط لقطة شاشة نظيفة أولًا ثم يوقف التشغيل مؤقتًا عند سحب الفقاعة من الحافة. النقر على الفقاعة العائمة لا يؤثر في التشغيل.</string>
     <string name="video_auto_resume_toggle">استئناف عند الإرجاع للحافة</string>
-    <string name="video_auto_resume_toggle_hint">يستأنف التشغيل عند إعادة الزر إلى الحافة فقط إذا كان Screenlate قد أوقفه وبقي متوقفًا والتطبيق نفسه في المقدمة.</string>
+    <string name="video_auto_resume_toggle_hint">يستأنف التشغيل عند إعادة الفقاعة إلى الحافة فقط إذا كان Screenlate قد أوقفه وبقي متوقفًا والتطبيق نفسه في المقدمة.</string>
     <string name="video_pause_mode_label">طريقة التحكم</string>
     <string name="video_pause_mode_media_session">MediaSession</string>
     <string name="video_pause_mode_both">كلاهما</string>
@@ -1155,4 +1155,9 @@
     <string name="video_pause_notification_granted">تم منح إذن الوصول إلى الإشعارات. يسرد Screenlate جلسات الوسائط النشطة فقط ولا يقرأ الإشعارات أبدًا.</string>
     <string name="video_pause_notification_missing">يلزم إذن الوصول إلى الإشعارات كي يستهدف MediaSession المشغّل الأمامي فقط. إذا كان معطلًا فاسمح بالإعدادات المقيدة من معلومات التطبيق أولًا.</string>
     <string name="video_pause_notification_grant">منح إذن الإشعارات</string>
+    <string name="video_pause_permission_dialog_title">يلزم إذن الوصول إلى الإشعارات</string>
+    <string name="video_pause_permission_dialog_body">يستخدم Screenlate إذن الإشعارات فقط لسرد جلسات الوسائط النشطة للمشغّل الظاهر على الشاشة ولا يقرأ الإشعارات أبدًا.\n\nإذا كان المفتاح معطلًا على Android 13–15 فاسمح أولًا بالإعدادات المقيدة من معلومات التطبيق.</string>
+    <string name="video_pause_permission_dialog_open">فتح الإعدادات</string>
+    <string name="video_pause_permission_dialog_cancel">إلغاء</string>
+    <string name="video_pause_permission_unavailable">تعذّر فتح إعدادات الوصول إلى الإشعارات على هذا الجهاز.</string>
 </resources>

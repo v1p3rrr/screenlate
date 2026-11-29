@@ -1082,4 +1082,9 @@
     <string name="video_pause_notification_granted">ได้รับสิทธิ์เข้าถึงการแจ้งเตือนแล้ว Screenlate ดูเฉพาะรายการเซสชันสื่อที่ทำงานอยู่และไม่อ่านการแจ้งเตือน</string>
     <string name="video_pause_notification_missing">ต้องใช้สิทธิ์เข้าถึงการแจ้งเตือนเพื่อให้ MediaSession ควบคุมเฉพาะเครื่องเล่นด้านหน้า หากปิดอยู่ให้อนุญาตการตั้งค่าที่จำกัดในข้อมูลแอปก่อน</string>
     <string name="video_pause_notification_grant">ให้สิทธิ์เข้าถึงการแจ้งเตือน</string>
+    <string name="video_pause_permission_dialog_title">ต้องใช้สิทธิ์เข้าถึงการแจ้งเตือน</string>
+    <string name="video_pause_permission_dialog_body">Screenlate ใช้สิทธิ์เข้าถึงการแจ้งเตือนเพื่อค้นหาเซสชันสื่อของเครื่องเล่นบนหน้าจอเท่านั้น และไม่อ่านข้อความแจ้งเตือน\n\nหากสวิตช์เป็นสีเทาบน Android 13–15 ให้อนุญาตการตั้งค่าที่จำกัดในข้อมูลแอปก่อน</string>
+    <string name="video_pause_permission_dialog_open">เปิดการตั้งค่า</string>
+    <string name="video_pause_permission_dialog_cancel">ยกเลิก</string>
+    <string name="video_pause_permission_unavailable">ไม่สามารถเปิดการตั้งค่าสิทธิ์การแจ้งเตือนบนอุปกรณ์นี้ได้</string>
 </resources>
