@@ -1075,4 +1075,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d 分鐘 %2$d 秒</string>
     <string name="sentence_recording_duration_decrease">縮短時長</string>
     <string name="sentence_recording_duration_increase">延長時間</string>
+    <string name="video_auto_pause_card_title">影片自動暫停</string>
+    <string name="video_auto_pause_toggle">拖出按鈕時暫停</string>
+    <string name="video_auto_pause_toggle_hint">從邊緣拖出懸浮按鈕時，會先擷取乾淨畫面再暫停播放。輕觸已展開的懸浮按鈕不會影響播放。</string>
+    <string name="video_auto_resume_toggle">放回邊緣時恢復播放</string>
+    <string name="video_auto_resume_toggle_hint">僅在由 Screenlate 暫停、播放器仍處於暫停狀態且同一應用程式仍在前景時，放回邊緣才會繼續播放。</string>
+    <string name="video_pause_mode_label">控制方式</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">兩者</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">透過媒體工作階段僅暫停前景播放器，背景音樂會繼續播放。需要通知存取權。</string>
+    <string name="video_pause_mode_both_hint">優先對前景播放器使用 MediaSession，找不到可控工作階段時改用 AudioFocus。</string>
+    <string name="video_pause_mode_audio_focus_hint">無需通知存取權即可請求音訊焦點。可能同時暫停背景音樂，且部分播放器會忽略。</string>
+    <string name="video_pause_notification_granted">已授予通知存取權。Screenlate 僅查詢使用中的媒體工作階段，絕不讀取通知。</string>
+    <string name="video_pause_notification_missing">需要通知存取權，MediaSession 才能只針對前景播放器運作。若無法開啟，請先在應用程式資訊中允許受限設定。</string>
+    <string name="video_pause_notification_grant">授予通知存取權</string>
 </resources>

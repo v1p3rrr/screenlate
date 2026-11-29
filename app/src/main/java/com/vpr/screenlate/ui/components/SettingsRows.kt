@@ -133,6 +133,7 @@ fun <T> Segments(
                 enabled = enabled,
                 shape = SegmentedButtonDefaults.itemShape(index = index, count = options.size),
                 colors = AccentDefaults.segmentedButtonColors(),
+                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                 // The fill marks the choice. A check mark takes room the label does not account for, which pushed
                 // long labels to the edge or cut them.
                 icon = {},

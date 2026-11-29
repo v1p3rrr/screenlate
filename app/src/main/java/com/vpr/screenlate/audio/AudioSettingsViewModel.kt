@@ -29,6 +29,9 @@ import com.vpr.screenlate.dictionary.api.registry.DictionaryKind
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.languages.ShownLanguage
 import com.vpr.screenlate.overlay.SentenceRecordingControl
+import com.vpr.screenlate.overlay.settings.OverlaySettings
+import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
+import com.vpr.screenlate.overlay.settings.VideoPauseMode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -74,6 +77,7 @@ class AudioSettingsViewModel @Inject constructor(
     private val player: AudioPlayer,
     private val lookup: DictionaryLookup,
     private val appSettings: AppSettingsRepository,
+    private val overlaySettings: OverlaySettingsRepository,
     private val recordingSettings: RecordingSettingsRepository,
     private val ankiSettings: AnkiSettingsRepository,
     private val sentenceRecorder: SentenceRecorder,
@@ -92,6 +96,9 @@ class AudioSettingsViewModel @Inject constructor(
 
     val recordingSettingsState: StateFlow<RecordingSettings> = recordingSettings.settings
         .stateIn(viewModelScope, SharingStarted.Eagerly, recordingSettings.cachedSettings)
+
+    val overlay: StateFlow<OverlaySettings?> = overlaySettings.settings
+        .stateIn(viewModelScope, SharingStarted.Eagerly, overlaySettings.cachedSettings)
 
     val isRecording: StateFlow<Boolean> = sentenceRecorder.recordingState
         .map { it is SentenceRecordingState.Recording }
@@ -122,6 +129,18 @@ class AudioSettingsViewModel @Inject constructor(
 
     fun setSilenceMarginMillis(millis: Long) {
         viewModelScope.launch { recordingSettings.setSilenceMarginMillis(millis) }
+    }
+
+    fun setVideoAutoPause(enabled: Boolean) {
+        viewModelScope.launch { overlaySettings.setVideoAutoPause(enabled) }
+    }
+
+    fun setVideoAutoResume(enabled: Boolean) {
+        viewModelScope.launch { overlaySettings.setVideoAutoResume(enabled) }
+    }
+
+    fun setVideoPauseMode(mode: VideoPauseMode) {
+        viewModelScope.launch { overlaySettings.setVideoPauseMode(mode) }
     }
 
     /** Whether a transcription dictionary of the shown language is installed. */

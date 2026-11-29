@@ -1101,4 +1101,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Riduci durata</string>
     <string name="sentence_recording_duration_increase">Aumenta durata</string>
+    <string name="video_auto_pause_card_title">Pausa automatica video</string>
+    <string name="video_auto_pause_toggle">Pausa all’estrazione</string>
+    <string name="video_auto_pause_toggle_hint">Scatta prima uno screenshot pulito, poi mette in pausa quando estrai il pulsante dal bordo. Toccare il pulsante aperto non tocca il lettore.</string>
+    <string name="video_auto_resume_toggle">Riprendi al ritorno al bordo</string>
+    <string name="video_auto_resume_toggle_hint">Riprende la riproduzione al ritorno al bordo solo se Screenlate ha messo in pausa, è rimasta in pausa e la stessa app è in primo piano.</string>
+    <string name="video_pause_mode_label">Metodo di controllo</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Entrambi</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Mette in pausa solo il lettore in primo piano tramite la sessione multimediale; la musica in background continua. Richiede accesso alle notifiche.</string>
+    <string name="video_pause_mode_both_hint">Prova prima MediaSession sul lettore in primo piano e passa ad AudioFocus se non trova una sessione controllabile.</string>
+    <string name="video_pause_mode_audio_focus_hint">Richiede il focus audio senza accesso alle notifiche. Può fermare anche la musica di sottofondo ed è ignorato da alcuni lettori.</string>
+    <string name="video_pause_notification_granted">Accesso alle notifiche concesso. Screenlate legge solo le sessioni multimediali attive e non legge le notifiche.</string>
+    <string name="video_pause_notification_missing">Serve l’accesso alle notifiche affinché MediaSession controlli solo il lettore visibile. Se bloccato, consenti prima le impostazioni con restrizioni.</string>
+    <string name="video_pause_notification_grant">Concedi accesso alle notifiche</string>
 </resources>

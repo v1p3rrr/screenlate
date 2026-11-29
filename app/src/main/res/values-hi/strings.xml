@@ -1080,4 +1080,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d मिनट %2$d सेकंड</string>
     <string name="sentence_recording_duration_decrease">अवधि घटाएं</string>
     <string name="sentence_recording_duration_increase">अवधि बढ़ाएं</string>
+    <string name="video_auto_pause_card_title">वीडियो ऑटो-पॉज़</string>
+    <string name="video_auto_pause_toggle">बाहर खींचने पर रोकें</string>
+    <string name="video_auto_pause_toggle_hint">किनारे से बटन बाहर खींचने पर पहले साफ स्क्रीनशॉट लेता है और फिर प्लेबैक रोकता है। खुले बटन को टैप करने पर प्लेयर प्रभावित नहीं होता।</string>
+    <string name="video_auto_resume_toggle">किनारे पर लौटने पर फिर चलाएं</string>
+    <string name="video_auto_resume_toggle_hint">बटन को किनारे पर लौटाने पर तभी फिर चलाता है जब Screenlate ने रोका हो, प्लेयर रुका रहा हो और वही ऐप सामने हो।</string>
+    <string name="video_pause_mode_label">नियंत्रण तरीका</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">दोनों</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">इसके सक्रिय मीडिया सेशन से केवल सामने वाले प्लेयर को रोकता है; बैकग्राउंड संगीत चलता रहता है। नोटिफिकेशन एक्सेस आवश्यक है।</string>
+    <string name="video_pause_mode_both_hint">पहले सामने वाले प्लेयर के लिए MediaSession आज़माता है और कोई नियंत्रित सेशन न मिलने पर AudioFocus का उपयोग करता है।</string>
+    <string name="video_pause_mode_audio_focus_hint">नोटिफिकेशन एक्सेस के बिना ऑडियो फ़ोकस मांगता है। यह बैकग्राउंड संगीत भी रोक सकता है और कुछ प्लेयर इसे अनदेखा करते हैं।</string>
+    <string name="video_pause_notification_granted">नोटिफिकेशन एक्सेस मिला हुआ है। Screenlate केवल सक्रिय मीडिया सेशन की सूची देखता है और नोटिफिकेशन कभी नहीं पढ़ता।</string>
+    <string name="video_pause_notification_missing">MediaSession द्वारा केवल सामने वाले प्लेयर को लक्षित करने के लिए नोटिफिकेशन एक्सेस आवश्यक है। बंद होने पर पहले ऐप जानकारी में प्रतिबंधित सेटिंग्स की अनुमति दें।</string>
+    <string name="video_pause_notification_grant">नोटिफिकेशन एक्सेस दें</string>
 </resources>

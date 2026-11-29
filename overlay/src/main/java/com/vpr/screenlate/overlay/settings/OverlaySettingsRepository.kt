@@ -69,6 +69,18 @@ enum class SmallTextMode {
     ALWAYS,
 }
 
+/** How Screenlate pauses and optionally resumes a foreground media player when the bubble leaves the dock. */
+enum class VideoPauseMode {
+    /** Match the foreground package via [android.media.session.MediaSessionManager] using notification access. */
+    MEDIA_SESSION,
+
+    /** Try [MEDIA_SESSION] first; fall back to an audio-focus request if no controllable session matches. */
+    MEDIA_SESSION_OR_AUDIO_FOCUS,
+
+    /** Request audio focus directly without querying notification-listener media sessions. */
+    AUDIO_FOCUS,
+}
+
 /**
  * @property dockPosition where the docked bubble sits along its edge: a fraction of the screen height at the sides, of
  *   its width at the top and bottom.
@@ -103,6 +115,9 @@ data class OverlaySettings(
     val bubbleUseAppColor: Boolean = true,
     val bubbleCustomColor: Int = DEFAULT_BUBBLE_COLOR,
     val diagnosticsHud: Boolean = false,
+    val videoAutoPause: Boolean = false,
+    val videoAutoResume: Boolean = false,
+    val videoPauseMode: VideoPauseMode = VideoPauseMode.MEDIA_SESSION,
 ) {
     /** Effective OCR engines to use, coercing to [OcrEngines.DEVICE] when [offline] is true. */
     fun effectiveOcrEngines(offline: Boolean): OcrEngines = if (offline) OcrEngines.DEVICE else ocrEngines
@@ -155,6 +170,11 @@ class OverlaySettingsRepository @Inject constructor(
             bubbleUseAppColor = prefs[BUBBLE_USE_APP_COLOR] ?: defaults.bubbleUseAppColor,
             bubbleCustomColor = prefs[BUBBLE_CUSTOM_COLOR] ?: defaults.bubbleCustomColor,
             diagnosticsHud = prefs[DIAGNOSTICS_HUD] ?: defaults.diagnosticsHud,
+            videoAutoPause = prefs[VIDEO_AUTO_PAUSE] ?: defaults.videoAutoPause,
+            videoAutoResume = prefs[VIDEO_AUTO_RESUME] ?: defaults.videoAutoResume,
+            videoPauseMode = prefs[VIDEO_PAUSE_MODE]
+                ?.let { stored -> VideoPauseMode.entries.firstOrNull { it.name == stored } }
+                ?: defaults.videoPauseMode,
         )
     }
 
@@ -261,6 +281,18 @@ class OverlaySettingsRepository @Inject constructor(
         dataStore.edit { it[DIAGNOSTICS_HUD] = enabled }
     }
 
+    suspend fun setVideoAutoPause(enabled: Boolean) {
+        dataStore.edit { it[VIDEO_AUTO_PAUSE] = enabled }
+    }
+
+    suspend fun setVideoAutoResume(enabled: Boolean) {
+        dataStore.edit { it[VIDEO_AUTO_RESUME] = enabled }
+    }
+
+    suspend fun setVideoPauseMode(mode: VideoPauseMode) {
+        dataStore.edit { it[VIDEO_PAUSE_MODE] = mode.name }
+    }
+
     private companion object {
         val BUBBLE_VISIBLE = booleanPreferencesKey("overlay_bubble_visible")
         val DOCK_SIDE = stringPreferencesKey("overlay_dock_side")
@@ -284,5 +316,8 @@ class OverlaySettingsRepository @Inject constructor(
         val BUBBLE_USE_APP_COLOR = booleanPreferencesKey("overlay_bubble_use_app_color")
         val BUBBLE_CUSTOM_COLOR = intPreferencesKey("overlay_bubble_custom_color")
         val DIAGNOSTICS_HUD = booleanPreferencesKey("overlay_diagnostics_hud")
+        val VIDEO_AUTO_PAUSE = booleanPreferencesKey("popup_video_auto_pause")
+        val VIDEO_AUTO_RESUME = booleanPreferencesKey("popup_video_auto_resume")
+        val VIDEO_PAUSE_MODE = stringPreferencesKey("popup_video_pause_mode")
     }
 }

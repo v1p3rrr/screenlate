@@ -1106,4 +1106,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Zkrátit dobu</string>
     <string name="sentence_recording_duration_increase">Prodloužit dobu</string>
+    <string name="video_auto_pause_card_title">Automatická pauza videa</string>
+    <string name="video_auto_pause_toggle">Pozastavit při vytažení</string>
+    <string name="video_auto_pause_toggle_hint">Nejprve pořídí čistý snímek obrazovky a poté při vytažení tlačítka od okraje pozastaví přehrávání. Klepnutí na otevřené tlačítko přehrávač neovlivní.</string>
+    <string name="video_auto_resume_toggle">Obnovit při návratu k okraji</string>
+    <string name="video_auto_resume_toggle_hint">Obnoví přehrávání při návratu k okraji pouze tehdy, pokud pozastavení provedl Screenlate, přehrávač zůstal pozastavený a stejná aplikace je v popředí.</string>
+    <string name="video_pause_mode_label">Způsob ovládání</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Obojí</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pozastaví pouze přehrávač v popředí přes jeho aktivní mediální relaci; hudba na pozadí hraje dál. Vyžaduje přístup k oznámením.</string>
+    <string name="video_pause_mode_both_hint">Nejprve zkusí MediaSession pro přehrávač v popředí a při nenalezení ovladatelné relace použije AudioFocus.</string>
+    <string name="video_pause_mode_audio_focus_hint">Požádá o zvukový fokus bez přístupu k oznámením. Může zastavit i hudbu na pozadí a některé přehrávače jej ignorují.</string>
+    <string name="video_pause_notification_granted">Přístup k oznámením povolen. Screenlate pouze zjišťuje aktivní mediální relace a oznámení nikdy nečte.</string>
+    <string name="video_pause_notification_missing">Pro cílení MediaSession pouze na přehrávač v popředí je nutný přístup k oznámením. Pokud je zablokován, nejprve povolte omezená nastavení v informacích o aplikaci.</string>
+    <string name="video_pause_notification_grant">Povolit přístup k oznámením</string>
 </resources>

@@ -297,8 +297,24 @@ object SettingsIndex {
             iconRes = R.drawable.ic_volume_up,
             keywords = listOf("regions", "accents"),
         ),
+        SettingsIndexItem(
+            page = SettingsPage.AUDIO,
+            titleRes = R.string.video_auto_pause_card_title,
+            summaryRes = R.string.video_auto_pause_toggle_hint,
+            sectionRes = R.string.audio_title,
+            iconRes = R.drawable.ic_volume_up,
+            keywords = listOf("video", "pause", "resume", "media session", "audio focus"),
+        ),
 
         // Popup
+        SettingsIndexItem(
+            page = SettingsPage.POPUP,
+            titleRes = R.string.video_auto_pause_card_title,
+            summaryRes = R.string.video_auto_pause_toggle_hint,
+            sectionRes = R.string.popup_settings_title,
+            iconRes = R.drawable.ic_web_asset,
+            keywords = listOf("video", "pause", "resume", "media session", "audio focus"),
+        ),
         SettingsIndexItem(
             page = SettingsPage.POPUP,
             titleRes = R.string.popup_tap_lookup,
