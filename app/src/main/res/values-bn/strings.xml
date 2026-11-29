@@ -1084,14 +1084,7 @@
     <string name="video_auto_pause_toggle">টেনে বের করলে থামান</string>
     <string name="video_auto_pause_toggle_hint">ধার থেকে বাটন টেনে বের করলে আগে পরিষ্কার স্ক্রিনশট নেয়, তারপর প্লেব্যাক থামায়। ভাসমান বাটনে ট্যাপ করলে প্লেয়ারে হাত দেয় না।</string>
     <string name="video_auto_resume_toggle">ধারে ফেরালে আবার চালান</string>
-    <string name="video_auto_resume_toggle_hint">বাটন ধারে ফেরালে কেবল তখনই আবার চালায় যদি Screenlate থামিয়ে থাকে, প্লেয়ার থামানোই থাকে এবং একই অ্যাপ সামনে থাকে।</string>
-    <string name="video_pause_mode_label">নিয়ন্ত্রণ পদ্ধতি</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">উভয়</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">সক্রিয় মিডিয়া সেশনের মাধ্যমে কেবল সামনের প্লেয়ারটি থামায়; ব্যাকগ্রাউন্ড সংগীত চলতে থাকে। নোটিফিকেশন অ্যাক্সেস প্রয়োজন।</string>
-    <string name="video_pause_mode_both_hint">আগে সামনের প্লেয়ারের জন্য MediaSession চেষ্টা করে এবং নিয়ন্ত্রণযোগ্য সেশন না পেলে AudioFocus ব্যবহার করে।</string>
-    <string name="video_pause_mode_audio_focus_hint">নোটিফিকেশন অ্যাক্সেস ছাড়াই অডিও ফোকাস চায়। এটি ব্যাকগ্রাউন্ড সংগীতও থামাতে পারে এবং কিছু প্লেয়ার এটি উপেক্ষা করে।</string>
+    <string name="video_auto_resume_toggle_hint">বাটন ধারে ফেরালে কেবল তখনই আবার চালায় যদি Screenlate থামিয়ে থাকে এবং একই অ্যাপ সামনে থাকে। নিজে প্লেব্যাক নিয়ন্ত্রণ করলে (যেমন Play চাপলে) স্বয়ংক্রিয় চালু বাতিল হয়।</string>
     <string name="video_pause_notification_granted">নোটিফিকেশন অ্যাক্সেস দেওয়া হয়েছে। Screenlate কেবল সক্রিয় মিডিয়া সেশনের তালিকা দেখে এবং কখনো নোটিফিকেশন পড়ে না।</string>
     <string name="video_pause_notification_missing">MediaSession যেন কেবল সামনের প্লেয়ারকে নিয়ন্ত্রণ করে সেজন্য নোটিফিকেশন অ্যাক্সেস প্রয়োজন। নিষ্ক্রিয় থাকলে আগে অ্যাপ তথ্যে সীমাবদ্ধ সেটিংস চালু করুন।</string>
     <string name="video_pause_notification_grant">নোটিফিকেশন অ্যাক্সেস দিন</string>
@@ -1100,4 +1093,7 @@
     <string name="video_pause_permission_dialog_open">সেটিংস খুলুন</string>
     <string name="video_pause_permission_dialog_cancel">বাতিল</string>
     <string name="video_pause_permission_unavailable">এই ডিভাইসে নোটিফিকেশন অ্যাক্সেস সেটিংস খোলা যায়নি।</string>
+    <string name="recognition_multi_window_capture">মিনি-উইন্ডো ও PiP স্ক্যান করুন</string>
+    <string name="recognition_multi_window_capture_hint">স্প্লিট-স্ক্রিন, পিকচার-ইন-পিকচার (PiP) বা ভাসমান অ্যাপ উইন্ডো খোলা থাকলে পুরো স্ক্রিন ক্যাপচার করে।</string>
+    <string name="recognition_multi_window_capture_info">Android 14+ এ ডিফল্টভাবে Screenlate কেবল বাটনের নিচের একটি উইন্ডো ক্যাপচার করে যাতে ওভারলে ঝিকমিক না করে। বাটন ব্যাকগ্রাউন্ডের ওপর থাকলে এতে ভাসমান মিনি-উইন্ডো বা PiP বাদ পড়তে পারে।\n\nএই সুইচ চালু থাকলে এবং একাধিক অ্যাপ উইন্ডো বা PiP শনাক্ত হলে Screenlate মুহূর্তের জন্য ওভারলে লুকিয়ে পুরো ডিসপ্লে ক্যাপচার করে (~50 মি.সে. ধীর ও সামান্য ঝিকমিক)।\n\nসিস্টেম বার, সাইড ডক ও সিস্টেম উইজেট উপেক্ষা করা হয়, তাই ফুলস্ক্রিন অ্যাপ দ্রুতই থাকে।</string>
 </resources>

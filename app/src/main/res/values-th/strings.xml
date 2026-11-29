@@ -1071,14 +1071,7 @@
     <string name="video_auto_pause_toggle">หยุดชั่วคราวเมื่อดึงปุ่มออก</string>
     <string name="video_auto_pause_toggle_hint">จับภาพหน้าจอที่สะอาดก่อน แล้วจึงหยุดการเล่นชั่วคราวเมื่อดึงปุ่มลอยออกจากขอบจอ การแตะปุ่มลอยที่เปิดอยู่จะไม่รบกวนเครื่องเล่น</string>
     <string name="video_auto_resume_toggle">เล่นต่อเมื่อนำกลับไปที่ขอบ</string>
-    <string name="video_auto_resume_toggle_hint">เล่นต่อเมื่อนำปุ่มกลับไปที่ขอบ เฉพาะเมื่อ Screenlate เป็นฝ่ายหยุด เครื่องเล่นยังคงหยุดอยู่ และแอปเดิมยังอยู่ด้านหน้า</string>
-    <string name="video_pause_mode_label">วิธีควบคุม</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">ทั้งสองอย่าง</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">หยุดเฉพาะเครื่องเล่นที่อยู่ด้านหน้าผ่านเซสชันสื่อ เพลงพื้นหลังยังคงเล่นต่อ ต้องใช้สิทธิ์เข้าถึงการแจ้งเตือน</string>
-    <string name="video_pause_mode_both_hint">ลองใช้ MediaSession กับเครื่องเล่นด้านหน้าก่อน และสลับไปใช้ AudioFocus หากไม่พบเซสชันที่ควบคุมได้</string>
-    <string name="video_pause_mode_audio_focus_hint">ขอโฟกัสเสียงโดยไม่ต้องใช้สิทธิ์การแจ้งเตือน อาจหยุดเพลงพื้นหลังด้วย และบางเครื่องเล่นอาจไม่ตอบสนอง</string>
+    <string name="video_auto_resume_toggle_hint">เล่นต่อเมื่อนำปุ่มกลับไปที่ขอบ เฉพาะเมื่อ Screenlate เป็นฝ่ายหยุดและแอปเดิมยังอยู่ด้านหน้า หากควบคุมการเล่นด้วยตนเอง (เช่น กดเล่น) ระบบจะยกเลิกการเล่นต่ออัตโนมัติ</string>
     <string name="video_pause_notification_granted">ได้รับสิทธิ์เข้าถึงการแจ้งเตือนแล้ว Screenlate ดูเฉพาะรายการเซสชันสื่อที่ทำงานอยู่และไม่อ่านการแจ้งเตือน</string>
     <string name="video_pause_notification_missing">ต้องใช้สิทธิ์เข้าถึงการแจ้งเตือนเพื่อให้ MediaSession ควบคุมเฉพาะเครื่องเล่นด้านหน้า หากปิดอยู่ให้อนุญาตการตั้งค่าที่จำกัดในข้อมูลแอปก่อน</string>
     <string name="video_pause_notification_grant">ให้สิทธิ์เข้าถึงการแจ้งเตือน</string>
@@ -1087,4 +1080,7 @@
     <string name="video_pause_permission_dialog_open">เปิดการตั้งค่า</string>
     <string name="video_pause_permission_dialog_cancel">ยกเลิก</string>
     <string name="video_pause_permission_unavailable">ไม่สามารถเปิดการตั้งค่าสิทธิ์การแจ้งเตือนบนอุปกรณ์นี้ได้</string>
+    <string name="recognition_multi_window_capture">สแกนหน้าต่างย่อยและ PiP</string>
+    <string name="recognition_multi_window_capture_hint">จับภาพทั้งหน้าจอเมื่อเปิดโหมดแบ่งหน้าจอ ภาพซ้อนภาพ (PiP) หรือหน้าต่างแอปลอย</string>
+    <string name="recognition_multi_window_capture_info">โดยค่าเริ่มต้นบน Android 14+ แอปจะจับภาพเฉพาะหน้าต่างใต้ปุ่มเพื่อให้โอเวอร์เลย์ไม่กะพริบ ซึ่งอาจพลาดหน้าต่างย่อยหรือ PiP เมื่อปุ่มอยู่เหนือพื้นหลัง\n\nเมื่อเปิดใช้และตรวจพบหน้าต่างแอปหลายหน้าต่างหรือ PiP ระบบจะซ่อนโอเวอร์เลย์ชั่วครู่แล้วจับภาพทั้งหน้าจอ (ช้าลง ~50 ms และกะพริบเล็กน้อย)\n\nแถบระบบ แถบข้าง และวิดเจ็ตจะถูกข้ามไป เพื่อให้แอปเต็มจอยังคงจับภาพได้รวดเร็ว</string>
 </resources>

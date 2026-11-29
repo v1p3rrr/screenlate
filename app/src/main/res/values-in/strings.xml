@@ -1071,14 +1071,7 @@
     <string name="video_auto_pause_toggle">Jeda saat ditarik keluar</string>
     <string name="video_auto_pause_toggle_hint">Mengambil tangkapan layar bersih terlebih dulu, lalu menjeda pemutaran saat gelembung ditarik dari tepi. Mengetuk gelembung mengambang tidak memengaruhi pemutar.</string>
     <string name="video_auto_resume_toggle">Lanjutkan saat kembali ke tepi</string>
-    <string name="video_auto_resume_toggle_hint">Melanjutkan saat gelembung dikembalikan ke tepi hanya jika Screenlate yang menjeda, pemutar tetap dijeda, dan aplikasi yang sama masih di depan.</string>
-    <string name="video_pause_mode_label">Metode kontrol</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Keduanya</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Hanya menjeda pemutar di latar depan lewat sesi medianya; musik latar tetap berjalan. Memerlukan akses notifikasi.</string>
-    <string name="video_pause_mode_both_hint">Mencoba MediaSession untuk pemutar di latar depan terlebih dulu, lalu memakai AudioFocus bila tidak ada sesi yang bisa dikontrol.</string>
-    <string name="video_pause_mode_audio_focus_hint">Meminta fokus audio tanpa akses notifikasi. Dapat menghentikan musik latar juga dan diabaikan oleh sebagian pemutar.</string>
+    <string name="video_auto_resume_toggle_hint">Melanjutkan saat gelembung dikembalikan ke tepi hanya jika Screenlate yang menjeda dan aplikasi yang sama masih di depan. Mengontrol pemutaran secara manual (misalnya menekan Putar) membatalkan lanjut otomatis.</string>
     <string name="video_pause_notification_granted">Akses notifikasi diberikan. Screenlate hanya melihat daftar sesi media aktif dan tidak pernah membaca notifikasi.</string>
     <string name="video_pause_notification_missing">Akses notifikasi diperlukan agar MediaSession hanya menargetkan pemutar di latar depan. Jika nonaktif, izinkan setelan terbatas di Info aplikasi dulu.</string>
     <string name="video_pause_notification_grant">Beri akses notifikasi</string>
@@ -1087,4 +1080,7 @@
     <string name="video_pause_permission_dialog_open">Buka setelan</string>
     <string name="video_pause_permission_dialog_cancel">Batal</string>
     <string name="video_pause_permission_unavailable">Tidak dapat membuka setelan akses notifikasi di perangkat ini.</string>
+    <string name="recognition_multi_window_capture">Pindai jendela mini dan PiP</string>
+    <string name="recognition_multi_window_capture_hint">Menangkap seluruh layar saat layar terbelah, gambar-dalam-gambar (PiP), atau jendela aplikasi mengambang terbuka.</string>
+    <string name="recognition_multi_window_capture_info">Secara default di Android 14+, Screenlate hanya menangkap satu jendela di bawah gelembung agar overlay tidak berkedip. Itu bisa melewatkan jendela mini atau PiP saat gelembung berada di atas latar belakang.\n\nSaat sakelar ini aktif dan terdeteksi beberapa jendela aplikasi atau PiP, Screenlate menyembunyikan overlay sejenak lalu menangkap layar penuh (~50 md lebih lambat, sedikit kedipan).\n\nBilah sistem, dok samping, dan widget diabaikan sehingga aplikasi layar penuh tetap cepat.</string>
 </resources>

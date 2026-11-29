@@ -539,8 +539,6 @@ class OverlayController(
         videoAutoPause.onPullOutPause(
             targetPackages = currentVisiblePackages(),
             ownPackage = service.packageName,
-            mode = settings.videoPauseMode,
-            autoResumeEnabled = settings.videoAutoResume,
         )
     }
 
@@ -593,10 +591,7 @@ class OverlayController(
         if (popup.hideOnOutsideTap != new.hideOnOutsideTap && attached) {
             // Rebuild only on a mode change to insert/remove the backdrop below the popup and bubble.
             // Closing the scan retains the page and OCR models; ordinary popup opens keep their windows.
-            closeScan()
-            videoAutoPause.release()
-            detachWindows()
-            state = State.DOCKED
+            detachOverlay()
         }
         popup.hideOnOutsideTap = new.hideOnOutsideTap
         if (new.diagnosticsHud != previous.diagnosticsHud) {
@@ -608,16 +603,20 @@ class OverlayController(
         if (size != bubbleSize) resizeBubble(size)
         if (show && !attached) attachWindows()
         if (!show && attached) {
-            closeScan()
-            videoAutoPause.release()
-            detachWindows()
-            state = State.DOCKED
+            detachOverlay()
         }
         if (!attached) return
         if (state == State.DOCKED && (previous.dockSide != new.dockSide || previous.dockPosition != new.dockPosition || !previous.bubbleVisible)) {
             placeDocked()
         }
         updateAimVisuals()
+    }
+
+    private fun detachOverlay() {
+        closeScan()
+        videoAutoPause.release()
+        detachWindows()
+        state = State.DOCKED
     }
 
     /** Loads the on-device model ahead of the first scan, or frees it while the device does not recognize. */
@@ -1580,7 +1579,7 @@ class OverlayController(
 
         override suspend fun capture(): CapturedScreen {
             val (cx, cy) = bubbleCenter()
-            return capturer.capture(cx.roundToInt(), cy.roundToInt()) { displayCapture ->
+            return capturer.capture(cx.roundToInt(), cy.roundToInt(), settings.multiWindowCapture) { displayCapture ->
                 setOverlaysAlpha(0f)
                 try {
                     delay(HIDE_FRAME_MS)

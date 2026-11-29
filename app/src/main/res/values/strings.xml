@@ -1096,14 +1096,7 @@
     <string name="video_auto_pause_toggle">Pause on pull-out</string>
     <string name="video_auto_pause_toggle_hint">Takes a clean screenshot first, then pauses playback when pulling the bubble from the edge. Tapping a floating bubble leaves playback alone.</string>
     <string name="video_auto_resume_toggle">Resume on return to edge</string>
-    <string name="video_auto_resume_toggle_hint">Resumes when returning the bubble to the edge only if Screenlate paused playback, the player stayed paused, and the same app is in front.</string>
-    <string name="video_pause_mode_label">Control method</string>
-    <string name="video_pause_mode_media_session">MediaSession</string>
-    <string name="video_pause_mode_both">Both</string>
-    <string name="video_pause_mode_audio_focus">AudioFocus</string>
-    <string name="video_pause_mode_media_session_hint">Pauses only the foreground player via its active media session; background music keeps playing. Requires notification access.</string>
-    <string name="video_pause_mode_both_hint">Tries MediaSession for the foreground player first, and falls back to AudioFocus when no controllable session is found.</string>
-    <string name="video_pause_mode_audio_focus_hint">Requests audio focus with no notification access needed. May also pause background music and is ignored by some players.</string>
+    <string name="video_auto_resume_toggle_hint">Resumes when returning the bubble to the edge only if Screenlate paused playback and the same app is in front. Controlling playback manually (such as pressing Play) cancels auto-resume.</string>
     <string name="video_pause_notification_granted">Notification access granted. Screenlate only lists active media sessions and never reads notifications.</string>
     <string name="video_pause_notification_missing">Notification access is required so MediaSession can target only the foreground player. If disabled, allow restricted settings in App info first.</string>
     <string name="video_pause_notification_grant">Grant notification access</string>
@@ -1112,4 +1105,7 @@
     <string name="video_pause_permission_dialog_open">Open settings</string>
     <string name="video_pause_permission_dialog_cancel">Cancel</string>
     <string name="video_pause_permission_unavailable">Notification access settings could not be opened on this device.</string>
+    <string name="recognition_multi_window_capture">Scan mini-windows and PiP</string>
+    <string name="recognition_multi_window_capture_hint">Captures the whole screen when split-screen, picture-in-picture, or a floating app window is open.</string>
+    <string name="recognition_multi_window_capture_info">By default on Android 14+, Screenlate captures only the single window under the bubble so overlays do not flicker. That misses floating mini-windows and picture-in-picture when the bubble rests over the background.\n\nWhen this switch is on and multiple app windows or PiP are detected, Screenlate briefly hides its overlays and captures the full display instead (~50 ms slower, slight flicker).\n\nSystem panels, side docks, and floating widgets are ignored, so fullscreen apps keep fast single-window capture. Screenlate cannot read apps marked as secure.</string>
 </resources>

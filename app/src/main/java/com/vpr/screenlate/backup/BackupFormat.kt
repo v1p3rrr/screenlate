@@ -21,6 +21,7 @@ import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryKind
 import com.vpr.screenlate.dictionary.api.registry.dictionaryKey
+import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import com.vpr.screenlate.settings.SHOW_SOURCE_TEXT_KEY
 import com.vpr.screenlate.settings.SettingsKeys
 import kotlinx.serialization.Serializable
@@ -167,6 +168,7 @@ object BackupPreferences {
         key == SHOW_SOURCE_TEXT_KEY -> BackupSection.POPUP
         key.startsWith("overlay_") || key.startsWith(OcrModelChoices.KEY) -> BackupSection.BUBBLE
         key.startsWith("lookup_") -> BackupSection.LOOKUP
+        key == OverlaySettingsRepository.VIDEO_AUTO_RESUME_TOUCHED_KEY -> null
         key.startsWith("popup_") -> BackupSection.POPUP
         key == CropAreaRepository.REMEMBER_AREA_KEY || (key.startsWith("anki_settings") && SettingsKeys.languageOf(key) != null) -> BackupSection.ANKI
         key == RecordingSettingsRepository.RECORDING_ENABLED_KEY -> null

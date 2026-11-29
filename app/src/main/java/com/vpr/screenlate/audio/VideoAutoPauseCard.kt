@@ -3,7 +3,6 @@ package com.vpr.screenlate.audio
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,19 +22,16 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.vpr.screenlate.R
 import com.vpr.screenlate.overlay.media.NotificationAccess
 import com.vpr.screenlate.overlay.settings.OverlaySettings
-import com.vpr.screenlate.overlay.settings.VideoPauseMode
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.SectionCard
-import com.vpr.screenlate.ui.components.Segments
 import com.vpr.screenlate.ui.components.SwitchRow
 
-/** Shared settings card for experimental video auto-pause on Audio and Popup screens. */
+/** Shared settings card for video auto-pause on Audio and Popup screens. */
 @Composable
 fun VideoAutoPauseCard(
     settings: OverlaySettings,
     onAutoPauseChange: (Boolean) -> Unit,
     onAutoResumeChange: (Boolean) -> Unit,
-    onPauseModeChange: (VideoPauseMode) -> Unit,
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -63,9 +59,10 @@ fun VideoAutoPauseCard(
             label = stringResource(R.string.video_auto_pause_toggle),
             checked = settings.videoAutoPause,
             onChange = { enabled ->
-                onAutoPauseChange(enabled)
-                if (enabled && !notificationAccessGranted && settings.videoPauseMode != VideoPauseMode.AUDIO_FOCUS) {
+                if (enabled && !notificationAccessGranted) {
                     showPermissionDialog = true
+                } else {
+                    onAutoPauseChange(enabled)
                 }
             },
             hint = stringResource(R.string.video_auto_pause_toggle_hint),
@@ -77,36 +74,7 @@ fun VideoAutoPauseCard(
             hint = stringResource(R.string.video_auto_resume_toggle_hint),
             enabled = settings.videoAutoPause,
         )
-        Text(
-            text = stringResource(R.string.video_pause_mode_label),
-            style = MaterialTheme.typography.labelLarge,
-        )
-        Segments(
-            options = VideoPauseMode.entries,
-            selected = settings.videoPauseMode,
-            label = { mode ->
-                stringResource(
-                    when (mode) {
-                        VideoPauseMode.MEDIA_SESSION -> R.string.video_pause_mode_media_session
-                        VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS -> R.string.video_pause_mode_both
-                        VideoPauseMode.AUDIO_FOCUS -> R.string.video_pause_mode_audio_focus
-                    },
-                )
-            },
-            onSelect = onPauseModeChange,
-            enabled = settings.videoAutoPause,
-            compact = true,
-        )
-        Hint(
-            stringResource(
-                when (settings.videoPauseMode) {
-                    VideoPauseMode.MEDIA_SESSION -> R.string.video_pause_mode_media_session_hint
-                    VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS -> R.string.video_pause_mode_both_hint
-                    VideoPauseMode.AUDIO_FOCUS -> R.string.video_pause_mode_audio_focus_hint
-                },
-            ),
-        )
-        if (settings.videoAutoPause && settings.videoPauseMode != VideoPauseMode.AUDIO_FOCUS) {
+        if (settings.videoAutoPause) {
             if (notificationAccessGranted) {
                 Hint(stringResource(R.string.video_pause_notification_granted))
             } else {
@@ -133,6 +101,7 @@ fun VideoAutoPauseCard(
                 TextButton(
                     onClick = {
                         showPermissionDialog = false
+                        onAutoPauseChange(true)
                         openNotificationSettings()
                     },
                 ) {
