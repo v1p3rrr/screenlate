@@ -27,9 +27,20 @@
 ## Tips & gestures screen (2026-12-05)
 
 - Added `FirstRunIntroScreen` (`FirstRunIntroCatalog` + `WelcomeIllustrationBox` in `TipAnimations.kt`), shown once on first launch before language selection (`FirstRunIntroRoute` → `FirstRunRoute`), summarizing Screenlate's pop-up dictionary workflow in four compact blocks with lightweight animations and static `LocalEInk` diagrams.
-- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, background work troubleshooting, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`, `Background work`, `Anki`).
+- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, background work troubleshooting, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`, `Background work`, `Anki`, and `Audio` on API 29+).
 - Added the `?` (`ic_help`) action button to the top bar of `HomeScreen` and `SettingsScreen` (positioned on the far right in Settings, to the right of Search and Reset) wired via `TipsRoute` in `ScreenlateNavHost`.
 - Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, updated `FirstRunRequestTest`, and documentation in [docs/usage.md](../docs/usage.md).
+
+## Master backlog consolidation (2026-11-30)
+
+- Scoured all plans (`ai/plans/`), research notes (`ai/notes/`), and task handoffs to consolidate all uncompleted future features, improvements, physical device verifications, code reviews, hosting requirements, Google Play compliance tasks, and language research into a single master document: [backlog.md](backlog.md).
+- Organized backlog into categorized sections:
+  1. Features & functional improvements (major: text dispatch to AI apps, offline word audio packs, multiple Anki note types, sentence audio normalization; minor: Japanese rule chains under "+N", Dutch/Swedish compounds, diagnostics source isolation, in-app release notes markdown).
+  2. Verification, device testing & acceptance (sentence audio acoustics/routes, video auto-pause player matrix, hardware camera 50MP, 62-language test model coverage, OEM background limits).
+  3. Code reviews & quality audits (full 18+ module review, 27-locale native translation review).
+  4. Hosting & infrastructure (public dictionary/model hosting, private archive cleanup).
+  5. Google Play publishing & store compliance (policy-compliant build variant, beta flavor & update stream).
+  6. Future languages & upstream tracking (Group 6: ca, gl, is, af, tt, ba, sa; Group 5f: yi, arz, aii, ur; wiktextract #1734).
 
 ## Release v1.2.0 preparation (2026-11-28)
 
