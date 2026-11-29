@@ -1092,4 +1092,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Decrease duration</string>
     <string name="sentence_recording_duration_increase">Increase duration</string>
+    <string name="video_auto_pause_card_title">Video auto-pause</string>
+    <string name="video_auto_pause_toggle">Pause on pull-out</string>
+    <string name="video_auto_pause_toggle_hint">Takes a clean screenshot first, then pauses playback when pulling the bubble from the edge. Tapping a floating bubble leaves playback alone.</string>
+    <string name="video_auto_resume_toggle">Resume on return to edge</string>
+    <string name="video_auto_resume_toggle_hint">Resumes when returning the bubble to the edge only if Screenlate paused playback, the player stayed paused, and the same app is in front.</string>
+    <string name="video_pause_mode_label">Control method</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Both</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pauses only the foreground player via its active media session; background music keeps playing. Requires notification access.</string>
+    <string name="video_pause_mode_both_hint">Tries MediaSession for the foreground player first, and falls back to AudioFocus when no controllable session is found.</string>
+    <string name="video_pause_mode_audio_focus_hint">Requests audio focus with no notification access needed. May also pause background music and is ignored by some players.</string>
+    <string name="video_pause_notification_granted">Notification access granted. Screenlate only lists active media sessions and never reads notifications.</string>
+    <string name="video_pause_notification_missing">Notification access is required so MediaSession can target only the foreground player. If disabled, allow restricted settings in App info first.</string>
+    <string name="video_pause_notification_grant">Grant notification access</string>
 </resources>

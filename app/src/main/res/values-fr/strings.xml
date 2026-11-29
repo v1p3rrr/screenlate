@@ -1101,4 +1101,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Diminuer la durée</string>
     <string name="sentence_recording_duration_increase">Augmenter la durée</string>
+    <string name="video_auto_pause_card_title">Pause automatique vidéo</string>
+    <string name="video_auto_pause_toggle">Mettre en pause à la sortie</string>
+    <string name="video_auto_pause_toggle_hint">Prend d’abord une capture nette, puis met la lecture en pause en tirant la bulle depuis le bord. Toucher la bulle flottante ne modifie pas la lecture.</string>
+    <string name="video_auto_resume_toggle">Reprendre au retour au bord</string>
+    <string name="video_auto_resume_toggle_hint">Reprend la lecture au retour au bord uniquement si Screenlate a mis en pause, si la lecture est restée en pause et si la même appli est au premier plan.</string>
+    <string name="video_pause_mode_label">Méthode de contrôle</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Les deux</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Met en pause uniquement le lecteur actif au premier plan via sa session média ; la musique en arrière-plan continue. Accès aux notifications requis.</string>
+    <string name="video_pause_mode_both_hint">Essaie d’abord MediaSession pour le lecteur au premier plan, puis utilise AudioFocus si aucune session contrôlable n’est trouvée.</string>
+    <string name="video_pause_mode_audio_focus_hint">Demande le focus audio sans accès aux notifications. Peut aussi couper la musique en arrière-plan et certains lecteurs l’ignorent.</string>
+    <string name="video_pause_notification_granted">Accès aux notifications accordé. Screenlate liste uniquement les sessions média actives sans jamais lire les notifications.</string>
+    <string name="video_pause_notification_missing">L’accès aux notifications est requis pour que MediaSession ne cible que le lecteur visible. Si désactivé, autorisez d’abord les paramètres restreints.</string>
+    <string name="video_pause_notification_grant">Autoriser l’accès aux notifications</string>
 </resources>

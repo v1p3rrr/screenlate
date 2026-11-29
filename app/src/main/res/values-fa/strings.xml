@@ -1089,4 +1089,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d دقیقه %2$d ثانیه</string>
     <string name="sentence_recording_duration_decrease">کاهش مدت</string>
     <string name="sentence_recording_duration_increase">افزایش مدت</string>
+    <string name="video_auto_pause_card_title">مکث خودکار ویدیو</string>
+    <string name="video_auto_pause_toggle">مکث هنگام بیرون کشیدن دکمه</string>
+    <string name="video_auto_pause_toggle_hint">ابتدا اسکرین‌شات تمیز می‌گیرد و سپس هنگام بیرون کشیدن دکمه از لبه پخش را متوقف می‌کند. لمس دکمه باز روی پخش‌کننده اثری ندارد.</string>
+    <string name="video_auto_resume_toggle">ادامه هنگام بازگشت به لبه</string>
+    <string name="video_auto_resume_toggle_hint">هنگام برگرداندن دکمه به لبه فقط زمانی ادامه می‌دهد که Screenlate آن را مکث کرده، همچنان متوقف مانده و همان برنامه در پیش‌زمینه باشد.</string>
+    <string name="video_pause_mode_label">روش کنترل</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">هر دو</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">فقط پخش‌کننده فعال در پیش‌زمینه را از طریق نشست رسانه متوقف می‌کند؛ موسیقی پس‌زمینه ادامه می‌یابد. به دسترسی اعلان نیاز دارد.</string>
+    <string name="video_pause_mode_both_hint">ابتدا MediaSession را برای پخش‌کننده پیش‌زمینه امتحان می‌کند و در نبود نشست قابل کنترل از AudioFocus استفاده می‌کند.</string>
+    <string name="video_pause_mode_audio_focus_hint">بدون دسترسی اعلان تمرکز صدا را درخواست می‌کند. ممکن است موسیقی پس‌زمینه را هم متوقف کند و برخی پخش‌کننده‌ها آن را نادیده می‌گیرند.</string>
+    <string name="video_pause_notification_granted">دسترسی به اعلان‌ها داده شد. Screenlate فقط نشست‌های رسانه فعال را فهرست می‌کند و هیچ اعلانی نمی‌خواند.</string>
+    <string name="video_pause_notification_missing">برای این‌که MediaSession فقط پخش‌کننده پیش‌زمینه را کنترل کند دسترسی اعلان لازم است. اگر غیرفعال است ابتدا تنظیمات محدود را در اطلاعات برنامه مجاز کنید.</string>
+    <string name="video_pause_notification_grant">دادن دسترسی به اعلان‌ها</string>
 </resources>

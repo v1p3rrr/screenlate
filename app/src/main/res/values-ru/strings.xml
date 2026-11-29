@@ -1115,4 +1115,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d мин %2$d с</string>
     <string name="sentence_recording_duration_decrease">Уменьшить длительность</string>
     <string name="sentence_recording_duration_increase">Увеличить длительность</string>
+    <string name="video_auto_pause_card_title">Автопауза видео</string>
+    <string name="video_auto_pause_toggle">Пауза при вытягивании кнопки</string>
+    <string name="video_auto_pause_toggle_hint">Сначала снимает чистый скриншот, затем ставит плеер на паузу при вытягивании плавающей кнопки от края. Тап по открытой кнопке плеер не трогает.</string>
+    <string name="video_auto_resume_toggle">Возобновлять при возврате к краю</string>
+    <string name="video_auto_resume_toggle_hint">Продолжает воспроизведение при возврате кнопки к краю, только если паузу поставил Screenlate, плеер остался на паузе и всё ещё открыт.</string>
+    <string name="video_pause_mode_label">Способ управления</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Оба</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Ставит на паузу только активный плеер на экране через его медиасессию; фоновая музыка продолжает играть. Требуется доступ к уведомлениям.</string>
+    <string name="video_pause_mode_both_hint">Сначала пытается поставить передний плеер на паузу через MediaSession, а при отсутствии управляемой сессии использует AudioFocus.</string>
+    <string name="video_pause_mode_audio_focus_hint">Запрашивает аудиофокус без доступа к уведомлениям. Может останавливать и фоновую музыку; часть плееров игнорирует такой запрос.</string>
+    <string name="video_pause_notification_granted">Доступ к уведомлениям выдан. Screenlate запрашивает только список активных медиасессий и не читает уведомления.</string>
+    <string name="video_pause_notification_missing">Нужен доступ к уведомлениям, чтобы MediaSession управлял только плеером на экране. Если переключатель неактивен, сначала разрешите ограниченные настройки в сведениях о приложении.</string>
+    <string name="video_pause_notification_grant">Выдать доступ к уведомлениям</string>
 </resources>

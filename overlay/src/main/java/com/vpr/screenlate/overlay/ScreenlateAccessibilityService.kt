@@ -126,6 +126,7 @@ class ScreenlateAccessibilityService : AccessibilityService() {
             stopDiagnostics = stopDiagnostics,
             sentenceRecorder = sentenceRecorder,
             recordingSettings = recordingSettings,
+            foregroundPackageProvider = ::foregroundAppPackage,
             scope = scope,
         ).also { it.start() }
     }

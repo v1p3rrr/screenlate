@@ -1101,4 +1101,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Disminuir duración</string>
     <string name="sentence_recording_duration_increase">Aumentar duración</string>
+    <string name="video_auto_pause_card_title">Pausa automática de vídeo</string>
+    <string name="video_auto_pause_toggle">Pausar al sacar el botón</string>
+    <string name="video_auto_pause_toggle_hint">Toma primero una captura limpia y luego pausa la reproducción al arrastrar la burbuja desde el borde. Tocarla ya abierta no afecta al reproductor.</string>
+    <string name="video_auto_resume_toggle">Reanudar al devolver al borde</string>
+    <string name="video_auto_resume_toggle_hint">Reanuda al devolver la burbuja al borde solo si Screenlate la pausó, siguió pausada y la misma app sigue en primer plano.</string>
+    <string name="video_pause_mode_label">Método de control</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Ambos</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Pausa solo el reproductor en primer plano mediante su sesión multimedia; la música de fondo sigue sonando. Requiere acceso a notificaciones.</string>
+    <string name="video_pause_mode_both_hint">Intenta primero MediaSession en el reproductor en primer plano y usa AudioFocus si no hay una sesión controlable.</string>
+    <string name="video_pause_mode_audio_focus_hint">Solicita el foco de audio sin permiso de notificaciones. También puede pausar música de fondo y algunos reproductores lo ignoran.</string>
+    <string name="video_pause_notification_granted">Acceso a notificaciones concedido. Screenlate solo consulta las sesiones multimedia activas y nunca lee notificaciones.</string>
+    <string name="video_pause_notification_missing">Se necesita acceso a notificaciones para que MediaSession controle solo el reproductor visible. Si está bloqueado, permite primero los ajustes restringidos.</string>
+    <string name="video_pause_notification_grant">Conceder acceso a notificaciones</string>
 </resources>

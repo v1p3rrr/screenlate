@@ -1075,4 +1075,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d분 %2$d초</string>
     <string name="sentence_recording_duration_decrease">기간 줄이기</string>
     <string name="sentence_recording_duration_increase">기간 늘리기</string>
+    <string name="video_auto_pause_card_title">동영상 자동 일시정지</string>
+    <string name="video_auto_pause_toggle">꺼낼 때 일시정지</string>
+    <string name="video_auto_pause_toggle_hint">가장자리에서 버튼을 끌어내릴 때 먼저 깨끗한 스크린샷을 찍은 뒤 재생을 일시정지합니다. 떠 있는 버튼을 탭할 때는 재생을 건드리지 않습니다.</string>
+    <string name="video_auto_resume_toggle">가장자리로 돌릴 때 재개</string>
+    <string name="video_auto_resume_toggle_hint">Screenlate가 일시정지했고 일시정지 상태가 유지되었으며 같은 앱이 전면에 있을 때만 가장자리로 되돌릴 때 재생을 재개합니다.</string>
+    <string name="video_pause_mode_label">제어 방식</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">둘 다</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">활성 미디어 세션을 통해 전면 플레이어만 일시정지하며 배경 음악은 유지됩니다. 알림 접근 권한이 필요합니다.</string>
+    <string name="video_pause_mode_both_hint">먼저 전면 앱에 MediaSession을 시도하고, 제어 가능한 세션이 없으면 AudioFocus를 사용합니다.</string>
+    <string name="video_pause_mode_audio_focus_hint">알림 접근 권한 없이 오디오 포커스를 요청합니다. 배경 음악도 멈출 수 있으며 일부 플레이어는 무시합니다.</string>
+    <string name="video_pause_notification_granted">알림 접근 권한이 허용되었습니다. Screenlate는 활성 미디어 세션만 확인하며 알림 내용을 읽지 않습니다.</string>
+    <string name="video_pause_notification_missing">MediaSession이 전면 플레이어만 제어하려면 알림 접근 권한이 필요합니다. 비활성화된 경우 앱 정보에서 제한된 설정을 먼저 허용하세요.</string>
+    <string name="video_pause_notification_grant">알림 접근 권한 허용</string>
 </resources>

@@ -32,6 +32,7 @@ fun AudioSettingsScreen(
     val profiles by viewModel.shown.profiles.collectAsStateWithLifecycle()
     val shown by viewModel.shown.language.collectAsStateWithLifecycle()
     val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
+    val overlay by viewModel.overlay.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
 
     SettingsScaffold(
@@ -57,6 +58,14 @@ fun AudioSettingsScreen(
                 }, hint = stringResource(R.string.audio_languages_hint))
             }
             SentenceRecordingCard(viewModel, onOpenAnkiSettings)
+            overlay?.let { stored ->
+                VideoAutoPauseCard(
+                    settings = stored,
+                    onAutoPauseChange = viewModel::setVideoAutoPause,
+                    onAutoResumeChange = viewModel::setVideoAutoResume,
+                    onPauseModeChange = viewModel::setVideoPauseMode,
+                )
+            }
             AudioSettingsCards(shown, viewModel)
         }
     }

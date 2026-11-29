@@ -1114,4 +1114,19 @@
     <string name="sentence_recording_duration_minutes_seconds">%1$d min %2$d s</string>
     <string name="sentence_recording_duration_decrease">Zmniejsz czas trwania</string>
     <string name="sentence_recording_duration_increase">Zwiększ czas trwania</string>
+    <string name="video_auto_pause_card_title">Auto-pauza wideo</string>
+    <string name="video_auto_pause_toggle">Wstrzymuj przy wyciągnięciu</string>
+    <string name="video_auto_pause_toggle_hint">Najpierw robi czysty zrzut ekranu, a potem wstrzymuje odtwarzanie po wyciągnięciu przycisku od krawędzi. Stuknięcie otwartego przycisku nie zatrzymuje wideo.</string>
+    <string name="video_auto_resume_toggle">Wznawiaj przy odłożeniu do krawędzi</string>
+    <string name="video_auto_resume_toggle_hint">Wznawia po odłożeniu przycisku do krawędzi tylko wtedy, gdy Screenlate wstrzymał odtwarzanie, nadal trwa pauza i ta sama aplikacja jest na ekranie.</string>
+    <string name="video_pause_mode_label">Metoda sterowania</string>
+    <string name="video_pause_mode_media_session">MediaSession</string>
+    <string name="video_pause_mode_both">Obie</string>
+    <string name="video_pause_mode_audio_focus">AudioFocus</string>
+    <string name="video_pause_mode_media_session_hint">Wstrzymuje tylko odtwarzacz na pierwszym planie przez jego sesję multimediów; muzyka w tle gra dalej. Wymaga dostępu do powiadomień.</string>
+    <string name="video_pause_mode_both_hint">Najpierw próbuje MediaSession dla aplikacji na pierwszym planie, a przy braku sterowalnej sesji używa AudioFocus.</string>
+    <string name="video_pause_mode_audio_focus_hint">Żąda fokusu audio bez dostępu do powiadomień. Może zatrzymać także muzykę w tle, a część odtwarzaczy ignoruje to żądanie.</string>
+    <string name="video_pause_notification_granted">Dostęp do powiadomień przyznany. Screenlate odczytuje wyłącznie listę aktywnych sesji mediów i nie czyta powiadomień.</string>
+    <string name="video_pause_notification_missing">Dostęp do powiadomień jest wymagany, aby MediaSession sterował tylko widocznym odtwarzaczem. Jeśli jest zablokowany, najpierw zezwól na ustawienia ograniczone.</string>
+    <string name="video_pause_notification_grant">Przyznaj dostęp do powiadomień</string>
 </resources>
