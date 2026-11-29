@@ -113,18 +113,20 @@ class VideoAutoPauseController(
         val candidates = targetPackages.filter { it.isNotBlank() && it != ownPackage }.distinct()
         if (candidates.isEmpty()) return PauseOutcome.SKIPPED_NO_FOREGROUND_TARGET
 
-        return when (mode) {
+        val outcome = when (mode) {
             VideoPauseMode.MEDIA_SESSION -> tryMediaSession(candidates)
             VideoPauseMode.MEDIA_SESSION_OR_AUDIO_FOCUS -> {
-                val outcome = tryMediaSession(candidates)
-                if (outcome == PauseOutcome.PAUSED_MEDIA_SESSION) {
-                    outcome
+                val sessionOutcome = tryMediaSession(candidates)
+                if (sessionOutcome == PauseOutcome.PAUSED_MEDIA_SESSION) {
+                    sessionOutcome
                 } else {
                     tryAudioFocus(candidates.first(), autoResumeEnabled)
                 }
             }
             VideoPauseMode.AUDIO_FOCUS -> tryAudioFocus(candidates.first(), autoResumeEnabled)
         }
+        Log.i(TAG, "onPullOutPause(mode=$mode, targets=$candidates) -> $outcome")
+        return outcome
     }
 
     /** Convenience overload for a single foreground package. */
@@ -203,9 +205,13 @@ class VideoAutoPauseController(
 
     private fun tryMediaSession(targetPackages: List<String>): PauseOutcome {
         if (!sessions.hasPermission()) {
+            Log.i(TAG, "MediaSession skipped: notification access missing (targets=$targetPackages)")
             return PauseOutcome.NO_PERMISSION
         }
         val active = sessions.activeSessions()
+        val summary = active.joinToString("; ") {
+            "${it.packageName}(playing=${it.isPlaying},paused=${it.isPaused},canPause=${it.canPause})"
+        }
         var candidate: ControlledMediaSession? = null
         var chosenPackage: String? = null
         for (pkg in targetPackages) {
@@ -217,6 +223,7 @@ class VideoAutoPauseController(
             }
         }
         if (candidate == null || chosenPackage == null) {
+            Log.i(TAG, "MediaSession no match for targets=$targetPackages active=[$summary]")
             return PauseOutcome.NO_MATCHING_SESSION
         }
 
@@ -249,7 +256,7 @@ class VideoAutoPauseController(
         if (candidate.isPaused) {
             entry.observedPause = true
         }
-        Log.d(TAG, "Paused foreground player via MediaSession")
+        Log.i(TAG, "Paused foreground player via MediaSession: $chosenPackage (active=[$summary])")
         return PauseOutcome.PAUSED_MEDIA_SESSION
     }
 
@@ -418,6 +425,7 @@ private class AndroidAudioFocusRequester(context: Context) : PlatformAudioFocusR
                 .setOnAudioFocusChangeListener(focusListener)
                 .build()
             val result = am.requestAudioFocus(req)
+            Log.i(TAG, "AudioFocus request(transient=$transient, sdk=${Build.VERSION.SDK_INT}) -> result=$result (${focusResultName(result)})")
             if (result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED) {
                 activeRequest = req
                 true
@@ -427,8 +435,20 @@ private class AndroidAudioFocusRequester(context: Context) : PlatformAudioFocusR
         } else {
             @Suppress("DEPRECATION")
             val result = am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, hint)
+            Log.i(TAG, "AudioFocus legacy request(transient=$transient, sdk=${Build.VERSION.SDK_INT}) -> result=$result (${focusResultName(result)})")
             result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
         }
+    }
+
+    private fun focusResultName(result: Int): String = when (result) {
+        AudioManager.AUDIOFOCUS_REQUEST_FAILED -> "FAILED"
+        AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> "GRANTED"
+        AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> "DELAYED"
+        else -> "UNKNOWN"
+    }
+
+    private companion object {
+        const val TAG = "VideoAutoPause"
     }
 
     override fun abandon() {
