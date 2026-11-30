@@ -26,6 +26,7 @@ class BackupFormatTest {
         assertThat(BackupPreferences.sectionOf("anki_settings")).isEqualTo(BackupSection.ANKI)
         assertThat(BackupPreferences.sectionOf("audio_settings")).isEqualTo(BackupSection.AUDIO)
         assertThat(BackupPreferences.sectionOf("sentence_audio_default_editor")).isEqualTo(BackupSection.AUDIO)
+        assertThat(BackupPreferences.sectionOf("sentence_audio_normalize")).isEqualTo(BackupSection.AUDIO)
         assertThat(BackupPreferences.sectionOf("translation_services")).isEqualTo(BackupSection.TRANSLATION)
         assertThat(BackupPreferences.sectionOf("translation_favorites")).isEqualTo(BackupSection.TRANSLATION)
         listOf(

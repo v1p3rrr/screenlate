@@ -47,9 +47,9 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Concept:** Yomitan parity feature allowing users to maintain multiple card formats (e.g. "Vocabulary", "Sentence Card", "Audio Card", "Kanji") simultaneously, switching between them on the fly or selecting per-deck templates without reconfiguring global field mappings.
 * **Status:** Deferred in initial Anki rework to keep mobile UI uncluttered; currently one active model is configured with remembered field mappings per note type.
 
-#### 1.1.4. Audio Normalization & Gain for Sentence Clips
-* **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L18).
-* **Concept:** Peak or RMS audio normalization for exported sentence audio clips in Anki to ensure consistent playback volume across diverse video/audio sources without clipping or quiet whispered dialogue. Minor export adjustments (e.g. basic target volume/gain or encoding bitrate tweak) may optionally accompany this.
+#### 1.1.4. Audio Normalization & Gain for Sentence Clips *(Implemented 2026-11-30 on `exp/video-auto-pause`)*
+* **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L394).
+* **Status:** Active-speech RMS loudness normalization (`AudioNormalizer`, -16 dBFS target, +18 dB boost cap, soft limiter at -1 dBFS ceiling) implemented for both `Result` preview and Opus export, controlled by `sentence_audio_normalize` (**ON by default**) in **Audio → Recording sentences**. Remaining acceptance is physical audibility/loudness verification on device.
 
 ---
 

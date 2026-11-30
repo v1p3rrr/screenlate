@@ -138,4 +138,33 @@ class AudioExportPreparationTest {
             file.delete()
         }
     }
+
+    @Test
+    fun `changing cacheKey invalidates retained encoding on retry even when edit stays identical`() = runBlocking {
+        val initial = AudioEdit(AudioRange(100, 400))
+        val files = mutableListOf<java.io.File>()
+        var normalize = true
+        val preparation = AudioExportPreparation(
+            encode = {
+                folder.newFile("keyed${files.size}.opus").also { files += it }
+            },
+            prepare = { false },
+            cacheKey = { normalize },
+        )
+        val operation = AudioEditorOperation(this, AudioRange(0, 1000), initial) { preparation.export(it) }
+        try {
+            operation.save()
+            withTimeout(3000) { while (operation.phase == AudioEditorOperation.Phase.EXPORTING) delay(1) }
+            normalize = false
+            operation.save()
+            withTimeout(3000) { while (operation.phase == AudioEditorOperation.Phase.EXPORTING) delay(1) }
+            assertThat(files).hasSize(2)
+            assertThat(files.first().exists()).isFalse()
+            assertThat(files.last().exists()).isTrue()
+        } finally {
+            operation.cancel()
+            operation.awaitClosed()
+            preparation.close()
+        }
+    }
 }

@@ -1116,4 +1116,6 @@
     <string name="recognition_multi_window_capture">Skanuj miniokna i PiP</string>
     <string name="recognition_multi_window_capture_hint">Przechwytuje cały ekran, gdy otwarty jest podział ekranu, obraz w obrazie (PiP) lub pływające okno aplikacji.</string>
     <string name="recognition_multi_window_capture_info">Domyślnie w Androidzie 14+ Screenlate przechwytuje tylko pojedyncze okno pod dymkiem, aby nakładki nie migotały. Może to pominąć pływające miniokna i PiP, gdy dymek znajduje się nad tłem.\n\nPo włączeniu i wykryciu wielu okien aplikacji lub PiP, Screenlate na ułamek sekundy ukrywa nakładki i rejestruje cały ekran (~50 ms wolniej, lekkie mignięcie).\n\nPaski systemowe, panele boczne i widżety są ignorowane, więc aplikacje pełnoekranowe zachowują szybkie przechwytywanie.</string>
+    <string name="sentence_audio_normalize">Normalizacja głośności</string>
+    <string name="sentence_audio_normalize_hint">Wyrównuje głośność mowy i zapobiega przesterowaniu podczas odsłuchu oraz zapisywania nagrań zdań.</string>
 </resources>

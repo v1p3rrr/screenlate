@@ -1103,4 +1103,6 @@
     <string name="recognition_multi_window_capture">Analyser les mini-fenêtres et le PiP</string>
     <string name="recognition_multi_window_capture_hint">Capture tout l’écran lorsque l’écran partagé, l’incrustation vidéo (PiP) ou une fenêtre flottante est ouverte.</string>
     <string name="recognition_multi_window_capture_info">Par défaut sous Android 14+, Screenlate ne capture que la fenêtre sous la bulle afin d’éviter tout clignotement. Les mini-fenêtres flottantes et le PiP peuvent donc être manqués quand la bulle repose sur l’arrière-plan.\n\nLorsque cette option est activée et que plusieurs fenêtres d’appli ou un PiP sont détectés, Screenlate masque brièvement ses superpositions et capture tout l’écran (~50 ms plus lent, léger clignotement).\n\nLes barres système, panneaux latéraux et widgets sont ignorés afin que le plein écran reste rapide.</string>
+    <string name="sentence_audio_normalize">Normaliser le volume</string>
+    <string name="sentence_audio_normalize_hint">Équilibre le volume de la parole et évite l’écrêtage lors de l’écoute et de l’enregistrement des extraits de phrase.</string>
 </resources>

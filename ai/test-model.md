@@ -514,6 +514,7 @@ E/F/O and record the result in the run log. Existing AUD pronunciation and ANK c
 | REC80 | Unresolved or failed export keeps coherent operation UI and bounded retry artifacts; export A completing after cancellation/new operation B cannot finish B or leak A | N | U, P, I | |
 | REC81 | Pre-note media-copy failure retains audio and other attachments for Retry/Without audio; repeated recovery is serialized and never automatically replays an already attempted note mutation | N | U, I, M | 2026-11-26 (partial: real pre-note provider Retry; no mutation replay) |
 | REC82 | API29 screenshot-only consent does not request/require RECORD_AUDIO; denied audio permission and recording disabled leave screenshots usable in both projection-consumer start orders | N | U, I, M | |
+| REC83 | Volume normalization (`sentence_audio_normalize`, default on) balances quiet/loud kept speech via active-frame RMS + soft limiter during `Result` preview and Opus export while leaving `Original` preview, silent pauses, and noise floor unboosted; excluded cuts are ignored, toggle/reset/backup work cleanly | N | U, M, D | |
 
 ### ANK: Anki
 

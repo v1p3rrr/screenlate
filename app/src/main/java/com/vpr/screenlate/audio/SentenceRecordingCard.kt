@@ -75,6 +75,13 @@ fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings:
             hint = stringResource(R.string.sentence_audio_default_editor_hint),
         )
 
+        SwitchRow(
+            label = stringResource(R.string.sentence_audio_normalize),
+            checked = recordingSettings.normalizeAudio,
+            onChange = viewModel::setNormalizeAudio,
+            hint = stringResource(R.string.sentence_audio_normalize_hint),
+        )
+
         if (!hasSentenceAudioMarker) {
             Hint(
                 text = stringResource(R.string.sentence_recording_missing_marker_hint),

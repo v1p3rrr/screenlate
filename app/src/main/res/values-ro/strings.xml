@@ -1095,4 +1095,6 @@
     <string name="recognition_multi_window_capture">Scanează minifereastre și PiP</string>
     <string name="recognition_multi_window_capture_hint">Capturează întregul ecran când sunt deschise ecranul împărțit, imagine în imagine (PiP) sau o fereastră plutitoare de aplicație.</string>
     <string name="recognition_multi_window_capture_info">Implicit pe Android 14+, Screenlate capturează doar fereastra de sub buton pentru a evita pâlpâirea suprapunerilor. Astfel, minifereastrele și PiP pot lipsi când butonul se află peste fundal.\n\nCând opțiunea este activă și sunt detectate mai multe ferestre de aplicații sau PiP, Screenlate își ascunde scurt suprapunerile și capturează tot ecranul (~50 ms mai lent, ușoară pâlpâire).\n\nBarele de sistem, panourile laterale și widgeturile sunt ignorate, păstrând captura rapidă pe ecran complet.</string>
+    <string name="sentence_audio_normalize">Normalizare volum</string>
+    <string name="sentence_audio_normalize_hint">Echilibrează nivelul vorbirii și previne distorsiunea la previzualizarea și salvarea clipurilor de propoziție.</string>
 </resources>

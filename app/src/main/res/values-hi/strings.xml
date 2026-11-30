@@ -1082,4 +1082,6 @@
     <string name="recognition_multi_window_capture">मिनी-विंडो और PiP स्कैन करें</string>
     <string name="recognition_multi_window_capture_hint">स्प्लिट-स्क्रीन, पिक्चर-इन-पिक्चर (PiP) या फ़्लोटिंग ऐप विंडो खुले होने पर पूरी स्क्रीन कैप्चर करता है।</string>
     <string name="recognition_multi_window_capture_info">Android 14+ पर डिफ़ॉल्ट रूप से Screenlate केवल बटन के नीचे की एक विंडो कैप्चर करता है ताकि ओवरले झिलमिलाएं नहीं। जब बटन बैकग्राउंड के ऊपर हो तो फ़्लोटिंग मिनी-विंडो या PiP छूट सकते हैं।\n\nयह विकल्प चालू होने और एक से अधिक ऐप विंडो या PiP दिखने पर Screenlate पल भर के लिए ओवरले छिपाकर पूरी स्क्रीन कैप्चर करता है (~50 मि.से. धीमा, हल्की झिलमिलाहट)।\n\nसिस्टम बार, साइड डॉक और विजेट अनदेखे किए जाते हैं, इसलिए फ़ुलस्क्रीन ऐप तेज़ बने रहते हैं।</string>
+    <string name="sentence_audio_normalize">वॉल्यूम सामान्यीकरण</string>
+    <string name="sentence_audio_normalize_hint">वाक्य क्लिप सुनते और सहेजते समय आवाज़ की प्रबलता संतुलित करता है और क्लिपिंग रोकता है।</string>
 </resources>

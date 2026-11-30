@@ -516,6 +516,19 @@ object SettingsIndex {
         } else {
             list
         }
+    }.let { list ->
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            list + SettingsIndexItem(
+                page = SettingsPage.AUDIO,
+                titleRes = R.string.sentence_audio_normalize,
+                summaryRes = R.string.sentence_audio_normalize_hint,
+                sectionRes = R.string.audio_title,
+                iconRes = R.drawable.ic_volume_up,
+                keywords = listOf("normalize", "volume", "loudness", "gain", "sentence"),
+            )
+        } else {
+            list
+        }
     }.let { list -> list + AboutDiagnosticsSupport.searchIndexItems() }
 
     private val DIACRITICS = "\\p{M}+".toRegex()

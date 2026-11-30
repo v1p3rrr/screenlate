@@ -1077,4 +1077,6 @@
     <string name="recognition_multi_window_capture">미니 창 및 PiP 스캔</string>
     <string name="recognition_multi_window_capture_hint">분할 화면, 화면 속 화면(PiP) 또는 플로팅 앱 창이 열려 있을 때 전체 화면을 캡처합니다.</string>
     <string name="recognition_multi_window_capture_info">Android 14+ 기본 동작에서는 오버레이 깜박임을 막기 위해 버블 아래의 단일 창만 캡처합니다. 버블이 배경 위에 있을 때는 플로팅 미니 창이나 PiP가 빠질 수 있습니다.\n\n이 스위치를 켜고 여러 앱 창 또는 PiP가 감지되면 오버레이를 잠깐 숨기고 전체 화면을 캡처합니다(약 50ms 느려지며 미세한 깜박임 발생).\n\n시스템 바, 사이드 독, 위젯은 무시되므로 전체 화면 앱에서는 빠른 캡처가 유지됩니다.</string>
+    <string name="sentence_audio_normalize">음량 정규화</string>
+    <string name="sentence_audio_normalize_hint">문장 오디오를 미리 듣거나 저장할 때 말소리 크기를 고르게 맞추고 클리핑을 방지합니다.</string>
 </resources>

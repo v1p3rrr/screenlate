@@ -12,15 +12,17 @@ import kotlinx.coroutines.withContext
 internal class AudioExportPreparation(
     private val encode: suspend (AudioEdit) -> File?,
     private val prepare: suspend (File) -> Boolean,
+    private val cacheKey: suspend () -> Any? = { Unit },
 ) {
-    private var encoded: Pair<AudioEdit, File>? = null
+    private var encoded: Triple<AudioEdit, Any?, File>? = null
 
     suspend fun export(edit: AudioEdit): File? {
-        if (encoded?.first != edit) {
+        val key = cacheKey()
+        if (encoded?.let { it.first != edit || it.second != key } != false) {
             close()
-            encode(edit)?.let { encoded = edit to it }
+            encode(edit)?.let { encoded = Triple(edit, key, it) }
         }
-        val file = encoded?.second ?: return null
+        val file = encoded?.third ?: return null
         currentCoroutineContext().ensureActive()
         val ready = prepare(file)
         currentCoroutineContext().ensureActive()
@@ -29,7 +31,7 @@ internal class AudioExportPreparation(
 
     /** Call after editor work has retired. [keep] transfers ownership to the pending note. */
     suspend fun close(keep: File? = null) {
-        val file = encoded?.second
+        val file = encoded?.third
         encoded = null
         if (file != null && file != keep) withContext(NonCancellable + Dispatchers.IO) { file.delete() }
     }

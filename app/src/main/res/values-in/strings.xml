@@ -1069,4 +1069,6 @@
     <string name="recognition_multi_window_capture">Pindai jendela mini dan PiP</string>
     <string name="recognition_multi_window_capture_hint">Menangkap seluruh layar saat layar terbelah, gambar-dalam-gambar (PiP), atau jendela aplikasi mengambang terbuka.</string>
     <string name="recognition_multi_window_capture_info">Secara default di Android 14+, Screenlate hanya menangkap satu jendela di bawah gelembung agar overlay tidak berkedip. Itu bisa melewatkan jendela mini atau PiP saat gelembung berada di atas latar belakang.\n\nSaat sakelar ini aktif dan terdeteksi beberapa jendela aplikasi atau PiP, Screenlate menyembunyikan overlay sejenak lalu menangkap layar penuh (~50 md lebih lambat, sedikit kedipan).\n\nBilah sistem, dok samping, dan widget diabaikan sehingga aplikasi layar penuh tetap cepat.</string>
+    <string name="sentence_audio_normalize">Normalisasi volume</string>
+    <string name="sentence_audio_normalize_hint">Menyeimbangkan kenyaringan suara dan mencegah distorsi saat meninjau dan menyimpan klip kalimat.</string>
 </resources>

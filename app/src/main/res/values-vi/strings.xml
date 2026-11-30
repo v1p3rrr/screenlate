@@ -1077,4 +1077,6 @@
     <string name="recognition_multi_window_capture">Quét cửa sổ nhỏ và PiP</string>
     <string name="recognition_multi_window_capture_hint">Chụp toàn màn hình khi đang mở chia đôi màn hình, hình trong hình (PiP) hoặc cửa sổ ứng dụng nổi.</string>
     <string name="recognition_multi_window_capture_info">Mặc định trên Android 14+, Screenlate chỉ chụp một cửa sổ bên dưới bong bóng để lớp phủ không bị nháy. Điều này có thể bỏ sót cửa sổ nhỏ nổi hoặc PiP khi bong bóng nằm trên nền.\n\nKhi bật công tắc này và phát hiện nhiều cửa sổ ứng dụng hoặc PiP, Screenlate tạm ẩn lớp phủ rồi chụp toàn màn hình (chậm hơn ~50 ms, nháy nhẹ).\n\nThanh hệ thống, thanh bên và tiện ích được bỏ qua nên ứng dụng toàn màn hình vẫn nhanh.</string>
+    <string name="sentence_audio_normalize">Chuẩn hóa âm lượng</string>
+    <string name="sentence_audio_normalize_hint">Cân bằng độ lớn giọng nói và chống méo tiếng khi nghe thử và lưu đoạn âm thanh câu.</string>
 </resources>

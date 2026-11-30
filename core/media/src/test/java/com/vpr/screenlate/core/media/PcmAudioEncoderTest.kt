@@ -137,4 +137,33 @@ class PcmAudioEncoderTest {
         assertThat(frames).isEqualTo(2_880_000)
         assertThat(quiet).isTrue()
     }
+
+    @Test
+    fun normalizationScalesQuietSpeechAboveQuietThresholdAndFeedsNormalizedBytesToEncoder() {
+        // Sample value 328 (~0.01 amplitude < 0.02 quiet threshold), scaled x8 becomes ~2624 (~0.08 amplitude).
+        val inputBytes = byteArrayOf(0x48, 0x01, 0x48, 0x01) // 328, 328
+        val written = ByteArrayOutputStream()
+        var ended = false
+        val encoder = object : PcmEncoder {
+            override fun write(bytes: ByteArray, offset: Int, length: Int, presentationTimeUs: Long, endOfInput: Boolean): Int {
+                written.write(bytes, offset, length)
+                ended = endOfInput
+                return length
+            }
+            override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
+            override fun close() = Unit
+        }
+        val quiet = PcmAudioEncoder.encode(
+            ByteArrayInputStream(inputBytes),
+            frames = 2,
+            sampleRate = 48_000,
+            factory = { encoder },
+            nowMillis = { 0L },
+            normalizeGain = 8.0f,
+        )
+        assertThat(quiet).isFalse()
+        val out = written.toByteArray()
+        val firstSample = ((out[0].toInt() and 0xFF) or (out[1].toInt() shl 8)).toShort()
+        assertThat(firstSample.toInt()).isEqualTo(328 * 8)
+    }
 }

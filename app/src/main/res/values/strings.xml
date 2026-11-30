@@ -1094,4 +1094,6 @@
     <string name="recognition_multi_window_capture">Scan mini-windows and PiP</string>
     <string name="recognition_multi_window_capture_hint">Captures the whole screen when split-screen, picture-in-picture, or a floating app window is open.</string>
     <string name="recognition_multi_window_capture_info">By default on Android 14+, Screenlate captures only the single window under the bubble so overlays do not flicker. That misses floating mini-windows and picture-in-picture when the bubble rests over the background.\n\nWhen this switch is on and multiple app windows or PiP are detected, Screenlate briefly hides its overlays and captures the full display instead (~50 ms slower, slight flicker).\n\nSystem panels, side docks, and floating widgets are ignored, so fullscreen apps keep fast single-window capture. Screenlate cannot read apps marked as secure.</string>
+    <string name="sentence_audio_normalize">Normalize volume</string>
+    <string name="sentence_audio_normalize_hint">Balances speech loudness and prevents clipping when previewing and saving sentence clips.</string>
 </resources>

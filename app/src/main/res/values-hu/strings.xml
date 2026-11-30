@@ -1082,4 +1082,6 @@
     <string name="recognition_multi_window_capture">Miniablakok és PiP beolvasása</string>
     <string name="recognition_multi_window_capture_hint">A teljes képernyőt rögzíti, ha osztott képernyő, kép a képben (PiP) vagy lebegő alkalmazásablak van nyitva.</string>
     <string name="recognition_multi_window_capture_info">Android 14+ rendszeren a Screenlate alapértelmezetten csak a gomb alatti egyetlen ablakot rögzíti, így a rátétek nem villognak. Emiatt a lebegő miniablakok és a PiP kimaradhatnak, ha a gomb a háttér felett van.\n\nHa ez be van kapcsolva, és több alkalmazásablak vagy PiP észlelhető, a Screenlate egy pillanatra elrejti a rátéteket, és a teljes kijelzőt rögzíti (~50 ms-mal lassabb, enyhe villanás).\n\nA rendszersávokat, oldalsó dokkokat és widgeteket figyelmen kívül hagyja, így a teljes képernyős alkalmazások gyorsak maradnak.</string>
+    <string name="sentence_audio_normalize">Hangerő normalizálása</string>
+    <string name="sentence_audio_normalize_hint">Kiegyenlíti a beszéd hangerejét és megelőzi a torzítást a mondatfelvételek előnézete és mentése során.</string>
 </resources>
