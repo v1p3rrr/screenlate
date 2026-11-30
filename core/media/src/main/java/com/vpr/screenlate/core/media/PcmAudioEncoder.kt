@@ -25,6 +25,7 @@ internal object PcmAudioEncoder {
         sampleRate: Int,
         factory: () -> PcmEncoder,
         nowMillis: () -> Long,
+        normalizeGain: Float? = null,
         checkActive: () -> Unit = {},
     ): Boolean {
         require(frames > 0 && sampleRate > 0)
@@ -53,9 +54,12 @@ internal object PcmAudioEncoder {
                     if (offset == pending) {
                         pending = (minOf(buffer.size / 2L, frames - submitted) * 2).toInt()
                         input.readPcm16(buffer, pending) { checkpoint() }
+                        if (normalizeGain != null) {
+                            AudioNormalizer.applyPcm16(buffer, 0, pending, normalizeGain)
+                        }
                         offset = 0
                         for (i in 0 until pending step 2) {
-                            val sample = ((buffer[i].toInt() and 255) or (buffer[i + 1].toInt() shl 8)).toShort()
+                            val sample = decodePcm16Sample(buffer, i)
                             maxAmplitude = maxOf(maxAmplitude, abs(sample.toInt()) / 32768f)
                         }
                     }

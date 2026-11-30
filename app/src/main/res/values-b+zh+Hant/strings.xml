@@ -1091,4 +1091,6 @@
     <string name="recognition_multi_window_capture">掃描小窗與子母畫面</string>
     <string name="recognition_multi_window_capture_hint">開啟分割畫面、子母畫面（PiP）或應用程式懸浮視窗時擷取整個螢幕。</string>
     <string name="recognition_multi_window_capture_info">在 Android 14+ 上，Screenlate 預設只會擷取懸浮球下方的單一視窗，以避免介面閃爍。當懸浮球停在背景上方時，可能會漏掉懸浮小窗或子母畫面內容。\n\n開啟此開關且偵測到多個應用程式視窗或子母畫面時，Screenlate 會短暫隱藏懸浮層並改為擷取全螢幕（約慢 50 毫秒並有輕微閃爍）。\n\n系統列、側邊欄與懸浮小工具會被忽略，因此全螢幕應用程式仍會保留快速的單視窗擷取。</string>
+    <string name="sentence_audio_normalize">音量標準化</string>
+    <string name="sentence_audio_normalize_hint">在試聽與儲存句子音訊時平衡語音響度並防止削波失真。</string>
 </resources>

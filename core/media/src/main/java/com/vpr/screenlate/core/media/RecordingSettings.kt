@@ -5,6 +5,7 @@ package com.vpr.screenlate.core.media
  *
  * @property recordingEnabled whether background sentence audio recording is turned on.
  * @property defaultEditor whether the audio editor opens by default when adding notes.
+ * @property normalizeAudio whether sentence audio playback preview and export are loudness-normalized.
  * @property limits the history, waiting, and editor duration limits for a scan.
  * @property minSilenceMillis minimum silence duration for manual pause cuts (default 1500 ms).
  * @property silenceMarginMillis edge preservation margin around silence cuts (default 150 ms).
@@ -12,6 +13,7 @@ package com.vpr.screenlate.core.media
 data class RecordingSettings(
     val recordingEnabled: Boolean = false,
     val defaultEditor: Boolean = true,
+    val normalizeAudio: Boolean = true,
     val limits: RecordingLimits = RecordingLimits(),
     val minSilenceMillis: Long = DEFAULT_MIN_SILENCE_MILLIS,
     val silenceMarginMillis: Long = DEFAULT_SILENCE_MARGIN_MILLIS,

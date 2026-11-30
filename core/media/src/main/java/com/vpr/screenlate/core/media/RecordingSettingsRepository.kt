@@ -18,6 +18,7 @@ class RecordingSettingsRepository @Inject constructor(
     private val readSettings: (Preferences) -> RecordingSettings = { prefs ->
         val enabled = prefs[RECORDING_ENABLED] ?: false
         val defaultEditor = prefs[DEFAULT_EDITOR] ?: true
+        val normalizeAudio = prefs[NORMALIZE_AUDIO] ?: true
         val h = prefs[HISTORY_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_HISTORY_MILLIS
         val w = prefs[WAITING_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_WAITING_MILLIS
         val e = prefs[EDITOR_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_EDITOR_MILLIS
@@ -31,6 +32,7 @@ class RecordingSettingsRepository @Inject constructor(
         RecordingSettings(
             recordingEnabled = enabled,
             defaultEditor = defaultEditor,
+            normalizeAudio = normalizeAudio,
             limits = validatedLimits,
             minSilenceMillis = minSilence,
             silenceMarginMillis = silenceMargin,
@@ -49,6 +51,10 @@ class RecordingSettingsRepository @Inject constructor(
 
     suspend fun setDefaultEditor(defaultEditor: Boolean) {
         dataStore.edit { it[DEFAULT_EDITOR] = defaultEditor }
+    }
+
+    suspend fun setNormalizeAudio(normalize: Boolean) {
+        dataStore.edit { it[NORMALIZE_AUDIO] = normalize }
     }
 
     suspend fun setLimits(limits: RecordingLimits) {
@@ -78,6 +84,7 @@ class RecordingSettingsRepository @Inject constructor(
 
         val RECORDING_ENABLED = booleanPreferencesKey(RECORDING_ENABLED_KEY)
         val DEFAULT_EDITOR = booleanPreferencesKey("sentence_audio_default_editor")
+        val NORMALIZE_AUDIO = booleanPreferencesKey("sentence_audio_normalize")
         val HISTORY_MILLIS = longPreferencesKey("sentence_audio_history_millis")
         val WAITING_MILLIS = longPreferencesKey("sentence_audio_waiting_millis")
         val EDITOR_MILLIS = longPreferencesKey("sentence_audio_editor_millis")

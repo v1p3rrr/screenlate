@@ -174,6 +174,10 @@ class AudioSettingsViewModel @Inject constructor(
         viewModelScope.launch { recordingSettings.setDefaultEditor(enabled) }
     }
 
+    fun setNormalizeAudio(enabled: Boolean) {
+        viewModelScope.launch { recordingSettings.setNormalizeAudio(enabled) }
+    }
+
     fun setLimits(limits: RecordingLimits) {
         viewModelScope.launch { recordingSettings.setLimits(limits) }
     }

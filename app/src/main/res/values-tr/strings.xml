@@ -1104,4 +1104,6 @@
     <string name="recognition_multi_window_capture">Mini pencereleri ve PiP’i tara</string>
     <string name="recognition_multi_window_capture_hint">Bölünmüş ekran, resim içinde resim (PiP) veya kayan uygulama penceresi açıkken tüm ekranı yakalar.</string>
     <string name="recognition_multi_window_capture_info">Android 14+ cihazlarda Screenlate, katmanların titrememesi için varsayılan olarak yalnızca baloncuğun altındaki tek pencereyi yakalar. Baloncuk arka plan üzerindeyken kayan mini pencereler veya PiP kaçabilir.\n\nBu anahtar açıkken birden fazla uygulama penceresi veya PiP algılandığında Screenlate katmanları kısaca gizleyip tüm ekranı yakalar (~50 ms daha yavaş, hafif titreşim).\n\nSistem çubukları, yan paneller ve araç takımları yoksayılır; tam ekran uygulamalar hızlı kalır.</string>
+    <string name="sentence_audio_normalize">Ses düzeyini normalleştir</string>
+    <string name="sentence_audio_normalize_hint">Cümle kliplerini dinlerken ve kaydederken konuşma sesini dengeler ve kırpılmayı önler.</string>
 </resources>

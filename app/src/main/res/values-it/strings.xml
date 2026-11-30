@@ -1117,4 +1117,6 @@
     <string name="recognition_multi_window_capture">Scansiona mini-finestre e PiP</string>
     <string name="recognition_multi_window_capture_hint">Acquisisce l’intero schermo quando sono aperti lo schermo diviso, il picture-in-picture (PiP) o una finestra mobile dell’app.</string>
     <string name="recognition_multi_window_capture_info">Per impostazione predefinita su Android 14+, Screenlate acquisisce solo la singola finestra sotto la bolla per evitare sfarfallii. In questo modo mini-finestre e PiP possono sfuggire quando la bolla poggia sullo sfondo.\n\nQuando l’opzione è attiva e vengono rilevate più finestre di app o un PiP, Screenlate nasconde brevemente i suoi overlay e acquisisce l’intero schermo (~50 ms più lento, lieve sfarfallio).\n\nBarre di sistema, dock laterali e widget vengono ignorati, mantenendo veloce la cattura a schermo intero.</string>
+    <string name="sentence_audio_normalize">Normalizza volume</string>
+    <string name="sentence_audio_normalize_hint">Bilancia il volume del parlato ed evita la distorsione durante l’anteprima e il salvataggio delle clip di frase.</string>
 </resources>

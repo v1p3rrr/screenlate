@@ -1091,4 +1091,6 @@
     <string name="recognition_multi_window_capture">小窓と PiP をスキャン</string>
     <string name="recognition_multi_window_capture_hint">分割画面、ピクチャー イン ピクチャー（PiP）、またはアプリのフローティング小窓が開いているときに画面全体を撮影します。</string>
     <string name="recognition_multi_window_capture_info">Android 14 以降の初期状態では、オーバーレイのちらつきを防ぐためバブル下の単一ウィンドウのみを撮影します。そのためバブルが背景上にあると小窓や PiP が写らない場合があります。\n\nオンにすると、複数のアプリウィンドウまたは PiP を検出した際だけオーバーレイを一瞬隠して画面全体を撮影します（約 50 ms 遅くなりわずかにちらつきます）。\n\nシステムバーやサイドパネル、ウィジェットは無視されるため、全画面アプリでは高速なまま維持されます。</string>
+    <string name="sentence_audio_normalize">音量をノーマライズ</string>
+    <string name="sentence_audio_normalize_hint">文音声のプレビュー時と保存時に、音声の大きさを揃えて音割れを防ぎます。</string>
 </resources>

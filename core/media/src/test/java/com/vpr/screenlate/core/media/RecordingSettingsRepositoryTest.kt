@@ -16,6 +16,7 @@ class RecordingSettingsRepositoryTest {
         val settings = repository.settings.first()
         assertThat(settings.recordingEnabled).isFalse()
         assertThat(settings.defaultEditor).isTrue()
+        assertThat(settings.normalizeAudio).isTrue()
         assertThat(settings.limits.historyMillis).isEqualTo(300_000L)
         assertThat(settings.limits.waitingMillis).isEqualTo(300_000L)
         assertThat(settings.limits.editorMillis).isEqualTo(120_000L)
@@ -45,6 +46,18 @@ class RecordingSettingsRepositoryTest {
 
         repository.setDefaultEditor(true)
         assertThat(repository.settings.first().defaultEditor).isTrue()
+    }
+
+    @Test
+    fun updateNormalizeAudio() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+
+        repository.setNormalizeAudio(false)
+        assertThat(repository.settings.first().normalizeAudio).isFalse()
+
+        repository.setNormalizeAudio(true)
+        assertThat(repository.settings.first().normalizeAudio).isTrue()
     }
 
     @Test

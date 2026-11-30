@@ -1122,4 +1122,6 @@
     <string name="recognition_multi_window_capture">Skenovat miniokna a PiP</string>
     <string name="recognition_multi_window_capture_hint">Zachytí celou obrazovku, když je otevřená rozdělená obrazovka, obraz v obraze (PiP) nebo plovoucí okno aplikace.</string>
     <string name="recognition_multi_window_capture_info">Ve výchozím nastavení na Androidu 14+ zachytává Screenlate jen jedno okno pod plovoucím tlačítkem, aby překryvy neblikaly. Plovoucí miniokna a PiP tak ale mohou uniknout, když tlačítko leží nad pozadím.\n\nKdyž je tento přepínač zapnutý a je zjištěno více oken aplikací nebo PiP, Screenlate na okamžik skryje překryvy a zachytí celou obrazovku (zhruba o 50 ms pomalejší s lehkým bliknutím).\n\nSystémové lišty, boční panely a widgety jsou ignorovány, takže celoobrazovkové aplikace zůstávají rychlé.</string>
+    <string name="sentence_audio_normalize">Normalizace hlasitosti</string>
+    <string name="sentence_audio_normalize_hint">Vyrovnává hlasitost řeči a zabraňuje ořezu zvuku při poslechu i ukládání nahrávek vět.</string>
 </resources>

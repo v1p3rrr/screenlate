@@ -1117,4 +1117,6 @@
     <string name="recognition_multi_window_capture">Varrer minijanelas e PiP</string>
     <string name="recognition_multi_window_capture_hint">Captura a tela inteira quando tela dividida, picture-in-picture (PiP) ou uma janela flutuante de app estiver aberta.</string>
     <string name="recognition_multi_window_capture_info">Por padrão no Android 14+, o Screenlate captura apenas a janela sob a bolha para que as sobreposições não pisquem. Isso pode deixar de fora minijanelas flutuantes e PiP quando a bolha está sobre o fundo.\n\nCom esta chave ativada, ao detectar várias janelas de app ou PiP, o Screenlate oculta rapidamente as sobreposições e captura a tela inteira (~50 ms mais lento, leve piscada).\n\nBarras do sistema, painéis laterais e widgets são ignorados para manter a captura rápida em tela cheia.</string>
+    <string name="sentence_audio_normalize">Normalizar volume</string>
+    <string name="sentence_audio_normalize_hint">Equilibra o volume da fala e evita distorções ao pré-ouvir e salvar clipes de frase.</string>
 </resources>

@@ -24,6 +24,7 @@ internal object AudioExporter {
         sampleRate: Int,
         destination: File,
         bitRate: Int = DEFAULT_BITRATE,
+        normalizeGain: Float? = null,
         checkActive: () -> Unit = {},
         minFreeSpaceBytes: Long = 52_428_800L,
         usableSpace: (File) -> Long = { it.usableSpace },
@@ -32,7 +33,7 @@ internal object AudioExporter {
         workspace.preflight()
         val quiet = PcmAudioEncoder.encode(stream, edit.outputFrames, sampleRate,
             factory = { createEncoder(destination, sampleRate, bitRate, workspace) },
-            nowMillis = SystemClock::elapsedRealtime, checkActive = checkActive)
+            nowMillis = SystemClock::elapsedRealtime, normalizeGain = normalizeGain, checkActive = checkActive)
         workspace.finish()
         check(destination.length() > 0) { "Audio export produced an empty file" }
         return ExportResult(quiet)

@@ -48,6 +48,7 @@ class RecordingSettingsDeviceTest {
         try {
             fixture.repository.setRecordingEnabled(true)
             fixture.repository.setDefaultEditor(false)
+            fixture.repository.setNormalizeAudio(false)
             fixture.repository.setLimits(RecordingLimits(90_000, 60_000, 30_000))
             fixture.repository.setMinSilenceMillis(2_100)
             fixture.repository.setSilenceMarginMillis(300)
@@ -93,6 +94,7 @@ class RecordingSettingsDeviceTest {
             val restoredLimits = RecordingLimits(60_000, 90_000, 30_000)
             fixture.repository.setRecordingEnabled(true)
             fixture.repository.setDefaultEditor(false)
+            fixture.repository.setNormalizeAudio(false)
             fixture.repository.setLimits(restoredLimits)
             fixture.repository.setMinSilenceMillis(2_500)
             fixture.repository.setSilenceMarginMillis(400)
@@ -104,6 +106,7 @@ class RecordingSettingsDeviceTest {
             val restored = fixture.repository.settings.first()
             assertThat(restored.recordingEnabled).isFalse()
             assertThat(restored.defaultEditor).isFalse()
+            assertThat(restored.normalizeAudio).isFalse()
             assertThat(restored.limits).isEqualTo(restoredLimits)
             assertThat(restored.minSilenceMillis).isEqualTo(2_500)
             assertThat(restored.silenceMarginMillis).isEqualTo(400)
