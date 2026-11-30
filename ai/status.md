@@ -128,6 +128,17 @@
 - Added the `?` (`ic_help`) action button to the top bar of `HomeScreen` and `SettingsScreen` (positioned on the far right in Settings, to the right of Search and Reset) wired via `TipsRoute` in `ScreenlateNavHost`.
 - Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, updated `FirstRunRequestTest`, and documentation in [docs/usage.md](../docs/usage.md).
 
+## Sentence audio normalization & video auto-pause refinement (2026-11-30)
+
+- **Sentence audio volume normalization (`core:media`, `app`, `overlay`, 27 locales):**
+  - Added `AudioNormalizer` in `core:media` measuring active non-silent speech RMS over 50 ms windows of `edit.kept` (relative `-12 dB` gate below 85th-percentile reference, upper spike capping, silent/noise floor bypass below `-54 dBFS` peak / `-62 dBFS` RMS), scaling toward `-16 dBFS` target (gain bounded `[0.1x, 8.0x]`, max `+18 dB`) with a C1-continuous soft peak limiter (`knee -3.74 dBFS`, ceiling `-1.0 dBFS`).
+  - Integrated into both Opus export (`SentenceRecorder.export` -> `AudioExporter.exportOpus` -> `PcmAudioEncoder.encode`) and `PreviewMode.RESULT` playback (`SentenceRecorder.startPreview`/`seekPreview` -> `AudioPreviewPlayer.playRun`); `PreviewMode.ORIGINAL` stays untouched at `1.0x` unity gain.
+  - Added `RecordingSettings.normalizeAudio` (default `true`), `sentence_audio_normalize` DataStore toggle in **Audio → Recording sentences** (`SentenceRecordingCard`, hidden on Android 7–9, indexed in `SettingsIndex` for API 29+, reset/backup under Audio), and `AudioExportPreparation` cache-key invalidation so mid-retry normalization toggles re-encode cleanly.
+  - Updated 27 `strings.xml` locales, `docs/usage.md`, `docs/architecture.md`, [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md), [backlog.md](backlog.md) (1.1.4), and [test-model.md](test-model.md) (`REC83`), plus unit tests in `AudioNormalizerTest`, `AudioPreviewPlayerTest`, `PcmAudioEncoderTest`, `RecordingSettingsRepositoryTest`, `AudioExportPreparationTest`, `SettingsKeysTest`, and `BackupFormatTest`.
+- **Video auto-pause & multi-window capture (`exp/video-auto-pause` at `6be93611`):**
+  - Removed `AudioFocus` pause mode after Android 17 physical log diagnosis (`screenlate-log-20261129-232610.txt`); retained foreground-matched `MediaSession` pause on pull-out and conservative auto-resume on dock return (warning dialog before enabling without notification access; auto-resume auto-enabled on first activation unless manually changed).
+  - Added API 34+ `recognition_multi_window_capture` toggle (default OFF) capturing full `DEFAULT_DISPLAY` only when multiple `TYPE_APPLICATION` windows or PiP are visible, ignoring system bars/widgets.
+
 ## Master backlog consolidation (2026-11-30)
 
 - Scoured all plans (`ai/plans/`), research notes (`ai/notes/`), and task handoffs to consolidate all uncompleted future features, improvements, physical device verifications, code reviews, hosting requirements, Google Play compliance tasks, and language research into a single master document: [backlog.md](backlog.md).

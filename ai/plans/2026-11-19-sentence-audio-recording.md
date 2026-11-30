@@ -15,7 +15,7 @@ While manually enabled, remember recent eligible internal playback so a user can
 
 Included: a continuous ring, protected scan history, explicit Refresh, waveform navigation, outer trim, multiple reversible internal cuts, optional silence proposals, original/result preview, resource/error handling, and a separate Anki sentence-audio attachment.
 
-Excluded from v1: microphone/fallback recording, ASR/LLMs, automatic sentence matching/selection by speech pauses, subtitle tracking, a video player, automatic player pause/resume, notification-listener media controls, screenshot history, gain/normalization, a codec settings panel, standalone sharing, and crash-draft recovery. Offline word-pronunciation packs remain a separate backlog item. Generic Anki uncertain-commit/transaction redesign is also outside this feature; see section 9.
+Excluded from v1: microphone/fallback recording, ASR/LLMs, automatic sentence matching/selection by speech pauses, subtitle tracking, a video player, automatic player pause/resume, notification-listener media controls, screenshot history, a codec settings panel, standalone sharing, and crash-draft recovery (loudness normalization was subsequently added in 2026-11-30). Offline word-pronunciation packs remain a separate backlog item. Generic Anki uncertain-commit/transaction redesign is also outside this feature; see section 9.
 
 ## 2. Binding decisions
 
@@ -60,7 +60,7 @@ Excluded from v1: microphone/fallback recording, ASR/LLMs, automatic sentence ma
 | Playhead | Thin vertical line with an attached draggable dot below; no filled seek track. Hide line and dot when offscreen rather than pinning them to an edge. |
 | Overview | Tap repositions the zoom window; drag moves it continuously. Grabbing inside the viewport preserves grab offset without jumping. Detailed time labels describe visible bounds relative to scan. |
 | Edits | Outer phrase boundaries and shaded internal excluded intervals on one source waveform. Create/select/resize/remove exclusions and undo, following the approved mockup. |
-| Preview | Result by default, optional original comparison. Unity gain; phone media volume only. Do not reuse pronunciation volume or seize focus to control the source player. |
+| Preview | Result by default, optional original comparison. Result applies active-speech RMS normalization + soft limiter when enabled (Original always unity gain); phone media volume only. Do not reuse pronunciation volume or seize focus to control the source player. |
 | Silence action | Immediate search with remembered parameters and nearby settings icon. Only current outer selection; minimum **1.5 s**, preserve **150 ms at each edge**. Propose reversible cuts; listening is optional. Abstain if the signal cannot be separated usefully. |
 | Empty/quiet output | Quiet audio: warn, allow preview/save/Without audio. Zero retained frames after edits: do not export an empty file; offer adjustment or Without audio. |
 | Footer | Persistent Cancel / Without audio / Add, with Refresh/new-sound status accessible while body scrolls. |
@@ -74,7 +74,7 @@ Excluded from v1: microphone/fallback recording, ASR/LLMs, automatic sentence ma
 |---|---|
 | Placement | Shared Recording sentences card on Audio, outside language-specific pronunciation sources. |
 | Shared default switch | Audio and Anki show the same setting; Anki copy immediately follows Screenshot by default. Explain ordinary Add versus long-press audio selection and capture requirement. |
-| Audio settings content | Recording toggle, default-editor toggle, adjacent H/R/E, next-scan applicability, silence settings/info. **No static Anki field row or new field-configuration screen.** Conditional missing-marker hint may point to normal Anki settings. |
+| Audio settings content | Recording toggle, default-editor toggle, normalize-volume toggle (`sentence_audio_normalize`, on by default), adjacent H/R/E, next-scan applicability, silence settings/info. **No static Anki field row or new field-configuration screen.** Conditional missing-marker hint may point to normal Anki settings. |
 | New marker | `{sentence-audio}` for recorded sentence; `{audio}` keeps word-pronunciation meaning. Both can coexist. |
 | Templates | Extend marker catalog/presets/field inference for new note types. Do not automatically migrate or prompt about old mappings. Existing Fill suggested templates already offers Fill empty only / Replace all; reuse it. |
 | No used marker | Ordinary Add unchanged; skip audio work/editor. Explain normal field setup near recording settings when relevant. |
@@ -391,3 +391,4 @@ before resuming; the feature is now wired, but the review found unresolved integ
 - 2026-11-19: Prepared owner-requested handoff/prompt and the stop rule at less than 2% weekly usage remaining. API29/modern probe extensions build/lint; runtime validation remains pending due host resource/startup conditions, not established platform incompatibility.
 - 2026-11-19: Runtime verification on API 29 confirmed concurrent legacy screenshot (VirtualDisplay/ImageReader) and playback capture with own-UID exclusion over a single MediaProjection session. API 37 16k image mandates 4 GB RAM causing host Windows commit-charge exhaustion. Added PcmStorageCoordinator, AudioRecordSource, WaveformSummary, SilenceDetector and AudioExporter with 55 passing unit tests; full project tests, page tests and release vital lint pass.
 - 2026-11-21: Owner authorized selective session/editor-operation redesign after review. The new dated repair plan supersedes this document's execution sequence and historical resume point; all product decisions and the approved prototype remain unchanged.
+- 2026-11-30: Owner approved sentence audio normalization (`AudioNormalizer`): active-speech RMS loudness normalization (-16 dBFS target, capped at +18 dB, ignoring pauses and isolated spikes) with a soft peak limiter (-1 dBFS ceiling); controlled by a **Normalize volume** toggle in **Audio → Recording sentences** (`sentence_audio_normalize`, **ON by default**), with no extra control inside the overlay editor. Applied automatically to both `Result` preview playback and exported Anki clips; `Original` preview remains unity gain.

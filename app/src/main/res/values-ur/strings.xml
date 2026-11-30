@@ -1096,4 +1096,6 @@
     <string name="recognition_multi_window_capture">منی ونڈوز اور PiP اسکین کریں</string>
     <string name="recognition_multi_window_capture_hint">اسپلٹ اسکرین، پکچر ان پکچر (PiP) یا فلوٹنگ ایپ ونڈو کھلی ہونے پر پوری اسکرین کیپچر کرتا ہے۔</string>
     <string name="recognition_multi_window_capture_info">Android 14+ پر ڈیفالٹ طور پر Screenlate صرف بٹن کے نیچے موجود ایک ونڈو کیپچر کرتا ہے تاکہ اوورلیز جھلملائیں نہیں۔ جب بٹن پس منظر پر ہو تو فلوٹنگ منی ونڈوز یا PiP چھوٹ سکتے ہیں۔\n\nیہ سوئچ آن ہونے اور ایک سے زیادہ ایپ ونڈوز یا PiP ملنے پر Screenlate لمحے بھر کے لیے اوورلیز چھپا کر پوری اسکرین کیپچر کرتا ہے (~50 ملی سیکنڈ سست، ہلکی جھلملاہٹ)۔\n\nسسٹم بارز، سائیڈ ڈاکس اور وجٹس کو نظرانداز کیا جاتا ہے تاکہ فل اسکرین ایپس تیز رہیں۔</string>
+    <string name="sentence_audio_normalize">آواز کا توازن</string>
+    <string name="sentence_audio_normalize_hint">جملے کے کلپس سنتے اور محفوظ کرتے وقت گفتگو کی آواز کو متوازن رکھتا ہے اور کلپنگ سے بچاتا ہے۔</string>
 </resources>

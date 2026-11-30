@@ -62,6 +62,7 @@ internal class AudioPreviewPlayer(
         edit: AudioEdit,
         mode: PreviewMode = PreviewMode.RESULT,
         startFrame: Long? = null,
+        normalize: Boolean = false,
         onProgress: ((Long) -> Unit)? = null,
         onComplete: (() -> Unit)? = null,
         onError: ((PreviewFailure) -> Unit)? = null,
@@ -69,7 +70,7 @@ internal class AudioPreviewPlayer(
     ) = commands.withLock {
         if (!canStart()) return@withLock
         val token = generation.incrementAndGet()
-        val request = Request(edit, mode, onProgress, onComplete, onError, canStart)
+        val request = Request(edit, mode, normalize, onProgress, onComplete, onError, canStart)
         lastRequest = request
         if (!retire()) {
             deliver(token) { if (canStart()) onError?.invoke(PreviewFailure.OUTPUT_BUSY) }
@@ -96,14 +97,20 @@ internal class AudioPreviewPlayer(
         Unit
     }
 
-    fun seek(frame: Long, edit: AudioEdit? = null, mode: PreviewMode = PreviewMode.RESULT) = commands.withLock {
+    fun seek(
+        frame: Long,
+        edit: AudioEdit? = null,
+        mode: PreviewMode = PreviewMode.RESULT,
+        normalize: Boolean? = null,
+    ) = commands.withLock {
         val request = lastRequest
         val effectiveEdit = edit ?: request?.edit
         val effectiveMode = if (edit != null) mode else request?.mode ?: mode
+        val effectiveNormalize = normalize ?: request?.normalize ?: false
         val target = effectiveEdit?.let { resolveStart(it, effectiveMode, frame) } ?: frame
         if (isPlaying && effectiveEdit != null) {
-            play(effectiveEdit, effectiveMode, target, request?.progress, request?.complete, request?.error,
-                request?.canStart ?: { true })
+            play(effectiveEdit, effectiveMode, target, effectiveNormalize, request?.progress,
+                request?.complete, request?.error, request?.canStart ?: { true })
         } else {
             generation.incrementAndGet()
             retire()
@@ -142,13 +149,16 @@ internal class AudioPreviewPlayer(
     private fun playRun(run: Run) {
         var failure: PreviewFailure? = null
         try {
+            val edit = run.request.edit
+            val normalizeGain = if (run.request.mode == PreviewMode.RESULT && run.request.normalize) {
+                analyzeEditGain(run)
+            } else null
             val sink = sinkFactory()
             run.sinkLock.withLock {
                 run.sink = sink
                 if (run.isCurrent) sink.play()
             }
             if (!run.isCurrent) return
-            val edit = run.request.edit
             val ranges = if (run.request.mode == PreviewMode.ORIGINAL) {
                 listOf(AudioRange(run.start, edit.selection.endExclusive))
             } else edit.kept.mapNotNull { it.intersect(AudioRange(run.start, edit.selection.endExclusive)) }
@@ -183,33 +193,22 @@ internal class AudioPreviewPlayer(
             }
 
             for (range in ranges) {
-                if (!run.isCurrent) return
-                val snapshot = try { snapshotProvider(range) } catch (_: Exception) { null }
-                    ?: throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-                snapshot.use { lease ->
-                    if (!run.isCurrent) return
-                    lease.openStream().use { stream ->
-                        var remaining = range.frames * 2
-                        while (remaining > 0 && run.isCurrent) {
-                            val count = minOf(buffer.size.toLong(), remaining).toInt()
-                            stream.readPcm16(buffer, count) {
-                                if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-                            }
-                            var offset = 0
-                            while (offset < count && run.isCurrent) {
-                                val accepted = sink.write(buffer, offset, count - offset)
-                                if (accepted < 0 || accepted > count - offset || accepted % 2 != 0) {
-                                    throw PlaybackException(PreviewFailure.OUTPUT_FAILED)
-                                }
-                                if (accepted == 0) {
-                                    waitForOutput()
-                                } else {
-                                    offset += accepted
-                                    writtenFrames += accepted / 2
-                                    updatePosition()
-                                }
-                            }
-                            remaining -= count
+                readRange(run, range, buffer) { count ->
+                    if (normalizeGain != null) {
+                        AudioNormalizer.applyPcm16(buffer, 0, count, normalizeGain)
+                    }
+                    var offset = 0
+                    while (offset < count && run.isCurrent) {
+                        val accepted = sink.write(buffer, offset, count - offset)
+                        if (accepted < 0 || accepted > count - offset || accepted % 2 != 0) {
+                            throw PlaybackException(PreviewFailure.OUTPUT_FAILED)
+                        }
+                        if (accepted == 0) {
+                            waitForOutput()
+                        } else {
+                            offset += accepted
+                            writtenFrames += accepted / 2
+                            updatePosition()
                         }
                     }
                 }
@@ -286,13 +285,46 @@ internal class AudioPreviewPlayer(
 
     private data class Progress(val token: Long, val callback: () -> Unit)
 
+    private inline fun readRange(run: Run, range: AudioRange, buffer: ByteArray, onChunk: (Int) -> Unit) {
+        if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+        val snapshot = try { snapshotProvider(range) } catch (_: Exception) { null }
+            ?: throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+        snapshot.use { lease ->
+            if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+            lease.openStream().use { stream ->
+                var remaining = range.frames * 2L
+                while (remaining > 0L && run.isCurrent) {
+                    val count = minOf(buffer.size.toLong(), remaining).toInt()
+                    stream.readPcm16(buffer, count) {
+                        if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+                    }
+                    onChunk(count)
+                    remaining -= count
+                }
+            }
+        }
+    }
+
+    private fun analyzeEditGain(run: Run): Float {
+        val edit = run.request.edit
+        if (edit.outputFrames <= 0L) return 1.0f
+        val analyzer = AudioNormalizer.Analyzer(sampleRate, edit.outputFrames)
+        val buffer = ByteArray(8192)
+        for (range in edit.kept) {
+            readRange(run, range, buffer) { count ->
+                analyzer.feedPcm16(buffer, 0, count)
+            }
+        }
+        return analyzer.finish()
+    }
+
     private fun resolveStart(edit: AudioEdit, mode: PreviewMode, frame: Long): Long {
         val clamped = frame.coerceIn(edit.selection.start, edit.selection.endExclusive)
         return if (mode == PreviewMode.ORIGINAL) clamped else edit.sourceFrame(edit.resultOffset(clamped))
     }
 
     private data class Request(
-        val edit: AudioEdit, val mode: PreviewMode,
+        val edit: AudioEdit, val mode: PreviewMode, val normalize: Boolean,
         val progress: ((Long) -> Unit)?, val complete: (() -> Unit)?, val error: ((PreviewFailure) -> Unit)?,
         val canStart: () -> Boolean,
     )

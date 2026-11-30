@@ -1118,4 +1118,6 @@
     <string name="recognition_multi_window_capture">סריקת חלונות מוקטנים ו-PiP</string>
     <string name="recognition_multi_window_capture_hint">מצלם את כל המסך כשפתוחים מסך מפוצל, תמונה-בתוך-תמונה (PiP) או חלון צף של אפליקציה.</string>
     <string name="recognition_multi_window_capture_info">כברירת מחדל ב-Android 14+, Screenlate לוכד רק את החלון שמתחת לבועה כדי למנוע הבהוב של השכבות. לכן חלונות מוקטנים ו-PiP עלולים להתפספס כשהבועה מעל הרקע.\n\nכשהאפשרות פעילה ומזוהים כמה חלונות אפליקציות או PiP, Screenlate מסתיר לרגע את השכבות ולוכד את המסך כולו (איטי יותר בכ-50 אלפיות שנייה ועם הבהוב קל).\n\nשורות מערכת, סרגלי צד ויישומונים נזנחים כדי שאפליקציות במסך מלא יישארו מהירות.</string>
+    <string name="sentence_audio_normalize">נרמול עוצמת קול</string>
+    <string name="sentence_audio_normalize_hint">מאזן את עוצמת הדיבור ומונע קטימה בהאזנה מוקדמת ובשמירת קטעי משפט.</string>
 </resources>

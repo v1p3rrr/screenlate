@@ -125,10 +125,14 @@ class AudioEditorController(
                 val initial = previous?.takeIf { source.intersect(it.selection) == it.selection }
                     ?: sentenceRecorder.initialBounds(timeline, timeline.sampleRate)?.let(::AudioEdit)
                     ?: AudioEdit(source)
-                val exporter = AudioExportPreparation(encode = { encode(session, it) }, prepare = { file ->
-                    session.transferFailed = true
-                    prepareAudio(file).also { if (it) session.transferFailed = false }
-                })
+                val exporter = AudioExportPreparation(
+                    encode = { encode(session, it) },
+                    prepare = { file ->
+                        session.transferFailed = true
+                        prepareAudio(file).also { if (it) session.transferFailed = false }
+                    },
+                    cacheKey = { recordingSettings?.settings?.first()?.normalizeAudio ?: true },
+                )
                 exports = exporter
                 session.operation = AudioEditorOperation(this, source, initial, onChanged = {
                     if (active === session) send(session) {

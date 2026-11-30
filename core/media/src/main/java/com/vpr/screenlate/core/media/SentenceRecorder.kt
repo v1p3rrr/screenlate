@@ -401,9 +401,11 @@ class SentenceRecorder internal constructor(
         onError: ((PreviewFailure) -> Unit)? = null,
         onStopped: (() -> Unit)? = null,
         contextId: AudioContextId? = null,
+        normalize: Boolean? = null,
         canStart: () -> Boolean = { true },
     ) {
         if (!canStart()) return
+        val shouldNormalize = resolveNormalize(normalize)
         val request = previewRequest.incrementAndGet()
         var requestLease: PlaybackCoordinator.Lease? = null
         requestLease = playback.acquire { stopPreviewOwned(requestLease) }
@@ -455,6 +457,7 @@ class SentenceRecorder internal constructor(
                         sinkFactory = previewSinkFactory ?: { AndroidAudioTrackSink(sampleRate) },
                     ).also { previewPlayer = it; previewSession = session; previewSampleRate = sampleRate }
                     player.play(edit, mode, startFrame,
+                        normalize = shouldNormalize,
                         onProgress = { if (lease.isCurrent) onProgress?.invoke(it) },
                         onComplete = { if (lease.isCurrent) { lease.close(); onComplete?.invoke() } },
                         onError = {
@@ -499,28 +502,49 @@ class SentenceRecorder internal constructor(
         }
     }
 
-    suspend fun seekPreview(frame: Long, edit: AudioEdit? = null, mode: PreviewMode = PreviewMode.RESULT) =
-        previewCommands.withLock { withContext(Dispatchers.IO) {
+    suspend fun seekPreview(
+        frame: Long,
+        edit: AudioEdit? = null,
+        mode: PreviewMode = PreviewMode.RESULT,
+        normalize: Boolean? = null,
+    ) = previewCommands.withLock {
+        val shouldNormalize = resolveNormalize(normalize)
+        withContext(Dispatchers.IO) {
             if (previewPlayer?.isPlaying == true && previewLease?.isCurrent != true) return@withContext
-            previewPlayer?.seek(frame, edit, mode)
+            previewPlayer?.seek(frame, edit, mode, shouldNormalize)
             Unit
-        } }
+        }
+    }
 
     val isPreviewPlaying: Boolean get() = previewPlayer?.isPlaying == true
     val previewPosition: Long get() = previewPlayer?.currentFrame ?: 0L
 
     data class ExportOutcome(val isQuiet: Boolean)
 
-    suspend fun export(edit: AudioEdit, outputFile: File, sampleRate: Int? = null, contextId: AudioContextId? = null): ExportOutcome? = withContext(Dispatchers.IO) {
+    suspend fun export(
+        edit: AudioEdit,
+        outputFile: File,
+        sampleRate: Int? = null,
+        contextId: AudioContextId? = null,
+        normalize: Boolean? = null,
+    ): ExportOutcome? = withContext(Dispatchers.IO) {
         val caller = currentCoroutineContext()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@withContext null
         val effectiveSampleRate = sampleRate ?: sessionSampleRate(contextId)
+        val shouldNormalize = resolveNormalize(normalize)
         val snapshot = snapshot(edit.selection, contextId) ?: return@withContext null
         snapshot.use { lease ->
             try {
+                val normalizeGain = if (shouldNormalize && edit.outputFrames > 0L) {
+                    lease.openStream().use {
+                        AudioNormalizer.analyze(AudioEditInputStream(it, edit), edit.outputFrames, effectiveSampleRate) {
+                            caller.ensureActive()
+                        }
+                    }
+                } else null
                 val result = lease.openStream().use {
                     AudioExporter.exportOpus(AudioEditInputStream(it, edit), edit, effectiveSampleRate, outputFile,
-                        checkActive = { caller.ensureActive() })
+                        normalizeGain = normalizeGain, checkActive = { caller.ensureActive() })
                 }
                 ExportOutcome(result.isQuiet)
             } catch (cancelled: CancellationException) {
@@ -562,6 +586,10 @@ class SentenceRecorder internal constructor(
         }
         releaseRebuildableCaches()
     }
+
+    private suspend fun resolveNormalize(normalize: Boolean?): Boolean =
+        normalize ?: settingsRepository.cachedSettingsOrNull?.normalizeAudio
+            ?: settingsRepository.settings.first().normalizeAudio
 
     private fun contextSession(id: AudioContextId): PcmStorageCoordinator? =
         synchronized(contexts) { contexts[id]?.session }

@@ -415,4 +415,54 @@ class AudioPreviewPlayerTest {
             assertFalse(player.isPlaying)
         } finally { player.close() }
     }
+
+    @Test
+    fun `result preview normalizes amplitude using kept ranges while original keeps unity gain`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 48_000, maxBytes = 1_000_000, maxFiles = 100)
+        val totalFrames = 4800 // 100 ms @ 48 kHz
+        val data = ByteArray(totalFrames * 2)
+        // Frames 0..2400: quiet 440 Hz tone (sample amplitude ~1000 = ~0.03), frames 2400..4800: loud excluded cut (amplitude 25000).
+        for (i in 0 until totalFrames) {
+            val amp = if (i < 2400) 1000 else 25000
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 440.0 * i / 48_000.0) * amp).toInt().toShort()
+            data[i * 2] = (s.toInt() and 0xFF).toByte()
+            data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
+        }
+        history.append(data)
+        history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), exclusions = listOf(AudioRange(2400, totalFrames.toLong())))
+
+        val resultSink = FakeAudioSink()
+        val originalSink = FakeAudioSink()
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = 48_000,
+            sinkFactory = { if (resultSink.output.size() == 0) resultSink else originalSink },
+        )
+        try {
+            val doneResult = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.RESULT, normalize = true, onComplete = { doneResult.countDown() })
+            assertTrue(doneResult.await(3, TimeUnit.SECONDS))
+
+            val doneOriginal = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.ORIGINAL, normalize = true, onComplete = { doneOriginal.countDown() })
+            assertTrue(doneOriginal.await(3, TimeUnit.SECONDS))
+
+            val resultBytes = resultSink.output.toByteArray()
+            val originalBytes = originalSink.output.toByteArray()
+            val resultMax = (0 until resultBytes.size / 2).maxOf { idx ->
+                kotlin.math.abs(((resultBytes[idx * 2].toInt() and 0xFF) or (resultBytes[idx * 2 + 1].toInt() shl 8)).toShort().toInt())
+            }
+            val origFirstWindowMax = (0 until 2400).maxOf { idx ->
+                kotlin.math.abs(((originalBytes[idx * 2].toInt() and 0xFF) or (originalBytes[idx * 2 + 1].toInt() shl 8)).toShort().toInt())
+            }
+            // Quiet kept region (~1000 peak) is boosted > 4x (~7000+) while original first window keeps <= 1000.
+            assertTrue("Expected boosted result peak > 4000, got $resultMax", resultMax > 4000)
+            assertTrue("Expected original peak <= 1000, got $origFirstWindowMax", origFirstWindowMax <= 1000)
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
 }

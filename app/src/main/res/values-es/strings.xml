@@ -1117,4 +1117,6 @@
     <string name="recognition_multi_window_capture">Analizar miniventanas y PiP</string>
     <string name="recognition_multi_window_capture_hint">Captura toda la pantalla cuando hay pantalla dividida, imagen en imagen (PiP) o una ventana flotante abierta.</string>
     <string name="recognition_multi_window_capture_info">De forma predeterminada en Android 14+, Screenlate solo captura la ventana situada bajo la burbuja para evitar parpadeos. Esto puede omitir miniventanas flotantes o PiP cuando la burbuja está sobre el fondo.\n\nCon esta opción activada, si se detectan varias ventanas de apps o PiP, Screenlate oculta brevemente sus capas y captura la pantalla completa (~50 ms más lento, ligero parpadeo).\n\nLas barras del sistema, paneles laterales y widgets se ignoran para mantener la captura rápida en pantalla completa.</string>
+    <string name="sentence_audio_normalize">Normalizar volumen</string>
+    <string name="sentence_audio_normalize_hint">Equilibra la sonoridad del habla y evita distorsiones al escuchar y guardar clips de frases.</string>
 </resources>
