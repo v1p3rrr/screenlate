@@ -2121,3 +2121,14 @@ test('header sentence copy button sits after translate, copies full sentence, an
     Popup.render(state({ results: [], message: 'No text found', sentence: '実は昔から猫が好きだ。' }));
     assert.equal(copyBtn.hidden, true);
 });
+
+test('a tap on translate followed by a delayed click event triggers translation once instead of toggling it off', async () => {
+    Popup.setTranslation({ enabled: true });
+    Popup.render(state({ sentence: '猫が好きだ' }));
+    const translateBtn = page.document.getElementById('translate');
+    tap(translateBtn);
+    await new Promise(resolve => setTimeout(resolve, 25));
+    translateBtn.click();
+    assert.equal(page.calls.filter(([name]) => name === 'onTranslate').length, 1);
+    assert.equal(translateBtn.getAttribute('aria-pressed'), 'true');
+});

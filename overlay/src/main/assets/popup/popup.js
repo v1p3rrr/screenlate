@@ -1008,6 +1008,7 @@ const Popup = (() => {
         let timer = null;
         let held = false;
         let pointerActive = false;
+        let lastPointerUpAt = 0;
         button.addEventListener('pointerdown', () => {
             pointerActive = true;
             held = false;
@@ -1019,14 +1020,17 @@ const Popup = (() => {
         const cancel = () => clearTimeout(timer);
         button.addEventListener('pointerup', () => {
             cancel();
+            pointerActive = false;
+            lastPointerUpAt = Date.now();
             if (!held) action(false);
-            setTimeout(() => { pointerActive = false; }, 0);
         });
         button.addEventListener('pointerleave', () => { cancel(); pointerActive = false; });
         button.addEventListener('pointercancel', () => { cancel(); pointerActive = false; });
         button.addEventListener('contextmenu', event => event.preventDefault());
         button.addEventListener('click', () => {
-            if (!pointerActive && !held) action(false);
+            const fromPointer = pointerActive || (Date.now() - lastPointerUpAt < 500);
+            lastPointerUpAt = 0;
+            if (!fromPointer && !held) action(false);
         });
     }
 
