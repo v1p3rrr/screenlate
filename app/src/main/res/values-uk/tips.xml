@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Підказки та жести</string>
+    <string name="tips_section_bubble">Рухома кнопка</string>
+    <string name="tips_section_popup">Спливне вікно</string>
+    <string name="tips_section_more">Налаштування та інше</string>
+    <string name="tips_bubble_pull_title">Витягування від краю і разовий скан</string>
+    <string name="tips_bubble_pull_body">Витягування кнопки від краю сканує екран один раз. Переміщення кнопки шукає слова за цим сканом; прокручування чи зміна екрана не оновлюють координати слів автоматично.</string>
+    <string name="tips_bubble_tap_title">Торкніться для перескану</string>
+    <string name="tips_bubble_tap_body">Короткий дотик до рухомої кнопки повторно сканує поточний екран. Розпізнані рядки коротко підсвічуються.</string>
+    <string name="tips_bubble_double_tap_title">Подвійний дотик для зміни прицілу</string>
+    <string name="tips_bubble_double_tap_body">Подвійний дотик до рухомої кнопки перемикає приціл між точкою над пальцем і центром кнопки.</string>
+    <string name="tips_bubble_hold_title">Утримання для меню</string>
+    <string name="tips_bubble_hold_body">Утримання кнопки відкриває меню: перемикання до 3 обраних мов, копіювання абзацу під прицілом або всього розпізнаного тексту, перехід у Screenlate.</string>
+    <string name="tips_bubble_hide_title">Плитка в шторці та приховування</string>
+    <string name="tips_bubble_hide_body">Додайте плитку Screenlate у швидкі налаштування Android для показу чи приховування кнопки (утримання відкриває додаток). Кнопку також можна приховувати у вибраних додатках.</string>
+    <string name="tips_popup_anki_hold_title">Утримання ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Додає картку з обрізаним знімком екрана (або без нього, якщо знімок увімкнено за замовчуванням). Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
+    <string name="tips_popup_audio_hold_title">Утримання 🔊 (Аудіо)</string>
+    <string name="tips_popup_audio_hold_body">Показує список записів, знайдених у налаштованих джерелах аудіо, щоб вибрати потрібний.</string>
+    <string name="tips_popup_translate_hold_title">Утримання кнопки перекладу</string>
+    <string name="tips_popup_translate_hold_body">Відкриває список сервісів для перекладу речення вибраним перекладачем.</string>
+    <string name="tips_popup_collapse_title">Згортання словників</string>
+    <string name="tips_popup_collapse_body">Натискання на плашку з назвою словника згортає або розгортає його визначення в усіх статтях. Стан запам’ятовується.</string>
+    <string name="tips_popup_freq_title">Частотність і +N</string>
+    <string name="tips_popup_freq_body">Натискання на скорочену назву частотного словника розкриває повну назву. Кнопка +N показує приховані частотності, наголоси, транскрипції та ланцюжки словоформ.</string>
+    <string name="tips_popup_tags_title">Підказки до позначок</string>
+    <string name="tips_popup_tags_body">Натискання на позначку з пунктирним підкресленням, значок словоформи (🧩), наголос, транскрипцію або ⚠ відкриває пояснення внизу спливного вікна.</string>
+    <string name="tips_popup_links_title">Перехід за словами у статтях</string>
+    <string name="tips_popup_links_body">Натискання на слово мови вивчення у тлумаченні, посилання словника або ієрогліф у заголовку відкриває його статтю. Кнопка «Назад» повертає назад.</string>
+    <string name="tips_popup_selection_title">Виділення тексту та копіювання речення</string>
+    <string name="tips_popup_selection_body">Утримання тексту у статті дозволяє виділити й скопіювати фрагмент без фуріґани (а також підставити його в {popup-selection-text}). Кнопка копіювання в шапці копіює все речення.</string>
+    <string name="tips_more_external_title">Зовнішні посилання</string>
+    <string name="tips_more_external_body">Вимкнені за замовчуванням. Додають у спливне вікно кнопки пошуку слова в Google Картинках, а для японської — ще в JPDB, Nadeshiko та Immersion Kit.</string>
+    <string name="tips_more_translation_title">Переклад речень</string>
+    <string name="tips_more_translation_body">Вимкнений за замовчуванням. Додає кнопку безплатного перекладу речення у спливне вікно та маркер {sentence-translation} для карток Anki.</string>
+    <string name="tips_more_popup_options_title">Опції спливного вікна</string>
+    <string name="tips_more_popup_options_body">Вимкнені за замовчуванням. Кнопки копіювання визначень, автоприховування (після додавання, при виході зі слова, дотик поза вікном) та кольори наголосів чи тонів.</string>
+    <string name="tips_more_other_apps_title">З інших додатків</string>
+    <string name="tips_more_other_apps_body">Шукайте виділений текст через системне меню («Знайти в Screenlate») або надішліть будь-яке зображення в Screenlate через «Поділитися» для сканування у вкладці «Камера».</string>
+    <string name="tips_more_recognition_title">Розпізнавання тексту</string>
+    <string name="tips_more_recognition_body">Якщо дрібний текст, складне тло або екрани e-ink розпізнаються погано, перевірте налаштування розпізнавання тексту: рушії, підсилення дрібного тексту та режими тексту додатків.</string>
+</resources>

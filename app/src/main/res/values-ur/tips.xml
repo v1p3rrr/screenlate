@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">اشارے اور تجاویز</string>
+    <string name="tips_section_bubble">ببل</string>
+    <string name="tips_section_popup">پاپ اپ</string>
+    <string name="tips_section_more">ترتیبات اور مزید</string>
+    <string name="tips_bubble_pull_title">کنارے سے کھینچیں اور ایک بار اسکین کریں</string>
+    <string name="tips_bubble_pull_body">کنارے سے ببل کھینچنے پر اسکرین ایک بار اسکین ہوتی ہے۔ ببل ہلانے سے اسی اسکین میں الفاظ تلاش ہوتے ہیں؛ اسکرول کرنے یا اسکرین بدلنے سے الفاظ کی جگہ خودکار اپڈیٹ نہیں ہوتی۔</string>
+    <string name="tips_bubble_tap_title">دوبارہ اسکین کے لیے ٹیپ کریں</string>
+    <string name="tips_bubble_tap_body">موجودہ اسکرین دوبارہ اسکین کرنے کے لیے تیرتے ببل پر ٹیپ کریں۔ شناخت شدہ سطریں مختصر طور پر چمکتی ہیں۔</string>
+    <string name="tips_bubble_double_tap_title">نشانہ بدلنے کے لیے ڈبل ٹیپ</string>
+    <string name="tips_bubble_double_tap_body">نشانہ نقطہ انگلی کے اوپر اور ببل کے مرکز کے درمیان بدلنے کے لیے تیرتے ببل پر دو بار ٹیپ کریں۔</string>
+    <string name="tips_bubble_hold_title">مینو کے لیے دبائے رکھیں</string>
+    <string name="tips_bubble_hold_body">زیادہ سے زیادہ 3 ستارہ زدہ زبانوں کے درمیان بدلنے، نشانے کے نیچے پیراگراف یا پورا شناخت شدہ متن کاپی کرنے، یا Screenlate کھولنے کے لیے ببل دبائے رکھیں۔</string>
+    <string name="tips_bubble_hide_title">فوری ترتیبات ٹائل اور چھپانا</string>
+    <string name="tips_bubble_hide_body">ببل دکھانے یا چھپانے کے لیے Android فوری ترتیبات میں Screenlate ٹائل شامل کریں (ایپ کھولنے کے لیے دبائے رکھیں)۔ منتخب ایپس میں ببل خودکار چھپ بھی سکتا ہے۔</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 دبائے رکھیں (Anki)</string>
+    <string name="tips_popup_anki_hold_body">کٹے ہوئے اسکرین شاٹ کے ساتھ نوٹ شامل کرتا ہے (یا اس کے بغیر اگر ڈیفالٹ اسکرین شاٹ آن ہو)۔ موجودہ نوٹ (📖) پر دیکھنے، اپڈیٹ کرنے یا پھر بھی شامل کرنے کے اختیارات کھلتے ہیں۔</string>
+    <string name="tips_popup_audio_hold_title">🔊 دبائے رکھیں (آڈیو)</string>
+    <string name="tips_popup_audio_hold_body">ترتیب دیے گئے آڈیو ذرائع میں ملی ریکارڈنگز کی فہرست دکھاتا ہے تاکہ آپ چلائی جانے والی ریکارڈنگ منتخب کریں۔</string>
+    <string name="tips_popup_translate_hold_title">ترجمہ بٹن دبائے رکھیں</string>
+    <string name="tips_popup_translate_hold_body">کسی مخصوص ترجمہ سروس سے جملے کا ترجمہ کرنے کے لیے مینو کھولتا ہے۔</string>
+    <string name="tips_popup_collapse_title">لغات سمیٹیں</string>
+    <string name="tips_popup_collapse_body">تمام اندراجات میں اس کی تعریفیں سمیٹنے یا پھیلانے کے لیے لغت کے نام کی چپ پر ٹیپ کریں۔ حالت یاد رکھی جاتی ہے۔</string>
+    <string name="tips_popup_freq_title">تعدد اور +N</string>
+    <string name="tips_popup_freq_body">مختصر تعدد لغت کا پورا نام دیکھنے کے لیے اس پر ٹیپ کریں۔ پوشیدہ تعدد، پچ ایکسنٹ، تلفظ یا صرفی زنجیریں دیکھنے کے لیے +N ٹیپ کریں۔</string>
+    <string name="tips_popup_tags_title">ٹیگز اور بیجز کی وضاحت</string>
+    <string name="tips_popup_tags_body">پاپ اپ کے نیچے تفصیل پڑھنے کے لیے نقطہ دار خط والے ٹیگ، صرفی علامت (🧩)، پچ ایکسنٹ، تلفظ یا ⚠ پر ٹیپ کریں۔</string>
+    <string name="tips_popup_links_title">تعریفوں کے اندر تلاش کریں</string>
+    <string name="tips_popup_links_body">تعریف میں ہدف زبان کے لفظ، لغت کے لنک یا عنوانی حرف پر ٹیپ کر کے اس کا اندراج کھولیں۔ واپسی کے لیے بیک استعمال کریں۔</string>
+    <string name="tips_popup_selection_title">متن منتخب کریں اور جملہ کاپی کریں</string>
+    <string name="tips_popup_selection_body">فوریگانا کے بغیر منتخب کرنے اور کاپی کرنے کے لیے اندراج میں متن دبائے رکھیں ({popup-selection-text} بھی بھرتا ہے)۔ ہیڈر کا کاپی آئیکن پورا جملہ کاپی کرتا ہے۔</string>
+    <string name="tips_more_external_title">بیرونی روابط</string>
+    <string name="tips_more_external_body">بطور ڈیفالٹ بند۔ Google تصاویر میں اور جاپانی کے لیے JPDB، Nadeshiko اور Immersion Kit میں لفظ تلاش کرنے کے بٹن پاپ اپ میں شامل کرتا ہے۔</string>
+    <string name="tips_more_translation_title">جملے کا ترجمہ</string>
+    <string name="tips_more_translation_body">بطور ڈیفالٹ بند۔ پاپ اپ میں مفت جملہ ترجمہ بٹن اور Anki نوٹس کے لیے اختیاری {sentence-translation} شامل کرتا ہے۔</string>
+    <string name="tips_more_popup_options_title">پاپ اپ اختیارات</string>
+    <string name="tips_more_popup_options_body">بطور ڈیفالٹ بند۔ تعریف کاپی بٹن، خودکار چھپانا (شامل کرنے کے بعد، لفظ سے ہٹنے پر، باہر ٹیپ) اور پچ ایکسنٹ یا ٹون رنگ۔</string>
+    <string name="tips_more_other_apps_title">دیگر ایپس سے</string>
+    <string name="tips_more_other_apps_body">Android انتخاب مینو (“Screenlate میں تلاش کریں”) سے منتخب متن تلاش کریں، یا کیمرا ٹیب پر اسکین اور کراپ کرنے کے لیے کوئی بھی تصویر Screenlate میں شیئر کریں۔</string>
+    <string name="tips_more_recognition_title">متن کی شناخت</string>
+    <string name="tips_more_recognition_body">اگر چھوٹا متن، پیچیدہ پس منظر یا ای-انک اسکرین ٹھیک شناخت نہ ہوں تو انجن، چھوٹے متن کی تقویت اور ایپ ٹیکسٹ موڈز کے لیے متن کی شناخت کی ترتیبات دیکھیں۔</string>
+</resources>

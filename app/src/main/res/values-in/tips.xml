@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Tips &amp; gestur</string>
+    <string name="tips_section_bubble">Gelembung</string>
+    <string name="tips_section_popup">Popup</string>
+    <string name="tips_section_more">Setelan &amp; lainnya</string>
+    <string name="tips_bubble_pull_title">Tarik dari tepi &amp; pindai sekali</string>
+    <string name="tips_bubble_pull_body">Menarik gelembung dari tepi akan memindai layar satu kali. Menggeser gelembung mencari kata dari pindaian tersebut; menggulir atau mengganti layar tidak memperbarui posisi kata secara otomatis.</string>
+    <string name="tips_bubble_tap_title">Ketuk untuk memindai ulang</string>
+    <string name="tips_bubble_tap_body">Ketuk gelembung mengambang untuk memindai ulang layar saat ini. Baris yang dikenali berkedip singkat.</string>
+    <string name="tips_bubble_double_tap_title">Ketuk dua kali untuk ubah bidikan</string>
+    <string name="tips_bubble_double_tap_body">Ketuk dua kali gelembung mengambang untuk mengganti titik bidik antara di atas jari dan di tengah gelembung.</string>
+    <string name="tips_bubble_hold_title">Tahan untuk menu</string>
+    <string name="tips_bubble_hold_body">Tahan gelembung untuk beralih di antara hingga 3 bahasa berbintang, menyalin paragraf di bawah bidikan atau seluruh teks yang dikenali, atau membuka Screenlate.</string>
+    <string name="tips_bubble_hide_title">Ubin Setelan Cepat &amp; menyembunyikan</string>
+    <string name="tips_bubble_hide_body">Tambahkan ubin Screenlate ke Setelan Cepat Android untuk menampilkan atau menyembunyikan gelembung (tahan ubin untuk membuka aplikasi). Gelembung juga dapat disembunyikan otomatis di aplikasi tertentu.</string>
+    <string name="tips_popup_anki_hold_title">Tahan ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Menambahkan catatan dengan tangkapan layar terpotong (atau tanpa gambar jika tangkapan default aktif). Pada catatan yang sudah ada (📖), membuka opsi lihat, perbarui, atau tetap tambahkan.</string>
+    <string name="tips_popup_audio_hold_title">Tahan 🔊 (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Menampilkan daftar rekaman yang ditemukan dari sumber audio terkonfigurasi agar Anda dapat memilih mana yang diputar.</string>
+    <string name="tips_popup_translate_hold_title">Tahan tombol terjemahan</string>
+    <string name="tips_popup_translate_hold_body">Membuka menu untuk menerjemahkan kalimat dengan layanan terjemahan tertentu.</string>
+    <string name="tips_popup_collapse_title">Ciutkan kamus</string>
+    <string name="tips_popup_collapse_body">Ketuk chip nama kamus untuk menciutkan atau meluaskan definisinya di semua entri. Statusnya diingat.</string>
+    <string name="tips_popup_freq_title">Frekuensi &amp; +N</string>
+    <string name="tips_popup_freq_body">Ketuk nama kamus frekuensi yang disingkat untuk menampilkan nama lengkapnya. Ketuk +N untuk melihat frekuensi, aksen nada, transkripsi, atau rantai infleksi yang tersembunyi.</string>
+    <string name="tips_popup_tags_title">Penjelasan tag &amp; lencana</string>
+    <string name="tips_popup_tags_body">Ketuk tag bergaris bawah putus-putus, ikon infleksi (🧩), aksen nada, transkripsi, atau ⚠ untuk membaca rinciannya di bagian bawah popup.</string>
+    <string name="tips_popup_links_title">Cari di dalam definisi</string>
+    <string name="tips_popup_links_body">Ketuk kata bahasa target di dalam definisi, tautan kamus, atau karakter pada kata kepala untuk membuka entrinya. Gunakan Kembali untuk pulang.</string>
+    <string name="tips_popup_selection_title">Pilih teks &amp; salin kalimat</string>
+    <string name="tips_popup_selection_body">Tahan teks pada entri untuk memilih dan menyalin tanpa furigana (juga mengisi {popup-selection-text}). Ikon salin di header menyalin seluruh kalimat.</string>
+    <string name="tips_more_external_title">Tautan eksternal</string>
+    <string name="tips_more_external_body">Nonaktif secara default. Menambahkan tombol di popup untuk mencari kata di Google Gambar, serta JPDB, Nadeshiko, dan Immersion Kit untuk bahasa Jepang.</string>
+    <string name="tips_more_translation_title">Terjemahan kalimat</string>
+    <string name="tips_more_translation_body">Nonaktif secara default. Menambahkan tombol terjemahan kalimat gratis di popup dan {sentence-translation} opsional untuk catatan Anki.</string>
+    <string name="tips_more_popup_options_title">Opsi popup</string>
+    <string name="tips_more_popup_options_body">Nonaktif secara default. Tombol salin definisi, sembunyikan otomatis (setelah tambah, keluar kata, ketuk luar), serta warna aksen nada atau nada.</string>
+    <string name="tips_more_other_apps_title">Dari aplikasi lain</string>
+    <string name="tips_more_other_apps_body">Cari teks terpilih lewat menu pilihan Android (“Cari di Screenlate”), atau bagikan gambar apa pun ke Screenlate untuk dipindai dan dipotong di tab Kamera.</string>
+    <string name="tips_more_recognition_title">Pengenalan teks</string>
+    <string name="tips_more_recognition_body">Jika teks kecil, latar ramai, atau layar e-ink kurang terbaca, periksa setelan Pengenalan teks untuk mesin, penguat teks kecil, dan mode teks aplikasi.</string>
+</resources>

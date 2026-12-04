@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">تلميحات وإيماءات</string>
+    <string name="tips_section_bubble">الفقاعة</string>
+    <string name="tips_section_popup">النافذة المنبثقة</string>
+    <string name="tips_section_more">الإعدادات والمزيد</string>
+    <string name="tips_bubble_pull_title">السحب من الحافة والمسح مرة واحدة</string>
+    <string name="tips_bubble_pull_body">سحب الفقاعة من الحافة يمسح الشاشة مرة واحدة. تحريك الفقاعة يبحث عن الكلمات في ذلك المسح؛ التمرير أو تغيّر الشاشة لا يحدّث مواضع الكلمات تلقائياً.</string>
+    <string name="tips_bubble_tap_title">الضغط لإعادة المسح</string>
+    <string name="tips_bubble_tap_body">اضغط على الفقاعة العائمة لمسح الشاشة الحالية مجدداً. تومض السطور المتعرَّف عليها لفترة وجيزة.</string>
+    <string name="tips_bubble_double_tap_title">الضغط المزدوج لتبديل التصويب</string>
+    <string name="tips_bubble_double_tap_body">اضغط مرتين على الفقاعة العائمة لتبديل نقطة التصويب بين أعلى الإصبع ومركز الفقاعة.</string>
+    <string name="tips_bubble_hold_title">الضغط المطوّل للقائمة</string>
+    <string name="tips_bubble_hold_body">اضغط مطولاً على الفقاعة للتبديل بين ما يصل إلى 3 لغات مميّزة بنجمة، أو نسخ الفقرة تحت التصويب أو كل النص المتعرَّف عليه، أو فتح Screenlate.</string>
+    <string name="tips_bubble_hide_title">مربّع الإعدادات السريعة والإخفاء</string>
+    <string name="tips_bubble_hide_body">أضف مربّع Screenlate إلى الإعدادات السريعة في Android لإظهار الفقاعة أو إخفائها (الضغط المطوّل يفتح التطبيق). يمكن أيضاً إخفاء الفقاعة تلقائياً في تطبيقات محددة.</string>
+    <string name="tips_popup_anki_hold_title">الضغط المطوّل على ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">يضيف ملحوظة مع لقطة شاشة مقصوصة (أو بدونها إذا كانت اللقطة الافتراضية مفعّلة). عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
+    <string name="tips_popup_audio_hold_title">الضغط المطوّل على 🔊 (الصوت)</string>
+    <string name="tips_popup_audio_hold_body">يعرض قائمة التسجيلات التي عُثر عليها في مصادر الصوت المُعدّة لاختيار التسجيل المراد تشغيله.</string>
+    <string name="tips_popup_translate_hold_title">الضغط المطوّل على زر الترجمة</string>
+    <string name="tips_popup_translate_hold_body">يفتح قائمة لترجمة الجملة باستخدام خدمة ترجمة محددة.</string>
+    <string name="tips_popup_collapse_title">طيّ القواميس</string>
+    <string name="tips_popup_collapse_body">اضغط على اسم القاموس لطيّ تعريفاته أو توسيعها في جميع المداخل. يتم حفظ الحالة.</string>
+    <string name="tips_popup_freq_title">التكرارات و +N</string>
+    <string name="tips_popup_freq_body">اضغط على الاسم المختصر لقاموس التكرار لعرضه كاملاً. اضغط على +N لإظهار التكرارات أو النبرات أو النطق الصوتي أو سلاسل التصريف المخفية.</string>
+    <string name="tips_popup_tags_title">شرح الوسوم والشارات</string>
+    <string name="tips_popup_tags_body">اضغط على وسم تحته خط منقّط أو شارة التصريف (🧩) أو النبرة أو النطق الصوتي أو ⚠ لقراءة التفاصيل أسفل النافذة المنبثقة.</string>
+    <string name="tips_popup_links_title">البحث داخل التعريفات</string>
+    <string name="tips_popup_links_body">اضغط على كلمة باللغة المستهدفة داخل التعريف أو رابط قاموس أو حرف في رأس المدخل لفتح مدخله. استخدم زر الرجوع للعودة.</string>
+    <string name="tips_popup_selection_title">تحديد النص ونسخ الجملة</string>
+    <string name="tips_popup_selection_body">اضغط مطولاً على النص في المدخل لتحديده ونسخه بدون فوريغانا (يملأ أيضاً {popup-selection-text}). زر النسخ في الرأس ينسخ الجملة كاملة.</string>
+    <string name="tips_more_external_title">روابط خارجية</string>
+    <string name="tips_more_external_body">معطّلة افتراضياً. تضيف أزراراً في النافذة المنبثقة للبحث عن الكلمة في صور Google، ولليابانية أيضاً في JPDB وNadeshiko وImmersion Kit.</string>
+    <string name="tips_more_translation_title">ترجمة الجمل</string>
+    <string name="tips_more_translation_body">معطّلة افتراضياً. تضيف زر ترجمة مجانية للجملة في النافذة المنبثقة و{sentence-translation} اختيارياً لملحوظات Anki.</string>
+    <string name="tips_more_popup_options_title">خيارات النافذة المنبثقة</string>
+    <string name="tips_more_popup_options_body">معطّلة افتراضياً. أزرار نسخ التعريفات، والإخفاء التلقائي (بعد الإضافة، عند مغادرة الكلمة، بالضغط خارجها)، وألوان النبرة أو النغمات.</string>
+    <string name="tips_more_other_apps_title">من تطبيقات أخرى</string>
+    <string name="tips_more_other_apps_body">ابحث عن النص المحدد عبر قائمة تحديد Android («البحث في Screenlate»)، أو شارك أي صورة مع Screenlate لمسحها وقصّها في تبويب الكاميرا.</string>
+    <string name="tips_more_recognition_title">التعرّف على النص</string>
+    <string name="tips_more_recognition_body">إذا كان التعرّف على الخط الصغير أو الخلفيات المزدحمة أو شاشات الحبر الإلكتروني ضعيفاً، فراجع إعدادات التعرّف على النص للمحركات وتعزيز النص الصغير وأوضاع نص التطبيقات.</string>
+</resources>

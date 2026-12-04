@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">提示与手势</string>
+    <string name="tips_section_bubble">悬浮球</string>
+    <string name="tips_section_popup">弹窗</string>
+    <string name="tips_section_more">设置与其他</string>
+    <string name="tips_bubble_pull_title">从边缘拉出并单次扫描</string>
+    <string name="tips_bubble_pull_body">从屏幕边缘拉出悬浮球会扫描一次屏幕。移动悬浮球可查询该次扫描的词条；滚动或切换画面不会自动更新文字位置。</string>
+    <string name="tips_bubble_tap_title">轻触重新扫描</string>
+    <string name="tips_bubble_tap_body">轻触悬浮球可重新扫描当前屏幕，识别到的文本行会短暂闪烁提示。</string>
+    <string name="tips_bubble_double_tap_title">双击切换准星</string>
+    <string name="tips_bubble_double_tap_body">双击悬浮球可在“手指上方”和“悬浮球中心”之间切换取词准星位置。</string>
+    <string name="tips_bubble_hold_title">长按打开菜单</string>
+    <string name="tips_bubble_hold_body">长按悬浮球可切换最多 3 个收藏语言、复制准星所在段落或全部识别文本，或打开 Screenlate。</string>
+    <string name="tips_bubble_hide_title">快捷设置磁贴与隐藏</string>
+    <string name="tips_bubble_hide_body">在 Android 快捷设置中添加 Screenlate 磁贴即可显示或隐藏悬浮球（长按打开应用）。也可在选定应用中自动隐藏悬浮球。</string>
+    <string name="tips_popup_anki_hold_title">长按 ➕ / 📖（Anki）</string>
+    <string name="tips_popup_anki_hold_body">添加带裁剪截图的笔记（若已开启默认截图则改为无图添加）。对于已有笔记（📖），可打开查看、更新或强制重复添加菜单。</string>
+    <string name="tips_popup_audio_hold_title">长按 🔊（音频）</string>
+    <string name="tips_popup_audio_hold_body">列出所有已配置音频源找到的录音，供您选择播放。</string>
+    <string name="tips_popup_translate_hold_title">长按翻译按钮</string>
+    <string name="tips_popup_translate_hold_body">打开菜单以选择特定翻译服务翻译当前句子。</string>
+    <string name="tips_popup_collapse_title">折叠词典</string>
+    <string name="tips_popup_collapse_body">点击词典名称标签可在所有词条中折叠或展开其释义，折叠状态会被记住。</string>
+    <string name="tips_popup_freq_title">词频与 +N</string>
+    <string name="tips_popup_freq_body">点击缩写的词频词典名称可展开全称；点击 +N 可显示隐藏的词频、音调、音标或词形变化链。</string>
+    <string name="tips_popup_tags_title">标签与徽章说明</string>
+    <string name="tips_popup_tags_body">点击带虚线下划线的标签、词形变化图标（🧩）、音调、音标或 ⚠，可在弹窗底部查看详细说明。</string>
+    <string name="tips_popup_links_title">释义内查词</string>
+    <string name="tips_popup_links_body">点击释义中的目标语言单词、词典链接或词头汉字即可打开对应词条，按返回键回到上一页。</string>
+    <string name="tips_popup_selection_title">选择文本与复制句子</string>
+    <string name="tips_popup_selection_body">长按词条中的文字可选中并复制（不含假名注音，同时填充 {popup-selection-text}）。点击顶部复制图标可复制整句。</string>
+    <string name="tips_more_external_title">外部链接</string>
+    <string name="tips_more_external_body">默认关闭。在弹窗中添加 Google 图片搜索按钮，日语还可添加 JPDB、Nadeshiko 和 Immersion Kit。</string>
+    <string name="tips_more_translation_title">句子翻译</string>
+    <string name="tips_more_translation_body">默认关闭。在弹窗中添加免费句子翻译按钮，并支持为 Anki 笔记提供 {sentence-translation}。</string>
+    <string name="tips_more_popup_options_title">弹窗选项</string>
+    <string name="tips_more_popup_options_body">默认关闭。可开启释义复制按钮、自动隐藏（添加后、离开词条、点击外部）以及音调或声调着色。</string>
+    <string name="tips_more_other_apps_title">从其他应用使用</string>
+    <string name="tips_more_other_apps_body">通过 Android 文本选择菜单（“在 Screenlate 中查询”）查词，或将任意图片分享到 Screenlate 在“相机”标签页识别裁剪。</string>
+    <string name="tips_more_recognition_title">文字识别</string>
+    <string name="tips_more_recognition_body">若小字、复杂背景或墨水屏识别效果不佳，请在“文字识别”设置中查看引擎、小字增强与应用文本模式。</string>
+</resources>

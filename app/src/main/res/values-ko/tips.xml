@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">팁 및 제스처</string>
+    <string name="tips_section_bubble">버블</string>
+    <string name="tips_section_popup">팝업</string>
+    <string name="tips_section_more">설정 및 기타</string>
+    <string name="tips_bubble_pull_title">가장자리에서 당겨 1회 스캔</string>
+    <string name="tips_bubble_pull_body">가장자리에서 버블을 당기면 화면을 한 번 스캔합니다. 버블을 움직이면 해당 스캔에서 단어를 찾으며, 스크롤이나 화면 변경 시 단어 위치가 자동으로 갱신되지 않습니다.</string>
+    <string name="tips_bubble_tap_title">탭하여 재스캔</string>
+    <string name="tips_bubble_tap_body">떠 있는 버블을 탭하면 현재 화면을 다시 스캔합니다. 인식된 줄이 잠시 반짝입니다.</string>
+    <string name="tips_bubble_double_tap_title">두 번 탭하여 조준 전환</string>
+    <string name="tips_bubble_double_tap_body">떠 있는 버블을 두 번 탭하면 조준점을 ‘손가락 위’와 ‘버블 중앙’ 사이에서 전환합니다.</string>
+    <string name="tips_bubble_hold_title">길게 눌러 메뉴</string>
+    <string name="tips_bubble_hold_body">버블을 길게 누르면 즐겨찾는 언어(최대 3개) 전환, 조준점 아래 문단 또는 전체 인식 텍스트 복사, Screenlate 열기 메뉴가 나타납니다.</string>
+    <string name="tips_bubble_hide_title">빠른 설정 타일 및 숨기기</string>
+    <string name="tips_bubble_hide_body">Android 빠른 설정에 Screenlate 타일을 추가해 버블을 표시하거나 숨길 수 있습니다(길게 누르면 앱 열기). 선택한 앱에서 자동 숨기기도 가능합니다.</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 길게 누르기 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">자른 스크린샷과 함께 노트를 추가합니다(기본 스크린샷이 켜져 있으면 제외). 기존 노트(📖)에서는 보기, 업데이트 또는 강제 추가 옵션을 엽니다.</string>
+    <string name="tips_popup_audio_hold_title">🔊 길게 누르기 (오디오)</string>
+    <string name="tips_popup_audio_hold_body">설정한 오디오 소스에서 찾은 녹음 목록을 표시해 재생할 음성을 선택할 수 있습니다.</string>
+    <string name="tips_popup_translate_hold_title">번역 버튼 길게 누르기</string>
+    <string name="tips_popup_translate_hold_body">특정 번역 서비스를 선택해 문장을 번역하는 메뉴를 엽니다.</string>
+    <string name="tips_popup_collapse_title">사전 접기</string>
+    <string name="tips_popup_collapse_body">사전 이름 칩을 탭하면 모든 항목에서 해당 사전의 뜻풀이를 접거나 펼칩니다. 상태는 기억됩니다.</string>
+    <string name="tips_popup_freq_title">빈도 및 +N</string>
+    <string name="tips_popup_freq_body">줄여 표시된 빈도 사전 이름을 탭하면 전체 이름이 표시됩니다. +N을 탭하면 숨겨진 빈도, 피치 악센트, 발음 기호 또는 활용 체인이 펼쳐집니다.</string>
+    <string name="tips_popup_tags_title">태그 및 배지 설명</string>
+    <string name="tips_popup_tags_body">점선 밑줄 태그, 활용 아이콘(🧩), 피치 악센트, 발음 기호 또는 ⚠를 탭하면 팝업 하단에 설명이 표시됩니다.</string>
+    <string name="tips_popup_links_title">뜻풀이 안의 단어 검색</string>
+    <string name="tips_popup_links_body">뜻풀이 안의 학습 언어 단어, 사전 링크 또는 표제어의 한자를 탭하면 해당 항목을 엽니다. 뒤로 버튼으로 돌아갑니다.</string>
+    <string name="tips_popup_selection_title">텍스트 선택 및 문장 복사</string>
+    <string name="tips_popup_selection_body">항목의 텍스트를 길게 눌러 후리가나 없이 선택 및 복사합니다({popup-selection-text}에도 사용). 상단 복사 아이콘으로 문장 전체를 복사합니다.</string>
+    <string name="tips_more_external_title">외부 링크</string>
+    <string name="tips_more_external_body">기본값은 꺼짐입니다. 팝업에 Google 이미지 검색 버튼을 추가하며, 일본어의 경우 JPDB, Nadeshiko, Immersion Kit 버튼도 추가합니다.</string>
+    <string name="tips_more_translation_title">문장 번역</string>
+    <string name="tips_more_translation_body">기본값은 꺼짐입니다. 팝업에 무료 문장 번역 버튼과 Anki 노트용 {sentence-translation}을 추가합니다.</string>
+    <string name="tips_more_popup_options_title">팝업 옵션</string>
+    <string name="tips_more_popup_options_body">기본값은 꺼짐입니다. 뜻풀이 복사 버튼, 자동 숨김(추가 후, 단어 이탈 시, 바깥 탭), 피치 악센트 또는 성조 색상을 설정합니다.</string>
+    <string name="tips_more_other_apps_title">다른 앱에서</string>
+    <string name="tips_more_other_apps_body">Android 선택 메뉴(‘Screenlate에서 검색’)로 선택한 텍스트를 검색하거나, 이미지를 Screenlate로 공유해 카메라 탭에서 스캔하고 자를 수 있습니다.</string>
+    <string name="tips_more_recognition_title">텍스트 인식</string>
+    <string name="tips_more_recognition_body">작은 글자, 복잡한 배경 또는 전자잉크 화면에서 인식이 잘 안 되면 텍스트 인식 설정에서 엔진, 작은 글자 보정, 앱 텍스트 모드를 확인하세요.</string>
+</resources>

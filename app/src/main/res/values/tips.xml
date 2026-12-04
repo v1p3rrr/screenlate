@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Tips &amp; gestures</string>
+    <string name="tips_section_bubble">Floating bubble</string>
+    <string name="tips_section_popup">Popup</string>
+    <string name="tips_section_more">Settings &amp; more</string>
+    <string name="tips_bubble_pull_title">Pull from edge &amp; scan once</string>
+    <string name="tips_bubble_pull_body">Pulling the bubble from the edge scans the screen once. Moving the bubble looks up words from that scan; scrolling or changing the screen does not update word positions automatically.</string>
+    <string name="tips_bubble_tap_title">Tap to rescan</string>
+    <string name="tips_bubble_tap_body">Tap the floating bubble to scan the current screen again. Recognized lines flash briefly.</string>
+    <string name="tips_bubble_double_tap_title">Double tap to switch aim</string>
+    <string name="tips_bubble_double_tap_body">Double tap the floating bubble to switch the aim point between above the finger and the bubble center.</string>
+    <string name="tips_bubble_hold_title">Hold for menu</string>
+    <string name="tips_bubble_hold_body">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim or all recognized text, or open Screenlate.</string>
+    <string name="tips_bubble_hide_title">Quick Settings tile &amp; hiding</string>
+    <string name="tips_bubble_hide_body">Add the Screenlate tile to Android Quick Settings to show or hide the bubble (hold the tile to open the app). The bubble can also hide automatically in selected apps.</string>
+    <string name="tips_popup_anki_hold_title">Hold ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Adds a note with a cropped screenshot (or without one if screenshot by default is enabled). On an existing note (📖), opens options to view, update, or add anyway.</string>
+    <string name="tips_popup_audio_hold_title">Hold 🔊 (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Lists recordings found across configured audio sources so you can choose which one to play.</string>
+    <string name="tips_popup_translate_hold_title">Hold translation button</string>
+    <string name="tips_popup_translate_hold_body">Opens a menu to translate the sentence with a specific translation service.</string>
+    <string name="tips_popup_collapse_title">Collapse dictionaries</string>
+    <string name="tips_popup_collapse_body">Tap a dictionary name chip to collapse or expand its definitions across entries. The collapsed state is remembered.</string>
+    <string name="tips_popup_freq_title">Frequencies &amp; +N</string>
+    <string name="tips_popup_freq_body">Tap a shortened frequency dictionary name to expand it. Tap +N to reveal hidden frequencies, pitch accents, transcriptions, or inflection chains.</string>
+    <string name="tips_popup_tags_title">Tag &amp; badge explanations</string>
+    <string name="tips_popup_tags_body">Tap a dotted-underline tag, inflection chip (🧩), pitch accent, transcription, or ⚠ to read details at the bottom of the popup.</string>
+    <string name="tips_popup_links_title">Look up inside definitions</string>
+    <string name="tips_popup_links_body">Tap a target-language word inside a definition, a dictionary link, or a headword character to open its entry. Use Back to return.</string>
+    <string name="tips_popup_selection_title">Select text &amp; copy sentence</string>
+    <string name="tips_popup_selection_body">Hold text in an entry to select and copy without furigana (also fills {popup-selection-text}). Tap the header copy icon to copy the full sentence.</string>
+    <string name="tips_more_external_title">External links</string>
+    <string name="tips_more_external_body">Off by default. Adds buttons in the popup to look up the word in Google Images, and for Japanese also JPDB, Nadeshiko, and Immersion Kit.</string>
+    <string name="tips_more_translation_title">Sentence translation</string>
+    <string name="tips_more_translation_body">Off by default. Adds a free sentence translation button to the popup and optional {sentence-translation} for Anki notes.</string>
+    <string name="tips_more_popup_options_title">Popup options</string>
+    <string name="tips_more_popup_options_body">Off by default. Definition copy buttons, auto-hide triggers (after adding, off word, tap outside), and pitch accent or tone colors.</string>
+    <string name="tips_more_other_apps_title">From other apps</string>
+    <string name="tips_more_other_apps_body">Look up selected text via Android\'s selection menu (“Look up in Screenlate”), or share any image to Screenlate to scan and crop it on the Camera tab.</string>
+    <string name="tips_more_recognition_title">Text recognition</string>
+    <string name="tips_more_recognition_body">If small text, busy screens, or e-ink readers recognize poorly, check Text recognition settings for engines, OCR boost, and app text modes.</string>
+</resources>

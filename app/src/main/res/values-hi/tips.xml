@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">सुझाव और जेस्चर</string>
+    <string name="tips_section_bubble">फ़्लोटिंग बबल</string>
+    <string name="tips_section_popup">पॉप-अप</string>
+    <string name="tips_section_more">सेटिंग्स और अन्य</string>
+    <string name="tips_bubble_pull_title">किनारे से खींचें और एक बार स्कैन करें</string>
+    <string name="tips_bubble_pull_body">किनारे से बबल खींचने पर स्क्रीन एक बार स्कैन होती है। बबल घुमाने पर उसी स्कैन से शब्द खोजे जाते हैं; स्क्रॉल करने या स्क्रीन बदलने पर शब्दों की स्थिति अपने आप अपडेट नहीं होती।</string>
+    <string name="tips_bubble_tap_title">दोबारा स्कैन के लिए टैप करें</string>
+    <string name="tips_bubble_tap_body">मौजूदा स्क्रीन को फिर से स्कैन करने के लिए फ़्लोटिंग बबल पर टैप करें। पहचानी गई पंक्तियाँ कुछ पल के लिए चमकती हैं।</string>
+    <string name="tips_bubble_double_tap_title">निशाना बदलने के लिए डबल टैप</string>
+    <string name="tips_bubble_double_tap_body">निशाना बिंदु को उंगली के ऊपर और बबल के केंद्र के बीच बदलने के लिए फ़्लोटिंग बबल पर डबल टैप करें।</string>
+    <string name="tips_bubble_hold_title">मेनू के लिए दबाए रखें</string>
+    <string name="tips_bubble_hold_body">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, निशाने के नीचे का पैराग्राफ़ या पूरा पहचाना गया टेक्स्ट कॉपी करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
+    <string name="tips_bubble_hide_title">त्वरित सेटिंग्स टाइल और छिपाना</string>
+    <string name="tips_bubble_hide_body">बबल दिखाने या छिपाने के लिए Android त्वरित सेटिंग्स में Screenlate टाइल जोड़ें (ऐप खोलने के लिए दबाए रखें)। चुने हुए ऐप्स में बबल अपने आप छिप भी सकता है।</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 दबाए रखें (Anki)</string>
+    <string name="tips_popup_anki_hold_body">क्रॉप किए गए स्क्रीनशॉट के साथ नोट जोड़ता है (या डिफ़ॉल्ट स्क्रीनशॉट चालू होने पर बिना स्क्रीनशॉट के)। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
+    <string name="tips_popup_audio_hold_title">🔊 दबाए रखें (ऑडियो)</string>
+    <string name="tips_popup_audio_hold_body">कॉन्फ़िगर किए गए ऑडियो स्रोतों में मिली रिकॉर्डिंग की सूची दिखाता है ताकि आप चुन सकें कि किसे चलाना है।</string>
+    <string name="tips_popup_translate_hold_title">अनुवाद बटन दबाए रखें</string>
+    <string name="tips_popup_translate_hold_body">किसी विशिष्ट अनुवाद सेवा से वाक्य का अनुवाद करने के लिए मेनू खोलता है।</string>
+    <string name="tips_popup_collapse_title">शब्दकोश समेटें</string>
+    <string name="tips_popup_collapse_body">सभी प्रविष्टियों में उसकी परिभाषाएँ समेटने या फैलाने के लिए शब्दकोश नाम चिप पर टैप करें। स्थिति याद रखी जाती है।</string>
+    <string name="tips_popup_freq_title">आवृत्तियाँ और +N</string>
+    <string name="tips_popup_freq_body">पूरा नाम देखने के लिए संक्षिप्त आवृत्ति शब्दकोश नाम पर टैप करें। छिपी आवृत्तियाँ, पिच एक्सेंट, उच्चारण या रूप-परिवर्तन श्रृंखला देखने के लिए +N पर टैप करें।</string>
+    <string name="tips_popup_tags_title">टैग और बैज विवरण</string>
+    <string name="tips_popup_tags_body">पॉप-अप के नीचे विवरण पढ़ने के लिए बिंदु-रेखा वाले टैग, रूप-परिवर्तन चिह्न (🧩), पिच एक्सेंट, उच्चारण या ⚠ पर टैप करें।</string>
+    <string name="tips_popup_links_title">परिभाषाओं के अंदर खोजें</string>
+    <string name="tips_popup_links_body">परिभाषा में लक्ष्य भाषा के शब्द, शब्दकोश लिंक या शीर्षक अक्षर की प्रविष्टि खोलने के लिए उस पर टैप करें। वापस आने के लिए बैक दबाएँ।</string>
+    <string name="tips_popup_selection_title">टेक्स्ट चुनें और वाक्य कॉपी करें</string>
+    <string name="tips_popup_selection_body">फ़ुरिगाना के बिना चुनने और कॉपी करने के लिए प्रविष्टि में टेक्स्ट दबाए रखें ({popup-selection-text} भी भरता है)। हेडर का कॉपी आइकन पूरा वाक्य कॉपी करता है।</string>
+    <string name="tips_more_external_title">बाहरी लिंक</string>
+    <string name="tips_more_external_body">डिफ़ॉल्ट रूप से बंद। Google छवियों में और जापानी के लिए JPDB, Nadeshiko व Immersion Kit में शब्द खोजने के बटन पॉप-अप में जोड़ता है।</string>
+    <string name="tips_more_translation_title">वाक्य अनुवाद</string>
+    <string name="tips_more_translation_body">डिफ़ॉल्ट रूप से बंद। पॉप-अप में निःशुल्क वाक्य अनुवाद बटन और Anki नोट्स के लिए वैकल्पिक {sentence-translation} जोड़ता है।</string>
+    <string name="tips_more_popup_options_title">पॉप-अप विकल्प</string>
+    <string name="tips_more_popup_options_body">डिफ़ॉल्ट रूप से बंद। परिभाषा कॉपी बटन, ऑटो-छिपाना (जोड़ने के बाद, शब्द से हटने पर, बाहर टैप) और पिच एक्सेंट या टोन रंग।</string>
+    <string name="tips_more_other_apps_title">अन्य ऐप्स से</string>
+    <string name="tips_more_other_apps_body">Android चयन मेनू (“Screenlate में खोजें”) से चयनित टेक्स्ट खोजें, या कैमरा टैब पर स्कैन और क्रॉप करने के लिए कोई भी छवि Screenlate पर साझा करें।</string>
+    <string name="tips_more_recognition_title">टेक्स्ट पहचान</string>
+    <string name="tips_more_recognition_body">यदि छोटा टेक्स्ट, व्यस्त पृष्ठभूमि या ई-इंक स्क्रीन ठीक से नहीं पहचाने जाते, तो इंजन, छोटे टेक्स्ट बूस्ट और ऐप टेक्स्ट मोड के लिए टेक्स्ट पहचान सेटिंग्स देखें।</string>
+</resources>

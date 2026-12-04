@@ -1,5 +1,11 @@
 # Status
 
+## Tips & gestures screen (2026-12-04)
+
+- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`).
+- Added the `?` (`ic_help`) action button to the top bar of `HomeScreen` and `SettingsScreen` (positioned on the far right in Settings, to the right of Search and Reset) wired via `TipsRoute` in `ScreenlateNavHost`.
+- Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, and documentation in [docs/usage.md](../docs/usage.md).
+
 ## Release v1.2.0 preparation (2026-11-28)
 
 - Gated `AboutScreen` diagnostics flow subscriptions (`lastExitRecord`, `diagnosticsSnapshot`, `diagnosticsHudEnabled`) inside `if (viewModel.isDiagnosticsAvailable)` so release builds neither show nor poll diagnostics in About (`SettingsIndex` already gates the item behind `BuildConfig.DEBUG`, and `DiagnosticsHud.show()` / `BackgroundDiagnostics.install()` already require `FLAG_DEBUGGABLE`).

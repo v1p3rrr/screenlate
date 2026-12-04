@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">টিপস ও জেসচার</string>
+    <string name="tips_section_bubble">ভাসমান বাবল</string>
+    <string name="tips_section_popup">পপ-আপ</string>
+    <string name="tips_section_more">সেটিংস ও অন্যান্য</string>
+    <string name="tips_bubble_pull_title">প্রান্ত থেকে টানুন ও একবার স্ক্যান করুন</string>
+    <string name="tips_bubble_pull_body">প্রান্ত থেকে বাবল টেনে আনলে স্ক্রিন একবার স্ক্যান হয়। বাবল সরালে সেই স্ক্যান থেকেই শব্দ খোঁজা হয়; স্ক্রল করলে বা স্ক্রিন বদলালে শব্দের অবস্থান স্বয়ংক্রিয়ভাবে আপডেট হয় না।</string>
+    <string name="tips_bubble_tap_title">পুনরায় স্ক্যান করতে ট্যাপ করুন</string>
+    <string name="tips_bubble_tap_body">বর্তমান স্ক্রিন আবার স্ক্যান করতে ভাসমান বাবলে ট্যাপ করুন। শনাক্ত হওয়া লাইনগুলো কিছুক্ষণ ঝলক দেয়।</string>
+    <string name="tips_bubble_double_tap_title">লক্ষ্য বদলাতে ডাবল ট্যাপ</string>
+    <string name="tips_bubble_double_tap_body">আঙুলের উপরে এবং বাবলের কেন্দ্রের মধ্যে লক্ষ্যবিন্দু বদলাতে ভাসমান বাবলে ডাবল ট্যাপ করুন।</string>
+    <string name="tips_bubble_hold_title">মেনুর জন্য ধরে রাখুন</string>
+    <string name="tips_bubble_hold_body">সর্বোচ্চ ৩টি তারকাচিহ্নিত ভাষার মধ্যে বদলাতে, লক্ষ্যের নিচের অনুচ্ছেদ বা পুরো শনাক্তকৃত লেখা কপি করতে বা Screenlate খুলতে বাবল ধরে রাখুন।</string>
+    <string name="tips_bubble_hide_title">দ্রুত সেটিংস টাইল ও লুকানো</string>
+    <string name="tips_bubble_hide_body">বাবল দেখাতে বা লুকাতে Android দ্রুত সেটিংসে Screenlate টাইল যোগ করুন (অ্যাপ খুলতে ধরে রাখুন)। নির্বাচিত অ্যাপে বাবল স্বয়ংক্রিয়ভাবে লুকানোও যায়।</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 ধরে রাখুন (Anki)</string>
+    <string name="tips_popup_anki_hold_body">ক্রপ করা স্ক্রিনশটসহ নোট যোগ করে (ডিফল্ট স্ক্রিনশট চালু থাকলে ছবি ছাড়া)। বিদ্যমান নোটে (📖) দেখার, আপডেট করার বা তবুও যোগ করার বিকল্প খোলে।</string>
+    <string name="tips_popup_audio_hold_title">🔊 ধরে রাখুন (অডিও)</string>
+    <string name="tips_popup_audio_hold_body">কনফিগার করা অডিও উৎসগুলোতে পাওয়া রেকর্ডিংয়ের তালিকা দেখায় যাতে আপনি কোনটি চালাবেন তা বেছে নিতে পারেন।</string>
+    <string name="tips_popup_translate_hold_title">অনুবাদ বোতাম ধরে রাখুন</string>
+    <string name="tips_popup_translate_hold_body">নির্দিষ্ট অনুবাদ সেবা দিয়ে বাক্যটি অনুবাদ করতে একটি মেনু খোলে।</string>
+    <string name="tips_popup_collapse_title">অভিধান গুটিয়ে রাখুন</string>
+    <string name="tips_popup_collapse_body">সব ভুক্তিতে অভিধানের সংজ্ঞা গুটিয়ে রাখতে বা খুলতে অভিধানের নামের চিপে ট্যাপ করুন। অবস্থা মনে রাখা হয়।</string>
+    <string name="tips_popup_freq_title">ফ্রিকোয়েন্সি ও +N</string>
+    <string name="tips_popup_freq_body">সংক্ষিপ্ত ফ্রিকোয়েন্সি অভিধানের পূর্ণ নাম দেখতে নামে ট্যাপ করুন। লুকানো ফ্রিকোয়েন্সি, পিচ অ্যাকসেন্ট, উচ্চারণ বা রূপান্তর ধারা দেখতে +N ট্যাপ করুন।</string>
+    <string name="tips_popup_tags_title">ট্যাগ ও ব্যাজের ব্যাখ্যা</string>
+    <string name="tips_popup_tags_body">পপ-আপের নিচে বিবরণ পড়তে বিন্দু-রেখাযুক্ত ট্যাগ, রূপান্তর আইকন (🧩), পিচ অ্যাকসেন্ট, উচ্চারণ বা ⚠-এ ট্যাপ করুন।</string>
+    <string name="tips_popup_links_title">সংজ্ঞার ভেতরে খুঁজুন</string>
+    <string name="tips_popup_links_body">সংজ্ঞার ভেতরে লক্ষ্য ভাষার শব্দ, অভিধান লিংক বা শিরোনামের অক্ষরে ট্যাপ করে তার ভুক্তি খুলুন। ফিরে যেতে ব্যাক ব্যবহার করুন।</string>
+    <string name="tips_popup_selection_title">লেখা নির্বাচন ও বাক্য কপি</string>
+    <string name="tips_popup_selection_body">ফুরিগানা ছাড়া নির্বাচন ও কপি করতে ভুক্তির লেখায় ধরে রাখুন ({popup-selection-text}-ও পূরণ করে)। হেডারের কপি আইকন পুরো বাক্য কপি করে।</string>
+    <string name="tips_more_external_title">বাহ্যিক লিংক</string>
+    <string name="tips_more_external_body">ডিফল্টভাবে বন্ধ। Google ছবিতে এবং জাপানির জন্য JPDB, Nadeshiko ও Immersion Kit-এ শব্দ খোঁজার বোতাম পপ-আপে যোগ করে।</string>
+    <string name="tips_more_translation_title">বাক্য অনুবাদ</string>
+    <string name="tips_more_translation_body">ডিফল্টভাবে বন্ধ। পপ-আপে বিনামূল্যে বাক্য অনুবাদ বোতাম এবং Anki নোটের জন্য ঐচ্ছিক {sentence-translation} যোগ করে।</string>
+    <string name="tips_more_popup_options_title">পপ-আপ বিকল্প</string>
+    <string name="tips_more_popup_options_body">ডিফল্টভাবে বন্ধ। সংজ্ঞা কপি বোতাম, স্বয়ংক্রিয় লুকানো (যোগ করার পর, শব্দের বাইরে, বাইরে ট্যাপ) এবং পিচ অ্যাকসেন্ট বা টোন রং।</string>
+    <string name="tips_more_other_apps_title">অন্যান্য অ্যাপ থেকে</string>
+    <string name="tips_more_other_apps_body">Android নির্বাচন মেনু (“Screenlate-এ খুঁজুন”) দিয়ে নির্বাচিত লেখা খুঁজুন, বা ক্যামেরা ট্যাবে স্ক্যান ও ক্রপ করতে যেকোনো ছবি Screenlate-এ শেয়ার করুন।</string>
+    <string name="tips_more_recognition_title">টেক্সট শনাক্তকরণ</string>
+    <string name="tips_more_recognition_body">ছোট লেখা, জটিল পটভূমি বা ই-ইংক স্ক্রিন ভালোভাবে শনাক্ত না হলে ইঞ্জিন, ছোট লেখা বুস্ট ও অ্যাপ টেক্সট মোডের জন্য টেক্সট শনাক্তকরণ সেটিংস দেখুন।</string>
+</resources>

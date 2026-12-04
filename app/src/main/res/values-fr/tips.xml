@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Astuces et gestes</string>
+    <string name="tips_section_bubble">Bulle</string>
+    <string name="tips_section_popup">Fenêtre contextuelle</string>
+    <string name="tips_section_more">Paramètres et plus</string>
+    <string name="tips_bubble_pull_title">Tirer du bord et analyser une fois</string>
+    <string name="tips_bubble_pull_body">Tirer la bulle depuis le bord analyse l’écran une fois. Déplacer la bulle recherche les mots de cette analyse ; faire défiler ou changer l’écran ne met pas les positions à jour automatiquement.</string>
+    <string name="tips_bubble_tap_title">Toucher pour réanalyser</string>
+    <string name="tips_bubble_tap_body">Touchez la bulle flottante pour analyser à nouveau l’écran actuel. Les lignes reconnues clignotent brièvement.</string>
+    <string name="tips_bubble_double_tap_title">Double appui pour changer la visée</string>
+    <string name="tips_bubble_double_tap_body">Appuyez deux fois sur la bulle flottante pour basculer le point de visée entre au-dessus du doigt et au centre de la bulle.</string>
+    <string name="tips_bubble_hold_title">Maintenir pour le menu</string>
+    <string name="tips_bubble_hold_body">Maintenez la bulle appuyée pour passer entre jusqu’à 3 langues favorites, copier le paragraphe sous la visée ou tout le texte reconnu, ou ouvrir Screenlate.</string>
+    <string name="tips_bubble_hide_title">Tuile de réglages rapides et masquage</string>
+    <string name="tips_bubble_hide_body">Ajoutez la tuile Screenlate aux réglages rapides d’Android pour afficher ou masquer la bulle (maintenez-la pour ouvrir l’appli). La bulle peut aussi se masquer automatiquement dans certaines applis.</string>
+    <string name="tips_popup_anki_hold_title">Maintenir ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Ajoute une note avec une capture recadrée (ou sans capture si celle par défaut est activée). Sur une note existante (📖), ouvre les options pour voir, mettre à jour ou ajouter quand même.</string>
+    <string name="tips_popup_audio_hold_title">Maintenir 🔊 (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Affiche la liste des enregistrements trouvés parmi vos sources audio afin de choisir celui à lire.</string>
+    <string name="tips_popup_translate_hold_title">Maintenir le bouton de traduction</string>
+    <string name="tips_popup_translate_hold_body">Ouvre un menu pour traduire la phrase avec un service de traduction précis.</string>
+    <string name="tips_popup_collapse_title">Réduire les dictionnaires</string>
+    <string name="tips_popup_collapse_body">Touchez le nom d’un dictionnaire pour réduire ou développer ses définitions dans toutes les entrées. L’état est mémorisé.</string>
+    <string name="tips_popup_freq_title">Fréquences et +N</string>
+    <string name="tips_popup_freq_body">Touchez le nom abrégé d’un dictionnaire de fréquence pour l’afficher en entier. Touchez +N pour révéler les fréquences, accents de hauteur, transcriptions ou chaînes de flexion masqués.</string>
+    <string name="tips_popup_tags_title">Détails des étiquettes</string>
+    <string name="tips_popup_tags_body">Touchez une étiquette soulignée en pointillé, une icône de flexion (🧩), un accent de hauteur, une transcription ou ⚠ pour lire son explication en bas de la fenêtre contextuelle.</string>
+    <string name="tips_popup_links_title">Rechercher dans les définitions</string>
+    <string name="tips_popup_links_body">Touchez un mot de la langue étudiée dans une définition, un lien de dictionnaire ou un caractère du mot-vedette pour ouvrir son entrée. Utilisez Retour pour revenir.</string>
+    <string name="tips_popup_selection_title">Sélectionner du texte et copier la phrase</string>
+    <string name="tips_popup_selection_body">Maintenez le texte d’une entrée pour le sélectionner et le copier sans furigana (remplit aussi {popup-selection-text}). Le bouton copier de l’en-tête copie la phrase entière.</string>
+    <string name="tips_more_external_title">Liens externes</string>
+    <string name="tips_more_external_body">Désactivé par défaut. Ajoute des boutons dans la fenêtre contextuelle pour chercher le mot sur Google Images et, en japonais, sur JPDB, Nadeshiko et Immersion Kit.</string>
+    <string name="tips_more_translation_title">Traduction de phrase</string>
+    <string name="tips_more_translation_body">Désactivé par défaut. Ajoute un bouton de traduction gratuite dans la fenêtre contextuelle et {sentence-translation} en option pour les notes Anki.</string>
+    <string name="tips_more_popup_options_title">Options de la fenêtre contextuelle</string>
+    <string name="tips_more_popup_options_body">Désactivé par défaut. Boutons de copie des définitions, masquage automatique (après ajout, hors du mot, appui à l’extérieur) et couleurs d’accent de hauteur ou de tons.</string>
+    <string name="tips_more_other_apps_title">Depuis d’autres applis</string>
+    <string name="tips_more_other_apps_body">Recherchez un texte sélectionné via le menu Android (« Chercher dans Screenlate ») ou partagez une image vers Screenlate pour l’analyser et la recadrer dans l’onglet Appareil photo.</string>
+    <string name="tips_more_recognition_title">Reconnaissance de texte</string>
+    <string name="tips_more_recognition_body">Si le petit texte, les arrière-plans chargés ou les écrans e-ink sont mal reconnus, consultez les paramètres de Reconnaissance de texte pour les moteurs, le renforcement et les modes de texte des applis.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">نکته‌ها و ژست‌ها</string>
+    <string name="tips_section_bubble">حباب</string>
+    <string name="tips_section_popup">پنجره بازشو</string>
+    <string name="tips_section_more">تنظیمات و بیشتر</string>
+    <string name="tips_bubble_pull_title">کشیدن از لبه و اسکن یک‌باره</string>
+    <string name="tips_bubble_pull_body">کشیدن حباب از لبه، صفحه را یک بار اسکن می‌کند. جابه‌جایی حباب واژه‌ها را از همان اسکن می‌یابد؛ پیمایش یا تغییر صفحه جای واژه‌ها را خودکار به‌روز نمی‌کند.</string>
+    <string name="tips_bubble_tap_title">ضربه برای اسکن دوباره</string>
+    <string name="tips_bubble_tap_body">روی حباب شناور ضربه بزنید تا صفحه فعلی دوباره اسکن شود. خط‌های شناسایی‌شده لحظه‌ای چشمک می‌زنند.</string>
+    <string name="tips_bubble_double_tap_title">دو ضربه برای تغییر نشانه‌گیری</string>
+    <string name="tips_bubble_double_tap_body">روی حباب شناور دو بار ضربه بزنید تا نقطه نشانه‌گیری بین بالای انگشت و مرکز حباب جابه‌جا شود.</string>
+    <string name="tips_bubble_hold_title">نگه‌داشتن برای منو</string>
+    <string name="tips_bubble_hold_body">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند زیر نشانه‌گیر یا کل متن شناسایی‌شده را کپی کنید، یا Screenlate را باز کنید.</string>
+    <string name="tips_bubble_hide_title">کاشی تنظیمات سریع و پنهان‌کردن</string>
+    <string name="tips_bubble_hide_body">کاشی Screenlate را به تنظیمات سریع Android بیفزایید تا حباب را نشان دهید یا پنهان کنید (نگه‌داشتن برنامه را باز می‌کند). حباب در برنامه‌های انتخاب‌شده نیز می‌تواند خودکار پنهان شود.</string>
+    <string name="tips_popup_anki_hold_title">نگه‌داشتن ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">یادداشتی با نماگرفت برش‌خورده می‌افزاید (یا بدون آن اگر نماگرفت پیش‌فرض روشن باشد). روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
+    <string name="tips_popup_audio_hold_title">نگه‌داشتن 🔊 (صدا)</string>
+    <string name="tips_popup_audio_hold_body">فهرست ضبط‌های یافت‌شده در منابع صدای تنظیم‌شده را نشان می‌دهد تا مورد دلخواه را پخش کنید.</string>
+    <string name="tips_popup_translate_hold_title">نگه‌داشتن دکمه ترجمه</string>
+    <string name="tips_popup_translate_hold_body">منویی برای ترجمه جمله با یک سرویس ترجمه مشخص باز می‌کند.</string>
+    <string name="tips_popup_collapse_title">جمع‌کردن واژه‌نامه‌ها</string>
+    <string name="tips_popup_collapse_body">روی برچسب نام واژه‌نامه ضربه بزنید تا تعریف‌های آن در همه مدخل‌ها جمع یا باز شود. وضعیت به‌خاطر سپرده می‌شود.</string>
+    <string name="tips_popup_freq_title">بسامدها و +N</string>
+    <string name="tips_popup_freq_body">روی نام کوتاه‌شده واژه‌نامه بسامد ضربه بزنید تا نام کامل نشان داده شود. +N بسامدها، تکیه‌ها، آوانگاری‌ها یا زنجیره‌های صرفی پنهان را نمایش می‌دهد.</string>
+    <string name="tips_popup_tags_title">توضیح برچسب‌ها و نشان‌ها</string>
+    <string name="tips_popup_tags_body">روی برچسب با زیرخط نقطه‌چین، نشان صرف (🧩)، تکیه زیرآوایی، آوانگاری یا ⚠ ضربه بزنید تا شرح آن در پایین پنجره بازشو نمایش یابد.</string>
+    <string name="tips_popup_links_title">جستجو درون تعریف‌ها</string>
+    <string name="tips_popup_links_body">روی واژه زبان مقصد در تعریف، پیوند واژه‌نامه یا نویسه سرواژه ضربه بزنید تا مدخلش باز شود. با بازگشت برگردید.</string>
+    <string name="tips_popup_selection_title">انتخاب متن و کپی جمله</string>
+    <string name="tips_popup_selection_body">متن مدخل را نگه دارید تا بدون فوریگانا انتخاب و کپی شود (در {popup-selection-text} نیز قرار می‌گیرد). دکمه کپی در سرصفحه کل جمله را کپی می‌کند.</string>
+    <string name="tips_more_external_title">پیوندهای بیرونی</string>
+    <string name="tips_more_external_body">به‌طور پیش‌فرض خاموش است. دکمه‌هایی در پنجره بازشو برای جستجوی واژه در تصاویر Google و برای ژاپنی در JPDB، Nadeshiko و Immersion Kit می‌افزاید.</string>
+    <string name="tips_more_translation_title">ترجمه جمله</string>
+    <string name="tips_more_translation_body">به‌طور پیش‌فرض خاموش است. دکمه ترجمه رایگان جمله را در پنجره بازشو و {sentence-translation} اختیاری را برای یادداشت‌های Anki می‌افزاید.</string>
+    <string name="tips_more_popup_options_title">گزینه‌های پنجره بازشو</string>
+    <string name="tips_more_popup_options_body">به‌طور پیش‌فرض خاموش است. دکمه‌های کپی تعریف، پنهان‌شدن خودکار (پس از افزودن، خروج از واژه، ضربه بیرون) و رنگ‌های تکیه یا نواخت.</string>
+    <string name="tips_more_other_apps_title">از برنامه‌های دیگر</string>
+    <string name="tips_more_other_apps_body">متن انتخاب‌شده را از منوی انتخاب Android («جستجو در Screenlate») بیابید یا هر تصویر را با Screenlate هم‌رسانی کنید تا در زبانه دوربین اسکن و برش یابد.</string>
+    <string name="tips_more_recognition_title">تشخیص متن</string>
+    <string name="tips_more_recognition_body">اگر متن ریز، پس‌زمینه شلوغ یا نمایشگر e-ink به‌خوبی تشخیص داده نمی‌شود، در تنظیمات تشخیص متن موتورها، تقویت متن ریز و حالت‌های متن برنامه را بررسی کنید.</string>
+</resources>

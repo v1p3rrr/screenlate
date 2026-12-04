@@ -67,6 +67,7 @@ import com.vpr.screenlate.settings.NoticesScreen
 import com.vpr.screenlate.settings.PopupSettingsScreen
 import com.vpr.screenlate.settings.SettingsPage
 import com.vpr.screenlate.settings.SettingsScreen
+import com.vpr.screenlate.settings.TipsScreen
 import com.vpr.screenlate.translate.TranslationSettingsScreen
 import kotlinx.serialization.Serializable
 
@@ -134,6 +135,9 @@ private data class BackupRoute(val yomitan: Boolean = false)
 
 @Serializable
 private object AboutRoute
+
+@Serializable
+private object TipsRoute
 
 @Serializable
 private object LibrariesRoute
@@ -277,6 +281,7 @@ fun ScreenlateNavHost(
                     onOpenAppText = { go(RecognitionRoute(showAppText = true)) },
                     onOpenLanguages = { go(LanguagesRoute) },
                     onOpenOcrModels = { language -> go(RecognitionRoute(ocrModels = language.code)) },
+                    onOpenTips = { go(TipsRoute) },
                 )
             }
             composable<LanguagesRoute> {
@@ -310,6 +315,7 @@ fun ScreenlateNavHost(
                             },
                         )
                     },
+                    onOpenTips = { go(TipsRoute) },
                 )
             }
             composable<BubbleRoute> { BubbleSettingsScreen(onBack = back, onOpenHiddenApps = { go(HiddenAppsRoute) }) }
@@ -340,6 +346,15 @@ fun ScreenlateNavHost(
                     onBack = back,
                     onOpenLibraries = { go(LibrariesRoute) },
                     onOpenNotices = { go(NoticesRoute) },
+                )
+            }
+            composable<TipsRoute> {
+                TipsScreen(
+                    onBack = back,
+                    onOpenBubble = { go(BubbleRoute) },
+                    onOpenPopup = { go(PopupRoute) },
+                    onOpenTranslation = { go(TranslationRoute) },
+                    onOpenRecognition = { go(RecognitionRoute()) },
                 )
             }
             composable<LibrariesRoute> { LibrariesScreen(onBack = back) }

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Sfaturi și gesturi</string>
+    <string name="tips_section_bubble">Bulă</string>
+    <string name="tips_section_popup">Fereastră pop-up</string>
+    <string name="tips_section_more">Setări și altele</string>
+    <string name="tips_bubble_pull_title">Trage de la margine și scanează o dată</string>
+    <string name="tips_bubble_pull_body">Tragerea bulei de la margine scanează ecranul o singură dată. Mutarea bulei caută cuvinte din acea scanare; derularea sau schimbarea ecranului nu actualizează pozițiile automat.</string>
+    <string name="tips_bubble_tap_title">Atinge pentru rescanare</string>
+    <string name="tips_bubble_tap_body">Atinge bula plutitoare pentru a scana din nou ecranul curent. Rândurile recunoscute clipesc scurt.</string>
+    <string name="tips_bubble_double_tap_title">Atingere dublă pentru țintă</string>
+    <string name="tips_bubble_double_tap_body">Atinge de două ori bula plutitoare pentru a comuta punctul de țintire între deasupra degetului și centrul bulei.</string>
+    <string name="tips_bubble_hold_title">Ține apăsat pentru meniu</string>
+    <string name="tips_bubble_hold_body">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful de sub țintă sau tot textul recunoscut, ori pentru a deschide Screenlate.</string>
+    <string name="tips_bubble_hide_title">Setări rapide și ascundere</string>
+    <string name="tips_bubble_hide_body">Adaugă dala Screenlate în Setările rapide Android pentru a afișa sau ascunde bula (ține apăsat pentru a deschide aplicația). Bula se poate ascunde automat și în aplicațiile alese.</string>
+    <string name="tips_popup_anki_hold_title">Ține apăsat ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Adaugă o notă cu captură decupată (sau fără captură dacă aceasta este activă implicit). Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
+    <string name="tips_popup_audio_hold_title">Ține apăsat 🔊 (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Afișează lista înregistrărilor găsite în sursele audio configurate pentru a alege pe care să o redai.</string>
+    <string name="tips_popup_translate_hold_title">Ține apăsat butonul de traducere</string>
+    <string name="tips_popup_translate_hold_body">Deschide un meniu pentru a traduce propoziția cu un anumit serviciu de traducere.</string>
+    <string name="tips_popup_collapse_title">Restrângerea dicționarelor</string>
+    <string name="tips_popup_collapse_body">Atinge eticheta cu numele dicționarului pentru a restrânge sau extinde definițiile sale în toate intrările. Starea este reținută.</string>
+    <string name="tips_popup_freq_title">Frecvențe și +N</string>
+    <string name="tips_popup_freq_body">Atinge numele prescurtat al unui dicționar de frecvență pentru a-l extinde. Atinge +N pentru a afișa frecvențele, accentele, transcrierile sau lanțurile de flexiune ascunse.</string>
+    <string name="tips_popup_tags_title">Explicații pentru etichete</string>
+    <string name="tips_popup_tags_body">Atinge o etichetă cu subliniere punctată, o pictogramă de flexiune (🧩), un accent, o transcriere sau ⚠ pentru a citi detaliile în partea de jos a ferestrei pop-up.</string>
+    <string name="tips_popup_links_title">Caută în definiții</string>
+    <string name="tips_popup_links_body">Atinge un cuvânt în limba studiată dintr-o definiție, un link de dicționar sau un caracter din titlu pentru a-i deschide intrarea. Folosește Înapoi pentru a reveni.</string>
+    <string name="tips_popup_selection_title">Selectare text și copiere propoziție</string>
+    <string name="tips_popup_selection_body">Ține apăsat textul dintr-o intrare pentru a selecta și copia fără furigana (completează și {popup-selection-text}). Pictograma de copiere din antet copiază întreaga propoziție.</string>
+    <string name="tips_more_external_title">Linkuri externe</string>
+    <string name="tips_more_external_body">Dezactivate implicit. Adaugă butoane în fereastra pop-up pentru căutarea cuvântului în Google Imagini și, pentru japoneză, în JPDB, Nadeshiko și Immersion Kit.</string>
+    <string name="tips_more_translation_title">Traducerea propoziției</string>
+    <string name="tips_more_translation_body">Dezactivată implicit. Adaugă un buton gratuit de traducere a propoziției în fereastra pop-up și {sentence-translation} opțional pentru notele Anki.</string>
+    <string name="tips_more_popup_options_title">Opțiuni pop-up</string>
+    <string name="tips_more_popup_options_body">Dezactivate implicit. Butoane pentru copierea definițiilor, ascundere automată (după adăugare, în afara cuvântului, atingere în afară) și culori pentru accent sau tonuri.</string>
+    <string name="tips_more_other_apps_title">Din alte aplicații</string>
+    <string name="tips_more_other_apps_body">Caută textul selectat prin meniul Android („Caută în Screenlate”) sau distribuie orice imagine către Screenlate pentru scanare și decupare în fila Cameră.</string>
+    <string name="tips_more_recognition_title">Recunoașterea textului</string>
+    <string name="tips_more_recognition_body">Dacă textul mic, fundalurile încărcate sau ecranele e-ink sunt recunoscute slab, verifică în setările de Recunoaștere text motoarele, amplificarea și modurile de text al aplicațiilor.</string>
+</resources>

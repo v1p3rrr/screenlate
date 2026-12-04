@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">טיפים ומחוות</string>
+    <string name="tips_section_bubble">בועה צפה</string>
+    <string name="tips_section_popup">חלון קופץ</string>
+    <string name="tips_section_more">הגדרות ועוד</string>
+    <string name="tips_bubble_pull_title">משיכה מהקצה וסריקה חד-פעמית</string>
+    <string name="tips_bubble_pull_body">משיכת הבועה מהקצה סורקת את המסך פעם אחת. הזזת הבועה מחפשת מילים מאותה סריקה; גלילה או החלפת מסך אינן מעדכנות מיקומי מילים אוטומטית.</string>
+    <string name="tips_bubble_tap_title">הקשה לסריקה מחדש</string>
+    <string name="tips_bubble_tap_body">הקשה על הבועה הצפה סורקת שוב את המסך הנוכחי. השורות שזוהו מהבהבות לרגע.</string>
+    <string name="tips_bubble_double_tap_title">הקשה כפולה להחלפת כיוון</string>
+    <string name="tips_bubble_double_tap_body">הקשה כפולה על הבועה הצפה מעבירה את נקודת הכיוון בין מעל האצבע למרכז הבועה.</string>
+    <string name="tips_bubble_hold_title">לחיצה ארוכה לתפריט</string>
+    <string name="tips_bubble_hold_body">לחיצה ארוכה על הבועה פותחת מעבר בין עד 3 שפות מסומנות בכוכב, העתקת הפסקה שמתחת לנקודת הכיוון או כל הטקסט שזוהה, או פתיחת Screenlate.</string>
+    <string name="tips_bubble_hide_title">אריח הגדרות מהירות והסתרה</string>
+    <string name="tips_bubble_hide_body">הוסיפו את האריח של Screenlate להגדרות המהירות של Android להצגה או הסתרה של הבועה (לחיצה ארוכה פותחת את האפליקציה). ניתן גם להסתיר אוטומטית באפליקציות נבחרות.</string>
+    <string name="tips_popup_anki_hold_title">לחיצה ארוכה על ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">מוסיפה רשומה עם צילום מסך חתוך (או בלעדיו אם צילום מסך כברירת מחדל פעיל). ברשומה קיימת (📖) פותחת אפשרויות להצגה, עדכון או הוספה בכל זאת.</string>
+    <string name="tips_popup_audio_hold_title">לחיצה ארוכה על 🔊 (שמע)</string>
+    <string name="tips_popup_audio_hold_body">מציגה רשימת הקלטות שנמצאו ממקורות השמע המוגדרים לבחירה איזו הקלטה לנגן.</string>
+    <string name="tips_popup_translate_hold_title">לחיצה ארוכה על כפתור התרגום</string>
+    <string name="tips_popup_translate_hold_body">פותחת תפריט לתרגום המשפט באמצעות שירות תרגום מסוים.</string>
+    <string name="tips_popup_collapse_title">קיפול מילונים</string>
+    <string name="tips_popup_collapse_body">הקשה על תגית שם המילון מקפלת או מרחיבה את הפירושים שלו בכל הערכים. המצב נשמר.</string>
+    <string name="tips_popup_freq_title">תדירויות ו-+N</string>
+    <string name="tips_popup_freq_body">הקשה על שם מקוצר של מילון תדירות מציגה את שמו המלא. +N חושף תדירויות, טעמי גובה, תעתיקים או שרשראות נטייה מוסתרות.</string>
+    <string name="tips_popup_tags_title">הסברי תגיות וסימנים</string>
+    <string name="tips_popup_tags_body">הקשה על תגית עם קו תחתון מנוקד, סמל נטייה (🧩), טעם גובה, תעתיק או ⚠ מציגה פירוט בתחתית החלון הקופץ.</string>
+    <string name="tips_popup_links_title">חיפוש מתוך פירושים</string>
+    <string name="tips_popup_links_body">הקשה על מילה בשפת היעד בתוך פירוש, קישור מילון או תו בכותרת הערך פותחת את הערך שלה. חזרו באמצעות כפתור חזרה.</string>
+    <string name="tips_popup_selection_title">בחירת טקסט והעתקת משפט</string>
+    <string name="tips_popup_selection_body">לחיצה ארוכה על טקסט בערך מאפשרת בחירה והעתקה ללא פוריגאנה (וממלאת גם את {popup-selection-text}). כפתור ההעתקה בכותרת מעתיק את המשפט המלא.</string>
+    <string name="tips_more_external_title">קישורים חיצוניים</string>
+    <string name="tips_more_external_body">כבוי כברירת מחדל. מוסיף כפתורים בחלון הקופץ לחיפוש המילה ב-Google תמונות, וביפנית גם ב-JPDB, Nadeshiko ו-Immersion Kit.</string>
+    <string name="tips_more_translation_title">תרגום משפטים</string>
+    <string name="tips_more_translation_body">כבוי כברירת מחדל. מוסיף כפתור תרגום משפט חינמי בחלון הקופץ ו-{sentence-translation} אופציונלי לרשומות Anki.</string>
+    <string name="tips_more_popup_options_title">אפשרויות חלון קופץ</string>
+    <string name="tips_more_popup_options_body">כבוי כברירת מחדל. כפתורי העתקת פירושים, הסתרה אוטומטית (אחרי הוספה, מחוץ למילה, הקשה בחוץ) וצבעי טעמי גובה או טונים.</string>
+    <string name="tips_more_other_apps_title">מאפליקציות אחרות</string>
+    <string name="tips_more_other_apps_body">חפשו טקסט מסומן דרך תפריט הבחירה של Android (\"חיפוש ב-Screenlate\") או שתפו תמונה אל Screenlate לסריקה וחיתוך בלשונית המצלמה.</string>
+    <string name="tips_more_recognition_title">זיהוי טקסט</string>
+    <string name="tips_more_recognition_body">אם טקסט קטן, רקע עמוס או מסכי דיו אלקטרוני מזוהים פחות טוב, בדקו בהגדרות זיהוי טקסט את המנועים, חיזוק טקסט קטן ומצבי טקסט אפליקציות.</string>
+</resources>

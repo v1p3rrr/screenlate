@@ -59,6 +59,7 @@ import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.LabelWithInfo
 import com.vpr.screenlate.settings.EInkHint
 import com.vpr.screenlate.ui.components.SectionCard
+import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.components.listSeparator
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import com.vpr.screenlate.update.UpdateAnnouncementCard
@@ -74,6 +75,7 @@ fun HomeScreen(
     onOpenAppText: () -> Unit,
     onOpenLanguages: () -> Unit,
     onOpenOcrModels: (Language) -> Unit = {},
+    onOpenTips: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     updates: UpdateViewModel = hiltViewModel(),
 ) {
@@ -97,7 +99,12 @@ fun HomeScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = { Text(stringResource(R.string.app_title)) })
+            TopAppBar(
+                title = { Text(stringResource(R.string.app_title)) },
+                actions = {
+                    TooltipIconButton(R.drawable.ic_help, stringResource(R.string.tips_title), onOpenTips)
+                },
+            )
         },
     ) { padding ->
         Column(

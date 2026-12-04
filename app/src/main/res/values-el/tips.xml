@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Συμβουλές και κινήσεις</string>
+    <string name="tips_section_bubble">Φούσκα</string>
+    <string name="tips_section_popup">Αναδυόμενο παράθυρο</string>
+    <string name="tips_section_more">Ρυθμίσεις και άλλα</string>
+    <string name="tips_bubble_pull_title">Τράβηγμα από την άκρη και μία σάρωση</string>
+    <string name="tips_bubble_pull_body">Τραβώντας τη φούσκα από την άκρη γίνεται μία σάρωση της οθόνης. Η μετακίνηση της φούσκας αναζητά λέξεις από αυτή τη σάρωση· η κύλιση ή αλλαγή οθόνης δεν ενημερώνει αυτόματα τις θέσεις.</string>
+    <string name="tips_bubble_tap_title">Πάτημα για νέα σάρωση</string>
+    <string name="tips_bubble_tap_body">Πατήστε την αιωρούμενη φούσκα για να σαρώσετε ξανά την τρέχουσα οθόνη. Οι αναγνωρισμένες γραμμές αναβοσβήνουν σύντομα.</string>
+    <string name="tips_bubble_double_tap_title">Διπλό πάτημα για αλλαγή στόχου</string>
+    <string name="tips_bubble_double_tap_body">Πατήστε δύο φορές την αιωρούμενη φούσκα για εναλλαγή του σημείου στόχευσης μεταξύ πάνω από το δάχτυλο και κέντρου της φούσκας.</string>
+    <string name="tips_bubble_hold_title">Παρατεταμένο πάτημα για μενού</string>
+    <string name="tips_bubble_hold_body">Κρατήστε πατημένη τη φούσκα για εναλλαγή έως 3 αγαπημένων γλωσσών, αντιγραφή της παραγράφου υπό στόχευση ή όλου του κειμένου, ή άνοιγμα του Screenlate.</string>
+    <string name="tips_bubble_hide_title">Πλακίδιο Γρήγορων ρυθμίσεων και απόκρυψη</string>
+    <string name="tips_bubble_hide_body">Προσθέστε το πλακίδιο Screenlate στις Γρήγορες ρυθμίσεις του Android για εμφάνιση ή απόκρυψη της φούσκας (παρατεταμένο πάτημα ανοίγει την εφαρμογή). Η φούσκα μπορεί επίσης να κρύβεται αυτόματα σε επιλεγμένες εφαρμογές.</string>
+    <string name="tips_popup_anki_hold_title">Παρατεταμένο πάτημα ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Προσθέτει σημείωση με περικομμένο στιγμιότυπο (ή χωρίς, αν το προεπιλεγμένο στιγμιότυπο είναι ενεργό). Σε υπάρχουσα σημείωση (📖) ανοίγει επιλογές προβολής, ενημέρωσης ή προσθήκης ούτως ή άλλως.</string>
+    <string name="tips_popup_audio_hold_title">Παρατεταμένο πάτημα 🔊 (Ήχος)</string>
+    <string name="tips_popup_audio_hold_body">Εμφανίζει λίστα ηχογραφήσεων από τις ρυθμισμένες πηγές ήχου για να επιλέξετε ποια θα αναπαραχθεί.</string>
+    <string name="tips_popup_translate_hold_title">Παρατεταμένο πάτημα κουμπιού μετάφρασης</string>
+    <string name="tips_popup_translate_hold_body">Ανοίγει μενού για μετάφραση της πρότασης με συγκεκριμένη υπηρεσία μετάφρασης.</string>
+    <string name="tips_popup_collapse_title">Σύμπτυξη λεξικών</string>
+    <string name="tips_popup_collapse_body">Πατήστε την ετικέτα ονόματος ενός λεξικού για σύμπτυξη ή ανάπτυξη των ορισμών του σε όλα τα λήμματα. Η κατάσταση απομνημονεύεται.</string>
+    <string name="tips_popup_freq_title">Συχνότητες και +N</string>
+    <string name="tips_popup_freq_body">Πατήστε το συντομευμένο όνομα λεξικού συχνότητας για πλήρες όνομα. Πατήστε +N για εμφάνιση κρυφών συχνοτήτων, τόνων, μεταγραφών ή αλυσίδων κλίσης.</string>
+    <string name="tips_popup_tags_title">Επεξηγήσεις ετικετών</string>
+    <string name="tips_popup_tags_body">Πατήστε μια ετικέτα με διάστικτη υπογράμμιση, εικονίδιο κλίσης (🧩), τόνο, μεταγραφή ή ⚠ για λεπτομέρειες στο κάτω μέρος του αναδυόμενου παραθύρου.</string>
+    <string name="tips_popup_links_title">Αναζήτηση μέσα στους ορισμούς</string>
+    <string name="tips_popup_links_body">Πατήστε μια λέξη της γλώσσας στόχου μέσα σε ορισμό, σύνδεσμο λεξικού ή χαρακτήρα κεφαλίδας για να ανοίξετε το λήμμα της. Πατήστε Πίσω για επιστροφή.</string>
+    <string name="tips_popup_selection_title">Επιλογή κειμένου και αντιγραφή πρότασης</string>
+    <string name="tips_popup_selection_body">Κρατήστε πατημένο κείμενο σε λήμμα για επιλογή και αντιγραφή χωρίς φουριγκάνα (συμπληρώνει και το {popup-selection-text}). Το εικονίδιο αντιγραφής στην κεφαλίδα αντιγράφει όλη την πρόταση.</string>
+    <string name="tips_more_external_title">Εξωτερικοί σύνδεσμοι</string>
+    <string name="tips_more_external_body">Ανενεργοί από προεπιλογή. Προσθέτουν κουμπιά στο αναδυόμενο παράθυρο για αναζήτηση στις Εικόνες Google και, για τα Ιαπωνικά, σε JPDB, Nadeshiko και Immersion Kit.</string>
+    <string name="tips_more_translation_title">Μετάφραση πρότασης</string>
+    <string name="tips_more_translation_body">Ανενεργή από προεπιλογή. Προσθέτει δωρεάν κουμπί μετάφρασης πρότασης στο αναδυόμενο παράθυρο και προαιρετικό {sentence-translation} για σημειώσεις Anki.</string>
+    <string name="tips_more_popup_options_title">Επιλογές αναδυόμενου παραθύρου</string>
+    <string name="tips_more_popup_options_body">Ανενεργές από προεπιλογή. Κουμπιά αντιγραφής ορισμών, αυτόματη απόκρυψη (μετά από προσθήκη, εκτός λέξης, πάτημα έξω) και χρώματα τόνων.</string>
+    <string name="tips_more_other_apps_title">Από άλλες εφαρμογές</string>
+    <string name="tips_more_other_apps_body">Αναζητήστε επιλεγμένο κείμενο από το μενού επιλογής του Android («Αναζήτηση στο Screenlate») ή μοιραστείτε μια εικόνα στο Screenlate για σάρωση και περικοπή στην καρτέλα Κάμερα.</string>
+    <string name="tips_more_recognition_title">Αναγνώριση κειμένου</string>
+    <string name="tips_more_recognition_body">Αν μικρό κείμενο, σύνθετο φόντο ή οθόνες e-ink αναγνωρίζονται δύσκολα, ελέγξτε τις ρυθμίσεις Αναγνώρισης κειμένου για μηχανές, ενίσχυση και λειτουργίες κειμένου εφαρμογών.</string>
+</resources>

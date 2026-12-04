@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Mẹo và cử chỉ</string>
+    <string name="tips_section_bubble">Bong bóng</string>
+    <string name="tips_section_popup">Cửa sổ bật lên</string>
+    <string name="tips_section_more">Cài đặt và khác</string>
+    <string name="tips_bubble_pull_title">Kéo từ cạnh và quét một lần</string>
+    <string name="tips_bubble_pull_body">Kéo bong bóng từ cạnh sẽ quét màn hình một lần. Di chuyển bong bóng để tra từ từ lần quét đó; cuộn trang hoặc đổi màn hình không tự động cập nhật vị trí từ.</string>
+    <string name="tips_bubble_tap_title">Chạm để quét lại</string>
+    <string name="tips_bubble_tap_body">Chạm vào bong bóng nổi để quét lại màn hình hiện tại. Các dòng được nhận dạng sẽ nháy sáng nhanh.</string>
+    <string name="tips_bubble_double_tap_title">Chạm hai lần để đổi điểm ngắm</string>
+    <string name="tips_bubble_double_tap_body">Chạm hai lần vào bong bóng nổi để chuyển điểm ngắm giữa phía trên ngón tay và tâm bong bóng.</string>
+    <string name="tips_bubble_hold_title">Nhấn giữ để mở menu</string>
+    <string name="tips_bubble_hold_body">Nhấn giữ bong bóng để chuyển đổi tối đa 3 ngôn ngữ gắn sao, sao chép đoạn văn dưới điểm ngắm hoặc toàn bộ văn bản nhận dạng, hoặc mở Screenlate.</string>
+    <string name="tips_bubble_hide_title">Ô Cài đặt nhanh và ẩn</string>
+    <string name="tips_bubble_hide_body">Thêm ô Screenlate vào Cài đặt nhanh của Android để hiện hoặc ẩn bong bóng (nhấn giữ để mở ứng dụng). Bong bóng cũng có thể tự ẩn trong các ứng dụng đã chọn.</string>
+    <string name="tips_popup_anki_hold_title">Nhấn giữ ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Thêm ghi chú kèm ảnh chụp màn hình đã cắt (hoặc không kèm ảnh nếu bật chụp mặc định). Với ghi chú đã có (📖), mở tùy chọn xem, cập nhật hoặc vẫn thêm.</string>
+    <string name="tips_popup_audio_hold_title">Nhấn giữ 🔊 (Âm thanh)</string>
+    <string name="tips_popup_audio_hold_body">Hiển thị danh sách bản ghi tìm được từ các nguồn âm thanh đã cấu hình để chọn bản phát.</string>
+    <string name="tips_popup_translate_hold_title">Nhấn giữ nút dịch</string>
+    <string name="tips_popup_translate_hold_body">Mở menu chọn một dịch vụ dịch cụ thể để dịch câu.</string>
+    <string name="tips_popup_collapse_title">Thu gọn từ điển</string>
+    <string name="tips_popup_collapse_body">Chạm vào thẻ tên từ điển để thu gọn hoặc mở rộng định nghĩa ở mọi mục từ. Trạng thái được ghi nhớ.</string>
+    <string name="tips_popup_freq_title">Tần suất và +N</string>
+    <string name="tips_popup_freq_body">Chạm vào tên từ điển tần suất rút gọn để xem tên đầy đủ. Chạm +N để hiện thêm tần suất, trọng âm cao độ, phiên âm hoặc chuỗi biến hình.</string>
+    <string name="tips_popup_tags_title">Giải thích thẻ và nhãn</string>
+    <string name="tips_popup_tags_body">Chạm vào thẻ có gạch chân chấm, biểu tượng biến hình (🧩), trọng âm cao độ, phiên âm hoặc ⚠ để xem chi tiết ở cuối cửa sổ bật lên.</string>
+    <string name="tips_popup_links_title">Tra cứu trong định nghĩa</string>
+    <string name="tips_popup_links_body">Chạm vào từ ngôn ngữ đích trong định nghĩa, liên kết từ điển hoặc ký tự ở tiêu đề để mở mục từ của nó. Dùng nút Quay lại để trở về.</string>
+    <string name="tips_popup_selection_title">Chọn văn bản và sao chép câu</string>
+    <string name="tips_popup_selection_body">Nhấn giữ văn bản trong mục từ để chọn và sao chép không kèm furigana (cũng điền vào {popup-selection-text}). Biểu tượng sao chép ở đầu trang sao chép cả câu.</string>
+    <string name="tips_more_external_title">Liên kết ngoài</string>
+    <string name="tips_more_external_body">Mặc định tắt. Thêm nút trong cửa sổ bật lên để tìm từ trên Google Hình ảnh và với tiếng Nhật còn có JPDB, Nadeshiko và Immersion Kit.</string>
+    <string name="tips_more_translation_title">Dịch câu</string>
+    <string name="tips_more_translation_body">Mặc định tắt. Thêm nút dịch câu miễn phí trong cửa sổ bật lên và {sentence-translation} tùy chọn cho ghi chú Anki.</string>
+    <string name="tips_more_popup_options_title">Tùy chọn cửa sổ bật lên</string>
+    <string name="tips_more_popup_options_body">Mặc định tắt. Nút sao chép định nghĩa, tự ẩn (sau khi thêm, rời khỏi từ, chạm ra ngoài) và màu trọng âm cao độ hoặc thanh điệu.</string>
+    <string name="tips_more_other_apps_title">Từ ứng dụng khác</string>
+    <string name="tips_more_other_apps_body">Tra văn bản đã chọn qua menu chọn của Android (“Tra trong Screenlate”) hoặc chia sẻ ảnh bất kỳ tới Screenlate để quét và cắt trên thẻ Máy ảnh.</string>
+    <string name="tips_more_recognition_title">Nhận dạng văn bản</string>
+    <string name="tips_more_recognition_body">Nếu chữ nhỏ, nền phức tạp hoặc màn hình e-ink nhận dạng kém, hãy kiểm tra cài đặt Nhận dạng văn bản để chỉnh bộ máy, tăng cường chữ nhỏ và chế độ văn bản ứng dụng.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Wskazówki i gesty</string>
+    <string name="tips_section_bubble">Dymek</string>
+    <string name="tips_section_popup">Okienko</string>
+    <string name="tips_section_more">Ustawienia i inne</string>
+    <string name="tips_bubble_pull_title">Wyciągnij z krawędzi i zeskanuj raz</string>
+    <string name="tips_bubble_pull_body">Wyciągnięcie dymka od krawędzi skanuje ekran jeden raz. Przesuwanie dymka wyszukuje słowa z tego skanu; przewijanie ani zmiana ekranu nie aktualizują pozycji automatycznie.</string>
+    <string name="tips_bubble_tap_title">Stuknij, aby zeskanować ponownie</string>
+    <string name="tips_bubble_tap_body">Stuknij pływający dymek, aby ponownie zeskanować bieżący ekran. Rozpoznane linie migną na chwilę.</string>
+    <string name="tips_bubble_double_tap_title">Podwójne stuknięcie zmienia celownik</string>
+    <string name="tips_bubble_double_tap_body">Stuknij dwukrotnie pływający dymek, aby przełączyć punkt celowania między „nad palcem” a „środkiem dymka”.</string>
+    <string name="tips_bubble_hold_title">Przytrzymaj dla menu</string>
+    <string name="tips_bubble_hold_body">Przytrzymaj dymek, aby przełączać między maks. 3 ulubionymi językami, skopiować akapit pod celownikiem lub cały rozpoznany tekst albo otworzyć Screenlate.</string>
+    <string name="tips_bubble_hide_title">Kafelek Szybkich ustawień i ukrywanie</string>
+    <string name="tips_bubble_hide_body">Dodaj kafelek Screenlate do Szybkich ustawień Androida, aby pokazywać lub ukrywać dymek (przytrzymanie otwiera aplikację). Dymek może też automatycznie znikać w wybranych aplikacjach.</string>
+    <string name="tips_popup_anki_hold_title">Przytrzymaj ➕ / 📖 (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Dodaje notatkę z przyciętym zrzutem ekranu (lub bez niego, gdy domyślny zrzut jest włączony). Przy istniejącej notatce (📖) otwiera podgląd, aktualizację lub ponowne dodanie.</string>
+    <string name="tips_popup_audio_hold_title">Przytrzymaj 🔊 (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Wyświetla listę nagrań znalezionych w skonfigurowanych źródłach audio, aby wybrać konkretne nagranie.</string>
+    <string name="tips_popup_translate_hold_title">Przytrzymaj przycisk tłumaczenia</string>
+    <string name="tips_popup_translate_hold_body">Otwiera menu wyboru konkretnego serwisu do przetłumaczenia zdania.</string>
+    <string name="tips_popup_collapse_title">Zwijanie słowników</string>
+    <string name="tips_popup_collapse_body">Stuknij etykietę z nazwą słownika, aby zwinąć lub rozwinąć jego definicje we wszystkich hasłach. Stan jest zapamiętywany.</string>
+    <string name="tips_popup_freq_title">Częstotliwości i +N</string>
+    <string name="tips_popup_freq_body">Stuknij skróconą nazwę słownika częstotliwości, aby rozwinąć pełną nazwę. Stuknij +N, aby pokazać ukryte częstotliwości, akcenty, transkrypcje lub łańcuchy odmiany.</string>
+    <string name="tips_popup_tags_title">Opisy tagów i oznaczeń</string>
+    <string name="tips_popup_tags_body">Stuknij tag z kropkowanym podkreśleniem, ikonę odmiany (🧩), akcent, transkrypcję lub ⚠, aby przeczytać szczegóły na dole okienka.</string>
+    <string name="tips_popup_links_title">Wyszukiwanie w definicjach</string>
+    <string name="tips_popup_links_body">Stuknij słowo w języku docelowym w definicji, link słownika lub znak w haśle, aby otworzyć jego wpis. Wrócisz przyciskiem Wstecz.</string>
+    <string name="tips_popup_selection_title">Zaznaczanie tekstu i kopiowanie zdania</string>
+    <string name="tips_popup_selection_body">Przytrzymaj tekst we wpisie, aby zaznaczyć i skopiować bez furigany (wypełnia też {popup-selection-text}). Ikona kopiowania w nagłówku kopiuje całe zdanie.</string>
+    <string name="tips_more_external_title">Linki zewnętrzne</string>
+    <string name="tips_more_external_body">Domyślnie wyłączone. Dodają w okienku przyciski wyszukiwania słowa w Google Grafice, a dla japońskiego także w JPDB, Nadeshiko i Immersion Kit.</string>
+    <string name="tips_more_translation_title">Tłumaczenie zdań</string>
+    <string name="tips_more_translation_body">Domyślnie wyłączone. Dodaje darmowy przycisk tłumaczenia zdania w okienku oraz opcjonalny znacznik {sentence-translation} dla notatek Anki.</string>
+    <string name="tips_more_popup_options_title">Opcje okienka</string>
+    <string name="tips_more_popup_options_body">Domyślnie wyłączone. Przyciski kopiowania definicji, automatyczne ukrywanie (po dodaniu, poza słowem, stuknięcie poza) oraz kolory akcentów lub tonów.</string>
+    <string name="tips_more_other_apps_title">Z innych aplikacji</string>
+    <string name="tips_more_other_apps_body">Szukaj zaznaczonego tekstu z menu Androida („Szukaj w Screenlate”) lub udostępnij obraz do Screenlate, aby zeskanować i przyciąć go na karcie Aparat.</string>
+    <string name="tips_more_recognition_title">Rozpoznawanie tekstu</string>
+    <string name="tips_more_recognition_body">Jeśli drobny tekst, złożone tło lub ekrany e-ink są słabo rozpoznawane, sprawdź w ustawieniach Rozpoznawania tekstu silniki, wzmocnienie i tryby tekstu aplikacji.</string>
+</resources>

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">İpuçları ve hareketler</string>
+    <string name="tips_section_bubble">Baloncuk</string>
+    <string name="tips_section_popup">Açılır pencere</string>
+    <string name="tips_section_more">Ayarlar ve diğerleri</string>
+    <string name="tips_bubble_pull_title">Kenardan çekin ve bir kez tarayın</string>
+    <string name="tips_bubble_pull_body">Baloncuğu kenardan çekmek ekranı bir kez tarar. Baloncuğu hareket ettirmek bu taramadaki kelimeleri arar; kaydırma veya ekran değişimi kelime konumlarını otomatik güncellemez.</string>
+    <string name="tips_bubble_tap_title">Yeniden taramak için dokunun</string>
+    <string name="tips_bubble_tap_body">Mevcut ekranı yeniden taramak için yüzen baloncuğa dokunun. Tanınan satırlar kısaca parlar.</string>
+    <string name="tips_bubble_double_tap_title">Hedefi değiştirmek için çift dokunun</string>
+    <string name="tips_bubble_double_tap_body">Hedef noktasını parmak üstü ile baloncuk merkezi arasında değiştirmek için yüzen baloncuğa çift dokunun.</string>
+    <string name="tips_bubble_hold_title">Menü için basılı tutun</string>
+    <string name="tips_bubble_hold_body">En fazla 3 yıldızlı dil arasında geçiş yapmak, hedef altındaki paragrafı veya tüm tanınan metni kopyalamak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
+    <string name="tips_bubble_hide_title">Hızlı Ayarlar kutucuğu ve gizleme</string>
+    <string name="tips_bubble_hide_body">Baloncuğu göstermek veya gizlemek için Android Hızlı Ayarlar’a Screenlate kutucuğunu ekleyin (uygulamayı açmak için basılı tutun). Baloncuk seçili uygulamalarda da otomatik gizlenebilir.</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 basılı tutun (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Kırpılmış ekran görüntüsüyle not ekler (varsayılan ekran görüntüsü açıksa görselsiz ekler). Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
+    <string name="tips_popup_audio_hold_title">🔊 basılı tutun (Ses)</string>
+    <string name="tips_popup_audio_hold_body">Yapılandırılmış ses kaynaklarında bulunan kayıtları listeler ve çalınacak kaydı seçmenizi sağlar.</string>
+    <string name="tips_popup_translate_hold_title">Çeviri düğmesini basılı tutun</string>
+    <string name="tips_popup_translate_hold_body">Cümleyi belirli bir çeviri hizmetiyle çevirmek için menü açar.</string>
+    <string name="tips_popup_collapse_title">Sözlükleri daraltın</string>
+    <string name="tips_popup_collapse_body">Tüm maddelerde tanımlarını daraltmak veya genişletmek için sözlük adı etiketine dokunun. Durum hatırlanır.</string>
+    <string name="tips_popup_freq_title">Sıklıklar ve +N</string>
+    <string name="tips_popup_freq_body">Tam adını görmek için kısaltılmış sıklık sözlüğü adına dokunun. Gizli sıklıkları, perde vurgularını, transkripsiyonları veya çekim zincirlerini görmek için +N’ye dokunun.</string>
+    <string name="tips_popup_tags_title">Etiket ve rozet açıklamaları</string>
+    <string name="tips_popup_tags_body">Açılır pencerenin altında ayrıntıları okumak için noktalı altı çizili bir etikete, çekim simgesine (🧩), perde vurgusuna, transkripsiyona veya ⚠ simgesine dokunun.</string>
+    <string name="tips_popup_links_title">Tanımların içinde arayın</string>
+    <string name="tips_popup_links_body">Girişini açmak için bir tanımdaki hedef dil kelimesine, sözlük bağlantısına veya madde başı karakterine dokunun. Geri dönmek için Geri tuşunu kullanın.</string>
+    <string name="tips_popup_selection_title">Metin seçin ve cümleyi kopyalayın</string>
+    <string name="tips_popup_selection_body">Furigana olmadan seçip kopyalamak için maddedeki metni basılı tutun ({popup-selection-text} alanını da doldurur). Başlıktaki kopyalama simgesi tüm cümleyi kopyalar.</string>
+    <string name="tips_more_external_title">Harici bağlantılar</string>
+    <string name="tips_more_external_body">Varsayılan olarak kapalıdır. Açılır pencereye kelimeyi Google Görseller’de, Japonca için ayrıca JPDB, Nadeshiko ve Immersion Kit’te arama düğmeleri ekler.</string>
+    <string name="tips_more_translation_title">Cümle çevirisi</string>
+    <string name="tips_more_translation_body">Varsayılan olarak kapalıdır. Açılır pencereye ücretsiz cümle çevirisi düğmesi ve Anki notları için isteğe bağlı {sentence-translation} ekler.</string>
+    <string name="tips_more_popup_options_title">Açılır pencere seçenekleri</string>
+    <string name="tips_more_popup_options_body">Varsayılan olarak kapalıdır. Tanım kopyalama düğmeleri, otomatik gizleme (ekleme sonrası, kelime dışı, dışarı dokunma) ve perde vurgusu veya ton renkleri.</string>
+    <string name="tips_more_other_apps_title">Diğer uygulamalardan</string>
+    <string name="tips_more_other_apps_body">Android seçim menüsünden (“Screenlate’te ara”) seçili metni arayın veya herhangi bir görseli Kamera sekmesinde tarayıp kırpmak için Screenlate ile paylaşın.</string>
+    <string name="tips_more_recognition_title">Metin tanıma</string>
+    <string name="tips_more_recognition_body">Küçük metinler, karmaşık arka planlar veya e-ink ekranlar kötü tanınıyorsa motorlar, küçük metin güçlendirme ve uygulama metni modları için Metin tanıma ayarlarına bakın.</string>
+</resources>

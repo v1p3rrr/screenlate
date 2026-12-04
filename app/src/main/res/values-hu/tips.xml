@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Tippek és gesztusok</string>
+    <string name="tips_section_bubble">Lebegő gomb</string>
+    <string name="tips_section_popup">Felugró ablak</string>
+    <string name="tips_section_more">Beállítások és egyebek</string>
+    <string name="tips_bubble_pull_title">Húzás a szélről és egyszeri szkennelés</string>
+    <string name="tips_bubble_pull_body">A gomb szélről való lehúzása egyszer szkenneli a képernyőt. A gomb mozgatása ebből a szkennelésből keres szavakat; görgetéskor vagy képernyőváltáskor a szóhelyek nem frissülnek automatikusan.</string>
+    <string name="tips_bubble_tap_title">Koppintás az újrabeolvasáshoz</string>
+    <string name="tips_bubble_tap_body">Koppints a lebegő gombra az aktuális képernyő újbóli szkenneléséhez. A felismert sorok röviden felvillannak.</string>
+    <string name="tips_bubble_double_tap_title">Dupla koppintás a célzó váltásához</string>
+    <string name="tips_bubble_double_tap_body">Koppints duplán a lebegő gombra a célzó „az ujj felett” és „a gomb közepe” közötti váltásához.</string>
+    <string name="tips_bubble_hold_title">Nyomva tartás a menühöz</string>
+    <string name="tips_bubble_hold_body">Tartsd nyomva a gombot akár 3 csillagozott nyelv közötti váltáshoz, a célzó alatti bekezdés vagy a teljes felismert szöveg másolásához, illetve a Screenlate megnyitásához.</string>
+    <string name="tips_bubble_hide_title">Gyorsbeállítások csempe és elrejtés</string>
+    <string name="tips_bubble_hide_body">Add hozzá a Screenlate csempét az Android Gyorsbeállításokhoz a gomb megjelenítéséhez vagy elrejtéséhez (nyomva tartva megnyitja az appot). A gomb kijelölt alkalmazásokban automatikusan is elrejthető.</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 nyomva tartása (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Körbevágott képernyőképpel ad hozzá jegyzetet (vagy anélkül, ha az alapértelmezett képernyőkép aktív). Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
+    <string name="tips_popup_audio_hold_title">🔊 nyomva tartása (Hang)</string>
+    <string name="tips_popup_audio_hold_body">Listázza a beállított hangforrásokban talált felvételeket, hogy kiválaszthasd a lejátszandót.</string>
+    <string name="tips_popup_translate_hold_title">Fordítás gomb nyomva tartása</string>
+    <string name="tips_popup_translate_hold_body">Menüt nyit meg a mondat adott fordítószolgáltatással történő lefordításához.</string>
+    <string name="tips_popup_collapse_title">Szótárak összecsukása</string>
+    <string name="tips_popup_collapse_body">Koppints egy szótárnév címkére a meghatározások összecsukásához vagy kinyitásához az összes találatnál. Az állapot megmarad.</string>
+    <string name="tips_popup_freq_title">Gyakoriságok és +N</string>
+    <string name="tips_popup_freq_body">Koppints a rövidített gyakorisági szótár nevére a teljes név megjelenítéséhez. A +N felfedi a rejtett gyakoriságokat, hangsúlyokat, átírásokat és ragozási láncokat.</string>
+    <string name="tips_popup_tags_title">Címkék és jelvények magyarázata</string>
+    <string name="tips_popup_tags_body">Koppints egy pontozott aláhúzású címkére, ragozási ikonra (🧩), hangsúlyra, átírásra vagy ⚠ jelre a részletek megtekintéséhez a felugró ablak alján.</string>
+    <string name="tips_popup_links_title">Keresés a meghatározásokban</string>
+    <string name="tips_popup_links_body">Koppints egy célnyelvi szóra a meghatározásban, egy szótári hivatkozásra vagy a címszó egyik karakterére a szócikk megnyitásához. Vissza gombbal térhetsz vissza.</string>
+    <string name="tips_popup_selection_title">Szöveg kijelölése és mondat másolása</string>
+    <string name="tips_popup_selection_body">Tartsd nyomva a szócikk szövegét furigana nélküli kijelöléshez és másoláshoz (kitölti a {popup-selection-text} mezőt is). A fejléc másolás ikonja a teljes mondatot másolja.</string>
+    <string name="tips_more_external_title">Külső hivatkozások</string>
+    <string name="tips_more_external_body">Alapértelmezés szerint ki van kapcsolva. Gombokat ad a felugró ablakhoz a szó kereséséhez a Google Képekben, japánnál pedig a JPDB, Nadeshiko és Immersion Kit oldalakon is.</string>
+    <string name="tips_more_translation_title">Mondatfordítás</string>
+    <string name="tips_more_translation_body">Alapértelmezés szerint ki van kapcsolva. Ingyenes mondatfordító gombot ad a felugró ablakhoz és választható {sentence-translation} értéket az Anki-jegyzetekhez.</string>
+    <string name="tips_more_popup_options_title">Felugró ablak beállításai</string>
+    <string name="tips_more_popup_options_body">Alapértelmezés szerint ki van kapcsolva. Meghatározás-másoló gombok, automatikus elrejtés (hozzáadás után, szón kívül, külső koppintásra) és hangsúly- vagy tónusszínek.</string>
+    <string name="tips_more_other_apps_title">Más alkalmazásokból</string>
+    <string name="tips_more_other_apps_body">Keress kijelölt szöveget az Android kijelölési menüjéből („Keresés a Screenlate-ben”), vagy ossz meg képet a Screenlate-tel a Kamera lapon történő szkenneléshez és vágáshoz.</string>
+    <string name="tips_more_recognition_title">Szövegfelismerés</string>
+    <string name="tips_more_recognition_body">Ha az apró szöveg, a zsúfolt háttér vagy az e-ink kijelzők felismerése gyenge, nézd meg a Szövegfelismerés beállításaiban a motorokat, a kis szöveg erősítést és az alkalmazásszöveg-módokat.</string>
+</resources>

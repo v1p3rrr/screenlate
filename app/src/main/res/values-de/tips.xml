@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tips_title">Tipps &amp; Gesten</string>
+    <string name="tips_section_bubble">Blase</string>
+    <string name="tips_section_popup">Popup</string>
+    <string name="tips_section_more">Einstellungen &amp; mehr</string>
+    <string name="tips_bubble_pull_title">Vom Rand ziehen &amp; einmal scannen</string>
+    <string name="tips_bubble_pull_body">Das Ziehen der Blase vom Rand scannt den Bildschirm einmal. Beim Bewegen werden Wörter aus diesem Scan nachgeschlagen; Scrollen oder Bildwechsel aktualisiert die Positionen nicht automatisch.</string>
+    <string name="tips_bubble_tap_title">Tippen für neuen Scan</string>
+    <string name="tips_bubble_tap_body">Tippe auf die schwebende Blase, um den Bildschirm erneut zu scannen. Erkannte Zeilen blinken kurz auf.</string>
+    <string name="tips_bubble_double_tap_title">Doppeltippen für Zielpunkt</string>
+    <string name="tips_bubble_double_tap_body">Tippe doppelt auf die schwebende Blase, um den Zielpunkt zwischen „über dem Finger“ und „Blasenmitte“ umzuschalten.</string>
+    <string name="tips_bubble_hold_title">Gedrückt halten für Menü</string>
+    <string name="tips_bubble_hold_body">Halte die Blase gedrückt, um zwischen bis zu 3 favorisierten Sprachen zu wechseln, den Absatz unter dem Zielpunkt oder den ganzen Text zu kopieren oder Screenlate zu öffnen.</string>
+    <string name="tips_bubble_hide_title">Schnelleinstellungen-Kachel &amp; Ausblenden</string>
+    <string name="tips_bubble_hide_body">Füge die Screenlate-Kachel zu den Android-Schnelleinstellungen hinzu, um die Blase ein- oder auszublenden (gedrückt halten öffnet die App). Die Blase lässt sich auch in gewählten Apps automatisch ausblenden.</string>
+    <string name="tips_popup_anki_hold_title">➕ / 📖 gedrückt halten (Anki)</string>
+    <string name="tips_popup_anki_hold_body">Fügt eine Notiz mit zugeschnittenem Screenshot hinzu (oder ohne, wenn Screenshot als Standard aktiv ist). Bei einer vorhandenen Notiz (📖) öffnet sich ein Menü zum Ansehen, Aktualisieren oder erneuten Hinzufügen.</string>
+    <string name="tips_popup_audio_hold_title">🔊 gedrückt halten (Audio)</string>
+    <string name="tips_popup_audio_hold_body">Listet gefundene Aufnahmen aus den konfigurierten Audioquellen auf, damit du eine Aufnahme auswählen kannst.</string>
+    <string name="tips_popup_translate_hold_title">Übersetzen-Taste gedrückt halten</string>
+    <string name="tips_popup_translate_hold_body">Öffnet eine Auswahl, um den Satz mit einem bestimmten Übersetzungsdienst zu übersetzen.</string>
+    <string name="tips_popup_collapse_title">Wörterbücher einklappen</string>
+    <string name="tips_popup_collapse_body">Tippe auf den Namen eines Wörterbuchs, um dessen Definitionen in allen Einträgen ein- oder auszuklappen. Der Zustand wird gespeichert.</string>
+    <string name="tips_popup_freq_title">Häufigkeiten &amp; +N</string>
+    <string name="tips_popup_freq_body">Tippe auf einen abgekürzten Namen eines Häufigkeitswörterbuchs, um ihn vollständig anzuzeigen. +N zeigt versteckte Häufigkeiten, Tonhöhenakzente, Lautschriften oder Beugungsketten.</string>
+    <string name="tips_popup_tags_title">Erklärungen zu Tags &amp; Symbolen</string>
+    <string name="tips_popup_tags_body">Tippe auf ein gepunktet unterstrichenes Tag, ein Beugungssymbol (🧩), einen Tonhöhenakzent, eine Lautschrift oder ⚠, um Details unten im Popup zu lesen.</string>
+    <string name="tips_popup_links_title">In Definitionen nachschlagen</string>
+    <string name="tips_popup_links_body">Tippe auf ein Wort der Zielsprache in einer Definition, einen Wörterbuch-Link oder ein Schriftzeichen im Stichwort, um dessen Eintrag zu öffnen. Mit Zurück kehrst du zurück.</string>
+    <string name="tips_popup_selection_title">Text markieren &amp; Satz kopieren</string>
+    <string name="tips_popup_selection_body">Halte Text in einem Eintrag gedrückt, um ihn ohne Furigana zu markieren und zu kopieren (füllt auch {popup-selection-text}). Das Kopiersymbol im Kopf kopiert den ganzen Satz.</string>
+    <string name="tips_more_external_title">Externe Links</string>
+    <string name="tips_more_external_body">Standardmäßig aus. Fügt Schaltflächen im Popup hinzu, um das Wort in Google Bilder sowie bei Japanisch in JPDB, Nadeshiko und Immersion Kit zu suchen.</string>
+    <string name="tips_more_translation_title">Satzübersetzung</string>
+    <string name="tips_more_translation_body">Standardmäßig aus. Fügt eine kostenlose Satzübersetzungs-Taste im Popup und optional {sentence-translation} für Anki-Notizen hinzu.</string>
+    <string name="tips_more_popup_options_title">Popup-Optionen</string>
+    <string name="tips_more_popup_options_body">Standardmäßig aus. Schaltflächen zum Kopieren von Definitionen, automatisches Ausblenden (nach Hinzufügen, außerhalb des Worts, Tippen außerhalb) sowie Tonhöhen- oder Tonfarben.</string>
+    <string name="tips_more_other_apps_title">Aus anderen Apps</string>
+    <string name="tips_more_other_apps_body">Schlage markierten Text über das Android-Auswahlmenü („In Screenlate nachschlagen“) nach oder teile ein Bild mit Screenlate, um es im Tab „Kamera“ zu scannen und zuzuschneiden.</string>
+    <string name="tips_more_recognition_title">Texterkennung</string>
+    <string name="tips_more_recognition_body">Wenn kleiner Text, unruhige Hintergründe oder E-Ink-Displays schlecht erkannt werden, prüfe in den Einstellungen für Texterkennung die Engines, OCR-Verstärkung und App-Text-Modi.</string>
+</resources>

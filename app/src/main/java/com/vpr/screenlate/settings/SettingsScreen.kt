@@ -64,6 +64,7 @@ enum class SettingsPage {
 @Composable
 fun SettingsScreen(
     onOpen: (SettingsPage) -> Unit,
+    onOpenTips: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     settingsViewModel: SettingsViewModel = hiltViewModel(),
     tip: BackgroundTipViewModel = hiltViewModel(),
@@ -156,6 +157,7 @@ fun SettingsScreen(
                     )
                 }
                 ResetAllButton()
+                TooltipIconButton(R.drawable.ic_help, stringResource(R.string.tips_title), onOpenTips)
             }
         },
     ) { padding ->
