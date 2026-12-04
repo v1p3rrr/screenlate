@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">透過 Android 文字選取選單（「在 Screenlate 中查詢」）查詞，或將任意圖片分享到 Screenlate 在「相機」分頁辨識裁切。</string>
     <string name="tips_more_recognition_title">文字辨識</string>
     <string name="tips_more_recognition_body">若小字、複雜背景或電子紙螢幕辨識效果不佳，請在「文字辨識」設定中查看引擎、小字強化與應用程式文字模式。</string>
+    <string name="tips_bubble_hold_body_audio">長按懸浮球可切換最多 3 個星號語言、複製準星所在段落或全部辨識文字、開始或停止句子錄音，或開啟 Screenlate。</string>
+    <string name="tips_popup_anki_hold_body_audio">根據 Anki 設定（可在其中變更預設新增行為），可選擇附帶裁切截圖、句子音訊或無附件新增筆記。對現有筆記（📖）可開啟檢視、更新或強制重複新增選單。</string>
+    <string name="tips_more_sentence_audio_body">預設關閉。將裝置播放音訊錄製到緩衝區，並在彈出視窗內透過波形編輯器裁切後填入 {sentence-audio}。</string>
+    <string name="tips_more_sentence_audio_title">句子音訊錄製</string>
     <string name="tips_more_background_title">如果懸浮球自動消失</string>
     <string name="tips_more_background_body">如果懸浮球自行關閉且需要重新開啟無障礙權限，請檢查「背景執行」中的電池最佳化、自動啟動與常駐通知。</string>
     <string name="first_run_intro_title">Screenlate 運作方式</string>

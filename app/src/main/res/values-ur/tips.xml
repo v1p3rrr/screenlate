@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Android انتخاب مینو (“Screenlate میں تلاش کریں”) سے منتخب متن تلاش کریں، یا کیمرا ٹیب پر اسکین اور کراپ کرنے کے لیے کوئی بھی تصویر Screenlate میں شیئر کریں۔</string>
     <string name="tips_more_recognition_title">متن کی شناخت</string>
     <string name="tips_more_recognition_body">اگر چھوٹا متن، پیچیدہ پس منظر یا ای-انک اسکرین ٹھیک شناخت نہ ہوں تو انجن، چھوٹے متن کی تقویت اور ایپ ٹیکسٹ موڈز کے لیے متن کی شناخت کی ترتیبات دیکھیں۔</string>
+    <string name="tips_bubble_hold_body_audio">زیادہ سے زیادہ 3 ستارہ زدہ زبانوں کے درمیان بدلنے، پیراگراف یا پورا متن کاپی کرنے، جملہ آڈیو ریکارڈنگ شروع یا بند کرنے، یا Screenlate کھولنے کے لیے ببل دبائے رکھیں۔</string>
+    <string name="tips_popup_anki_hold_body_audio">Anki ترتیبات (جہاں آپ ڈیفالٹ رویہ بدل سکتے ہیں) کے مطابق کٹے ہوئے اسکرین شاٹ، جملہ آڈیو یا بغیر منسلکات کے شامل کرنے کے اختیارات دکھاتا ہے۔ موجودہ نوٹ (📖) پر دیکھنے، اپڈیٹ کرنے یا پھر بھی شامل کرنے کے اختیارات کھلتے ہیں۔</string>
+    <string name="tips_more_sentence_audio_body">بطور ڈیفالٹ بند۔ {sentence-audio} کے لیے پاپ اپ کے اندر ویو فارم ایڈیٹر کے ساتھ ڈیوائس پلے بیک کو رولنگ بفر میں ریکارڈ کرتا ہے۔</string>
+    <string name="tips_more_sentence_audio_title">جملہ آڈیو ریکارڈنگ</string>
     <string name="tips_more_background_title">اگر ببل خود بخود غائب ہو جائے</string>
     <string name="tips_more_background_body">اگر تیرتا ہوا ببل خود بخود بند ہو جائے اور ایکسیسبیلٹی دوبارہ آن کرنی پڑے تو «پسِ منظر میں کام» دیکھیں: بیٹری آپٹیمائزیشن، آٹو اسٹارٹ اور مستقل اطلاع۔</string>
     <string name="first_run_intro_title">Screenlate کیسے کام کرتا ہے</string>

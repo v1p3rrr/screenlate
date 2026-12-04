@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Android seçim menüsünden (“Screenlate’te ara”) seçili metni arayın veya herhangi bir görseli Kamera sekmesinde tarayıp kırpmak için Screenlate ile paylaşın.</string>
     <string name="tips_more_recognition_title">Metin tanıma</string>
     <string name="tips_more_recognition_body">Küçük metinler, karmaşık arka planlar veya e-ink ekranlar kötü tanınıyorsa motorlar, küçük metin güçlendirme ve uygulama metni modları için Metin tanıma ayarlarına bakın.</string>
+    <string name="tips_bubble_hold_body_audio">En fazla 3 yıldızlı dil arasında geçiş yapmak, paragrafı veya tüm metni kopyalamak, cümle sesi kaydını başlatıp durdurmak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
+    <string name="tips_popup_anki_hold_body_audio">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsü, cümle sesi veya eksiz ekleme seçeneklerini sunar. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
+    <string name="tips_more_sentence_audio_body">Varsayılan olarak kapalıdır. Cihazda çalınan sesi {sentence-audio} için açılır pencere içi dalga formu düzenleyicisiyle arabelleğe kaydeder.</string>
+    <string name="tips_more_sentence_audio_title">Cümle sesi kaydı</string>
     <string name="tips_more_background_title">Baloncuk kendiliğinden kayboluyorsa</string>
     <string name="tips_more_background_body">Yüzen baloncuk kendiliğinden kapanıyor ve erişilebilirliği yeniden açmanız gerekiyorsa «Arka plan çalışması» bölümünü kontrol edin: pil optimizasyonu, otomatik başlatma ve kalıcı bildirim.</string>
     <string name="first_run_intro_title">Screenlate nasıl çalışır</string>

@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Cerca il testo selezionato dal menu di Android (“Cerca in Screenlate”) o condividi un’immagine con Screenlate per scansionarla e ritagliarla nella scheda Fotocamera.</string>
     <string name="tips_more_recognition_title">Riconoscimento testo</string>
     <string name="tips_more_recognition_body">Se testo piccolo, sfondi complessi o schermi e-ink vengono riconosciuti male, controlla le impostazioni di Riconoscimento testo per motori, potenziamento e modalità testo delle app.</string>
+    <string name="tips_bubble_hold_body_audio">Tieni premuta la bolla per cambiare tra fino a 3 lingue preferite, copiare il paragrafo sotto la mira o tutto il testo, avviare o fermare la registrazione audio della frase oppure aprire Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">A seconda delle impostazioni Anki (dove puoi cambiare il comportamento predefinito), consente di scegliere schermata ritagliata, audio della frase o senza allegati. Su una nota esistente (📖), apre le opzioni per visualizzare, aggiornare o aggiungere comunque.</string>
+    <string name="tips_more_sentence_audio_body">Disattivata per impostazione predefinita. Registra la riproduzione del dispositivo in un buffer con editor della forma d’onda nel popup per {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Registrazione audio delle frasi</string>
     <string name="tips_more_background_title">Se la bolla scompare</string>
     <string name="tips_more_background_body">Se la bolla mobile si chiude da sola e devi riattivare l\'accessibilità, controlla «Lavoro in background»: ottimizzazione batteria, avvio automatico e notifica persistente.</string>
     <string name="first_run_intro_title">Come funziona Screenlate</string>

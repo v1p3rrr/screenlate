@@ -364,6 +364,7 @@ fun ScreenlateNavHost(
                     onOpenRecognition = { go(RecognitionRoute()) },
                     onOpenBackground = { go(BackgroundRoute) },
                     onOpenAnki = { go(AnkiRoute()) },
+                    onOpenAudio = { go(AudioRoute()) },
                 )
             }
             composable<LibrariesRoute> { LibrariesScreen(onBack = back) }

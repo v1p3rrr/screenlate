@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Android चयन मेनू (“Screenlate में खोजें”) से चयनित टेक्स्ट खोजें, या कैमरा टैब पर स्कैन और क्रॉप करने के लिए कोई भी छवि Screenlate पर साझा करें।</string>
     <string name="tips_more_recognition_title">टेक्स्ट पहचान</string>
     <string name="tips_more_recognition_body">यदि छोटा टेक्स्ट, व्यस्त पृष्ठभूमि या ई-इंक स्क्रीन ठीक से नहीं पहचाने जाते, तो इंजन, छोटे टेक्स्ट बूस्ट और ऐप टेक्स्ट मोड के लिए टेक्स्ट पहचान सेटिंग्स देखें।</string>
+    <string name="tips_bubble_hold_body_audio">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, पैराग्राफ़ या पूरा टेक्स्ट कॉपी करने, वाक्य ऑडियो रिकॉर्डिंग शुरू/बंद करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
+    <string name="tips_popup_anki_hold_body_audio">Anki सेटिंग्स (जहाँ आप डिफ़ॉल्ट व्यवहार बदल सकते हैं) के आधार पर क्रॉप किए गए स्क्रीनशॉट, वाक्य ऑडियो या बिना अटैचमेंट के जोड़ने के विकल्प खोलता है। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
+    <string name="tips_more_sentence_audio_body">डिफ़ॉल्ट रूप से बंद। {sentence-audio} के लिए पॉप-अप वेवफ़ॉर्म एडिटर के साथ डिवाइस प्लेबैक को रोलिंग बफ़र में रिकॉर्ड करता है।</string>
+    <string name="tips_more_sentence_audio_title">वाक्य ऑडियो रिकॉर्डिंग</string>
     <string name="tips_more_background_title">यदि बबल अपने आप गायब हो जाए</string>
     <string name="tips_more_background_body">यदि फ्लोटिंग बबल अपने आप बंद हो जाता है और एक्सेसिबिलिटी फिर से चालू करनी पड़ती है, तो «पृष्ठभूमि कार्य» जांचें: बैटरी अनुकूलन, ऑटोस्टार्ट और स्थायी सूचना।</string>
     <string name="first_run_intro_title">Screenlate कैसे काम करता है</string>

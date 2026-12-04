@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Android নির্বাচন মেনু (“Screenlate-এ খুঁজুন”) দিয়ে নির্বাচিত লেখা খুঁজুন, বা ক্যামেরা ট্যাবে স্ক্যান ও ক্রপ করতে যেকোনো ছবি Screenlate-এ শেয়ার করুন।</string>
     <string name="tips_more_recognition_title">টেক্সট শনাক্তকরণ</string>
     <string name="tips_more_recognition_body">ছোট লেখা, জটিল পটভূমি বা ই-ইংক স্ক্রিন ভালোভাবে শনাক্ত না হলে ইঞ্জিন, ছোট লেখা বুস্ট ও অ্যাপ টেক্সট মোডের জন্য টেক্সট শনাক্তকরণ সেটিংস দেখুন।</string>
+    <string name="tips_bubble_hold_body_audio">সর্বোচ্চ ৩টি তারকাচিহ্নিত ভাষার মধ্যে বদলাতে, অনুচ্ছেদ বা পুরো লেখা কপি করতে, বাক্য অডিও রেকর্ডিং শুরু বা বন্ধ করতে বা Screenlate খুলতে বাবল ধরে রাখুন।</string>
+    <string name="tips_popup_anki_hold_body_audio">Anki সেটিংসের উপর নির্ভর করে (যেখানে ডিফল্ট আচরণ পরিবর্তন করা যায়) ক্রপ করা স্ক্রিনশট, বাক্য অডিও বা সংযুক্তি ছাড়া যোগ করার বিকল্প খোলে। বিদ্যমান নোটে (📖) দেখার, আপডেট করার বা তবুও যোগ করার বিকল্প খোলে।</string>
+    <string name="tips_more_sentence_audio_body">ডিফল্টভাবে বন্ধ। {sentence-audio}-এর জন্য পপ-আপের ভেতরে ওয়েভফর্ম এডিটরসহ ডিভাইসের প্লেব্যাক রোলিং বাফারে রেকর্ড করে।</string>
+    <string name="tips_more_sentence_audio_title">বাক্য অডিও রেকর্ডিং</string>
     <string name="tips_more_background_title">বাবল নিজে থেকে উধাও হলে</string>
     <string name="tips_more_background_body">ভাসমান বাবল নিজে থেকে বন্ধ হয়ে গেলে এবং অ্যাক্সেসিবিলিটি আবার চালু করতে হলে «পটভূমির কাজ» পরীক্ষা করুন: ব্যাটারি অপ্টিমাইজেশন, অটোস্টার্ট ও স্থায়ী বিজ্ঞপ্তি।</string>
     <string name="first_run_intro_title">Screenlate কীভাবে কাজ করে</string>
