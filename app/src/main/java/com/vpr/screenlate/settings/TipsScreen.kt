@@ -1,5 +1,6 @@
 package com.vpr.screenlate.settings
 
+import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +38,7 @@ enum class TipTarget(@param:StringRes val labelRes: Int) {
     RECOGNITION(R.string.recognition_title),
     BACKGROUND(R.string.background_title),
     ANKI(R.string.anki_title),
+    AUDIO(R.string.audio_title),
 }
 
 sealed interface TipVisual {
@@ -59,7 +61,7 @@ data class TipSection(
 
 /** Catalog of hidden features, gestures, and off-by-default options shown on [TipsScreen]. */
 object TipsCatalog {
-    fun sections(): List<TipSection> = listOf(
+    fun sections(includeSentenceAudio: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q): List<TipSection> = listOf(
         TipSection(
             titleRes = R.string.tips_section_bubble,
             items = listOf(
@@ -80,7 +82,7 @@ object TipsCatalog {
                 ),
                 TipItem(
                     titleRes = R.string.tips_bubble_hold_title,
-                    bodyRes = R.string.tips_bubble_hold_body,
+                    bodyRes = if (includeSentenceAudio) R.string.tips_bubble_hold_body_audio else R.string.tips_bubble_hold_body,
                     visual = TipVisual.Animation(BubbleGesture.HOLD_BUBBLE),
                 ),
                 TipItem(
@@ -96,7 +98,7 @@ object TipsCatalog {
             items = listOf(
                 TipItem(
                     titleRes = R.string.tips_popup_anki_hold_title,
-                    bodyRes = R.string.tips_popup_anki_hold_body,
+                    bodyRes = if (includeSentenceAudio) R.string.tips_popup_anki_hold_body_audio else R.string.tips_popup_anki_hold_body,
                     visual = TipVisual.Badge(TipBadge.ANKI_HOLD),
                     target = TipTarget.ANKI,
                 ),
@@ -139,43 +141,65 @@ object TipsCatalog {
         ),
         TipSection(
             titleRes = R.string.tips_section_more,
-            items = listOf(
-                TipItem(
-                    titleRes = R.string.tips_more_external_title,
-                    bodyRes = R.string.tips_more_external_body,
-                    visual = TipVisual.Icon(R.drawable.ic_manage_search),
-                    target = TipTarget.POPUP,
-                ),
-                TipItem(
-                    titleRes = R.string.tips_more_translation_title,
-                    bodyRes = R.string.tips_more_translation_body,
-                    visual = TipVisual.Icon(R.drawable.ic_translate),
-                    target = TipTarget.TRANSLATION,
-                ),
-                TipItem(
-                    titleRes = R.string.tips_more_popup_options_title,
-                    bodyRes = R.string.tips_more_popup_options_body,
-                    visual = TipVisual.Icon(R.drawable.ic_web_asset),
-                    target = TipTarget.POPUP,
-                ),
-                TipItem(
-                    titleRes = R.string.tips_more_other_apps_title,
-                    bodyRes = R.string.tips_more_other_apps_body,
-                    visual = TipVisual.Icon(R.drawable.ic_photo_camera),
-                ),
-                TipItem(
-                    titleRes = R.string.tips_more_recognition_title,
-                    bodyRes = R.string.tips_more_recognition_body,
-                    visual = TipVisual.Icon(R.drawable.ic_document_scanner),
-                    target = TipTarget.RECOGNITION,
-                ),
-                TipItem(
-                    titleRes = R.string.tips_more_background_title,
-                    bodyRes = R.string.tips_more_background_body,
-                    visual = TipVisual.Icon(R.drawable.ic_battery),
-                    target = TipTarget.BACKGROUND,
-                ),
-            ),
+            items = buildList {
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_external_title,
+                        bodyRes = R.string.tips_more_external_body,
+                        visual = TipVisual.Icon(R.drawable.ic_manage_search),
+                        target = TipTarget.POPUP,
+                    ),
+                )
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_translation_title,
+                        bodyRes = R.string.tips_more_translation_body,
+                        visual = TipVisual.Icon(R.drawable.ic_translate),
+                        target = TipTarget.TRANSLATION,
+                    ),
+                )
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_popup_options_title,
+                        bodyRes = R.string.tips_more_popup_options_body,
+                        visual = TipVisual.Icon(R.drawable.ic_web_asset),
+                        target = TipTarget.POPUP,
+                    ),
+                )
+                if (includeSentenceAudio) {
+                    add(
+                        TipItem(
+                            titleRes = R.string.tips_more_sentence_audio_title,
+                            bodyRes = R.string.tips_more_sentence_audio_body,
+                            visual = TipVisual.Icon(R.drawable.ic_volume_up),
+                            target = TipTarget.AUDIO,
+                        ),
+                    )
+                }
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_other_apps_title,
+                        bodyRes = R.string.tips_more_other_apps_body,
+                        visual = TipVisual.Icon(R.drawable.ic_photo_camera),
+                    ),
+                )
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_recognition_title,
+                        bodyRes = R.string.tips_more_recognition_body,
+                        visual = TipVisual.Icon(R.drawable.ic_document_scanner),
+                        target = TipTarget.RECOGNITION,
+                    ),
+                )
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_background_title,
+                        bodyRes = R.string.tips_more_background_body,
+                        visual = TipVisual.Icon(R.drawable.ic_battery),
+                        target = TipTarget.BACKGROUND,
+                    ),
+                )
+            },
         ),
     )
 }
@@ -190,6 +214,7 @@ fun TipsScreen(
     onOpenRecognition: () -> Unit,
     onOpenBackground: () -> Unit = {},
     onOpenAnki: () -> Unit = {},
+    onOpenAudio: () -> Unit = {},
 ) {
     val sections = TipsCatalog.sections()
     SettingsScaffold(stringResource(R.string.tips_title), onBack) { padding ->
@@ -215,6 +240,7 @@ fun TipsScreen(
                                     TipTarget.RECOGNITION -> onOpenRecognition()
                                     TipTarget.BACKGROUND -> onOpenBackground()
                                     TipTarget.ANKI -> onOpenAnki()
+                                    TipTarget.AUDIO -> onOpenAudio()
                                 }
                             },
                         )

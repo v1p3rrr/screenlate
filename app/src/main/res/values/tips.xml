@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Look up selected text via Android\'s selection menu (“Look up in Screenlate”), or share any image to Screenlate to scan and crop it on the Camera tab.</string>
     <string name="tips_more_recognition_title">Text recognition</string>
     <string name="tips_more_recognition_body">If small text, busy screens, or e-ink readers recognize poorly, check Text recognition settings for engines, OCR boost, and app text modes.</string>
+    <string name="tips_bubble_hold_body_audio">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim or all recognized text, start or stop sentence audio recording, or open Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">Depending on Anki settings (where you can change the default add behavior), adds a note with a cropped screenshot, sentence audio, or without attachments. On an existing note (📖), opens options to view, update, or add anyway.</string>
+    <string name="tips_more_sentence_audio_body">Off by default. Captures device playback into a rolling buffer with an in-popup waveform trim and cut editor for {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Sentence audio recording</string>
     <string name="tips_more_background_title">If the bubble disappears</string>
     <string name="tips_more_background_body">If the floating bubble closes on its own and accessibility has to be turned back on, check Background work: battery optimization, autostart, and the persistent notification.</string>
     <string name="first_run_intro_title">How Screenlate works</string>

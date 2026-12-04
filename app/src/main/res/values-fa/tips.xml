@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">متن انتخاب‌شده را از منوی انتخاب Android («جستجو در Screenlate») بیابید یا هر تصویر را با Screenlate هم‌رسانی کنید تا در زبانه دوربین اسکن و برش یابد.</string>
     <string name="tips_more_recognition_title">تشخیص متن</string>
     <string name="tips_more_recognition_body">اگر متن ریز، پس‌زمینه شلوغ یا نمایشگر e-ink به‌خوبی تشخیص داده نمی‌شود، در تنظیمات تشخیص متن موتورها، تقویت متن ریز و حالت‌های متن برنامه را بررسی کنید.</string>
+    <string name="tips_bubble_hold_body_audio">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند یا کل متن را کپی کنید، ضبط صدای جمله را شروع یا متوقف کنید، یا Screenlate را باز کنید.</string>
+    <string name="tips_popup_anki_hold_body_audio">بسته به تنظیمات Anki (که می‌توان رفتار پیش‌فرض افزودن را در آن تغییر داد)، امکان انتخاب نماگرفت برش‌خورده، صدای جمله یا بدون پیوست را می‌دهد. روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
+    <string name="tips_more_sentence_audio_body">به‌طور پیش‌فرض خاموش است. صدای پخش‌شده دستگاه را در بافر با ویرایشگر شکل‌موج درون پنجره بازشو برای {sentence-audio} ضبط می‌کند.</string>
+    <string name="tips_more_sentence_audio_title">ضبط صدای جمله</string>
     <string name="tips_more_background_title">اگر حباب خودبه‌خود ناپدید می‌شود</string>
     <string name="tips_more_background_body">اگر حباب شناور خودبه‌خود بسته می‌شود و باید دسترسی‌پذیری را دوباره روشن کنید، «کار در پس‌زمینه» را بررسی کنید: بهینه‌سازی باتری، اجرای خودکار و اعلان دائمی.</string>
     <string name="first_run_intro_title">Screenlate چگونه کار می‌کند</string>

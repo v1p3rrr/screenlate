@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Recherchez un texte sélectionné via le menu Android (« Chercher dans Screenlate ») ou partagez une image vers Screenlate pour l’analyser et la recadrer dans l’onglet Appareil photo.</string>
     <string name="tips_more_recognition_title">Reconnaissance de texte</string>
     <string name="tips_more_recognition_body">Si le petit texte, les arrière-plans chargés ou les écrans e-ink sont mal reconnus, consultez les paramètres de Reconnaissance de texte pour les moteurs, le renforcement et les modes de texte des applis.</string>
+    <string name="tips_bubble_hold_body_audio">Maintenez la bulle appuyée pour passer entre jusqu’à 3 langues favorites, copier le paragraphe sous la visée ou tout le texte, démarrer/arrêter l’enregistrement audio de phrase ou ouvrir Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">Selon les paramètres Anki (où vous pouvez modifier le comportement par défaut), permet de choisir capture recadrée, audio de phrase ou sans pièce jointe. Sur une note existante (📖), ouvre les options pour voir, mettre à jour ou ajouter quand même.</string>
+    <string name="tips_more_sentence_audio_body">Désactivé par défaut. Capture la lecture de l’appareil dans un tampon avec éditeur de forme d’onde dans la fenêtre contextuelle pour {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Enregistrement audio de phrases</string>
     <string name="tips_more_background_title">Si la bulle disparaît</string>
     <string name="tips_more_background_body">Si la bulle flottante se ferme seule et qu\'il faut réactiver l\'accessibilité, vérifiez « Travail en arrière-plan » : optimisation de batterie, démarrage automatique et notification persistante.</string>
     <string name="first_run_intro_title">Fonctionnement de Screenlate</string>

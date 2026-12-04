@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Android 선택 메뉴(‘Screenlate에서 검색’)로 선택한 텍스트를 검색하거나, 이미지를 Screenlate로 공유해 카메라 탭에서 스캔하고 자를 수 있습니다.</string>
     <string name="tips_more_recognition_title">텍스트 인식</string>
     <string name="tips_more_recognition_body">작은 글자, 복잡한 배경 또는 전자잉크 화면에서 인식이 잘 안 되면 텍스트 인식 설정에서 엔진, 작은 글자 보정, 앱 텍스트 모드를 확인하세요.</string>
+    <string name="tips_bubble_hold_body_audio">버블을 길게 누르면 즐겨찾는 언어(최대 3개) 전환, 조준점 아래 문단 또는 전체 텍스트 복사, 문장 오디오 녹음 시작/중지, Screenlate 열기 메뉴가 나타납니다.</string>
+    <string name="tips_popup_anki_hold_body_audio">Anki 설정(기본 동작 변경 가능)에 따라 자른 스크린샷 또는 문장 오디오 첨부 여부를 선택해 노트를 추가합니다. 기존 노트(📖)에서는 보기, 업데이트 또는 강제 추가 옵션을 엽니다.</string>
+    <string name="tips_more_sentence_audio_body">기본값은 꺼짐입니다. 기기 재생 오디오를 버퍼에 녹음하고 팝업 내 파형 편집기로 다듬어 {sentence-audio}에 첨부합니다.</string>
+    <string name="tips_more_sentence_audio_title">문장 오디오 녹음</string>
     <string name="tips_more_background_title">버블이 저절로 사라질 때</string>
     <string name="tips_more_background_body">플로팅 버블이 스스로 닫혀 접근성을 다시 켜야 한다면 «백그라운드 작업»에서 배터리 최적화, 자동 실행, 고정 알림을 확인하세요.</string>
     <string name="first_run_intro_title">Screenlate 작동 방식</string>

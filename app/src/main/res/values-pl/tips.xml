@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Szukaj zaznaczonego tekstu z menu Androida („Szukaj w Screenlate”) lub udostępnij obraz do Screenlate, aby zeskanować i przyciąć go na karcie Aparat.</string>
     <string name="tips_more_recognition_title">Rozpoznawanie tekstu</string>
     <string name="tips_more_recognition_body">Jeśli drobny tekst, złożone tło lub ekrany e-ink są słabo rozpoznawane, sprawdź w ustawieniach Rozpoznawania tekstu silniki, wzmocnienie i tryby tekstu aplikacji.</string>
+    <string name="tips_bubble_hold_body_audio">Przytrzymaj dymek, aby przełączać między maks. 3 ulubionymi językami, skopiować akapit pod celownikiem lub cały tekst, włączyć/zatrzymać nagrywanie audio zdania albo otworzyć Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">W zależności od ustawień Anki (gdzie można zmienić domyślne zachowanie) pozwala wybrać przycięty zrzut ekranu, nagranie zdania lub brak załączników. Przy istniejącej notatce (📖) otwiera podgląd, aktualizację lub ponowne dodanie.</string>
+    <string name="tips_more_sentence_audio_body">Domyślnie wyłączone. Rejestruje dźwięk odtwarzany na urządzeniu do bufora z edytorem fali w okienku dla {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Nagrywanie audio zdań</string>
     <string name="tips_more_background_title">Gdy dymek sam znika</string>
     <string name="tips_more_background_body">Jeśli pływający dymek sam się zamyka i trzeba ponownie włączać ułatwienia dostępu, sprawdź «Praca w tle»: optymalizację baterii, autostart i stałe powiadomienie.</string>
     <string name="first_run_intro_title">Jak działa Screenlate</string>

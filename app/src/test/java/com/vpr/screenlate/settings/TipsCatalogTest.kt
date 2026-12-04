@@ -1,23 +1,44 @@
 package com.vpr.screenlate.settings
 
 import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.R
 import com.vpr.screenlate.languages.FirstRunIntroCatalog
 import org.junit.Test
 
 class TipsCatalogTest {
 
     @Test
-    fun `sections cover bubble, popup, and settings`() {
-        val sections = TipsCatalog.sections()
-        assertThat(sections).hasSize(3)
-        assertThat(sections[0].items).hasSize(5)
-        assertThat(sections[1].items).hasSize(8)
-        assertThat(sections[2].items).hasSize(6)
+    fun `sections cover bubble, popup, and settings with and without sentence audio`() {
+        val withoutAudio = TipsCatalog.sections(includeSentenceAudio = false)
+        assertThat(withoutAudio).hasSize(3)
+        assertThat(withoutAudio[0].items).hasSize(5)
+        assertThat(withoutAudio[1].items).hasSize(8)
+        assertThat(withoutAudio[2].items).hasSize(6)
+        assertThat(withoutAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
+            R.string.tips_bubble_hold_body,
+            R.string.tips_popup_anki_hold_body,
+        )
+        assertThat(withoutAudio.flatMap { it.items }.map { it.titleRes }).doesNotContain(
+            R.string.tips_more_sentence_audio_title,
+        )
+
+        val withAudio = TipsCatalog.sections(includeSentenceAudio = true)
+        assertThat(withAudio).hasSize(3)
+        assertThat(withAudio[0].items).hasSize(5)
+        assertThat(withAudio[1].items).hasSize(8)
+        assertThat(withAudio[2].items).hasSize(7)
+        assertThat(withAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
+            R.string.tips_bubble_hold_body_audio,
+            R.string.tips_popup_anki_hold_body_audio,
+        )
+        assertThat(withAudio.flatMap { it.items }.map { it.titleRes }).contains(
+            R.string.tips_more_sentence_audio_title,
+        )
     }
 
     @Test
     fun `every section, item, visual, and target has valid resource ids`() {
-        for (section in TipsCatalog.sections()) {
+        for (section in TipsCatalog.sections(includeSentenceAudio = true)) {
             assertThat(section.titleRes).isNotEqualTo(0)
             assertThat(section.items).isNotEmpty()
             for (item in section.items) {
@@ -32,18 +53,32 @@ class TipsCatalogTest {
     }
 
     @Test
-    fun `settings targets cover bubble, popup, translation, recognition, background, and anki`() {
-        val targets = TipsCatalog.sections()
+    fun `settings targets include anki and audio when sentence audio is included`() {
+        val withoutAudio = TipsCatalog.sections(includeSentenceAudio = false)
             .flatMap { it.items }
             .mapNotNull { it.target }
             .toSet()
-        assertThat(targets).containsExactly(
+        assertThat(withoutAudio).containsExactly(
             TipTarget.BUBBLE,
             TipTarget.POPUP,
             TipTarget.TRANSLATION,
             TipTarget.RECOGNITION,
             TipTarget.BACKGROUND,
             TipTarget.ANKI,
+        )
+
+        val withAudio = TipsCatalog.sections(includeSentenceAudio = true)
+            .flatMap { it.items }
+            .mapNotNull { it.target }
+            .toSet()
+        assertThat(withAudio).containsExactly(
+            TipTarget.BUBBLE,
+            TipTarget.POPUP,
+            TipTarget.TRANSLATION,
+            TipTarget.RECOGNITION,
+            TipTarget.BACKGROUND,
+            TipTarget.ANKI,
+            TipTarget.AUDIO,
         )
     }
 

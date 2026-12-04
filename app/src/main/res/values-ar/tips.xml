@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">ابحث عن النص المحدد عبر قائمة تحديد Android («البحث في Screenlate»)، أو شارك أي صورة مع Screenlate لمسحها وقصّها في تبويب الكاميرا.</string>
     <string name="tips_more_recognition_title">التعرّف على النص</string>
     <string name="tips_more_recognition_body">إذا كان التعرّف على الخط الصغير أو الخلفيات المزدحمة أو شاشات الحبر الإلكتروني ضعيفاً، فراجع إعدادات التعرّف على النص للمحركات وتعزيز النص الصغير وأوضاع نص التطبيقات.</string>
+    <string name="tips_bubble_hold_body_audio">اضغط مطولاً على الفقاعة للتبديل بين ما يصل إلى 3 لغات مميّزة بنجمة، أو نسخ الفقرة أو كل النص، أو بدء/إيقاف تسجيل صوت الجملة، أو فتح Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">بحسب إعدادات Anki (حيث يمكنك تغيير السلوك الافتراضي للإضافة)، يتيح اختيار لقطة شاشة مقصوصة أو تسجيل صوت الجملة أو الإضافة دون مرفقات. عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
+    <string name="tips_more_sentence_audio_body">معطّل افتراضياً. يسجّل صوت التشغيل على الجهاز في مخزن مؤقت مع محرر موجة صوتية داخل النافذة المنبثقة لحقل {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">تسجيل صوت الجمل</string>
     <string name="tips_more_background_title">إذا اختفت الفقاعة تلقائيًا</string>
     <string name="tips_more_background_body">إذا أُغلقت الفقاعة العائمة من تلقاء نفسها واضطررت لإعادة تفعيل إمكانية الوصول، فتحقق من «العمل في الخلفية»: تحسين البطارية، والتشغيل التلقائي، والإشعار الدائم.</string>
     <string name="first_run_intro_title">كيف يعمل Screenlate</string>
