@@ -178,6 +178,14 @@ object TipsCatalog {
                 }
                 add(
                     TipItem(
+                        titleRes = R.string.tips_more_video_auto_pause_title,
+                        bodyRes = R.string.tips_more_video_auto_pause_body,
+                        visual = TipVisual.Icon(R.drawable.ic_volume_up),
+                        target = TipTarget.AUDIO,
+                    ),
+                )
+                add(
+                    TipItem(
                         titleRes = R.string.tips_more_other_apps_title,
                         bodyRes = R.string.tips_more_other_apps_body,
                         visual = TipVisual.Icon(R.drawable.ic_photo_camera),

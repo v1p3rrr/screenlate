@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">W zależności od ustawień Anki (gdzie można zmienić domyślne zachowanie) pozwala wybrać przycięty zrzut ekranu, nagranie zdania lub brak załączników. Przy istniejącej notatce (📖) otwiera podgląd, aktualizację lub ponowne dodanie.</string>
     <string name="tips_more_sentence_audio_body">Domyślnie wyłączone. Rejestruje dźwięk odtwarzany na urządzeniu do bufora z edytorem fali w okienku dla {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Nagrywanie audio zdań</string>
+    <string name="tips_more_video_auto_pause_title">Autopauza wideo</string>
+    <string name="tips_more_video_auto_pause_body">Domyślnie wyłączona. Wstrzymuje odtwarzanie wideo na pierwszym planie przy wyciągnięciu dymka z krawędzi i wznawia po powrocie do krawędzi.</string>
     <string name="tips_more_background_title">Gdy dymek sam znika</string>
     <string name="tips_more_background_body">Jeśli pływający dymek sam się zamyka i trzeba ponownie włączać ułatwienia dostępu, sprawdź «Praca w tle»: optymalizację baterii, autostart i stałe powiadomienie.</string>
     <string name="first_run_intro_title">Jak działa Screenlate</string>

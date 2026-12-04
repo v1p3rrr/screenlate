@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Según los ajustes de Anki (donde puedes cambiar el comportamiento por defecto), permite elegir captura recortada, audio de frase o sin adjuntos. En una nota existente (📖), abre opciones para verla, actualizarla o añadirla igualmente.</string>
     <string name="tips_more_sentence_audio_body">Desactivada por defecto. Graba la reproducción del dispositivo en un búfer con editor de forma de onda en la ventana emergente para {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Grabación de audio de frases</string>
+    <string name="tips_more_video_auto_pause_title">Pausa automática de vídeo</string>
+    <string name="tips_more_video_auto_pause_body">Desactivada por defecto. Pausa el vídeo en primer plano al sacar la burbuja del borde y lo reanuda al devolverla al borde.</string>
     <string name="tips_more_background_title">Si la burbuja desaparece</string>
     <string name="tips_more_background_body">Si la burbuja flotante se cierra sola y hay que volver a activar la accesibilidad, revisa «Trabajo en segundo plano»: optimización de batería, inicio automático y la notificación persistente.</string>
     <string name="first_run_intro_title">Cómo funciona Screenlate</string>

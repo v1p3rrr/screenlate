@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">بسته به تنظیمات Anki (که می‌توان رفتار پیش‌فرض افزودن را در آن تغییر داد)، امکان انتخاب نماگرفت برش‌خورده، صدای جمله یا بدون پیوست را می‌دهد. روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
     <string name="tips_more_sentence_audio_body">به‌طور پیش‌فرض خاموش است. صدای پخش‌شده دستگاه را در بافر با ویرایشگر شکل‌موج درون پنجره بازشو برای {sentence-audio} ضبط می‌کند.</string>
     <string name="tips_more_sentence_audio_title">ضبط صدای جمله</string>
+    <string name="tips_more_video_auto_pause_title">توقف خودکار ویدیو</string>
+    <string name="tips_more_video_auto_pause_body">به‌طور پیش‌فرض خاموش است. هنگام کشیدن حباب از لبه، پخش ویدیوی پیش‌زمینه را متوقف و با بازگرداندن آن از سر می‌گیرد.</string>
     <string name="tips_more_background_title">اگر حباب خودبه‌خود ناپدید می‌شود</string>
     <string name="tips_more_background_body">اگر حباب شناور خودبه‌خود بسته می‌شود و باید دسترسی‌پذیری را دوباره روشن کنید، «کار در پس‌زمینه» را بررسی کنید: بهینه‌سازی باتری، اجرای خودکار و اعلان دائمی.</string>
     <string name="first_run_intro_title">Screenlate چگونه کار می‌کند</string>

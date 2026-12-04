@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">În funcție de setările Anki (unde poți schimba comportamentul implicit), permite alegerea între captură decupată, audio al propoziției sau fără atașamente. Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
     <string name="tips_more_sentence_audio_body">Dezactivată implicit. Înregistrează redarea dispozitivului într-un buffer cu editor de undă în fereastra pop-up pentru {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Înregistrare audio a propoziției</string>
+    <string name="tips_more_video_auto_pause_title">Pauză automată video</string>
+    <string name="tips_more_video_auto_pause_body">Dezactivată implicit. Pune pe pauză redarea video din prim-plan când tragi bula de la margine și o reia la revenirea la margine.</string>
     <string name="tips_more_background_title">Dacă bula dispare singură</string>
     <string name="tips_more_background_body">Dacă bula plutitoare se închide singură și accesibilitatea trebuie reactivată, verifică «Lucru în fundal»: optimizarea bateriei, pornirea automată și notificarea persistentă.</string>
     <string name="first_run_intro_title">Cum funcționează Screenlate</string>

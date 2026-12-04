@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsü, cümle sesi veya eksiz ekleme seçeneklerini sunar. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
     <string name="tips_more_sentence_audio_body">Varsayılan olarak kapalıdır. Cihazda çalınan sesi {sentence-audio} için açılır pencere içi dalga formu düzenleyicisiyle arabelleğe kaydeder.</string>
     <string name="tips_more_sentence_audio_title">Cümle sesi kaydı</string>
+    <string name="tips_more_video_auto_pause_title">Otomatik video duraklatma</string>
+    <string name="tips_more_video_auto_pause_body">Varsayılan olarak kapalıdır. Baloncuğu kenardan çektiğinizde ön plandaki videoyu duraklatır, kenara geri bıraktığınızda devam ettirir.</string>
     <string name="tips_more_background_title">Baloncuk kendiliğinden kayboluyorsa</string>
     <string name="tips_more_background_body">Yüzen baloncuk kendiliğinden kapanıyor ve erişilebilirliği yeniden açmanız gerekiyorsa «Arka plan çalışması» bölümünü kontrol edin: pil optimizasyonu, otomatik başlatma ve kalıcı bildirim.</string>
     <string name="first_run_intro_title">Screenlate nasıl çalışır</string>

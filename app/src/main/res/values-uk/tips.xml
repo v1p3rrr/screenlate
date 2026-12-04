@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Залежно від налаштувань Anki (де можна перевизначити дію за замовчуванням) пропонує додати картку з обрізаним знімком екрана, аудіо речення або без вкладень. Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
     <string name="tips_more_sentence_audio_body">Вимкнено за замовчуванням. Записує відтворення з пристрою у буфер із редактором хвилі у спливному вікні для {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Запис аудіо речень</string>
+    <string name="tips_more_video_auto_pause_title">Автопауза відео</string>
+    <string name="tips_more_video_auto_pause_body">Вимкнена за замовчуванням. Ставить на паузу відео в активному додатку під час витягування кнопки від краю та відновлює при поверненні до краю.</string>
     <string name="tips_more_background_title">Якщо кружок зникає сам</string>
     <string name="tips_more_background_body">Якщо плаваючий кружок зникає і спецдоступ доводиться вмикати знову, перевірте «Роботу у фоні»: оптимізацію батареї, автозапуск і постійне сповіщення.</string>
     <string name="first_run_intro_title">Як працює Screenlate</string>

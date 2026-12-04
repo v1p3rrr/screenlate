@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Anki সেটিংসের উপর নির্ভর করে (যেখানে ডিফল্ট আচরণ পরিবর্তন করা যায়) ক্রপ করা স্ক্রিনশট, বাক্য অডিও বা সংযুক্তি ছাড়া যোগ করার বিকল্প খোলে। বিদ্যমান নোটে (📖) দেখার, আপডেট করার বা তবুও যোগ করার বিকল্প খোলে।</string>
     <string name="tips_more_sentence_audio_body">ডিফল্টভাবে বন্ধ। {sentence-audio}-এর জন্য পপ-আপের ভেতরে ওয়েভফর্ম এডিটরসহ ডিভাইসের প্লেব্যাক রোলিং বাফারে রেকর্ড করে।</string>
     <string name="tips_more_sentence_audio_title">বাক্য অডিও রেকর্ডিং</string>
+    <string name="tips_more_video_auto_pause_title">ভিডিও অটো-পজ</string>
+    <string name="tips_more_video_auto_pause_body">ডিফল্টভাবে বন্ধ। প্রান্ত থেকে বাবল টানলে সামনে চলা ভিডিও থামায় এবং প্রান্তে ফিরিয়ে দিলে আবার চালায়।</string>
     <string name="tips_more_background_title">বাবল নিজে থেকে উধাও হলে</string>
     <string name="tips_more_background_body">ভাসমান বাবল নিজে থেকে বন্ধ হয়ে গেলে এবং অ্যাক্সেসিবিলিটি আবার চালু করতে হলে «পটভূমির কাজ» পরীক্ষা করুন: ব্যাটারি অপ্টিমাইজেশন, অটোস্টার্ট ও স্থায়ী বিজ্ঞপ্তি।</string>
     <string name="first_run_intro_title">Screenlate কীভাবে কাজ করে</string>

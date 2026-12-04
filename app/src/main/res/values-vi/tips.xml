@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Tùy theo cài đặt Anki (nơi bạn có thể đổi hành vi mặc định), cho phép chọn ảnh chụp màn hình đã cắt, âm thanh câu hoặc không tệp đính kèm. Với ghi chú đã có (📖), mở tùy chọn xem, cập nhật hoặc vẫn thêm.</string>
     <string name="tips_more_sentence_audio_body">Mặc định tắt. Ghi lại âm thanh phát trên thiết bị vào bộ đệm với trình chỉnh sửa dạng sóng ngay trong cửa sổ bật lên cho {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Ghi âm thanh câu</string>
+    <string name="tips_more_video_auto_pause_title">Tự động tạm dừng video</string>
+    <string name="tips_more_video_auto_pause_body">Mặc định tắt. Tạm dừng phát video đang mở khi kéo bong bóng khỏi cạnh và phát tiếp khi đưa về cạnh.</string>
     <string name="tips_more_background_title">Nếu bong bóng tự biến mất</string>
     <string name="tips_more_background_body">Nếu bong bóng nổi tự đóng và phải bật lại trợ năng, hãy kiểm tra «Chạy nền»: tối ưu hóa pin, tự khởi chạy và thông báo cố định.</string>
     <string name="first_run_intro_title">Screenlate hoạt động ra sao</string>
