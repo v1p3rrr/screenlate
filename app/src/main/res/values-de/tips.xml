@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Schnelleinstellungen-Kachel &amp; Ausblenden</string>
     <string name="tips_bubble_hide_body">Füge die Screenlate-Kachel zu den Android-Schnelleinstellungen hinzu, um die Blase ein- oder auszublenden (gedrückt halten öffnet die App). Die Blase lässt sich auch in gewählten Apps automatisch ausblenden.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 gedrückt halten (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Fügt eine Notiz mit zugeschnittenem Screenshot hinzu (oder ohne, wenn Screenshot als Standard aktiv ist). Bei einer vorhandenen Notiz (📖) öffnet sich ein Menü zum Ansehen, Aktualisieren oder erneuten Hinzufügen.</string>
+    <string name="tips_popup_anki_hold_body">Je nach Anki-Einstellungen (wo sich das Standardverhalten ändern lässt) wird eine Notiz mit oder ohne zugeschnittenen Screenshot hinzugefügt. Bei einer vorhandenen Notiz (📖) öffnet sich ein Menü zum Ansehen, Aktualisieren oder erneuten Hinzufügen.</string>
     <string name="tips_popup_audio_hold_title">🔊 gedrückt halten (Audio)</string>
     <string name="tips_popup_audio_hold_body">Listet gefundene Aufnahmen aus den konfigurierten Audioquellen auf, damit du eine Aufnahme auswählen kannst.</string>
     <string name="tips_popup_translate_hold_title">Übersetzen-Taste gedrückt halten</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Tippe auf ein Wort der Zielsprache in einer Definition, einen Wörterbuch-Link oder ein Schriftzeichen im Stichwort, um dessen Eintrag zu öffnen. Mit Zurück kehrst du zurück.</string>
     <string name="tips_popup_selection_title">Text markieren &amp; Satz kopieren</string>
     <string name="tips_popup_selection_body">Halte Text in einem Eintrag gedrückt, um ihn ohne Furigana zu markieren und zu kopieren (füllt auch {popup-selection-text}). Das Kopiersymbol im Kopf kopiert den ganzen Satz.</string>
-    <string name="tips_more_external_title">Externe Links</string>
-    <string name="tips_more_external_body">Standardmäßig aus. Fügt Schaltflächen im Popup hinzu, um das Wort in Google Bilder sowie bei Japanisch in JPDB, Nadeshiko und Immersion Kit zu suchen.</string>
+    <string name="tips_more_external_title">Symbol-Schaltflächen für externe Links</string>
+    <string name="tips_more_external_body">Standardmäßig aus. Fügt Symbol-Schaltflächen im Popup hinzu, um das Wort in Google Bilder sowie bei Japanisch in JPDB, Nadeshiko und Immersion Kit zu suchen.</string>
     <string name="tips_more_translation_title">Satzübersetzung</string>
     <string name="tips_more_translation_body">Standardmäßig aus. Fügt eine kostenlose Satzübersetzungs-Taste im Popup und optional {sentence-translation} für Anki-Notizen hinzu.</string>
     <string name="tips_more_popup_options_title">Popup-Optionen</string>

@@ -41,6 +41,7 @@ class TipsCatalogTest {
             TipTarget.POPUP,
             TipTarget.TRANSLATION,
             TipTarget.RECOGNITION,
+            TipTarget.ANKI,
         )
     }
 }

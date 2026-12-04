@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Dlaždice Rychlého nastavení a skrytí</string>
     <string name="tips_bubble_hide_body">Přidejte dlaždici Screenlate do Rychlého nastavení Androidu pro zobrazení či skrytí bubliny (podržením otevřete aplikaci). Bublinu lze také automaticky skrýt ve vybraných aplikacích.</string>
     <string name="tips_popup_anki_hold_title">Podržení ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Přidá poznámku s oříznutým snímkem obrazovky (nebo bez něj, pokud je výchozí snímek zapnutý). U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
+    <string name="tips_popup_anki_hold_body">Podle nastavení Anki (kde lze změnit výchozí chování) přidá poznámku s oříznutým snímkem obrazovky nebo bez něj. U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
     <string name="tips_popup_audio_hold_title">Podržení 🔊 (Zvuk)</string>
     <string name="tips_popup_audio_hold_body">Zobrazí seznam nahrávek nalezených v nastavených zdrojích zvuku, abyste si mohli vybrat.</string>
     <string name="tips_popup_translate_hold_title">Podržení tlačítka překladu</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Klepnutím na slovo cílového jazyka v definici, odkaz slovníku nebo znak v záhlaví otevřete jeho heslo. Zpět se vrátíte tlačítkem Zpět.</string>
     <string name="tips_popup_selection_title">Výběr textu a kopírování věty</string>
     <string name="tips_popup_selection_body">Podržením textu v hesle vyberete a zkopírujete úsek bez furigany (vyplní i {popup-selection-text}). Ikona kopírování v záhlaví zkopíruje celou větu.</string>
-    <string name="tips_more_external_title">Externí odkazy</string>
-    <string name="tips_more_external_body">Ve výchozím nastavení vypnuto. Přidají do vyskakovacího okna tlačítka pro vyhledání slova v Obrázcích Google a pro japonštinu také v JPDB, Nadeshiko a Immersion Kit.</string>
+    <string name="tips_more_external_title">Ikony externích odkazů</string>
+    <string name="tips_more_external_body">Ve výchozím nastavení vypnuto. Přidají do vyskakovacího okna tlačítka s ikonami pro vyhledání slova v Obrázcích Google a pro japonštinu také v JPDB, Nadeshiko a Immersion Kit.</string>
     <string name="tips_more_translation_title">Překlad vět</string>
     <string name="tips_more_translation_body">Ve výchozím nastavení vypnuto. Přidá bezplatné tlačítko překladu věty do vyskakovacího okna a volitelný zástupný text {sentence-translation} pro poznámky Anki.</string>
     <string name="tips_more_popup_options_title">Možnosti vyskakovacího okna</string>

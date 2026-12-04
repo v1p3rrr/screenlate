@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Gyorsbeállítások csempe és elrejtés</string>
     <string name="tips_bubble_hide_body">Add hozzá a Screenlate csempét az Android Gyorsbeállításokhoz a gomb megjelenítéséhez vagy elrejtéséhez (nyomva tartva megnyitja az appot). A gomb kijelölt alkalmazásokban automatikusan is elrejthető.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 nyomva tartása (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Körbevágott képernyőképpel ad hozzá jegyzetet (vagy anélkül, ha az alapértelmezett képernyőkép aktív). Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
+    <string name="tips_popup_anki_hold_body">Az Anki-beállításoktól függően (ahol az alapértelmezett viselkedés módosítható) körbevágott képernyőképpel vagy anélkül ad hozzá jegyzetet. Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
     <string name="tips_popup_audio_hold_title">🔊 nyomva tartása (Hang)</string>
     <string name="tips_popup_audio_hold_body">Listázza a beállított hangforrásokban talált felvételeket, hogy kiválaszthasd a lejátszandót.</string>
     <string name="tips_popup_translate_hold_title">Fordítás gomb nyomva tartása</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Koppints egy célnyelvi szóra a meghatározásban, egy szótári hivatkozásra vagy a címszó egyik karakterére a szócikk megnyitásához. Vissza gombbal térhetsz vissza.</string>
     <string name="tips_popup_selection_title">Szöveg kijelölése és mondat másolása</string>
     <string name="tips_popup_selection_body">Tartsd nyomva a szócikk szövegét furigana nélküli kijelöléshez és másoláshoz (kitölti a {popup-selection-text} mezőt is). A fejléc másolás ikonja a teljes mondatot másolja.</string>
-    <string name="tips_more_external_title">Külső hivatkozások</string>
-    <string name="tips_more_external_body">Alapértelmezés szerint ki van kapcsolva. Gombokat ad a felugró ablakhoz a szó kereséséhez a Google Képekben, japánnál pedig a JPDB, Nadeshiko és Immersion Kit oldalakon is.</string>
+    <string name="tips_more_external_title">Külső hivatkozás ikongombok</string>
+    <string name="tips_more_external_body">Alapértelmezés szerint ki van kapcsolva. Ikongombokat ad a felugró ablakhoz a szó kereséséhez a Google Képekben, japánnál pedig a JPDB, Nadeshiko és Immersion Kit oldalakon is.</string>
     <string name="tips_more_translation_title">Mondatfordítás</string>
     <string name="tips_more_translation_body">Alapértelmezés szerint ki van kapcsolva. Ingyenes mondatfordító gombot ad a felugró ablakhoz és választható {sentence-translation} értéket az Anki-jegyzetekhez.</string>
     <string name="tips_more_popup_options_title">Felugró ablak beállításai</string>

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Плитка в шторці та приховування</string>
     <string name="tips_bubble_hide_body">Додайте плитку Screenlate у швидкі налаштування Android для показу чи приховування кнопки (утримання відкриває додаток). Кнопку також можна приховувати у вибраних додатках.</string>
     <string name="tips_popup_anki_hold_title">Утримання ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Додає картку з обрізаним знімком екрана (або без нього, якщо знімок увімкнено за замовчуванням). Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
+    <string name="tips_popup_anki_hold_body">Залежно від налаштувань Anki (де можна перевизначити дію за замовчуванням) додає картку з обрізаним знімком екрана або без нього. Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
     <string name="tips_popup_audio_hold_title">Утримання 🔊 (Аудіо)</string>
     <string name="tips_popup_audio_hold_body">Показує список записів, знайдених у налаштованих джерелах аудіо, щоб вибрати потрібний.</string>
     <string name="tips_popup_translate_hold_title">Утримання кнопки перекладу</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Натискання на слово мови вивчення у тлумаченні, посилання словника або ієрогліф у заголовку відкриває його статтю. Кнопка «Назад» повертає назад.</string>
     <string name="tips_popup_selection_title">Виділення тексту та копіювання речення</string>
     <string name="tips_popup_selection_body">Утримання тексту у статті дозволяє виділити й скопіювати фрагмент без фуріґани (а також підставити його в {popup-selection-text}). Кнопка копіювання в шапці копіює все речення.</string>
-    <string name="tips_more_external_title">Зовнішні посилання</string>
-    <string name="tips_more_external_body">Вимкнені за замовчуванням. Додають у спливне вікно кнопки пошуку слова в Google Картинках, а для японської — ще в JPDB, Nadeshiko та Immersion Kit.</string>
+    <string name="tips_more_external_title">Кнопки-іконки зовнішніх посилань</string>
+    <string name="tips_more_external_body">Вимкнені за замовчуванням. Додають у спливне вікно компактні кнопки-іконки пошуку слова в Google Картинках, а для японської — ще в JPDB, Nadeshiko та Immersion Kit.</string>
     <string name="tips_more_translation_title">Переклад речень</string>
     <string name="tips_more_translation_body">Вимкнений за замовчуванням. Додає кнопку безплатного перекладу речення у спливне вікно та маркер {sentence-translation} для карток Anki.</string>
     <string name="tips_more_popup_options_title">Опції спливного вікна</string>

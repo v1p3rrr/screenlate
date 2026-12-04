@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">দ্রুত সেটিংস টাইল ও লুকানো</string>
     <string name="tips_bubble_hide_body">বাবল দেখাতে বা লুকাতে Android দ্রুত সেটিংসে Screenlate টাইল যোগ করুন (অ্যাপ খুলতে ধরে রাখুন)। নির্বাচিত অ্যাপে বাবল স্বয়ংক্রিয়ভাবে লুকানোও যায়।</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 ধরে রাখুন (Anki)</string>
-    <string name="tips_popup_anki_hold_body">ক্রপ করা স্ক্রিনশটসহ নোট যোগ করে (ডিফল্ট স্ক্রিনশট চালু থাকলে ছবি ছাড়া)। বিদ্যমান নোটে (📖) দেখার, আপডেট করার বা তবুও যোগ করার বিকল্প খোলে।</string>
+    <string name="tips_popup_anki_hold_body">Anki সেটিংসের উপর নির্ভর করে (যেখানে ডিফল্ট আচরণ পরিবর্তন করা যায়) ক্রপ করা স্ক্রিনশটসহ বা ছাড়া নোট যোগ করে। বিদ্যমান নোটে (📖) দেখার, আপডেট করার বা তবুও যোগ করার বিকল্প খোলে।</string>
     <string name="tips_popup_audio_hold_title">🔊 ধরে রাখুন (অডিও)</string>
     <string name="tips_popup_audio_hold_body">কনফিগার করা অডিও উৎসগুলোতে পাওয়া রেকর্ডিংয়ের তালিকা দেখায় যাতে আপনি কোনটি চালাবেন তা বেছে নিতে পারেন।</string>
     <string name="tips_popup_translate_hold_title">অনুবাদ বোতাম ধরে রাখুন</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">সংজ্ঞার ভেতরে লক্ষ্য ভাষার শব্দ, অভিধান লিংক বা শিরোনামের অক্ষরে ট্যাপ করে তার ভুক্তি খুলুন। ফিরে যেতে ব্যাক ব্যবহার করুন।</string>
     <string name="tips_popup_selection_title">লেখা নির্বাচন ও বাক্য কপি</string>
     <string name="tips_popup_selection_body">ফুরিগানা ছাড়া নির্বাচন ও কপি করতে ভুক্তির লেখায় ধরে রাখুন ({popup-selection-text}-ও পূরণ করে)। হেডারের কপি আইকন পুরো বাক্য কপি করে।</string>
-    <string name="tips_more_external_title">বাহ্যিক লিংক</string>
-    <string name="tips_more_external_body">ডিফল্টভাবে বন্ধ। Google ছবিতে এবং জাপানির জন্য JPDB, Nadeshiko ও Immersion Kit-এ শব্দ খোঁজার বোতাম পপ-আপে যোগ করে।</string>
+    <string name="tips_more_external_title">বাহ্যিক লিংক আইকন বোতাম</string>
+    <string name="tips_more_external_body">ডিফল্টভাবে বন্ধ। Google ছবিতে এবং জাপানির জন্য JPDB, Nadeshiko ও Immersion Kit-এ শব্দ খোঁজার আইকন বোতাম পপ-আপে যোগ করে।</string>
     <string name="tips_more_translation_title">বাক্য অনুবাদ</string>
     <string name="tips_more_translation_body">ডিফল্টভাবে বন্ধ। পপ-আপে বিনামূল্যে বাক্য অনুবাদ বোতাম এবং Anki নোটের জন্য ঐচ্ছিক {sentence-translation} যোগ করে।</string>
     <string name="tips_more_popup_options_title">পপ-আপ বিকল্প</string>

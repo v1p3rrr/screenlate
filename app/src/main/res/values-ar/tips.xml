@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">مربّع الإعدادات السريعة والإخفاء</string>
     <string name="tips_bubble_hide_body">أضف مربّع Screenlate إلى الإعدادات السريعة في Android لإظهار الفقاعة أو إخفائها (الضغط المطوّل يفتح التطبيق). يمكن أيضاً إخفاء الفقاعة تلقائياً في تطبيقات محددة.</string>
     <string name="tips_popup_anki_hold_title">الضغط المطوّل على ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">يضيف ملحوظة مع لقطة شاشة مقصوصة (أو بدونها إذا كانت اللقطة الافتراضية مفعّلة). عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
+    <string name="tips_popup_anki_hold_body">بحسب إعدادات Anki (حيث يمكنك تغيير السلوك الافتراضي للإضافة)، يضيف ملحوظة بلقطة شاشة مقصوصة أو بدونها. عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
     <string name="tips_popup_audio_hold_title">الضغط المطوّل على 🔊 (الصوت)</string>
     <string name="tips_popup_audio_hold_body">يعرض قائمة التسجيلات التي عُثر عليها في مصادر الصوت المُعدّة لاختيار التسجيل المراد تشغيله.</string>
     <string name="tips_popup_translate_hold_title">الضغط المطوّل على زر الترجمة</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">اضغط على كلمة باللغة المستهدفة داخل التعريف أو رابط قاموس أو حرف في رأس المدخل لفتح مدخله. استخدم زر الرجوع للعودة.</string>
     <string name="tips_popup_selection_title">تحديد النص ونسخ الجملة</string>
     <string name="tips_popup_selection_body">اضغط مطولاً على النص في المدخل لتحديده ونسخه بدون فوريغانا (يملأ أيضاً {popup-selection-text}). زر النسخ في الرأس ينسخ الجملة كاملة.</string>
-    <string name="tips_more_external_title">روابط خارجية</string>
-    <string name="tips_more_external_body">معطّلة افتراضياً. تضيف أزراراً في النافذة المنبثقة للبحث عن الكلمة في صور Google، ولليابانية أيضاً في JPDB وNadeshiko وImmersion Kit.</string>
+    <string name="tips_more_external_title">أزرار أيقونات الروابط الخارجية</string>
+    <string name="tips_more_external_body">معطّلة افتراضياً. تضيف أزرار أيقونات في النافذة المنبثقة للبحث عن الكلمة في صور Google، ولليابانية أيضاً في JPDB وNadeshiko وImmersion Kit.</string>
     <string name="tips_more_translation_title">ترجمة الجمل</string>
     <string name="tips_more_translation_body">معطّلة افتراضياً. تضيف زر ترجمة مجانية للجملة في النافذة المنبثقة و{sentence-translation} اختيارياً لملحوظات Anki.</string>
     <string name="tips_more_popup_options_title">خيارات النافذة المنبثقة</string>

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Setări rapide și ascundere</string>
     <string name="tips_bubble_hide_body">Adaugă dala Screenlate în Setările rapide Android pentru a afișa sau ascunde bula (ține apăsat pentru a deschide aplicația). Bula se poate ascunde automat și în aplicațiile alese.</string>
     <string name="tips_popup_anki_hold_title">Ține apăsat ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Adaugă o notă cu captură decupată (sau fără captură dacă aceasta este activă implicit). Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
+    <string name="tips_popup_anki_hold_body">În funcție de setările Anki (unde poți schimba comportamentul implicit), adaugă o notă cu sau fără captură decupată. Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
     <string name="tips_popup_audio_hold_title">Ține apăsat 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Afișează lista înregistrărilor găsite în sursele audio configurate pentru a alege pe care să o redai.</string>
     <string name="tips_popup_translate_hold_title">Ține apăsat butonul de traducere</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Atinge un cuvânt în limba studiată dintr-o definiție, un link de dicționar sau un caracter din titlu pentru a-i deschide intrarea. Folosește Înapoi pentru a reveni.</string>
     <string name="tips_popup_selection_title">Selectare text și copiere propoziție</string>
     <string name="tips_popup_selection_body">Ține apăsat textul dintr-o intrare pentru a selecta și copia fără furigana (completează și {popup-selection-text}). Pictograma de copiere din antet copiază întreaga propoziție.</string>
-    <string name="tips_more_external_title">Linkuri externe</string>
-    <string name="tips_more_external_body">Dezactivate implicit. Adaugă butoane în fereastra pop-up pentru căutarea cuvântului în Google Imagini și, pentru japoneză, în JPDB, Nadeshiko și Immersion Kit.</string>
+    <string name="tips_more_external_title">Butoane pictogramă pentru linkuri externe</string>
+    <string name="tips_more_external_body">Dezactivate implicit. Adaugă butoane pictogramă în fereastra pop-up pentru căutarea cuvântului în Google Imagini și, pentru japoneză, în JPDB, Nadeshiko și Immersion Kit.</string>
     <string name="tips_more_translation_title">Traducerea propoziției</string>
     <string name="tips_more_translation_body">Dezactivată implicit. Adaugă un buton gratuit de traducere a propoziției în fereastra pop-up și {sentence-translation} opțional pentru notele Anki.</string>
     <string name="tips_more_popup_options_title">Opțiuni pop-up</string>

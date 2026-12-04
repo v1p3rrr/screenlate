@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Πλακίδιο Γρήγορων ρυθμίσεων και απόκρυψη</string>
     <string name="tips_bubble_hide_body">Προσθέστε το πλακίδιο Screenlate στις Γρήγορες ρυθμίσεις του Android για εμφάνιση ή απόκρυψη της φούσκας (παρατεταμένο πάτημα ανοίγει την εφαρμογή). Η φούσκα μπορεί επίσης να κρύβεται αυτόματα σε επιλεγμένες εφαρμογές.</string>
     <string name="tips_popup_anki_hold_title">Παρατεταμένο πάτημα ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Προσθέτει σημείωση με περικομμένο στιγμιότυπο (ή χωρίς, αν το προεπιλεγμένο στιγμιότυπο είναι ενεργό). Σε υπάρχουσα σημείωση (📖) ανοίγει επιλογές προβολής, ενημέρωσης ή προσθήκης ούτως ή άλλως.</string>
+    <string name="tips_popup_anki_hold_body">Ανάλογα με τις ρυθμίσεις Anki (όπου μπορείτε να αλλάξετε την προεπιλεγμένη συμπεριφορά), προσθέτει σημείωση με ή χωρίς περικομμένο στιγμιότυπο. Σε υπάρχουσα σημείωση (📖) ανοίγει προβολή, ενημέρωση ή προσθήκη ούτως ή άλλως.</string>
     <string name="tips_popup_audio_hold_title">Παρατεταμένο πάτημα 🔊 (Ήχος)</string>
     <string name="tips_popup_audio_hold_body">Εμφανίζει λίστα ηχογραφήσεων από τις ρυθμισμένες πηγές ήχου για να επιλέξετε ποια θα αναπαραχθεί.</string>
     <string name="tips_popup_translate_hold_title">Παρατεταμένο πάτημα κουμπιού μετάφρασης</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Πατήστε μια λέξη της γλώσσας στόχου μέσα σε ορισμό, σύνδεσμο λεξικού ή χαρακτήρα κεφαλίδας για να ανοίξετε το λήμμα της. Πατήστε Πίσω για επιστροφή.</string>
     <string name="tips_popup_selection_title">Επιλογή κειμένου και αντιγραφή πρότασης</string>
     <string name="tips_popup_selection_body">Κρατήστε πατημένο κείμενο σε λήμμα για επιλογή και αντιγραφή χωρίς φουριγκάνα (συμπληρώνει και το {popup-selection-text}). Το εικονίδιο αντιγραφής στην κεφαλίδα αντιγράφει όλη την πρόταση.</string>
-    <string name="tips_more_external_title">Εξωτερικοί σύνδεσμοι</string>
-    <string name="tips_more_external_body">Ανενεργοί από προεπιλογή. Προσθέτουν κουμπιά στο αναδυόμενο παράθυρο για αναζήτηση στις Εικόνες Google και, για τα Ιαπωνικά, σε JPDB, Nadeshiko και Immersion Kit.</string>
+    <string name="tips_more_external_title">Κουμπιά εικονιδίων εξωτερικών συνδέσμων</string>
+    <string name="tips_more_external_body">Ανενεργά από προεπιλογή. Προσθέτουν κουμπιά εικονιδίων στο αναδυόμενο παράθυρο για αναζήτηση στις Εικόνες Google και, για τα Ιαπωνικά, σε JPDB, Nadeshiko και Immersion Kit.</string>
     <string name="tips_more_translation_title">Μετάφραση πρότασης</string>
     <string name="tips_more_translation_body">Ανενεργή από προεπιλογή. Προσθέτει δωρεάν κουμπί μετάφρασης πρότασης στο αναδυόμενο παράθυρο και προαιρετικό {sentence-translation} για σημειώσεις Anki.</string>
     <string name="tips_more_popup_options_title">Επιλογές αναδυόμενου παραθύρου</string>

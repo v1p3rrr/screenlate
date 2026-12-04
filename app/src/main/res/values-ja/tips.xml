@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">クイック設定タイルと非表示</string>
     <string name="tips_bubble_hide_body">Android のクイック設定に Screenlate タイルを追加するとバブルを表示/非表示できます（長押しでアプリを開く）。指定したアプリで自動非表示にもできます。</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 を長押し（Anki）</string>
-    <string name="tips_popup_anki_hold_body">トリミングしたスクリーンショット付きでノートを追加します（デフォルトで添付が有効な場合は添付なし）。既存ノート（📖）では表示・更新・強制追加を選べます。</string>
+    <string name="tips_popup_anki_hold_body">Anki 設定（既定の動作を変更可能）に応じて、トリミングしたスクリーンショット付きまたは添付なしでノートを追加します。既存ノート（📖）では表示・更新・強制追加を選べます。</string>
     <string name="tips_popup_audio_hold_title">🔊 を長押し（音声）</string>
     <string name="tips_popup_audio_hold_body">設定済みの音声ソースから見つかった録音を一覧表示し、再生する音声を選べます。</string>
     <string name="tips_popup_translate_hold_title">翻訳ボタンを長押し</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">定義内の学習言語の単語、辞書リンク、見出しの漢字をタップするとその項目を開きます。戻るボタンで戻れます。</string>
     <string name="tips_popup_selection_title">テキスト選択と文のコピー</string>
     <string name="tips_popup_selection_body">項目内のテキストを長押しするとふりがななしで選択・コピーできます（{popup-selection-text} にも使用）。ヘッダーのコピーボタンで文全体をコピーします。</string>
-    <string name="tips_more_external_title">外部リンク</string>
-    <string name="tips_more_external_body">初期設定ではオフです。Google 画像検索、日本語では JPDB、Nadeshiko、Immersion Kit で単語を調べるボタンをポップアップに追加します。</string>
+    <string name="tips_more_external_title">外部リンクのアイコンボタン</string>
+    <string name="tips_more_external_body">初期設定ではオフです。Google 画像検索、日本語では JPDB、Nadeshiko、Immersion Kit で単語を調べるアイコンボタンをポップアップに追加します。</string>
     <string name="tips_more_translation_title">文の翻訳</string>
     <string name="tips_more_translation_body">初期設定ではオフです。ポップアップに無料の文翻訳ボタンと、Anki ノート用の {sentence-translation} を追加します。</string>
     <string name="tips_more_popup_options_title">ポップアップ設定</string>

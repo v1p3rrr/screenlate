@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Quick Settings tile &amp; hiding</string>
     <string name="tips_bubble_hide_body">Add the Screenlate tile to Android Quick Settings to show or hide the bubble (hold the tile to open the app). The bubble can also hide automatically in selected apps.</string>
     <string name="tips_popup_anki_hold_title">Hold ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Adds a note with a cropped screenshot (or without one if screenshot by default is enabled). On an existing note (📖), opens options to view, update, or add anyway.</string>
+    <string name="tips_popup_anki_hold_body">Depending on Anki settings (where you can change the default add behavior), adds a note with or without a cropped screenshot. On an existing note (📖), opens options to view, update, or add anyway.</string>
     <string name="tips_popup_audio_hold_title">Hold 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Lists recordings found across configured audio sources so you can choose which one to play.</string>
     <string name="tips_popup_translate_hold_title">Hold translation button</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Tap a target-language word inside a definition, a dictionary link, or a headword character to open its entry. Use Back to return.</string>
     <string name="tips_popup_selection_title">Select text &amp; copy sentence</string>
     <string name="tips_popup_selection_body">Hold text in an entry to select and copy without furigana (also fills {popup-selection-text}). Tap the header copy icon to copy the full sentence.</string>
-    <string name="tips_more_external_title">External links</string>
-    <string name="tips_more_external_body">Off by default. Adds buttons in the popup to look up the word in Google Images, and for Japanese also JPDB, Nadeshiko, and Immersion Kit.</string>
+    <string name="tips_more_external_title">External link icon buttons</string>
+    <string name="tips_more_external_body">Off by default. Adds icon buttons in the popup to look up the word in Google Images, and for Japanese also JPDB, Nadeshiko, and Immersion Kit.</string>
     <string name="tips_more_translation_title">Sentence translation</string>
     <string name="tips_more_translation_body">Off by default. Adds a free sentence translation button to the popup and optional {sentence-translation} for Anki notes.</string>
     <string name="tips_more_popup_options_title">Popup options</string>

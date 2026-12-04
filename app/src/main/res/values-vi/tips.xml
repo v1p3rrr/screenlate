@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Ô Cài đặt nhanh và ẩn</string>
     <string name="tips_bubble_hide_body">Thêm ô Screenlate vào Cài đặt nhanh của Android để hiện hoặc ẩn bong bóng (nhấn giữ để mở ứng dụng). Bong bóng cũng có thể tự ẩn trong các ứng dụng đã chọn.</string>
     <string name="tips_popup_anki_hold_title">Nhấn giữ ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Thêm ghi chú kèm ảnh chụp màn hình đã cắt (hoặc không kèm ảnh nếu bật chụp mặc định). Với ghi chú đã có (📖), mở tùy chọn xem, cập nhật hoặc vẫn thêm.</string>
+    <string name="tips_popup_anki_hold_body">Tùy theo cài đặt Anki (nơi bạn có thể đổi hành vi mặc định), thêm ghi chú kèm hoặc không kèm ảnh chụp màn hình đã cắt. Với ghi chú đã có (📖), mở tùy chọn xem, cập nhật hoặc vẫn thêm.</string>
     <string name="tips_popup_audio_hold_title">Nhấn giữ 🔊 (Âm thanh)</string>
     <string name="tips_popup_audio_hold_body">Hiển thị danh sách bản ghi tìm được từ các nguồn âm thanh đã cấu hình để chọn bản phát.</string>
     <string name="tips_popup_translate_hold_title">Nhấn giữ nút dịch</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Chạm vào từ ngôn ngữ đích trong định nghĩa, liên kết từ điển hoặc ký tự ở tiêu đề để mở mục từ của nó. Dùng nút Quay lại để trở về.</string>
     <string name="tips_popup_selection_title">Chọn văn bản và sao chép câu</string>
     <string name="tips_popup_selection_body">Nhấn giữ văn bản trong mục từ để chọn và sao chép không kèm furigana (cũng điền vào {popup-selection-text}). Biểu tượng sao chép ở đầu trang sao chép cả câu.</string>
-    <string name="tips_more_external_title">Liên kết ngoài</string>
-    <string name="tips_more_external_body">Mặc định tắt. Thêm nút trong cửa sổ bật lên để tìm từ trên Google Hình ảnh và với tiếng Nhật còn có JPDB, Nadeshiko và Immersion Kit.</string>
+    <string name="tips_more_external_title">Nút biểu tượng liên kết ngoài</string>
+    <string name="tips_more_external_body">Mặc định tắt. Thêm các nút biểu tượng trong cửa sổ bật lên để tìm từ trên Google Hình ảnh và với tiếng Nhật còn có JPDB, Nadeshiko và Immersion Kit.</string>
     <string name="tips_more_translation_title">Dịch câu</string>
     <string name="tips_more_translation_body">Mặc định tắt. Thêm nút dịch câu miễn phí trong cửa sổ bật lên và {sentence-translation} tùy chọn cho ghi chú Anki.</string>
     <string name="tips_more_popup_options_title">Tùy chọn cửa sổ bật lên</string>

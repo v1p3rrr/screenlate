@@ -355,6 +355,7 @@ fun ScreenlateNavHost(
                     onOpenPopup = { go(PopupRoute) },
                     onOpenTranslation = { go(TranslationRoute) },
                     onOpenRecognition = { go(RecognitionRoute()) },
+                    onOpenAnki = { go(AnkiRoute()) },
                 )
             }
             composable<LibrariesRoute> { LibrariesScreen(onBack = back) }

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Kafelek Szybkich ustawień i ukrywanie</string>
     <string name="tips_bubble_hide_body">Dodaj kafelek Screenlate do Szybkich ustawień Androida, aby pokazywać lub ukrywać dymek (przytrzymanie otwiera aplikację). Dymek może też automatycznie znikać w wybranych aplikacjach.</string>
     <string name="tips_popup_anki_hold_title">Przytrzymaj ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Dodaje notatkę z przyciętym zrzutem ekranu (lub bez niego, gdy domyślny zrzut jest włączony). Przy istniejącej notatce (📖) otwiera podgląd, aktualizację lub ponowne dodanie.</string>
+    <string name="tips_popup_anki_hold_body">W zależności od ustawień Anki (gdzie można zmienić domyślne zachowanie) dodaje notatkę z przyciętym zrzutem ekranu lub bez niego. Przy istniejącej notatce (📖) otwiera podgląd, aktualizację lub ponowne dodanie.</string>
     <string name="tips_popup_audio_hold_title">Przytrzymaj 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Wyświetla listę nagrań znalezionych w skonfigurowanych źródłach audio, aby wybrać konkretne nagranie.</string>
     <string name="tips_popup_translate_hold_title">Przytrzymaj przycisk tłumaczenia</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Stuknij słowo w języku docelowym w definicji, link słownika lub znak w haśle, aby otworzyć jego wpis. Wrócisz przyciskiem Wstecz.</string>
     <string name="tips_popup_selection_title">Zaznaczanie tekstu i kopiowanie zdania</string>
     <string name="tips_popup_selection_body">Przytrzymaj tekst we wpisie, aby zaznaczyć i skopiować bez furigany (wypełnia też {popup-selection-text}). Ikona kopiowania w nagłówku kopiuje całe zdanie.</string>
-    <string name="tips_more_external_title">Linki zewnętrzne</string>
-    <string name="tips_more_external_body">Domyślnie wyłączone. Dodają w okienku przyciski wyszukiwania słowa w Google Grafice, a dla japońskiego także w JPDB, Nadeshiko i Immersion Kit.</string>
+    <string name="tips_more_external_title">Przyciski ikon linków zewnętrznych</string>
+    <string name="tips_more_external_body">Domyślnie wyłączone. Dodają w okienku przyciski ikon wyszukiwania słowa w Google Grafice, a dla japońskiego także w JPDB, Nadeshiko i Immersion Kit.</string>
     <string name="tips_more_translation_title">Tłumaczenie zdań</string>
     <string name="tips_more_translation_body">Domyślnie wyłączone. Dodaje darmowy przycisk tłumaczenia zdania w okienku oraz opcjonalny znacznik {sentence-translation} dla notatek Anki.</string>
     <string name="tips_more_popup_options_title">Opcje okienka</string>

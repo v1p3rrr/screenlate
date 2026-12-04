@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">快捷设置磁贴与隐藏</string>
     <string name="tips_bubble_hide_body">在 Android 快捷设置中添加 Screenlate 磁贴即可显示或隐藏悬浮球（长按打开应用）。也可在选定应用中自动隐藏悬浮球。</string>
     <string name="tips_popup_anki_hold_title">长按 ➕ / 📖（Anki）</string>
-    <string name="tips_popup_anki_hold_body">添加带裁剪截图的笔记（若已开启默认截图则改为无图添加）。对于已有笔记（📖），可打开查看、更新或强制重复添加菜单。</string>
+    <string name="tips_popup_anki_hold_body">根据 Anki 设置（可在其中更改默认添加行为），添加带或不带裁剪截图的笔记。对于已有笔记（📖），可打开查看、更新或强制重复添加菜单。</string>
     <string name="tips_popup_audio_hold_title">长按 🔊（音频）</string>
     <string name="tips_popup_audio_hold_body">列出所有已配置音频源找到的录音，供您选择播放。</string>
     <string name="tips_popup_translate_hold_title">长按翻译按钮</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">点击释义中的目标语言单词、词典链接或词头汉字即可打开对应词条，按返回键回到上一页。</string>
     <string name="tips_popup_selection_title">选择文本与复制句子</string>
     <string name="tips_popup_selection_body">长按词条中的文字可选中并复制（不含假名注音，同时填充 {popup-selection-text}）。点击顶部复制图标可复制整句。</string>
-    <string name="tips_more_external_title">外部链接</string>
-    <string name="tips_more_external_body">默认关闭。在弹窗中添加 Google 图片搜索按钮，日语还可添加 JPDB、Nadeshiko 和 Immersion Kit。</string>
+    <string name="tips_more_external_title">外部链接图标按钮</string>
+    <string name="tips_more_external_body">默认关闭。在弹窗中添加图标按钮，用于在 Google 图片中搜索单词，日语还可添加到 JPDB、Nadeshiko 和 Immersion Kit。</string>
     <string name="tips_more_translation_title">句子翻译</string>
     <string name="tips_more_translation_body">默认关闭。在弹窗中添加免费句子翻译按钮，并支持为 Anki 笔记提供 {sentence-translation}。</string>
     <string name="tips_more_popup_options_title">弹窗选项</string>

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">ไทล์การตั้งค่าด่วนและการซ่อน</string>
     <string name="tips_bubble_hide_body">เพิ่มไทล์ Screenlate ในการตั้งค่าด่วนของ Android เพื่อแสดงหรือซ่อนลูกบอล (กดค้างเพื่อเปิดแอป) และตั้งค่าซ่อนอัตโนมัติในแอปที่เลือกได้</string>
     <string name="tips_popup_anki_hold_title">กดค้าง ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">เพิ่มโน้ตพร้อมภาพหน้าจอที่ครอป (หรือไม่มีภาพหากเปิดใช้ภาพหน้าจอเริ่มต้น) สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
+    <string name="tips_popup_anki_hold_body">ขึ้นอยู่กับการตั้งค่า Anki (ซึ่งคุณสามารถเปลี่ยนค่าเริ่มต้นได้) เพื่อเพิ่มโน้ตแบบมีหรือไม่มีภาพหน้าจอที่ครอป สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
     <string name="tips_popup_audio_hold_title">กดค้าง 🔊 (เสียง)</string>
     <string name="tips_popup_audio_hold_body">แสดงรายการไฟล์เสียงที่พบจากแหล่งเสียงที่ตั้งค่าไว้เพื่อเลือกเล่นรายการที่ต้องการ</string>
     <string name="tips_popup_translate_hold_title">กดค้างปุ่มแปล</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">แตะคำในภาษาเป้าหมายภายในคำนิยาม ลิงก์พจนานุกรม หรือตัวอักษรในหัวข้อเพื่อเปิดรายการนั้น กดย้อนกลับเพื่อกลับมา</string>
     <string name="tips_popup_selection_title">เลือกข้อความและคัดลอกประโยค</string>
     <string name="tips_popup_selection_body">กดค้างข้อความในรายการเพื่อเลือกและคัดลอกโดยไม่มีฟุริกานะ (และใช้เติม {popup-selection-text}) ปุ่มคัดลอกบนส่วนหัวจะคัดลอกทั้งประโยค</string>
-    <string name="tips_more_external_title">ลิงก์ภายนอก</string>
-    <string name="tips_more_external_body">ปิดไว้โดยค่าเริ่มต้น เพิ่มปุ่มในป๊อปอัปเพื่อค้นหาคำใน Google ค้นรูป และสำหรับภาษาญี่ปุ่นยังมี JPDB, Nadeshiko และ Immersion Kit</string>
+    <string name="tips_more_external_title">ปุ่มไอคอนลิงก์ภายนอก</string>
+    <string name="tips_more_external_body">ปิดไว้โดยค่าเริ่มต้น เพิ่มปุ่มไอคอนในป๊อปอัปเพื่อค้นหาคำใน Google ค้นรูป และสำหรับภาษาญี่ปุ่นยังมี JPDB, Nadeshiko และ Immersion Kit</string>
     <string name="tips_more_translation_title">การแปลประโยค</string>
     <string name="tips_more_translation_body">ปิดไว้โดยค่าเริ่มต้น เพิ่มปุ่มแปลประโยคฟรีในป๊อปอัปและตัวเลือก {sentence-translation} สำหรับโน้ต Anki</string>
     <string name="tips_more_popup_options_title">ตัวเลือกป๊อปอัป</string>

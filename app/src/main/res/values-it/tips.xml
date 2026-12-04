@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Riquadro Impostazioni rapide e nascondi</string>
     <string name="tips_bubble_hide_body">Aggiungi il riquadro di Screenlate alle Impostazioni rapide di Android per mostrare o nascondere la bolla (tieni premuto per aprire l’app). La bolla può anche nascondersi automaticamente in app scelte.</string>
     <string name="tips_popup_anki_hold_title">Tieni premuto ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Aggiunge una nota con schermata ritagliata (o senza se la schermata predefinita è attiva). Su una nota esistente (📖), apre le opzioni per visualizzare, aggiornare o aggiungere comunque.</string>
+    <string name="tips_popup_anki_hold_body">A seconda delle impostazioni Anki (dove puoi cambiare il comportamento predefinito), aggiunge una nota con o senza schermata ritagliata. Su una nota esistente (📖), apre le opzioni per visualizzare, aggiornare o aggiungere comunque.</string>
     <string name="tips_popup_audio_hold_title">Tieni premuto 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Mostra l’elenco delle registrazioni trovate nelle fonti audio configurate per scegliere quale riprodurre.</string>
     <string name="tips_popup_translate_hold_title">Tieni premuto il pulsante di traduzione</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Tocca una parola nella lingua studiata dentro una definizione, un collegamento del dizionario o un carattere del lemma per aprirne la voce. Usa Indietro per tornare.</string>
     <string name="tips_popup_selection_title">Seleziona testo e copia frase</string>
     <string name="tips_popup_selection_body">Tieni premuto il testo in una voce per selezionarlo e copiarlo senza furigana (compila anche {popup-selection-text}). Il pulsante di copia nell’intestazione copia l’intera frase.</string>
-    <string name="tips_more_external_title">Collegamenti esterni</string>
-    <string name="tips_more_external_body">Disattivati per impostazione predefinita. Aggiungono pulsanti nel popup per cercare la parola su Google Immagini e, per il giapponese, su JPDB, Nadeshiko e Immersion Kit.</string>
+    <string name="tips_more_external_title">Pulsanti icona di collegamenti esterni</string>
+    <string name="tips_more_external_body">Disattivati per impostazione predefinita. Aggiungono pulsanti icona nel popup per cercare la parola su Google Immagini e, per il giapponese, su JPDB, Nadeshiko e Immersion Kit.</string>
     <string name="tips_more_translation_title">Traduzione della frase</string>
     <string name="tips_more_translation_body">Disattivata per impostazione predefinita. Aggiunge un pulsante di traduzione gratuita nel popup e {sentence-translation} opzionale per le note Anki.</string>
     <string name="tips_more_popup_options_title">Opzioni popup</string>

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">فوری ترتیبات ٹائل اور چھپانا</string>
     <string name="tips_bubble_hide_body">ببل دکھانے یا چھپانے کے لیے Android فوری ترتیبات میں Screenlate ٹائل شامل کریں (ایپ کھولنے کے لیے دبائے رکھیں)۔ منتخب ایپس میں ببل خودکار چھپ بھی سکتا ہے۔</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 دبائے رکھیں (Anki)</string>
-    <string name="tips_popup_anki_hold_body">کٹے ہوئے اسکرین شاٹ کے ساتھ نوٹ شامل کرتا ہے (یا اس کے بغیر اگر ڈیفالٹ اسکرین شاٹ آن ہو)۔ موجودہ نوٹ (📖) پر دیکھنے، اپڈیٹ کرنے یا پھر بھی شامل کرنے کے اختیارات کھلتے ہیں۔</string>
+    <string name="tips_popup_anki_hold_body">Anki ترتیبات (جہاں آپ ڈیفالٹ رویہ بدل سکتے ہیں) کے مطابق کٹے ہوئے اسکرین شاٹ کے ساتھ یا اس کے بغیر نوٹ شامل کرتا ہے۔ موجودہ نوٹ (📖) پر دیکھنے، اپڈیٹ کرنے یا پھر بھی شامل کرنے کے اختیارات کھلتے ہیں۔</string>
     <string name="tips_popup_audio_hold_title">🔊 دبائے رکھیں (آڈیو)</string>
     <string name="tips_popup_audio_hold_body">ترتیب دیے گئے آڈیو ذرائع میں ملی ریکارڈنگز کی فہرست دکھاتا ہے تاکہ آپ چلائی جانے والی ریکارڈنگ منتخب کریں۔</string>
     <string name="tips_popup_translate_hold_title">ترجمہ بٹن دبائے رکھیں</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">تعریف میں ہدف زبان کے لفظ، لغت کے لنک یا عنوانی حرف پر ٹیپ کر کے اس کا اندراج کھولیں۔ واپسی کے لیے بیک استعمال کریں۔</string>
     <string name="tips_popup_selection_title">متن منتخب کریں اور جملہ کاپی کریں</string>
     <string name="tips_popup_selection_body">فوریگانا کے بغیر منتخب کرنے اور کاپی کرنے کے لیے اندراج میں متن دبائے رکھیں ({popup-selection-text} بھی بھرتا ہے)۔ ہیڈر کا کاپی آئیکن پورا جملہ کاپی کرتا ہے۔</string>
-    <string name="tips_more_external_title">بیرونی روابط</string>
-    <string name="tips_more_external_body">بطور ڈیفالٹ بند۔ Google تصاویر میں اور جاپانی کے لیے JPDB، Nadeshiko اور Immersion Kit میں لفظ تلاش کرنے کے بٹن پاپ اپ میں شامل کرتا ہے۔</string>
+    <string name="tips_more_external_title">بیرونی روابط کے آئیکن بٹن</string>
+    <string name="tips_more_external_body">بطور ڈیفالٹ بند۔ Google تصاویر میں اور جاپانی کے لیے JPDB، Nadeshiko اور Immersion Kit میں لفظ تلاش کرنے کے آئیکن بٹن پاپ اپ میں شامل کرتا ہے۔</string>
     <string name="tips_more_translation_title">جملے کا ترجمہ</string>
     <string name="tips_more_translation_body">بطور ڈیفالٹ بند۔ پاپ اپ میں مفت جملہ ترجمہ بٹن اور Anki نوٹس کے لیے اختیاری {sentence-translation} شامل کرتا ہے۔</string>
     <string name="tips_more_popup_options_title">پاپ اپ اختیارات</string>

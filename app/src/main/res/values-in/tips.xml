@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Ubin Setelan Cepat &amp; menyembunyikan</string>
     <string name="tips_bubble_hide_body">Tambahkan ubin Screenlate ke Setelan Cepat Android untuk menampilkan atau menyembunyikan gelembung (tahan ubin untuk membuka aplikasi). Gelembung juga dapat disembunyikan otomatis di aplikasi tertentu.</string>
     <string name="tips_popup_anki_hold_title">Tahan ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Menambahkan catatan dengan tangkapan layar terpotong (atau tanpa gambar jika tangkapan default aktif). Pada catatan yang sudah ada (📖), membuka opsi lihat, perbarui, atau tetap tambahkan.</string>
+    <string name="tips_popup_anki_hold_body">Bergantung pada setelan Anki (tempat Anda dapat mengubah perilaku default), menambahkan catatan dengan atau tanpa tangkapan layar terpotong. Pada catatan yang sudah ada (📖), membuka opsi lihat, perbarui, atau tetap tambahkan.</string>
     <string name="tips_popup_audio_hold_title">Tahan 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Menampilkan daftar rekaman yang ditemukan dari sumber audio terkonfigurasi agar Anda dapat memilih mana yang diputar.</string>
     <string name="tips_popup_translate_hold_title">Tahan tombol terjemahan</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Ketuk kata bahasa target di dalam definisi, tautan kamus, atau karakter pada kata kepala untuk membuka entrinya. Gunakan Kembali untuk pulang.</string>
     <string name="tips_popup_selection_title">Pilih teks &amp; salin kalimat</string>
     <string name="tips_popup_selection_body">Tahan teks pada entri untuk memilih dan menyalin tanpa furigana (juga mengisi {popup-selection-text}). Ikon salin di header menyalin seluruh kalimat.</string>
-    <string name="tips_more_external_title">Tautan eksternal</string>
-    <string name="tips_more_external_body">Nonaktif secara default. Menambahkan tombol di popup untuk mencari kata di Google Gambar, serta JPDB, Nadeshiko, dan Immersion Kit untuk bahasa Jepang.</string>
+    <string name="tips_more_external_title">Tombol ikon tautan eksternal</string>
+    <string name="tips_more_external_body">Nonaktif secara default. Menambahkan tombol ikon di popup untuk mencari kata di Google Gambar, serta JPDB, Nadeshiko, dan Immersion Kit untuk bahasa Jepang.</string>
     <string name="tips_more_translation_title">Terjemahan kalimat</string>
     <string name="tips_more_translation_body">Nonaktif secara default. Menambahkan tombol terjemahan kalimat gratis di popup dan {sentence-translation} opsional untuk catatan Anki.</string>
     <string name="tips_more_popup_options_title">Opsi popup</string>

@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Hızlı Ayarlar kutucuğu ve gizleme</string>
     <string name="tips_bubble_hide_body">Baloncuğu göstermek veya gizlemek için Android Hızlı Ayarlar’a Screenlate kutucuğunu ekleyin (uygulamayı açmak için basılı tutun). Baloncuk seçili uygulamalarda da otomatik gizlenebilir.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 basılı tutun (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Kırpılmış ekran görüntüsüyle not ekler (varsayılan ekran görüntüsü açıksa görselsiz ekler). Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
+    <string name="tips_popup_anki_hold_body">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsüyle veya görselsiz not ekler. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
     <string name="tips_popup_audio_hold_title">🔊 basılı tutun (Ses)</string>
     <string name="tips_popup_audio_hold_body">Yapılandırılmış ses kaynaklarında bulunan kayıtları listeler ve çalınacak kaydı seçmenizi sağlar.</string>
     <string name="tips_popup_translate_hold_title">Çeviri düğmesini basılı tutun</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Girişini açmak için bir tanımdaki hedef dil kelimesine, sözlük bağlantısına veya madde başı karakterine dokunun. Geri dönmek için Geri tuşunu kullanın.</string>
     <string name="tips_popup_selection_title">Metin seçin ve cümleyi kopyalayın</string>
     <string name="tips_popup_selection_body">Furigana olmadan seçip kopyalamak için maddedeki metni basılı tutun ({popup-selection-text} alanını da doldurur). Başlıktaki kopyalama simgesi tüm cümleyi kopyalar.</string>
-    <string name="tips_more_external_title">Harici bağlantılar</string>
-    <string name="tips_more_external_body">Varsayılan olarak kapalıdır. Açılır pencereye kelimeyi Google Görseller’de, Japonca için ayrıca JPDB, Nadeshiko ve Immersion Kit’te arama düğmeleri ekler.</string>
+    <string name="tips_more_external_title">Harici bağlantı simge düğmeleri</string>
+    <string name="tips_more_external_body">Varsayılan olarak kapalıdır. Açılır pencereye kelimeyi Google Görseller’de, Japonca için ayrıca JPDB, Nadeshiko ve Immersion Kit’te arayan simge düğmeleri ekler.</string>
     <string name="tips_more_translation_title">Cümle çevirisi</string>
     <string name="tips_more_translation_body">Varsayılan olarak kapalıdır. Açılır pencereye ücretsiz cümle çevirisi düğmesi ve Anki notları için isteğe bağlı {sentence-translation} ekler.</string>
     <string name="tips_more_popup_options_title">Açılır pencere seçenekleri</string>

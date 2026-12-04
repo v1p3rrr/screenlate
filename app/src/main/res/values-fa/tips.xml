@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">کاشی تنظیمات سریع و پنهان‌کردن</string>
     <string name="tips_bubble_hide_body">کاشی Screenlate را به تنظیمات سریع Android بیفزایید تا حباب را نشان دهید یا پنهان کنید (نگه‌داشتن برنامه را باز می‌کند). حباب در برنامه‌های انتخاب‌شده نیز می‌تواند خودکار پنهان شود.</string>
     <string name="tips_popup_anki_hold_title">نگه‌داشتن ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">یادداشتی با نماگرفت برش‌خورده می‌افزاید (یا بدون آن اگر نماگرفت پیش‌فرض روشن باشد). روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
+    <string name="tips_popup_anki_hold_body">بسته به تنظیمات Anki (که می‌توان رفتار پیش‌فرض افزودن را در آن تغییر داد)، یادداشتی با یا بدون نماگرفت برش‌خورده می‌افزاید. روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
     <string name="tips_popup_audio_hold_title">نگه‌داشتن 🔊 (صدا)</string>
     <string name="tips_popup_audio_hold_body">فهرست ضبط‌های یافت‌شده در منابع صدای تنظیم‌شده را نشان می‌دهد تا مورد دلخواه را پخش کنید.</string>
     <string name="tips_popup_translate_hold_title">نگه‌داشتن دکمه ترجمه</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">روی واژه زبان مقصد در تعریف، پیوند واژه‌نامه یا نویسه سرواژه ضربه بزنید تا مدخلش باز شود. با بازگشت برگردید.</string>
     <string name="tips_popup_selection_title">انتخاب متن و کپی جمله</string>
     <string name="tips_popup_selection_body">متن مدخل را نگه دارید تا بدون فوریگانا انتخاب و کپی شود (در {popup-selection-text} نیز قرار می‌گیرد). دکمه کپی در سرصفحه کل جمله را کپی می‌کند.</string>
-    <string name="tips_more_external_title">پیوندهای بیرونی</string>
-    <string name="tips_more_external_body">به‌طور پیش‌فرض خاموش است. دکمه‌هایی در پنجره بازشو برای جستجوی واژه در تصاویر Google و برای ژاپنی در JPDB، Nadeshiko و Immersion Kit می‌افزاید.</string>
+    <string name="tips_more_external_title">دکمه‌های آیکونی پیوندهای بیرونی</string>
+    <string name="tips_more_external_body">به‌طور پیش‌فرض خاموش است. دکمه‌های آیکونی در پنجره بازشو برای جستجوی واژه در تصاویر Google و برای ژاپنی در JPDB، Nadeshiko و Immersion Kit می‌افزاید.</string>
     <string name="tips_more_translation_title">ترجمه جمله</string>
     <string name="tips_more_translation_body">به‌طور پیش‌فرض خاموش است. دکمه ترجمه رایگان جمله را در پنجره بازشو و {sentence-translation} اختیاری را برای یادداشت‌های Anki می‌افزاید.</string>
     <string name="tips_more_popup_options_title">گزینه‌های پنجره بازشو</string>

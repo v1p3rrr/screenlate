@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">אריח הגדרות מהירות והסתרה</string>
     <string name="tips_bubble_hide_body">הוסיפו את האריח של Screenlate להגדרות המהירות של Android להצגה או הסתרה של הבועה (לחיצה ארוכה פותחת את האפליקציה). ניתן גם להסתיר אוטומטית באפליקציות נבחרות.</string>
     <string name="tips_popup_anki_hold_title">לחיצה ארוכה על ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">מוסיפה רשומה עם צילום מסך חתוך (או בלעדיו אם צילום מסך כברירת מחדל פעיל). ברשומה קיימת (📖) פותחת אפשרויות להצגה, עדכון או הוספה בכל זאת.</string>
+    <string name="tips_popup_anki_hold_body">בהתאם להגדרות Anki (שם ניתן לשנות את ברירת המחדל להוספה), מוסיפה רשומה עם צילום מסך חתוך או בלעדיו. ברשומה קיימת (📖) פותחת אפשרויות להצגה, עדכון או הוספה בכל זאת.</string>
     <string name="tips_popup_audio_hold_title">לחיצה ארוכה על 🔊 (שמע)</string>
     <string name="tips_popup_audio_hold_body">מציגה רשימת הקלטות שנמצאו ממקורות השמע המוגדרים לבחירה איזו הקלטה לנגן.</string>
     <string name="tips_popup_translate_hold_title">לחיצה ארוכה על כפתור התרגום</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">הקשה על מילה בשפת היעד בתוך פירוש, קישור מילון או תו בכותרת הערך פותחת את הערך שלה. חזרו באמצעות כפתור חזרה.</string>
     <string name="tips_popup_selection_title">בחירת טקסט והעתקת משפט</string>
     <string name="tips_popup_selection_body">לחיצה ארוכה על טקסט בערך מאפשרת בחירה והעתקה ללא פוריגאנה (וממלאת גם את {popup-selection-text}). כפתור ההעתקה בכותרת מעתיק את המשפט המלא.</string>
-    <string name="tips_more_external_title">קישורים חיצוניים</string>
-    <string name="tips_more_external_body">כבוי כברירת מחדל. מוסיף כפתורים בחלון הקופץ לחיפוש המילה ב-Google תמונות, וביפנית גם ב-JPDB, Nadeshiko ו-Immersion Kit.</string>
+    <string name="tips_more_external_title">כפתורי סמל של קישורים חיצוניים</string>
+    <string name="tips_more_external_body">כבוי כברירת מחדל. מוסיף כפתורי סמל בחלון הקופץ לחיפוש המילה ב-Google תמונות, וביפנית גם ב-JPDB, Nadeshiko ו-Immersion Kit.</string>
     <string name="tips_more_translation_title">תרגום משפטים</string>
     <string name="tips_more_translation_body">כבוי כברירת מחדל. מוסיף כפתור תרגום משפט חינמי בחלון הקופץ ו-{sentence-translation} אופציונלי לרשומות Anki.</string>
     <string name="tips_more_popup_options_title">אפשרויות חלון קופץ</string>

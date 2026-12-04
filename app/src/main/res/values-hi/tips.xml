@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">त्वरित सेटिंग्स टाइल और छिपाना</string>
     <string name="tips_bubble_hide_body">बबल दिखाने या छिपाने के लिए Android त्वरित सेटिंग्स में Screenlate टाइल जोड़ें (ऐप खोलने के लिए दबाए रखें)। चुने हुए ऐप्स में बबल अपने आप छिप भी सकता है।</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 दबाए रखें (Anki)</string>
-    <string name="tips_popup_anki_hold_body">क्रॉप किए गए स्क्रीनशॉट के साथ नोट जोड़ता है (या डिफ़ॉल्ट स्क्रीनशॉट चालू होने पर बिना स्क्रीनशॉट के)। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
+    <string name="tips_popup_anki_hold_body">Anki सेटिंग्स (जहाँ आप डिफ़ॉल्ट व्यवहार बदल सकते हैं) के आधार पर क्रॉप किए गए स्क्रीनशॉट के साथ या बिना नोट जोड़ता है। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
     <string name="tips_popup_audio_hold_title">🔊 दबाए रखें (ऑडियो)</string>
     <string name="tips_popup_audio_hold_body">कॉन्फ़िगर किए गए ऑडियो स्रोतों में मिली रिकॉर्डिंग की सूची दिखाता है ताकि आप चुन सकें कि किसे चलाना है।</string>
     <string name="tips_popup_translate_hold_title">अनुवाद बटन दबाए रखें</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">परिभाषा में लक्ष्य भाषा के शब्द, शब्दकोश लिंक या शीर्षक अक्षर की प्रविष्टि खोलने के लिए उस पर टैप करें। वापस आने के लिए बैक दबाएँ।</string>
     <string name="tips_popup_selection_title">टेक्स्ट चुनें और वाक्य कॉपी करें</string>
     <string name="tips_popup_selection_body">फ़ुरिगाना के बिना चुनने और कॉपी करने के लिए प्रविष्टि में टेक्स्ट दबाए रखें ({popup-selection-text} भी भरता है)। हेडर का कॉपी आइकन पूरा वाक्य कॉपी करता है।</string>
-    <string name="tips_more_external_title">बाहरी लिंक</string>
-    <string name="tips_more_external_body">डिफ़ॉल्ट रूप से बंद। Google छवियों में और जापानी के लिए JPDB, Nadeshiko व Immersion Kit में शब्द खोजने के बटन पॉप-अप में जोड़ता है।</string>
+    <string name="tips_more_external_title">बाहरी लिंक आइकन बटन</string>
+    <string name="tips_more_external_body">डिफ़ॉल्ट रूप से बंद। Google छवियों में और जापानी के लिए JPDB, Nadeshiko व Immersion Kit में शब्द खोजने के आइकन बटन पॉप-अप में जोड़ता है।</string>
     <string name="tips_more_translation_title">वाक्य अनुवाद</string>
     <string name="tips_more_translation_body">डिफ़ॉल्ट रूप से बंद। पॉप-अप में निःशुल्क वाक्य अनुवाद बटन और Anki नोट्स के लिए वैकल्पिक {sentence-translation} जोड़ता है।</string>
     <string name="tips_more_popup_options_title">पॉप-अप विकल्प</string>

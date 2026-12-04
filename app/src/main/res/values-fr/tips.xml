@@ -15,7 +15,7 @@
     <string name="tips_bubble_hide_title">Tuile de réglages rapides et masquage</string>
     <string name="tips_bubble_hide_body">Ajoutez la tuile Screenlate aux réglages rapides d’Android pour afficher ou masquer la bulle (maintenez-la pour ouvrir l’appli). La bulle peut aussi se masquer automatiquement dans certaines applis.</string>
     <string name="tips_popup_anki_hold_title">Maintenir ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Ajoute une note avec une capture recadrée (ou sans capture si celle par défaut est activée). Sur une note existante (📖), ouvre les options pour voir, mettre à jour ou ajouter quand même.</string>
+    <string name="tips_popup_anki_hold_body">Selon les paramètres Anki (où vous pouvez modifier le comportement par défaut), ajoute une note avec ou sans capture recadrée. Sur une note existante (📖), ouvre les options pour voir, mettre à jour ou ajouter quand même.</string>
     <string name="tips_popup_audio_hold_title">Maintenir 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Affiche la liste des enregistrements trouvés parmi vos sources audio afin de choisir celui à lire.</string>
     <string name="tips_popup_translate_hold_title">Maintenir le bouton de traduction</string>
@@ -30,8 +30,8 @@
     <string name="tips_popup_links_body">Touchez un mot de la langue étudiée dans une définition, un lien de dictionnaire ou un caractère du mot-vedette pour ouvrir son entrée. Utilisez Retour pour revenir.</string>
     <string name="tips_popup_selection_title">Sélectionner du texte et copier la phrase</string>
     <string name="tips_popup_selection_body">Maintenez le texte d’une entrée pour le sélectionner et le copier sans furigana (remplit aussi {popup-selection-text}). Le bouton copier de l’en-tête copie la phrase entière.</string>
-    <string name="tips_more_external_title">Liens externes</string>
-    <string name="tips_more_external_body">Désactivé par défaut. Ajoute des boutons dans la fenêtre contextuelle pour chercher le mot sur Google Images et, en japonais, sur JPDB, Nadeshiko et Immersion Kit.</string>
+    <string name="tips_more_external_title">Boutons d’icône de liens externes</string>
+    <string name="tips_more_external_body">Désactivés par défaut. Ajoutent des boutons d’icône dans la fenêtre contextuelle pour chercher le mot sur Google Images et, en japonais, sur JPDB, Nadeshiko et Immersion Kit.</string>
     <string name="tips_more_translation_title">Traduction de phrase</string>
     <string name="tips_more_translation_body">Désactivé par défaut. Ajoute un bouton de traduction gratuite dans la fenêtre contextuelle et {sentence-translation} en option pour les notes Anki.</string>
     <string name="tips_more_popup_options_title">Options de la fenêtre contextuelle</string>
