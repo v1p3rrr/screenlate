@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Podle nastavení Anki (kde lze změnit výchozí chování) umožní zvolit oříznutý snímek obrazovky, audio věty nebo přidání bez příloh. U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
     <string name="tips_more_sentence_audio_body">Ve výchozím nastavení vypnuto. Zaznamenává přehrávání ze zařízení do vyrovnávací paměti s editorem vlny ve vyskakovacím okně pro {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Záznam audia věty</string>
+    <string name="tips_more_video_auto_pause_title">Automatické pozastavení videa</string>
+    <string name="tips_more_video_auto_pause_body">Ve výchozím nastavení vypnuto. Pozastaví přehrávání videa v popředí při vytažení bubliny od okraje a obnoví jej po návratu k okraji.</string>
     <string name="tips_more_background_title">Pokud bublina sama mizí</string>
     <string name="tips_more_background_body">Pokud se plovoucí bublina sama zavírá a je nutné znovu zapínat přístupnost, zkontrolujte «Práce na pozadí»: optimalizaci baterie, automatické spuštění a trvalé oznámení.</string>
     <string name="first_run_intro_title">Jak Screenlate funguje</string>

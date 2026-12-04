@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Az Anki-beállításoktól függően (ahol az alapértelmezett viselkedés módosítható) körbevágott képernyőkép, mondathang vagy melléklet nélküli hozzáadás választható. Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
     <string name="tips_more_sentence_audio_body">Alapértelmezés szerint ki van kapcsolva. A készülék lejátszását gyűrűpufferbe rögzíti, felugró hullámforma-szerkesztővel a {sentence-audio} mezőhöz.</string>
     <string name="tips_more_sentence_audio_title">Mondathang rögzítése</string>
+    <string name="tips_more_video_auto_pause_title">Automatikus videószünet</string>
+    <string name="tips_more_video_auto_pause_body">Alapértelmezés szerint ki van kapcsolva. Szünetelteti az előtérben futó videót a gomb szélről való lehúzásakor, és folytatja a szélre visszahelyezéskor.</string>
     <string name="tips_more_background_title">Ha a buborék eltűnik</string>
     <string name="tips_more_background_body">Ha a lebegő buborék magától bezárul, és újra be kell kapcsolni a kisegítő lehetőségeket, ellenőrizze a «Háttérmunka» beállításait: akkumulátor-optimalizálás, automatikus indítás és állandó értesítés.</string>
     <string name="first_run_intro_title">Hogyan működik a Screenlate</string>

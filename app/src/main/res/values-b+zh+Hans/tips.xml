@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">根据 Anki 设置（可在其中更改默认添加行为），可选择附带裁剪截图、句子音频或无附件添加笔记。对于已有笔记（📖），可打开查看、更新或强制重复添加菜单。</string>
     <string name="tips_more_sentence_audio_body">默认关闭。将设备播放音频录制到环形缓冲区，并在弹窗内通过波形编辑器裁剪后填入 {sentence-audio}。</string>
     <string name="tips_more_sentence_audio_title">句子音频录制</string>
+    <string name="tips_more_video_auto_pause_title">视频自动暂停</string>
+    <string name="tips_more_video_auto_pause_body">默认关闭。从边缘拉出悬浮球时暂停前台视频播放，停靠回边缘时继续播放。</string>
     <string name="tips_more_background_title">如果悬浮球自动消失</string>
     <string name="tips_more_background_body">如果悬浮球自行关闭且需要重新开启无障碍权限，请检查“后台运行”中的电池优化、自启动和常驻通知。</string>
     <string name="first_run_intro_title">Screenlate 工作方式</string>

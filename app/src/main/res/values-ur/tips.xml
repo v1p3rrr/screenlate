@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Anki ترتیبات (جہاں آپ ڈیفالٹ رویہ بدل سکتے ہیں) کے مطابق کٹے ہوئے اسکرین شاٹ، جملہ آڈیو یا بغیر منسلکات کے شامل کرنے کے اختیارات دکھاتا ہے۔ موجودہ نوٹ (📖) پر دیکھنے، اپڈیٹ کرنے یا پھر بھی شامل کرنے کے اختیارات کھلتے ہیں۔</string>
     <string name="tips_more_sentence_audio_body">بطور ڈیفالٹ بند۔ {sentence-audio} کے لیے پاپ اپ کے اندر ویو فارم ایڈیٹر کے ساتھ ڈیوائس پلے بیک کو رولنگ بفر میں ریکارڈ کرتا ہے۔</string>
     <string name="tips_more_sentence_audio_title">جملہ آڈیو ریکارڈنگ</string>
+    <string name="tips_more_video_auto_pause_title">ویڈیو آٹو پاز</string>
+    <string name="tips_more_video_auto_pause_body">بطور ڈیفالٹ بند۔ کنارے سے ببل کھینچنے پر پیش منظر کی ویڈیو روکتا ہے اور کنارے واپس رکھنے پر دوبارہ چلاتا ہے۔</string>
     <string name="tips_more_background_title">اگر ببل خود بخود غائب ہو جائے</string>
     <string name="tips_more_background_body">اگر تیرتا ہوا ببل خود بخود بند ہو جائے اور ایکسیسبیلٹی دوبارہ آن کرنی پڑے تو «پسِ منظر میں کام» دیکھیں: بیٹری آپٹیمائزیشن، آٹو اسٹارٹ اور مستقل اطلاع۔</string>
     <string name="first_run_intro_title">Screenlate کیسے کام کرتا ہے</string>
