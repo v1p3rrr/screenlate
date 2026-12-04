@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">חפשו טקסט מסומן דרך תפריט הבחירה של Android (\"חיפוש ב-Screenlate\") או שתפו תמונה אל Screenlate לסריקה וחיתוך בלשונית המצלמה.</string>
     <string name="tips_more_recognition_title">זיהוי טקסט</string>
     <string name="tips_more_recognition_body">אם טקסט קטן, רקע עמוס או מסכי דיו אלקטרוני מזוהים פחות טוב, בדקו בהגדרות זיהוי טקסט את המנועים, חיזוק טקסט קטן ומצבי טקסט אפליקציות.</string>
+    <string name="tips_bubble_hold_body_audio">לחיצה ארוכה על הבועה פותחת מעבר בין עד 3 שפות מסומנות בכוכב, העתקת פסקה או כל הטקסט, התחלה או עצירה של הקלטת שמע משפט, או פתיחת Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">בהתאם להגדרות Anki (שם ניתן לשנות את ברירת המחדל להוספה), מאפשרת לבחור צילום מסך חתוך, שמע משפט או ללא קבצים מצורפים. ברשומה קיימת (📖) פותחת אפשרויות להצגה, עדכון או הוספה בכל זאת.</string>
+    <string name="tips_more_sentence_audio_body">כבוי כברירת מחדל. מקליט שמע המתנגן במכשיר למאגר מתגלגל עם עורך גל בתוך החלון הקופץ עבור {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">הקלטת שמע משפטים</string>
     <string name="tips_more_background_title">אם הבועה נעלמת מעצמה</string>
     <string name="tips_more_background_body">אם הבועה הצפה נסגרת מעצמה ויש להפעיל מחדש את הנגישות, בדקו את «עבודה ברקע»: אופטימיזציית סוללה, הפעלה אוטומטית והתראה קבועה.</string>
     <string name="first_run_intro_title">איך Screenlate עובד</string>

@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Keress kijelölt szöveget az Android kijelölési menüjéből („Keresés a Screenlate-ben”), vagy ossz meg képet a Screenlate-tel a Kamera lapon történő szkenneléshez és vágáshoz.</string>
     <string name="tips_more_recognition_title">Szövegfelismerés</string>
     <string name="tips_more_recognition_body">Ha az apró szöveg, a zsúfolt háttér vagy az e-ink kijelzők felismerése gyenge, nézd meg a Szövegfelismerés beállításaiban a motorokat, a kis szöveg erősítést és az alkalmazásszöveg-módokat.</string>
+    <string name="tips_bubble_hold_body_audio">Tartsd nyomva a gombot akár 3 csillagozott nyelv váltásához, a bekezdés vagy a teljes szöveg másolásához, a mondathang-rögzítés indításához/leállításához, illetve a Screenlate megnyitásához.</string>
+    <string name="tips_popup_anki_hold_body_audio">Az Anki-beállításoktól függően (ahol az alapértelmezett viselkedés módosítható) körbevágott képernyőkép, mondathang vagy melléklet nélküli hozzáadás választható. Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
+    <string name="tips_more_sentence_audio_body">Alapértelmezés szerint ki van kapcsolva. A készülék lejátszását gyűrűpufferbe rögzíti, felugró hullámforma-szerkesztővel a {sentence-audio} mezőhöz.</string>
+    <string name="tips_more_sentence_audio_title">Mondathang rögzítése</string>
     <string name="tips_more_background_title">Ha a buborék eltűnik</string>
     <string name="tips_more_background_body">Ha a lebegő buborék magától bezárul, és újra be kell kapcsolni a kisegítő lehetőségeket, ellenőrizze a «Háttérmunka» beállításait: akkumulátor-optimalizálás, automatikus indítás és állandó értesítés.</string>
     <string name="first_run_intro_title">Hogyan működik a Screenlate</string>

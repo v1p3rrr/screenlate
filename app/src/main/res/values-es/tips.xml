@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Busca texto seleccionado desde el menú de Android («Buscar en Screenlate») o comparte cualquier imagen con Screenlate para analizarla y recortarla en la pestaña Cámara.</string>
     <string name="tips_more_recognition_title">Reconocimiento de texto</string>
     <string name="tips_more_recognition_body">Si el texto pequeño, los fondos complejos o las pantallas e-ink se reconocen mal, revisa en los ajustes de Reconocimiento de texto los motores, el refuerzo de texto pequeño y los modos de texto de aplicaciones.</string>
+    <string name="tips_bubble_hold_body_audio">Mantén pulsada la burbuja para cambiar entre hasta 3 idiomas favoritos, copiar el párrafo bajo la mira o todo el texto, iniciar o detener la grabación de audio de frases o abrir Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">Según los ajustes de Anki (donde puedes cambiar el comportamiento por defecto), permite elegir captura recortada, audio de frase o sin adjuntos. En una nota existente (📖), abre opciones para verla, actualizarla o añadirla igualmente.</string>
+    <string name="tips_more_sentence_audio_body">Desactivada por defecto. Graba la reproducción del dispositivo en un búfer con editor de forma de onda en la ventana emergente para {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Grabación de audio de frases</string>
     <string name="tips_more_background_title">Si la burbuja desaparece</string>
     <string name="tips_more_background_body">Si la burbuja flotante se cierra sola y hay que volver a activar la accesibilidad, revisa «Trabajo en segundo plano»: optimización de batería, inicio automático y la notificación persistente.</string>
     <string name="first_run_intro_title">Cómo funciona Screenlate</string>

@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Schlage markierten Text über das Android-Auswahlmenü („In Screenlate nachschlagen“) nach oder teile ein Bild mit Screenlate, um es im Tab „Kamera“ zu scannen und zuzuschneiden.</string>
     <string name="tips_more_recognition_title">Texterkennung</string>
     <string name="tips_more_recognition_body">Wenn kleiner Text, unruhige Hintergründe oder E-Ink-Displays schlecht erkannt werden, prüfe in den Einstellungen für Texterkennung die Engines, OCR-Verstärkung und App-Text-Modi.</string>
+    <string name="tips_bubble_hold_body_audio">Halte die Blase gedrückt, um zwischen bis zu 3 favorisierten Sprachen zu wechseln, den Absatz unter dem Zielpunkt oder den ganzen Text zu kopieren, die Satzaudio-Aufnahme zu starten/stoppen oder Screenlate zu öffnen.</string>
+    <string name="tips_popup_anki_hold_body_audio">Je nach Anki-Einstellungen (wo sich das Standardverhalten ändern lässt) bietet es Optionen für zugeschnittenen Screenshot, Satzaudio oder ohne Anhänge. Bei einer vorhandenen Notiz (📖) öffnet sich ein Menü zum Ansehen, Aktualisieren oder erneuten Hinzufügen.</string>
+    <string name="tips_more_sentence_audio_body">Standardmäßig aus. Zeichnet die Gerätewiedergabe in einen Puffer mit Wellenform-Editor im Popup für {sentence-audio} auf.</string>
+    <string name="tips_more_sentence_audio_title">Satzaudio-Aufnahme</string>
     <string name="tips_more_background_title">Wenn die Blase verschwindet</string>
     <string name="tips_more_background_body">Wenn sich die schwebende Blase von selbst schließt und die Bedienungshilfe neu aktiviert werden muss, prüfe «Hintergrundaktivität»: Akkuoptimierung, Autostart und die dauerhafte Benachrichtigung.</string>
     <string name="first_run_intro_title">So funktioniert Screenlate</string>

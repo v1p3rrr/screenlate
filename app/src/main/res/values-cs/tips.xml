@@ -40,6 +40,10 @@
     <string name="tips_more_other_apps_body">Vyhledejte označený text přes nabídku výběru Androidu („Vyhledat ve Screenlate“) nebo sdílejte obrázek do Screenlate pro skenování a oříznutí na kartě Fotoaparát.</string>
     <string name="tips_more_recognition_title">Rozpoznávání textu</string>
     <string name="tips_more_recognition_body">Pokud se drobný text, složité pozadí nebo displeje e-ink rozpoznávají špatně, zkontrolujte v nastavení Rozpoznávání textu enginy, zesílení drobného textu a režimy textu aplikací.</string>
+    <string name="tips_bubble_hold_body_audio">Podržením bubliny můžete přepínat až mezi 3 oblíbenými jazyky, zkopírovat odstavec nebo celý text, spustit či zastavit záznam audia věty nebo otevřít Screenlate.</string>
+    <string name="tips_popup_anki_hold_body_audio">Podle nastavení Anki (kde lze změnit výchozí chování) umožní zvolit oříznutý snímek obrazovky, audio věty nebo přidání bez příloh. U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
+    <string name="tips_more_sentence_audio_body">Ve výchozím nastavení vypnuto. Zaznamenává přehrávání ze zařízení do vyrovnávací paměti s editorem vlny ve vyskakovacím okně pro {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_title">Záznam audia věty</string>
     <string name="tips_more_background_title">Pokud bublina sama mizí</string>
     <string name="tips_more_background_body">Pokud se plovoucí bublina sama zavírá a je nutné znovu zapínat přístupnost, zkontrolujte «Práce na pozadí»: optimalizaci baterie, automatické spuštění a trvalé oznámení.</string>
     <string name="first_run_intro_title">Jak Screenlate funguje</string>
