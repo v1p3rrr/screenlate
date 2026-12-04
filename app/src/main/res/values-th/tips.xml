@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">ขึ้นอยู่กับการตั้งค่า Anki (ซึ่งคุณสามารถเปลี่ยนค่าเริ่มต้นได้) โดยเลือกแนบภาพหน้าจอที่ครอป เสียงประโยค หรือไม่แนบไฟล์ได้ สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
     <string name="tips_more_sentence_audio_body">ปิดไว้โดยค่าเริ่มต้น บันทึกเสียงที่เล่นบนอุปกรณ์ลงบัฟเฟอร์พร้อมตัวแก้ไขคลื่นเสียงในป๊อปอัปสำหรับ {sentence-audio}</string>
     <string name="tips_more_sentence_audio_title">การบันทึกเสียงประโยค</string>
+    <string name="tips_more_video_auto_pause_title">หยุดวิดีโอชั่วคราวอัตโนมัติ</string>
+    <string name="tips_more_video_auto_pause_body">ปิดไว้โดยค่าเริ่มต้น หยุดเล่นวิดีโอเบื้องหน้าชั่วคราวเมื่อดึงลูกบอลออกจากขอบ และเล่นต่อเมื่อนำกลับไปชิดขอบ</string>
     <string name="tips_more_background_title">หากฟองลอยหายไปเอง</string>
     <string name="tips_more_background_body">หากฟองลอยปิดตัวเองและต้องเปิดการช่วยการเข้าถึงใหม่ ให้ตรวจสอบ «การทำงานเบื้องหลัง»: การเพิ่มประสิทธิภาพแบตเตอรี่ การเริ่มอัตโนมัติ และการแจ้งเตือนแบบถาวร</string>
     <string name="first_run_intro_title">Screenlate ทำงานอย่างไร</string>

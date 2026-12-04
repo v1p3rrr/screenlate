@@ -124,7 +124,7 @@
 ## Tips & gestures screen (2026-12-05)
 
 - Added `FirstRunIntroScreen` (`FirstRunIntroCatalog` + `WelcomeIllustrationBox` in `TipAnimations.kt`), shown once on first launch before language selection (`FirstRunIntroRoute` → `FirstRunRoute`), summarizing Screenlate's pop-up dictionary workflow in four compact blocks with lightweight animations and static `LocalEInk` diagrams.
-- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, background work troubleshooting, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`, `Background work`, `Anki`, and `Audio` on API 29+).
+- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, background work troubleshooting, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`, `Background work`, `Anki`, and `Audio` for sentence audio recording and video auto-pause).
 - Added the `?` (`ic_help`) action button to the top bar of `HomeScreen` and `SettingsScreen` (positioned on the far right in Settings, to the right of Search and Reset) wired via `TipsRoute` in `ScreenlateNavHost`.
 - Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, updated `FirstRunRequestTest`, and documentation in [docs/usage.md](../docs/usage.md).
 

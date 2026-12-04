@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Anki 設定（既定の動作を変更可能）に応じて、トリミングしたスクリーンショットや文音声の添付有無を選んで追加できます。既存ノート（📖）では表示・更新・強制追加を選べます。</string>
     <string name="tips_more_sentence_audio_body">初期設定ではオフです。端末の再生音声をバッファに録音し、ポップアップ内の波形エディタで編集して {sentence-audio} に添付できます。</string>
     <string name="tips_more_sentence_audio_title">文音声の録音</string>
+    <string name="tips_more_video_auto_pause_title">動画の自動一時停止</string>
+    <string name="tips_more_video_auto_pause_body">初期設定ではオフです。端からバブルを引き出すと再生中の動画を一時停止し、端に戻すと再開します。</string>
     <string name="tips_more_background_title">バブルが消える場合</string>
     <string name="tips_more_background_body">フローティングバブルが勝手に閉じてユーザー補助の再有効化が必要になる場合は、「バックグラウンド動作」のバッテリー最適化・自動起動・常駐通知を確認してください。</string>
     <string name="first_run_intro_title">Screenlate のしくみ</string>

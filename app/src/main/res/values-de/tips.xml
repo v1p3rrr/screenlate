@@ -44,6 +44,8 @@
     <string name="tips_popup_anki_hold_body_audio">Je nach Anki-Einstellungen (wo sich das Standardverhalten ändern lässt) bietet es Optionen für zugeschnittenen Screenshot, Satzaudio oder ohne Anhänge. Bei einer vorhandenen Notiz (📖) öffnet sich ein Menü zum Ansehen, Aktualisieren oder erneuten Hinzufügen.</string>
     <string name="tips_more_sentence_audio_body">Standardmäßig aus. Zeichnet die Gerätewiedergabe in einen Puffer mit Wellenform-Editor im Popup für {sentence-audio} auf.</string>
     <string name="tips_more_sentence_audio_title">Satzaudio-Aufnahme</string>
+    <string name="tips_more_video_auto_pause_title">Video-Autopause</string>
+    <string name="tips_more_video_auto_pause_body">Standardmäßig aus. Pausiert die Videowiedergabe im Vordergrund beim Herausziehen der Blase und setzt sie beim Andocken wieder fort.</string>
     <string name="tips_more_background_title">Wenn die Blase verschwindet</string>
     <string name="tips_more_background_body">Wenn sich die schwebende Blase von selbst schließt und die Bedienungshilfe neu aktiviert werden muss, prüfe «Hintergrundaktivität»: Akkuoptimierung, Autostart und die dauerhafte Benachrichtigung.</string>
     <string name="first_run_intro_title">So funktioniert Screenlate</string>

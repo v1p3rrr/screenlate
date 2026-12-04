@@ -53,7 +53,7 @@ class TipsCatalogTest {
     }
 
     @Test
-    fun `settings targets include anki and audio when sentence audio is included`() {
+    fun `settings targets include anki and audio`() {
         val withoutAudio = TipsCatalog.sections(includeSentenceAudio = false)
             .flatMap { it.items }
             .mapNotNull { it.target }
@@ -65,6 +65,7 @@ class TipsCatalogTest {
             TipTarget.RECOGNITION,
             TipTarget.BACKGROUND,
             TipTarget.ANKI,
+            TipTarget.AUDIO,
         )
 
         val withAudio = TipsCatalog.sections(includeSentenceAudio = true)
