@@ -73,12 +73,68 @@ var AudioEditor = (() => {
     let suppressClickButton = null;
     let lastFitWidth = 0;
     let lastFitHeight = 0;
+    let hasHostBounds = false;
+    let hostGeneration = 0;
+    let hostMaxWidth = 0;
+    let hostMaxHeight = 0;
+    let hostTargetWidth = 0;
+    let hostTargetHeight = 0;
     let awaitingHostResize = false;
     let resizeSettleTimeout = null;
 
     function resetFitCache() {
         lastFitWidth = 0;
         lastFitHeight = 0;
+    }
+
+    function beginHostResizeWait() {
+        resetFitCache();
+        awaitingHostResize = true;
+        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+        resizeSettleTimeout = setTimeout(() => {
+            resizeSettleTimeout = null;
+            awaitingHostResize = false;
+            if (state.isOpen && !state.collapsed) reportPreferredSize();
+        }, 180);
+    }
+
+    function applyHostBoundsClasses() {
+        if (!editor || !hasHostBounds) return;
+        editor.classList.toggle('sl-short-window', !state.expanded && hostMaxHeight > 420 && hostMaxHeight <= 520);
+        editor.classList.toggle('sl-tiny-window', hostMaxHeight > 0 && hostMaxHeight <= 420);
+    }
+
+    function setHostBounds(generation, maxWidth, maxHeight, targetWidth, targetHeight, expanded) {
+        hasHostBounds = true;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            document.documentElement.dataset.editorHostBounds = 'true';
+        }
+        hostGeneration = Number(generation) || 0;
+        hostMaxWidth = Number(maxWidth) || 0;
+        hostMaxHeight = Number(maxHeight) || 0;
+        if (typeof targetWidth === 'boolean') {
+            expanded = targetWidth;
+            targetWidth = hostMaxWidth;
+            targetHeight = hostMaxHeight;
+        }
+        hostTargetWidth = Number(targetWidth) || hostMaxWidth;
+        hostTargetHeight = Number(targetHeight) || hostMaxHeight;
+        if (expanded !== undefined) state.expanded = Boolean(expanded);
+        resetFitCache();
+        applyHostBoundsClasses();
+        const w = typeof window !== 'undefined' ? window.innerWidth : 0;
+        const h = typeof window !== 'undefined' ? window.innerHeight : 0;
+        const sizeMismatch = w > 0 && h > 0 &&
+            ((hostTargetWidth > 0 && Math.abs(w - hostTargetWidth) > 6) ||
+             (hostTargetHeight > 0 && Math.abs(h - hostTargetHeight) > 6));
+        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+        resizeSettleTimeout = null;
+        if (sizeMismatch) {
+            beginHostResizeWait();
+        } else {
+            awaitingHostResize = false;
+        }
+        if (state.isOpen && !state.collapsed) render();
     }
 
     function escapeHtml(value) {
@@ -108,6 +164,7 @@ var AudioEditor = (() => {
     function hideTooltip() {
         if (tooltipTimeout !== null) clearTimeout(tooltipTimeout);
         tooltipTimeout = null;
+        suppressClickButton = null;
         const tip = document.getElementById('sl-tooltip');
         if (tip) tip.hidden = true;
     }
@@ -116,8 +173,11 @@ var AudioEditor = (() => {
         const text = button && button.getAttribute('aria-label');
         const tip = document.getElementById('sl-tooltip');
         if (!editor || !tip || !text) return;
-        hideTooltip();
+        if (tooltipTimeout !== null) clearTimeout(tooltipTimeout);
+        tooltipTimeout = null;
         tip.textContent = text;
+        tip.style.left = '0px';
+        tip.style.top = '0px';
         tip.hidden = false;
         const editorRect = editor.getBoundingClientRect();
         const btnRect = button.getBoundingClientRect();
@@ -175,7 +235,10 @@ var AudioEditor = (() => {
     function send(action, payload = {}) {
         if (!state.isOpen || (!window.ScreenlateBridge || !window.ScreenlateBridge.onAudioEditorCommand)) return false;
         const presentationActions = ['expand', 'collapse', 'drag', 'fit'];
-        if (['exporting', 'opening'].includes(state.phase) && !['ready', 'cancel', 'without', ...presentationActions].includes(action)) return false;
+        const openingAllowed = ['ready', 'cancel', 'without', 'settings', ...presentationActions];
+        const exportingAllowed = ['cancel', 'without', ...presentationActions];
+        if (state.phase === 'opening' && !openingAllowed.includes(action)) return false;
+        if (state.phase === 'exporting' && !exportingAllowed.includes(action)) return false;
         const needsEdit = ['edit', 'play', 'seek', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action);
         const edit = needsEdit ? {
             selection: [Math.round(state.a), Math.round(state.b)],
@@ -350,6 +413,17 @@ var AudioEditor = (() => {
         return Math.max(0, (totalSelected - cutsTotal) / state.sampleRate);
     }
 
+    function roundedOutputFrames() {
+        const a = Math.round(state.a);
+        const b = Math.round(state.b);
+        if (b <= a) return 0;
+        const roundedCuts = normalizedCuts(a, b)
+            .map(c => [Math.max(a, Math.round(c[0])), Math.min(b, Math.round(c[1]))])
+            .filter(c => c[1] > c[0]);
+        const cutsTotal = roundedCuts.reduce((acc, c) => acc + (c[1] - c[0]), 0);
+        return Math.max(0, (b - a) - cutsTotal);
+    }
+
     function requestWaveform() {
         if (!editable()) return;
         const range = [Math.floor(state.view), Math.min(state.sourceEnd, Math.ceil(state.view + state.width))];
@@ -506,6 +580,7 @@ var AudioEditor = (() => {
         requestWaveform();
 
         editor.classList.toggle('sl-expanded', state.expanded);
+        applyHostBoundsClasses();
         editor.hidden = state.collapsed;
         if (pill) pill.hidden = !state.collapsed;
         document.documentElement.dataset.editorCollapsed = state.collapsed ? 'true' : 'false';
@@ -646,96 +721,7 @@ var AudioEditor = (() => {
         reportPreferredSize();
         requestAnimationFrame(() => {
             updateScrollbar();
-            reportPreferredSize();
         });
-    }
-
-    function rowIntrinsicWidth(row) {
-        if (!row || row.hidden || typeof getComputedStyle !== 'function') return 0;
-        const rs = getComputedStyle(row);
-        if (rs.display === 'none') return 0;
-        let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0);
-        let count = 0;
-        for (const child of row.children) {
-            if (child.hidden) continue;
-            const cs = getComputedStyle(child);
-            if (cs.display === 'none') continue;
-            let w;
-            if (child.classList.contains('sl-head-titles')) {
-                const titleEl = document.getElementById('sl-editor-title');
-                w = titleEl ? Math.min(180, Math.max(120, titleEl.scrollWidth || 0)) : 140;
-            } else {
-                w = child.getBoundingClientRect().width;
-            }
-            sum += w;
-            if (count > 0) {
-                const ml = parseFloat(cs.marginLeft) || 0;
-                sum += child.classList.contains('sl-push') ? 14 : Math.max(ml, 6);
-            }
-            count++;
-        }
-        return sum;
-    }
-
-    function measurePreferredSize() {
-        if (!editor || editor.hidden || !state.isOpen || state.collapsed || typeof getComputedStyle !== 'function') return null;
-        const card = editor.closest('.card');
-        const cardStyle = card ? getComputedStyle(card) : null;
-        const borderX = cardStyle ? ((parseFloat(cardStyle.borderLeftWidth) || 0) + (parseFloat(cardStyle.borderRightWidth) || 0)) : 0;
-        const borderY = cardStyle ? ((parseFloat(cardStyle.borderTopWidth) || 0) + (parseFloat(cardStyle.borderBottomWidth) || 0)) : 0;
-
-        const content = document.getElementById('sl-editor-content');
-        const head = document.getElementById('sl-editor-head');
-        const controls = document.querySelector('.sl-controls-row');
-        const refresh = document.querySelector('.sl-refresh-row');
-        const footer = document.querySelector('.sl-editor-footer');
-        if (!content || !head) return null;
-
-        const cs = getComputedStyle(content);
-        const contentPadX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
-        const contentPadY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
-
-        let first = null;
-        let last = null;
-        for (const child of content.children) {
-            if (child.hidden || getComputedStyle(child).display === 'none') continue;
-            const r = child.getBoundingClientRect();
-            if (r.height <= 0) continue;
-            if (!first) first = r;
-            last = r;
-        }
-        const bodyInnerHeight = first && last ? (last.bottom - first.top) : 0;
-        if (!(bodyInnerHeight > 0)) return null;
-
-        let totalHeight = borderY + head.getBoundingClientRect().height + contentPadY + bodyInnerHeight;
-        for (const bar of [controls, refresh, footer]) {
-            if (bar && !bar.hidden && getComputedStyle(bar).display !== 'none') {
-                totalHeight += bar.getBoundingClientRect().height;
-            }
-        }
-
-        const editTools = document.querySelector('.sl-edit-tools');
-        const suggestions = document.getElementById('sl-suggestions');
-        const totalWidth = borderX + Math.max(
-            rowIntrinsicWidth(head),
-            rowIntrinsicWidth(controls),
-            rowIntrinsicWidth(refresh),
-            rowIntrinsicWidth(footer),
-            editTools ? rowIntrinsicWidth(editTools) + contentPadX : 0,
-            suggestions && !suggestions.hidden ? rowIntrinsicWidth(suggestions) + contentPadX : 0,
-        );
-        if (!(totalWidth > 0 && totalHeight > 0)) return null;
-        return { width: Math.ceil(totalWidth) + 4, height: Math.ceil(totalHeight) + 2 };
-    }
-
-    function reportPreferredSize() {
-        if (awaitingHostResize) return;
-        const size = measurePreferredSize();
-        if (!size) return;
-        if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
-        lastFitWidth = size.width;
-        lastFitHeight = size.height;
-        send('fit', size);
     }
 
     function labelOf(key, fallback) {
@@ -843,6 +829,12 @@ var AudioEditor = (() => {
             return;
         }
         checkDirty();
+        if (state.collapsed && state.dirty) {
+            state.collapsed = false;
+            beginHostResizeWait();
+            send('collapse', { collapsed: false });
+            render();
+        }
         confirmDiscard(() => send('cancel'));
     }
 
@@ -851,13 +843,11 @@ var AudioEditor = (() => {
         hideMessage();
         hideTooltip();
         resetFitCache();
-        awaitingHostResize = false;
-        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
-        resizeSettleTimeout = null;
         suppressClickButton = null;
         gestureRevision++;
         state.isOpen = true;
         state.operation = data.operation || null;
+        if (editor) editor.dir = data.rtl ? 'rtl' : 'ltr';
         lastSentEdit = JSON.stringify([Math.round(data.selection ? data.selection[0] : 0), Math.round(data.selection ? data.selection[1] : 0), data.cuts || []]);
         state.sequence = 0;
         state.previewSequence = 0;
@@ -1021,7 +1011,6 @@ var AudioEditor = (() => {
         reportPreferredSize();
         requestAnimationFrame(() => {
             updateScrollbar();
-            reportPreferredSize();
         });
     }
 
@@ -1029,7 +1018,8 @@ var AudioEditor = (() => {
         if (!row || row.hidden || typeof getComputedStyle !== 'function') return 0;
         const rs = getComputedStyle(row);
         if (rs.display === 'none') return 0;
-        let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0);
+        let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0) +
+            (parseFloat(rs.marginLeft) || 0) + (parseFloat(rs.marginRight) || 0);
         let count = 0;
         for (const child of row.children) {
             if (child.hidden) continue;
@@ -1042,11 +1032,12 @@ var AudioEditor = (() => {
             } else {
                 w = child.getBoundingClientRect().width;
             }
-            sum += w;
-            if (count > 0) {
-                const ml = parseFloat(cs.marginLeft) || 0;
-                sum += child.classList.contains('sl-push') ? 14 : Math.max(ml, 6);
-            }
+            const ml = parseFloat(cs.marginLeft) || 0;
+            const mr = parseFloat(cs.marginRight) || 0;
+            const horizMargin = child.classList.contains('sl-push')
+                ? 14
+                : (count > 0 ? Math.max(ml + mr, 6) : (ml + mr));
+            sum += w + horizMargin;
             count++;
         }
         return sum;
@@ -1110,7 +1101,7 @@ var AudioEditor = (() => {
         if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
         lastFitWidth = size.width;
         lastFitHeight = size.height;
-        send('fit', size);
+        send('fit', { generation: hostGeneration, width: size.width, height: size.height });
     }
 
     function setPlaying(isPlaying) {
@@ -1136,6 +1127,19 @@ var AudioEditor = (() => {
         hideMessage();
         hideTooltip();
         resetFitCache();
+        hasHostBounds = false;
+        hostGeneration = 0;
+        hostMaxWidth = 0;
+        hostMaxHeight = 0;
+        hostTargetWidth = 0;
+        hostTargetHeight = 0;
+        if (typeof document !== 'undefined' && document.documentElement) {
+            delete document.documentElement.dataset.editorHostBounds;
+        }
+        if (editor) {
+            editor.classList.remove('sl-short-window', 'sl-tiny-window');
+            editor.removeAttribute('dir');
+        }
         awaitingHostResize = false;
         if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
         resizeSettleTimeout = null;
@@ -1201,6 +1205,7 @@ var AudioEditor = (() => {
 
             editorHead.addEventListener('pointerup', stopDrag);
             editorHead.addEventListener('pointercancel', stopDrag);
+            editorHead.addEventListener('lostpointercapture', stopDrag);
         }
 
         // Start / End boundary handle dragging
@@ -1493,14 +1498,8 @@ var AudioEditor = (() => {
         bind('sl-action-expand', 'click', () => {
             state.expanded = !state.expanded;
             state.collapsed = false;
-            resetFitCache();
-            awaitingHostResize = true;
-            if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
-            resizeSettleTimeout = setTimeout(() => {
-                resizeSettleTimeout = null;
-                awaitingHostResize = false;
-                if (state.isOpen && !state.collapsed) reportPreferredSize();
-            }, 150);
+            applyHostBoundsClasses();
+            beginHostResizeWait();
             send('expand', { expanded: state.expanded });
             render();
         });
@@ -1513,6 +1512,7 @@ var AudioEditor = (() => {
 
         bind('sl-editor-pill', 'click', () => {
             state.collapsed = false;
+            beginHostResizeWait();
             send('collapse', { collapsed: false });
             render();
         });
@@ -1529,7 +1529,7 @@ var AudioEditor = (() => {
 
         bind('sl-action-add', 'click', () => {
             if (['exporting', 'opening'].includes(state.phase)) return;
-            if (outputLengthSeconds() <= 0) {
+            if (roundedOutputFrames() <= 0) {
                 showMessage(labelOf('audio_editor_empty_output', 'Selected range is empty. Adjust selection or cuts.'), true);
                 return;
             }
@@ -1539,6 +1539,15 @@ var AudioEditor = (() => {
                 updateBusy();
             }
         });
+
+        if (dialogLayer) {
+            dialogLayer.addEventListener('keydown', e => {
+                if (e.key === 'Escape' && state.isOpen && !dialogLayer.hidden) {
+                    e.preventDefault();
+                    requestCancel(state.operation);
+                }
+            });
+        }
 
         const toastEl = document.querySelector('.sl-toast');
         if (toastEl) toastEl.addEventListener('click', hideMessage);
@@ -1599,6 +1608,7 @@ var AudioEditor = (() => {
             };
             scrollbar.addEventListener('pointerup', endScrollDrag);
             scrollbar.addEventListener('pointercancel', endScrollDrag);
+            scrollbar.addEventListener('lostpointercapture', endScrollDrag);
         }
 
         // Long-press tooltips on icon-only buttons (Android TooltipCompat behavior)
@@ -1649,7 +1659,10 @@ var AudioEditor = (() => {
                 if (e.pointerId === holdPointer) cancelHold();
             });
             editor.addEventListener('pointercancel', e => {
-                if (e.pointerId === holdPointer) cancelHold();
+                if (e.pointerId === holdPointer) {
+                    cancelHold();
+                    suppressClickButton = null;
+                }
             });
             editor.addEventListener('click', e => {
                 const btn = e.target && e.target.closest ? e.target.closest('.sl-icon') : null;
@@ -1686,14 +1699,22 @@ var AudioEditor = (() => {
     initListeners();
     window.addEventListener('resize', () => {
         gestureRevision++;
-        awaitingHostResize = false;
-        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
-        resizeSettleTimeout = null;
+        if (awaitingHostResize) {
+            const matchesHost = !hasHostBounds ||
+                ((hostTargetWidth <= 0 || Math.abs(window.innerWidth - hostTargetWidth) <= 6) &&
+                 (hostTargetHeight <= 0 || Math.abs(window.innerHeight - hostTargetHeight) <= 6));
+            if (matchesHost) {
+                awaitingHostResize = false;
+                if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+                resizeSettleTimeout = null;
+            }
+        }
         if (state.isOpen) render();
     });
 
     return {
         open,
+        setHostBounds,
         receive,
         updateTimeline,
         updateCursor,

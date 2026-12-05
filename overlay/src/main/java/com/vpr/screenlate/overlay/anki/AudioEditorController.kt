@@ -2,6 +2,7 @@ package com.vpr.screenlate.overlay.anki
 
 import android.content.Context
 import android.os.SystemClock
+import android.view.View
 import android.widget.Toast
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.anki.audio.SentenceAudioStaging
@@ -67,6 +68,7 @@ private data class AudioEditorCommand(
     val dy: Float = 0f,
     val width: Float = 0f,
     val height: Float = 0f,
+    val generation: Long = 0L,
 )
 
 /** Android adapter for one owned editor operation; every page command carries its identity and source revision. */
@@ -241,6 +243,7 @@ class AudioEditorController(
                     put("phase", "opening")
                     put("sourceRevision", session.operation.sourceRevision)
                     put("duplicateKeep", duplicateKeep)
+                    put("rtl", context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL)
                     put("sampleRate", session.sampleRate)
                     put("minPauseSeconds", (savedSettings?.minSilenceMillis ?: 1500) / 1000.0)
                     put("edgeMarginMillis", savedSettings?.silenceMarginMillis ?: 150)
@@ -301,7 +304,10 @@ class AudioEditorController(
         if (command.action == "ready") {
             if (operation.phase != AudioEditorOperation.Phase.OPENING || session.ready?.isActive == true) return
             session.ready = operation.scope.launch {
-                val view = sentenceRecorder.openEditor(session.contextId) ?: return@launch
+                val view = sentenceRecorder.openEditor(session.contextId) ?: run {
+                    operation.cancel()
+                    return@launch
+                }
                 session.sampleRate = view.sampleRate
                 val range = view.source ?: operation.source
                 val previous = lastConfirmed?.takeIf { it.first == session.contextId }?.second
@@ -372,7 +378,7 @@ class AudioEditorController(
             "fit" -> {
                 if (command.width.isFinite() && command.height.isFinite() && command.width > 0f && command.height > 0f) {
                     val density = context.resources.displayMetrics.density
-                    popupController.fitAudioEditor(command.width * density, command.height * density)
+                    popupController.fitAudioEditor(command.generation, command.width * density, command.height * density)
                 }
                 return
             }
@@ -424,6 +430,14 @@ class AudioEditorController(
                 session.analysis?.cancel()
                 session.refresh?.cancel()
                 operation.save()
+                if (operation.phase != AudioEditorOperation.Phase.EXPORTING &&
+                    operation.phase != AudioEditorOperation.Phase.FINISHED
+                ) {
+                    send(session) {
+                        put("phase", operation.phase.name.lowercase())
+                        put("error", context.getString(R.string.audio_editor_empty_output))
+                    }
+                }
             }
             "silence" -> {
                 session.analysis?.cancel()

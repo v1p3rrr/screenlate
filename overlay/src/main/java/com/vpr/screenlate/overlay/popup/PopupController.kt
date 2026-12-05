@@ -64,6 +64,8 @@ class PopupController(
     private var preferredEditorWidth: Float? = null
     private var preferredEditorHeight: Float? = null
     private var hasDraggedEditor: Boolean = false
+    private var editorBoundsBeforeCollapse: Box? = null
+    private var editorLayoutGeneration: Long = 0L
     private var unregisterEditorBack: (() -> Unit)? = null
     private var editorBackGeneration = 0
 
@@ -167,6 +169,10 @@ class PopupController(
     fun detach() {
         clearEditorBack()
         if (!attached) return
+        if (isAudioEditorActive) {
+            normalBounds = null
+            resetAudioEditorPresentation()
+        }
         unregisterScreenOff()
         windowManager.removeView(page.container)
         if (catcherAttached) windowManager.removeView(outsideCatcher)
@@ -282,6 +288,14 @@ class PopupController(
             normalBounds = lastWord?.let { place(it, null, screen, maxWidth) }
             preferredEditorWidth = null
             preferredEditorHeight = null
+            editorBoundsBeforeCollapse = editorBoundsBeforeCollapse?.let { old ->
+                Box(
+                    old.left.coerceIn(screen.left + edgeMargin, maxOf(screen.left + edgeMargin, screen.right - edgeMargin - old.width)),
+                    old.top.coerceIn(screen.top + edgeMargin, maxOf(screen.top + edgeMargin, screen.bottom - edgeMargin - old.height)),
+                    old.left.coerceIn(screen.left + edgeMargin, maxOf(screen.left + edgeMargin, screen.right - edgeMargin - old.width)) + old.width,
+                    old.top.coerceIn(screen.top + edgeMargin, maxOf(screen.top + edgeMargin, screen.bottom - edgeMargin - old.height)) + old.height,
+                )
+            }
             if (isCollapsed) setAudioEditorCollapsed(true) else setAudioEditorExpanded(isExpanded)
         } else {
             lastWord?.let { move(it, null, screen, maxWidth) }
@@ -347,7 +361,7 @@ class PopupController(
     }
 
     fun enterAudioEditor(): Boolean {
-        if (powerManager?.isInteractive == false) return false
+        if (powerManager?.isInteractive == false || (attached && !visible)) return false
         isAudioEditorActive = true
         setFocusable(true)
         val token = ++editorBackGeneration
@@ -365,7 +379,8 @@ class PopupController(
         preferredEditorWidth = null
         preferredEditorHeight = null
         hasDraggedEditor = false
-        applyAudioEditorBounds()
+        editorBoundsBeforeCollapse = null
+        applyAudioEditorBounds(fromHost = true)
         return true
     }
 
@@ -387,11 +402,11 @@ class PopupController(
         }
     }
 
-    fun fitAudioEditor(widthPx: Float, heightPx: Float) {
-        if (!isAudioEditorActive || !visible || isCollapsed) return
+    fun fitAudioEditor(generation: Long, widthPx: Float, heightPx: Float) {
+        if (!isAudioEditorActive || !visible || isCollapsed || generation != editorLayoutGeneration) return
         preferredEditorWidth = widthPx
         preferredEditorHeight = heightPx
-        applyAudioEditorBounds(onlyIfChangedByPx = 2)
+        applyAudioEditorBounds(fromHost = false, onlyIfChangedByPx = 2)
     }
 
     fun setAudioEditorExpanded(expanded: Boolean) {
@@ -402,10 +417,10 @@ class PopupController(
         }
         isExpanded = expanded
         if (normalBounds == null) normalBounds = bounds
-        applyAudioEditorBounds()
+        applyAudioEditorBounds(fromHost = true)
     }
 
-    private fun applyAudioEditorBounds(onlyIfChangedByPx: Int = 0) {
+    private fun applyAudioEditorBounds(fromHost: Boolean, onlyIfChangedByPx: Int = 0) {
         val screen = lastScreen ?: return
         val maxW = if (lastMaxWidth > 0f) lastMaxWidth else screen.width - edgeMargin * 2
         val maxSize = PopupPlacement.audioEditorSize(screen, maxW, expanded = isExpanded)
@@ -418,6 +433,17 @@ class PopupController(
             preferredWidth = preferredEditorWidth,
             preferredHeight = preferredEditorHeight,
         )
+        if (fromHost) {
+            val generation = ++editorLayoutGeneration
+            page.setAudioEditorHostBounds(
+                generation = generation,
+                maxWidthDp = maxSize.width / density,
+                maxHeightDp = maxSize.height / density,
+                targetWidthDp = target.width / density,
+                targetHeightDp = target.height / density,
+                expanded = isExpanded,
+            )
+        }
         if (onlyIfChangedByPx > 0 &&
             kotlin.math.abs(target.width.roundToInt() - params.width) < onlyIfChangedByPx &&
             kotlin.math.abs(target.height.roundToInt() - params.height) < onlyIfChangedByPx
@@ -436,7 +462,9 @@ class PopupController(
         isCollapsed = collapsed
         val screen = lastScreen ?: return
         if (collapsed) {
+            editorLayoutGeneration++
             if (normalBounds == null) normalBounds = bounds
+            if (editorBoundsBeforeCollapse == null) editorBoundsBeforeCollapse = bounds
             val pillWidth = 216f * density
             val pillHeight = 48f * density
             val x = screen.right - pillWidth - edgeMargin * 2
@@ -446,6 +474,10 @@ class PopupController(
             setBounds(pillBox)
             if (attached) windowManager.updateViewLayout(page.container, params)
         } else {
+            editorBoundsBeforeCollapse?.let {
+                bounds = it
+                editorBoundsBeforeCollapse = null
+            }
             setAudioEditorExpanded(isExpanded)
         }
     }
@@ -453,12 +485,14 @@ class PopupController(
     fun resetAudioEditorPresentation() {
         clearEditorBack()
         setFocusable(false)
+        editorLayoutGeneration++
         isAudioEditorActive = false
         isExpanded = false
         isCollapsed = false
         preferredEditorWidth = null
         preferredEditorHeight = null
         hasDraggedEditor = false
+        editorBoundsBeforeCollapse = null
         normalBounds?.let {
             bounds = it
             setBounds(it)

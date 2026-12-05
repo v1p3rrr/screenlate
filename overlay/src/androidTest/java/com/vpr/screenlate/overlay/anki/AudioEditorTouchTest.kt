@@ -57,6 +57,7 @@ class AudioEditorTouchTest {
             PopupController(context, windows, callbacks)
         }
         val commands = mutableListOf<String>()
+        var fitCount = 0
         suspend fun js(script: String): String = withContext(Dispatchers.Main) {
             withTimeout(5000) {
                 var value = popup.page.evaluate(script)
@@ -112,12 +113,13 @@ class AudioEditorTouchTest {
                         val action = obj.getString("action")
                         commands += action
                         if (action == "fit") {
+                            fitCount++
                             val d = context.resources.displayMetrics.density
-                            popup.fitAudioEditor(obj.getDouble("width").toFloat() * d, obj.getDouble("height").toFloat() * d)
+                            popup.fitAudioEditor(obj.optLong("generation", 0L), obj.getDouble("width").toFloat() * d, obj.getDouble("height").toFloat() * d)
                         }
                     }
                 }
-                popup.page.openAudioEditor("""{"operation":"touch","totalFrames":2880000,"selection":[960000,1200000],"overviewSummary":[0.2,0.7,0.3,0.8]}""")
+                popup.page.openAudioEditor("""{"operation":"touch","totalFrames":2880000,"selection":[960000,1200000],"overviewSummary":[0.2,0.7,0.3,0.8],"labels":{"audio_editor_cut":"Вырезать","audio_editor_find_silence":"Найти тишину"}}""")
             }
             until("typeof AudioEditor!=='undefined' && AudioEditor.state.isOpen")
             assertThat(js("document.getElementById('sl-tools').tagName")).isEqualTo("\"DIV\"")
@@ -189,8 +191,21 @@ class AudioEditorTouchTest {
             assertThat(expandedInnerHeight.toFloat()).isLessThan(screenHeightDp * 0.85f)
             val portraitWidth = js("innerWidth").toInt()
             snapshot("touch-expanded.png")
+            // Expand -> compact roundtrip settles without oscillating and keeps Russian edit tools on one row
+            withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(false) }
+            until("Math.abs(innerHeight - $compactInnerHeight) <= 1")
+            val settledFits = fitCount
+            delay(500)
+            assertThat(fitCount).isEqualTo(settledFits)
+            assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
+            // Even on a 360dp portrait phone, all 4 Russian edit tools stay in one row without wrapping Undo
             withContext(Dispatchers.Main) {
-                popup.setAudioEditorExpanded(false)
+                popup.relayout(Box(0f, 0f, 360f * landscapeDensity, 740f * landscapeDensity), 420f * landscapeDensity)
+            }
+            until("innerWidth <= 315")
+            delay(200)
+            assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
+            withContext(Dispatchers.Main) {
                 popup.relayout(Box(0f, 0f, 800f * landscapeDensity, 360f * landscapeDensity), 420f * landscapeDensity)
             }
             until("innerWidth > $portraitWidth && innerWidth <= 570")

@@ -272,6 +272,15 @@ class LookupPage(
 
     fun openAudioEditor(dataJson: String) = run("AudioEditor.open($dataJson)")
 
+    fun setAudioEditorHostBounds(
+        generation: Long,
+        maxWidthDp: Float,
+        maxHeightDp: Float,
+        targetWidthDp: Float,
+        targetHeightDp: Float,
+        expanded: Boolean,
+    ) = run("AudioEditor.setHostBounds($generation, $maxWidthDp, $maxHeightDp, $targetWidthDp, $targetHeightDp, $expanded)")
+
     fun audioEditorMessage(dataJson: String) = run("AudioEditor.receive($dataJson)")
 
     fun cancelAudioEditor(operation: String) = run("AudioEditor.requestCancel(${JSONObject.quote(operation)})")

@@ -784,8 +784,107 @@ test('waveform viewBox matches trimmed frame height and fit measurement never bu
         const seqBeforeExpand = sent.filter(c => c.action === 'fit').length;
         tap(page.document.getElementById('sl-action-expand'));
         assert.equal(sent.filter(c => c.action === 'fit').length, seqBeforeExpand);
+
+        // Host bounds switch classes deterministically by maxHeight, tag fit with generation, and undo sits left-aligned without sl-push
+        const undoBtn = page.document.getElementById('sl-action-undo');
+        assert.equal(undoBtn.classList.contains('sl-push'), false);
+        const origW = page.window.innerWidth;
+        const origH = page.window.innerHeight;
+        Object.defineProperty(page.window, 'innerWidth', { configurable: true, get: () => 330 });
+        Object.defineProperty(page.window, 'innerHeight', { configurable: true, get: () => 440 });
+        AudioEditor.setHostBounds(7, 330, 440, false);
+        assert.equal(editor.classList.contains('sl-short-window'), true);
+        assert.equal(editor.classList.contains('sl-tiny-window'), false);
+        const gen7Fits = sent.filter(c => c.action === 'fit' && c.generation === 7);
+        assert.equal(gen7Fits.length, 1);
+
+        // Shrinking viewport below 420 does not flip .sl-tiny-window when host maxHeight was 440
+        Object.defineProperty(page.window, 'innerHeight', { configurable: true, get: () => 390 });
+        page.window.dispatchEvent(new page.window.Event('resize'));
+        assert.equal(editor.classList.contains('sl-tiny-window'), false);
+        assert.equal(sent.filter(c => c.action === 'fit' && c.generation === 7).length, 1);
+
+        Object.defineProperty(page.window, 'innerWidth', { configurable: true, get: () => origW });
+        Object.defineProperty(page.window, 'innerHeight', { configurable: true, get: () => origH });
     } finally {
         page.window.getComputedStyle = origGetComputedStyle;
         editor.getBoundingClientRect = editor.getBoundingClientRect;
     }
+});
+
+test('duplicateKeep Change settings sends settings during opening and rtl flag sets dir', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({
+        operation: 'dup-settings',
+        phase: 'opening',
+        duplicateKeep: true,
+        rtl: true,
+        totalFrames: 480000,
+        selection: [100000, 300000],
+    });
+    const editor = page.document.getElementById('audio-editor');
+    assert.equal(editor.dir, 'rtl');
+    const dialogActions = page.document.getElementById('sl-dialog-actions');
+    const buttons = dialogActions.querySelectorAll('button');
+    assert.equal(buttons.length, 2);
+    tap(buttons[0]);
+    assert.equal(sent.some(c => c.action === 'settings'), true);
+    AudioEditor.close();
+});
+
+test('rounded empty frames on Add do not lock editor in exporting and dirty Back uncollapses first', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({ operation: 'round-empty', totalFrames: 480000, selection: [100000, 200000] });
+    AudioEditor.state.a = 100.1;
+    AudioEditor.state.b = 200.4;
+    AudioEditor.state.cuts = [[100.4, 200.1]];
+    tap(page.document.getElementById('sl-action-add'));
+    assert.equal(sent.some(c => c.action === 'save'), false);
+    assert.equal(AudioEditor.state.phase, 'editing');
+    assert.equal(page.document.querySelector('.sl-toast').hidden, false);
+
+    // Dirty Back while collapsed uncollapses before showing discard dialog
+    AudioEditor.state.a = 150000;
+    AudioEditor.state.b = 200000;
+    AudioEditor.state.cuts = [];
+    tap(page.document.getElementById('sl-action-collapse'));
+    assert.equal(AudioEditor.state.collapsed, true);
+    AudioEditor.requestCancel('round-empty');
+    assert.equal(AudioEditor.state.collapsed, false);
+    assert.equal(page.document.getElementById('sl-dialog-layer').hidden, false);
+    AudioEditor.close();
+});
+
+test('showTooltip resets left and top before reading offsetWidth', t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    AudioEditor.open({
+        operation: 'tip-reset',
+        totalFrames: 480000,
+        selection: [100000, 300000],
+        labels: { audio_editor_silence_params: 'Настройки поиска тишины' },
+    });
+    const editor = page.document.getElementById('audio-editor');
+    const tip = page.document.getElementById('sl-tooltip');
+    const settingsBtn = page.document.getElementById('sl-action-silence-settings');
+    editor.getBoundingClientRect = () => ({ left: 0, top: 0, width: 320, height: 440 });
+    settingsBtn.getBoundingClientRect = () => ({ left: 260, top: 200, width: 36, height: 36, bottom: 236 });
+
+    tip.style.left = '280px';
+    tip.style.top = '400px';
+    Object.defineProperty(tip, 'offsetWidth', {
+        configurable: true,
+        get: () => (tip.style.left === '0px' ? 180 : 32),
+    });
+    Object.defineProperty(tip, 'offsetHeight', { configurable: true, get: () => 26 });
+
+    const down = new page.window.Event('pointerdown', { bubbles: true });
+    Object.assign(down, { clientX: 270, clientY: 210, pointerId: 1 });
+    settingsBtn.dispatchEvent(down);
+    t.mock.timers.tick(460);
+    assert.equal(tip.hidden, false);
+    // Centered on 278 minus 90 = 188, clamped to <= 320 - 180 - 8 = 132px
+    assert.equal(tip.style.left, '132px');
+    AudioEditor.close();
 });

@@ -82,7 +82,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    padding: 10px 24px 12px 18px;
+    padding: 10px 22px 12px 14px;
     flex: 1 1 auto;
     min-height: 0;
     overflow-x: hidden;
@@ -635,7 +635,7 @@
 }
 
 /* Keep a finger-sized scroll gutter and separate persistent actions from scrollable tools. */
-.sl-controls-row { flex-shrink: 0; border-top: 1px solid var(--divider); padding: 4px 12px; }
+.sl-controls-row { flex-shrink: 0; border-top: 1px solid var(--divider); padding: 0 12px 4px 6px; }
 .sl-refresh-row, .sl-editor-footer, .sl-editor-head { flex-shrink: 0; }
 .sl-tools { border-top: 1px solid var(--divider); padding-top: 8px; }
 .sl-tools .sl-cuts:not(:empty), .sl-tools .sl-suggestions { margin-top: 8px; }
@@ -653,10 +653,14 @@
 .sl-controls-row .sl-icon,
 .sl-controls-row .sl-button,
 .sl-controls-row .sl-segments button,
+.sl-edit-tools .sl-icon,
+.sl-edit-tools .sl-button,
 .sl-refresh-row .sl-button,
 .sl-editor-footer .sl-button { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
+.sl-edit-tools .sl-button { padding-left: 9px; padding-right: 9px; }
 .sl-editor-head .sl-icon,
-.sl-controls-row .sl-icon { width: 36px; height: 36px; padding: 6px; }
+.sl-controls-row .sl-icon,
+.sl-edit-tools .sl-icon { width: 36px; height: 36px; padding: 6px; }
 
 .sl-controls-row .sl-zoom-controls { display: inline-flex; align-items: center; }
 .sl-controls-row .sl-zoom-controls > * + * { margin-left: 2px; }
@@ -668,57 +672,125 @@
 .sl-editor-head > * + * { margin-left: 8px; }
 .sl-editor-content > * + * { margin-top: 10px; }
 .sl-editor-content > .sl-time-labels { margin-top: 4px; }
-.sl-controls-row > * + *, .sl-edit-tools > * + *, .sl-editor-footer > * + * { margin-left: 6px; }
+.sl-edit-tools { margin: -6px 0 0 -6px; }
+.sl-edit-tools > * { margin: 6px 0 0 6px; }
+.sl-controls-row > * { margin: 4px 0 0 6px; }
+.sl-editor-footer { padding: 1px 12px 6px 6px; }
+.sl-editor-footer > * { margin: 4px 0 0 6px; }
 .sl-editor .sl-button > * + * { margin-left: 5px; }
 .sl-range-summary > * { margin-right: 12px; }
 .sl-range-summary > .sl-push { margin-right: 0; }
 .sl-record-state > * + * { margin-left: 7px; }
 .sl-record-state > .sl-push, .sl-edit-tools > .sl-push, .sl-range-summary > .sl-push, .sl-controls-row > .sl-push { margin-left: auto; }
 
+.sl-editor[dir="rtl"] .sl-scrollbar { right: auto; left: 4px; }
+.sl-editor[dir="rtl"] .sl-editor-content { padding-left: 22px; padding-right: 14px; }
+.sl-editor[dir="rtl"] .sl-editor-head > * + * { margin-left: 0; margin-right: 8px; }
+.sl-editor[dir="rtl"] .sl-edit-tools { margin: -6px -6px 0 0; }
+.sl-editor[dir="rtl"] .sl-edit-tools > * { margin: 6px 6px 0 0; }
+.sl-editor[dir="rtl"] .sl-controls-row { padding: 0 6px 4px 12px; }
+.sl-editor[dir="rtl"] .sl-controls-row > * { margin: 4px 6px 0 0; }
+.sl-editor[dir="rtl"] .sl-editor-footer { padding: 1px 6px 6px 12px; }
+.sl-editor[dir="rtl"] .sl-editor-footer > * { margin: 4px 6px 0 0; }
+.sl-editor[dir="rtl"] .sl-button > * + * { margin-left: 0; margin-right: 5px; }
+.sl-editor[dir="rtl"] .sl-record-state > * + * { margin-left: 0; margin-right: 7px; }
+.sl-editor[dir="rtl"] .sl-range-summary > * { margin-right: 0; margin-left: 12px; }
+.sl-editor[dir="rtl"] .sl-push { margin-left: 0; margin-right: auto; }
+.sl-editor[dir="rtl"] .sl-overview,
+.sl-editor[dir="rtl"] .sl-wave-wrap,
+.sl-editor[dir="rtl"] .sl-time-labels { direction: ltr; }
+
 /* Short overlay windows keep the whole main waveform reachable without a first scroll. */
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-editor-head { padding-top: 4px; padding-bottom: 4px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-controls-row,
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-refresh-row,
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-editor-footer { padding-top: 3px; padding-bottom: 3px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-editor-content { padding-top: 8px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-editor-content > * + * { margin-top: 6px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-overview { height: 24px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-wave-wrap { height: 88px; }
+.sl-editor.sl-short-window:not(.sl-expanded) .sl-wave { height: 70px; }
+
+.sl-editor.sl-tiny-window .sl-editor-head { padding: 2px 10px; }
+.sl-editor.sl-tiny-window .sl-head-titles { flex-direction: row; align-items: baseline; }
+.sl-editor.sl-tiny-window .sl-head-titles .sl-title { flex: 0 0 auto; font-size: 14px; }
+.sl-editor.sl-tiny-window .sl-head-titles .sl-secondary { flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+.sl-editor.sl-tiny-window .sl-icon { width: 30px; height: 30px; min-height: 30px; padding: 4px; }
+.sl-editor.sl-tiny-window .sl-button, .sl-editor.sl-tiny-window .sl-segments button { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+.sl-editor.sl-tiny-window .sl-controls-row, .sl-editor.sl-tiny-window .sl-refresh-row { padding: 2px 10px; }
+.sl-editor.sl-tiny-window .sl-editor-footer { padding: 3px 10px 4px; }
+.sl-editor.sl-tiny-window[dir="rtl"] .sl-head-titles .sl-secondary { margin-left: 0; margin-right: 6px; }
+.sl-editor.sl-tiny-window .sl-editor-content { padding: 4px 22px 6px 14px; }
+.sl-editor.sl-tiny-window[dir="rtl"] .sl-editor-content { padding: 4px 14px 6px 22px; }
+.sl-editor.sl-tiny-window .sl-editor-content > * + * { margin-top: 4px; }
+.sl-editor.sl-tiny-window .sl-editor-content > .sl-time-labels { margin-top: 2px; }
+.sl-editor.sl-tiny-window .sl-record-state, .sl-editor.sl-tiny-window .sl-overview-label, .sl-editor.sl-tiny-window .sl-range-summary { font-size: 11px; line-height: 1.25; }
+.sl-editor.sl-tiny-window .sl-overview { height: 16px; }
+.sl-editor.sl-tiny-window .sl-wave-wrap { height: 64px; }
+.sl-editor.sl-tiny-window .sl-wave { height: 46px; }
+.sl-editor.sl-tiny-window .sl-cut-edge { top: 8px; bottom: 24px; }
+.sl-editor.sl-tiny-window .sl-toast { bottom: 40px; padding: 6px 10px; font-size: 11px; }
+
 @media (min-height: 421px) and (max-height: 520px) {
-    .sl-editor:not(.sl-expanded) .sl-editor-head { padding-top: 4px; padding-bottom: 4px; }
-    .sl-editor:not(.sl-expanded) .sl-controls-row,
-    .sl-editor:not(.sl-expanded) .sl-refresh-row,
-    .sl-editor:not(.sl-expanded) .sl-editor-footer { padding-top: 3px; padding-bottom: 3px; }
-    .sl-editor:not(.sl-expanded) .sl-editor-content { padding-top: 8px; }
-    .sl-editor:not(.sl-expanded) .sl-editor-content > * + * { margin-top: 6px; }
-    .sl-editor:not(.sl-expanded) .sl-overview { height: 24px; }
-    .sl-editor:not(.sl-expanded) .sl-wave-wrap { height: 88px; }
-    .sl-editor:not(.sl-expanded) .sl-wave { height: 70px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-editor-head { padding-top: 4px; padding-bottom: 4px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-controls-row,
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-refresh-row,
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-editor-footer { padding-top: 3px; padding-bottom: 3px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-editor-content { padding-top: 8px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-editor-content > * + * { margin-top: 6px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-overview { height: 24px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-wave-wrap { height: 88px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor:not(.sl-expanded) .sl-wave { height: 70px; }
 }
 
 @media (max-height: 420px) {
-    .sl-editor-head { padding: 2px 10px; }
-    .sl-head-titles { flex-direction: row; align-items: baseline; }
-    .sl-head-titles .sl-title { flex: 0 0 auto; font-size: 14px; }
-    .sl-head-titles .sl-secondary { flex: 1 1 auto; min-width: 0; margin-left: 6px; }
-    .sl-editor .sl-icon { width: 30px; height: 30px; min-height: 30px; padding: 4px; }
-    .sl-editor .sl-button, .sl-editor .sl-segments button { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
-    .sl-controls-row, .sl-refresh-row { padding: 2px 10px; }
-    .sl-editor-footer { padding: 3px 10px 4px; }
-    .sl-editor-content { padding: 4px 22px 6px 14px; }
-    .sl-editor-content > * + * { margin-top: 4px; }
-    .sl-editor-content > .sl-time-labels { margin-top: 2px; }
-    .sl-record-state, .sl-overview-label, .sl-range-summary { font-size: 11px; line-height: 1.25; }
-    .sl-overview { height: 16px; }
-    .sl-wave-wrap { height: 64px; }
-    .sl-wave { height: 46px; }
-    .sl-cut-edge { top: 8px; bottom: 24px; }
-    .sl-toast { bottom: 40px; padding: 6px 10px; font-size: 11px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor-head { padding: 2px 10px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-head-titles { flex-direction: row; align-items: baseline; }
+    :root:not([data-editor-host-bounds="true"]) .sl-head-titles .sl-title { flex: 0 0 auto; font-size: 14px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-head-titles .sl-secondary { flex: 1 1 auto; min-width: 0; margin-left: 6px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor .sl-icon { width: 30px; height: 30px; min-height: 30px; padding: 4px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor .sl-button,
+    :root:not([data-editor-host-bounds="true"]) .sl-editor .sl-segments button { min-height: 30px; padding-top: 3px; padding-bottom: 3px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-controls-row,
+    :root:not([data-editor-host-bounds="true"]) .sl-refresh-row { padding: 2px 10px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor-footer { padding: 3px 10px 4px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor-content { padding: 4px 22px 6px 14px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor-content > * + * { margin-top: 4px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-editor-content > .sl-time-labels { margin-top: 2px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-record-state,
+    :root:not([data-editor-host-bounds="true"]) .sl-overview-label,
+    :root:not([data-editor-host-bounds="true"]) .sl-range-summary { font-size: 11px; line-height: 1.25; }
+    :root:not([data-editor-host-bounds="true"]) .sl-overview { height: 16px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-wave-wrap { height: 64px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-wave { height: 46px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-cut-edge { top: 8px; bottom: 24px; }
+    :root:not([data-editor-host-bounds="true"]) .sl-toast { bottom: 40px; padding: 6px 10px; font-size: 11px; }
 }
 
 @media (max-width: 340px) {
     .sl-editor-head { padding: 6px 8px; }
     .sl-title { font-size: 14px; }
     .sl-editor-head .sl-icon { width: 34px; height: 34px; min-height: 34px; padding: 4px; }
-    .sl-controls-row { padding: 4px 8px; }
+    .sl-controls-row { padding: 0 8px 4px 4px; }
+    .sl-controls-row > * { margin: 4px 0 0 4px; }
+    .sl-controls-row > .sl-push { margin-left: auto; }
     .sl-controls-row .sl-icon { width: 34px; height: 34px; min-height: 34px; padding: 4px; }
     .sl-editor .sl-controls-row .sl-button { padding: 4px 8px; }
+    .sl-edit-tools { margin: -4px 0 0 -4px; }
+    .sl-edit-tools > * { margin: 4px 0 0 4px; }
+    .sl-edit-tools .sl-icon { width: 32px; height: 32px; min-height: 32px; padding: 4px; }
+    .sl-edit-tools .sl-button { min-height: 32px; padding: 4px 7px; font-size: 11.5px; }
     .sl-editor .sl-segments button { padding: 4px 6px; font-size: 11px; }
-    .sl-editor-footer { padding: 5px 8px 6px; }
-    .sl-editor-footer > * + * { margin-left: 4px; }
+    .sl-editor-footer { padding: 1px 8px 6px 4px; }
+    .sl-editor-footer > * { margin: 4px 0 0 4px; }
     .sl-editor-footer .sl-button { padding: 4px 8px; font-size: 11.5px; }
+    .sl-editor[dir="rtl"] .sl-controls-row { padding: 0 4px 4px 8px; }
+    .sl-editor[dir="rtl"] .sl-controls-row > * { margin: 4px 4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-edit-tools { margin: -4px -4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-edit-tools > * { margin: 4px 4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-editor-footer { padding: 1px 4px 6px 8px; }
+    .sl-editor[dir="rtl"] .sl-editor-footer > * { margin: 4px 4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-push { margin-left: 0; margin-right: auto; }
 }
 
 .sl-editor [hidden] {
