@@ -4790,3 +4790,22 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
   passed (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152,
   `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped],
   `dictionary:engine-hoshidicts` 27, `overlay` 380; 0 failures/errors).
+
+
+## Audio editor oscillation fix, Undo wrap alignment & adversarial review fixes (`codex/sentence-audio-recording`, 2026-12-05)
+
+- Eliminated the compact viewport-height oscillation loop by switching `.sl-short-window`/`.sl-tiny-window` to host-supplied
+  bounds via `LookupPage.setAudioEditorHostBounds` with monotonic `editorLayoutGeneration` tokens in `PopupController`,
+  settling `awaitingHostResize` in `audio-editor.js`, removing `.sl-push` from `#sl-action-undo`, tightening portrait wrap
+  margins (universal negative-margin flex wrap replacing `@supports (gap)`), and resolving all findings across two adversarial
+  code-review passes (`duplicateKeep` settings IPC, `roundedOutputFrames()` + empty-output fallback phase recovery, collapsed
+  dragged-bounds persistence + Back uncollapse, `dock(resumeVideo = false)` on external launches, headless `enterAudioEditor()`
+  support for non-attached test fixtures vs `attached && !visible`, and RTL layout fixes).
+- Verification (`Screenlate_API30_x86`):
+  - Combined `am instrument` run (`AudioEditorTouchTest`, `AudioEditorResizeTest`, `AudioEditorDeviceTest`): `6/6` passed
+    (`37.138 s`); test package uninstalled and `Screenlate_API30_x86` powered off (`adb devices` verified clean).
+- Verification (host): `npm --prefix scripts/page-tests test` passed `260/260`; full Gradle gate
+  `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease`
+  passed (`BUILD SUCCESSFUL` in `3m 32s`, `1412` actionable tasks: `app` 315, `build-logic/convention` 12, `core:anki` 231,
+  `core:common` 645 [3 skipped], `core:media` 152, `core:ocr` 217, `core:photos` 117, `core:translate` 48,
+  `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 380; total `2533`, `0` failures/errors, `4` skipped).
