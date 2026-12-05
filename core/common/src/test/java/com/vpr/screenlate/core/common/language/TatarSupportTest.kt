@@ -64,6 +64,9 @@ class TatarSupportTest {
         assertThat(support.keepsRuleResultBesideEntry("китапга", "китап", listOf("dative"))).isFalse()
         // Russian-twin н instead of ң in possessive 2sg is rejected beside an entry.
         assertThat(support.keepsRuleResultBesideEntry("китабын", "китап", listOf("possessive 2sg"))).isFalse()
+        // Back-vowel stems containing ю (юл, аю) accept back-vowel nominal suffixes.
+        assertThat(support.keepsRuleResultBesideEntry("аюлар", "аю", listOf("plural"))).isTrue()
+        assertThat(support.keepsRuleResultBesideEntry("юлда", "юл", listOf("locative"))).isTrue()
         // Arbitrary last-letter mismatch on a 2-letter stem is rejected.
         assertThat(support.keepsRuleResultBesideEntry("сым", "су", listOf("possessive 1sg"))).isFalse()
     }

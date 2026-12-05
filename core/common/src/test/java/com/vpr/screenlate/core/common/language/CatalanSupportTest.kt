@@ -14,12 +14,14 @@ class CatalanSupportTest {
         assertThat(support.wordStartOffset("l'", "aigua")).isEqualTo(0)
         assertThat(support.wordStartOffset("d'", "or")).isEqualTo(0)
         assertThat(support.wordStartOffset("col·l", "egi")).isEqualTo(5)
+        assertThat(support.wordStartOffset("col\u0387l", "egi")).isEqualTo(5)
     }
 
     @Test
     fun `ela geminada variants normalize and ocr ll is tried as l middle dot l`() {
         assertThat(support.spellingVariants(MappedText.identity("col.legi")).map { it.text }).contains("col·legi")
         assertThat(support.spellingVariants(MappedText.identity("col-legi")).map { it.text }).contains("col·legi")
+        assertThat(support.spellingVariants(MappedText.identity("col\u0387legi")).map { it.text }).contains("col·legi")
         assertThat(support.spellingVariants(MappedText.identity("coŀlegi")).map { it.text }).contains("col·legi")
         assertThat(support.spellingVariants(MappedText.identity("COĿLEGI")).map { it.text }).contains("COL·LEGI")
         assertThat(support.misreadSpellings("collegi").map { it.text }).containsExactly("col·legi")

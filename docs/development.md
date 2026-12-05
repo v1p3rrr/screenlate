@@ -111,8 +111,8 @@ is CC BY-SA 4.0, and so is the dictionary.
 A language wordfreq has no list for gets one from a corpus' word counts (`"build": "corpus-counts"`, Thai: the Thai
 National Corpus counts that PyThaiNLP publishes, CC0, one `word<TAB>count` line per word). `CorpusCountsDictionary`
 ranks them in the list's order, leaving out tokens without a letter or with a space.
-Kazakh's, Kyrgyz's, Latin's, Esperanto's, Albanian's, Swahili's, Estonian's, Azerbaijani's, Uzbek's and Mongolian's come from Leipzig Corpora Collection archives (`kaz_newscrawl_2016_100K.tar.gz`,
-`kir_newscrawl_2016_100K.tar.gz`, `lat_wikipedia_2021_100K.tar.gz`, `epo_web_2012_100K.tar.gz`, `sqi_news_2020_100K.tar.gz`, `swa_news_2020_30K.tar.gz`, `est_news_2020_100K.tar.gz`, `aze_news_2020_30K.tar.gz`, `uzb_news_2020_30K.tar.gz`, `mon_news_2020_100K.tar.gz`, CC BY): the builder reads the `.tar.gz` as a stream, keeps only the `-words.txt`
+Kazakh's, Kyrgyz's, Latin's, Esperanto's, Albanian's, Swahili's, Estonian's, Azerbaijani's, Uzbek's, Mongolian's, Tatar's, Bashkir's, Afrikaans's and Galician's come from Leipzig Corpora Collection archives (`kaz_newscrawl_2016_100K.tar.gz`,
+`kir_newscrawl_2016_100K.tar.gz`, `lat_wikipedia_2021_100K.tar.gz`, `epo_web_2012_100K.tar.gz`, `sqi_news_2020_100K.tar.gz`, `swa_news_2020_30K.tar.gz`, `est_news_2020_100K.tar.gz`, `aze_news_2020_30K.tar.gz`, `uzb_news_2020_30K.tar.gz`, `mon_news_2020_100K.tar.gz`, `tat_news_2015_100K.tar.gz`, `bak_wikipedia_2021_100K.tar.gz`, `afr_mixed_2019_100K.tar.gz`, `glg_newscrawl_2016_100K.tar.gz`, CC BY): the builder reads the `.tar.gz` as a stream, keeps only the `-words.txt`
 list (`id<TAB>word<TAB>count`, its place in the archive varies), lowercases the words, spells them as the dictionaries
 do (`LanguageSupport.frequencyWord`: Latin i inside a Cyrillic word as і in Kazakh, Latin words without macrons and breves, Macedonian Latin è and look-alikes as ѐ and the Macedonian letters), adds up the counts of tokens that
 become one word and leaves out tokens that are not words.
@@ -120,7 +120,7 @@ Cantonese's comes from rime-cantonese's word list (`essay-cantonese.txt`, CC BY 
 order, `"format": "weights"`): the builder sums the weights of a word listed twice, ranks the words by weight and gives
 each its other spellings as well (`LanguageSupport.frequencySpellings`: the other script and the Hong Kong and Taiwan
 forms of its variant characters), as the list writes OpenCC's forms and words.hk Hong Kong's.
-`python scripts/frequency/corpus_catalog.py` checks the list and writes its entry (templates `tnc`, `leipzig`, `leipzig-wikipedia`, `leipzig-web` and `rime-cantonese`),
+`python scripts/frequency/corpus_catalog.py` checks the list and writes its entry (templates `tnc`, `leipzig`, `leipzig-wikipedia`, `leipzig-web`, `leipzig-mixed` and `rime-cantonese`),
 keeping the downloads in `testdata/corpus/`, where unit tests also build them.
 
 On-device recognition models are catalog entries of the category `OCR_MODEL` with the model's id, engine, version and

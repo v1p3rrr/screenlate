@@ -19,7 +19,7 @@
     <!-- genitive -->
     <string name="inflection_ba_genitive" translatable="false">-ның -нең -ноң -нөң -дың -дең -доң -дөң -тың -тең -тоң -төң -ҙың -ҙең -ҙоң -ҙөң (китаптың)</string>
     <!-- dative -->
-    <string name="inflection_ba_dative" translatable="false">-ға -гә -ҡа -кә -го -гө -на -нә -а -ә (китапҡа, балаһына)</string>
+    <string name="inflection_ba_dative" translatable="false">-ға -гә -ҡа -кә -на -нә -а -ә (китапҡа, балаһына)</string>
     <!-- accusative -->
     <string name="inflection_ba_accusative" translatable="false">-ны -не -но -нө -ды -де -до -дө -ты -те -то -тө -ҙы -ҙе -ҙо -ҙө -н (китапты, балаһын)</string>
     <!-- locative -->

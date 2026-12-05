@@ -27,6 +27,7 @@ class IcelandicSupportTest {
         assertThat(support.ocrWord("ÞAĐ")).isEqualTo("ÞAÐ")
         assertThat(support.ocrWord("mažur")).isEqualTo("maður")
         assertThat(support.ocrWord("mašur")).isEqualTo("maður")
+        assertThat(support.ocrWord("Škoda")).isEqualTo("Škoda")
         assertThat(support.ocrWord("Wi-Fi")).isEqualTo("Wi-Fi")
 
         assertThat(support.misreadSpellings("Pad").map { it.text }).containsExactly("Þad")

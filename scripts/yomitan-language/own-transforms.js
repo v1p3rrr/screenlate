@@ -841,7 +841,8 @@ const turkicSlots = {
     case: {conditionsIn: ['q', 'cs'], conditionsOut: ['px', 'pl', 'pt', 'n']},
     possessive: {conditionsIn: ['q', 'cs', 'px'], conditionsOut: ['pl', 'pt', 'n']},
     plural: {conditionsIn: ['q', 'cs', 'px', 'pl'], conditionsOut: ['pt', 'n']},
-    verbPlural: {conditionsIn: ['q'], conditionsOut: ['pc', 'pr']},
+    verbPlural: {conditionsIn: ['q'], conditionsOut: ['pc']},
+    verbPresentPlural: {conditionsIn: ['q'], conditionsOut: ['pr'], leaves: TURKIC_PRESENT},
     // A derived nominal can take outer noun endings, and its base can already have plural or possessive endings.
     without: {conditionsIn: ['q', 'cs', 'px', 'pl', 'pt'], conditionsOut: ['px', 'pl', 'n']},
     verbalNoun: {conditionsIn: ['q', 'cs', 'px', 'pl', 'pt'], conditionsOut: ['v']},
@@ -991,7 +992,7 @@ function turkicTransforms(grammar) {
         const letters = {C: grammar.consonants, V: grammar.vowels}[after] ?? after;
         if (letters) return [rule(spelling, slot, `[${[...new Set(spellings(letters).join(''))].join('')}]`)];
         if (contracted) return contracted.map((vowel) => rule(spelling, slot, consonantClass, (stem) => stem + vowel));
-        if (slot === 'presentPerson') return [rule(spelling, slot, `[${grammar.presentVowels}]`)];
+        if (slot === 'presentPerson' || slot === 'verbPresentPlural') return [rule(spelling, slot, `[${grammar.presentVowels}]`)];
         if (slot === 'pastPerson') return [rule(spelling, slot, vowelClass)];
         if ([...spelling].length === 1 && !vowels.has(first)) return [rule(spelling, slot, vowelClass)];
         if (!vowels.has(first)) return [rule(spelling, slot, '')];
@@ -2865,7 +2866,7 @@ export const tatarTransforms = /* @__PURE__ */ turkicTransforms({
     },
     transforms: [
         {id: 'question', name: 'question', example: 'барасыңмы', endings: {question: 'мы ме'}},
-        {id: 'plural', name: 'plural', example: 'китаплар', endings: {plural: 'лар ләр нар нәр', verbPlural: 'лар ләр'}},
+        {id: 'plural', name: 'plural', example: 'китаплар', endings: {plural: 'лар ләр нар нәр', verbPlural: 'лар ләр', verbPresentPlural: 'лар ләр'}},
         {id: 'possessive 1sg', name: 'my', example: 'китабым', endings: {possessive: 'ым ем м'}},
         {id: 'possessive 2sg', name: 'your', example: 'китабың', endings: {possessive: 'ың ең ң'}},
         {id: 'possessive 3rd', name: 'his, her, their', example: 'китабы, баласы', endings: {possessive: 'ы е сы се'}},
@@ -2924,10 +2925,10 @@ export const bashkirTransforms = /* @__PURE__ */ turkicTransforms({
         const vowel = [...stem].reverse().find((c) => BASHKIR_VOWELS.includes(c)) ?? 'а';
         const voiced = {'п': 'б', 'ҡ': 'ғ', 'к': 'г'}[last];
         if (BASHKIR_VOWELS.includes(last)) return [stem + ('аыоуяё'.includes(vowel) ? 'у' : 'ү')];
-        const endings = 'аыяё'.includes(vowel) ? ['ыу'] : 'оу'.includes(vowel) ? ['оу', 'ыу'] :
-            'өү'.includes(vowel) ? ['өү', 'еү'] : ['еү'];
+        const endings = 'аыуяё'.includes(vowel) ? ['ыу'] : vowel === 'о' ? ['оу', 'ыу'] :
+            vowel === 'ө' ? ['өү', 'еү'] : ['еү'];
         const forms = endings.map((e) => stem + e);
-        if (voiced) forms.push(rest + voiced + endings[0]);
+        if (voiced) forms.push(...endings.map((e) => rest + voiced + e));
         return forms;
     },
     transforms: [
@@ -2935,6 +2936,7 @@ export const bashkirTransforms = /* @__PURE__ */ turkicTransforms({
         {id: 'plural', name: 'plural', example: 'китаптар', endings: {
             plural: 'лар ләр лор лөр дар дәр дор дөр тар тәр тор төр ҙар ҙәр ҙор ҙөр нар нәр нор нөр',
             verbPlural: 'лар ләр лор лөр дар дәр дор дөр тар тәр тор төр ҙар ҙәр ҙор ҙөр',
+            verbPresentPlural: 'лар ләр ҙар ҙәр',
         }},
         {id: 'possessive 1sg', name: 'my', example: 'китабым', endings: {possessive: 'ым ем ом өм м'}},
         {id: 'possessive 2sg', name: 'your', example: 'китабың', endings: {possessive: 'ың ең оң өң ң'}},
@@ -2942,7 +2944,7 @@ export const bashkirTransforms = /* @__PURE__ */ turkicTransforms({
         {id: 'possessive 1pl', name: 'our', example: 'китабыбыҙ', endings: {possessive: 'ыбыҙ ебеҙ обоҙ өбөҙ быҙ беҙ боҙ бөҙ'}},
         {id: 'possessive 2pl', name: 'your (pl.)', example: 'китабығыҙ', endings: {possessive: 'ығыҙ егеҙ оғоҙ өгөҙ ғыҙ геҙ ғоҙ гөҙ'}},
         {id: 'genitive', name: 'genitive', example: 'китаптың', endings: {case: 'ның нең ноң нөң дың/C дең/C доң/C дөң/C тың/C тең/C тоң/C төң/C ҙың/C ҙең/C ҙоң/C ҙөң/C'}},
-        {id: 'dative', name: 'dative', example: 'китапҡа, балаһына', endings: {case: 'ға гә ҡа кә го гө на/ыеоө нә/ыеоө а/мң ә/мң'}},
+        {id: 'dative', name: 'dative', example: 'китапҡа, балаһына', endings: {case: 'ға гә ҡа кә на/ыеоө нә/ыеоө а/мң ә/мң'}},
         {id: 'accusative', name: 'accusative', example: 'китапты, балаһын', endings: {case: 'ны не но нө ды/C де/C до/C дө/C ты/C те/C то/C тө/C ҙы/C ҙе/C ҙо/C ҙө/C н/ыеоө'}},
         {id: 'locative', name: 'locative', example: 'китапта, ҡалала, балаһында', endings: {case: 'ла/V лә/V да дә та тә ҙа ҙә нда/ыеоө ндә/ыеоө'}},
         {id: 'ablative', name: 'ablative', example: 'китаптан, ҡаланан', endings: {case: 'нан/V нән/V дан дән тан тән ҙан ҙән ндан/ыеоө ндән/ыеоө'}},

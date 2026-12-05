@@ -25,6 +25,9 @@ class AfrikaansSupportTest {
         assertThat(support.lookupStart("’n boek", latinAsNative = false)).isEqualTo(LookupStart.Any)
         assertThat(support.wordStartOffset("Ek het '", "n boek")).isEqualTo(1)
         assertThat(support.wordStartOffset("Ek het ’", "n boek")).isEqualTo(1)
+        assertThat(support.wordStartOffset("Ek het '", "n", " boek")).isEqualTo(1)
+        assertThat(support.wordStartOffset("Ek het '", "n", "aam")).isEqualTo(0)
+        assertThat(support.wordStartOffset("Ek het '", "t", "il")).isEqualTo(0)
         assertThat(support.spellingVariants(MappedText.identity("ŉ boek")).map { it.text }).contains("'n boek")
         assertThat(support.spellingVariants(MappedText.identity("’n boek")).map { it.text }).contains("'n boek")
     }

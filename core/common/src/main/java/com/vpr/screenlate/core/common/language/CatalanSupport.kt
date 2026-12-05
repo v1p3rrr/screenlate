@@ -26,7 +26,7 @@ object CatalanSupport : SpacedLanguageSupport() {
     override val foldsMarks = true
     override val defaultAudioSources = listOf("LINGUA_LIBRE", "WIKTIONARY", "TEXT_TO_SPEECH")
     override val elisions = setOf("l", "d", "s", "m", "t", "n")
-    override val wordConnectors = super.wordConnectors + '·'
+    override val wordConnectors = super.wordConnectors + '·' + '\u0387'
     override val quotePairs = mapOf('«' to '»', '“' to '”', '‘' to '’', '(' to ')', '[' to ']')
 
     override val abbreviations = setOf(
@@ -36,15 +36,14 @@ object CatalanSupport : SpacedLanguageSupport() {
 
     override val abbreviationsBeforeLowercase = setOf("etc")
 
-    override fun spellingVariants(text: MappedText): List<MappedText> {
-        val normalized = text
+    override fun spellingVariants(text: MappedText): List<MappedText> = spellingVariantsWithNormalized(
+        text,
+        text
             .replace(GEMINI_DOT_LOWER, "$1·$2")
             .replace(COMPAT_ELE_MIDDLE_LOWER, "l·l")
             .replace(COMPAT_ELE_MIDDLE_UPPER_BOTH, "L·L")
-            .replace(COMPAT_ELE_MIDDLE_UPPER_FIRST, "L·l")
-        val base = super.spellingVariants(normalized)
-        return if (normalized.text != text.text) (listOf(normalized) + base).distinctBy { it.text } else base
-    }
+            .replace(COMPAT_ELE_MIDDLE_UPPER_FIRST, "L·l"),
+    )
 
     override fun misreadSpellings(text: String): List<MappedText> {
         val word = text.takeWhile { it.isLetter() || it == '·' }
@@ -67,7 +66,7 @@ object CatalanSupport : SpacedLanguageSupport() {
     }
 
     private const val MISREAD_PLACES = 3
-    private val GEMINI_DOT_LOWER = Regex("([lL])[.\\-•‧⋅∙]([lL])")
+    private val GEMINI_DOT_LOWER = Regex("([lL])[.\\-•‧⋅∙\u0387]([lL])")
     private val COMPAT_ELE_MIDDLE_LOWER = Regex("ŀl")
     private val COMPAT_ELE_MIDDLE_UPPER_BOTH = Regex("ĿL")
     private val COMPAT_ELE_MIDDLE_UPPER_FIRST = Regex("Ŀl")

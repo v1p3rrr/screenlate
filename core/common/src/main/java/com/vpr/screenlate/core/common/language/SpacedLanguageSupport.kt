@@ -245,7 +245,9 @@ abstract class SpacedLanguageSupport : LanguageSupport {
      * find nothing joined and keep the results of the text as written. A soft hyphen between letters is left out
      * (Kan\u00ADnada as Kannada).
      */
-    override fun spellingVariants(text: MappedText): List<MappedText> {
+    override fun spellingVariants(text: MappedText): List<MappedText> = baseSpellingVariants(text)
+
+    private fun baseSpellingVariants(text: MappedText): List<MappedText> {
         val unbroken = text.replace(SOFT_HYPHEN_INSIDE, "")
         val joined = if (HYPHEN_BREAK.containsMatchIn(unbroken.text)) {
             listOf(unbroken.replace(HYPHEN_JOINED, ""), unbroken.replace(HYPHEN_KEPT, "$1"))
@@ -253,6 +255,11 @@ abstract class SpacedLanguageSupport : LanguageSupport {
             emptyList()
         }
         return (joined + unbroken).filter { it.text != text.text }.distinctBy { it.text }
+    }
+
+    protected fun spellingVariantsWithNormalized(original: MappedText, normalized: MappedText): List<MappedText> {
+        val base = baseSpellingVariants(normalized)
+        return if (normalized.text != original.text) (listOf(normalized) + base).distinctBy { it.text } else base
     }
 
     override fun hyphenBreakVariant(text: String, variant: String): String? {
@@ -275,7 +282,7 @@ abstract class SpacedLanguageSupport : LanguageSupport {
         while (start > 0) {
             val previous = text[start - 1]
             val joining = previous == '.' || previous in abbreviationApostrophes ||
-                (previous == '·' && '·' in wordConnectors)
+                ((previous == '·' || previous == '\u0387') && previous in wordConnectors)
             val inWord = previous.isLetterOrMark() || previous.isJoiner() ||
                 joining && start > 1 && text[start - 2].isLetterOrMark()
             if (!inWord) break

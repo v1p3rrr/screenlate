@@ -31,12 +31,7 @@ object TatarSupport : TurkicCyrillicSupport() {
         "ә" to "а", "ө" to "о", "ү" to "у", "җ" to "ж", "ң" to "н", "һ" to "х",
     )
 
-    override val headwordMarks = HeadwordMarks(
-        marks = "",
-        bases = "",
-        everyHeadword = true,
-        replacements = RUSSIAN_TWINS + RUSSIAN_TWINS.entries.associate { (letter, twin) -> letter.uppercase() to twin.uppercase() },
-    )
+    override val headwordMarks = headwordMarksFromTwins(RUSSIAN_TWINS)
 
     /** Latin look-alikes in OCR's words (ə, h, ç, ş, ѳ, γ, ӊ) written as the Tatar Cyrillic letters. */
     override fun ocrWord(text: String): String = CyrillicLookAlikes.fix(text, TATAR_LOOK_ALIKES)
@@ -52,16 +47,7 @@ object TatarSupport : TurkicCyrillicSupport() {
     }
 
     override fun keepsRuleResultBesideEntry(matched: String, headword: String, ruleIds: List<String>): Boolean =
-        TurkicEntryFilter.keepsResultBesideEntry(
-            matched = matched,
-            headword = headword,
-            ruleIds = ruleIds,
-            nominalRuleSuffixes = NOMINAL_RULE_SUFFIXES,
-            backVowels = BACK_VOWELS,
-            frontVowels = FRONT_VOWELS,
-            voiceless = VOICELESS,
-            nasals = NASALS,
-        )
+        TurkicEntryFilter.keepsResultBesideEntry(matched, headword, ruleIds, FILTER_CONFIG)
 
     override val abbreviationsBeforeLowercase = setOf(
         "ел", "г", "ш", "һ.б", "б.э.к", "мең", "млн", "млрд", "рәс", "тат", "рус", "ингл",
@@ -76,7 +62,7 @@ object TatarSupport : TurkicCyrillicSupport() {
         '\u03B3' to '\u04AF', '\u04C8' to '\u04A3', '\u04C7' to '\u04A2',
     )
 
-    private val BACK_VOWELS = setOf('а', 'ы', 'о', 'у', 'я', 'ё')
+    private val BACK_VOWELS = setOf('а', 'ы', 'о', 'у', 'ю', 'я', 'ё')
     private val FRONT_VOWELS = setOf('ә', 'е', 'и', 'ө', 'ү', 'э', 'ю')
     private val VOICELESS = setOf('п', 'ф', 'к', 'т', 'ш', 'щ', 'с', 'ч', 'х', 'ц')
     private val NASALS = setOf('м', 'н', 'ң')
@@ -102,5 +88,13 @@ object TatarSupport : TurkicCyrillicSupport() {
         "2sg" to setOf("сың", "сең", "ң"),
         "1pl" to setOf("быз", "без"),
         "2pl" to setOf("сыз", "сез", "гыз", "гез"),
+    )
+
+    private val FILTER_CONFIG = TurkicEntryFilter.NominalFilterConfig(
+        nominalRuleSuffixes = NOMINAL_RULE_SUFFIXES,
+        backVowels = BACK_VOWELS,
+        frontVowels = FRONT_VOWELS,
+        voiceless = VOICELESS,
+        nasals = NASALS,
     )
 }

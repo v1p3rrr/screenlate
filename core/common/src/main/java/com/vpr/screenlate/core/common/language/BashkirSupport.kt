@@ -32,27 +32,13 @@ object BashkirSupport : TurkicCyrillicSupport() {
         "ҙ" to "з", "ҫ" to "с", "ң" to "н", "һ" to "х",
     )
 
-    override val headwordMarks = HeadwordMarks(
-        marks = "",
-        bases = "",
-        everyHeadword = true,
-        replacements = RUSSIAN_TWINS + RUSSIAN_TWINS.entries.associate { (letter, twin) -> letter.uppercase() to twin.uppercase() },
-    )
+    override val headwordMarks = headwordMarksFromTwins(RUSSIAN_TWINS)
 
     /** Latin and Turkish look-alikes in OCR's words (Ç→Ҫ, ç→ҫ, ə, h, ѳ, γ) written as Bashkir Cyrillic letters. */
     override fun ocrWord(text: String): String = CyrillicLookAlikes.fix(text, BASHKIR_LOOK_ALIKES)
 
     override fun keepsRuleResultBesideEntry(matched: String, headword: String, ruleIds: List<String>): Boolean =
-        TurkicEntryFilter.keepsResultBesideEntry(
-            matched = matched,
-            headword = headword,
-            ruleIds = ruleIds,
-            nominalRuleSuffixes = NOMINAL_RULE_SUFFIXES,
-            backVowels = BACK_VOWELS,
-            frontVowels = FRONT_VOWELS,
-            voiceless = VOICELESS,
-            nasals = NASALS,
-        )
+        TurkicEntryFilter.keepsResultBesideEntry(matched, headword, ruleIds, FILTER_CONFIG)
 
     override val abbreviationsBeforeLowercase = setOf(
         "й", "йй", "б", "бб", "ҡ", "һ.б", "б.э.т", "мең", "млн", "млрд", "обл", "р-н", "башҡ", "урыҫ", "ингл",
@@ -66,7 +52,7 @@ object BashkirSupport : TurkicCyrillicSupport() {
         '\u03B3' to '\u04AF', '\u04C8' to '\u04A3', '\u04C7' to '\u04A2',
     )
 
-    private val BACK_VOWELS = setOf('а', 'ы', 'о', 'у', 'я', 'ё')
+    private val BACK_VOWELS = setOf('а', 'ы', 'о', 'у', 'ю', 'я', 'ё')
     private val FRONT_VOWELS = setOf('ә', 'е', 'и', 'ө', 'ү', 'э', 'ю')
     private val VOICELESS = setOf('п', 'ф', 'ҡ', 'к', 'т', 'ш', 'щ', 'ҫ', 'с', 'ч', 'х', 'ц')
     private val NASALS = setOf('м', 'н', 'ң')
@@ -80,7 +66,7 @@ object BashkirSupport : TurkicCyrillicSupport() {
         "possessive 1pl" to setOf("ыбыҙ", "ебеҙ", "обоҙ", "өбөҙ", "быҙ", "беҙ", "боҙ", "бөҙ"),
         "possessive 2pl" to setOf("ығыҙ", "егеҙ", "оғоҙ", "өгөҙ", "ғыҙ", "геҙ", "ғоҙ", "гөҙ"),
         "genitive" to setOf("ның", "нең", "ноң", "нөң", "дың", "дең", "доң", "дөң", "тың", "тең", "тоң", "төң", "ҙың", "ҙең", "ҙоң", "ҙөң"),
-        "dative" to setOf("ға", "гә", "ҡа", "кә", "го", "гө", "на", "нә", "а", "ә"),
+        "dative" to setOf("ға", "гә", "ҡа", "кә", "на", "нә", "а", "ә"),
         "accusative" to setOf("ны", "не", "но", "нө", "ды", "де", "до", "дө", "ты", "те", "то", "тө", "ҙы", "ҙе", "ҙо", "ҙө", "н"),
         "locative" to setOf("ла", "лә", "да", "дә", "та", "тә", "ҙа", "ҙә", "нда", "ндә"),
         "ablative" to setOf("нан", "нән", "дан", "дән", "тан", "тән", "ҙан", "ҙән", "ндан", "ндән"),
@@ -92,5 +78,13 @@ object BashkirSupport : TurkicCyrillicSupport() {
         "2sg" to setOf("һың", "һең", "һоң", "һөң", "ң"),
         "1pl" to setOf("быҙ", "беҙ", "боҙ", "бөҙ"),
         "2pl" to setOf("һығыҙ", "һегеҙ", "һоғоҙ", "һөгөҙ", "ғыҙ", "геҙ", "ғоҙ", "гөҙ"),
+    )
+
+    private val FILTER_CONFIG = TurkicEntryFilter.NominalFilterConfig(
+        nominalRuleSuffixes = NOMINAL_RULE_SUFFIXES,
+        backVowels = BACK_VOWELS,
+        frontVowels = FRONT_VOWELS,
+        voiceless = VOICELESS,
+        nasals = NASALS,
     )
 }

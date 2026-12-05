@@ -624,68 +624,24 @@ val Language.fontStrings: FontStrings
             catalogInfo = R.string.popup_font_proprietary_zh,
             weightInfo = R.string.popup_text_weight_info_languages,
         )
-        Language.TATAR -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_tt,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.BASHKIR -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_ba,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.ICELANDIC -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_is,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.AFRIKAANS -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_af,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.CATALAN -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_ca,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.GALICIAN -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_gl,
-            scriptOnlyHint = R.string.popup_font_script_only_hint_any,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.URDU -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_ur,
-            scriptOnlyHint = R.string.popup_font_script_only_hint,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
-        Language.SANSKRIT -> FontStrings(
-            system = R.string.popup_font_system_default,
-            scriptOnly = R.string.popup_font_script_only_sa,
-            scriptOnlyHint = R.string.popup_font_script_only_hint,
-            systemMissing = null,
-            catalogInfo = null,
-            weightInfo = R.string.popup_text_weight_info_languages,
-        )
+        Language.TATAR -> defaultFontStrings(R.string.popup_font_script_only_tt)
+        Language.BASHKIR -> defaultFontStrings(R.string.popup_font_script_only_ba)
+        Language.ICELANDIC -> defaultFontStrings(R.string.popup_font_script_only_is)
+        Language.AFRIKAANS -> defaultFontStrings(R.string.popup_font_script_only_af)
+        Language.CATALAN -> defaultFontStrings(R.string.popup_font_script_only_ca)
+        Language.GALICIAN -> defaultFontStrings(R.string.popup_font_script_only_gl)
+        Language.URDU -> defaultFontStrings(R.string.popup_font_script_only_ur, R.string.popup_font_script_only_hint)
+        Language.SANSKRIT -> defaultFontStrings(R.string.popup_font_script_only_sa, R.string.popup_font_script_only_hint)
     }
+
+    private fun defaultFontStrings(
+        @androidx.annotation.StringRes scriptOnly: Int,
+        @androidx.annotation.StringRes scriptOnlyHint: Int = R.string.popup_font_script_only_hint_any,
+    ) = FontStrings(
+        system = R.string.popup_font_system_default,
+        scriptOnly = scriptOnly,
+        scriptOnlyHint = scriptOnlyHint,
+        systemMissing = null,
+        catalogInfo = null,
+        weightInfo = R.string.popup_text_weight_info_languages,
+    )

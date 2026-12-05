@@ -36,12 +36,12 @@ object IcelandicSupport : SpacedLanguageSupport() {
 
     override val abbreviationsBeforeLowercase = setOf("o.s.frv", "o.fl", "kr", "f.kr", "e.kr")
 
-    /** Đ/đ, ž/Ž and š/Š read by OCR for Ð/ð become Ð/ð; text read from apps is taken as written. */
+    /** Đ/đ and ž/š read by OCR for Ð/ð become Ð/ð; text read from apps is taken as written. */
     override fun ocrWord(text: String): String = buildString(text.length) {
         for (ch in text) {
             append(
                 when (ch) {
-                    'Đ', 'Ž', 'Š' -> 'Ð'
+                    'Đ' -> 'Ð'
                     'đ', 'ž', 'š' -> 'ð'
                     else -> ch
                 },

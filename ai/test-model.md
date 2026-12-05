@@ -4232,8 +4232,8 @@ No owner app, Accessibility setting or Anki data was changed. Physical-device na
 
 | Case | Behavior | Category | Coverage | Checked |
 |---|---|---|---|---|
-| GRP6-1 | Tatar (`tt`) & Bashkir (`ba`): `Җ/җ → Ж/ж` fold, `TurkicEntryFilter` nominal filter, infinitive/plural/case inflections, `ru-ta`/`ru-ba` flags | N | U `TatarBashkirSupportTest`, `TurkicEntryFilterTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
-| GRP6-2 | Icelandic (`is`) & Afrikaans (`af`): `Þ/Æ` OCR `misreadSpellings`, `Đ/đ`, `'n`/`'s`/`'t` word-start, Cape Malay headword hiding, Dutch fallback | N | U `IcelandicAfrikaansSupportTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
-| GRP6-3 | Catalan (`ca`) & Galician (`gl`): `l·l` variants & OCR `ll → l·l`, elisions, `Il·lm.`, Galician demonstrative contractions, Spanish fallback | N | U `CatalanGalicianSupportTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
+| GRP6-1 | Tatar (`tt`) & Bashkir (`ba`): `Җ/җ → Ж/ж` fold, `TurkicEntryFilter` nominal filter, infinitive/plural/case inflections, `ru-ta`/`ru-ba` flags | N | U `TatarSupportTest`, `BashkirSupportTest`, `LanguageRulesIsolationTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
+| GRP6-2 | Icelandic (`is`) & Afrikaans (`af`): `Þ/Æ` OCR `misreadSpellings`, `Đ/đ`, `'n`/`'s`/`'t` word-start, Cape Malay headword hiding, Dutch fallback | N | U `IcelandicSupportTest`, `AfrikaansSupportTest`, `LanguageRulesIsolationTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
+| GRP6-3 | Catalan (`ca`) & Galician (`gl`): `l·l` variants & OCR `ll → l·l`, elisions, `Il·lm.`, Galician demonstrative contractions, Spanish fallback | N | U `CatalanSupportTest`, `GalicianSupportTest`, `LanguageRulesIsolationTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
 | GRP6-4 | Urdu (`ur`): RTL layout, `۔`/`؟` terminators, `urduLetters` normalization, `Noto Nastaliq Urdu` font card, `paddle-arabic` | N | U `UrduSupportTest`, `FontCatalogFileTest`, `glue.test.mjs` | 2026-12-05 (device pending) |
 | GRP6-5 | Sanskrit (`sa`): `SearchResolution.LETTER` + akshara-safe `shownMatchLengths`, Vedic accent cleanup, `S/s/5 → ऽ` OCR fix, sandhi word-end rules, `Tiro Devanagari Sanskrit` | N | U `SanskritSupportTest`, `LanguageRulesIsolationTest`, `FontCatalogFileTest`, `glue.test.mjs` | 2026-12-05 (device pending) |

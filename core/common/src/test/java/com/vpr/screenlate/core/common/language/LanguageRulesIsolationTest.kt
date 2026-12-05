@@ -690,8 +690,11 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.ocrWord("Sвезда") != "Sвезда" }).containsExactly(Language.MACEDONIAN)
         assertThat(all.where { it.ocrWord("ґавол") != "ґавол" }).containsExactly(Language.MACEDONIAN)
         assertThat(all.where { it.ocrWord("й") != "й" }).containsExactly(Language.MACEDONIAN)
-        // Only Macedonian tries a word from OCR that finds nothing with an Л read for Љ.
+        // Only Macedonian tries Л→Љ, Icelandic P/AE→Þ/Æ, and Catalan ll→l·l for unfound OCR words.
         assertThat(all.where { it.misreadSpellings("лубов").isNotEmpty() }).containsExactly(Language.MACEDONIAN)
+        assertThat(all.where { it.misreadSpellings("Pad").isNotEmpty() }).containsExactly(Language.ICELANDIC)
+        assertThat(all.where { it.misreadSpellings("baedi").isNotEmpty() }).containsExactly(Language.ICELANDIC)
+        assertThat(all.where { it.misreadSpellings("collegi").isNotEmpty() }).containsExactly(Language.CATALAN)
         // A word of one letter has no other one to show its script.
         assertThat(all.where { it.ocrWord("y") != "y" })
             .containsExactly(
@@ -726,6 +729,8 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.ocrWord("shtěpi") != "shtěpi" }).containsExactly(Language.ALBANIAN)
         // A Latin T before a Greek omicron.
         assertThat(all.where { it.ocrWord("T\u03bf") != "T\u03bf" }).containsExactly(Language.GREEK)
+        // Only Sanskrit turns S/s/5 between Devanagari letters into avagraha ऽ.
+        assertThat(all.where { it.ocrWord("सोSहम्") != "सोSहम्" }).containsExactly(Language.SANSKRIT)
         // Only Serbian, written in both scripts, decides by the page: a lone y on a page of nothing else stays Latin.
         assertThat(all.where { it.ocrLines(listOf(listOf("y"))) != listOf(listOf(it.ocrWord("y"))) }).containsExactly(Language.SERBIAN)
     }
@@ -762,6 +767,7 @@ class LanguageRulesIsolationTest {
     @Test
     fun `only Arabic, Persian and Hebrew run right to left, Arabic and Persian end a sentence at the arabic question mark`() {
         assertThat(all.where { it.rightToLeft }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
+        assertThat(all.where { it.endsSentence("یہ کتاب ہے۔ وہ", "یہ کتاب ہے".length) }).containsExactly(Language.URDU)
         assertThat(all.where { it.endsSentence("هل؟ نعم", "هل".length) }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.URDU)
         assertThat(all.where { it.endsSentence("كتب، ثم", "كتب".length) }).isEmpty()
         assertThat(all.where { it.ocrWord("کتاب") != "کتاب" }).containsExactly(Language.ARABIC)
@@ -831,5 +837,17 @@ class LanguageRulesIsolationTest {
     fun `a line end recognition gives no separator takes the word separator in every language but Korean`() {
         assertThat(all.where { it.lineEndSeparator != it.wordSeparator }).containsExactly(Language.KOREAN)
         assertThat(Language.KOREAN.support.lineEndSeparator).isEmpty()
+    }
+
+    @Test
+    fun `group 6 isolation for apostrophe-n, middle dot, digit-joined ordinals and turkic entry filtering`() {
+        assertThat(spaced.where { it.wordStartOffset("Ek het '", "n", " boek") == 1 }).containsExactly(Language.AFRIKAANS)
+        assertThat(spaced.where { it.wordStartOffset("Ek het '", "n", "aam") == 1 }).isEmpty()
+        assertThat(spaced.where { it.lookupStart("'n boek", false) != null }).containsExactly(Language.AFRIKAANS)
+        assertThat(spaced.where { it.wordStartOffset("col·", "l", "egi") != 0 }).containsExactly(Language.CATALAN)
+        assertThat(spaced.where { it.spellingVariants(MappedText.identity("col.legi")).any { v -> v.text == "col·legi" } })
+            .containsExactly(Language.CATALAN)
+        assertThat(spaced.where { it.partStarts("5нче", 0, 3) == listOf(1) }).containsExactly(Language.TATAR)
+        assertThat(all.where { it.filtersRuleResultsBesideEntry }).containsExactly(Language.TATAR, Language.BASHKIR)
     }
 }

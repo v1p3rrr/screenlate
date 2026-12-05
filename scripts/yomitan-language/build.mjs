@@ -121,7 +121,7 @@ const addedPreprocessors = {
     tt: ['tatarLegacyLetters', 'tatarParticleVariants'],
     ba: ['bashkirParticleVariants'],
     af: ['ukrainianApostropheVariants', 'afrikaansApostropheN'],
-    ca: ['ukrainianApostropheVariants'],
+    ca: ['composeCharacters', 'ukrainianApostropheVariants'],
     ur: ['urduLetters'],
     sa: ['composeCharacters', 'removeVedicAccents', 'sanskritAnusvara'],
 };

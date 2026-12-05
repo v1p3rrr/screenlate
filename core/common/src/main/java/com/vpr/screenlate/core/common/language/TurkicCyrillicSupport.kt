@@ -50,4 +50,11 @@ abstract class TurkicCyrillicSupport : SpacedLanguageSupport() {
      * (1990-ға, АҚШ-қа), particles after a word (сондай-ақ).
      */
     override val hyphenedEndings = HyphenedEndings.AFTER_ANY
+
+    protected fun headwordMarksFromTwins(twins: Map<String, String>): HeadwordMarks = HeadwordMarks(
+        marks = "",
+        bases = "",
+        everyHeadword = true,
+        replacements = twins + twins.entries.associate { (letter, twin) -> letter.uppercase() to twin.uppercase() },
+    )
 }

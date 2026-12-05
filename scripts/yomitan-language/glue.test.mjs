@@ -2673,6 +2673,9 @@ test('tatar nominal, possessive, case, verb endings, voicing, legacy letters and
         ['барам', 'барырга', ['present', '1sg']],
         ['барды', 'барырга', ['past']],
         ['алдылар', 'алырга', ['past', 'plural']],
+        ['баралар', 'барырга', ['present', 'plural']],
+        ['эшлиләр', 'эшләргә', ['present', 'plural']],
+        ['барсалар', 'барырга', ['conditional', 'plural']],
         ['бармады', 'барырга', ['negative', 'past']],
         ['барачак', 'барырга', ['future']],
         ['барасыңмы', 'барырга', ['present', '2sg', 'question']],
@@ -2704,6 +2707,12 @@ test('bashkir nominal, rounding harmony, verb endings, -ырға infinitive and 
     const verbCases = [
         ['барамын', 'барыу', ['present', '1sg']],
         ['барҙылар', 'барыу', ['past', 'plural']],
+        ['баралар', 'барыу', ['present', 'plural']],
+        ['уҡыйҙар', 'уҡыу', ['present', 'plural']],
+        ['барһалар', 'барыу', ['conditional', 'plural']],
+        ['туға', 'туғыу', ['converb']],
+        ['туҡһа', 'туғыу', ['conditional']],
+        ['тоҡһа', 'тоғыу', ['conditional']],
         ['барманы', 'барыу', ['negative', 'past']],
         ['йоҡларға', 'йоҡлау', ['verbal noun']],
     ];
@@ -2711,6 +2720,9 @@ test('bashkir nominal, rounding harmony, verb endings, -ырға infinitive and 
         const found = candidatesTo('ba', text, lemma);
         assert.ok(isVerbThrough(found, chain), `${text} -> ${lemma}`);
     }
+    assert.ok(!candidates('ba', 'булһа').some((c) => c.d === 'булоу'));
+    assert.ok(!queried('ba', 'болотго').has('болот'));
+    assert.ok(isVerbThrough(candidatesTo('ba', 'тоҡһа', 'тоғоу'), ['conditional']));
     assert.ok(queried('ba', 'ла').has('да'));
     assert.ok(queried('ba', 'ҙа').has('да'));
     assert.ok(queriedFromOcr('ba', 'ҡала').has('кала'));
@@ -2726,6 +2738,7 @@ test('icelandic and afrikaans capitalization, folded marks and apostrophes', () 
 
 test('catalan and galician capitalization, folded marks, apostrophes and demonstrative contractions', () => {
     assert.ok(queried('ca', 'l’aigua').has("l'aigua"));
+    assert.ok(queried('ca', 'col\u0387legi').has('col·legi'));
     assert.ok(queriedFromOcr('ca', 'català').has('catala'));
     assert.ok(queried('gl', 'desta').has('esta'));
     assert.ok(queried('gl', 'noutro').has('outro'));

@@ -53,9 +53,17 @@ class BashkirSupportTest {
         assertThat(support.keepsRuleResultBesideEntry("ҡалала", "ҡала", listOf("locative"))).isTrue()
         // Disharmonic or wrong consonant assimilation is dropped beside the word's own entry.
         assertThat(support.keepsRuleResultBesideEntry("китаптәр", "китап", listOf("plural"))).isFalse()
+        assertThat(support.keepsRuleResultBesideEntry("китапдар", "китап", listOf("plural"))).isFalse()
+        assertThat(support.keepsRuleResultBesideEntry("балатар", "бала", listOf("plural"))).isFalse()
         assertThat(support.keepsRuleResultBesideEntry("китапда", "китап", listOf("locative"))).isFalse()
+        assertThat(support.keepsRuleResultBesideEntry("китапдың", "китап", listOf("genitive"))).isFalse()
+        assertThat(support.keepsRuleResultBesideEntry("ҡалаты", "ҡала", listOf("accusative"))).isFalse()
         assertThat(support.keepsRuleResultBesideEntry("ҡалаға", "ҡала", listOf("dative"))).isTrue()
         assertThat(support.keepsRuleResultBesideEntry("ҡалаҡа", "ҡала", listOf("dative"))).isFalse()
+        assertThat(support.keepsRuleResultBesideEntry("болотго", "болот", listOf("dative"))).isFalse()
+        // Back-vowel stems containing ю (аю, юл) accept back-vowel nominal suffixes.
+        assertThat(support.keepsRuleResultBesideEntry("аюлар", "аю", listOf("plural"))).isTrue()
+        assertThat(support.keepsRuleResultBesideEntry("юлда", "юл", listOf("locative"))).isTrue()
         // Russian-twin н instead of ң in possessive 2sg is rejected beside an entry.
         assertThat(support.keepsRuleResultBesideEntry("китабын", "китап", listOf("possessive 2sg"))).isFalse()
     }

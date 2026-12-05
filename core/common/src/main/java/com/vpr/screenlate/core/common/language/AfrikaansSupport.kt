@@ -45,24 +45,24 @@ object AfrikaansSupport : SpacedLanguageSupport() {
         return super.lookupStart(text, latinAsNative)
     }
 
-    override fun wordStartOffset(before: String, aimed: String): Int {
+    override fun wordStartOffset(before: String, aimed: String): Int = wordStartOffset(before, aimed, "")
+
+    override fun wordStartOffset(before: String, aimed: String, after: String): Int {
+        val fromAim = aimed + after
         if (before.isNotEmpty() && before.last() in ALL_APOSTROPHES &&
             (before.length == 1 || !Character.isLetterOrDigit(before.codePointBefore(before.length - 1))) &&
-            aimed.isNotEmpty() && aimed[0].lowercaseChar() in ARTICLE_LETTERS &&
-            (aimed.length == 1 || !aimed[1].isLetter())
+            fromAim.isNotEmpty() && fromAim[0].lowercaseChar() in ARTICLE_LETTERS &&
+            (fromAim.length == 1 || !Character.isLetter(fromAim.codePointAt(1)))
         ) {
             return 1
         }
         return super.wordStartOffset(before, aimed)
     }
 
-    override fun spellingVariants(text: MappedText): List<MappedText> {
-        val normalized = text
-            .replace(PRECOMPOSED_APOSTROPHE_N, "'n")
-            .replace(ALL_APOSTROPHES_REGEX, "'")
-        val base = super.spellingVariants(normalized)
-        return if (normalized.text != text.text) (listOf(normalized) + base).distinctBy { it.text } else base
-    }
+    override fun spellingVariants(text: MappedText): List<MappedText> = spellingVariantsWithNormalized(
+        text,
+        text.replace(PRECOMPOSED_APOSTROPHE_N, "'n").replace(ALL_APOSTROPHES_REGEX, "'"),
+    )
 
     private fun isApostropheArticle(text: String, index: Int): Boolean {
         if (index + 1 >= text.length || text[index] !in ALL_APOSTROPHES) return false

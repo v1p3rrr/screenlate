@@ -6,20 +6,27 @@ package com.vpr.screenlate.core.common.language
  * vowel harmony, and respects stem-adjacent consonant assimilation and voicing.
  */
 internal object TurkicEntryFilter {
+    data class NominalFilterConfig(
+        val nominalRuleSuffixes: Map<String, Set<String>>,
+        val backVowels: Set<Char>,
+        val frontVowels: Set<Char>,
+        val voiceless: Set<Char>,
+        val nasals: Set<Char>,
+    )
+
     private val STEM_VOICING = mapOf('п' to 'б', 'к' to 'г', 'ҡ' to 'ғ')
+    private val VOICING_DT_RULES = setOf(
+        "plural", "genitive", "accusative", "locative", "ablative", "attributive locative", "equative",
+    )
 
     fun keepsResultBesideEntry(
         matched: String,
         headword: String,
         ruleIds: List<String>,
-        nominalRuleSuffixes: Map<String, Set<String>>,
-        backVowels: Set<Char>,
-        frontVowels: Set<Char>,
-        voiceless: Set<Char>,
-        nasals: Set<Char>,
+        config: NominalFilterConfig,
     ): Boolean {
         val effectiveRules = ruleIds.filter { it != "dictionary form" }
-        if (effectiveRules.isEmpty() || effectiveRules.any { it !in nominalRuleSuffixes }) return true
+        if (effectiveRules.isEmpty() || effectiveRules.any { it !in config.nominalRuleSuffixes }) return true
 
         val lowerMatched = matched.lowercase()
         val lowerHead = headword.lowercase()
@@ -29,32 +36,37 @@ internal object TurkicEntryFilter {
             if (!lowerMatched.startsWith(lowerHead.dropLast(1))) return false
             val voiced = STEM_VOICING[lowerHead.last()] ?: return false
             if (lowerMatched[lowerHead.length - 1] != voiced) return false
-            if (suffix.first() !in backVowels && suffix.first() !in frontVowels) return false
+            if (suffix.first() !in config.backVowels && suffix.first() !in config.frontVowels) return false
         }
 
         // Yomitan/Hoshidicts traces list outer-to-inner rules, so reversed is stem-outward; check both orders
         // so callers and tests with either trace direction behave consistently.
-        val stemOutward = findStemOutwardSplit(suffix, effectiveRules.asReversed(), nominalRuleSuffixes)
-            ?: findStemOutwardSplit(suffix, effectiveRules, nominalRuleSuffixes)
+        val stemOutward = findStemOutwardSplit(suffix, effectiveRules.asReversed(), config.nominalRuleSuffixes)
+            ?: findStemOutwardSplit(suffix, effectiveRules, config.nominalRuleSuffixes)
             ?: return false
 
-        val lastStemVowel = lowerHead.lastOrNull { it in backVowels || it in frontVowels } ?: return false
-        val isBack = lastStemVowel in backVowels
-        val suffixVowels = suffix.filter { it in backVowels || it in frontVowels }
-        if (suffixVowels.any { (it in backVowels) != isBack }) return false
+        val lastStemVowel = lowerHead.lastOrNull { it in config.backVowels || it in config.frontVowels } ?: return false
+        val allowBack = lastStemVowel in config.backVowels
+        val allowFront = lastStemVowel in config.frontVowels
+        val suffixVowels = suffix.filter { it in config.backVowels || it in config.frontVowels }
+        if (suffixVowels.isNotEmpty()) {
+            val fitsBack = allowBack && suffixVowels.all { it in config.backVowels }
+            val fitsFront = allowFront && suffixVowels.all { it in config.frontVowels }
+            if (!fitsBack && !fitsFront) return false
+        }
 
         val (firstRule, firstSuffix) = stemOutward.first()
         val stemLast = lowerHead.last()
         val firstChar = firstSuffix.first()
         if (firstRule == "dative" || firstRule == "terminative" || firstRule == "until") {
-            if (firstChar in setOf('к', 'ҡ') && stemLast !in voiceless) return false
-            if (firstChar in setOf('г', 'ғ') && stemLast in voiceless) return false
+            if (firstChar in setOf('к', 'ҡ') && stemLast !in config.voiceless) return false
+            if (firstChar in setOf('г', 'ғ') && stemLast in config.voiceless) return false
         }
-        if (firstRule == "locative" || firstRule == "ablative" || firstRule == "attributive locative" || firstRule == "equative") {
-            if (firstChar == 'т' && stemLast !in voiceless) return false
-            if (firstChar == 'д' && stemLast in voiceless) return false
+        if (firstRule in VOICING_DT_RULES) {
+            if (firstChar == 'т' && stemLast !in config.voiceless) return false
+            if (firstChar == 'д' && stemLast in config.voiceless) return false
         }
-        if (firstRule == "plural" && firstChar == 'н' && stemLast !in nasals) return false
+        if (firstRule == "plural" && firstChar == 'н' && stemLast !in config.nasals) return false
 
         return true
     }
