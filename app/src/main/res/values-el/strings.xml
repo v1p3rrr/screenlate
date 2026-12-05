@@ -356,6 +356,8 @@
     <string name="languages_turned_off">Ανενεργές</string>
     <string name="languages_turned_off_hint">Αχρησιμοποίητα αρχεία από ανενεργές γλώσσες.</string>
     <string name="languages_not_turned_on">Μη ενεργές</string>
+    <string name="languages_popular">Δημοφιλείς</string>
+    <string name="languages_other">Άλλες γλώσσες</string>
     <string name="languages_turn_on">Ενεργοποίηση</string>
     <string name="languages_turn_on_named">Ενεργοποίηση: %1$s</string>
     <string name="languages_active">Ενεργή</string>

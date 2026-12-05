@@ -13,6 +13,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
@@ -29,6 +30,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -43,7 +45,6 @@ import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.text.Collator
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -53,10 +54,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class FirstRunViewModel @Inject constructor(private val switch: LanguageSwitch) : ViewModel() {
-    /** The preselected language first ([LanguageSwitch.bundledLanguage]); then the others by name. */
-    val languages: List<Language> = Language.entries.sortedWith(
-        compareBy<Language> { it != switch.bundledLanguage }.thenBy(Collator.getInstance()) { it.displayName() },
-    )
+    /** Popular languages first ([switch.bundledLanguage] at the top), then the remaining languages by name. */
+    val languages: List<Language> = LanguageOrder.ordered(Language.entries, primary = switch.bundledLanguage)
 
     val preselected: Language get() = switch.bundledLanguage
 
@@ -92,7 +91,15 @@ sealed interface FirstRunStep {
 @Composable
 fun FirstRunScreen(onSetup: (Language) -> Unit, onDone: () -> Unit, viewModel: FirstRunViewModel = hiltViewModel()) {
     var chosen by rememberSaveable { mutableStateOf(viewModel.preselected) }
+    var query by rememberSaveable { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
+    val locale = LocalConfiguration.current.locales[0]
+    val sections = remember(viewModel.languages, viewModel.preselected, locale) {
+        LanguageOrder.partition(viewModel.languages, primary = viewModel.preselected, locale = locale)
+    }
+    val matches = remember(viewModel.languages, query, locale) {
+        if (query.isBlank()) emptyList() else LanguageOrder.filter(viewModel.languages, query, locale)
+    }
     val currentOnSetup by rememberUpdatedState(onSetup)
     val currentOnDone by rememberUpdatedState(onDone)
     LaunchedEffect(viewModel) {
@@ -127,26 +134,52 @@ fun FirstRunScreen(onSetup: (Language) -> Unit, onDone: () -> Unit, viewModel: F
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(stringResource(R.string.first_run_question), style = MaterialTheme.typography.headlineSmall)
+            LanguageSearchField(query = query, onQueryChange = { query = it })
             Column(Modifier.selectableGroup()) {
-                viewModel.languages.forEach { language ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(selected = language == chosen, role = Role.RadioButton, onClick = { chosen = language })
-                            .padding(vertical = 4.dp),
-                    ) {
-                        RadioButton(selected = language == chosen, onClick = null, modifier = Modifier.padding(12.dp))
-                        ChipFlag(language, language.support.flagCountries.first(), sizeDp = 24)
-                        Text(
-                            language.displayName(),
-                            style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 12.dp),
-                        )
+                if (query.isBlank()) {
+                    if (sections.popular.isNotEmpty() && sections.others.isNotEmpty()) {
+                        LanguageSectionHeading(stringResource(R.string.languages_popular))
+                        sections.popular.forEach { language ->
+                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
+                        }
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                        LanguageSectionHeading(stringResource(R.string.languages_other))
+                        sections.others.forEach { language ->
+                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
+                        }
+                    } else {
+                        sections.all.forEach { language ->
+                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
+                        }
+                    }
+                } else if (matches.isEmpty()) {
+                    Hint(stringResource(R.string.translation_language_none_found))
+                } else {
+                    matches.forEach { language ->
+                        FirstRunLanguageRow(language, chosen == language) { chosen = language }
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun FirstRunLanguageRow(language: Language, selected: Boolean, onSelect: () -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onSelect)
+            .padding(vertical = 4.dp),
+    ) {
+        RadioButton(selected = selected, onClick = null, modifier = Modifier.padding(12.dp))
+        ChipFlag(language, language.support.flagCountries.first(), sizeDp = 24)
+        Text(
+            language.displayName(),
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 

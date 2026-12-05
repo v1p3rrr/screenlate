@@ -47,11 +47,13 @@ data class LanguagesState(
     val leftovers: List<LanguageLeftovers>? = null,
     val scripts: Map<Language, LookupSettings> = emptyMap(),
 ) {
-    /** Supported languages that are off and have no files. */
+    /** Supported languages that are off and have no files, ordered with popular languages first and others by name. */
     val rest: List<Language>
-        get() = Language.entries.filter { language ->
-            language !in profiles.turnedOn && leftovers.orEmpty().none { language in it.languages }
-        }
+        get() = LanguageOrder.ordered(
+            Language.entries.filter { language ->
+                language !in profiles.turnedOn && leftovers.orEmpty().none { language in it.languages }
+            },
+        )
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)

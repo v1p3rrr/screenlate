@@ -361,6 +361,8 @@
     <string name="languages_turned_off">無効</string>
     <string name="languages_turned_off_hint">無効化された言語の未使用ファイルです。</string>
     <string name="languages_not_turned_on">有効にしていない言語</string>
+    <string name="languages_popular">人気の言語</string>
+    <string name="languages_other">その他の言語</string>
     <string name="languages_turn_on">有効にする</string>
     <string name="languages_turn_on_named">%1$sを有効にする</string>
     <string name="languages_active">使用中</string>

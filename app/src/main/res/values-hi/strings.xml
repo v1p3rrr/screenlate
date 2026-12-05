@@ -356,6 +356,8 @@
     <string name="languages_turned_off">अक्षम</string>
     <string name="languages_turned_off_hint">अक्षम भाषाओं की अप्रयुक्त फ़ाइलें।</string>
     <string name="languages_not_turned_on">सक्षम नहीं</string>
+    <string name="languages_popular">लोकप्रिय</string>
+    <string name="languages_other">अन्य भाषाएँ</string>
     <string name="languages_turn_on">सक्षम करें</string>
     <string name="languages_turn_on_named">%1$s सक्षम करें</string>
     <string name="languages_active">सक्रिय</string>

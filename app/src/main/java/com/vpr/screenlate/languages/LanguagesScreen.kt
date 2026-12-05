@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -79,6 +80,8 @@ fun LanguagesScreen(
     var deletingFiles by remember { mutableStateOf<LanguageLeftovers?>(null) }
     var deletingDictionary by remember { mutableStateOf<DictionaryEntity?>(null) }
     var editingLanguages by remember { mutableStateOf<DictionaryEntity?>(null) }
+    var restQuery by rememberSaveable { mutableStateOf("") }
+    val locale = LocalConfiguration.current.locales[0]
     val openLanguageSetup by rememberUpdatedState(onOpenLanguageSetup)
     LaunchedEffect(viewModel) { viewModel.languageSetup.collect { openLanguageSetup(it) } }
     val profiles = state.profiles
@@ -133,25 +136,23 @@ fun LanguagesScreen(
             val rest = if (state.leftovers == null) emptyList() else state.rest
             if (rest.isNotEmpty()) {
                 SectionTitle(stringResource(R.string.languages_not_turned_on))
-                Card(modifier = Modifier.fillMaxWidth()) {
-                    rest.forEachIndexed { index, language ->
-                        if (index > 0) HorizontalDivider()
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-                        ) {
-                            LanguageFlag(language, profiles.flagCountry(language), size = 32.dp)
-                            Text(
-                                language.displayName(),
-                                style = MaterialTheme.typography.bodyLarge,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .padding(horizontal = 12.dp),
-                            )
-                            TextButton(onClick = { viewModel.turnOn(language) }) {
-                                Text(stringResource(R.string.languages_turn_on))
-                            }
-                        }
+                LanguageSearchField(query = restQuery, onQueryChange = { restQuery = it })
+                if (restQuery.isBlank()) {
+                    val sections = remember(rest, locale) { LanguageOrder.partition(rest, locale = locale) }
+                    if (sections.popular.isNotEmpty() && sections.others.isNotEmpty()) {
+                        LanguageSectionHeading(stringResource(R.string.languages_popular))
+                        DisabledLanguagesCard(sections.popular, profiles::flagCountry, viewModel::turnOn)
+                        LanguageSectionHeading(stringResource(R.string.languages_other))
+                        DisabledLanguagesCard(sections.others, profiles::flagCountry, viewModel::turnOn)
+                    } else {
+                        DisabledLanguagesCard(sections.all, profiles::flagCountry, viewModel::turnOn)
+                    }
+                } else {
+                    val matches = remember(rest, restQuery, locale) { LanguageOrder.filter(rest, restQuery, locale) }
+                    if (matches.isEmpty()) {
+                        Hint(stringResource(R.string.translation_language_none_found))
+                    } else {
+                        DisabledLanguagesCard(matches, profiles::flagCountry, viewModel::turnOn)
                     }
                 }
             }
@@ -209,6 +210,35 @@ fun LanguagesScreen(
 @Composable
 private fun SectionTitle(text: String) {
     Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp))
+}
+
+@Composable
+private fun DisabledLanguagesCard(
+    languages: List<Language>,
+    flagCountry: (Language) -> String,
+    onTurnOn: (Language) -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        languages.forEachIndexed { index, language ->
+            if (index > 0) HorizontalDivider()
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
+            ) {
+                LanguageFlag(language, flagCountry(language), size = 32.dp)
+                Text(
+                    language.displayName(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(horizontal = 12.dp),
+                )
+                TextButton(onClick = { onTurnOn(language) }) {
+                    Text(stringResource(R.string.languages_turn_on))
+                }
+            }
+        }
+    }
 }
 
 /**

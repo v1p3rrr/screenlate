@@ -362,6 +362,8 @@
     <string name="languages_turned_off">Вимкнені</string>
     <string name="languages_turned_off_hint">Невикористовувані файли вимкнених мов.</string>
     <string name="languages_not_turned_on">Не увімкнені</string>
+    <string name="languages_popular">Популярні</string>
+    <string name="languages_other">Інші мови</string>
     <string name="languages_turn_on">Увімкнути</string>
     <string name="languages_turn_on_named">Увімкнути %1$s</string>
     <string name="languages_active">Активна</string>

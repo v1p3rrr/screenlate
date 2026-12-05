@@ -367,6 +367,8 @@
     <string name="languages_turned_off">Disattivate</string>
     <string name="languages_turned_off_hint">File inutilizzati delle lingue disattivate.</string>
     <string name="languages_not_turned_on">Non attive</string>
+    <string name="languages_popular">Popolari</string>
+    <string name="languages_other">Altre lingue</string>
     <string name="languages_turn_on">Attiva</string>
     <string name="languages_turn_on_named">Attiva %1$s</string>
     <string name="languages_active">In uso</string>

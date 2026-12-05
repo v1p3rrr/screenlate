@@ -359,6 +359,8 @@
     <string name="languages_turned_off">Dezactivate</string>
     <string name="languages_turned_off_hint">Fișiere nefolosite ale limbilor dezactivate.</string>
     <string name="languages_not_turned_on">Neactivate</string>
+    <string name="languages_popular">Populare</string>
+    <string name="languages_other">Alte limbi</string>
     <string name="languages_turn_on">Activează</string>
     <string name="languages_turn_on_named">Activează %1$s</string>
     <string name="languages_active">Activă</string>

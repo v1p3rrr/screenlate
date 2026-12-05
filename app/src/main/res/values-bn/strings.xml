@@ -356,6 +356,8 @@
     <string name="languages_turned_off">নিষ্ক্রিয়</string>
     <string name="languages_turned_off_hint">নিষ্ক্রিয় ভাষার অব্যবহৃত ফাইল।</string>
     <string name="languages_not_turned_on">সক্রিয় নয়</string>
+    <string name="languages_popular">জনপ্রিয়</string>
+    <string name="languages_other">অন্যান্য ভাষা</string>
     <string name="languages_turn_on">সক্রিয় করুন</string>
     <string name="languages_turn_on_named">%1$s সক্রিয় করুন</string>
     <string name="languages_active">সক্রিয়</string>

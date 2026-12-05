@@ -353,6 +353,8 @@
     <string name="languages_turned_off">ปิดใช้งานแล้ว</string>
     <string name="languages_turned_off_hint">ไฟล์ที่ไม่ได้ใช้งานจากภาษาที่ปิดอยู่</string>
     <string name="languages_not_turned_on">ยังไม่เปิดใช้งาน</string>
+    <string name="languages_popular">ยอดนิยม</string>
+    <string name="languages_other">ภาษาอื่น</string>
     <string name="languages_turn_on">เปิดใช้งาน</string>
     <string name="languages_turn_on_named">เปิดใช้งาน %1$s</string>
     <string name="languages_active">ใช้งานอยู่</string>

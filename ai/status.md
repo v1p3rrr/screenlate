@@ -1,5 +1,12 @@
 # Status
 
+## Language list ordering & search (`main`, 2026-12-05)
+
+- Added shared `LanguageOrder` and `LanguagePickerWidgets` (`LanguageSearchField`, `LanguageSectionHeading`) unifying language ordering and filtering on both `FirstRunScreen` and `LanguagesScreen` ("Not enabled").
+- Both screens list the 13 popular languages first in fixed order (`ja, en, zh, ko, es, fr, de, it, pt, ru, ar, hi, tr`) under "Popular", followed by remaining candidates sorted via `Collator` under "Other languages" (or a single flat list on `LanguagesScreen` once all 13 popular ones are active/leftover), plus an inline search bar without autofocus matching localized name, English name, autonym, and 2+ letter ISO code.
+- Added `languages_popular` and `languages_other` across all 27 `strings.xml` locales, `LanguageOrderTest`, updated `docs/usage.md`, and recorded `LNG01` in `ai/test-model.md`.
+- **Verification:** `assembleDebug`, `testDebugUnitTest` (`app` 315, `build-logic/convention` 12, `core:anki` 204, `core:common` 641 [3 skipped], `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 331), `lintDebug`, `assembleDebugAndroidTest`, `:app:lintVitalRelease` (`BUILD SUCCESSFUL`), and `FirstRunRequestTest` (1/1 on `Screenlate_API24`).
+
 ## Backlog 1.2 refinements (`main`, 2026-12-05)
 
 - **Japanese deinflection rule chains under `+N` (`dictionary:engine-hoshidicts`):** Added `japanese_lookup.hpp`/`japanese_lookup.cpp` (outside the `hoshidicts` submodule) using `text_processor::process`, `Deinflector::deinflect`, `Deinflector::pos_to_conditions`, and `DictionaryQuery::query` with per-lookup caching. Each `(expression, reading)` entry keeps all unique deinflection chains sharing its winning `(matched, preprocessor_steps)` and passing its POS `rules` filter, sorted shortest first (`trace` + `otherTraces`), while `form_of.cpp` stays single-chain and `HoshidictsEngine.lookupNative` localizes both `trace` and `otherTraces`. Verified on `Screenlate_API24` emulator (`HoshidictsEngineTest` 8/8, `LookupPipelineTest` 9/9, `JapaneseInflectionsLocaleTest` 2/2).
