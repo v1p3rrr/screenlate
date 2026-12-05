@@ -1,5 +1,16 @@
 # Status
 
+## Merged `exp/video-auto-pause` + audio editor UI & scrollability fixes (`codex/sentence-audio-recording`, 2026-12-05)
+
+- Fast-forward merged `exp/video-auto-pause` (`e476684e`) into `codex/sentence-audio-recording` (`5cbd6e7a` -> `e476684e`), then committed UI/UX and test fixes in `e4f0cb59`:
+  - Auto-dismissing (`3500 ms`) and tap-dismissible `.sl-toast` for refresh (`data.refresh`) and oversized-packet notifications while keeping fatal `data.error` persistent.
+  - Increased portrait compact editor height to `60%` (`PopupPlacement.audioEditorSize`), removed the `<details>` disclosure wrapper so Cut / Find silence / Silence parameters / Undo live directly in `.sl-editor-body`, compacted pinned bottom rows with a top border separating `.sl-controls-row`, added permanent draggable `.sl-scrollbar` + `.sl-scroll-hint`, thinned `.sl-boundary` (`14 px`) and `.sl-cut-edge` (`11 px`) visual handles with ~44 px hit targets preserved via `::after`, and added 450 ms long-press tooltips (`#sl-tooltip`) on all `.sl-icon` buttons (including `aria-disabled="true"` Undo) plus a dedicated `audio_editor_silence_params` label across all 27 locales.
+  - Fixed `AudioEditorResizeTest` (`additions == 1` when `hideOnOutsideTap == false`) and `AudioEditorDeviceTest` (`QuietThenSpeechSource` real-time pacing against `origin` so `PcmStorageCoordinator`'s `SUSPEND_GAP_NANOS` gate does not seal before speech).
+- **Verification on `codex/sentence-audio-recording` (`e4f0cb59`):**
+  - Host: `assembleDebug`, `testDebugUnitTest` (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152, `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 379; 0 failures/errors), `lintDebug`, `assembleDebugAndroidTest`, `:app:lintVitalRelease` (`BUILD SUCCESSFUL` in 1m 59s), and `npm --prefix scripts/page-tests test` (`256/256`).
+  - API 30 emulator (`Screenlate_API30_x86`): `AudioEditorTouchTest` (`1/1`, `10.202 s`), `AudioEditorResizeTest` (`1/1`, `0.597 s`), `AudioEditorDeviceTest` (`4/4`, `22.308 s`). Visual screenshots (`touch-compact.png`, `touch-expanded.png`, `touch-landscape-compact.png`, `touch-compact-scroll.png`) inspected; test package uninstalled and AVD powered off.
+- **Minified ARM64 Dev APK (`testdata/local-research/builds/dev-release-e4f0cb59.gradle`, `"-Pscreenlate.diagnostics=true"`):** `testdata/local-research/builds/screenlate-dev-e4f0cb59-min.apk`, `33,807,427` bytes, `com.vpr.screenlate.debug`, `Screenlate Dev`, `1.2.0-e4f0cb59-min` (`arm64-v8a`, `application-debuggable`, diagnostics enabled), signer SHA-256 `3d48893b7563cfa738335edcd9bcd0f148e4d76ef4086511b6eefb2d4e7c3d22`, APK SHA-256 `DA6F98DA87455C47D695BDE9BD36F5862417AD3D77183069F5040F7EACF21521`, R8 mapping `testdata/local-research/builds/screenlate-dev-e4f0cb59-min.mapping.txt`.
+
 ## Rebased Dev build with language list ordering & search (`exp/video-auto-pause`, 2026-12-05)
 
 - Rebased `codex/sentence-audio-recording` (`5cbd6e7a`) onto `main` (`51d044ad`) and `exp/video-auto-pause` (`75ebea6c`) onto `codex/sentence-audio-recording` (`5cbd6e7a`).
