@@ -1061,4 +1061,5 @@
     <string name="popup_font_script_only_ca">רק לטקסט קטלאני</string>
     <string name="popup_font_script_only_gl">רק לטקסט גליסיאני</string>
     <string name="popup_font_script_only_ur">רק לטקסט אורדו</string>
+    <string name="popup_font_script_only_sa">רק לטקסט סנסקריט</string>
 </resources>

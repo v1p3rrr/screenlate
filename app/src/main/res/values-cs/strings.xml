@@ -1065,4 +1065,5 @@
     <string name="popup_font_script_only_ca">Pouze pro katalánský text</string>
     <string name="popup_font_script_only_gl">Pouze pro galicijský text</string>
     <string name="popup_font_script_only_ur">Pouze pro urdský text</string>
+    <string name="popup_font_script_only_sa">Pouze pro sanskrtský text</string>
 </resources>

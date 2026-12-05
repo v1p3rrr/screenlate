@@ -43,12 +43,12 @@ class FlagsTest {
     }
 
     @Test
-    fun `the five languages with india's flag carry codes, the others none`() {
+    fun `the six languages with india's flag carry codes, the others none`() {
         val codes = FlagCodes()
-        val india = listOf(Language.HINDI, Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA)
+        val india = listOf(Language.HINDI, Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA, Language.SANSKRIT)
         india.forEach { assertThat(codes.coded(it)).isTrue() }
         assertThat(Language.entries.filter { codes.coded(it) }).containsExactlyElementsIn(india)
-        assertThat(india.map(Flags::code)).containsExactly("HI", "MR", "TA", "TE", "KN").inOrder()
+        assertThat(india.map(Flags::code)).containsExactly("HI", "MR", "TA", "TE", "KN", "SA").inOrder()
     }
 
     @Test

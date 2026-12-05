@@ -185,6 +185,52 @@ std::string join_plural(std::string text) {
   return text;
 }
 
+// Whether [text] holds a Devanagari letter (अ..ह or क़..ॡ).
+bool has_devanagari_letter(std::string_view text) {
+  const auto* bytes = reinterpret_cast<const utf8proc_uint8_t*>(text.data());
+  const auto size = static_cast<utf8proc_ssize_t>(text.size());
+  for (utf8proc_ssize_t pos = 0; pos < size;) {
+    utf8proc_int32_t point = 0;
+    utf8proc_ssize_t read = utf8proc_iterate(bytes + pos, size - pos, &point);
+    if (read <= 0) break;
+    if ((point >= 0x0904 && point <= 0x0939) || (point >= 0x0958 && point <= 0x0961)) return true;
+    pos += read;
+  }
+  return false;
+}
+
+// [text] without middle dots (·) and trailing ASCII/Devanagari footnote digits when it holds Devanagari letters
+// (Sanskrit Wiktionary forms like "राम१" or "भव·ति1").
+std::string clean_sanskrit_form(std::string text) {
+  if (!has_devanagari_letter(text)) return text;
+  constexpr std::string_view kMiddleDot = "\xC2\xB7";  // U+00B7
+  for (size_t pos = text.find(kMiddleDot); pos != std::string::npos; pos = text.find(kMiddleDot, pos)) {
+    text.erase(pos, kMiddleDot.size());
+  }
+  std::string out = text;
+  while (!out.empty()) {
+    if (out.back() >= '0' && out.back() <= '9') {
+      out.pop_back();
+      continue;
+    }
+    if (out.size() >= 3 && static_cast<unsigned char>(out[out.size() - 3]) == 0xE0 &&
+        static_cast<unsigned char>(out[out.size() - 2]) == 0xA5 &&
+        static_cast<unsigned char>(out[out.size() - 1]) >= 0xA6 &&
+        static_cast<unsigned char>(out[out.size() - 1]) <= 0xAF) {
+      out.resize(out.size() - 3);
+      continue;
+    }
+    break;
+  }
+  return out.empty() ? text : out;
+}
+
+std::string_view trimmed(std::string_view text) {
+  while (!text.empty() && is_space(text.front())) text.remove_prefix(1);
+  while (!text.empty() && is_space(text.back())) text.remove_suffix(1);
+  return text;
+}
+
 // Whether [text] holds a Kannada vowel sign (ಾ to ೌ) at the byte [pos].
 bool kannada_vowel_sign_at(std::string_view text, size_t pos) {
   utf8proc_int32_t point = 0;
@@ -205,12 +251,6 @@ std::string drop_kannada_u(std::string text) {
       pos += kU.size();
     }
   }
-  return text;
-}
-
-std::string_view trimmed(std::string_view text) {
-  while (!text.empty() && is_space(text.front())) text.remove_prefix(1);
-  while (!text.empty() && is_space(text.back())) text.remove_suffix(1);
   return text;
 }
 
@@ -259,7 +299,7 @@ std::vector<std::string> form_headwords(const std::string& expression) {
       i = next - 1;
     }
     const std::string_view part = trimmed(text.substr(0, cut));
-    if (!part.empty()) out.push_back(drop_kannada_u(join_plural(join_marks(part))));
+    if (!part.empty()) out.push_back(clean_sanskrit_form(drop_kannada_u(join_plural(join_marks(part)))));
     constexpr std::string_view kMaqaf = "־";  // U+05BE
     if (part.size() > kMaqaf.size() && part.ends_with(kMaqaf)) {
       out.push_back(join_marks(part.substr(0, part.size() - kMaqaf.size())));
@@ -906,8 +946,9 @@ std::string MarkStripper::strip(std::string_view text, const std::vector<MarkSet
       dropped = true;
       continue;
     }
-    // A mark after another mark goes with the same letter.
-    if (utf8proc_category(point) != UTF8PROC_CATEGORY_MN) base = point;
+    // A mark (Mn or spacing vowel sign Mc) after another mark goes with the same consonant base.
+    const auto category = utf8proc_category(point);
+    if (category != UTF8PROC_CATEGORY_MN && category != UTF8PROC_CATEGORY_MC) base = point;
     points[static_cast<size_t>(kept++)] = point;
   }
   if (!dropped || kept == 0) return {};

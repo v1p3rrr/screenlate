@@ -1034,4 +1034,5 @@
     <string name="popup_font_script_only_ca">Chỉ dành cho văn bản tiếng Catalan</string>
     <string name="popup_font_script_only_gl">Chỉ dành cho văn bản tiếng Galicia</string>
     <string name="popup_font_script_only_ur">Chỉ dành cho văn bản tiếng Urdu</string>
+    <string name="popup_font_script_only_sa">Chỉ dành cho văn bản tiếng Phạn</string>
 </resources>

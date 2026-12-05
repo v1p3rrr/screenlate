@@ -59,6 +59,7 @@ const borrowed = {
     ca: {from: 'pt', iso639_3: 'cat', name: 'Catalan', exampleText: 'llegir'},
     gl: {from: 'pt', iso639_3: 'glg', name: 'Galician', exampleText: 'ler'},
     ur: {from: 'fa', iso639_3: 'urd', name: 'Urdu', exampleText: 'پڑھنا'},
+    sa: {from: 'hi', iso639_3: 'san', name: 'Sanskrit', exampleText: 'पठति'},
 };
 
 /**
@@ -122,6 +123,7 @@ const addedPreprocessors = {
     af: ['ukrainianApostropheVariants', 'afrikaansApostropheN'],
     ca: ['ukrainianApostropheVariants'],
     ur: ['urduLetters'],
+    sa: ['composeCharacters', 'removeVedicAccents'],
 };
 
 /**
@@ -168,6 +170,7 @@ const addedTransforms = {
     tt: 'tatarTransforms',
     ba: 'bashkirTransforms',
     gl: 'galicianTransforms',
+    sa: 'sanskritTransforms',
 };
 
 /**

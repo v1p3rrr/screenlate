@@ -998,6 +998,11 @@ internal object YomitanInflections {
             "-lor" to Strings(R.string.inflection_ro_lor_label, R.string.inflection_ro_lor),
             "agreement" to Strings(R.string.inflection_ro_agreement_label, R.string.inflection_ro_agreement),
         ),
+        "sa" to mapOf(
+            "-ो" to Strings(R.string.inflection_sa_o_label, R.string.inflection_sa_o),
+            "-म्" to Strings(R.string.inflection_sa_m_label, R.string.inflection_sa_m),
+            "-द्" to Strings(R.string.inflection_sa_d_label, R.string.inflection_sa_d),
+        ),
         "sq" to mapOf(
             "definite" to Strings(R.string.inflection_sq_definite_label, R.string.inflection_sq_definite),
             "singular definite accusative" to Strings(R.string.inflection_sq_singular_definite_accusative_label, R.string.inflection_sq_singular_definite_accusative),

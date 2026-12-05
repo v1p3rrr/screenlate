@@ -10,7 +10,7 @@ import kotlin.math.max
  */
 abstract class SpacedLanguageSupport : LanguageSupport {
     final override val wordSeparator = " "
-    final override val searchResolution = SearchResolution.WORD
+    override val searchResolution: SearchResolution = SearchResolution.WORD
     override val sentenceTerminators: Set<Char> = setOf('.', '!', '?', '…', '\n')
 
     /**

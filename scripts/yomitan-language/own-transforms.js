@@ -2998,3 +2998,70 @@ export const galicianTransforms = {
         },
     },
 };
+
+/**
+ * Safe word-end sandhi rules for Sanskrit (-ो/-ोऽ -> -ः, -म् <-> -ं, -द् -> -त्), kept only when the word has no
+ * entry of its own (`LanguageSupport.inflectionRulesOnlyWithoutEntry`).
+ */
+export const sanskritTransforms = {
+    language: 'sa',
+    conditions: {},
+    transforms: {
+        '-ो': {
+            name: '-ो → -ः',
+            description: '-ो/-ोऽ → -ः (रामो → रामः)',
+            rules: [
+                {
+                    type: 'suffix',
+                    isInflected: /[\u0900-\u097F]ोऽ$/,
+                    deinflected: 'ः',
+                    deinflect: (text) => text.slice(0, -2) + 'ः',
+                    conditionsIn: [],
+                    conditionsOut: [],
+                },
+                {
+                    type: 'suffix',
+                    isInflected: /[\u0900-\u097F]ो$/,
+                    deinflected: 'ः',
+                    deinflect: (text) => text.slice(0, -1) + 'ः',
+                    conditionsIn: [],
+                    conditionsOut: [],
+                },
+            ],
+        },
+        '-म्': {
+            name: '-म् ↔ -ं',
+            description: '-म् ↔ -ं (रामम् ↔ रामं)',
+            rules: [
+                {
+                    type: 'suffix',
+                    isInflected: /[\u0900-\u097F]म्$/,
+                    deinflected: 'ं',
+                    deinflect: (text) => text.slice(0, -2) + 'ं',
+                    conditionsIn: [],
+                    conditionsOut: [],
+                },
+                {
+                    type: 'suffix',
+                    isInflected: /[\u0900-\u097F]ं$/,
+                    deinflected: 'म्',
+                    deinflect: (text) => text.slice(0, -1) + 'म्',
+                    conditionsIn: [],
+                    conditionsOut: [],
+                },
+            ],
+        },
+        '-द्': {
+            name: '-द् → -त्',
+            description: '-द् → -त् (तद् → तत्)',
+            rules: [{
+                type: 'suffix',
+                isInflected: /[\u0900-\u097F]द्$/,
+                deinflected: 'त्',
+                deinflect: (text) => text.slice(0, -2) + 'त्',
+                conditionsIn: [],
+                conditionsOut: [],
+            }],
+        },
+    },
+};

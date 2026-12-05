@@ -2,7 +2,7 @@
 
 <img src="docs/images/icon.svg" width="96" height="96" alt="">
 
-A pop-up dictionary for Android with lookup in 62 languages. Pull the bubble out from the edge of the screen and point it at a word to look it up in a browser, game, manga reader or paused video. You can also take a photo or open a saved image and look up words directly on it.
+A pop-up dictionary for Android with lookup in 70 languages. Pull the bubble out from the edge of the screen and point it at a word to look it up in a browser, game, manga reader or paused video. You can also take a photo or open a saved image and look up words directly on it.
 
 <p>
   <img src="docs/images/popup.webp" height="419" alt="An entry for an inflected verb over a web page">
@@ -33,13 +33,13 @@ A pop-up dictionary for Android with lookup in 62 languages. Pull the bubble out
 
 ## Supported languages
 
-**Dictionary lookup (62 languages)**
+**Dictionary lookup (70 languages)**
 
-- **A–C** Albanian, Arabic, Armenian, Azerbaijani, Belarusian, Bengali, Bulgarian, Cantonese, Chinese (Simplified and Traditional), Croatian, Czech
-- **D–H** Danish, Dutch, English, Esperanto, Estonian, Filipino (Tagalog), Finnish, French, Georgian, German, Greek, Hebrew, Hindi, Hungarian
-- **I–L** Indonesian, Irish, Italian, Japanese, Kannada, Kazakh, Khmer, Korean, Kyrgyz, Latin, Latvian, Lithuanian
+- **A–C** Afrikaans, Albanian, Arabic, Armenian, Azerbaijani, Bashkir, Belarusian, Bengali, Bulgarian, Cantonese, Catalan, Chinese (Simplified and Traditional), Croatian, Czech
+- **D–H** Danish, Dutch, English, Esperanto, Estonian, Filipino (Tagalog), Finnish, French, Galician, Georgian, German, Greek, Hebrew, Hindi, Hungarian
+- **I–L** Icelandic, Indonesian, Irish, Italian, Japanese, Kannada, Kazakh, Khmer, Korean, Kyrgyz, Latin, Latvian, Lithuanian
 - **M–R** Macedonian, Malay, Marathi, Mongolian, Norwegian (Bokmål and Nynorsk), Persian, Polish, Portuguese, Romanian, Russian
-- **S–W** Scottish Gaelic, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Tamil, Telugu, Thai, Turkish, Ukrainian, Uzbek, Vietnamese, Welsh
+- **S–W** Sanskrit, Scottish Gaelic, Serbian, Slovak, Slovenian, Spanish, Swahili, Swedish, Tamil, Tatar, Telugu, Thai, Turkish, Ukrainian, Urdu, Uzbek, Vietnamese, Welsh
 
 Available recognition models, definition languages and supplementary dictionaries vary by language.
 

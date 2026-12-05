@@ -1752,3 +1752,10 @@ download screen).
 - 2026-11-04: Kazakh-only preferDictionaryForms policy breaks equal-shortest-chain ties in the native engine and
   final sorter. Other languages, including Kyrgyz, keep their order. YomitanSorterTest checks every language;
   LanguageLookupTest verifies the native limit, primary and alternative chains and the Kyrgyz counterexample.
+
+- 2026-12-05 (Group 6 + Urdu, `languages/group-6`):
+  - **Tatar (`tt`) & Bashkir (`ba`):** `Җ/җ → Ж/ж` fold in `own-processors.js` and `archive_split.cpp`, `HeadwordMarks` for `Җ/җ`, `TurkicEntryFilter` (Question 27 nominal-beside-entry filter), `tatarTransforms` / `bashkirTransforms` in `own-transforms.js`, 27-locale `inflections_tt.xml` / `inflections_ba.xml`.
+  - **Icelandic (`is`) & Afrikaans (`af`):** `IcelandicSupport` (`Đ/đ/ž/š → Ð/ð` in `ocrWord`, `P/p → Þ/þ` and `AE/ae → Æ/æ` in `misreadSpellings`, ordinals, compounds); `AfrikaansSupport` (`'n`/`'s`/`'t` word-start, `ŉ`/curly apostrophe normalization, Cape Malay Arabic-script headword hiding, Dutch fallback, `afrikaansApostropheN` in `own-transforms.js`).
+  - **Catalan (`ca`) & Galician (`gl`):** `CatalanSupport` (elisions, `·` connector, `l·l` variants + `ll → l·l` `misreadSpellings`, `Il·lm.` abbreviation); `GalicianSupport` (Spanish fallback, `galicianTransforms` demonstrative contractions kept only without own entry, 27-locale `inflections_gl.xml`).
+  - **Urdu (`ur`):** `UrduSupport` (RTL, `۔`/`؟` terminators, Arabic-script `HeadwordMarks` + `urduLetters` normalization of `ك/ي/ى/ه/ۀ/ة` and ZWNJ without mark folding, `formsInScript = true`).
+  - **Sanskrit (`sa`):** `SanskritSupport` (`SearchResolution.LETTER` with `shownMatchLengths` akshara-boundary filter, `HeadwordMarks` for Vedic accents + homorganic nasals + `formsInScript = true`, `MarkStripper` preserving `UTF8PROC_CATEGORY_MC` in `archive_split.cpp`, `ocrWord` `S/s/5 → ऽ`, danda/double-danda terminators, safe word-end sandhi in `own-transforms.js` with `inflectionRulesOnlyWithoutEntry = true`).

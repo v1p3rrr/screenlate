@@ -673,6 +673,7 @@ val Language.support: LanguageSupport
         Language.CATALAN -> CatalanSupport
         Language.GALICIAN -> GalicianSupport
         Language.URDU -> UrduSupport
+        Language.SANSKRIT -> SanskritSupport
     }
 
 /**

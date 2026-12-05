@@ -1065,4 +1065,5 @@
     <string name="popup_font_script_only_ca">Лише для каталонського тексту</string>
     <string name="popup_font_script_only_gl">Лише для галісійського тексту</string>
     <string name="popup_font_script_only_ur">Лише для тексту урду</string>
+    <string name="popup_font_script_only_sa">Лише для санскритського тексту</string>
 </resources>

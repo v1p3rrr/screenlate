@@ -2743,3 +2743,13 @@ test('urdu normalizes arabic kaf, yeh, heh, zwnj and strips vowel marks without 
     assert.ok(queried('ur', 'پاکستانه').has('پاکستانہ'));
     assert.ok(queried('ur', 'کتاب\u200Cیں').has('کتابیں'));
 });
+
+test('sanskrit composes, strips vedic accents, and applies word-end sandhi rules', () => {
+    assert.ok(queried('sa', 'अग्निमीळे\u0951').has('अग्निमीळे'));
+    assert.ok(queried('sa', 'रामो').has('रामः'));
+    assert.ok(queried('sa', 'रामोऽ').has('रामः'));
+    assert.ok(queried('sa', 'रामम्').has('रामं'));
+    assert.ok(queried('sa', 'रामं').has('रामम्'));
+    assert.ok(queried('sa', 'तद्').has('तत्'));
+    assert.ok(!queried('hi', 'रामो').has('रामः'));
+});

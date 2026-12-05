@@ -1052,4 +1052,5 @@
     <string name="popup_font_script_only_ca">Numai pentru text catalan</string>
     <string name="popup_font_script_only_gl">Numai pentru text galician</string>
     <string name="popup_font_script_only_ur">Numai pentru text urdu</string>
+    <string name="popup_font_script_only_sa">Numai pentru text sanscrit</string>
 </resources>

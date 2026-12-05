@@ -407,8 +407,8 @@ class LanguageRulesIsolationTest {
     }
 
     @Test
-    fun `only Hindi, Bengali, Marathi and Kannada end a sentence at the danda, Kannada not at the double danda`() {
-        val danda = listOf(Language.HINDI, Language.BENGALI, Language.MARATHI)
+    fun `only Hindi, Bengali, Marathi, Kannada and Sanskrit end a sentence at the danda, Kannada not at the double danda`() {
+        val danda = listOf(Language.HINDI, Language.BENGALI, Language.MARATHI, Language.SANSKRIT)
         assertThat(all.where { it.endsSentence("वह आया। फिर", "वह आया".length) })
             .containsExactlyElementsIn(danda + Language.KANNADA)
         assertThat(all.where { it.endsSentence("ಭವಂತು। ಇದು", "ಭವಂತು".length) })
@@ -559,7 +559,7 @@ class LanguageRulesIsolationTest {
             .containsExactly(
                 Language.ROMANIAN, Language.LATIN, Language.SWAHILI, Language.HUNGARIAN, Language.AZERBAIJANI,
                 Language.UZBEK, Language.BULGARIAN, Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA,
-                Language.GALICIAN,
+                Language.GALICIAN, Language.SANSKRIT,
             )
         assertThat(all.where { it.ruleChainsOnlyWithoutRow }).containsExactly(Language.FINNISH)
         // Hungarian, Tamil and Telugu were enabled after the agreed news-corpus measurement.
@@ -611,18 +611,19 @@ class LanguageRulesIsolationTest {
             Language.GREEK, Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ,
             Language.ROMANIAN, Language.LITHUANIAN, Language.SLOVAK, Language.SLOVENIAN, Language.ESPERANTO, Language.WELSH,
             Language.SCOTTISH_GAELIC, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
-            Language.URDU,
+            Language.URDU, Language.SANSKRIT,
         )
         assertThat(all.where { it.headwordMarks?.replacements.orEmpty().isNotEmpty() }).containsExactly(
             Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ, Language.ROMANIAN,
             Language.SLOVENIAN, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR, Language.URDU,
+            Language.SANSKRIT,
         )
         assertThat(all.where { it.headwordMarks?.furtherReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.ARABIC)
         assertThat(all.where { it.headwordMarks?.endingReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.TELUGU)
-        // Arabic and Urdu lemmas lose their vowel marks and Lithuanian and Slovenian ones their stress although every headword is
-        // keyed.
+        // Arabic, Urdu and Sanskrit lemmas lose their vowel/accent marks and Lithuanian and Slovenian ones their stress
+        // although every headword is keyed.
         assertThat(all.where { it.headwordMarks?.let { marks -> marks.lemmasAsWritten != marks.everyHeadword } == true })
-            .containsExactly(Language.ARABIC, Language.LITHUANIAN, Language.SLOVENIAN, Language.URDU)
+            .containsExactly(Language.ARABIC, Language.LITHUANIAN, Language.SLOVENIAN, Language.URDU, Language.SANSKRIT)
         // Lithuanian drops a mark after other letters than the rest (the dot over i, not over e), Slovak its caron,
         // circumflex and diaeresis after their own letters, Esperanto the breve after u; only Lithuanian and Slovenian
         // key their headwords without the marks of their letters on a level of their own.
@@ -734,7 +735,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.defaultScanLength != 16 }).containsExactly(
             Language.GEORGIAN, Language.ARMENIAN, Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.SWEDISH,
             Language.DANISH, Language.NORWEGIAN, Language.FINNISH, Language.TAMIL, Language.ICELANDIC, Language.AFRIKAANS,
-            Language.URDU,
+            Language.URDU, Language.SANSKRIT,
         )
     }
 
@@ -775,7 +776,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { "reading" in it.rightToLeftMarkers }).containsExactly(Language.ARABIC, Language.HEBREW)
         assertThat(all.where { it.recordingMarks.isNotEmpty() }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
         assertThat(all.where { it.headwordMarks?.formsInScript == true })
-            .containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
+            .containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU, Language.SANSKRIT)
         // Norwegian asks Bokmål's item as well.
         assertThat(all.where { it.linguaLibreItems != listOf(it.wikidataId) && it.language != Language.CROATIAN && it.language != Language.SERBIAN })
             .containsExactly(Language.NORWEGIAN)
@@ -814,11 +815,16 @@ class LanguageRulesIsolationTest {
     }
 
     @Test
-    fun `scripts written without spaces shorten the text by letters`() {
+    fun `scripts written without spaces and Sanskrit shorten the text by letters`() {
         assertThat(all.where { it.searchResolution == SearchResolution.LETTER })
-            .containsExactly(Language.JAPANESE, Language.CHINESE, Language.KOREAN, Language.THAI, Language.KHMER, Language.CANTONESE)
+            .containsExactly(
+                Language.JAPANESE, Language.CHINESE, Language.KOREAN, Language.THAI, Language.KHMER,
+                Language.CANTONESE, Language.SANSKRIT,
+            )
         assertThat(all.where { it.wordSeparator.isEmpty() })
             .containsExactly(Language.JAPANESE, Language.CHINESE, Language.THAI, Language.KHMER, Language.CANTONESE)
+        assertThat(all.where { it.shownMatchLengths("रामाय", setOf(3, 5)) != setOf(3, 5) })
+            .containsExactly(Language.THAI, Language.KHMER, Language.SANSKRIT)
     }
 
     @Test

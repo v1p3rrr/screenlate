@@ -26,7 +26,7 @@ class YomitanInflectionsTest {
         }
         assertThat(filtered).containsAtLeast(
             Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
-            Language.GALICIAN,
+            Language.GALICIAN, Language.SANSKRIT,
         )
         for (language in filtered) {
             assertWithMessage(language.name).that(YomitanInflections.names(language.dictionaryCode)).isNotEmpty()

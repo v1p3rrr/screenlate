@@ -271,15 +271,27 @@ class FontCatalogFileTest {
     }
 
     @Test
-    fun `hindi has two sans-serifs and a serif, mukta offered for marathi as well`() {
+    fun `hindi has two sans-serifs and a serif, mukta offered for marathi and sanskrit, tiro hindi for sanskrit too`() {
         val hindi = fonts.filter { Language.HINDI.code in it.languages }
         assertThat(hindi.map { it.family }).containsExactly("Mukta", "Hind", "Tiro Devanagari Hindi")
         for (font in hindi) {
-            val offered = if (font.id == "mukta") listOf(Language.HINDI, Language.MARATHI) else listOf(Language.HINDI)
+            val offered = when (font.id) {
+                "mukta" -> listOf(Language.HINDI, Language.MARATHI, Language.SANSKRIT)
+                "tiro-devanagari-hindi" -> listOf(Language.HINDI, Language.SANSKRIT)
+                else -> listOf(Language.HINDI)
+            }
             assertThat(Language.entries.filter { font.isOfferedFor(it) }).containsExactlyElementsIn(offered)
         }
         // Latin fonts have no Devanagari.
         assertThat(fonts.filter { it.isOfferedFor(Language.HINDI) }).containsExactlyElementsIn(hindi)
+    }
+
+    @Test
+    fun `sanskrit has mukta, tiro hindi and a serif of its own`() {
+        val sanskrit = fonts.filter { it.isOfferedFor(Language.SANSKRIT) }
+        assertThat(sanskrit.map { it.family }).containsExactly("Mukta", "Tiro Devanagari Hindi", "Tiro Devanagari Sanskrit")
+        val tiro = fonts.single { it.id == "tiro-devanagari-sanskrit" }
+        assertThat(Language.entries.filter { tiro.isOfferedFor(it) }).containsExactly(Language.SANSKRIT)
     }
 
     @Test

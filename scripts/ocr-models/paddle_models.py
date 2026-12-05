@@ -82,7 +82,7 @@ RECOGNIZERS = {
     "paddle-el": {"source": "el_PP-OCRv5_mobile_rec", "template": "paddle-v5", "requires": "paddle-detector-v5",
                   "languages": ["el"]},
     "paddle-devanagari": {"source": "devanagari_PP-OCRv5_mobile_rec", "template": "paddle-v5",
-                          "requires": "paddle-detector-v5", "languages": ["hi", "mr"]},
+                          "requires": "paddle-detector-v5", "languages": ["hi", "mr", "sa"]},
     "paddle-thai": {"source": "th_PP-OCRv5_mobile_rec", "template": "paddle-v5",
                     "requires": "paddle-detector-v5", "languages": ["th"]},
     "paddle-arabic": {"source": "arabic_PP-OCRv5_mobile_rec", "template": "paddle-v5",

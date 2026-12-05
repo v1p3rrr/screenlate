@@ -497,7 +497,7 @@
     {
       "id": "mukta",
       "family": "Mukta",
-      "languages": ["hi", "mr"],
+      "languages": ["hi", "mr", "sa"],
       "description": {
         "en": "Sans-serif by Ek Type for Devanagari and Latin, one of the most used on websites; regular and bold.",
         "ru": "Шрифт без засечек Ek Type для деванагари и латиницы, один из самых частых на сайтах; обычное и жирное начертания.",
@@ -553,7 +553,7 @@
     {
       "id": "tiro-devanagari-hindi",
       "family": "Tiro Devanagari Hindi",
-      "languages": ["hi"],
+      "languages": ["hi", "sa"],
       "description": {
         "en": "Serif by Tiro Typeworks in the style of printed Hindi books, with Latin; regular only.",
         "ru": "Шрифт с засечками Tiro Typeworks в стиле печатных книг на хинди, с латиницей; только обычное начертание.",
@@ -576,6 +576,33 @@
       "sizeMb": 0.4,
       "license": "SIL OFL 1.1",
       "homepage": "https://fonts.google.com/specimen/Tiro+Devanagari+Hindi"
+    },
+    {
+      "id": "tiro-devanagari-sanskrit",
+      "family": "Tiro Devanagari Sanskrit",
+      "languages": ["sa"],
+      "description": {
+        "en": "Serif by Tiro Typeworks in the style of printed Sanskrit editions, with Vedic accents and Latin; regular only.",
+        "ru": "Шрифт с засечками Tiro Typeworks в стиле печатных изданий на санскрите, с ведийскими акцентами и латиницей; только обычное начертание.",
+        "de": "Serifenschrift von Tiro Typeworks im Stil gedruckter Sanskrit-Ausgaben, mit vedischen Akzenten und Lateinisch; nur normal.",
+        "es": "Fuente con serifa de Tiro Typeworks al estilo de las ediciones impresas en sánscrito, con acentos védicos y latino; solo normal.",
+        "fr": "Police à empattements de Tiro Typeworks dans le style des éditions imprimées en sanskrit, avec accents védiques et latin ; normale seulement.",
+        "it": "Carattere con grazie di Tiro Typeworks nello stile delle edizioni stampate in sanscrito, con accenti vedici e latino; solo normale.",
+        "ja": "Tiro Typeworks によるセリフ体。サンスクリット語の印刷本の書体にならい、ヴェーダ語のアクセント記号とラテン文字付き。標準のみ。",
+        "ko": "Tiro Typeworks가 만든 세리프로, 산스크리트어 인쇄본의 글자 모양을 따르며 베다 악센트와 라틴 문자도 있습니다. 보통만 있습니다.",
+        "pl": "Krój szeryfowy Tiro Typeworks w stylu drukowanych wydań sanskryckich, z akcentami wedyjskimi i łacinką; tylko zwykły.",
+        "pt": "Fonte com serifa da Tiro Typeworks no estilo das edições impressas em sânscrito, com acentos védicos e latino; só normal.",
+        "tr": "Tiro Typeworks’ün basılı Sanskritçe kitapların tarzında tırnaklı yazı tipi, Vedik vurgular ve Latin harfleriyle; yalnızca normal.",
+        "vi": "Phông có chân của Tiro Typeworks theo kiểu sách in tiếng Phạn, kèm dấu Vệ-đà và chữ Latinh; chỉ kiểu thường.",
+        "zh": "Tiro Typeworks 出品的衬线字体，仿梵语印刷书籍的字形，附吠陀重音符号和拉丁字母；仅常规。",
+        "zh-Hant": "Tiro Typeworks 出品的襯線字型，仿梵語印刷書籍的字形，附吠陀重音符號和拉丁字母；僅常規。"
+      },
+      "files": [
+        {"url": "https://raw.githubusercontent.com/google/fonts/main/ofl/tirodevanagarisanskrit/TiroDevanagariSanskrit-Regular.ttf", "weight": "400"}
+      ],
+      "sizeMb": 0.4,
+      "license": "SIL OFL 1.1",
+      "homepage": "https://fonts.google.com/specimen/Tiro+Devanagari+Sanskrit"
     },
     {
       "id": "tiro-devanagari-marathi",

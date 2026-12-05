@@ -704,6 +704,19 @@ export const urduLetters = {
     },
 };
 
+/**
+ * Vedic pitch/accent marks (U+0951-0954, U+1CD0-1CFF) stripped to match unaccented Sanskrit headwords.
+ * @type {import('language').TextProcessor}
+ */
+export const removeVedicAccents = {
+    name: 'Remove Vedic accents',
+    description: 'Strip Vedic tone and accent marks',
+    process: (str) => {
+        const stripped = str.replace(/[\u0951-\u0954\u1CD0-\u1CFF]/g, '');
+        return stripped === str ? [str] : [str, stripped];
+    },
+};
+
 /** Each character of [CANTONESE_VARIANT_GROUPS] to its group's characters. */
 const CANTONESE_VARIANTS = /* @__PURE__ */ (() => new Map(
     CANTONESE_VARIANT_GROUPS.split(' ').flatMap((group) => [...group].map((char) => [char, [...group]])),

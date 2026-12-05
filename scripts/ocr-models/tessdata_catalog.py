@@ -26,7 +26,7 @@ LANGUAGES = {
     "ms": "msa", "tl": "fil", "uk": "ukr", "be": "bel", "el": "ell", "hi": "hin", "bn": "ben", "ka": "kat", "hy": "hye",
     "th": "tha", "km": "khm", "ar": "ara", "he": "heb", "kk": "kaz", "ky": "kir", "sv": "swe", "no": "nor", "da": "dan", "ro": "ron", "la": "lat", "lt": "lit", "sk": "slk", "sl": "slv", "eo": "epo", "sq": "sqi", "sw": "swa", "cy": "cym", "ga": "gle", "gd": "gla", "fi": "fin", "hu": "hun", "et": "est", "az": "aze", "uz": "uzb",
     "bg": "bul", "mk": "mkd", "mn": "mon", "mr": "mar", "ta": "tam", "te": "tel", "kn": "kan",
-    "is": "isl", "af": "afr", "ca": "cat", "gl": "glg", "ur": "urd",
+    "is": "isl", "af": "afr", "ca": "cat", "gl": "glg", "ur": "urd", "sa": "san",
     # Serbian's in Cyrillic, which its text is by default.
     "hr": "hrv", "sr": "srp",
 }

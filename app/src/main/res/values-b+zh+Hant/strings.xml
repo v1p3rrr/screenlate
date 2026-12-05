@@ -1034,4 +1034,5 @@
     <string name="popup_font_script_only_ca">僅用於加泰隆尼亞語文字</string>
     <string name="popup_font_script_only_gl">僅用於加利西亞語文字</string>
     <string name="popup_font_script_only_ur">僅用於烏爾都語文字</string>
+    <string name="popup_font_script_only_sa">僅用於梵語文字</string>
 </resources>

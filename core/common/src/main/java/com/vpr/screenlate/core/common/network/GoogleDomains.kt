@@ -64,7 +64,8 @@ object GoogleDomains {
         Language.MARATHI,
         Language.TAMIL,
         Language.TELUGU,
-        Language.KANNADA -> "www.google.co.in"
+        Language.KANNADA,
+        Language.SANSKRIT -> "www.google.co.in"
         Language.CHINESE,
         Language.CANTONESE,
         Language.ARABIC,

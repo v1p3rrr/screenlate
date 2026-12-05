@@ -364,6 +364,7 @@ const untypedRules = new Map([
     ['te', {shortest: 2, conditions: ['p']}],
     ['kn', {shortest: 2, conditions: ['p']}],
     ['gl', {shortest: 3}],
+    ['sa', {shortest: 2}],
 ]);
 
 /**

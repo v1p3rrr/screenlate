@@ -1047,4 +1047,5 @@
     <string name="popup_font_script_only_ca">Nur für katalanischen Text</string>
     <string name="popup_font_script_only_gl">Nur für galicischen Text</string>
     <string name="popup_font_script_only_ur">Nur für Urdu-Text</string>
+    <string name="popup_font_script_only_sa">Nur für Sanskrit-Text</string>
 </resources>

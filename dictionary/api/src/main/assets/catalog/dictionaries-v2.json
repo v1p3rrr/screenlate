@@ -5040,6 +5040,40 @@
       "homepage": "https://github.com/tesseract-ocr/tessdata_best"
     },
     {
+      "id": "tesseract-fast-san",
+      "title": "Tesseract fast (san)",
+      "template": "tesseract-fast",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "sa",
+      "recommended": false,
+      "downloadUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/san.traineddata",
+      "downloadSize": 12404677,
+      "sha256": "a399958921c64e7d2319369ade1e74b4db2577744ac5bfeabd16663cf743b91c",
+      "model": "tesseract-fast-san",
+      "engine": "tesseract",
+      "file": "tessdata/san.traineddata",
+      "version": "a399958921c6",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/tesseract-ocr/tessdata_fast"
+    },
+    {
+      "id": "tesseract-best-san",
+      "title": "Tesseract best (san)",
+      "template": "tesseract-best",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "sa",
+      "recommended": false,
+      "downloadUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/san.traineddata",
+      "downloadSize": 15136202,
+      "sha256": "5fbc152e7946b3b8201a2a557864bd23b521db4102b521f3e95169c82c5d0b0d",
+      "model": "tesseract-best-san",
+      "engine": "tesseract",
+      "file": "tessdata/san.traineddata",
+      "version": "5fbc152e7946",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/tesseract-ocr/tessdata_best"
+    },
+    {
       "id": "tesseract-fast-hrv",
       "title": "Tesseract fast (hrv)",
       "template": "tesseract-fast",
@@ -8282,6 +8316,41 @@
       "template": "paddle-detector-v5",
       "category": "OCR_MODEL",
       "sourceLanguage": "mr",
+      "recommended": false,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
+      "downloadSize": 4502663,
+      "sha256": "c2e0b767fa07edca31ead94c6489fb84e77923c0f39ece577db52fc8172e4fcf",
+      "model": "paddle-detector-v5",
+      "engine": "paddle",
+      "version": "c2e0b767fa07",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR"
+    },
+    {
+      "id": "paddle-devanagari-sa",
+      "title": "PaddleOCR devanagari (sa)",
+      "template": "paddle-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "sa",
+      "recommended": false,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-devanagari.zip",
+      "downloadSize": 7253689,
+      "sha256": "ea6e634738db7434602c17cc07f76931ac9b887fe350849d0552b0a8beada44b",
+      "model": "paddle-devanagari",
+      "engine": "paddle",
+      "version": "ea6e634738db",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR",
+      "requires": [
+        "paddle-detector-v5"
+      ]
+    },
+    {
+      "id": "paddle-detector-v5-sa",
+      "title": "PaddleOCR detector-v5 (sa)",
+      "template": "paddle-detector-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "sa",
       "recommended": false,
       "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
       "downloadSize": 4502663,
@@ -22351,6 +22420,64 @@
       "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/ur/wty-ur-ipa.zip?download=true",
       "resolveLatest": true,
       "downloadSize": 149114,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-sa-en",
+      "title": "Wiktionary (sa–en)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-sa-en",
+        "kty-sa-en"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "sa",
+      "targetLanguage": "en",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-sa-en-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/sa/en/wty-sa-en.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 3795119,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-sa-ru",
+      "title": "Wiktionary (sa–ru)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-sa-ru",
+        "kty-sa-ru"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "sa",
+      "targetLanguage": "ru",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-sa-ru-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/sa/ru/wty-sa-ru.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 615432,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-sa-transcription",
+      "title": "Wiktionary transcription (sa)",
+      "template": "wiktionary-transcription",
+      "oldTitles": [
+        "wty-sa-ipa"
+      ],
+      "kind": "PITCH",
+      "category": "PRONUNCIATION",
+      "sourceLanguage": "sa",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-sa-ipa-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/sa/wty-sa-ipa.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 219872,
       "license": "CC BY-SA 4.0",
       "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
     }

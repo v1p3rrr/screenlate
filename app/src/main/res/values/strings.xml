@@ -1051,4 +1051,5 @@
     <string name="popup_font_script_only_ca">Only for Catalan text</string>
     <string name="popup_font_script_only_gl">Only for Galician text</string>
     <string name="popup_font_script_only_ur">Only for Urdu text</string>
+    <string name="popup_font_script_only_sa">Only for Sanskrit text</string>
 </resources>

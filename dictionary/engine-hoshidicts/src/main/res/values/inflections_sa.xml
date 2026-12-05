@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inflection_sa_o_label" translatable="false">-ो → -ः</string>
+    <string name="inflection_sa_o" translatable="false">-ो/-ोऽ → -ः (रामो → रामः)</string>
+    <string name="inflection_sa_m_label" translatable="false">-म् ↔ -ं</string>
+    <string name="inflection_sa_m" translatable="false">-म् ↔ -ं (रामम् ↔ रामं)</string>
+    <string name="inflection_sa_d_label" translatable="false">-द् → -त्</string>
+    <string name="inflection_sa_d" translatable="false">-द् → -त् (तद् → तत्)</string>
+</resources>

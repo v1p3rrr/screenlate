@@ -1060,4 +1060,5 @@
     <string name="popup_font_script_only_ca">Apenas para texto em catalão</string>
     <string name="popup_font_script_only_gl">Apenas para texto em galego</string>
     <string name="popup_font_script_only_ur">Apenas para texto em urdu</string>
+    <string name="popup_font_script_only_sa">Apenas para texto em sânscrito</string>
 </resources>
