@@ -75,6 +75,8 @@ object Flags {
         "hk" to R.drawable.flag_hk,
         "ru-ta" to R.drawable.flag_ru_ta,
         "ru-ba" to R.drawable.flag_ru_ba,
+        "is" to R.drawable.flag_is,
+        "za" to R.drawable.flag_za,
     )
 
     /** The flag of [country] (or of a language, `lang_la`); null for a country without one. */

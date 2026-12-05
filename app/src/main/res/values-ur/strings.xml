@@ -1034,4 +1034,6 @@
     <string name="diagnostics_hud_summary">کھینچنے کے قابل اوورلے میں براہ راست میموری (PSS، Heap)، CPU وقت اور سروس کی حیثیت دکھاتا ہے۔</string>
     <string name="popup_font_script_only_tt">صرف تاتاری متن کے لیے</string>
     <string name="popup_font_script_only_ba">صرف باشکر متن کے لیے</string>
+    <string name="popup_font_script_only_is">صرف آئس لینڈی متن کے لیے</string>
+    <string name="popup_font_script_only_af">صرف افریکانز متن کے لیے</string>
 </resources>

@@ -1034,4 +1034,6 @@
     <string name="diagnostics_hud_summary">खींचने योग्य ओवरले में लाइव मेमोरी (PSS, Heap), CPU समय और सेवा स्थिति प्रदर्शित करता है।</string>
     <string name="popup_font_script_only_tt">केवल तातार टेक्स्ट के लिए</string>
     <string name="popup_font_script_only_ba">केवल बश्क़ीर टेक्स्ट के लिए</string>
+    <string name="popup_font_script_only_is">केवल आइसलैंडिक पाठ के लिए</string>
+    <string name="popup_font_script_only_af">केवल अफ़्रीकी पाठ के लिए</string>
 </resources>

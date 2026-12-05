@@ -1021,4 +1021,6 @@
     <string name="diagnostics_hud_summary">Menampilkan memori langsung (PSS, Heap), waktu CPU, dan status layanan dalam hamparan yang dapat diseret.</string>
     <string name="popup_font_script_only_tt">Hanya untuk teks Tatar</string>
     <string name="popup_font_script_only_ba">Hanya untuk teks Bashkir</string>
+    <string name="popup_font_script_only_is">Hanya untuk teks Islandia</string>
+    <string name="popup_font_script_only_af">Hanya untuk teks Afrikaans</string>
 </resources>

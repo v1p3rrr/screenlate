@@ -1029,4 +1029,6 @@
     <string name="diagnostics_hud_summary">在可拖曳的浮動面板中顯示即時記憶體（PSS、Heap）、CPU 時間和服務狀態。</string>
     <string name="popup_font_script_only_tt">僅用於韃靼文文字</string>
     <string name="popup_font_script_only_ba">僅用於巴什基爾文文字</string>
+    <string name="popup_font_script_only_is">僅用於冰島語文字</string>
+    <string name="popup_font_script_only_af">僅用於南非荷蘭語文字</string>
 </resources>

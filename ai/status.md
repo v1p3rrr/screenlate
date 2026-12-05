@@ -3,7 +3,8 @@
 ## Group 6 Languages (`languages/group-6`, 2026-12-05)
 
 - **Tatar (`tt`) & Bashkir (`ba`):** Implemented `TatarSupport`, `BashkirSupport`, `TurkicEntryFilter` (Question 27 nominal-beside-entry filter with vowel harmony, consonant assimilation, stem voicing, and authentic-letter checks), `Җ/җ → Ж/ж` folding in `own-processors.js` and `archive_split.cpp`, `tatarTransforms`/`bashkirTransforms` in `own-transforms.js` (including finite-verb 3pl and Bashkir `-ырға/-ергә` infinitives), `ru-ta`/`ru-ba` flags, Leipzig corpus frequency entries (`corpus_catalog.py`), PanLex mappings, Wiktionary catalog entries (`tt-tr` excluded), 27-locale UI/inflection strings, `glue.test.mjs` (166/166), and unit tests across `:core:common`, `:dictionary:api`, `:dictionary:engine-hoshidicts`, `:overlay`, and `:app`.
-- **Remaining on `languages/group-6`:** Icelandic (`is`) & Afrikaans (`af`), Catalan (`ca`) & Galician (`gl`), Urdu (`ur`), Sanskrit (`sa`), plus senior code review.
+- **Icelandic (`is`) & Afrikaans (`af`):** Implemented `IcelandicSupport` (`Đ/đ/ž/š → Ð/ð` in `ocrWord`, `P/p → Þ/þ` and `AE/ae → Æ/æ` in `misreadSpellings`, ordinals, compounds), `AfrikaansSupport` (`'n`/`'s`/`'t` apostrophe word-start and `ŉ`/curly apostrophe normalization, Cape Malay Arabic-script headword hiding, Dutch fallback), `is.js`/`af.js` bundles + `afrikaansApostropheN`, `is`/`za` flags, `wordfreq-is` + Leipzig `afr_mixed_2019_100K` (`leipzig-mixed` template in 14 locales), Tesseract (`isl`/`afr`) + Paddle (`paddle-v6` for `is`, `paddle-latin` for `af`), Wiktionary catalog entries, 27-locale strings, `glue.test.mjs` (167/167), and unit tests.
+- **Remaining on `languages/group-6`:** Catalan (`ca`) & Galician (`gl`), Urdu (`ur`), Sanskrit (`sa`), plus senior code review.
 
 ## Tips & gestures screen (2026-12-04)
 

@@ -1060,4 +1060,6 @@
     <string name="diagnostics_hud_summary">Zobrazuje aktuální paměť (PSS, Heap), čas CPU a stav služby v přetahovatelném panelu.</string>
     <string name="popup_font_script_only_tt">Pouze pro tatarský text</string>
     <string name="popup_font_script_only_ba">Pouze pro baškirský text</string>
+    <string name="popup_font_script_only_is">Pouze pro islandský text</string>
+    <string name="popup_font_script_only_af">Pouze pro afrikánský text</string>
 </resources>

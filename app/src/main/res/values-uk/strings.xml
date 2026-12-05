@@ -1060,4 +1060,6 @@
     <string name="diagnostics_hud_summary">Показує оперативну пам’ять (PSS, Heap), час процесора та стан сервісу у рухомій плашці.</string>
     <string name="popup_font_script_only_tt">Лише для татарського тексту</string>
     <string name="popup_font_script_only_ba">Лише для башкирського тексту</string>
+    <string name="popup_font_script_only_is">Лише для ісландського тексту</string>
+    <string name="popup_font_script_only_af">Лише для тексту африкаанс</string>
 </resources>

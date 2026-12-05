@@ -153,7 +153,7 @@ class LanguageRulesIsolationTest {
         val ordinals = listOf(
             Language.GERMAN, Language.POLISH, Language.TURKISH, Language.LATVIAN, Language.CZECH,
             Language.CROATIAN, Language.SERBIAN, Language.NORWEGIAN, Language.DANISH, Language.SLOVAK, Language.SLOVENIAN,
-            Language.FINNISH, Language.HUNGARIAN, Language.ESTONIAN,
+            Language.FINNISH, Language.HUNGARIAN, Language.ESTONIAN, Language.ICELANDIC,
         )
         assertThat(periodEnding.where { !endsAfter(it, "am 3. Oktober") }).containsExactlyElementsIn(ordinals)
         assertThat(periodEnding.where { !endsAfter(it, "1918. gada") }).containsExactlyElementsIn(ordinals)
@@ -198,7 +198,7 @@ class LanguageRulesIsolationTest {
         assertThat(periodEnding.where { holds(it, "Mr. Smith") })
             .containsExactly(Language.ENGLISH, Language.DUTCH, Language.CROATIAN, Language.SERBIAN, Language.ALBANIAN)
         // Slovak kr. of "pred Kr." holds before a lowercase word too.
-        assertThat(periodEnding.where { holds(it, "Kr. godine") }).containsExactly(Language.CROATIAN, Language.SERBIAN, Language.SLOVAK)
+        assertThat(periodEnding.where { holds(it, "Kr. godine") }).containsExactly(Language.CROATIAN, Language.SERBIAN, Language.SLOVAK, Language.ICELANDIC)
         // Ukrainian т. holds for "т. зв." and "у т. ч.", Bulgarian т. is том (volume), Macedonian т. pairs with е and н.
         assertThat(periodEnding.where { holds(it, "т. е. так") })
             .containsExactly(Language.RUSSIAN, Language.UKRAINIAN, Language.BULGARIAN, Language.MACEDONIAN)
@@ -533,7 +533,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.compoundLinks != null })
             .containsExactly(
                 Language.GERMAN, Language.DUTCH, Language.SWEDISH, Language.NORWEGIAN, Language.DANISH, Language.FINNISH,
-                Language.HUNGARIAN, Language.ESTONIAN,
+                Language.HUNGARIAN, Language.ESTONIAN, Language.ICELANDIC, Language.AFRIKAANS,
             )
         assertThat(all.where { it.capitalizedNouns }).containsExactly(Language.GERMAN)
     }
@@ -553,6 +553,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.respelledOnlyWithoutEntry }).containsExactly(Language.WELSH, Language.SCOTTISH_GAELIC)
         // Romanian leaves out the Moldovan Cyrillic spellings Wiktionary links its words to.
         assertThat(all.where { !it.showsHeadword("есте") }).containsExactly(Language.ROMANIAN)
+        assertThat(all.where { !it.showsHeadword("بوك") }).containsExactly(Language.AFRIKAANS)
         assertThat(all.where { !it.showsHeadword("este") }).isEmpty()
         assertThat(all.where { it.inflectionRulesOnlyWithoutEntry })
             .containsExactly(
@@ -645,7 +646,7 @@ class LanguageRulesIsolationTest {
             Language.ROMANIAN, Language.LATIN, Language.LITHUANIAN, Language.SLOVAK, Language.SLOVENIAN, Language.ESPERANTO,
             Language.ALBANIAN, Language.SWAHILI, Language.WELSH, Language.IRISH, Language.SCOTTISH_GAELIC, Language.FINNISH,
             Language.HUNGARIAN, Language.ESTONIAN, Language.AZERBAIJANI, Language.UZBEK, Language.BULGARIAN,
-            Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR,
+            Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR, Language.ICELANDIC, Language.AFRIKAANS,
         )
     }
 
@@ -713,8 +714,8 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.ocrWord("büti") != "büti" }).containsExactly(Language.LITHUANIAN)
         assertThat(all.where { it.ocrWord("upé") != "upé" }).containsExactly(Language.LITHUANIAN)
         assertThat(all.where { it.ocrWord("ịvykis") != "ịvykis" }).containsExactly(Language.LITHUANIAN)
-        // Esperanto, which writes none of š, ǔ and ġ, reads them as the hat letters engines give them for.
-        assertThat(all.where { it.ocrWord("šipo") != "šipo" }).containsExactly(Language.ESPERANTO)
+        // Esperanto (š -> ŝ) and Icelandic (š -> ð) fix š as their own letter.
+        assertThat(all.where { it.ocrWord("šipo") != "šipo" }).containsExactly(Language.ESPERANTO, Language.ICELANDIC)
         assertThat(all.where { it.ocrWord("ankaǔ") != "ankaǔ" }).containsExactly(Language.ESPERANTO)
         assertThat(all.where { it.ocrWord("ġi") != "ġi" }).containsExactly(Language.ESPERANTO)
         // Albanian, which has no ě, writes it as the ë ML Kit reads it for.
@@ -729,7 +730,7 @@ class LanguageRulesIsolationTest {
     fun `only Georgian, Armenian, Arabic, Persian, Hebrew, Swedish, Danish, Norwegian, Finnish and Tamil consider more characters from the aim than Yomitan's 16 by default`() {
         assertThat(all.where { it.defaultScanLength != 16 }).containsExactly(
             Language.GEORGIAN, Language.ARMENIAN, Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.SWEDISH,
-            Language.DANISH, Language.NORWEGIAN, Language.FINNISH, Language.TAMIL,
+            Language.DANISH, Language.NORWEGIAN, Language.FINNISH, Language.TAMIL, Language.ICELANDIC, Language.AFRIKAANS,
         )
     }
 

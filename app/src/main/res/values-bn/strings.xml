@@ -1034,4 +1034,6 @@
     <string name="diagnostics_hud_summary">টেনে আনা যায় এমন ওভারলেতে রিয়েল-টাইম মেমরি (PSS, Heap), CPU সময় এবং পরিষেবার অবস্থা দেখায়।</string>
     <string name="popup_font_script_only_tt">শুধু তাতার লেখার জন্য</string>
     <string name="popup_font_script_only_ba">শুধু বাশকির লেখার জন্য</string>
+    <string name="popup_font_script_only_is">শুধু আইসল্যান্ডীয় লেখার জন্য</string>
+    <string name="popup_font_script_only_af">শুধু আফ্রিকানস লেখার জন্য</string>
 </resources>

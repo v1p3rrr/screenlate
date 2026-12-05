@@ -1042,4 +1042,6 @@
     <string name="diagnostics_hud_summary">Zeigt Live-Speicher (PSS, Heap), CPU-Zeit und Servicestatus in einem ziehbaren Overlay an.</string>
     <string name="popup_font_script_only_tt">Nur für tatarischen Text</string>
     <string name="popup_font_script_only_ba">Nur für baschkirischen Text</string>
+    <string name="popup_font_script_only_is">Nur für isländischen Text</string>
+    <string name="popup_font_script_only_af">Nur für Afrikaans-Text</string>
 </resources>

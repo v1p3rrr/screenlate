@@ -1029,4 +1029,6 @@
     <string name="diagnostics_hud_summary">Hiển thị bộ nhớ trực tiếp (PSS, Heap), thời gian CPU và trạng thái dịch vụ trong lớp phủ có thể kéo.</string>
     <string name="popup_font_script_only_tt">Chỉ cho chữ tiếng Tatar</string>
     <string name="popup_font_script_only_ba">Chỉ cho chữ tiếng Bashkir</string>
+    <string name="popup_font_script_only_is">Chỉ dành cho văn bản tiếng Iceland</string>
+    <string name="popup_font_script_only_af">Chỉ dành cho văn bản tiếng Afrikaans</string>
 </resources>

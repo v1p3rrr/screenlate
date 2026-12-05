@@ -1055,4 +1055,6 @@
     <string name="diagnostics_hud_summary">Mostra memoria (PSS, Heap), tempo CPU e stato del servizio in una scheda trascinabile.</string>
     <string name="popup_font_script_only_tt">Solo per il testo tataro</string>
     <string name="popup_font_script_only_ba">Solo per il testo baschiro</string>
+    <string name="popup_font_script_only_is">Solo per testo islandese</string>
+    <string name="popup_font_script_only_af">Solo per testo afrikaans</string>
 </resources>

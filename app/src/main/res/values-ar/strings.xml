@@ -1094,4 +1094,6 @@
     <string name="diagnostics_hud_summary">يعرض الذاكرة المباشرة (PSS، Heap) ووقت المعالجة وحالة الخدمة في نافذة قابلة للسحب.</string>
     <string name="popup_font_script_only_tt">للنص التتري فقط</string>
     <string name="popup_font_script_only_ba">للنص الباشكيري فقط</string>
+    <string name="popup_font_script_only_is">للنص الأيسلندي فقط</string>
+    <string name="popup_font_script_only_af">للنص الأفريقاني فقط</string>
 </resources>

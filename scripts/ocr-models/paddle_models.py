@@ -65,7 +65,7 @@ DETECTORS = {
 # Esperanto is left out: both models read every one of its hat letters wrong (ĝ as ġ or ğ, ŭ as ǔ or ů).
 # Azerbaijani takes v6 only: v5 drops every ə. Uzbek takes v6 only too: v5's detector loses lines over pictures, and
 # neither reads ʻ (dropped, or given as ‘ and ').
-LATIN = ["en", "de", "fr", "es", "it", "pt", "pl", "tr", "lv", "nl", "cs", "id", "ms", "tl", "hr", "sv", "no", "da", "ro", "la", "lt", "sk", "sl", "sq", "sw", "cy", "ga", "gd", "fi", "hu", "et"]
+LATIN = ["en", "de", "fr", "es", "it", "pt", "pl", "tr", "lv", "nl", "cs", "id", "ms", "tl", "hr", "sv", "no", "da", "ro", "la", "lt", "sk", "sl", "sq", "sw", "cy", "ga", "gd", "fi", "hu", "et", "is", "af"]
 
 # Languages each recognizer is offered for: those the OCR comparison measured it on. Serbian, written in both scripts,
 # which no model reads together, has the Cyrillic model and the Latin one measured best on Serbo-Croatian. Cantonese
@@ -117,7 +117,7 @@ RECOMMENDED = {
     "la": "paddle-v6", "sl": "paddle-latin", "sq": "paddle-latin", "et": "paddle-v6", "az": "paddle-v6",
     "bg": "paddle-cyrillic", "mk": "paddle-cyrillic", "mn": "paddle-cyrillic", "th": "paddle-thai",
     "ar": "paddle-arabic", "fa": "paddle-arabic", "ta": "paddle-tamil", "te": "paddle-telugu",
-    "tt": "paddle-cyrillic", "ba": "paddle-cyrillic",
+    "tt": "paddle-cyrillic", "ba": "paddle-cyrillic", "is": "paddle-v6", "af": "paddle-latin",
 }
 
 # Languages ML Kit reads whose comparison found several models more accurate than ML Kit: each is marked, Tesseract's

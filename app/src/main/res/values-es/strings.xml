@@ -1055,4 +1055,6 @@
     <string name="diagnostics_hud_summary">Muestra memoria en vivo (PSS, Heap), tiempo de CPU y estado del servicio en una ventana flotante arrastrable.</string>
     <string name="popup_font_script_only_tt">Solo para texto en tártaro</string>
     <string name="popup_font_script_only_ba">Solo para texto en baskir</string>
+    <string name="popup_font_script_only_is">Solo para texto en islandés</string>
+    <string name="popup_font_script_only_af">Solo para texto en afrikáans</string>
 </resources>

@@ -1056,4 +1056,6 @@
     <string name="diagnostics_hud_summary">מציג זיכרון בזמן אמת (PSS, Heap), זמן מעבד ומצב שירות בשכבה צפה הניתנת לגרירה.</string>
     <string name="popup_font_script_only_tt">רק לטקסט בטטרית</string>
     <string name="popup_font_script_only_ba">רק לטקסט בבשקירית</string>
+    <string name="popup_font_script_only_is">רק לטקסט איסלנדי</string>
+    <string name="popup_font_script_only_af">רק לטקסט אפריקאנס</string>
 </resources>

@@ -1055,4 +1055,6 @@
     <string name="diagnostics_hud_summary">Exibe memória (PSS, Heap), tempo de CPU e estado do serviço em uma barra arrastável.</string>
     <string name="popup_font_script_only_tt">Só para texto em tártaro</string>
     <string name="popup_font_script_only_ba">Só para texto em basquir</string>
+    <string name="popup_font_script_only_is">Apenas para texto em islandês</string>
+    <string name="popup_font_script_only_af">Apenas para texto em africâner</string>
 </resources>

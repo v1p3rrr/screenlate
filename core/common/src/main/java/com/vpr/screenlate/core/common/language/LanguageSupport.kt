@@ -668,6 +668,8 @@ val Language.support: LanguageSupport
         Language.CANTONESE -> CantoneseSupport
         Language.TATAR -> TatarSupport
         Language.BASHKIR -> BashkirSupport
+        Language.ICELANDIC -> IcelandicSupport
+        Language.AFRIKAANS -> AfrikaansSupport
     }
 
 /**

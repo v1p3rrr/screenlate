@@ -2715,3 +2715,11 @@ test('bashkir nominal, rounding harmony, verb endings, -ырға infinitive and 
     assert.ok(queried('ba', 'ҙа').has('да'));
     assert.ok(queriedFromOcr('ba', 'ҡала').has('кала'));
 });
+
+test('icelandic and afrikaans capitalization, folded marks and apostrophes', () => {
+    assert.ok(queried('is', 'Þjóð').has('þjóð'));
+    assert.ok(queriedFromOcr('is', 'íslenska').has('islenska'));
+    assert.ok(queried('af', 'ŉ').has("'n"));
+    assert.ok(queried('af', '’n').has("'n"));
+    assert.ok(queriedFromOcr('af', 'sê').has('se'));
+});

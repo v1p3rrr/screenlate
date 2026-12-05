@@ -1029,4 +1029,6 @@
     <string name="diagnostics_hud_summary">在可拖动的浮窗中显示实时内存（PSS、Heap）、CPU 时间和服务状态。</string>
     <string name="popup_font_script_only_tt">仅用于鞑靼文文字</string>
     <string name="popup_font_script_only_ba">仅用于巴什基尔文文字</string>
+    <string name="popup_font_script_only_is">仅用于冰岛语文本</string>
+    <string name="popup_font_script_only_af">仅用于南非荷兰语文本</string>
 </resources>

@@ -1046,4 +1046,6 @@
     <string name="lookup_text_replacement_test">Test text</string>
     <string name="popup_font_script_only_tt">Only for Tatar text</string>
     <string name="popup_font_script_only_ba">Only for Bashkir text</string>
+    <string name="popup_font_script_only_is">Only for Icelandic text</string>
+    <string name="popup_font_script_only_af">Only for Afrikaans text</string>
 </resources>

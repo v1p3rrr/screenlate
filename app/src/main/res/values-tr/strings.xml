@@ -1042,4 +1042,6 @@
     <string name="diagnostics_hud_summary">Sürüklenebilir yer paylaşımında canlı belleği (PSS, Heap), CPU süresini ve hizmet durumunu gösterir.</string>
     <string name="popup_font_script_only_tt">Yalnızca Tatarca metin için</string>
     <string name="popup_font_script_only_ba">Yalnızca Başkurtça metin için</string>
+    <string name="popup_font_script_only_is">Yalnızca İzlandaca metin için</string>
+    <string name="popup_font_script_only_af">Yalnızca Afrikaanca metin için</string>
 </resources>

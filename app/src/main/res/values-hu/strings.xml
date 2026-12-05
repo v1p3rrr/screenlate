@@ -1034,4 +1034,6 @@
     <string name="diagnostics_hud_summary">Valós idejű memóriát (PSS, Heap), CPU-időt és szolgáltatásállapotot jelenít meg egy áthelyezhető ablakban.</string>
     <string name="popup_font_script_only_tt">Csak tatár szöveghez</string>
     <string name="popup_font_script_only_ba">Csak baskír szöveghez</string>
+    <string name="popup_font_script_only_is">Csak izlandi szöveghez</string>
+    <string name="popup_font_script_only_af">Csak afrikaans szöveghez</string>
 </resources>

@@ -54,6 +54,8 @@ object GoogleDomains {
         Language.ALBANIAN -> "www.google.al"
         Language.MACEDONIAN -> "www.google.mk"
         Language.MONGOLIAN -> "www.google.mn"
+        Language.ICELANDIC -> "www.google.is"
+        Language.AFRIKAANS -> "www.google.co.za"
         Language.HINDI,
         Language.BENGALI,
         Language.MARATHI,

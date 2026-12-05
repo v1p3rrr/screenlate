@@ -1029,4 +1029,6 @@
     <string name="diagnostics_hud_summary">リアルタイムのメモリ（PSS、Heap）、CPU 時間、サービス状態をドラッグ可能なオーバーレイに表示します。</string>
     <string name="popup_font_script_only_tt">タタール語の文字だけに使う</string>
     <string name="popup_font_script_only_ba">バシキール語の文字だけに使う</string>
+    <string name="popup_font_script_only_is">アイスランド語の文字だけに使う</string>
+    <string name="popup_font_script_only_af">アフリカーンス語の文字だけに使う</string>
 </resources>

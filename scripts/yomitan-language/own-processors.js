@@ -677,6 +677,16 @@ export const bashkirParticleVariants = {
     },
 };
 
+/**
+ * Afrikaans deprecated precomposed ŉ (U+0149) looked up as 'n.
+ * @type {import('language').TextProcessor}
+ */
+export const afrikaansApostropheN = {
+    name: 'Afrikaans apostrophe-n',
+    description: "ŉ → 'n",
+    process: (str) => (str.includes('\u0149') ? [str, str.replace(/\u0149/g, "'n")] : [str]),
+};
+
 /** Each character of [CANTONESE_VARIANT_GROUPS] to its group's characters. */
 const CANTONESE_VARIANTS = /* @__PURE__ */ (() => new Map(
     CANTONESE_VARIANT_GROUPS.split(' ').flatMap((group) => [...group].map((char) => [char, [...group]])),
