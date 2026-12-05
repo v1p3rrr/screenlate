@@ -27,24 +27,41 @@ class MediaProjectionService : Service() {
             stopRecordingAction?.invoke()
             return START_NOT_STICKY
         }
-        val isRecording = intent?.getBooleanExtra(EXTRA_IS_RECORDING, recordingActive) ?: recordingActive
-        recordingActive = isRecording
-        val notification = createNotification(isRecording)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
-        }
+        val notification = createNotification(recordingActive)
         val start = startedDeferred
-        if (start == null && !isRecording && !MediaProjectionHolder.hasActiveProjection) {
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (_: SecurityException) {
+            start?.complete(false)
+            stopSelf(startId)
+            return START_NOT_STICKY
+        } catch (_: IllegalStateException) {
+            start?.complete(false)
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        if (start == null && !MediaProjectionHolder.hasActiveProjection) {
             stopSelf(startId)
         } else {
+            running = this
             start?.complete(true)
         }
         return START_NOT_STICKY
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        if (running === this) {
+            running = null
+            recordingActive = false
+        }
+        super.onDestroy()
+    }
 
     private fun createNotification(isRecording: Boolean): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -96,20 +113,17 @@ class MediaProjectionService : Service() {
         private const val REQUEST_STOP = 102
         private const val START_TIMEOUT_MS = 5000L
         const val ACTION_STOP_RECORDING = "com.vpr.screenlate.action.STOP_RECORDING"
-        const val EXTRA_IS_RECORDING = "is_recording"
 
         private var startedDeferred: CompletableDeferred<Boolean>? = null
+        private var running: MediaProjectionService? = null
         private var recordingActive = false
         var stopRecordingAction: (() -> Unit)? = null
 
         @MainThread
-        suspend fun start(context: Context, isRecording: Boolean = false): Boolean {
-            recordingActive = isRecording
+        suspend fun start(context: Context): Boolean {
             val deferred = CompletableDeferred<Boolean>()
             startedDeferred = deferred
-            val intent = Intent(context, MediaProjectionService::class.java).apply {
-                putExtra(EXTRA_IS_RECORDING, isRecording)
-            }
+            val intent = Intent(context, MediaProjectionService::class.java)
             return try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(intent)
@@ -123,21 +137,18 @@ class MediaProjectionService : Service() {
         }
 
         @MainThread
-        fun updateRecordingState(context: Context, isRecording: Boolean) {
+        fun updateRecordingState(isRecording: Boolean) {
+            val service = running ?: return
+            if (recordingActive == isRecording) return
             recordingActive = isRecording
-            val intent = Intent(context, MediaProjectionService::class.java).apply {
-                putExtra(EXTRA_IS_RECORDING, isRecording)
-            }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
-            }
+            service.getSystemService(NotificationManager::class.java)
+                .notify(NOTIFICATION_ID, service.createNotification(isRecording))
         }
 
         @MainThread
         fun stop(context: Context) {
             recordingActive = false
+            running = null
             startedDeferred?.complete(false)
             startedDeferred = null
             context.stopService(Intent(context, MediaProjectionService::class.java))

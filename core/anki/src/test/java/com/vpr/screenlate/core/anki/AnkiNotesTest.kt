@@ -633,6 +633,24 @@ class AnkiNotesTest {
     }
 
     @Test
+    fun `duplicate editor warning follows the overwrite rule even for empty and whitespace-only fields`() = runBlocking {
+        anki.models[MODEL] = listOf("Word", "Meaning", "Sentence", "Picture", "SentenceAudio")
+        configure {
+            it.copy(duplicateBehavior = DuplicateBehavior.OVERWRITE,
+                overwriteModes = mapOf("SentenceAudio" to OverwriteMode.SKIP),
+                fields = it.fields + ("SentenceAudio" to "{sentence-audio}"))
+        }
+        val duplicate = ExistingNote(42L, MODEL, listOf("猫", "", "", "", ""), setOf(DECK))
+        anki.existing += duplicate
+        assertThat(notes.shouldSkipSentenceAudioForDuplicate(Language.JAPANESE, request.values)).isTrue()
+
+        settings.update(Language.JAPANESE) { it.copy(overwriteModes = mapOf("SentenceAudio" to OverwriteMode.COALESCE)) }
+        assertThat(notes.shouldSkipSentenceAudioForDuplicate(Language.JAPANESE, request.values)).isFalse()
+        anki.existing[0] = duplicate.copy(fields = duplicate.fields.dropLast(1) + " ")
+        assertThat(notes.shouldSkipSentenceAudioForDuplicate(Language.JAPANESE, request.values)).isTrue()
+    }
+
+    @Test
     fun `each language adds with its own settings`() = runBlocking {
         assertThat(notes.status(Language.ENGLISH)).isEqualTo(AnkiStatus.NotConfigured)
         configure()

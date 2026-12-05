@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Zvuk se nepodařilo přenést do Anki. Zkuste to znovu nebo zvolte „Bez zvuku“.</string>
     <string name="audio_editor_retry">Zkusit znovu</string>
     <string name="anki_sentence_fields_preserved">Pole se zvukem věty zůstala beze změny, včetně jejich textu.</string>
+    <string name="overlay_recording_start_failed">Nahrávání zvuku věty se nepodařilo spustit. Zkuste to znovu.</string>
 </resources>

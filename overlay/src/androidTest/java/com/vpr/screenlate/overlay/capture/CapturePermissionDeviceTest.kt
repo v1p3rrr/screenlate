@@ -3,6 +3,8 @@ package com.vpr.screenlate.overlay.capture
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.UiAutomation
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.PixelFormat
@@ -22,6 +24,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.media.AudioRecordSource
+import com.vpr.screenlate.overlay.R
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,7 +72,10 @@ class CapturePermissionDeviceTest {
             assertThat(withTimeout(10_000) { allowed.await() }).isSameInstanceAs(projection)
             assertThat(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)).isEqualTo(PackageManager.PERMISSION_GRANTED)
             captureWhileAudioActive(projection)
-            withContext(Dispatchers.Main) { MediaProjectionService.updateRecordingState(context, isRecording = false) }
+            withContext(Dispatchers.Main) { MediaProjectionService.updateRecordingState(isRecording = true) }
+            if (Build.VERSION.SDK_INT < 33) awaitNotification(context, R.string.overlay_recording_notification_title)
+            withContext(Dispatchers.Main) { MediaProjectionService.updateRecordingState(isRecording = false) }
+            if (Build.VERSION.SDK_INT < 33) awaitNotification(context, R.string.overlay_capture_notification_title)
             assertThat(MediaProjectionHolder.hasActiveProjection).isTrue()
             captureAdditionalFrame(projection)
 
@@ -79,7 +85,7 @@ class CapturePermissionDeviceTest {
             val audioProjection = checkNotNull(withTimeout(10_000) { audioFirst.await() })
             assertThat(withContext(Dispatchers.Main) { MediaProjectionHolder.getOrCreate(context) }).isSameInstanceAs(audioProjection)
             captureWhileAudioActive(audioProjection)
-            withContext(Dispatchers.Main) { MediaProjectionService.updateRecordingState(context, isRecording = false) }
+            withContext(Dispatchers.Main) { MediaProjectionService.updateRecordingState(isRecording = false) }
             captureAdditionalFrame(audioProjection)
         } finally {
             withContext(Dispatchers.Main) {
@@ -87,6 +93,16 @@ class CapturePermissionDeviceTest {
             }
             scope.cancel()
             automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
+        }
+    }
+
+    private suspend fun awaitNotification(context: Context, titleRes: Int) {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val title = context.getString(titleRes)
+        withTimeout(5000) {
+                while (manager.activeNotifications.none { it.notification.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString() == title }) {
+                delay(50)
+            }
         }
     }
 
@@ -259,6 +275,14 @@ class CapturePermissionDeviceTest {
     /** Some permission windows are absent from UiAutomation's node tree; use their keyboard focus order. */
     private suspend fun respondToAudioPermission(automation: UiAutomation, allow: Boolean) {
         awaitAudioPermission(automation)
+        if (Build.VERSION.SDK_INT in 29..30) {
+            val buttons = if (allow) listOf("permission_allow_foreground_only_button", "permission_allow_button")
+                else listOf("permission_deny_button")
+            val ids = listOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
+                .flatMap { pkg -> buttons.map { "$pkg:id/$it" } }.toSet()
+            clickSystemButton(automation, ids)
+            return
+        }
         fun press(key: Int) {
             val time = SystemClock.uptimeMillis()
             for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {

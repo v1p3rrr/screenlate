@@ -103,20 +103,21 @@ fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings:
         )
         Hint(stringResource(R.string.sentence_recording_limits_hint))
 
+        val durationRange = 30_000L..600_000L
         DurationLimitRow(
             label = stringResource(R.string.sentence_recording_limit_history),
             millis = recordingSettings.limits.historyMillis,
-            onChange = { viewModel.setLimits(recordingSettings.limits.copy(historyMillis = it)) },
+            onStep = { step -> viewModel.updateLimits { it.copy(historyMillis = (it.historyMillis + step).coerceIn(durationRange)) } },
         )
         DurationLimitRow(
             label = stringResource(R.string.sentence_recording_limit_waiting),
             millis = recordingSettings.limits.waitingMillis,
-            onChange = { viewModel.setLimits(recordingSettings.limits.copy(waitingMillis = it)) },
+            onStep = { step -> viewModel.updateLimits { it.copy(waitingMillis = (it.waitingMillis + step).coerceIn(durationRange)) } },
         )
         DurationLimitRow(
             label = stringResource(R.string.sentence_recording_limit_editor),
             millis = recordingSettings.limits.editorMillis,
-            onChange = { viewModel.setLimits(recordingSettings.limits.copy(editorMillis = it)) },
+            onStep = { step -> viewModel.updateLimits { it.copy(editorMillis = (it.editorMillis + step).coerceIn(durationRange)) } },
         )
 
         OutlinedButton(
@@ -145,7 +146,7 @@ fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings:
 private fun DurationLimitRow(
     label: String,
     millis: Long,
-    onChange: (Long) -> Unit,
+    onStep: (Long) -> Unit,
 ) {
     val minLimit = 30_000L
     val maxLimit = 600_000L
@@ -163,7 +164,7 @@ private fun DurationLimitRow(
         TooltipIconButton(
             icon = R.drawable.ic_remove,
             tooltip = stringResource(R.string.sentence_recording_duration_decrease),
-            onClick = { if (millis > minLimit) onChange(millis - step) },
+            onClick = { onStep(-step) },
             enabled = millis > minLimit,
         )
         Text(
@@ -176,7 +177,7 @@ private fun DurationLimitRow(
         TooltipIconButton(
             icon = R.drawable.ic_add,
             tooltip = stringResource(R.string.sentence_recording_duration_increase),
-            onClick = { if (millis < maxLimit) onChange(millis + step) },
+            onClick = { onStep(step) },
             enabled = millis < maxLimit,
         )
     }

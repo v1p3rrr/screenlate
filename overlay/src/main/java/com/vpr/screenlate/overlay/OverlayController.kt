@@ -152,6 +152,7 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -223,6 +224,7 @@ class OverlayController(
         val aimedCharAt: Int = 0,
         /** The aimed word was recognized in a screenshot rather than read from the app (`LookupOptions.fromOcr`). */
         val fromOcr: Boolean = false,
+        val noteSourceId: String? = null,
     )
 
     private val windowManager = service.getSystemService(WindowManager::class.java)
@@ -304,6 +306,8 @@ class OverlayController(
         audioEditor = audioEditorController,
         recordingSettings = recordingSettings,
         currentAudioContext = { currentScanAudioContextId },
+        currentNoteSourceId = { shownLookup?.noteSourceId },
+        onPreparationRetired = { mainHandler.post { if (scope.isActive) applyOutsideTapMode() } },
         onAnkiOpened = { dock(resumeVideo = false) },
         onNoteAdded = {
             if (settings.hideAfterAdd) {
@@ -409,15 +413,13 @@ class OverlayController(
         SentenceRecordingControl.startRecordingAction = ::startSentenceRecording
         SentenceRecordingControl.stopRecordingAction = ::stopSentenceRecording
         MediaProjectionHolder.onSystemStopped = {
-            if (sentenceRecorder?.isRecording == true) stopSentenceRecording()
+            if (recordingStartJob?.isActive == true || sentenceRecorder?.isCaptureActive == true) stopSentenceRecording()
         }
         scope.launch {
             sentenceRecorder?.recordingState?.collectLatest { observed ->
                 val running = sentenceRecorder.isRecording
                 bubbleView.recording = running
-                if (MediaProjectionHolder.hasActiveProjection) {
-                    MediaProjectionService.updateRecordingState(service, isRecording = running)
-                }
+                MediaProjectionService.updateRecordingState(running)
                 if (observed is SentenceRecordingState.Failed) {
                     recordingSettings?.setRecordingEnabled(false)
                     if (sentenceRecorder.recordingState.value === observed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -486,6 +488,7 @@ class OverlayController(
         SentenceRecordingControl.startRecordingAction = null
         SentenceRecordingControl.stopRecordingAction = null
         MediaProjectionHolder.onSystemStopped = null
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) MediaProjectionHolder.stop(service)
         scanJob?.cancel()
         lookupJob?.cancel()
         popupNotes.release()
@@ -588,12 +591,11 @@ class OverlayController(
         if (previous.videoAutoPause && !new.videoAutoPause) {
             videoAutoPause.release()
         }
-        if (popup.hideOnOutsideTap != new.hideOnOutsideTap && attached) {
-            // Rebuild only on a mode change to insert/remove the backdrop below the popup and bubble.
-            // Closing the scan retains the page and OCR models; ordinary popup opens keep their windows.
-            detachOverlay()
+        if (previous.bubbleVisible && !new.bubbleVisible) {
+            stopSentenceRecording()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) MediaProjectionHolder.stop(service)
         }
-        popup.hideOnOutsideTap = new.hideOnOutsideTap
+        applyOutsideTapMode()
         if (new.diagnosticsHud != previous.diagnosticsHud) {
             if (new.diagnosticsHud) diagnosticsHud.show() else diagnosticsHud.hide()
         }
@@ -603,7 +605,7 @@ class OverlayController(
         if (size != bubbleSize) resizeBubble(size)
         if (show && !attached) attachWindows()
         if (!show && attached) {
-            detachOverlay()
+            detachOverlay(stopRecording = !new.bubbleVisible)
         }
         if (!attached) return
         if (state == State.DOCKED && (previous.dockSide != new.dockSide || previous.dockPosition != new.dockPosition || !previous.bubbleVisible)) {
@@ -612,10 +614,18 @@ class OverlayController(
         updateAimVisuals()
     }
 
-    private fun detachOverlay() {
+    private fun applyOutsideTapMode() {
+        if (popup.hideOnOutsideTap == settings.hideOnOutsideTap || popupNotes.pendingToken != null) return
+        // The backdrop must be inserted below the popup and bubble. Wait for any attachment operation to retire.
+        if (attached) detachOverlay(stopRecording = false)
+        popup.hideOnOutsideTap = settings.hideOnOutsideTap
+        if (!attached && shouldShowBubble()) attachWindows()
+    }
+
+    private fun detachOverlay(stopRecording: Boolean) {
         closeScan()
         videoAutoPause.release()
-        detachWindows()
+        detachWindows(stopRecording)
         state = State.DOCKED
     }
 
@@ -642,7 +652,7 @@ class OverlayController(
         }
     }
 
-    private fun detachWindows() {
+    private fun detachWindows(stopRecording: Boolean = true) {
         if (!attached) return
         diagnosticsHud.hide()
         bubbleMenu.dismiss()
@@ -654,7 +664,7 @@ class OverlayController(
         windowManager.removeView(layerView)
         attached = false
         if (sentenceRecorder?.isCaptureActive == true || recordingStartJob?.isActive == true) {
-            stopSentenceRecording()
+            if (stopRecording) stopSentenceRecording()
         } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             MediaProjectionHolder.stop(service)
         }
@@ -676,11 +686,20 @@ class OverlayController(
     fun startSentenceRecording() {
         if (Build.VERSION.SDK_INT < 29 || sentenceRecorder == null) return
         if (sentenceRecorder.isCaptureActive || recordingStartJob?.isActive == true || recordingStopJob?.isActive == true) return
-        releaseCurrentScanAudioContext(cancelActive = false)
+        val previousScan = currentScanAudioContextId
         recordingStartJob = scope.launch {
-            val captureProtection = sentenceRecorder.prepareCapture() ?: return@launch
+            val captureProtection = sentenceRecorder.prepareCapture() ?: run {
+                Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             try {
-                val projection = MediaProjectionHolder.getOrCreate(service, isRecording = true)
+                val projection = try {
+                    MediaProjectionHolder.getOrCreate(service, isRecording = true)
+                } catch (_: CaptureException) {
+                    Log.w(TAG, "Could not start playback capture projection")
+                    Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
                 if (projection == null) {
                     Log.i(TAG, "Sentence recording consent cancelled or denied")
                     return@launch
@@ -696,24 +715,37 @@ class OverlayController(
                 }
                 if (!started) {
                     bubbleView.recording = false
-                    MediaProjectionService.updateRecordingState(service, isRecording = false)
+                    Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                         MediaProjectionHolder.stop(service)
                     }
                     return@launch
                 }
+                if (currentScanAudioContextId == previousScan) releaseCurrentScanAudioContext(cancelActive = false)
                 recordingSettings?.setRecordingEnabled(sentenceRecorder.isRecording)
             } finally { captureProtection.close() }
         }
     }
 
+    private var lookupDeferredByEditor = false
+
     private fun onAudioEditorVisibilityChanged(active: Boolean) {
         if (active) {
+            lookupDeferredByEditor = lookupJob?.isActive == true
+            lookupJob?.cancel()
             popupNotes.cancelPendingAudio()
             scope.launch(start = CoroutineStart.UNDISPATCHED) { anki.player.stop() }
         }
         setBubbleVisible(!active)
-        if (!active) refreshPopup()
+        if (!active) {
+            if (lookupDeferredByEditor && state != State.DOCKED && !popupDismissed) {
+                hit = null
+                val (x, y) = aim ?: aimPoint()
+                onAim(x, y)
+            }
+            lookupDeferredByEditor = false
+            refreshPopup()
+        }
     }
 
     fun stopSentenceRecording() {
@@ -725,7 +757,7 @@ class OverlayController(
                 sentenceRecorder.stopPreview()
                 sentenceRecorder.stop()
                 bubbleView.recording = false
-                if (MediaProjectionHolder.hasActiveProjection) MediaProjectionService.updateRecordingState(service, isRecording = false)
+                MediaProjectionService.updateRecordingState(isRecording = false)
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) MediaProjectionHolder.stop(service)
                 recordingSettings?.setRecordingEnabled(false)
             }
@@ -1343,17 +1375,13 @@ class OverlayController(
         loadDictionaryStyles()
         bubbleView.loading = true
         releaseCurrentScanAudioContext()
-        val scanMillis = SystemClock.elapsedRealtime()
         scanJob = scope.launch {
             BackgroundDiagnostics.update("recognition_started") { it.copy(recognitionJobs = it.recognitionJobs + 1) }
-            val scanAudioContext = if (sentenceRecorder?.isRecording == true) {
-                sentenceRecorder.acquireScan(scanMillis)
-            } else null
-            currentScanAudioContextId = scanAudioContext
             try {
                 val ready = installation.current(language)
                 if (!ready.scanReady) {
                     if (ready.needsDeviceModel && settings.textSource == TextSource.APP_TEXT) {
+                        reserveScanAudio(generation)
                         val appPage = screenReads.readAppText(generation)
                         if (!screenReads.isOpen(generation)) {
                             releaseCurrentScanAudioContext()
@@ -1383,6 +1411,7 @@ class OverlayController(
                 // App text is exact and works in windows that forbid screenshots. It needs no screenshot, so it is read
                 // while the screen is captured and shown as soon as it is there. OCR still runs to add the text the app
                 // does not expose, such as text in images.
+                reserveScanAudio(generation)
                 val appTextRead = async { if (settings.textSource != TextSource.SCREEN) screenReads.readAppText(generation) else null }
                 var captureError: CaptureException? = null
                 val captured = try {
@@ -1415,6 +1444,7 @@ class OverlayController(
                 if (captured == null) {
                     val read = appTextRead.await()
                     if (read == null) {
+                        releaseCurrentScanAudioContext()
                         if (captureError is CaptureException.ConsentDenied) {
                             ocrFinal = true
                             bubbleView.loading = false
@@ -1450,10 +1480,12 @@ class OverlayController(
                                 show(flash = false)
                             } else if (error is NoDeviceOcrException) {
                                 ocrFinal = true
+                                releaseCurrentScanAudioContext()
                                 showMessage(service.getString(noDeviceOcrMessageRes(offlineMode)), ocrModels = true)
                             } else {
                                 // Offline fails the scan only while the device does not recognize; a cloud-only scan says why
                                 // the cloud failed.
+                                if (shownLookup == null) releaseCurrentScanAudioContext()
                                 val deviceReads = ocr.deviceReads(language)
                                 showScanError(
                                     when {
@@ -1497,15 +1529,23 @@ class OverlayController(
 
     /** No screenshot and no recognition: only the app's own text, for weak devices and e-ink readers. */
     private suspend fun readAppTextOnly(generation: Long, flashLines: Boolean, fromDock: Boolean) {
+        reserveScanAudio(generation)
         val page = screenReads.readAppText(generation)
         if (!screenReads.isOpen(generation)) return
         bubbleView.loading = false
         if (page == null || page.paragraphs.isEmpty()) {
+            releaseCurrentScanAudioContext()
             showScanError(R.string.overlay_no_app_text)
             return
         }
         if (fromDock) pausePlayerAfterPullOut()
         onPage(page = page, final = true, lensError = null, flashLines = flashLines)
+    }
+
+    private suspend fun reserveScanAudio(generation: Long) {
+        if (screenReads.isOpen(generation) && sentenceRecorder?.isRecording == true) {
+            currentScanAudioContextId = sentenceRecorder.acquireScan(SystemClock.elapsedRealtime())
+        }
     }
 
     private fun ocrOptions() = OcrOptions(effectiveOcrEngines, deferWholeImage = settings.ocrSaving)
@@ -1733,6 +1773,10 @@ class OverlayController(
         if (flashLines) layerView.flashLines(newLayout.lineBoxes().mapNotNull(frame::toScreen), FLASH_HOLD_MS)
         hit = null
         if (state == State.DOCKED || popupDismissed) return
+        if (popup.isAudioEditorActive) {
+            lookupDeferredByEditor = true
+            return
+        }
         val (x, y) = aim ?: aimPoint()
         onAim(x, y)
         // The final text has no word under the aim: the word shown from the draft stays, without the spinner and with ➕.
@@ -1747,6 +1791,10 @@ class OverlayController(
     /** @param moving the bubble moved the aim here, rather than a new scan result arriving under it. */
     private fun onAim(x: Float, y: Float, moving: Boolean = false) {
         aim = x to y
+        if (popup.isAudioEditorActive) {
+            lookupDeferredByEditor = true
+            return
+        }
         if (moving) popupDismissed = false
         val layout = layout ?: return
         val position = layout.hitTest(frame, x, y, HIT_TOLERANCE_DP * density)
@@ -1774,6 +1822,8 @@ class OverlayController(
         Log.d(TAG, "Popup closed: the aim left the word")
         closePopup()
     }
+
+    private var noteSourceSequence = 0L
 
     private fun showLookup(layout: TextLayout, aimed: TextPosition) {
         val word = wordStart(layout, aimed, language.support)
@@ -1805,10 +1855,10 @@ class OverlayController(
             val kanji = if (cached != null) cached.kanji else if (results.isEmpty()) characterEntry(text) else null
             // Nothing found: no popup, as with Yomitan's auto-hide. Only a missing dictionary is worth a message.
             if (results.isEmpty() && kanji == null && lookup.hasTermDictionaries(language)) {
+                if (!popup.hideLookup()) return@launch
                 layerView.setWordBoxes(emptyList())
                 shownLookup = null
                 hapticWord = null
-                popup.hide()
                 popupNotes.onResultsHidden()
                 return@launch
             }
@@ -1830,13 +1880,15 @@ class OverlayController(
                 query = query,
                 aimedCharAt = aimedCharAt,
                 fromOcr = fromOcr,
+                noteSourceId = (++noteSourceSequence).toString(),
             )
-            shownLookup = view
             val word = results.firstOrNull()?.term?.let { it.expression to it.reading } ?: kanji?.let { it.character to "" }
             if (word != null && word != hapticWord) haptic()
             hapticWord = word
             popupNotes.refreshActions()
             val state = popupStateOffMain(view)
+            if (popup.isAudioEditorActive) return@launch
+            shownLookup = view
             popup.show(state, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)
             popupNotes.onResultsShown(results, position)
         }
@@ -1903,9 +1955,9 @@ class OverlayController(
             if (fromTap && results.isEmpty() && kanji == null) return@launch
             val matched = PageState.matchedLength(results, kanji)
             val message = if (results.isEmpty() && kanji == null) noResultsMessage() else null
-            val state = popupStateOffMain(LookupView(query, matched, results, message, kanji = kanji))
+            val state = popupStateOffMain(LookupView(query, matched, results, message, kanji = kanji, noteSourceId = shown?.noteSourceId))
             // A lookup of another word replaced the popup meanwhile; the link belonged to the old one.
-            if (shownLookup !== shown) return@launch
+            if (shownLookup !== shown || popup.isAudioEditorActive) return@launch
             popup.push(state)
             popupNotes.onResultsShown(results)
         }
@@ -1921,6 +1973,7 @@ class OverlayController(
     }
 
     private fun showMessage(message: String, installation: Boolean = false, ocrModels: Boolean = false) {
+        if (popup.isAudioEditorActive) return
         // A lookup still running would draw its word over the message.
         lookupJob?.cancel()
         lookupJob = null
@@ -2095,6 +2148,7 @@ class OverlayController(
             PageState.build(
                 service, theme, view.text, view.matched, view.results, view.message, pending, engine, hideSource, ocrError,
                 noteWait, view.kanji, sentenceOf(view)?.text.orEmpty(), language = language, wordPosition = view.start,
+                noteSourceId = view.noteSourceId,
             )
         }
     }
@@ -2153,6 +2207,7 @@ class OverlayController(
             sentence = sentenceOf(view)?.text.orEmpty(),
             language = language,
             wordPosition = view.start,
+            noteSourceId = view.noteSourceId,
         )
     }
 
@@ -2246,7 +2301,7 @@ class OverlayController(
                 } catch (e: Exception) {
                     KanjiResult(character)
                 }
-                if (shownLookup !== shown) return@launch
+                if (shownLookup !== shown || popup.isAudioEditorActive) return@launch
                 popupNotes.onResultsHidden()
                 popup.push(PageState.kanji(service, pageTheme(), result, service.getString(R.string.overlay_no_kanji), language))
             }

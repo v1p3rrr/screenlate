@@ -1,5 +1,13 @@
 # Status
 
+## Full sentence audio branch review (2026-12-06)
+
+- Reviewed `codex/sentence-audio-recording` from `51d044ad` through the editor and video auto-pause changes. Repeated the independent standards and specification reviews after fixing confirmed defects. The final review found no open critical items.
+- A failed or cancelled start keeps the stopped scan's audio. Revoking capture during startup cancels the startup, and fully closing the overlay releases the legacy projection. Notifications follow the actual recorder state. Changing history length updates the rolling PCM buffer while a scan keeps its original limits. Android 11 now uses its longer screenshot retry interval.
+- Late OCR and dictionary navigation leave the active editor usable. Stale Add requests cannot pick up a newer word's sentence or screenshot area. The attachment menu applies the selected combination explicitly, and the duplicate warning uses the actual Anki field overwrite rules. Stopped or changed player sessions cannot auto-resume, and a restored auto-resume opt-out survives re-enabling auto-pause.
+- Full Gradle checks pass with 2,535 JVM tests passed and four skipped. All 260 page tests pass. Android 10 and 11 emulator evidence, including the split touch run, is recorded in [the test model](test-model.md#full-sentence-audio-branch-review--2026-12-06).
+- Physical routes, audibility, interruptions, desktop Anki, and endurance remain open in [the backlog](backlog.md#21-sentence-audio--video-auto-pause-physical-testing-current-branch).
+
 ## Audio editor oscillation fix, Undo wrap alignment & multi-round review (`codex/sentence-audio-recording`, 2026-12-05)
 
 - Fixed post-`4c393333` regressions and completed two independent adversarial code reviews (`0` remaining Critical/High issues) in `b28acf72`:

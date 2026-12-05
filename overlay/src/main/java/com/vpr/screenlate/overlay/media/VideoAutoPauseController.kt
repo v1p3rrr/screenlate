@@ -122,7 +122,7 @@ class VideoAutoPauseController(
         if (current.targetPackage !in visiblePackages) {
             return ResumeOutcome.SKIPPED_BACKGROUND
         }
-        if (!current.controlled.isPaused || !current.controlled.canPlay) {
+        if (!current.observedPause || !current.controlled.isPaused || !current.controlled.canPlay) {
             return ResumeOutcome.SKIPPED_USER_CHANGED
         }
         current.controlled.play()
@@ -160,14 +160,14 @@ class VideoAutoPauseController(
         val entry = PausedOwnership(
             targetPackage = chosenPackage,
             controlled = candidate,
-            observedPause = candidate.isPaused,
+            observedPause = false,
         )
         val observer = object : MediaSessionObserver {
             override fun onPlaybackStateChanged(isPlaying: Boolean, isPaused: Boolean) {
                 if (ownership !== entry) return
                 if (isPaused) {
                     entry.observedPause = true
-                } else if (isPlaying && entry.observedPause) {
+                } else if (entry.observedPause || !isPlaying) {
                     detachObserver(entry)
                     ownership = null
                 }
@@ -247,7 +247,7 @@ private class AndroidControlledSession(
         get() = controller.playbackState?.state in PLAYING_STATES
 
     override val isPaused: Boolean
-        get() = controller.playbackState?.state in PAUSED_STATES
+        get() = controller.playbackState?.state == PlaybackState.STATE_PAUSED
 
     override val canPause: Boolean
         get() {
@@ -276,7 +276,7 @@ private class AndroidControlledSession(
                 val value = state?.state
                 observer.onPlaybackStateChanged(
                     isPlaying = value in PLAYING_STATES,
-                    isPaused = value in PAUSED_STATES,
+                    isPaused = value == PlaybackState.STATE_PAUSED,
                 )
             }
 
@@ -299,10 +299,6 @@ private class AndroidControlledSession(
             PlaybackState.STATE_BUFFERING,
             PlaybackState.STATE_FAST_FORWARDING,
             PlaybackState.STATE_REWINDING,
-        )
-        val PAUSED_STATES = setOf(
-            PlaybackState.STATE_PAUSED,
-            PlaybackState.STATE_STOPPED,
         )
     }
 }

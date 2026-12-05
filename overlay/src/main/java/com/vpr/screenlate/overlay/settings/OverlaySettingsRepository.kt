@@ -274,17 +274,14 @@ class OverlaySettingsRepository @Inject constructor(
     suspend fun setVideoAutoPause(enabled: Boolean) {
         dataStore.edit { prefs ->
             prefs[VIDEO_AUTO_PAUSE] = enabled
-            if (enabled && prefs[VIDEO_AUTO_RESUME_TOUCHED] != true) {
+            if (enabled && prefs[VIDEO_AUTO_RESUME] == null) {
                 prefs[VIDEO_AUTO_RESUME] = true
             }
         }
     }
 
     suspend fun setVideoAutoResume(enabled: Boolean) {
-        dataStore.edit { prefs ->
-            prefs[VIDEO_AUTO_RESUME] = enabled
-            prefs[VIDEO_AUTO_RESUME_TOUCHED] = true
-        }
+        dataStore.edit { it[VIDEO_AUTO_RESUME] = enabled }
     }
 
     companion object {
@@ -315,6 +312,5 @@ class OverlaySettingsRepository @Inject constructor(
         private val DIAGNOSTICS_HUD = booleanPreferencesKey("overlay_diagnostics_hud")
         private val VIDEO_AUTO_PAUSE = booleanPreferencesKey("popup_video_auto_pause")
         private val VIDEO_AUTO_RESUME = booleanPreferencesKey("popup_video_auto_resume")
-        private val VIDEO_AUTO_RESUME_TOUCHED = booleanPreferencesKey(VIDEO_AUTO_RESUME_TOUCHED_KEY)
     }
 }

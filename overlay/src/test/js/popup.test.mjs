@@ -203,11 +203,12 @@ test('a tap on the note button sends the note data', () => {
 test('attachment chooser prepares frozen note data before showing choices and commits its token', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
     Popup.setNoteConfig({ sentenceAudioEligible: true, markers: ['expression', 'glossary'] });
-    Popup.render(state());
+    Popup.render(state({ noteSourceId: 'original' }));
     hold(content.querySelector('.action-add'));
     const prepared = page.calls.find(c => c[0] === 'onPrepareNote');
     assert.ok(prepared);
     assert.equal(JSON.parse(prepared[3]).values.expression, '猫');
+    assert.equal(prepared[4], 'original');
     assert.equal(page.calls.some(c => c[0] === 'onCommitPreparedNote'), false);
     page.document.querySelector('.menu-item').click();
     assert.equal(page.calls.at(-1)[0], 'onCommitPreparedNote');
@@ -405,25 +406,24 @@ test('when screenshotByDefault is true, tap adds with picture and hold adds with
 
 test('when sentenceAudioEligible is true, hold menu offers audio options', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
-    Popup.setNoteConfig({ screenshotByDefault: false, sentenceAudioEligible: true });
+    Popup.setNoteConfig({ screenshotByDefault: true, editorByDefault: true, sentenceAudioEligible: true, markers: ['screenshot', 'sentence-audio'] });
     Popup.render(state());
     const [first] = content.querySelectorAll('.action-add');
 
-    hold(first);
-    const menu = page.document.querySelector('.menu');
-    assert.ok(menu);
-    const items = Array.from(menu.querySelectorAll('.menu-label')).map(item => item.textContent);
-    assert.deepEqual(items, ['Add with picture', 'Add with audio', 'Add without audio']);
-
-    menu.querySelectorAll('.menu-item')[1].click(); // Add with audio
-    assert.equal(lastBridgeCall()[0], 'onAddNote');
-    assert.equal(lastBridgeCall()[1], 0);
-    assert.equal(lastBridgeCall()[3], false); // withScreenshot = false
-    assert.equal(lastBridgeCall()[4], false); // force = false
-    assert.equal(lastBridgeCall()[5], true);  // withAudio = true
-
-    // Clean up config
-    Popup.setNoteConfig({ screenshotByDefault: false, sentenceAudioEligible: false });
+    const expected = new Map([
+        ['Add without audio', [false, false, false]],
+        ['Add with picture', [true, false, false]],
+        ['Add with audio', [false, false, true]],
+        ['Add with picture and audio', [true, false, true]],
+    ]);
+    for (const [label, options] of expected) {
+        Popup.setNoteStates({ 0: null });
+        hold(first);
+        const menu = Array.from(page.document.querySelectorAll('.menu-item'));
+        assert.deepEqual(menu.map(item => item.querySelector('.menu-label').textContent), Array.from(expected.keys()));
+        menu.find(item => item.querySelector('.menu-label').textContent === label).click();
+        assert.deepEqual(lastBridgeCall().slice(3), options);
+    }
 });
 
 test('a broken Anki setup shows a grey button with the reason', () => {

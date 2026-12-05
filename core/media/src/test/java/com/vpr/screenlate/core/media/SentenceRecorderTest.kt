@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.Semaphore
 import java.util.concurrent.Executors
 import java.util.concurrent.FutureTask
 import kotlinx.coroutines.asCoroutineDispatcher
@@ -94,6 +95,56 @@ class SentenceRecorderTest {
             assertThat(recorder.prepareEditor(fresh)).isNotNull()
             withTimeout(3000) { while (oldDirectory.exists()) delay(1) }
         } finally { retained?.close(); recorder.close() }
+    }
+
+    @Test
+    fun failedRestartKeepsTheStoppedScanUntilAReplacementActuallyStarts() = runBlocking {
+        val time = AtomicLong(10_000)
+        val recorder = SentenceRecorder(temporary.newFolder(), RecordingSettingsRepository(MemoryDataStore()),
+            { time.get() }, { time.get() * 1_000_000L })
+        val first = FakeAudioSource()
+        try {
+            assertThat(recorder.start(first)).isTrue()
+            first.emitFrames(100)
+            withTimeout(3000) { while (recorder.waveformSummary(AudioRange(0, 100)) == null) delay(1) }
+            time.set(10_100)
+            val scan = checkNotNull(recorder.acquireScan())
+            recorder.stop()
+
+            assertThat(recorder.start(FakeAudioSource(failOnStart = true))).isFalse()
+            val range = checkNotNull(recorder.prepareEditor(scan)?.source)
+            checkNotNull(recorder.retainContext(scan)).close()
+            checkNotNull(recorder.snapshot(range, scan)).use { snapshot ->
+                assertThat(snapshot.openStream().use { it.readBytes() }).isEqualTo(first.expectedPcm(range.start, range.endExclusive))
+            }
+
+            assertThat(recorder.start(FakeAudioSource())).isTrue()
+            assertThat(recorder.retainContext(scan)).isNull()
+            assertThat(recorder.prepareEditor(scan)).isNull()
+        } finally { recorder.close() }
+    }
+
+    @Test
+    fun increasingHistoryKeepsNewPcmBeforeTheNextScan() = runBlocking {
+        val time = AtomicLong(10_000)
+        val settings = RecordingSettingsRepository(MemoryDataStore())
+        settings.setLimits(RecordingLimits(historyMillis = 30_000))
+        val recorder = SentenceRecorder(temporary.newFolder(), settings, { time.get() }, { time.get() * 1_000_000L })
+        val source = FakeAudioSource(sampleRate = 4000, blockFrames = 4000)
+        try {
+            assertThat(recorder.start(source)).isTrue()
+            settings.setLimits(RecordingLimits(historyMillis = 120_000))
+            withTimeout(5000) {
+                repeat(65) { second ->
+                    time.addAndGet(1000)
+                    source.emitFrames(4000)
+                    val end = (second + 1L) * 4000
+                    while (recorder.waveformSummary(AudioRange(end - 1, end)) == null) delay(1)
+                }
+            }
+            val scan = checkNotNull(recorder.acquireScan())
+            assertThat(recorder.prepareEditor(scan)?.source).isEqualTo(AudioRange(0, 260_000))
+        } finally { recorder.close() }
     }
 
     @Test
@@ -740,12 +791,12 @@ class SentenceRecorderTest {
         val totalFrames = (speechSeconds + silenceSeconds + 1) * targetSampleRate
         val pauseStart = speechSeconds * targetSampleRate
         val pauseEnd = (speechSeconds + silenceSeconds) * targetSampleRate
+        val blocks = Semaphore(0)
         val source = object : AudioSource {
             override val sampleRate: Int = targetSampleRate
             override val channelCount: Int = 1
             private val running = AtomicBoolean(false)
             private var cursor = 0
-            private var reads = 0
 
             override fun start(): Boolean { running.set(true); return true }
             override fun timestampNanos(): Long = 10_000_000_000L
@@ -753,8 +804,7 @@ class SentenceRecorderTest {
             override fun close() = stop()
             override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
                 if (!running.get()) return -1
-                if (cursor >= totalFrames) { Thread.sleep(10); return 0 }
-                if (reads++ > 0) Thread.sleep(15)
+                if (!blocks.tryAcquire(20, TimeUnit.MILLISECONDS)) return 0
                 val frames = minOf(length / 2, totalFrames - cursor)
                 for (i in 0 until frames) {
                     val f = cursor + i
@@ -776,10 +826,15 @@ class SentenceRecorderTest {
         try {
             assertThat(recorder.start(source)).isTrue()
             withTimeout(5000) {
-                while (recorder.snapshot(AudioRange(0, totalFrames.toLong()))?.also { it.close() } == null) {
-                    val state = recorder.recordingState.value
-                    check(state !is SentenceRecordingState.Failed) { "Recorder failed at 44.1kHz: $state" }
-                    delay(1)
+                var end = 0L
+                while (end < totalFrames) {
+                    blocks.release()
+                    end = minOf(end + 4800, totalFrames.toLong())
+                    while (recorder.snapshot(AudioRange(end - 1, end))?.also { it.close() } == null) {
+                        val state = recorder.recordingState.value
+                        check(state !is SentenceRecordingState.Failed) { "Recorder failed at 44.1kHz: $state" }
+                        delay(1)
+                    }
                 }
             }
             time.set(10_000L + 2_500L)

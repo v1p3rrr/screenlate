@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Không thể chuyển âm thanh sang Anki. Hãy thử lại hoặc chọn «Không có âm thanh».</string>
     <string name="audio_editor_retry">Thử lại</string>
     <string name="anki_sentence_fields_preserved">Các trường có âm thanh câu được giữ nguyên, kể cả phần văn bản.</string>
+    <string name="overlay_recording_start_failed">Không thể bắt đầu ghi âm câu. Hãy thử lại.</string>
 </resources>

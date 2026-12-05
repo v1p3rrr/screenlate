@@ -11,6 +11,7 @@ import android.os.Handler
 import android.os.Looper
 import androidx.annotation.MainThread
 import com.vpr.screenlate.core.common.log.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -43,7 +44,13 @@ internal object MediaProjectionHolder {
                     consent.request(CONSENT_TIMEOUT_MS) { id ->
                         app.startActivity(MediaProjectionConsentActivity.intent(app, id, request))
                     }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
                 } catch (_: android.content.ActivityNotFoundException) {
+                    throw CaptureException.Failed(-1)
+                } catch (_: SecurityException) {
+                    throw CaptureException.Failed(-1)
+                } catch (_: IllegalStateException) {
                     throw CaptureException.Failed(-1)
                 } ?: return@withLock null
             } else null
@@ -52,12 +59,11 @@ internal object MediaProjectionHolder {
             // A permission-only result is not a projection token. Reuse only the still-live session.
             if (existing != null) {
                 if (projection !== existing) return@withLock null
-                if (isRecording) MediaProjectionService.updateRecordingState(app, isRecording = true)
                 return@withLock existing
             }
             if (data == null) return@withLock null
             try {
-                if (!MediaProjectionService.start(app, isRecording)) throw CaptureException.Failed(-1)
+                if (!MediaProjectionService.start(app)) throw CaptureException.Failed(-1)
                 if (generation != currentGeneration) return@withLock null
                 val manager = app.getSystemService(MediaProjectionManager::class.java)
                 val session = manager.getMediaProjection(android.app.Activity.RESULT_OK, data)
@@ -75,6 +81,8 @@ internal object MediaProjectionHolder {
                 }, Handler(Looper.getMainLooper()))
                 projection = session
                 session
+            } catch (cancelled: CancellationException) {
+                throw cancelled
             } catch (_: SecurityException) {
                 throw CaptureException.Failed(-1)
             } catch (_: IllegalStateException) {

@@ -51,6 +51,7 @@ object PageState {
         ocrModels: Boolean = false,
         language: Language,
         wordPosition: TextPosition? = null,
+        noteSourceId: String? = null,
     ): String = json.encodeToString(
         StateDto(
             theme = theme.css,
@@ -69,6 +70,7 @@ object PageState {
             labels = (if (kanji != null) labels(context) + kanjiLabels(context, language) else labels(context)) +
                 fallbackLabels(context, results),
             sentence = sentence,
+            noteSourceId = noteSourceId,
             installation = installation,
             ocrModels = ocrModels,
             compound = compoundLine(context, results),
@@ -207,6 +209,8 @@ object PageState {
         val labels: Map<String, String> = emptyMap(),
         /** The sentence around the word; a new scan result with the same word and sentence keeps the translation. */
         val sentence: String = "",
+        /** The rendered source identity returned when preparing a note from a screen scan. */
+        val noteSourceId: String? = null,
         /** The line above the entries of a compound's parts; empty for a word with its own entry. */
         val compound: String = "",
         /** The language is written right to left: the text, headwords and readings run that way in their places. */

@@ -211,4 +211,5 @@
     <string name="audio_editor_transfer_failed">Не удалось передать аудио в Anki. Повторите попытку или выберите «Без аудио».</string>
     <string name="audio_editor_retry">Повторить</string>
     <string name="anki_sentence_fields_preserved">Поля с аудиозаписью реплики, включая текст в них, оставлены без изменений.</string>
+    <string name="overlay_recording_start_failed">Не удалось начать запись аудио предложений. Попробуйте ещё раз.</string>
 </resources>

@@ -183,14 +183,20 @@ class OverlayAudioLifecycleDeviceTest {
                 recorder = recorder,
                 scanContext = scanId,
                 httpDelayMs = 0L,
+                noteSourceId = "displayed",
             )
 
             withContext(Dispatchers.Main) {
                 popup.page.noteActions = notes
+                val noteData = """{"values":{"expression":"猫"},"term":{"expression":"猫","reading":"ねこ"}}"""
+                notes.onPrepareNote("stale-source", 0, noteData, "previous")
+                notes.onCommitPreparedNote("stale-source", withScreenshot = false, force = false, audio = 1)
+                assertThat(notes.pendingToken).isNull()
                 notes.onPrepareNote(
                     request = "force-close-op",
                     index = 0,
-                    noteData = """{"values":{"expression":"猫"},"term":{"expression":"猫","reading":"ねこ"}}""",
+                    noteData = noteData,
+                    noteSourceId = "displayed",
                 )
                 notes.onCommitPreparedNote(
                     request = "force-close-op",
@@ -346,6 +352,7 @@ class OverlayAudioLifecycleDeviceTest {
         scanContext: com.vpr.screenlate.core.media.AudioContextId,
         httpDelayMs: Long,
         httpCalls: AtomicInteger = AtomicInteger(0),
+        noteSourceId: String? = null,
     ): PopupNotes {
         val ankiSettingsRepo = AnkiSettingsRepository(Store()).apply {
             update(Language.JAPANESE) {
@@ -412,6 +419,7 @@ class OverlayAudioLifecycleDeviceTest {
             audioEditor = audioEditor,
             recordingSettings = RecordingSettingsRepository(Store()),
             currentAudioContext = { scanContext },
+            currentNoteSourceId = noteSourceId?.let { { it } },
             onAnkiOpened = {},
             onNoteAdded = {},
             onOpenAnkiSettings = {},

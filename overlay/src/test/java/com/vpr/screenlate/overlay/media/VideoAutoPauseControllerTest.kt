@@ -173,6 +173,21 @@ class VideoAutoPauseControllerTest {
     }
 
     @Test
+    fun `leaving the paused state invalidates ownership even if the player pauses again before dock`() {
+        val player = FakeSession("org.videolan.vlc")
+        val controller = VideoAutoPauseController(FakeSessionSource(list = listOf(player)))
+        controller.onPullOutPause("org.videolan.vlc", ownPackage)
+
+        player.isPaused = false
+        player.observers.toList().forEach { it.onPlaybackStateChanged(isPlaying = false, isPaused = false) }
+        player.isPaused = true
+        player.observers.toList().forEach { it.onPlaybackStateChanged(isPlaying = false, isPaused = true) }
+
+        assertThat(controller.onDock("org.videolan.vlc", autoResumeEnabled = true)).isEqualTo(ResumeOutcome.NONE)
+        assertThat(player.playCount).isEqualTo(0)
+    }
+
+    @Test
     fun `async binder state update before pause takes effect preserves ownership until pause settles`() {
         val player = FakeSession("org.videolan.vlc", autoTransitionOnCommands = false)
         val controller = VideoAutoPauseController(FakeSessionSource(list = listOf(player)))

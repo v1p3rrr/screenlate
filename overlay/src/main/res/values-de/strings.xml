@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Audio konnte nicht an Anki übertragen werden. Erneut versuchen oder „Ohne Audio“ wählen.</string>
     <string name="audio_editor_retry">Erneut versuchen</string>
     <string name="anki_sentence_fields_preserved">Felder mit Satzaufnahmen wurden unverändert beibehalten, einschließlich ihres Textes.</string>
+    <string name="overlay_recording_start_failed">Die Satzaufnahme konnte nicht gestartet werden. Versuche es erneut.</string>
 </resources>
