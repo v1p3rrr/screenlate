@@ -352,15 +352,18 @@ class FontCatalogFileTest {
     }
 
     @Test
-    fun `the arabic script has two sans-serifs and a naskh, offered for arabic and persian and not for latin languages`() {
+    fun `the arabic script has two sans-serifs and a naskh, offered for arabic, persian and urdu, plus nastaliq for urdu`() {
         val arabic = fonts.filter { it.subsets == listOf("arabic") }
         assertThat(arabic.map { it.family }).containsExactly("Noto Sans Arabic", "Amiri", "Vazirmatn")
-        // Each has the letters of both languages (پ چ ژ گ ک ی, ة ى and both digit sets).
+        // Each has the letters of all three languages (پ چ ژ گ ک ی ٹ ڈ ڑ ں ہ ے, ة ى and both digit sets).
         for (font in arabic) {
-            assertThat(Language.entries.filter { font.isOfferedFor(it) }).containsExactly(Language.ARABIC, Language.PERSIAN)
+            assertThat(Language.entries.filter { font.isOfferedFor(it) }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.URDU)
         }
         assertThat(fonts.filter { it.isOfferedFor(Language.ARABIC) }).containsExactlyElementsIn(arabic)
         assertThat(fonts.filter { it.isOfferedFor(Language.PERSIAN) }).containsExactlyElementsIn(arabic)
+        val nastaliq = fonts.single { it.id == "noto-nastaliq-urdu" }
+        assertThat(Language.entries.filter { nastaliq.isOfferedFor(it) }).containsExactly(Language.URDU)
+        assertThat(fonts.filter { it.isOfferedFor(Language.URDU) }).containsExactlyElementsIn(arabic + nastaliq)
     }
 
     @Test

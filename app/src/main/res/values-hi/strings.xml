@@ -1038,4 +1038,5 @@
     <string name="popup_font_script_only_af">केवल अफ़्रीकी पाठ के लिए</string>
     <string name="popup_font_script_only_ca">केवल कैटलन पाठ के लिए</string>
     <string name="popup_font_script_only_gl">केवल गैलिशियाई पाठ के लिए</string>
+    <string name="popup_font_script_only_ur">केवल उर्दू पाठ के लिए</string>
 </resources>

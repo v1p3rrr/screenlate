@@ -1073,4 +1073,5 @@
     <string name="popup_font_script_only_af">Только для текста на африкаанс</string>
     <string name="popup_font_script_only_ca">Только для каталанского текста</string>
     <string name="popup_font_script_only_gl">Только для галисийского текста</string>
+    <string name="popup_font_script_only_ur">Только для текста на урду</string>
 </resources>

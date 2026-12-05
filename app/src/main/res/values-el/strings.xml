@@ -1038,4 +1038,5 @@
     <string name="popup_font_script_only_af">Μόνο για κείμενο αφρικάανς</string>
     <string name="popup_font_script_only_ca">Μόνο για καταλανικό κείμενο</string>
     <string name="popup_font_script_only_gl">Μόνο για γαλικιανό κείμενο</string>
+    <string name="popup_font_script_only_ur">Μόνο για κείμενο Ούρντου</string>
 </resources>

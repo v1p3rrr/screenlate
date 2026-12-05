@@ -2734,3 +2734,12 @@ test('catalan and galician capitalization, folded marks, apostrophes and demonst
     assert.ok(!queried('ca', 'desta').has('esta'));
     assert.ok(queriedFromOcr('gl', 'lingua').has('lingua'));
 });
+
+test('urdu normalizes arabic kaf, yeh, heh, zwnj and strips vowel marks without folding', () => {
+    assert.ok(queried('ur', 'كِتاب').has('کتاب'));
+    assert.ok(queried('ur', 'مے').has('مے'));
+    assert.ok(queried('ur', 'مي').has('می'));
+    assert.ok(queried('ur', 'پاکستانہ').has('پاکستانہ'));
+    assert.ok(queried('ur', 'پاکستانه').has('پاکستانہ'));
+    assert.ok(queried('ur', 'کتاب\u200Cیں').has('کتابیں'));
+});

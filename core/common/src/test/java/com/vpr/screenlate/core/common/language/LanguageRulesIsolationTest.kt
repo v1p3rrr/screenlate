@@ -591,14 +591,14 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.frequencySpellings("knjiga").isNotEmpty() }).containsExactly(Language.CROATIAN, Language.SERBIAN)
         assertThat(all.where { it.frequencySpellings("п'ять").isNotEmpty() }).containsExactly(Language.UKRAINIAN)
         assertThat(all.where { it.frequencyWord("τησ") != "τησ" }).containsExactly(Language.GREEK)
-        assertThat(all.where { it.frequencyWord("اين") != "اين" }).containsExactly(Language.PERSIAN)
+        assertThat(all.where { it.frequencyWord("اين") != "اين" }).containsExactly(Language.PERSIAN, Language.URDU)
         assertThat(all.where { it.frequencyWord("צה\"ל") != "צה\"ל" }).containsExactly(Language.HEBREW)
         assertThat(all.where { it.frequencyWord("кiтап") != "кiтап" }).containsExactly(Language.KAZAKH)
         assertThat(all.where { it.frequencyWord("сè") != "сè" }).containsExactly(Language.MACEDONIAN)
         assertThat(all.where { it.frequencyWord("vīta") != "vīta" }).containsExactly(Language.LATIN)
         assertThat(all.where { it.firstTranscription(listOf("Modern-Israeli")) }).containsExactly(Language.HEBREW)
         assertThat(all.where { it.firstTranscription(listOf("🇮🇷", "formal")) }).containsExactly(Language.PERSIAN)
-        assertThat(all.where { it.frequencySpellings("آن\u200Cها").isNotEmpty() }).containsExactly(Language.PERSIAN)
+        assertThat(all.where { it.frequencySpellings("آن\u200Cها").isNotEmpty() }).containsExactly(Language.PERSIAN, Language.URDU)
         assertThat(all.where { it.recordings("کتاب", "").any { recording -> recording.title == "كتاب" } })
             .containsExactly(Language.PERSIAN)
         assertThat(all.where { it.localeLanguages != setOf(it.language.dictionaryCode) })
@@ -611,17 +611,18 @@ class LanguageRulesIsolationTest {
             Language.GREEK, Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ,
             Language.ROMANIAN, Language.LITHUANIAN, Language.SLOVAK, Language.SLOVENIAN, Language.ESPERANTO, Language.WELSH,
             Language.SCOTTISH_GAELIC, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
+            Language.URDU,
         )
         assertThat(all.where { it.headwordMarks?.replacements.orEmpty().isNotEmpty() }).containsExactly(
             Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ, Language.ROMANIAN,
-            Language.SLOVENIAN, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
+            Language.SLOVENIAN, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR, Language.URDU,
         )
         assertThat(all.where { it.headwordMarks?.furtherReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.ARABIC)
         assertThat(all.where { it.headwordMarks?.endingReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.TELUGU)
-        // Arabic lemmas lose their vowel marks and Lithuanian and Slovenian ones their stress although every headword is
+        // Arabic and Urdu lemmas lose their vowel marks and Lithuanian and Slovenian ones their stress although every headword is
         // keyed.
         assertThat(all.where { it.headwordMarks?.let { marks -> marks.lemmasAsWritten != marks.everyHeadword } == true })
-            .containsExactly(Language.ARABIC, Language.LITHUANIAN, Language.SLOVENIAN)
+            .containsExactly(Language.ARABIC, Language.LITHUANIAN, Language.SLOVENIAN, Language.URDU)
         // Lithuanian drops a mark after other letters than the rest (the dot over i, not over e), Slovak its caron,
         // circumflex and diaeresis after their own letters, Esperanto the breve after u; only Lithuanian and Slovenian
         // key their headwords without the marks of their letters on a level of their own.
@@ -733,6 +734,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.defaultScanLength != 16 }).containsExactly(
             Language.GEORGIAN, Language.ARMENIAN, Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.SWEDISH,
             Language.DANISH, Language.NORWEGIAN, Language.FINNISH, Language.TAMIL, Language.ICELANDIC, Language.AFRIKAANS,
+            Language.URDU,
         )
     }
 
@@ -758,22 +760,22 @@ class LanguageRulesIsolationTest {
 
     @Test
     fun `only Arabic, Persian and Hebrew run right to left, Arabic and Persian end a sentence at the arabic question mark`() {
-        assertThat(all.where { it.rightToLeft }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW)
-        assertThat(all.where { it.endsSentence("هل؟ نعم", "هل".length) }).containsExactly(Language.ARABIC, Language.PERSIAN)
+        assertThat(all.where { it.rightToLeft }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
+        assertThat(all.where { it.endsSentence("هل؟ نعم", "هل".length) }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.URDU)
         assertThat(all.where { it.endsSentence("كتب، ثم", "كتب".length) }).isEmpty()
         assertThat(all.where { it.ocrWord("کتاب") != "کتاب" }).containsExactly(Language.ARABIC)
-        assertThat(all.where { it.ocrWord("كتاب") != "كتاب" }).containsExactly(Language.PERSIAN)
+        assertThat(all.where { it.ocrWord("كتاب") != "كتاب" }).containsExactly(Language.PERSIAN, Language.URDU)
         assertThat(periodEnding.where { !it.endsSentence("قال د. أحمد", "قال د".length) }).containsExactly(Language.ARABIC)
     }
 
     @Test
     fun `only Arabic, Persian and Hebrew wrap their anki markers right to left, find recordings with marks, drop forms in other scripts`() {
-        assertThat(all.where { it.rightToLeftMarkers.isNotEmpty() }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW)
-        // Persian's reading is a Latin romanization.
+        assertThat(all.where { it.rightToLeftMarkers.isNotEmpty() }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
+        // Persian's and Urdu's readings are Latin romanizations.
         assertThat(all.where { "reading" in it.rightToLeftMarkers }).containsExactly(Language.ARABIC, Language.HEBREW)
-        assertThat(all.where { it.recordingMarks.isNotEmpty() }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW)
+        assertThat(all.where { it.recordingMarks.isNotEmpty() }).containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
         assertThat(all.where { it.headwordMarks?.formsInScript == true })
-            .containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW)
+            .containsExactly(Language.ARABIC, Language.PERSIAN, Language.HEBREW, Language.URDU)
         // Norwegian asks Bokmål's item as well.
         assertThat(all.where { it.linguaLibreItems != listOf(it.wikidataId) && it.language != Language.CROATIAN && it.language != Language.SERBIAN })
             .containsExactly(Language.NORWEGIAN)

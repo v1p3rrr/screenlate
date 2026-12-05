@@ -81,6 +81,7 @@ enum class Language(val code: String, val dictionaryCode: String = code) {
     AFRIKAANS("af"),
     CATALAN("ca"),
     GALICIAN("gl"),
+    URDU("ur"),
     ;
 
     companion object {

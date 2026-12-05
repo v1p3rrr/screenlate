@@ -3,9 +3,9 @@
 ## Resume / Handoff
 
 - **Active branch:** `languages/group-6` (branched from `main` at `086df8d2`)
-- **Current status:** Block 3 (`6a`: `ca`, `gl`) complete; proceeding to Block 4 (`6e`: `ur`)
-- **Last verified commit:** `91a72946` (`languages/group-6` — updating to Block 3 commit next)
-- **Next block:** Block 4 (`6e`) — Urdu (`ur`)
+- **Current status:** Block 4 (`6e`: `ur`) complete; proceeding to Block 5 (`6d`: `sa`)
+- **Last verified commit:** `ad46fef9` (`languages/group-6` — updating to Block 4 commit next)
+- **Next block:** Block 5 (`6d`) — Sanskrit (`sa`)
 - **Active wakeup timers:** `task-112` (2h05m), `task-113` (4h10m)
 - **How to resume in a fresh session (Hydrogen Medium or Orchestrator):**
   1. Check `git -C d:/Documents/ClaudeProjects/Screenlate status -sb` and `git log -n 5 --oneline` on `languages/group-6`.
@@ -47,7 +47,7 @@ Group 5f candidates `yi` (Yiddish), `arz` (Egyptian Arabic), and `aii` (Assyrian
 - [x] **Block 1 (`6c`):** Tatar (`tt`) & Bashkir (`ba`) — `TatarSupport`, `BashkirSupport`, Turkic engine updates + Question 27 filter, `Җ/җ` fold, flags `ru-ta`/`ru-ba`, catalog/Leipzig/Paddle, 27-locale strings, tests
 - [x] **Block 2 (`6b`):** Icelandic (`is`) & Afrikaans (`af`) — `IcelandicSupport`, `AfrikaansSupport`, OCR `misreadSpellings` (`Þ`/`Æ`), `'n` word-start, Dutch fallback, flags `is`/`za`, catalog/frequency/OCR, 27-locale strings, tests
 - [x] **Block 3 (`6a`):** Catalan (`ca`) & Galician (`gl`) — `CatalanSupport`, `GalicianSupport`, `l·l` connector & variants, Spanish fallback, Galician contractions, flags `es-ct`/`es-ga`, catalog/frequency/OCR, 27-locale strings, tests
-- [ ] **Block 4 (`6e`):** Urdu (`ur`) — `UrduSupport`, RTL & `۔`/`؟` terminators, `Noto Nastaliq Urdu`, `ur-ru` exception, `paddle-arabic`, flag `pk`, 27-locale strings, tests
+- [x] **Block 4 (`6e`):** Urdu (`ur`) — `UrduSupport`, RTL & `۔`/`؟` terminators, `Noto Nastaliq Urdu`, `ur-ru` exception, `paddle-arabic`, flag `pk`, 27-locale strings, tests
 - [ ] **Block 5 (`6d`):** Sanskrit (`sa`) — `SanskritSupport`, Vedic accents & import cleanup, longest-start sandhi lookup, `Tiro Devanagari Sanskrit` + Mukta/Tiro Hindi, `FlagsTest` 6 India languages, 27-locale strings, docs, full verification gates
 - [ ] **Step 6:** Senior code review of `git diff main...languages/group-6` & final push
 

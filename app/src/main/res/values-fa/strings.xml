@@ -1047,4 +1047,5 @@
     <string name="popup_font_script_only_af">فقط برای متن آفریکانس</string>
     <string name="popup_font_script_only_ca">فقط برای متن کاتالان</string>
     <string name="popup_font_script_only_gl">فقط برای متن گالیسیایی</string>
+    <string name="popup_font_script_only_ur">فقط برای متن اردو</string>
 </resources>

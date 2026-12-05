@@ -1059,4 +1059,5 @@
     <string name="popup_font_script_only_af">Uniquement pour le texte afrikaans</string>
     <string name="popup_font_script_only_ca">Uniquement pour le texte catalan</string>
     <string name="popup_font_script_only_gl">Uniquement pour le texte galicien</string>
+    <string name="popup_font_script_only_ur">Uniquement pour le texte ourdou</string>
 </resources>

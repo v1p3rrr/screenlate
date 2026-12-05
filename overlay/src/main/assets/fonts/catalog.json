@@ -1128,6 +1128,33 @@
       "homepage": "https://fonts.google.com/specimen/Vazirmatn"
     },
     {
+      "id": "noto-nastaliq-urdu",
+      "family": "Noto Nastaliq Urdu",
+      "languages": ["ur"],
+      "description": {
+        "en": "Traditional Nastaliq script for Urdu, with regular through bold weights.",
+        "ru": "Традиционный почерк насталик для урду, от обычного до жирного начертания.",
+        "de": "Traditionelle Nastaliq-Schrift für Urdu, von normal bis fett.",
+        "es": "Escritura tradicional nastaliq para urdu, de normal a negrita.",
+        "fr": "Écriture nastaliq traditionnelle pour l'ourdou, de normale à grasse.",
+        "it": "Scrittura tradizionale nastaliq per l'urdu, da normale a grassetto.",
+        "ja": "ウルドゥー語向けの伝統的なナスタアリーク体。標準から太字まで。",
+        "ko": "우르두어를 위한 전통 나스탈리크 서체로, 보통부터 굵게까지 있습니다.",
+        "pl": "Tradycyjne pismo nastaliq dla języka urdu, od zwykłego po pogrubione.",
+        "pt": "Escrita tradicional nastaliq para urdu, de normal a negrito.",
+        "tr": "Urduca için geleneksel nestalik yazı tipi; normalden kalına.",
+        "vi": "Chữ viết tay Nastaliq truyền thống cho tiếng Urdu, từ thường đến đậm.",
+        "zh": "乌尔都语传统波斯体（Nastaliq），涵盖常规至粗体。",
+        "zh-Hant": "烏爾都語傳統波斯體（Nastaliq），涵蓋常規至粗體。"
+      },
+      "files": [
+        {"url": "https://raw.githubusercontent.com/google/fonts/main/ofl/notonastaliqurdu/NotoNastaliqUrdu%5Bwght%5D.ttf", "weight": "400 700"}
+      ],
+      "sizeMb": 1.1,
+      "license": "SIL OFL 1.1",
+      "homepage": "https://fonts.google.com/noto/specimen/Noto+Nastaliq+Urdu"
+    },
+    {
       "id": "heebo",
       "family": "Heebo",
       "subsets": ["hebrew"],

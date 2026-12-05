@@ -58,6 +58,7 @@ const borrowed = {
     af: {from: 'nl', iso639_3: 'afr', name: 'Afrikaans', exampleText: 'lees'},
     ca: {from: 'pt', iso639_3: 'cat', name: 'Catalan', exampleText: 'llegir'},
     gl: {from: 'pt', iso639_3: 'glg', name: 'Galician', exampleText: 'ler'},
+    ur: {from: 'fa', iso639_3: 'urd', name: 'Urdu', exampleText: 'پڑھنا'},
 };
 
 /**
@@ -120,6 +121,7 @@ const addedPreprocessors = {
     ba: ['bashkirParticleVariants'],
     af: ['ukrainianApostropheVariants', 'afrikaansApostropheN'],
     ca: ['ukrainianApostropheVariants'],
+    ur: ['urduLetters'],
 };
 
 /**

@@ -687,6 +687,23 @@ export const afrikaansApostropheN = {
     process: (str) => (str.includes('\u0149') ? [str, str.replace(/\u0149/g, "'n")] : [str]),
 };
 
+/**
+ * Urdu kaf, yeh, heh and zero-width non-joiner variants as dictionaries write them.
+ * @type {import('language').TextProcessor}
+ */
+export const urduLetters = {
+    name: 'Urdu letters',
+    description: 'ك → ک, ي/ى → ی, ه/ۀ/ة → ہ, ZWNJ removed',
+    process: (str) => {
+        const mapped = str
+            .replace(/ك/g, 'ک')
+            .replace(/[يى]/g, 'ی')
+            .replace(/[هۀة]/g, 'ہ')
+            .replace(/\u200C/g, '');
+        return mapped === str ? [str] : [str, mapped];
+    },
+};
+
 /** Each character of [CANTONESE_VARIANT_GROUPS] to its group's characters. */
 const CANTONESE_VARIANTS = /* @__PURE__ */ (() => new Map(
     CANTONESE_VARIANT_GROUPS.split(' ').flatMap((group) => [...group].map((char) => [char, [...group]])),

@@ -1059,4 +1059,5 @@
     <string name="popup_font_script_only_af">Solo per testo afrikaans</string>
     <string name="popup_font_script_only_ca">Solo per testo catalano</string>
     <string name="popup_font_script_only_gl">Solo per testo galiziano</string>
+    <string name="popup_font_script_only_ur">Solo per testo urdu</string>
 </resources>

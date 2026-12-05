@@ -23,11 +23,14 @@ export const SOURCES = [
   'ja', 'en', 'zh', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'pl', 'tr', 'vi', 'lv',
   'nl', 'cs', 'id', 'ms', 'tl', 'sh', 'uk', 'be', 'el', 'hi', 'bn', 'ka', 'hy', 'th', 'km',
   'ar', 'fa', 'he', 'kk', 'ky', 'sv', 'no', 'da', 'ro', 'la', 'lt', 'sk', 'sl', 'eo', 'sq', 'sw', 'cy', 'ga', 'gd',
-  'fi', 'hu', 'et', 'az', 'uz', 'bg', 'mk', 'mn', 'mr', 'ta', 'te', 'kn', 'tt', 'ba', 'is', 'af', 'ca', 'gl',
+  'fi', 'hu', 'et', 'az', 'uz', 'bg', 'mk', 'mn', 'mr', 'ta', 'te', 'kn', 'tt', 'ba', 'is', 'af', 'ca', 'gl', 'ur',
 ];
 
 /** Wiktionary pairs left out of the catalog even if they pass MIN_WORDS (tt-tr is mostly Latin Zamanälif). */
 const EXCLUDED_PAIRS = new Set(['tt-tr']);
+
+/** Wiktionary pairs included even below MIN_WORDS (owner decision: ur-ru ~1,353 words). */
+const INCLUDED_PAIRS = new Set(['ur-ru']);
 
 /**
  * Wiktionary folders a source language reads under other codes, in the order a pair is ticked from: Norwegian (no)
@@ -208,7 +211,8 @@ export function candidates() {
  */
 export function wiktionaryEntries(files, manual, words = new Map(), templates = undefined) {
   const sizes = new Map(files.map((file) => [file.path, file.size]));
-  const passes = (file) => sizes.has(file) && (sizes.get(file) >= COUNTED_BELOW || (words.get(file) ?? 0) >= MIN_WORDS);
+  const passes = (file, pair = '') =>
+    sizes.has(file) && (INCLUDED_PAIRS.has(pair) || sizes.get(file) >= COUNTED_BELOW || (words.get(file) ?? 0) >= MIN_WORDS);
   const recommendedPairs = new Set(
     manual.filter((e) => e.recommended && (e.category ?? 'MAIN') === 'MAIN' && e.kind === 'TERM')
       .map((e) => `${e.sourceLanguage}-${e.targetLanguage}`),
@@ -220,7 +224,7 @@ export function wiktionaryEntries(files, manual, words = new Map(), templates = 
       for (const target of targets(folder)) {
         if (EXCLUDED_PAIRS.has(`${source}-${target}`)) continue;
         const file = `dict/${folder}/${target}/wty-${folder}-${target}.zip`;
-        if (!passes(file)) continue;
+        if (!passes(file, `${source}-${target}`)) continue;
         const recommended = GLOSSES.includes(target) && !recommendedPairs.has(`${source}-${target}`) &&
           !ticked.has(target);
         if (recommended) ticked.add(target);

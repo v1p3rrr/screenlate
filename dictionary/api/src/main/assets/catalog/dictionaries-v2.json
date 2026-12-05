@@ -2281,6 +2281,25 @@
       "homepage": "https://github.com/rspeer/wordfreq"
     },
     {
+      "id": "wordfreq-ur",
+      "title": "wordfreq (ur)",
+      "template": "wordfreq",
+      "oldTitles": [
+        "wordfreq ur"
+      ],
+      "kind": "FREQUENCY",
+      "category": "FREQUENCY",
+      "sourceLanguage": "ur",
+      "recommended": true,
+      "downloadUrl": "https://raw.githubusercontent.com/rspeer/wordfreq/912caf64b657478d1dff1138efdc078947d54bb1/wordfreq/data/small_ur.msgpack.gz",
+      "downloadSize": 103189,
+      "sha256": "2587f23e5974e940e4dbeff64e9d3c918b5bd81b5089020cb6803f3c09626ac6",
+      "build": "wordfreq",
+      "version": "3.2",
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/rspeer/wordfreq"
+    },
+    {
       "id": "corpus-th",
       "title": "Thai National Corpus (th)",
       "template": "tnc",
@@ -4983,6 +5002,40 @@
       "engine": "tesseract",
       "file": "tessdata/glg.traineddata",
       "version": "bfe93fafb41a",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/tesseract-ocr/tessdata_best"
+    },
+    {
+      "id": "tesseract-fast-urd",
+      "title": "Tesseract fast (urd)",
+      "template": "tesseract-fast",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ur",
+      "recommended": false,
+      "downloadUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/urd.traineddata",
+      "downloadSize": 1398718,
+      "sha256": "62e8250ce2a994106e313a82e26a516a39e2cf159d0ce3c5b5008387fd0d555f",
+      "model": "tesseract-fast-urd",
+      "engine": "tesseract",
+      "file": "tessdata/urd.traineddata",
+      "version": "62e8250ce2a9",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/tesseract-ocr/tessdata_fast"
+    },
+    {
+      "id": "tesseract-best-urd",
+      "title": "Tesseract best (urd)",
+      "template": "tesseract-best",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ur",
+      "recommended": false,
+      "downloadUrl": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_best/e12c65a915945e4c28e237a9b52bc4a8f39a0cec/urd.traineddata",
+      "downloadSize": 7994323,
+      "sha256": "65af3f6e50a3c3df15d7b405aab5d467e53433207745c8f5be5b8ff1a58a67c8",
+      "model": "tesseract-best-urd",
+      "engine": "tesseract",
+      "file": "tessdata/urd.traineddata",
+      "version": "65af3f6e50a3",
       "license": "Apache-2.0",
       "homepage": "https://github.com/tesseract-ocr/tessdata_best"
     },
@@ -8334,6 +8387,41 @@
       "template": "paddle-detector-v5",
       "category": "OCR_MODEL",
       "sourceLanguage": "fa",
+      "recommended": false,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
+      "downloadSize": 4502663,
+      "sha256": "c2e0b767fa07edca31ead94c6489fb84e77923c0f39ece577db52fc8172e4fcf",
+      "model": "paddle-detector-v5",
+      "engine": "paddle",
+      "version": "c2e0b767fa07",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR"
+    },
+    {
+      "id": "paddle-arabic-ur",
+      "title": "PaddleOCR arabic (ur)",
+      "template": "paddle-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ur",
+      "recommended": true,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-arabic.zip",
+      "downloadSize": 7247547,
+      "sha256": "a66ed16d6a16284e983c5fd727f9e936721736ee4b3d91470e214325810a1d8e",
+      "model": "paddle-arabic",
+      "engine": "paddle",
+      "version": "a66ed16d6a16",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR",
+      "requires": [
+        "paddle-detector-v5"
+      ]
+    },
+    {
+      "id": "paddle-detector-v5-ur",
+      "title": "PaddleOCR detector-v5 (ur)",
+      "template": "paddle-detector-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ur",
       "recommended": false,
       "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
       "downloadSize": 4502663,
@@ -22185,6 +22273,84 @@
       "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/gl/wty-gl-ipa.zip?download=true",
       "resolveLatest": true,
       "downloadSize": 291423,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ur-en",
+      "title": "Wiktionary (ur–en)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ur-en",
+        "kty-ur-en"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ur",
+      "targetLanguage": "en",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ur-en-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ur/en/wty-ur-en.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 1493924,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ur-ru",
+      "title": "Wiktionary (ur–ru)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ur-ru",
+        "kty-ur-ru"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ur",
+      "targetLanguage": "ru",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ur-ru-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ur/ru/wty-ur-ru.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 66840,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ur-de",
+      "title": "Wiktionary (ur–de)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ur-de",
+        "kty-ur-de"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ur",
+      "targetLanguage": "de",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ur-de-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ur/de/wty-ur-de.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 283393,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ur-transcription",
+      "title": "Wiktionary transcription (ur)",
+      "template": "wiktionary-transcription",
+      "oldTitles": [
+        "wty-ur-ipa"
+      ],
+      "kind": "PITCH",
+      "category": "PRONUNCIATION",
+      "sourceLanguage": "ur",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ur-ipa-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/ur/wty-ur-ipa.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 149114,
       "license": "CC BY-SA 4.0",
       "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
     }

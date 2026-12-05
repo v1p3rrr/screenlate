@@ -1025,4 +1025,5 @@
     <string name="popup_font_script_only_af">เฉพาะข้อความภาษาแอฟริคานส์</string>
     <string name="popup_font_script_only_ca">เฉพาะข้อความภาษากาตาลา</string>
     <string name="popup_font_script_only_gl">เฉพาะข้อความภาษากาลิเซีย</string>
+    <string name="popup_font_script_only_ur">เฉพาะข้อความภาษาอูรดู</string>
 </resources>

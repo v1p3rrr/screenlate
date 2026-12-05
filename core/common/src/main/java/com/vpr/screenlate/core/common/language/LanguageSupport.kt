@@ -672,6 +672,7 @@ val Language.support: LanguageSupport
         Language.AFRIKAANS -> AfrikaansSupport
         Language.CATALAN -> CatalanSupport
         Language.GALICIAN -> GalicianSupport
+        Language.URDU -> UrduSupport
     }
 
 /**

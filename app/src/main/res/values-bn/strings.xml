@@ -1038,4 +1038,5 @@
     <string name="popup_font_script_only_af">শুধু আফ্রিকানস লেখার জন্য</string>
     <string name="popup_font_script_only_ca">শুধু কাতালান লেখার জন্য</string>
     <string name="popup_font_script_only_gl">শুধু গ্যালিসীয় লেখার জন্য</string>
+    <string name="popup_font_script_only_ur">শুধু উর্দু লেখার জন্য</string>
 </resources>
