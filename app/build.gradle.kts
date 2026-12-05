@@ -1,4 +1,5 @@
 import com.vpr.screenlate.buildlogic.CopyAssetTask
+import com.vpr.screenlate.buildlogic.allowReleaseDiagnosticsFromProperty
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
 import com.vpr.screenlate.buildlogic.screenlateVersion
 import java.util.Properties
@@ -78,6 +79,8 @@ android {
         }
     }
 }
+
+allowReleaseDiagnosticsFromProperty()
 
 // The About screen shows NOTICE as it is in the repository.
 val noticeAsset = tasks.register<CopyAssetTask>("copyNoticeAsset") {

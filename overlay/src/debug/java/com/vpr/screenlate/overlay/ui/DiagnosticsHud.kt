@@ -105,7 +105,7 @@ class DiagnosticsHud(
         container.addView(state)
         stateText = state
 
-        val params = OverlayWindows.hudParams().apply {
+        val params = OverlayWindows.popupParams().apply {
             x = (16 * density).roundToInt()
             y = (96 * density).roundToInt()
         }

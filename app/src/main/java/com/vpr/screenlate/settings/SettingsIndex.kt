@@ -3,7 +3,6 @@ package com.vpr.screenlate.settings
 import android.content.Context
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
-import com.vpr.screenlate.BuildConfig
 import com.vpr.screenlate.R
 import java.text.Normalizer
 
@@ -487,20 +486,7 @@ object SettingsIndex {
             iconRes = R.drawable.ic_info,
             keywords = listOf("libraries", "notices", "licenses"),
         ),
-    ).let { list ->
-        if (BuildConfig.DEBUG) {
-            list + SettingsIndexItem(
-                page = SettingsPage.ABOUT,
-                titleRes = R.string.diagnostics_hud_title,
-                summaryRes = R.string.diagnostics_hud_summary,
-                sectionRes = R.string.about_title,
-                iconRes = R.drawable.ic_info,
-                keywords = listOf("ram", "pss", "heap", "cpu", "hud"),
-            )
-        } else {
-            list
-        }
-    }
+    ).let { list -> list + AboutDiagnosticsSupport.searchIndexItems() }
 
     private val DIACRITICS = "\\p{M}+".toRegex()
 

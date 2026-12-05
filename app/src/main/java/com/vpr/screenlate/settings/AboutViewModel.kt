@@ -8,7 +8,6 @@ import com.vpr.screenlate.core.common.diagnostics.ProcessDiagnosticSnapshot
 import com.vpr.screenlate.core.common.diagnostics.ProcessDiagnostics
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
-import com.vpr.screenlate.logs.ExitReasons
 import com.vpr.screenlate.logs.ExitRecord
 import com.vpr.screenlate.logs.LogExport
 import com.vpr.screenlate.logs.SavedLog
@@ -16,10 +15,9 @@ import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -39,30 +37,28 @@ class AboutViewModel @Inject constructor(
             repository.cachedDictionaries?.sortedBy { it.priority }.orEmpty(),
         )
 
-    val isDiagnosticsAvailable: Boolean =
-        (context.applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 ||
-            com.vpr.screenlate.BuildConfig.DEBUG
+    val isDiagnosticsAvailable: Boolean = AboutDiagnosticsSupport.isAvailable(context)
 
-    val diagnosticsHudEnabled: StateFlow<Boolean> = overlaySettings.settings
-        .map { it.diagnosticsHud }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(5_000),
-            overlaySettings.cachedSettings?.diagnosticsHud ?: false,
-        )
+    val diagnosticsHudEnabled: StateFlow<Boolean> = if (isDiagnosticsAvailable) {
+        overlaySettings.settings
+            .map { it.diagnosticsHud }
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                overlaySettings.cachedSettings?.diagnosticsHud ?: false,
+            )
+    } else {
+        MutableStateFlow(false)
+    }
 
-    val lastExitRecord: StateFlow<ExitRecord?> = flow {
-        emit(ExitReasons.lastExit(context))
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val lastExitRecord: StateFlow<ExitRecord?> = AboutDiagnosticsSupport.lastExitFlow(context)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val diagnosticsSnapshot: StateFlow<ProcessDiagnosticSnapshot> = flow {
-        while (true) {
-            emit(ProcessDiagnostics.snapshot())
-            delay(1000)
-        }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProcessDiagnostics.snapshot())
+    val diagnosticsSnapshot: StateFlow<ProcessDiagnosticSnapshot> = AboutDiagnosticsSupport.snapshotFlow()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ProcessDiagnostics.snapshot())
 
     fun setDiagnosticsHud(enabled: Boolean) {
+        if (!isDiagnosticsAvailable) return
         viewModelScope.launch {
             overlaySettings.setDiagnosticsHud(enabled)
         }

@@ -23,5 +23,18 @@ fun Project.disableAnkiDroidLintChecks() {
     )
 }
 
+/**
+ * When `-Pscreenlate.diagnostics` is passed (for example for minified diagnostic Dev builds), release variants
+ * compile `src/debug/java` instead of `src/release/java` so diagnostics remain available without duplicating code.
+ */
+fun Project.allowReleaseDiagnosticsFromProperty() {
+    if (!providers.gradleProperty("screenlate.diagnostics").isPresent) return
+    val release = extensions.getByType<CommonExtension>().sourceSets.getByName("release")
+    release.java.directories.clear()
+    release.java.directories.add("src/debug/java")
+    release.kotlin.directories.clear()
+    release.kotlin.directories.add("src/debug/java")
+}
+
 fun VersionCatalog.library(alias: String): Provider<MinimalExternalModuleDependency> =
     findLibrary(alias).orElseThrow { IllegalArgumentException("Unknown library alias: $alias") }

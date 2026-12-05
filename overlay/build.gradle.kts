@@ -1,3 +1,4 @@
+import com.vpr.screenlate.buildlogic.allowReleaseDiagnosticsFromProperty
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
 plugins {
     alias(libs.plugins.screenlate.android.library)
@@ -8,6 +9,8 @@ plugins {
 android {
     namespace = "com.vpr.screenlate.overlay"
 }
+
+allowReleaseDiagnosticsFromProperty()
 
 dependencies {
     implementation(project(":core:common"))
