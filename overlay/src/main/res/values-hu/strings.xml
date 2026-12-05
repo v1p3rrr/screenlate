@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Nem sikerült átvinni a hangot az Ankiba. Próbálja újra, vagy válassza a „Hang nélkül” lehetőséget.</string>
     <string name="audio_editor_retry">Újrapróbálás</string>
     <string name="anki_sentence_fields_preserved">A mondathangot tartalmazó mezők a szövegükkel együtt változatlanok maradtak.</string>
+    <string name="overlay_recording_start_failed">Nem sikerült elindítani a mondat hangfelvételét. Próbálkozz újra.</string>
 </resources>

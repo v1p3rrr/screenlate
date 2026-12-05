@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Impossible de transférer le son vers Anki. Réessayez ou choisissez « Sans audio ».</string>
     <string name="audio_editor_retry">Réessayer</string>
     <string name="anki_sentence_fields_preserved">Les champs contenant un enregistrement de phrase sont restés inchangés, y compris leur texte.</string>
+    <string name="overlay_recording_start_failed">Impossible de démarrer l’enregistrement audio de la phrase. Réessayez.</string>
 </resources>

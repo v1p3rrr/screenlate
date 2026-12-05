@@ -98,7 +98,7 @@ class LookupPage(
          */
         fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean? = null)
 
-        fun onPrepareNote(request: String, index: Int, noteData: String)
+        fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String? = null)
         fun onCommitPreparedNote(request: String, withScreenshot: Boolean, force: Boolean, audio: Int)
         fun onDismissPreparedNote(request: String)
 
@@ -472,8 +472,8 @@ class LookupPage(
             post { noteActions?.onAddNote(index, noteData, withScreenshot, force, withAudio) }
 
         @JavascriptInterface
-        fun onPrepareNote(request: String, index: Int, noteData: String) = post {
-            noteActions?.onPrepareNote(request, index, noteData)
+        fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) = post {
+            noteActions?.onPrepareNote(request, index, noteData, noteSourceId)
         }
 
         @JavascriptInterface

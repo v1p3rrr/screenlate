@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">Nu s-a putut transfera sunetul în Anki. Reîncercați sau alegeți «Fără sunet».</string>
     <string name="audio_editor_retry">Reîncercați</string>
     <string name="anki_sentence_fields_preserved">Câmpurile cu înregistrări ale propozițiilor au rămas neschimbate, inclusiv textul lor.</string>
+    <string name="overlay_recording_start_failed">Nu s-a putut porni înregistrarea audio a propoziției. Încearcă din nou.</string>
 </resources>

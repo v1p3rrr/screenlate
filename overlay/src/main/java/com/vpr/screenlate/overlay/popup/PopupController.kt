@@ -318,6 +318,13 @@ class PopupController(
         page.container.alpha = if (concealed) 0f else alpha
     }
 
+    /** A dictionary auto-hide must leave an audio editor in charge of the window. */
+    fun hideLookup(): Boolean {
+        if (isAudioEditorActive) return false
+        hide()
+        return true
+    }
+
     fun hide() {
         if (!visible) return
         resetAudioEditorPresentation()

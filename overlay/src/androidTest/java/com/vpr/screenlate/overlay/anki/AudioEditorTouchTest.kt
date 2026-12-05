@@ -18,6 +18,7 @@ import com.vpr.screenlate.overlay.web.PageTheme
 import java.io.File
 import java.lang.reflect.Proxy
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
@@ -65,8 +66,12 @@ class AudioEditorTouchTest {
                 value
             }
         }
-        suspend fun until(script: String) = withTimeout(5000) {
-            while (js(script) != "true") delay(20)
+        suspend fun until(script: String) {
+            try {
+                withTimeout(5000) { while (js(script) != "true") delay(20) }
+            } catch (error: TimeoutCancellationException) {
+                throw AssertionError("Editor condition did not settle: $script", error)
+            }
         }
         suspend fun point(id: String, xFraction: Float = 0.5f): Pair<Float, Float> {
             val values = JSONArray(JSONArray("[" + js("JSON.stringify((()=>{const el=document.getElementById('$id'),r=el.getBoundingClientRect(),body=el.closest('.sl-editor-content'),b=body?body.getBoundingClientRect():r;return [r.x+r.width*$xFraction,(Math.max(r.top,b.top)+Math.min(r.bottom,b.bottom))/2,innerWidth]})())") + "]").getString(0))
@@ -104,8 +109,9 @@ class AudioEditorTouchTest {
         try {
             withContext(Dispatchers.Main) {
                 val metrics = context.resources.displayMetrics
+                val compactScreenHeight = minOf(metrics.heightPixels.toFloat(), 620 * metrics.density)
                 popup.show(PageState.build(context, PageTheme.DARK, "", 0, emptyList(), "-", language = Language.JAPANESE),
-                    Box(50f,50f,100f,100f), null, Box(0f,0f,metrics.widthPixels.toFloat(),metrics.heightPixels.toFloat()), metrics.widthPixels.toFloat())
+                    Box(50f,50f,100f,100f), null, Box(0f,0f,metrics.widthPixels.toFloat(),compactScreenHeight), metrics.widthPixels.toFloat())
                 popup.enterAudioEditor()
                 popup.page.audioEditorActions = object : LookupPage.AudioEditorActions {
                     override fun onAudioEditorCommand(payload: String) {
@@ -132,6 +138,7 @@ class AudioEditorTouchTest {
                 .isEqualTo("true")
             val view = js("AudioEditor.state.view")
             val cursor = js("AudioEditor.state.cursor")
+            assertThat(js("(()=>{const body=document.querySelector('.sl-editor-content');return body.scrollHeight>body.clientHeight})()")).isEqualTo("true")
             swipe(point("sl-wave"), 8f, -100f)
             until("document.querySelector('.sl-editor-content').scrollTop>0")
             assertThat(js("AudioEditor.state.view")).isEqualTo(view)

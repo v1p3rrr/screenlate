@@ -772,7 +772,7 @@ const Popup = (() => {
                 pressedSelection = '';
                 const data = NoteData.build(result, noteContext(selection), noteConfig.markers);
                 add.dataset.noteRequest = request;
-                ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data));
+                ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data), (current && current.noteSourceId) || null);
                 return request;
             };
             const dismissPrepared = () => {
@@ -803,21 +803,25 @@ const Popup = (() => {
                 if (state === 'busy') return;
                 const screenshotByDefault = Boolean(noteConfig.screenshotByDefault);
                 const hasAudio = Boolean(noteConfig.sentenceAudioEligible);
+                const hasPicture = (noteConfig.markers || []).includes('screenshot');
+                const attachmentChoices = (plain, picture, audio, both, force) => [
+                    { label: labelOf(plain), action: () => addNote(false, force, false) },
+                    ...(hasPicture ? [{ label: labelOf(picture), action: () => addNote(true, force, false) }] : []),
+                    { label: labelOf(audio), action: () => addNote(false, force, true) },
+                    ...(hasPicture ? [{ label: labelOf(both), action: () => addNote(true, force, true) }] : []),
+                ];
+                const addChoices = () => attachmentChoices('addWithoutAudio', 'addWithPicture', 'addWithAudio', 'addWithPictureAndAudio', false);
+                const forceChoices = () => hasAudio
+                    ? attachmentChoices('addAnyway', 'addAnywayWithPicture', 'addAnywayWithAudio', 'addAnywayWithPictureAndAudio', true)
+                    : [
+                        { label: labelOf('addAnyway'), action: () => addNote(false, true) },
+                        { label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) },
+                    ];
                 if (state === 'added' || state === 'open') {
                     if (!held) {
                         ScreenlateBridge.onOpenNote(index);
                     } else {
-                        const items = [
-                            { label: labelOf('addAnyway'), action: () => addNote(false, true) },
-                            { label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) },
-                        ];
-                        if (hasAudio) {
-                            items.push(
-                                { label: labelOf('addAnywayWithAudio'), action: () => addNote(false, true, true) },
-                                { label: labelOf('addAnywayWithPictureAndAudio'), action: () => addNote(true, true, true) },
-                            );
-                        }
-                        attachmentMenu(items);
+                        attachmentMenu(forceChoices());
                     }
                     return;
                 }
@@ -827,16 +831,10 @@ const Popup = (() => {
                     } else {
                         const items = [
                             { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
-                            screenshotByDefault
+                            ...(hasAudio ? addChoices() : [screenshotByDefault
                                 ? { label: labelOf('addWithoutPicture'), action: () => addNote(false, false) }
-                                : { label: labelOf('addWithPicture'), action: () => addNote(true, false) },
+                                : { label: labelOf('addWithPicture'), action: () => addNote(true, false) }]),
                         ];
-                        if (hasAudio) {
-                            items.push(
-                                { label: labelOf('addWithAudio'), action: () => addNote(screenshotByDefault, false, true) },
-                                { label: labelOf('addWithoutAudio'), action: () => addNote(screenshotByDefault, false, false) },
-                            );
-                        }
                         attachmentMenu(items);
                     }
                     return;
@@ -847,26 +845,12 @@ const Popup = (() => {
                     } else {
                         const items = [
                             { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
-                            screenshotByDefault
+                            ...(hasAudio ? attachmentChoices('updateNote', 'updateWithPicture', 'updateWithAudio', 'updateWithPictureAndAudio', false)
+                                : [screenshotByDefault
                                 ? { label: labelOf('updateWithoutPicture'), action: () => addNote(false, false) }
-                                : { label: labelOf('updateWithPicture'), action: () => addNote(true, false) },
+                                : { label: labelOf('updateWithPicture'), action: () => addNote(true, false) }]),
+                            ...forceChoices(),
                         ];
-                        if (hasAudio) {
-                            items.push(
-                                { label: labelOf('updateWithAudio'), action: () => addNote(screenshotByDefault, false, true) },
-                                { label: labelOf('updateWithPictureAndAudio'), action: () => addNote(true, false, true) },
-                            );
-                        }
-                        items.push(
-                            { label: labelOf('addAnyway'), action: () => addNote(false, true) },
-                            { label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) },
-                        );
-                        if (hasAudio) {
-                            items.push(
-                                { label: labelOf('addAnywayWithAudio'), action: () => addNote(false, true, true) },
-                                { label: labelOf('addAnywayWithPictureAndAudio'), action: () => addNote(true, true, true) },
-                            );
-                        }
                         attachmentMenu(items);
                     }
                     return;
@@ -878,14 +862,7 @@ const Popup = (() => {
                 if (!held) {
                     addNote(screenshotByDefault, false);
                 } else {
-                    const items = [
-                        screenshotByDefault
-                            ? { label: labelOf('addWithoutPicture'), action: () => addNote(false, false) }
-                            : { label: labelOf('addWithPicture'), action: () => addNote(true, false) },
-                        { label: labelOf('addWithAudio'), action: () => addNote(screenshotByDefault, false, true) },
-                        { label: labelOf('addWithoutAudio'), action: () => addNote(screenshotByDefault, false, false) },
-                    ];
-                    attachmentMenu(items);
+                    attachmentMenu(addChoices());
                 }
             });
             container.append(add);
@@ -1717,8 +1694,8 @@ const Popup = (() => {
 
         if (preserveScroll && history.length) {
             // A pushed view stays on top; update its root state and propagate header status.
-            const { theme, pending, noteWait, engine, ocrError } = state;
-            const status = { theme, pending, noteWait, engine, ocrError };
+            const { theme, pending, noteWait, engine, ocrError, noteSourceId } = state;
+            const status = { theme, pending, noteWait, engine, ocrError, noteSourceId };
             history[0].state = state;
             for (let i = 1; i < history.length; i++) history[i].state = { ...history[i].state, ...status };
             current = { ...current, ...status };
@@ -1760,8 +1737,8 @@ const Popup = (() => {
      */
     function update(state) {
         if (history.length) {
-            const { theme, pending, noteWait, engine, ocrError } = state;
-            const status = { theme, pending, noteWait, engine, ocrError };
+            const { theme, pending, noteWait, engine, ocrError, noteSourceId } = state;
+            const status = { theme, pending, noteWait, engine, ocrError, noteSourceId };
             history[0].state = state;
             for (let i = 1; i < history.length; i++) history[i].state = { ...history[i].state, ...status };
             current = { ...current, ...status };

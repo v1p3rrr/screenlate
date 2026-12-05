@@ -162,6 +162,8 @@ class PopupNotes(
     private val audioEditor: AudioEditorController? = null,
     private val recordingSettings: RecordingSettingsRepository? = null,
     private val currentAudioContext: () -> AudioContextId? = { null },
+    private val currentNoteSourceId: (() -> String?)? = null,
+    private val onPreparationRetired: () -> Unit = {},
     private val onAnkiOpened: () -> Unit,
     private val onNoteAdded: () -> Unit,
     private val onOpenAnkiSettings: () -> Unit,
@@ -425,8 +427,12 @@ class PopupNotes(
 
     override fun onDismissPreparedNote(request: String) { pendingNote.dismiss(request) }
 
-    override fun onPrepareNote(request: String, index: Int, noteData: String) {
+    override fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) {
         if (request.length > 100) return
+        if (currentNoteSourceId != null && noteSourceId != currentNoteSourceId()) {
+            page.cancelNotePreparation(request)
+            return
+        }
         if (pendingNote.isActive) { page.cancelNotePreparation(request); onNoteWaiting(); return }
         val defaultAudio = recordingSettings?.cachedSettings?.defaultEditor ?: true
         val source = noteSource()
@@ -440,6 +446,7 @@ class PopupNotes(
             try { audioLease?.close() } finally {
                 addingEntries -= index
                 if (page.noteActions === this@PopupNotes) page.cancelNotePreparation(request)
+                onPreparationRetired()
             }
         }) {
             var image: NoteImage? = null

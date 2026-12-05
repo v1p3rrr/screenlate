@@ -75,6 +75,17 @@ class RecordingSettingsRepositoryTest {
     }
 
     @Test
+    fun successiveDurationStepsUseTheLatestStoredValues() = runTest {
+        val repository = RecordingSettingsRepository(MemoryDataStore())
+        repository.updateLimits { it.copy(historyMillis = it.historyMillis + 30_000) }
+        repository.updateLimits { it.copy(waitingMillis = it.waitingMillis + 30_000) }
+        repository.updateLimits { it.copy(historyMillis = it.historyMillis + 30_000) }
+        assertThat(repository.settings.first().limits).isEqualTo(
+            RecordingLimits(historyMillis = 360_000, waitingMillis = 330_000, editorMillis = 120_000),
+        )
+    }
+
+    @Test
     fun updateSilenceParameters() = runTest {
         val dataStore = MemoryDataStore()
         val repository = RecordingSettingsRepository(dataStore)

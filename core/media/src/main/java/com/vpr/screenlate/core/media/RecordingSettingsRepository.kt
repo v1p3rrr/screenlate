@@ -58,10 +58,15 @@ class RecordingSettingsRepository @Inject constructor(
     }
 
     suspend fun setLimits(limits: RecordingLimits) {
-        dataStore.edit {
-            it[HISTORY_MILLIS] = limits.historyMillis
-            it[WAITING_MILLIS] = limits.waitingMillis
-            it[EDITOR_MILLIS] = limits.editorMillis
+        updateLimits { limits }
+    }
+
+    suspend fun updateLimits(transform: (RecordingLimits) -> RecordingLimits) {
+        dataStore.edit { prefs ->
+            val limits = transform(readSettings(prefs).limits)
+            prefs[HISTORY_MILLIS] = limits.historyMillis
+            prefs[WAITING_MILLIS] = limits.waitingMillis
+            prefs[EDITOR_MILLIS] = limits.editorMillis
         }
     }
 

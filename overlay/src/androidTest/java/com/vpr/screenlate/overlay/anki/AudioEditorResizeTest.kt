@@ -83,6 +83,9 @@ class AudioEditorResizeTest {
             evaluate("AudioEditor.state.width=200000; AudioEditor.state.view=4850000; AudioEditor.state.cursor=4920000; AudioEditor.state.mode='original'; true")
             val snapshot = "JSON.stringify([AudioEditor.state.operation,AudioEditor.state.a,AudioEditor.state.b,AudioEditor.state.cuts,AudioEditor.state.width,AudioEditor.state.view,AudioEditor.state.cursor,AudioEditor.state.mode])"
             val draft = evaluate(snapshot)
+            assertThat(popup.hideLookup()).isFalse()
+            assertThat(popup.isShowing).isTrue()
+            assertThat(evaluate(snapshot)).isEqualTo(draft)
             for (size in listOf(landscape, portrait)) {
                 popup.relayout(size, 1000f)
                 assertThat(evaluate(snapshot)).isEqualTo(draft)
@@ -101,6 +104,8 @@ class AudioEditorResizeTest {
             assertThat(popup.isAudioEditorActive).isTrue()
             popup.resetAudioEditorPresentation()
             assertThat(flags[page.container]!! and WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE).isNotEqualTo(0)
+            assertThat(popup.hideLookup()).isTrue()
+            assertThat(popup.isShowing).isFalse()
         } finally { popup.release() }
     }
 }

@@ -49,6 +49,7 @@ internal class PcmStorageCoordinator(
     private val nowMillis: () -> Long = { System.nanoTime() / 1_000_000L },
     private val nowNanos: () -> Long = { System.nanoTime() },
     private val retireWhenUnused: Boolean = false,
+    private val currentLimits: (() -> RecordingLimits)? = null,
     private val onInputReleased: () -> Unit = {},
     private val onStateChanged: (PcmCoordinatorState, PcmCoordinatorFailure?) -> Unit = { _, _ -> },
 ) : AutoCloseable {
@@ -256,6 +257,7 @@ internal class PcmStorageCoordinator(
 
     private fun retain(end: Long) {
         val t = timeline ?: return
+        currentLimits?.let { t.updateLimits(it()) }
         history?.retain(t.retainedRanges(end, processingTime()))
     }
 

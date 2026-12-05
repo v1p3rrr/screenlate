@@ -120,14 +120,14 @@ class ModernAccessibilityCapturer(
         withIntervalRetry { callback -> service.takeScreenshot(Display.DEFAULT_DISPLAY, executor, callback) }
             .let { CapturedScreen(it, 0, 0) }
 
-    /** The system rejects screenshots taken less than ~333 ms apart; retry once after waiting. */
+    /** The system rate-limits screenshots; Android 11 uses a longer interval than later versions. */
     private suspend fun withIntervalRetry(request: (TakeScreenshotCallback) -> Unit): Bitmap {
         repeat(2) { attempt ->
             when (val result = takeOnce(request)) {
                 is Result.Success -> return result.bitmap
                 is Result.Error -> when {
                     result.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT && attempt == 0 ->
-                        delay(INTERVAL_MS)
+                        delay(if (Build.VERSION.SDK_INT == Build.VERSION_CODES.R) ANDROID_11_INTERVAL_MS else INTERVAL_MS)
                     result.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_SECURE_WINDOW ->
                         throw CaptureException.SecureWindow()
                     else -> throw CaptureException.Failed(result.code)
@@ -166,6 +166,7 @@ class ModernAccessibilityCapturer(
     private companion object {
         const val TAG = "ScreenCapturer"
         const val INTERVAL_MS = 350L
+        const val ANDROID_11_INTERVAL_MS = 1050L
     }
 }
 

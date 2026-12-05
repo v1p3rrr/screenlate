@@ -222,7 +222,7 @@ class AnkiNotes @Inject constructor(
 
     /**
      * Returns true if an existing duplicate note would be updated by [DuplicateBehavior.OVERWRITE] and
-     * all fields containing `{sentence-audio}` use [OverwriteMode.KEEP] with existing non-blank content.
+     * none of the fields containing `{sentence-audio}` would accept a newly recorded clip.
      */
     suspend fun shouldSkipSentenceAudioForDuplicate(language: Language, values: Map<String, String>): Boolean =
         shouldSkipSentenceAudioForDuplicate(freezeTarget(language), values)
@@ -245,7 +245,7 @@ class AnkiNotes @Inject constructor(
             val name = names[index]
             val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
             val existingValue = target.fields.getOrElse(index) { "" }
-            existingValue.isNotBlank() && (mode == OverwriteMode.SKIP || mode == OverwriteMode.COALESCE)
+            mode == OverwriteMode.SKIP || (mode == OverwriteMode.COALESCE && existingValue.isNotEmpty())
         }
     }
 

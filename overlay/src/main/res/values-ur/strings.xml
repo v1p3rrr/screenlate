@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">آڈیو Anki میں منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں یا «آڈیو کے بغیر» منتخب کریں۔</string>
     <string name="audio_editor_retry">دوبارہ کوشش کریں</string>
     <string name="anki_sentence_fields_preserved">جملے کی آڈیو والے خانے، ان کے متن سمیت، بغیر تبدیلی کے رکھے گئے ہیں۔</string>
+    <string name="overlay_recording_start_failed">جملے کی آڈیو ریکارڈنگ شروع نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
 </resources>

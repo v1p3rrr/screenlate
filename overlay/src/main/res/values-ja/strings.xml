@@ -210,4 +210,5 @@
     <string name="audio_editor_transfer_failed">音声をAnkiに転送できませんでした。再試行するか、「音声なし」を選んでください。</string>
     <string name="audio_editor_retry">再試行</string>
     <string name="anki_sentence_fields_preserved">例文音声を含むフィールドは、テキストも含めて変更せずに残しました。</string>
+    <string name="overlay_recording_start_failed">文の音声録音を開始できませんでした。もう一度お試しください。</string>
 </resources>

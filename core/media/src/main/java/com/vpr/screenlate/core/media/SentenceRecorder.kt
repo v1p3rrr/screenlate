@@ -6,6 +6,7 @@ import android.os.SystemClock
 import androidx.core.content.ContextCompat
 import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
 import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.redacted
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.IOException
@@ -14,17 +15,24 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.Executor
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -114,6 +122,8 @@ class SentenceRecorder internal constructor(
 
     suspend fun start(source: AudioSource): Boolean {
         var attempt: PcmStorageCoordinator? = null
+        var previous: PcmStorageCoordinator? = null
+        var replaced = false
         var sourceReleased = false
         var captureLease: PlaybackCoordinator.CaptureLease? = null
         var captureTransferred = false
@@ -135,16 +145,7 @@ class SentenceRecorder internal constructor(
                         sourceReleased = true
                         return@withLock false
                     }
-                    val previous = coordinator
-                    retireUiContexts(previous)
-                    if (!hasReaders(previous)) previous?.close()
-                    if (!hasReaders(previous) && previous?.isReleased == false) {
-                        source.close()
-                        sourceReleased = true
-                        return@withLock false
-                    }
-                    coordinator = null
-                    currentSource = null
+                    previous = coordinator
                     currentCoroutineContext().ensureActive()
                     captureLease = prepareCapture()
                     if (captureLease == null) {
@@ -153,14 +154,22 @@ class SentenceRecorder internal constructor(
                         _recordingState.value = SentenceRecordingState.Failed(PcmCoordinatorFailure.PLAYBACK_STOP_FAILED)
                         return@withLock false
                     }
-                    try {
+                    val initialLimits = try {
                         cleanupAbandonedSessions()
+                        settingsRepository.settings.first().limits
                     } catch (error: IOException) {
                         runCatching { source.close() }
                         sourceReleased = true
                         _recordingState.value = SentenceRecordingState.Failed(PcmCoordinatorFailure.STORAGE_IO_ERROR)
-                        Log.w(TAG, "Cannot prepare recording storage", error)
+                        Log.w(TAG, "Cannot prepare recording storage", error.redacted())
                         return@withLock false
+                    }
+                    val limits = AtomicReference(initialLimits)
+                    // This observer belongs to the capture session. The PCM owner reads the latest value before pruning.
+                    val limitsWatch = CoroutineScope(Dispatchers.IO).launch(start = CoroutineStart.UNDISPATCHED) {
+                        settingsRepository.settings.map { it.limits }.distinctUntilChanged()
+                            .catch { failure -> Log.w(TAG, "Cannot observe recording limits", failure.redacted()) }
+                            .collect(limits::set)
                     }
                     val token = generation.incrementAndGet()
                     val sessionCapture = checkNotNull(captureLease)
@@ -168,11 +177,12 @@ class SentenceRecorder internal constructor(
                     var terminal = false
                     val session = PcmStorageCoordinator(
                         directory = File(storageDir, UUID.randomUUID().toString()),
-                        limits = settingsRepository.settings.first().limits,
+                        limits = limits.get(),
                         config = PcmCoordinatorConfig(sampleRate = source.sampleRate, storageLedger = storageLedger),
                         nowMillis = nowMillis,
                         nowNanos = nowNanos,
                         retireWhenUnused = true,
+                        currentLimits = limits::get,
                         onInputReleased = {
                             inputReleased = true
                             if (terminal) sessionCapture.close()
@@ -191,6 +201,7 @@ class SentenceRecorder internal constructor(
                             }
                             if (state == PcmCoordinatorState.STOPPED || state == PcmCoordinatorState.FAILED ||
                                 state == PcmCoordinatorState.CLOSED) {
+                                limitsWatch.cancel()
                                 terminal = true
                                 if (inputReleased || state == PcmCoordinatorState.CLOSED) sessionCapture.close()
                             }
@@ -201,9 +212,16 @@ class SentenceRecorder internal constructor(
                     coordinator = session
                     currentSource = source
                     val started = session.start(source)
-                    if (!started) {
+                    if (started) {
+                        currentCoroutineContext().ensureActive()
+                        replaced = true
+                        previous?.let { old ->
+                            retireUiContexts(old)
+                            if (!hasReaders(old)) old.close()
+                        }
+                    } else {
                         session.close()
-                        coordinator = null
+                        coordinator = previous
                         currentSource = null
                     }
                     started
@@ -216,7 +234,7 @@ class SentenceRecorder internal constructor(
                     if (session != null) {
                         session.close()
                         if (coordinator === session && session.isReleased) {
-                            coordinator = null
+                            coordinator = previous.takeUnless { replaced }
                             currentSource = null
                             generation.incrementAndGet()
                             _recordingState.value = SentenceRecordingState.Stopped(PcmCoordinatorState.STOPPED)

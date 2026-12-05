@@ -2,7 +2,9 @@ package com.vpr.screenlate.overlay.settings
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.preferencesOf
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,8 +14,8 @@ import org.junit.Test
 
 class VideoAutoPauseSettingsTest {
 
-    private class MemoryDataStore : DataStore<Preferences> {
-        private val state = MutableStateFlow(emptyPreferences())
+    private class MemoryDataStore(initial: Preferences = emptyPreferences()) : DataStore<Preferences> {
+        private val state = MutableStateFlow(initial)
         override val data: Flow<Preferences> = state
 
         override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
@@ -43,5 +45,15 @@ class VideoAutoPauseSettingsTest {
 
         repository.setMultiWindowCapture(true)
         assertThat(repository.settings.first().multiWindowCapture).isTrue()
+    }
+
+    @Test
+    fun `restored explicit auto-resume opt-out survives enabling auto-pause`() = runTest {
+        val restored = preferencesOf(booleanPreferencesKey("popup_video_auto_resume") to false)
+        val repository = OverlaySettingsRepository(MemoryDataStore(restored))
+
+        repository.setVideoAutoPause(true)
+
+        assertThat(repository.settings.first().videoAutoResume).isFalse()
     }
 }

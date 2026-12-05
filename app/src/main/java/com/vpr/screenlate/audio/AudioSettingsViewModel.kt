@@ -122,8 +122,8 @@ class AudioSettingsViewModel @Inject constructor(
         viewModelScope.launch { recordingSettings.setNormalizeAudio(enabled) }
     }
 
-    fun setLimits(limits: RecordingLimits) {
-        viewModelScope.launch { recordingSettings.setLimits(limits) }
+    fun updateLimits(transform: (RecordingLimits) -> RecordingLimits) {
+        viewModelScope.launch { recordingSettings.updateLimits(transform) }
     }
 
     fun setMinSilenceMillis(millis: Long) {

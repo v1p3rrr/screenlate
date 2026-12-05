@@ -4813,3 +4813,10 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
   passed (`BUILD SUCCESSFUL` in `3m 32s`, `1412` actionable tasks: `app` 315, `build-logic/convention` 12, `core:anki` 231,
   `core:common` 645 [3 skipped], `core:media` 152, `core:ocr` 217, `core:photos` 117, `core:translate` 48,
   `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 380; total `2533`, `0` failures/errors, `4` skipped).
+
+## Full sentence audio branch review — 2026-12-06
+
+- Base `51d044ad`, original branch head `ace6580b`. Red regressions covered failed recorder replacement, history growth before the next scan, duplicate handling of empty or whitespace-only audio fields, and media-session ownership after a manual state change. The hold-menu repro also exposed the missing combined attachment and the use of the normal audio default for an explicit picture choice.
+- The full debug build, JVM tests, debug Android test build, debug lint, convention tests and release-vital lint pass. JVM results total 2,535 passed and four skipped. All 260 page tests pass. The final instrumentation-fixture rebuild and overlay lint also pass. APK badging marks microphone hardware optional.
+- On Android 11, resize, editor, stale Add sources, late dictionary auto-hide, own playback, permission and screenshot-rate checks passed in the targeted runs. The touch test passed separately over the launcher with a scrollable 620 dp fixture. System Settings hid the test package's application overlay, so swipes there did not reach the WebView.
+- On Android 10, the isolated run passed legacy frame capture, shared projection, denied and granted audio permission, and starting real playback capture. These runs used test data and isolated packages. The physical checks in the backlog remain open.

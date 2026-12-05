@@ -7,6 +7,10 @@ production integration defects have been repaired.
 Branch: `codex/sentence-audio-recording`, started at `main` commit `5c1e5cce`.
 These results are engineering evidence, not complete feature acceptance or a final codec/resource-budget choice.
 
+## Android 11 screenshot retry — 2026-12-06
+
+Two accessibility display captures 400 ms apart reproduced `ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT` on API 30. AOSP sets a 1,000 ms minimum in Android 11 and 333 ms in Android 12. The second attempt now waits 1,050 ms after the interval error on API 30 and keeps the existing 350 ms delay on later versions. The first attempt still starts immediately. [Android 11 source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-11.0.0_r1/core/java/android/accessibilityservice/AccessibilityService.java), [Android 12 source](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-12.0.0_r1/core/java/android/accessibilityservice/AccessibilityService.java).
+
 ## Legacy/editor matrix and minified runtime — 2026-11-27
 
 The short-viewport touch fixture was red on API 29 before any layout change. At a 350×376 CSS-pixel viewport its recorded
