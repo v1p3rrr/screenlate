@@ -190,6 +190,7 @@ class AudioEditorController(
                     put("audio_editor_keep_editing", context.getString(R.string.audio_editor_keep_editing))
                     put("audio_editor_discard", context.getString(R.string.audio_editor_discard))
                     put("audio_editor_silence_title", context.getString(R.string.audio_editor_silence_title))
+                    put("audio_editor_silence_params", context.getString(R.string.audio_editor_silence_params))
                     put("audio_editor_min_pause", context.getString(R.string.audio_editor_min_pause))
                     put("audio_editor_edge_margin", context.getString(R.string.audio_editor_edge_margin))
                     put("audio_editor_cancel", context.getString(R.string.audio_editor_cancel))

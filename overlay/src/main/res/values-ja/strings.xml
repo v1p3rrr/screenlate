@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">編集を続ける</string>
     <string name="audio_editor_discard">カードを破棄</string>
     <string name="audio_editor_silence_title">無音検出の設定</string>
+    <string name="audio_editor_silence_params">無音検出パラメータ</string>
     <string name="audio_editor_min_pause">最小ポーズ (秒)</string>
     <string name="audio_editor_edge_margin">端のマージン (ミリ秒)</string>
     <string name="audio_editor_save">保存</string>

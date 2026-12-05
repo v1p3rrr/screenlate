@@ -96,7 +96,7 @@ class AudioEditorResizeTest {
                 assertThat(evaluate(snapshot)).isEqualTo(draft)
                 popup.setAudioEditorCollapsed(false)
             }
-            assertThat(additions).isEqualTo(2)
+            assertThat(additions).isEqualTo(1)
             assertThat(removals).isEqualTo(0)
             assertThat(popup.isAudioEditorActive).isTrue()
             popup.resetAudioEditorPresentation()

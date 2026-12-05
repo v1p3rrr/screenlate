@@ -69,6 +69,8 @@ var AudioEditor = (() => {
     let waveformKey = '';
     let waveformFrame = null;
     let toastTimeout = null;
+    let tooltipTimeout = null;
+    let suppressClickButton = null;
 
     function escapeHtml(value) {
         return String(value === null || value === undefined ? '' : value)
@@ -91,7 +93,59 @@ var AudioEditor = (() => {
         if (!toast) return;
         toast.textContent = message;
         toast.hidden = false;
-        if (transient) toastTimeout = setTimeout(hideMessage, 3000);
+        if (transient) toastTimeout = setTimeout(hideMessage, 3500);
+    }
+
+    function hideTooltip() {
+        if (tooltipTimeout !== null) clearTimeout(tooltipTimeout);
+        tooltipTimeout = null;
+        const tip = document.getElementById('sl-tooltip');
+        if (tip) tip.hidden = true;
+    }
+
+    function showTooltip(button) {
+        const text = button && button.getAttribute('aria-label');
+        const tip = document.getElementById('sl-tooltip');
+        if (!editor || !tip || !text) return;
+        hideTooltip();
+        tip.textContent = text;
+        tip.hidden = false;
+        const editorRect = editor.getBoundingClientRect();
+        const btnRect = button.getBoundingClientRect();
+        const tipWidth = tip.offsetWidth || 120;
+        const tipHeight = tip.offsetHeight || 26;
+        if (editorRect.width > 0 && editorRect.height > 0) {
+            const center = (btnRect.left - editorRect.left) + (btnRect.width / 2);
+            const left = clamp(center - tipWidth / 2, 8, Math.max(8, editorRect.width - tipWidth - 8));
+            const above = (btnRect.top - editorRect.top) - tipHeight - 6;
+            const below = (btnRect.bottom - editorRect.top) + 6;
+            const top = above >= 6 ? above : Math.min(below, Math.max(6, editorRect.height - tipHeight - 6));
+            tip.style.left = Math.round(left) + 'px';
+            tip.style.top = Math.round(top) + 'px';
+        }
+        tooltipTimeout = setTimeout(hideTooltip, 2200);
+    }
+
+    function updateScrollbar() {
+        const content = document.getElementById('sl-editor-content');
+        const scrollbar = document.getElementById('sl-scrollbar');
+        const thumb = document.getElementById('sl-scrollbar-thumb');
+        const hint = document.getElementById('sl-scroll-hint');
+        if (!content || !scrollbar || !thumb || !hint) return;
+        const maxScroll = content.scrollHeight - content.clientHeight;
+        if (!state.isOpen || state.collapsed || maxScroll <= 2 || content.clientHeight <= 0) {
+            scrollbar.hidden = true;
+            hint.hidden = true;
+            return;
+        }
+        scrollbar.hidden = false;
+        hint.hidden = (maxScroll - content.scrollTop) <= 2;
+        const trackHeight = scrollbar.clientHeight || Math.max(24, content.clientHeight - 8);
+        const thumbHeight = clamp(Math.round((content.clientHeight / content.scrollHeight) * trackHeight), 24, trackHeight);
+        const maxThumbTop = Math.max(0, trackHeight - thumbHeight);
+        const thumbTop = Math.round(clamp(content.scrollTop / maxScroll, 0, 1) * maxThumbTop);
+        thumb.style.height = thumbHeight + 'px';
+        thumb.style.transform = `translateY(${thumbTop}px)`;
     }
 
     const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
@@ -123,7 +177,7 @@ var AudioEditor = (() => {
             action, ...edit, ...payload,
         });
         if (packet.length > 65000) {
-            showMessage(labelOf('audio_editor_export_failed', 'Could not export the recording. Adjust the selection or cuts and try again.'));
+            showMessage(labelOf('audio_editor_export_failed', 'Could not export the recording. Adjust the selection or cuts and try again.'), true);
             return false;
         }
         if (['play', 'seek', 'pause', 'edit', 'save'].includes(action)) state.previewSequence = state.sequence;
@@ -184,7 +238,7 @@ var AudioEditor = (() => {
                 labelOf('audio_editor_limit_toast', 'Fragment limit reached. No further audio can be added.') :
                 labelOf('audio_editor_recording_stopped', 'Recording stopped'));
             else if (!result.addedFrames) parts.push(labelOf('audio_editor_no_new_toast', 'No new audio yet.'));
-            showMessage(parts.join(' '));
+            showMessage(parts.join(' '), true);
         }
         if (data.initialSelection && !data.timeline) render();
         if (data.previewSequence === undefined || data.previewSequence === state.previewSequence) {
@@ -199,13 +253,22 @@ var AudioEditor = (() => {
         requestWaveform();
     }
 
+    function updateUndoButton() {
+        const undoBtn = document.getElementById('sl-action-undo');
+        if (undoBtn) {
+            const disabled = ['exporting', 'opening'].includes(state.phase) || !editable() || undo.length === 0;
+            undoBtn.setAttribute('aria-disabled', String(disabled));
+        }
+    }
+
     function updateBusy() {
         const busy = ['exporting', 'opening'].includes(state.phase);
         for (const id of ['sl-action-add', 'sl-action-play', 'sl-action-refresh', 'sl-action-cut',
-            'sl-action-silence', 'sl-action-undo', 'sl-action-accept-silence']) {
+            'sl-action-silence', 'sl-action-accept-silence']) {
             const el = document.getElementById(id);
             if (el) el.disabled = busy;
         }
+        updateUndoButton();
         if (editor) editor.setAttribute('aria-busy', String(busy));
         const save = document.getElementById('sl-action-add');
         if (save) save.textContent = state.phase === 'failed' ?
@@ -484,8 +547,7 @@ var AudioEditor = (() => {
         const modeOriginal = document.getElementById('sl-mode-original');
         if (modeOriginal) modeOriginal.setAttribute('aria-pressed', String(state.mode === 'original'));
 
-        const undoBtn = document.getElementById('sl-action-undo');
-        if (undoBtn) undoBtn.disabled = !editable() || undo.length === 0;
+        updateUndoButton();
 
         // Boundaries
         const startHandle = document.getElementById('sl-start');
@@ -568,6 +630,9 @@ var AudioEditor = (() => {
 
         const waveSvg = document.getElementById('sl-wave');
         if (waveSvg) drawWave(waveSvg, false);
+
+        updateScrollbar();
+        requestAnimationFrame(updateScrollbar);
     }
 
     function labelOf(key, fallback) {
@@ -680,9 +745,9 @@ var AudioEditor = (() => {
 
     // Public API
     function open(data) {
-        const tools = document.getElementById('sl-tools');
-        if (tools) tools.open = false;
         hideMessage();
+        hideTooltip();
+        suppressClickButton = null;
         gestureRevision++;
         state.isOpen = true;
         state.operation = data.operation || null;
@@ -805,10 +870,9 @@ var AudioEditor = (() => {
         setText('sl-mode-original', labelOf('audio_editor_original', 'Original'));
         setAttr('sl-action-zoom-out', 'aria-label', labelOf('audio_editor_zoom_out', 'Zoom out'));
         setAttr('sl-action-zoom-in', 'aria-label', labelOf('audio_editor_zoom_in', 'Zoom in'));
-        setText('sl-tools-summary', labelOf('audio_editor_cut', 'Cut') + ' · ' + labelOf('audio_editor_find_silence', 'Find silence'));
         setText('sl-cut-label', labelOf('audio_editor_cut', 'Cut'));
         setText('sl-silence-label', labelOf('audio_editor_find_silence', 'Find silence'));
-        setAttr('sl-action-silence-settings', 'aria-label', labelOf('audio_editor_silence_title', 'Silence search'));
+        setAttr('sl-action-silence-settings', 'aria-label', labelOf('audio_editor_silence_params', 'Silence search settings'));
         setAttr('sl-action-undo', 'aria-label', labelOf('audio_editor_undo', 'Undo'));
         setText('sl-action-accept-silence', labelOf('audio_editor_apply', 'Apply'));
         setText('sl-action-reject-silence', labelOf('audio_editor_dismiss', 'Dismiss'));
@@ -845,6 +909,9 @@ var AudioEditor = (() => {
         }
         const waveSvg = document.getElementById('sl-wave');
         if (waveSvg) drawWave(waveSvg, false);
+
+        updateScrollbar();
+        requestAnimationFrame(updateScrollbar);
     }
 
     function setPlaying(isPlaying) {
@@ -868,12 +935,15 @@ var AudioEditor = (() => {
 
     function close() {
         hideMessage();
+        hideTooltip();
+        suppressClickButton = null;
         if (waveformFrame !== null) cancelAnimationFrame(waveformFrame);
         waveformFrame = null;
         waveformKey = '';
         state.detailSummary = null;
         gestureRevision++;
         state.isOpen = false;
+        updateScrollbar();
         if (editor) editor.hidden = true;
         if (pill) pill.hidden = true;
         activeDialogKind = null;
@@ -1184,6 +1254,7 @@ var AudioEditor = (() => {
         bind('sl-action-silence-settings', 'click', showSilenceSettings);
 
         bind('sl-action-undo', 'click', () => {
+            if (!editable() || undo.length === 0 || ['exporting', 'opening'].includes(state.phase)) return;
             const old = undo.pop();
             if (old) {
                 invalidateSilence();
@@ -1257,6 +1328,130 @@ var AudioEditor = (() => {
                 updateBusy();
             }
         });
+
+        const toastEl = document.querySelector('.sl-toast');
+        if (toastEl) toastEl.addEventListener('click', hideMessage);
+
+        // Draggable custom scrollbar for .sl-editor-content
+        const editorContent = document.getElementById('sl-editor-content');
+        const scrollbar = document.getElementById('sl-scrollbar');
+        const scrollThumb = document.getElementById('sl-scrollbar-thumb');
+        if (editorContent) {
+            editorContent.addEventListener('scroll', () => {
+                hideTooltip();
+                updateScrollbar();
+            });
+            if (typeof ResizeObserver === 'function') {
+                new ResizeObserver(updateScrollbar).observe(editorContent);
+            }
+        }
+        if (editorContent && scrollbar && scrollThumb) {
+            let dragState = null;
+            scrollbar.addEventListener('pointerdown', e => {
+                const maxScroll = editorContent.scrollHeight - editorContent.clientHeight;
+                if (maxScroll <= 2) return;
+                e.stopPropagation();
+                e.preventDefault();
+                if (typeof scrollbar.setPointerCapture === 'function') {
+                    try { scrollbar.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                const trackRect = scrollbar.getBoundingClientRect();
+                const thumbRect = scrollThumb.getBoundingClientRect();
+                const trackHeight = Math.max(1, trackRect.height);
+                const thumbHeight = Math.max(24, thumbRect.height || 24);
+                const maxThumbTop = Math.max(1, trackHeight - thumbHeight);
+                if (e.target !== scrollThumb) {
+                    const targetTop = clamp(e.clientY - trackRect.top - thumbHeight / 2, 0, maxThumbTop);
+                    editorContent.scrollTop = (targetTop / maxThumbTop) * maxScroll;
+                    updateScrollbar();
+                }
+                dragState = {
+                    pointerId: e.pointerId,
+                    startY: e.clientY,
+                    startScrollTop: editorContent.scrollTop,
+                    maxThumbTop,
+                    maxScroll,
+                    revision: gestureRevision,
+                };
+                scrollbar.classList.add('sl-dragging');
+            });
+            scrollbar.addEventListener('pointermove', e => {
+                if (!dragState || dragState.pointerId !== e.pointerId || dragState.revision !== gestureRevision) return;
+                const dy = e.clientY - dragState.startY;
+                editorContent.scrollTop = clamp(dragState.startScrollTop + (dy / dragState.maxThumbTop) * dragState.maxScroll, 0, dragState.maxScroll);
+                updateScrollbar();
+            });
+            const endScrollDrag = e => {
+                if (!dragState || dragState.pointerId !== e.pointerId) return;
+                dragState = null;
+                scrollbar.classList.remove('sl-dragging');
+            };
+            scrollbar.addEventListener('pointerup', endScrollDrag);
+            scrollbar.addEventListener('pointercancel', endScrollDrag);
+        }
+
+        // Long-press tooltips on icon-only buttons (Android TooltipCompat behavior)
+        if (editor) {
+            let holdTimer = null;
+            let holdBtn = null;
+            let holdPointer = null;
+            let holdX = 0;
+            let holdY = 0;
+
+            const cancelHold = () => {
+                if (holdTimer !== null) clearTimeout(holdTimer);
+                holdTimer = null;
+                holdBtn = null;
+                holdPointer = null;
+            };
+
+            editor.addEventListener('pointerdown', e => {
+                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon') : null;
+                hideTooltip();
+                suppressClickButton = null;
+                cancelHold();
+                if (!btn || !btn.getAttribute('aria-label')) return;
+                holdBtn = btn;
+                holdPointer = e.pointerId;
+                holdX = e.clientX || 0;
+                holdY = e.clientY || 0;
+                const holdRevision = gestureRevision;
+                holdTimer = setTimeout(() => {
+                    holdTimer = null;
+                    if (state.isOpen && !state.collapsed && holdRevision === gestureRevision && holdBtn && holdBtn.isConnected) {
+                        suppressClickButton = holdBtn;
+                        showTooltip(holdBtn);
+                    }
+                    holdBtn = null;
+                    holdPointer = null;
+                }, 450);
+            });
+
+            editor.addEventListener('pointermove', e => {
+                if (!holdBtn || e.pointerId !== holdPointer) return;
+                const dx = (e.clientX || 0) - holdX;
+                const dy = (e.clientY || 0) - holdY;
+                if (Math.hypot(dx, dy) > 8) cancelHold();
+            });
+
+            editor.addEventListener('pointerup', e => {
+                if (e.pointerId === holdPointer) cancelHold();
+            });
+            editor.addEventListener('pointercancel', e => {
+                if (e.pointerId === holdPointer) cancelHold();
+            });
+            editor.addEventListener('click', e => {
+                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon') : null;
+                if (suppressClickButton && btn === suppressClickButton) {
+                    suppressClickButton = null;
+                    e.preventDefault();
+                    e.stopImmediatePropagation();
+                }
+            }, true);
+            editor.addEventListener('contextmenu', e => {
+                if (e.target && e.target.closest && e.target.closest('.sl-icon')) e.preventDefault();
+            });
+        }
 
         // Delegate cut chip selection and removal
         bind('sl-cuts', 'click', e => {

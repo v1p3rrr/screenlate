@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">แก้ไขต่อ</string>
     <string name="audio_editor_discard">ยกเลิกโน้ต</string>
     <string name="audio_editor_silence_title">ค้นหาช่วงเงียบ</string>
+    <string name="audio_editor_silence_params">การตั้งค่าการค้นหาช่วงเงียบ</string>
     <string name="audio_editor_min_pause">ช่วงหยุดขั้นต่ำ, วินาที</string>
     <string name="audio_editor_edge_margin">ระยะขอบแต่ละด้าน, มิลลิวินาที</string>
     <string name="audio_editor_save">บันทึก</string>

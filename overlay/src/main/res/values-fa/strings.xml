@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">ادامه ویرایش</string>
     <string name="audio_editor_discard">لغو یادداشت</string>
     <string name="audio_editor_silence_title">جستجوی سکوت</string>
+    <string name="audio_editor_silence_params">تنظیمات جستجوی سکوت</string>
     <string name="audio_editor_min_pause">حداقل مکث، ثانیه</string>
     <string name="audio_editor_edge_margin">حاشیه در هر لبه، میلی‌ثانیه</string>
     <string name="audio_editor_save">ذخیره</string>
