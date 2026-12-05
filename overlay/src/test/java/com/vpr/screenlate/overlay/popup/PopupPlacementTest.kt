@@ -188,7 +188,7 @@ class PopupPlacementTest {
     fun `audio editor size in portrait provides ample vertical space and respects expanded state`() {
         val normal = PopupPlacement.audioEditorSize(screen, maxWidth = 900f, expanded = false)
         assertThat(normal.width).isEqualTo(850f)
-        assertThat(normal.height).isEqualTo(1900f * 0.60f)
+        assertThat(normal.height).isEqualTo(1900f * 0.55f)
 
         val expanded = PopupPlacement.audioEditorSize(screen, maxWidth = 900f, expanded = true)
         assertThat(expanded.width).isEqualTo(920f)
@@ -200,19 +200,77 @@ class PopupPlacementTest {
         val phoneMaxWidth = 420f
         val phoneLandscape = Box(0f, 0f, 800f, 360f)
         val phoneCompact = PopupPlacement.audioEditorSize(phoneLandscape, maxWidth = phoneMaxWidth, expanded = false)
-        assertThat(phoneCompact.width).isEqualTo(800f * 0.75f)
+        assertThat(phoneCompact.width).isEqualTo(420f * 1.35f)
+        assertThat(phoneCompact.minWidth).isEqualTo(800f * 0.50f)
         assertThat(phoneCompact.height).isEqualTo(360f * 0.90f)
 
         val phoneExpanded = PopupPlacement.audioEditorSize(phoneLandscape, maxWidth = phoneMaxWidth, expanded = true)
         assertThat(phoneExpanded.width).isEqualTo(800f * 0.90f)
+        assertThat(phoneExpanded.minWidth).isEqualTo(phoneExpanded.width)
         assertThat(phoneExpanded.height).isEqualTo(360f * 0.95f)
 
         val cappedCompact = PopupPlacement.audioEditorSize(landscape, maxWidth = 1000f, expanded = false)
-        assertThat(cappedCompact.width).isEqualTo(1450f)
+        assertThat(cappedCompact.width).isEqualTo(1350f)
+        assertThat(cappedCompact.minWidth).isEqualTo(2340f * 0.50f)
         assertThat(cappedCompact.height).isEqualTo(1000f * 0.90f)
 
         val cappedExpanded = PopupPlacement.audioEditorSize(landscape, maxWidth = 1000f, expanded = true)
         assertThat(cappedExpanded.width).isEqualTo(1800f)
         assertThat(cappedExpanded.height).isEqualTo(1000f * 0.95f)
+    }
+
+    @Test
+    fun `fitAudioEditor wraps content height and compact landscape width within bounds`() {
+        val portraitExpanded = PopupPlacement.audioEditorSize(screen, maxWidth = 900f, expanded = true)
+        val fittedExpanded = PopupPlacement.fitAudioEditor(
+            maxSize = portraitExpanded,
+            screen = screen,
+            edgeMargin = 10f,
+            preferredWidth = 600f,
+            preferredHeight = 1100f,
+        )
+        assertThat(fittedExpanded.width).isEqualTo(920f)
+        assertThat(fittedExpanded.height).isEqualTo(1100f)
+
+        val overflowHeight = PopupPlacement.fitAudioEditor(
+            maxSize = portraitExpanded,
+            screen = screen,
+            edgeMargin = 10f,
+            preferredHeight = 2500f,
+        )
+        assertThat(overflowHeight.height).isEqualTo(1900f * 0.88f)
+
+        val phoneLandscape = Box(0f, 0f, 800f, 360f)
+        val compactLandscapeMax = PopupPlacement.audioEditorSize(phoneLandscape, maxWidth = 420f, expanded = false)
+        val narrowLocale = PopupPlacement.fitAudioEditor(
+            maxSize = compactLandscapeMax,
+            screen = phoneLandscape,
+            edgeMargin = 8f,
+            preferredWidth = 350f,
+            preferredHeight = 300f,
+        )
+        assertThat(narrowLocale.width).isEqualTo(400f)
+        assertThat(narrowLocale.height).isEqualTo(300f)
+
+        val wideLocale = PopupPlacement.fitAudioEditor(
+            maxSize = compactLandscapeMax,
+            screen = phoneLandscape,
+            edgeMargin = 8f,
+            preferredWidth = 480f,
+            preferredHeight = 300f,
+        )
+        assertThat(wideLocale.width).isEqualTo(480f)
+
+        val dragged = PopupPlacement.fitAudioEditor(
+            maxSize = portraitExpanded,
+            screen = screen,
+            edgeMargin = 10f,
+            currentBounds = Box(20f, 200f, 940f, 1500f),
+            keepPosition = true,
+            preferredHeight = 1000f,
+        )
+        assertThat(dragged.left).isEqualTo(20f)
+        assertThat(dragged.top).isEqualTo(200f)
+        assertThat(dragged.height).isEqualTo(1000f)
     }
 }
