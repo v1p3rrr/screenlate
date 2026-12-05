@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Продовжити редагування</string>
     <string name="audio_editor_discard">Скасувати нотатку</string>
     <string name="audio_editor_silence_title">Пошук тиші</string>
+    <string name="audio_editor_silence_params">Параметри пошуку тиші</string>
     <string name="audio_editor_min_pause">Мінімальна пауза, с</string>
     <string name="audio_editor_edge_margin">Запас з кожного боку, мс</string>
     <string name="audio_editor_save">Зберегти</string>

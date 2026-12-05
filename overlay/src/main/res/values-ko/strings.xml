@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">편집 계속</string>
     <string name="audio_editor_discard">노트 취소</string>
     <string name="audio_editor_silence_title">무음 감지</string>
+    <string name="audio_editor_silence_params">무음 감지 설정</string>
     <string name="audio_editor_min_pause">최소 멈춤 시간, 초</string>
     <string name="audio_editor_edge_margin">가장자리 여백, ms</string>
     <string name="audio_editor_save">저장</string>

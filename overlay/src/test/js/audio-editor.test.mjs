@@ -615,3 +615,113 @@ test('localized cut aria-labels apply, labels escape HTML, and zoom buttons sit 
     assert.equal(page.document.getElementById('sl-dialog-body').querySelector('script'), null);
     assert.equal(page.document.getElementById('sl-dialog-body').textContent, 'Тест <script>alert(1)</script>');
 });
+
+test('refresh toast auto-closes after a few seconds and can be dismissed on tap', t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    AudioEditor.open({ operation: 'toast-auto', totalFrames: 480000, selection: [100000, 300000] });
+    const toast = page.document.querySelector('.sl-toast');
+
+    AudioEditor.receive({ operation: 'toast-auto', refresh: { addedFrames: 48000, sealed: false } });
+    assert.equal(toast.hidden, false);
+    t.mock.timers.tick(3400);
+    assert.equal(toast.hidden, false);
+    t.mock.timers.tick(200);
+    assert.equal(toast.hidden, true);
+
+    AudioEditor.receive({ operation: 'toast-auto', refresh: { addedFrames: 0, sealed: false } });
+    assert.equal(toast.hidden, false);
+    tap(toast);
+    assert.equal(toast.hidden, true);
+
+    AudioEditor.receive({ operation: 'toast-auto', phase: 'failed', error: 'Export failed' });
+    assert.equal(toast.hidden, false);
+    t.mock.timers.tick(5000);
+    assert.equal(toast.hidden, false);
+    tap(toast);
+    assert.equal(toast.hidden, true);
+});
+
+test('long-pressing an icon button (including disabled undo) shows a tooltip without triggering click', t => {
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let infoOpened = false;
+    AudioEditor.open({
+        operation: 'tooltip',
+        totalFrames: 480000,
+        selection: [100000, 300000],
+        labels: {
+            audio_editor_undo: 'Отменить',
+            audio_editor_silence_params: 'Параметры поиска тишины',
+        },
+    });
+    const undoBtn = page.document.getElementById('sl-action-undo');
+    const settingsBtn = page.document.getElementById('sl-action-silence-settings');
+    const tip = page.document.getElementById('sl-tooltip');
+    assert.equal(undoBtn.disabled, false);
+    assert.equal(undoBtn.getAttribute('aria-disabled'), 'true');
+    assert.equal(settingsBtn.getAttribute('aria-label'), 'Параметры поиска тишины');
+
+    const pointer = (el, type, x = 10, y = 10) => {
+        const e = new page.window.Event(type, { bubbles: true });
+        Object.assign(e, { clientX: x, clientY: y, pointerId: 1 });
+        el.dispatchEvent(e);
+    };
+
+    pointer(undoBtn, 'pointerdown', 10, 10);
+    t.mock.timers.tick(449);
+    assert.equal(tip.hidden, true);
+    t.mock.timers.tick(10);
+    assert.equal(tip.hidden, false);
+    assert.equal(tip.textContent, 'Отменить');
+    pointer(undoBtn, 'pointerup', 10, 10);
+    t.mock.timers.tick(2300);
+    assert.equal(tip.hidden, true);
+
+    // Holding info button does not open info dialog on release click
+    const infoBtn = page.document.getElementById('sl-action-info');
+    infoBtn.addEventListener('click', () => { infoOpened = true; });
+    pointer(infoBtn, 'pointerdown', 10, 10);
+    t.mock.timers.tick(460);
+    assert.equal(tip.hidden, false);
+    pointer(infoBtn, 'pointerup', 10, 10);
+    tap(infoBtn);
+    assert.equal(infoOpened, false);
+
+    // Moving finger cancels tooltip timer
+    pointer(settingsBtn, 'pointerdown', 10, 10);
+    pointer(settingsBtn, 'pointermove', 30, 10);
+    t.mock.timers.tick(500);
+    assert.equal(tip.hidden, true);
+});
+
+test('custom draggable scrollbar and scroll hint track overflow and scroll position', () => {
+    AudioEditor.open({ operation: 'scrollbar', totalFrames: 480000, selection: [100000, 300000] });
+    const content = page.document.getElementById('sl-editor-content');
+    const scrollbar = page.document.getElementById('sl-scrollbar');
+    const thumb = page.document.getElementById('sl-scrollbar-thumb');
+    const hint = page.document.getElementById('sl-scroll-hint');
+
+    let scrollTop = 0;
+    Object.defineProperty(content, 'clientHeight', { configurable: true, get: () => 200 });
+    Object.defineProperty(content, 'scrollHeight', { configurable: true, get: () => 400 });
+    Object.defineProperty(content, 'scrollTop', { configurable: true, get: () => scrollTop, set: v => { scrollTop = v; } });
+    Object.defineProperty(scrollbar, 'clientHeight', { configurable: true, get: () => 192 });
+    scrollbar.getBoundingClientRect = () => ({ top: 0, height: 192 });
+    thumb.getBoundingClientRect = () => ({ top: 0, height: 96 });
+    scrollbar.setPointerCapture = () => {};
+
+    page.window.dispatchEvent(new page.window.Event('resize'));
+    assert.equal(scrollbar.hidden, false);
+    assert.equal(hint.hidden, false);
+    assert.equal(thumb.style.height, '96px');
+
+    const ptr = (target, type, y) => {
+        const e = new page.window.Event(type, { bubbles: true });
+        Object.assign(e, { clientX: 5, clientY: y, pointerId: 1 });
+        target.dispatchEvent(e);
+    };
+    ptr(thumb, 'pointerdown', 10);
+    ptr(scrollbar, 'pointermove', 106);
+    ptr(scrollbar, 'pointerup', 106);
+    assert.equal(scrollTop, 200);
+    assert.equal(hint.hidden, true);
+});

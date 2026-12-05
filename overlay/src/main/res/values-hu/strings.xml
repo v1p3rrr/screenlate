@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Szerkesztés folytatása</string>
     <string name="audio_editor_discard">Jegyzet elvetése</string>
     <string name="audio_editor_silence_title">Csend keresése</string>
+    <string name="audio_editor_silence_params">Csendkeresés beállításai</string>
     <string name="audio_editor_min_pause">Minimális szünet, mp</string>
     <string name="audio_editor_edge_margin">Margó a széleken, ms</string>
     <string name="audio_editor_save">Mentés</string>

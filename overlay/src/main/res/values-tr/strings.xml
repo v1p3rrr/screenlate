@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Düzenlemeye devam et</string>
     <string name="audio_editor_discard">Notu iptal et</string>
     <string name="audio_editor_silence_title">Sessizlik arama</string>
+    <string name="audio_editor_silence_params">Sessizlik arama ayarları</string>
     <string name="audio_editor_min_pause">En kısa duraklama, sn</string>
     <string name="audio_editor_edge_margin">Her kenardaki pay, ms</string>
     <string name="audio_editor_save">Kaydet</string>

@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Continua modifica</string>
     <string name="audio_editor_discard">Annulla nota</string>
     <string name="audio_editor_silence_title">Ricerca silenzi</string>
+    <string name="audio_editor_silence_params">Impostazioni ricerca silenzi</string>
     <string name="audio_editor_min_pause">Pausa minima, s</string>
     <string name="audio_editor_edge_margin">Margine su ciascun bordo, ms</string>
     <string name="audio_editor_save">Salva</string>

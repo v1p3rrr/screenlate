@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Continuar edição</string>
     <string name="audio_editor_discard">Cancelar nota</string>
     <string name="audio_editor_silence_title">Busca de silêncio</string>
+    <string name="audio_editor_silence_params">Configurações da busca de silêncio</string>
     <string name="audio_editor_min_pause">Pausa mínima, s</string>
     <string name="audio_editor_edge_margin">Margem em cada borda, ms</string>
     <string name="audio_editor_save">Salvar</string>

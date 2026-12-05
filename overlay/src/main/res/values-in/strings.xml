@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Lanjutkan penyuntingan</string>
     <string name="audio_editor_discard">Batalkan catatan</string>
     <string name="audio_editor_silence_title">Pencarian keheningan</string>
+    <string name="audio_editor_silence_params">Pengaturan pencarian keheningan</string>
     <string name="audio_editor_min_pause">Jeda minimum, dtk</string>
     <string name="audio_editor_edge_margin">Batas di setiap tepi, md</string>
     <string name="audio_editor_save">Simpan</string>

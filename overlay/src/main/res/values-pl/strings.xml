@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Kontynuuj edycję</string>
     <string name="audio_editor_discard">Anuluj notatkę</string>
     <string name="audio_editor_silence_title">Wyszukiwanie ciszy</string>
+    <string name="audio_editor_silence_params">Ustawienia wyszukiwania ciszy</string>
     <string name="audio_editor_min_pause">Minimalna pauza, s</string>
     <string name="audio_editor_edge_margin">Margines na krawędziach, ms</string>
     <string name="audio_editor_save">Zapisz</string>

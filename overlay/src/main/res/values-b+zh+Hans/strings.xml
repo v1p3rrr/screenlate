@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">继续编辑</string>
     <string name="audio_editor_discard">取消笔记</string>
     <string name="audio_editor_silence_title">静音检测</string>
+    <string name="audio_editor_silence_params">静音检测设置</string>
     <string name="audio_editor_min_pause">最小停顿，秒</string>
     <string name="audio_editor_edge_margin">边缘保留边距，毫秒</string>
     <string name="audio_editor_save">保存</string>

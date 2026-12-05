@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Tiếp tục chỉnh sửa</string>
     <string name="audio_editor_discard">Hủy ghi chú</string>
     <string name="audio_editor_silence_title">Tìm khoảng lặng</string>
+    <string name="audio_editor_silence_params">Cài đặt tìm khoảng lặng</string>
     <string name="audio_editor_min_pause">Khoảng dừng tối thiểu, giây</string>
     <string name="audio_editor_edge_margin">Khoảng đệm mỗi rìa, ms</string>
     <string name="audio_editor_save">Lưu</string>

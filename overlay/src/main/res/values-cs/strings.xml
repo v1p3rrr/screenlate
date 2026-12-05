@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Pokračovat v úpravách</string>
     <string name="audio_editor_discard">Zrušit poznámku</string>
     <string name="audio_editor_silence_title">Hledání ticha</string>
+    <string name="audio_editor_silence_params">Nastavení hledání ticha</string>
     <string name="audio_editor_min_pause">Minimální pauza, s</string>
     <string name="audio_editor_edge_margin">Okraj na každé straně, ms</string>
     <string name="audio_editor_save">Uložit</string>

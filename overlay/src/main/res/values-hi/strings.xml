@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">संपादन जारी रखें</string>
     <string name="audio_editor_discard">नोट रद्द करें</string>
     <string name="audio_editor_silence_title">विराम खोजें</string>
+    <string name="audio_editor_silence_params">मौन खोज सेटिंग्स</string>
     <string name="audio_editor_min_pause">न्यूनतम विराम, सेकंड</string>
     <string name="audio_editor_edge_margin">प्रत्येक किनारे पर मार्जिन, मिलीसेकंड</string>
     <string name="audio_editor_save">सहेजें</string>

@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">Συνέχεια επεξεργασίας</string>
     <string name="audio_editor_discard">Ακύρωση σημείωσης</string>
     <string name="audio_editor_silence_title">Αναζήτηση σιγής</string>
+    <string name="audio_editor_silence_params">Ρυθμίσεις αναζήτησης σιγής</string>
     <string name="audio_editor_min_pause">Ελάχιστη παύση, δευτ.</string>
     <string name="audio_editor_edge_margin">Περιθώριο σε κάθε άκρο, ms</string>
     <string name="audio_editor_save">Αποθήκευση</string>

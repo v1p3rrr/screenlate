@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">متابعة التحرير</string>
     <string name="audio_editor_discard">إلغاء الملاحظة</string>
     <string name="audio_editor_silence_title">البحث عن الصمت</string>
+    <string name="audio_editor_silence_params">إعدادات البحث عن الصمت</string>
     <string name="audio_editor_min_pause">الحد الأدنى للتوقف، ث</string>
     <string name="audio_editor_edge_margin">الهامش عند كل طرف، م ث</string>
     <string name="audio_editor_save">حفظ</string>

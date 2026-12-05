@@ -4737,3 +4737,29 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
   tasks (26 executed, 1,386 up-to-date). XML totals are 231 core-Anki, 136 core-media, 354 overlay and 291 app cases with no
   failures or errors; page scripts pass 247/247. Receipts: `final-full-gates-complete.log` and `final-page-tests.log` under
   ignored `testdata/local-research/audio-final-local-2026-11-26/`.
+
+
+## Audio editor scrollability, toast & handle polish (`codex/sentence-audio-recording`, 2026-12-05)
+
+- Merged `exp/video-auto-pause` (`e476684e`) cleanly into `codex/sentence-audio-recording` (`5cbd6e7a`, fast-forward).
+- Updated compact portrait audio-editor host height to `60%` of available height (`PopupPlacement.audioEditorSize`),
+  removed `<details>` collapse around Cut / Find silence / Silence parameters / Undo so all actions render inline inside
+  `.sl-editor-body`, compacted pinned bottom rows with a top border separating `.sl-controls-row`, added permanent draggable
+  `.sl-scrollbar` + `.sl-scroll-hint`, thinned `.sl-boundary` (`14 px`) and `.sl-cut-edge` (`11 px`) visual handles while
+  retaining ~44 px hit targets via `::after`, added 450 ms long-press tooltips (`#sl-tooltip`) on `.sl-icon` buttons
+  including disabled Undo (`aria-disabled="true"`), and made refresh/packet-limit toasts auto-dismiss (`3500 ms`) and
+  tap-dismissible.
+- Verification (`Screenlate_API30_x86`):
+  - `AudioEditorTouchTest`: `1/1` passed in `10.202 s` (covers inline `#sl-tools`, disabled Undo long-press tooltip,
+    `#sl-scrollbar` / `#sl-scroll-hint` visibility and scroll updates, wave/seek-track gestures, Cut/Undo). Visually inspected
+    `touch-compact.png`, `touch-expanded.png`, `touch-landscape-compact.png`, and `touch-compact-scroll.png`.
+  - `AudioEditorResizeTest`: `1/1` passed in `0.597 s` (updated stale `additions == 2` assertion to `1` since
+    `hideOnOutsideTap == false` omits `outsideCatcher`).
+  - `AudioEditorDeviceTest`: `4/4` passed in `22.308 s` (paced `QuietThenSpeechSource` in real time against `origin` so
+    `PcmStorageCoordinator`'s `SUSPEND_GAP_NANOS = 5 s` gate does not seal the scan before speech arrives).
+  - Test package `com.vpr.screenlate.overlay.test` uninstalled and `Screenlate_API30_x86` powered off after inspection.
+- Verification (host): `npm --prefix scripts/page-tests test` passed `256/256`; Gradle
+  `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease`
+  passed (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152,
+  `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped],
+  `dictionary:engine-hoshidicts` 27, `overlay` 379; 0 failures/errors).

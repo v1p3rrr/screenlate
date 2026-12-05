@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">Keep editing</string>
     <string name="audio_editor_discard">Cancel note</string>
     <string name="audio_editor_silence_title">Silence search</string>
+    <string name="audio_editor_silence_params">Silence search settings</string>
     <string name="audio_editor_min_pause">Minimum pause, s</string>
     <string name="audio_editor_edge_margin">Margin at each edge, ms</string>
     <string name="audio_editor_save">Save</string>

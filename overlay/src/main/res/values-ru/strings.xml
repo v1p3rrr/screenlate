@@ -153,6 +153,7 @@
     <string name="audio_editor_keep_editing">Продолжить редактирование</string>
     <string name="audio_editor_discard">Отменить карточку</string>
     <string name="audio_editor_silence_title">Поиск тишины</string>
+    <string name="audio_editor_silence_params">Параметры поиска тишины</string>
     <string name="audio_editor_min_pause">Минимальная пауза, с</string>
     <string name="audio_editor_edge_margin">Запас с каждой стороны, мс</string>
     <string name="audio_editor_save">Сохранить</string>

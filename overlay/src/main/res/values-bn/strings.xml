@@ -152,6 +152,7 @@
     <string name="audio_editor_keep_editing">সম্পাদনা চালিয়ে যান</string>
     <string name="audio_editor_discard">নোট বাতিল করুন</string>
     <string name="audio_editor_silence_title">নীরবতা অনুসন্ধান</string>
+    <string name="audio_editor_silence_params">নীরবতা অনুসন্ধানের সেটিংস</string>
     <string name="audio_editor_min_pause">ন্যূনতম বিরতি, সেকেন্ড</string>
     <string name="audio_editor_edge_margin">প্রতিটি প্রান্তের মার্জিন, মিলিসেকেন্ড</string>
     <string name="audio_editor_save">সংরক্ষণ</string>

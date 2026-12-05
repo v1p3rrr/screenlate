@@ -41,7 +41,7 @@ object PopupPlacement {
     }
 
     /**
-     * Size for the sentence audio editor overlay: taller than the dictionary popup in portrait (55% compact, 88% when
+     * Size for the sentence audio editor overlay: taller than the dictionary popup in portrait (60% compact, 88% when
      * expanded) and wider in landscape (up to 75% / 90% of screen, capped proportionally above [maxWidth]) so the
      * overview bar, waveform, and controls fit without horizontal cramping.
      */
@@ -56,7 +56,7 @@ object PopupPlacement {
                 height = screen.height * heightFraction,
             )
         }
-        val heightFraction = if (expanded) 0.88f else 0.55f
+        val heightFraction = if (expanded) 0.88f else 0.60f
         val portraitCap = if (expanded) maxWidth * 1.15f else maxWidth
         val widthFraction = if (expanded) 0.92f else WIDTH_FRACTION
         return Size(
