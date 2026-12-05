@@ -13,7 +13,7 @@ class TipsCatalogTest {
         assertThat(withoutAudio).hasSize(3)
         assertThat(withoutAudio[0].items).hasSize(5)
         assertThat(withoutAudio[1].items).hasSize(8)
-        assertThat(withoutAudio[2].items).hasSize(6)
+        assertThat(withoutAudio[2].items).hasSize(7)
         assertThat(withoutAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body,
             R.string.tips_popup_anki_hold_body,
@@ -26,7 +26,7 @@ class TipsCatalogTest {
         assertThat(withAudio).hasSize(3)
         assertThat(withAudio[0].items).hasSize(5)
         assertThat(withAudio[1].items).hasSize(8)
-        assertThat(withAudio[2].items).hasSize(7)
+        assertThat(withAudio[2].items).hasSize(8)
         assertThat(withAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body_audio,
             R.string.tips_popup_anki_hold_body_audio,
