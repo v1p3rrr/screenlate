@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">Continuă editarea</string>
     <string name="audio_editor_discard">Anulează nota</string>
     <string name="audio_editor_silence_title">Căutare liniște</string>
+    <string name="audio_editor_silence_params">Setări căutare liniște</string>
     <string name="audio_editor_min_pause">Pauză minimă, s</string>
     <string name="audio_editor_edge_margin">Margine la fiecare capăt, ms</string>
     <string name="audio_editor_save">Salvează</string>

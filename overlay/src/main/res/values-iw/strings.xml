@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">להמשיך בעריכה</string>
     <string name="audio_editor_discard">ביטול הרשומה</string>
     <string name="audio_editor_silence_title">חיפוש שקט</string>
+    <string name="audio_editor_silence_params">הגדרות חיפוש שקט</string>
     <string name="audio_editor_min_pause">הפסקה מזערית, שנ\'</string>
     <string name="audio_editor_edge_margin">שוליים בכל קצה, מ\"ש</string>
     <string name="audio_editor_save">שמירה</string>

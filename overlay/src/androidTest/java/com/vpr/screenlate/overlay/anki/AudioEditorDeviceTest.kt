@@ -341,9 +341,11 @@ class AudioEditorDeviceTest {
             if (frame == quietFrames) speech.await()
             if (frame == quietFrames + sampleRate) stopped.await()
             if (stopping.get()) return -1
-            Thread.sleep(5)
             val end = if (frame < quietFrames) quietFrames else quietFrames + sampleRate
             val frames = minOf(length / 2L, end - frame).toInt()
+            val targetNanos = origin + (frame + frames) * 1_000_000_000L / sampleRate
+            val sleepMillis = (targetNanos - SystemClock.elapsedRealtimeNanos()) / 1_000_000L
+            if (sleepMillis > 0) Thread.sleep(sleepMillis)
             for (i in 0 until frames) {
                 val value = if (frame < quietFrames) 0 else (sin(2 * PI * 440 * frame / sampleRate) * 10000).toInt()
                 buffer[offset + i * 2] = value.toByte()

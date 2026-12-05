@@ -161,6 +161,7 @@
     <string name="audio_editor_keep_editing">Weiter bearbeiten</string>
     <string name="audio_editor_discard">Karte verwerfen</string>
     <string name="audio_editor_silence_title">Stillesuche</string>
+    <string name="audio_editor_silence_params">Einstellungen für die Stillesuche</string>
     <string name="audio_editor_min_pause">Minimale Pause, s</string>
     <string name="audio_editor_edge_margin">Randabstand, ms</string>
     <string name="audio_editor_save">Speichern</string>

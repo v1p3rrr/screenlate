@@ -617,3 +617,4 @@ Changelog:
   No owner collection accessed; test package removed and owned silent AVD powered off.
 
 Changelog: 2026-11-24 — approved touch repair implemented; product defaults unchanged; music deferred.
+Changelog: 2026-12-05 — merged `exp/video-auto-pause` into `codex/sentence-audio-recording`; owner-approved editor UX polish (60% compact portrait height, inline non-collapsible edit tools, compact separated footer rows, permanent draggable scrollbar + bottom scroll cue, thinner waveform handles with ~44 px hit targets, long-press icon tooltips, auto-dismissing Refresh toast).
