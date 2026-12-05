@@ -71,6 +71,15 @@ var AudioEditor = (() => {
     let toastTimeout = null;
     let tooltipTimeout = null;
     let suppressClickButton = null;
+    let lastFitWidth = 0;
+    let lastFitHeight = 0;
+    let awaitingHostResize = false;
+    let resizeSettleTimeout = null;
+
+    function resetFitCache() {
+        lastFitWidth = 0;
+        lastFitHeight = 0;
+    }
 
     function escapeHtml(value) {
         return String(value === null || value === undefined ? '' : value)
@@ -165,23 +174,25 @@ var AudioEditor = (() => {
 
     function send(action, payload = {}) {
         if (!state.isOpen || (!window.ScreenlateBridge || !window.ScreenlateBridge.onAudioEditorCommand)) return false;
-        if (['exporting', 'opening'].includes(state.phase) && !['ready', 'cancel', 'without', 'expand', 'collapse', 'drag'].includes(action)) return false;
+        const presentationActions = ['expand', 'collapse', 'drag', 'fit'];
+        if (['exporting', 'opening'].includes(state.phase) && !['ready', 'cancel', 'without', ...presentationActions].includes(action)) return false;
         const needsEdit = ['edit', 'play', 'seek', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action);
         const edit = needsEdit ? {
             selection: [Math.round(state.a), Math.round(state.b)],
             exclusions: normalizedCuts().map(c => c.map(Math.round)),
             cursor: Math.round(state.cursor), mode: state.mode,
         } : {};
+        const seq = presentationActions.includes(action) ? state.sequence : ++state.sequence;
         const packet = JSON.stringify({
-            operation: state.operation, sequence: ++state.sequence, sourceRevision: state.sourceRevision,
+            operation: state.operation, sequence: seq, sourceRevision: state.sourceRevision,
             action, ...edit, ...payload,
         });
         if (packet.length > 65000) {
             showMessage(labelOf('audio_editor_export_failed', 'Could not export the recording. Adjust the selection or cuts and try again.'), true);
             return false;
         }
-        if (['play', 'seek', 'pause', 'edit', 'save'].includes(action)) state.previewSequence = state.sequence;
-        if (['ready', 'edit', 'play', 'seek', 'pause', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action)) state.initialSequence = state.sequence;
+        if (['play', 'seek', 'pause', 'edit', 'save'].includes(action)) state.previewSequence = seq;
+        if (['ready', 'edit', 'play', 'seek', 'pause', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action)) state.initialSequence = seq;
         ScreenlateBridge.onAudioEditorCommand(packet);
         return true;
     }
@@ -376,7 +387,7 @@ var AudioEditor = (() => {
 
     function drawWave(svg, overview) {
         const w = svg.clientWidth || (overview ? 340 : 340);
-        const h = overview ? 34 : 112;
+        const h = overview ? 34 : 94;
         const start = state.sourceStart !== undefined ? state.sourceStart : 0;
         const end = state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames;
         const from = overview ? start : state.view;
@@ -429,7 +440,7 @@ var AudioEditor = (() => {
                 const cutRight = Math.min(w, x(c[1]));
                 if (cutRight > cutLeft) {
                     html += `<rect x="${cutLeft}" y="3" width="${cutRight - cutLeft}" height="88" fill="#ffe0e5" opacity="0.85"/>`;
-                    html += `<line x1="${cutLeft}" x2="${cutRight}" y1="26" y2="70" stroke="#b33b4a" stroke-width="1.5"/>`;
+                    html += `<line x1="${cutLeft}" x2="${cutRight}" y1="25" y2="69" stroke="#b33b4a" stroke-width="1.5"/>`;
                 }
             }
             for (const s of state.suggestions) {
@@ -443,12 +454,12 @@ var AudioEditor = (() => {
 
         if (state.scanFrame >= from && state.scanFrame <= from + span) {
             const markerX = x(state.scanFrame);
-            html += `<line x1="${markerX}" x2="${markerX}" y1="0" y2="${overview ? h : 91}" stroke="#99630b" stroke-width="2"/>`;
+            html += `<line x1="${markerX}" x2="${markerX}" y1="0" y2="${overview ? h : 94}" stroke="#99630b" stroke-width="2"/>`;
         }
 
         if (!overview && state.cursor >= from && state.cursor <= from + span) {
             const curX = x(state.cursor);
-            html += `<line x1="${curX}" x2="${curX}" y1="0" y2="106" stroke="var(--fg)" stroke-width="1.5"/>`;
+            html += `<line x1="${curX}" x2="${curX}" y1="0" y2="94" stroke="var(--fg)" stroke-width="1.5"/>`;
         }
 
         svg.innerHTML = html;
@@ -632,7 +643,99 @@ var AudioEditor = (() => {
         if (waveSvg) drawWave(waveSvg, false);
 
         updateScrollbar();
-        requestAnimationFrame(updateScrollbar);
+        reportPreferredSize();
+        requestAnimationFrame(() => {
+            updateScrollbar();
+            reportPreferredSize();
+        });
+    }
+
+    function rowIntrinsicWidth(row) {
+        if (!row || row.hidden || typeof getComputedStyle !== 'function') return 0;
+        const rs = getComputedStyle(row);
+        if (rs.display === 'none') return 0;
+        let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0);
+        let count = 0;
+        for (const child of row.children) {
+            if (child.hidden) continue;
+            const cs = getComputedStyle(child);
+            if (cs.display === 'none') continue;
+            let w;
+            if (child.classList.contains('sl-head-titles')) {
+                const titleEl = document.getElementById('sl-editor-title');
+                w = titleEl ? Math.min(180, Math.max(120, titleEl.scrollWidth || 0)) : 140;
+            } else {
+                w = child.getBoundingClientRect().width;
+            }
+            sum += w;
+            if (count > 0) {
+                const ml = parseFloat(cs.marginLeft) || 0;
+                sum += child.classList.contains('sl-push') ? 14 : Math.max(ml, 6);
+            }
+            count++;
+        }
+        return sum;
+    }
+
+    function measurePreferredSize() {
+        if (!editor || editor.hidden || !state.isOpen || state.collapsed || typeof getComputedStyle !== 'function') return null;
+        const card = editor.closest('.card');
+        const cardStyle = card ? getComputedStyle(card) : null;
+        const borderX = cardStyle ? ((parseFloat(cardStyle.borderLeftWidth) || 0) + (parseFloat(cardStyle.borderRightWidth) || 0)) : 0;
+        const borderY = cardStyle ? ((parseFloat(cardStyle.borderTopWidth) || 0) + (parseFloat(cardStyle.borderBottomWidth) || 0)) : 0;
+
+        const content = document.getElementById('sl-editor-content');
+        const head = document.getElementById('sl-editor-head');
+        const controls = document.querySelector('.sl-controls-row');
+        const refresh = document.querySelector('.sl-refresh-row');
+        const footer = document.querySelector('.sl-editor-footer');
+        if (!content || !head) return null;
+
+        const cs = getComputedStyle(content);
+        const contentPadX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const contentPadY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+
+        let first = null;
+        let last = null;
+        for (const child of content.children) {
+            if (child.hidden || getComputedStyle(child).display === 'none') continue;
+            const r = child.getBoundingClientRect();
+            if (r.height <= 0) continue;
+            if (!first) first = r;
+            last = r;
+        }
+        const bodyInnerHeight = first && last ? (last.bottom - first.top) : 0;
+        if (!(bodyInnerHeight > 0)) return null;
+
+        let totalHeight = borderY + head.getBoundingClientRect().height + contentPadY + bodyInnerHeight;
+        for (const bar of [controls, refresh, footer]) {
+            if (bar && !bar.hidden && getComputedStyle(bar).display !== 'none') {
+                totalHeight += bar.getBoundingClientRect().height;
+            }
+        }
+
+        const editTools = document.querySelector('.sl-edit-tools');
+        const suggestions = document.getElementById('sl-suggestions');
+        const totalWidth = borderX + Math.max(
+            rowIntrinsicWidth(head),
+            rowIntrinsicWidth(controls),
+            rowIntrinsicWidth(refresh),
+            rowIntrinsicWidth(footer),
+            editTools ? rowIntrinsicWidth(editTools) + contentPadX : 0,
+            suggestions && !suggestions.hidden ? rowIntrinsicWidth(suggestions) + contentPadX : 0,
+        );
+        if (!(totalWidth > 0 && totalHeight > 0)) return null;
+        return { width: Math.ceil(totalWidth) + 4, height: Math.ceil(totalHeight) + 2 };
+    }
+
+    function reportPreferredSize() {
+        if (awaitingHostResize) return;
+        const size = measurePreferredSize();
+        if (!size) return;
+        if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
+        lastFitWidth = size.width;
+        lastFitHeight = size.height;
+        send('fit', size);
     }
 
     function labelOf(key, fallback) {
@@ -747,6 +850,10 @@ var AudioEditor = (() => {
     function open(data) {
         hideMessage();
         hideTooltip();
+        resetFitCache();
+        awaitingHostResize = false;
+        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+        resizeSettleTimeout = null;
         suppressClickButton = null;
         gestureRevision++;
         state.isOpen = true;
@@ -911,7 +1018,99 @@ var AudioEditor = (() => {
         if (waveSvg) drawWave(waveSvg, false);
 
         updateScrollbar();
-        requestAnimationFrame(updateScrollbar);
+        reportPreferredSize();
+        requestAnimationFrame(() => {
+            updateScrollbar();
+            reportPreferredSize();
+        });
+    }
+
+    function rowIntrinsicWidth(row) {
+        if (!row || row.hidden || typeof getComputedStyle !== 'function') return 0;
+        const rs = getComputedStyle(row);
+        if (rs.display === 'none') return 0;
+        let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0);
+        let count = 0;
+        for (const child of row.children) {
+            if (child.hidden) continue;
+            const cs = getComputedStyle(child);
+            if (cs.display === 'none') continue;
+            let w;
+            if (child.classList.contains('sl-head-titles')) {
+                const titleEl = document.getElementById('sl-editor-title');
+                w = titleEl ? Math.min(180, Math.max(120, titleEl.scrollWidth || 0)) : 140;
+            } else {
+                w = child.getBoundingClientRect().width;
+            }
+            sum += w;
+            if (count > 0) {
+                const ml = parseFloat(cs.marginLeft) || 0;
+                sum += child.classList.contains('sl-push') ? 14 : Math.max(ml, 6);
+            }
+            count++;
+        }
+        return sum;
+    }
+
+    function measurePreferredSize() {
+        if (!editor || editor.hidden || !state.isOpen || state.collapsed || typeof getComputedStyle !== 'function') return null;
+        const card = editor.closest('.card');
+        const cardStyle = card ? getComputedStyle(card) : null;
+        const borderX = cardStyle ? ((parseFloat(cardStyle.borderLeftWidth) || 0) + (parseFloat(cardStyle.borderRightWidth) || 0)) : 0;
+        const borderY = cardStyle ? ((parseFloat(cardStyle.borderTopWidth) || 0) + (parseFloat(cardStyle.borderBottomWidth) || 0)) : 0;
+
+        const content = document.getElementById('sl-editor-content');
+        const head = document.getElementById('sl-editor-head');
+        const controls = document.querySelector('.sl-controls-row');
+        const refresh = document.querySelector('.sl-refresh-row');
+        const footer = document.querySelector('.sl-editor-footer');
+        if (!content || !head) return null;
+
+        const cs = getComputedStyle(content);
+        const contentPadX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+        const contentPadY = (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0);
+
+        let first = null;
+        let last = null;
+        for (const child of content.children) {
+            if (child.hidden || getComputedStyle(child).display === 'none') continue;
+            const r = child.getBoundingClientRect();
+            if (r.height <= 0) continue;
+            if (!first) first = r;
+            last = r;
+        }
+        const bodyInnerHeight = first && last ? (last.bottom - first.top) : 0;
+        if (!(bodyInnerHeight > 0)) return null;
+
+        let totalHeight = borderY + head.getBoundingClientRect().height + contentPadY + bodyInnerHeight;
+        for (const bar of [controls, refresh, footer]) {
+            if (bar && !bar.hidden && getComputedStyle(bar).display !== 'none') {
+                totalHeight += bar.getBoundingClientRect().height;
+            }
+        }
+
+        const editTools = document.querySelector('.sl-edit-tools');
+        const suggestions = document.getElementById('sl-suggestions');
+        const totalWidth = borderX + Math.max(
+            rowIntrinsicWidth(head),
+            rowIntrinsicWidth(controls),
+            rowIntrinsicWidth(refresh),
+            rowIntrinsicWidth(footer),
+            editTools ? rowIntrinsicWidth(editTools) + contentPadX : 0,
+            suggestions && !suggestions.hidden ? rowIntrinsicWidth(suggestions) + contentPadX : 0,
+        );
+        if (!(totalWidth > 0 && totalHeight > 0)) return null;
+        return { width: Math.ceil(totalWidth) + 4, height: Math.ceil(totalHeight) + 2 };
+    }
+
+    function reportPreferredSize() {
+        if (awaitingHostResize) return;
+        const size = measurePreferredSize();
+        if (!size) return;
+        if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
+        lastFitWidth = size.width;
+        lastFitHeight = size.height;
+        send('fit', size);
     }
 
     function setPlaying(isPlaying) {
@@ -936,6 +1135,10 @@ var AudioEditor = (() => {
     function close() {
         hideMessage();
         hideTooltip();
+        resetFitCache();
+        awaitingHostResize = false;
+        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+        resizeSettleTimeout = null;
         suppressClickButton = null;
         if (waveformFrame !== null) cancelAnimationFrame(waveformFrame);
         waveformFrame = null;
@@ -1290,6 +1493,14 @@ var AudioEditor = (() => {
         bind('sl-action-expand', 'click', () => {
             state.expanded = !state.expanded;
             state.collapsed = false;
+            resetFitCache();
+            awaitingHostResize = true;
+            if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+            resizeSettleTimeout = setTimeout(() => {
+                resizeSettleTimeout = null;
+                awaitingHostResize = false;
+                if (state.isOpen && !state.collapsed) reportPreferredSize();
+            }, 150);
             send('expand', { expanded: state.expanded });
             render();
         });
@@ -1473,7 +1684,13 @@ var AudioEditor = (() => {
     }
 
     initListeners();
-    window.addEventListener('resize', () => { gestureRevision++; if (state.isOpen) render(); });
+    window.addEventListener('resize', () => {
+        gestureRevision++;
+        awaitingHostResize = false;
+        if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
+        resizeSettleTimeout = null;
+        if (state.isOpen) render();
+    });
 
     return {
         open,

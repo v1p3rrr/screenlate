@@ -107,7 +107,15 @@ class AudioEditorTouchTest {
                     Box(50f,50f,100f,100f), null, Box(0f,0f,metrics.widthPixels.toFloat(),metrics.heightPixels.toFloat()), metrics.widthPixels.toFloat())
                 popup.enterAudioEditor()
                 popup.page.audioEditorActions = object : LookupPage.AudioEditorActions {
-                    override fun onAudioEditorCommand(payload: String) { commands += JSONObject(payload).getString("action") }
+                    override fun onAudioEditorCommand(payload: String) {
+                        val obj = JSONObject(payload)
+                        val action = obj.getString("action")
+                        commands += action
+                        if (action == "fit") {
+                            val d = context.resources.displayMetrics.density
+                            popup.fitAudioEditor(obj.getDouble("width").toFloat() * d, obj.getDouble("height").toFloat() * d)
+                        }
+                    }
                 }
                 popup.page.openAudioEditor("""{"operation":"touch","totalFrames":2880000,"selection":[960000,1200000],"overviewSummary":[0.2,0.7,0.3,0.8]}""")
             }
@@ -176,12 +184,16 @@ class AudioEditorTouchTest {
             withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(true) }
             until("innerHeight > $compactInnerHeight")
             delay(300)
+            val expandedInnerHeight = js("innerHeight").toInt()
+            val screenHeightDp = context.resources.displayMetrics.heightPixels / landscapeDensity
+            assertThat(expandedInnerHeight.toFloat()).isLessThan(screenHeightDp * 0.85f)
+            val portraitWidth = js("innerWidth").toInt()
             snapshot("touch-expanded.png")
             withContext(Dispatchers.Main) {
                 popup.setAudioEditorExpanded(false)
                 popup.relayout(Box(0f, 0f, 800f * landscapeDensity, 360f * landscapeDensity), 420f * landscapeDensity)
             }
-            until("innerWidth > 450")
+            until("innerWidth > $portraitWidth && innerWidth <= 570")
             js("document.querySelector('.sl-editor-content').scrollTop=0; true")
             delay(200)
             val landscapeGeometry = js("JSON.stringify((()=>{const wave=document.querySelector('.sl-wave-wrap').getBoundingClientRect(),range=document.querySelector('.sl-range-summary').getBoundingClientRect(),body=document.querySelector('.sl-editor-content').getBoundingClientRect();return {wave:{top:wave.top,bottom:wave.bottom,height:wave.height},range:{top:range.top,bottom:range.bottom},body:{top:body.top,bottom:body.bottom,height:body.height},viewport:[innerWidth,innerHeight],scroll:document.querySelector('.sl-editor-content').scrollTop}})())")

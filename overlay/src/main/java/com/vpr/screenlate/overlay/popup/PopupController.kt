@@ -61,6 +61,9 @@ class PopupController(
     private var lastMaxWidth: Float = 0f
     private var isExpanded: Boolean = false
     private var isCollapsed: Boolean = false
+    private var preferredEditorWidth: Float? = null
+    private var preferredEditorHeight: Float? = null
+    private var hasDraggedEditor: Boolean = false
     private var unregisterEditorBack: (() -> Unit)? = null
     private var editorBackGeneration = 0
 
@@ -277,6 +280,8 @@ class PopupController(
         if (!visible) return
         if (isAudioEditorActive) {
             normalBounds = lastWord?.let { place(it, null, screen, maxWidth) }
+            preferredEditorWidth = null
+            preferredEditorHeight = null
             if (isCollapsed) setAudioEditorCollapsed(true) else setAudioEditorExpanded(isExpanded)
         } else {
             lastWord?.let { move(it, null, screen, maxWidth) }
@@ -357,17 +362,10 @@ class PopupController(
         }
         if (!visible) return true
         if (normalBounds == null) normalBounds = bounds
-        val screen = lastScreen ?: return true
-        val maxW = if (lastMaxWidth > 0f) lastMaxWidth else screen.width - edgeMargin * 2
-        val size = PopupPlacement.audioEditorSize(screen, maxW, expanded = false)
-        val x = screen.left + (screen.width - size.width) / 2f
-        val y = screen.top + (screen.height - size.height) / 2f
-        val editorBox = Box(x, y, x + size.width, y + size.height)
-        bounds = editorBox
-        setBounds(editorBox)
-        if (attached) {
-            windowManager.updateViewLayout(page.container, params)
-        }
+        preferredEditorWidth = null
+        preferredEditorHeight = null
+        hasDraggedEditor = false
+        applyAudioEditorBounds()
         return true
     }
 
@@ -381,6 +379,7 @@ class PopupController(
         val newLeft = (current.left + dx).coerceIn(minLeft, maxLeft)
         val newTop = (current.top + dy).coerceIn(minTop, maxTop)
         val newBounds = Box(newLeft, newTop, newLeft + current.width, newTop + current.height)
+        hasDraggedEditor = true
         bounds = newBounds
         setBounds(newBounds)
         if (visible && attached) {
@@ -388,18 +387,45 @@ class PopupController(
         }
     }
 
+    fun fitAudioEditor(widthPx: Float, heightPx: Float) {
+        if (!isAudioEditorActive || !visible || isCollapsed) return
+        preferredEditorWidth = widthPx
+        preferredEditorHeight = heightPx
+        applyAudioEditorBounds(onlyIfChangedByPx = 2)
+    }
+
     fun setAudioEditorExpanded(expanded: Boolean) {
         if (!visible || isCollapsed) return
+        if (isExpanded != expanded) {
+            preferredEditorWidth = null
+            preferredEditorHeight = null
+        }
         isExpanded = expanded
-        val screen = lastScreen ?: return
         if (normalBounds == null) normalBounds = bounds
+        applyAudioEditorBounds()
+    }
+
+    private fun applyAudioEditorBounds(onlyIfChangedByPx: Int = 0) {
+        val screen = lastScreen ?: return
         val maxW = if (lastMaxWidth > 0f) lastMaxWidth else screen.width - edgeMargin * 2
-        val size = PopupPlacement.audioEditorSize(screen, maxW, expanded = expanded)
-        val x = screen.left + (screen.width - size.width) / 2f
-        val y = screen.top + (screen.height - size.height) / 2f
-        val wideBox = Box(x, y, x + size.width, y + size.height)
-        bounds = wideBox
-        setBounds(wideBox)
+        val maxSize = PopupPlacement.audioEditorSize(screen, maxW, expanded = isExpanded)
+        val target = PopupPlacement.fitAudioEditor(
+            maxSize = maxSize,
+            screen = screen,
+            edgeMargin = edgeMargin,
+            currentBounds = bounds,
+            keepPosition = hasDraggedEditor,
+            preferredWidth = preferredEditorWidth,
+            preferredHeight = preferredEditorHeight,
+        )
+        if (onlyIfChangedByPx > 0 &&
+            kotlin.math.abs(target.width.roundToInt() - params.width) < onlyIfChangedByPx &&
+            kotlin.math.abs(target.height.roundToInt() - params.height) < onlyIfChangedByPx
+        ) {
+            return
+        }
+        bounds = target
+        setBounds(target)
         if (attached) {
             windowManager.updateViewLayout(page.container, params)
         }
@@ -430,6 +456,9 @@ class PopupController(
         isAudioEditorActive = false
         isExpanded = false
         isCollapsed = false
+        preferredEditorWidth = null
+        preferredEditorHeight = null
+        hasDraggedEditor = false
         normalBounds?.let {
             bounds = it
             setBounds(it)

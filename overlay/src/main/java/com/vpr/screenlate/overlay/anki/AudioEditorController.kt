@@ -65,6 +65,8 @@ private data class AudioEditorCommand(
     val collapsed: Boolean = false,
     val dx: Float = 0f,
     val dy: Float = 0f,
+    val width: Float = 0f,
+    val height: Float = 0f,
 )
 
 /** Android adapter for one owned editor operation; every page command carries its identity and source revision. */
@@ -364,6 +366,13 @@ class AudioEditorController(
                 if (command.dx.isFinite() && command.dy.isFinite()) {
                     val density = context.resources.displayMetrics.density
                     popupController.dragBy(command.dx * density, command.dy * density)
+                }
+                return
+            }
+            "fit" -> {
+                if (command.width.isFinite() && command.height.isFinite() && command.width > 0f && command.height > 0f) {
+                    val density = context.resources.displayMetrics.density
+                    popupController.fitAudioEditor(command.width * density, command.height * density)
                 }
                 return
             }

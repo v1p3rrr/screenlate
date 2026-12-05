@@ -41,28 +41,68 @@ object PopupPlacement {
     }
 
     /**
-     * Size for the sentence audio editor overlay: taller than the dictionary popup in portrait (60% compact, 88% when
-     * expanded) and wider in landscape (up to 75% / 90% of screen, capped proportionally above [maxWidth]) so the
-     * overview bar, waveform, and controls fit without horizontal cramping.
+     * Maximum bounds for the sentence audio editor overlay: taller than the dictionary popup in portrait (55% compact,
+     * 88% when expanded) and wider in landscape (up to 72% / 90% of screen, capped proportionally above [maxWidth]) so
+     * the overview bar, waveform, and controls fit without horizontal cramping. Compact landscape also sets
+     * [Size.minWidth] so the host can shrink horizontally to fit the active locale's buttons without wrapping.
      */
     fun audioEditorSize(screen: Box, maxWidth: Float, expanded: Boolean = false): Size {
         if (screen.width > screen.height) {
-            val widthFraction = if (expanded) 0.90f else 0.75f
+            val widthFraction = if (expanded) 0.90f else 0.72f
             val heightFraction = if (expanded) 0.95f else 0.90f
-            val landscapeCap = maxWidth * (if (expanded) 1.80f else 1.45f)
+            val landscapeCap = maxWidth * (if (expanded) 1.80f else 1.35f)
             val width = minOf(screen.width * widthFraction, landscapeCap)
+            val minWidth = if (expanded) width else minOf(width, maxOf(screen.width * 0.50f, maxWidth * 0.95f))
             return Size(
                 width = width,
                 height = screen.height * heightFraction,
+                minWidth = minWidth,
             )
         }
-        val heightFraction = if (expanded) 0.88f else 0.60f
+        val heightFraction = if (expanded) 0.88f else 0.55f
         val portraitCap = if (expanded) maxWidth * 1.15f else maxWidth
         val widthFraction = if (expanded) 0.92f else WIDTH_FRACTION
         return Size(
             width = minOf(screen.width * widthFraction, portraitCap),
             height = screen.height * heightFraction,
         )
+    }
+
+    /**
+     * Fits the audio editor window to its natural content dimensions within [maxSize] (using [Size.minWidth]..[Size.width]
+     * and up to [Size.height]), keeping a dragged window near [currentBounds] when [keepPosition] is true.
+     */
+    fun fitAudioEditor(
+        maxSize: Size,
+        screen: Box,
+        edgeMargin: Float,
+        currentBounds: Box? = null,
+        keepPosition: Boolean = false,
+        preferredWidth: Float? = null,
+        preferredHeight: Float? = null,
+    ): Box {
+        val width = if (preferredWidth != null && preferredWidth > 0f) {
+            preferredWidth.coerceIn(minOf(maxSize.minWidth, maxSize.width), maxSize.width)
+        } else {
+            maxSize.width
+        }
+        val height = if (preferredHeight != null && preferredHeight > 0f) {
+            preferredHeight.coerceIn(minOf(maxSize.height, maxSize.height * 0.25f), maxSize.height)
+        } else {
+            maxSize.height
+        }
+        if (keepPosition && currentBounds != null) {
+            val minLeft = screen.left + edgeMargin
+            val maxLeft = maxOf(minLeft, screen.right - edgeMargin - width)
+            val minTop = screen.top + edgeMargin
+            val maxTop = maxOf(minTop, screen.bottom - edgeMargin - height)
+            val left = currentBounds.left.coerceIn(minLeft, maxLeft)
+            val top = currentBounds.top.coerceIn(minTop, maxTop)
+            return Box(left, top, left + width, top + height)
+        }
+        val x = centered(screen.centerX, width, screen.left, screen.right)
+        val y = centered(screen.centerY, height, screen.top, screen.bottom)
+        return Box(x, y, x + width, y + height)
     }
 
     private const val WIDTH_FRACTION = 0.85f

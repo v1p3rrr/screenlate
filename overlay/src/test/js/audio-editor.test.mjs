@@ -134,7 +134,7 @@ test('resize redraws the waveform without replacing the draft, viewport or Ready
     const before = [AudioEditor.state.a, AudioEditor.state.b, AudioEditor.state.view, AudioEditor.state.width, AudioEditor.state.cursor];
     pixels = 600;
     page.window.dispatchEvent(new page.window.Event('resize'));
-    assert.equal(wave.getAttribute('viewBox'), '0 0 600 112');
+    assert.equal(wave.getAttribute('viewBox'), '0 0 600 94');
     assert.deepEqual([AudioEditor.state.a, AudioEditor.state.b, AudioEditor.state.view, AudioEditor.state.width, AudioEditor.state.cursor], before);
     assert.equal(AudioEditor.state.operation, 'rotation');
     assert.equal(commands.some(c => c.action === 'ready'), false);
@@ -724,4 +724,68 @@ test('custom draggable scrollbar and scroll hint track overflow and scroll posit
     ptr(scrollbar, 'pointerup', 106);
     assert.equal(scrollTop, 200);
     assert.equal(hint.hidden, true);
+});
+
+test('waveform viewBox matches trimmed frame height and fit measurement never bumps command sequence', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const editor = page.document.getElementById('audio-editor');
+    const content = page.document.getElementById('sl-editor-content');
+    const head = page.document.getElementById('sl-editor-head');
+    const controls = page.document.querySelector('.sl-controls-row');
+    const footer = page.document.querySelector('.sl-editor-footer');
+    const waveWrap = page.document.querySelector('.sl-wave-wrap');
+
+    head.getBoundingClientRect = () => ({ width: 320, height: 44, top: 0, bottom: 44 });
+    controls.getBoundingClientRect = () => ({ width: 320, height: 42, top: 0, bottom: 42 });
+    footer.getBoundingClientRect = () => ({ width: 320, height: 44, top: 0, bottom: 44 });
+    waveWrap.getBoundingClientRect = () => ({ width: 300, height: 112, top: 50, bottom: 162 });
+    for (const child of content.children) {
+        if (child !== waveWrap && !child.hidden) {
+            child.getBoundingClientRect = () => ({ width: 300, height: 24, top: 10, bottom: 34 });
+        }
+    }
+    const lastChild = [...content.children].at(-1);
+    lastChild.getBoundingClientRect = () => ({ width: 300, height: 30, top: 310, bottom: 340 });
+    waveWrap.getBoundingClientRect = () => ({ width: 300, height: 112, top: 10, bottom: 122 });
+
+    const fakeStyle = () => ({
+        display: 'flex',
+        paddingLeft: '12px',
+        paddingRight: '12px',
+        paddingTop: '10px',
+        paddingBottom: '12px',
+        borderLeftWidth: '1px',
+        borderRightWidth: '1px',
+        borderTopWidth: '1px',
+        borderBottomWidth: '1px',
+        marginLeft: '6px',
+    });
+    const origGetComputedStyle = page.window.getComputedStyle;
+    page.window.getComputedStyle = el => ({ ...origGetComputedStyle(el), ...fakeStyle(), display: el.hidden ? 'none' : 'flex' });
+    try {
+        AudioEditor.open({ operation: 'fit-seq', totalFrames: 480000, selection: [100000, 300000] });
+        const wave = page.document.getElementById('sl-wave');
+        assert.equal(wave.getAttribute('viewBox'), '0 0 340 94');
+        const fit = sent.find(c => c.action === 'fit');
+        assert.ok(fit);
+        assert.equal(fit.sequence, 0);
+        assert.ok(fit.height > 400);
+
+        const fitsBefore = sent.filter(c => c.action === 'fit').length;
+        tap(page.document.getElementById('sl-action-play'));
+        const play = sent.find(c => c.action === 'play');
+        assert.equal(play.sequence, 1);
+        // Same layout does not emit duplicate fit and never bumps sequence past play's sequence
+        assert.equal(sent.filter(c => c.action === 'fit').length, fitsBefore);
+        assert.equal(AudioEditor.state.sequence, 1);
+
+        // Expand defers fit until host resize arrives so stale compact dimensions are never sent
+        const seqBeforeExpand = sent.filter(c => c.action === 'fit').length;
+        tap(page.document.getElementById('sl-action-expand'));
+        assert.equal(sent.filter(c => c.action === 'fit').length, seqBeforeExpand);
+    } finally {
+        page.window.getComputedStyle = origGetComputedStyle;
+        editor.getBoundingClientRect = editor.getBoundingClientRect;
+    }
 });
