@@ -1,5 +1,16 @@
 # Status
 
+## Adaptive audio editor sizing & trimmed waveform frame (`codex/sentence-audio-recording`, 2026-12-05)
+
+- Committed owner-requested follow-up refinements in `4c393333`:
+  - Restored portrait compact height ceiling from `60%` back to `55%` in `PopupPlacement.audioEditorSize`.
+  - Shortened `.sl-wave` / `drawWave` (`h = 94`, CSS `.sl-wave-wrap`/`.sl-wave`: `112/94 px`, `88/70 px` at `421–520 px` for `:not(.sl-expanded)`, `64/46 px` at `<= 420 px`) so the bordered waveform ends symmetrically with `.sl-boundary` (`top: 4 px; bottom: 22 px`), removing empty slack inside `.sl-wave` while keeping the playhead dot directly below the frame.
+  - Replaced fixed editor height with adaptive content-fit sizing (`fit` command -> `PopupPlacement.fitAudioEditor` / `PopupController.fitAudioEditor`) up to each mode's height ceiling (`55%`/`88%` portrait, `90%`/`95%` landscape) in both compact and expanded states, and added locale-adaptive width sizing in compact landscape within `[max(50% screen, 95% maxWidth), min(72% screen, 135% maxWidth)]` (keeping `fit`/`expand`/`collapse`/`drag` sequence-neutral so edit/preview ACKs are never dropped).
+- **Verification on `codex/sentence-audio-recording` (`4c393333`):**
+  - Host: `assembleDebug`, `testDebugUnitTest` (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152, `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 380; 0 failures/errors), `lintDebug`, `assembleDebugAndroidTest`, `:app:lintVitalRelease` (`BUILD SUCCESSFUL` in 3m 43s), and `npm --prefix scripts/page-tests test` (`257/257`).
+  - API 30 emulator (`Screenlate_API30_x86`): `AudioEditorTouchTest` (`1/1`, `10.229 s` on final CSS via `am instrument`) passed and screenshots (`touch-compact.png`, `touch-compact-scroll.png`, `touch-expanded.png`, `touch-landscape-compact.png`) were visually inspected; `AudioEditorResizeTest` (`1/1`) and `AudioEditorDeviceTest` (`4/4`) passed (`22.744 s`) prior to the final `@media (min-height: 421px)` specificity fix; test package uninstalled and AVD powered off.
+- **Minified ARM64 Dev APK (`testdata/local-research/builds/dev-release-4c393333.gradle`, `"-Pscreenlate.diagnostics=true"`):** `testdata/local-research/builds/screenlate-dev-4c393333-min.apk`, `33,810,847` bytes, `com.vpr.screenlate.debug`, `Screenlate Dev`, `1.2.0-4c393333-min` (`arm64-v8a`, `application-debuggable`, diagnostics enabled), signer SHA-256 `3d48893b7563cfa738335edcd9bcd0f148e4d76ef4086511b6eefb2d4e7c3d22`, APK SHA-256 `0545846F7EE407FCA49D85B3B14023B31D7D54D739A12809794A8A7A6A460561`, R8 mapping `testdata/local-research/builds/screenlate-dev-4c393333-min.mapping.txt`.
+
 ## Merged `exp/video-auto-pause` + audio editor UI & scrollability fixes (`codex/sentence-audio-recording`, 2026-12-05)
 
 - Fast-forward merged `exp/video-auto-pause` (`e476684e`) into `codex/sentence-audio-recording` (`5cbd6e7a` -> `e476684e`), then committed UI/UX and test fixes in `e4f0cb59`:
