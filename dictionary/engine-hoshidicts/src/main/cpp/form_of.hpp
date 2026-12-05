@@ -9,6 +9,7 @@
 
 #include "hoshidicts/lookup.hpp"
 #include "hoshidicts/query.hpp"
+#include "japanese_lookup.hpp"
 
 namespace screenlate_form_of {
 
@@ -25,6 +26,7 @@ std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& 
 // without definitions goes, and the terms its lemmas name follow it with the matched text, the rule chain plus the
 // item's tags. A term already among the results keeps its place and is replaced only by a better match (longer matched
 // text, fewer text normalizations, shorter chain), so a word found by its reading or by deinflection stays as it was.
-std::vector<LookupResult> follow_form_of(const DictionaryQuery& query, std::vector<LookupResult> results);
+std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(
+    const DictionaryQuery& query, std::vector<screenlate_japanese::JapaneseLookupResult> results);
 
 }  // namespace screenlate_form_of

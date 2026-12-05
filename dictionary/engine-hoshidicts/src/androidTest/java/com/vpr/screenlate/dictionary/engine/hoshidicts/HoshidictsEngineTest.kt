@@ -86,6 +86,58 @@ class HoshidictsEngineTest {
     }
 
     @Test
+    fun collectsAlternativeJapaneseRuleChainsPerEntryAndLocalizesThem() = runTest {
+        val archive = zip(
+            "chains.zip",
+            "index.json" to """{"title":"Japanese Chains","revision":"1","format":3,"sourceLanguage":"ja"}""".toByteArray(),
+            "term_bank_1.json" to """
+                [
+                  ["来る","くる","","vk",0,["to come"],1,""],
+                  ["見る","みる","","v1",0,["to see"],2,""],
+                  ["切る","きる","","v5",0,["to cut"],3,""],
+                  ["着る","きる","","v1",0,["to wear"],4,""],
+                  ["食べる","たべる","","v1",0,["to eat"],5,""],
+                  ["くる","","non-lemma","",0,[["来る",["transliteration"]]],6,""],
+                  ["来る","","non-lemma","",0,[["来る",["form-a"]],["来る",["form-b"]]],7,""]
+                ]
+            """.trimIndent().toByteArray(),
+        )
+        val imported = engine.import(archive, File(root, "out"))
+        engine.load(DictionarySet(terms = listOf(imported.directory)))
+
+        // 来られる matches 来る (vk) as both passive and potential or passive.
+        val kuru = engine.lookup("来られる").single { it.term.expression == "来る" }
+        val kuruChains = listOf(kuru.trace) + kuru.otherTraces
+        assertThat(kuruChains.map { chain -> chain.map { it.name } })
+            .containsExactly(listOf("passive"), listOf("potential or passive"))
+        assertThat(kuruChains.flatten().map { it.label }.filter { it.isNotEmpty() }).hasSize(2)
+
+        // Multi-step chain: 食べてこられる -> 食べる through both passive and potential or passive.
+        val tabete = engine.lookup("食べてこられる").single { it.term.expression == "食べる" }
+        val tabeteChains = listOf(tabete.trace) + tabete.otherTraces
+        assertThat(tabeteChains.map { chain -> chain.map { it.name } })
+            .containsExactly(
+                listOf("passive", "-くる", "-て"),
+                listOf("potential or passive", "-くる", "-て"),
+            )
+
+        // Each entry keeps only chains valid for its own part of speech: 着られる matches 着る (v1) via
+        // potential or passive, while 切る (v5, same reading きる) is only reachable by passive.
+        val kirareru = engine.lookup("着られる")
+        assertThat(kirareru.single { it.term.expression == "着る" }.trace.map { it.name })
+            .containsExactly("potential or passive")
+        assertThat(kirareru.single { it.term.expression == "着る" }.otherTraces).isEmpty()
+        val mirareru = engine.lookup("見られる").single { it.term.expression == "見る" }
+        assertThat(mirareru.trace.map { it.name }).containsExactly("potential or passive")
+        assertThat(mirareru.otherTraces).isEmpty()
+
+        // Direct match keeps no rule chains at all (even when form-of entries point to it).
+        val direct = engine.lookup("来る").single()
+        assertThat(direct.trace).isEmpty()
+        assertThat(direct.otherTraces).isEmpty()
+    }
+
+    @Test
     fun followsFormOfEntriesToTheirLemmas() = runTest {
         val forms = engine.import(formOfDictionary(), File(root, "out"))
         engine.load(DictionarySet(terms = listOf(forms.directory)))
@@ -113,7 +165,12 @@ class HoshidictsEngineTest {
         val negative = engine.lookup("混ぜない").first()
         assertThat(negative.term.expression).isEqualTo("混ぜる")
         assertThat(negative.trace).isNotEmpty()
-        assertThat(negative.trace.map { it.name }).doesNotContain("imperfective negative")
+        assertThat((listOf(negative.trace) + negative.otherTraces).flatten().map { it.name })
+            .doesNotContain("imperfective negative")
+
+        // A word reached only through form-of entries keeps a single chain (otherTraces stays empty).
+        val formOnly = engine.lookup("社會").single()
+        assertThat(formOnly.otherTraces).isEmpty()
 
         // A row with definitions keeps them without the form item, and the lemma joins the results.
         val mixed = engine.lookup("書")

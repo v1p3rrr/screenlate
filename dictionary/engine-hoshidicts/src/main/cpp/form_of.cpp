@@ -100,33 +100,36 @@ std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& 
   return empty ? std::string() : rest + "]";
 }
 
-std::vector<LookupResult> follow_form_of(const DictionaryQuery& query, std::vector<LookupResult> results) {
+std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(
+    const DictionaryQuery& query, std::vector<screenlate_japanese::JapaneseLookupResult> results) {
   std::vector<std::vector<FormOfItem>> items(results.size());
   std::vector<Source> sources(results.size());
   bool any = false;
   for (size_t i = 0; i < results.size(); i++) {
-    strip_term(results[i].term, items[i]);
+    auto& base = results[i].result;
+    strip_term(base.term, items[i]);
     if (items[i].empty()) continue;
     any = true;
     std::string source_reading;
-    if (!results[i].deinflected.empty() && is_all_kana(results[i].deinflected)) {
-      source_reading = results[i].deinflected;
-    } else if (!results[i].term.reading.empty() && is_all_kana(results[i].term.reading)) {
-      source_reading = results[i].term.reading;
-    } else if (is_all_kana(results[i].term.expression)) {
-      source_reading = results[i].term.expression;
+    if (!base.deinflected.empty() && is_all_kana(base.deinflected)) {
+      source_reading = base.deinflected;
+    } else if (!base.term.reading.empty() && is_all_kana(base.term.reading)) {
+      source_reading = base.term.reading;
+    } else if (is_all_kana(base.term.expression)) {
+      source_reading = base.term.expression;
     }
-    sources[i] = {results[i].matched, results[i].trace, results[i].preprocessor_steps, std::move(source_reading)};
+    sources[i] = {base.matched, base.trace, base.preprocessor_steps, std::move(source_reading)};
   }
   if (!any) return results;
 
   // Each kept result stays in its place, followed by the new terms its form-of items lead to.
   using Key = std::pair<std::string, std::string>;
-  std::vector<std::vector<LookupResult>> slots(results.size());
+  std::vector<std::vector<screenlate_japanese::JapaneseLookupResult>> slots(results.size());
   std::map<Key, std::pair<size_t, size_t>> placed;
   for (size_t i = 0; i < results.size(); i++) {
-    if (results[i].term.glossaries.empty()) continue;
-    placed.emplace(Key{results[i].term.expression, results[i].term.reading}, std::pair{i, size_t{0}});
+    auto& base = results[i].result;
+    if (base.term.glossaries.empty()) continue;
+    placed.emplace(Key{base.term.expression, base.term.reading}, std::pair{i, size_t{0}});
     slots[i].push_back(std::move(results[i]));
   }
 
@@ -162,16 +165,16 @@ std::vector<LookupResult> follow_form_of(const DictionaryQuery& query, std::vect
         auto existing = placed.find(key);
         if (existing == placed.end()) {
           placed.emplace(std::move(key), std::pair{i, slots[i].size()});
-          slots[i].push_back(std::move(lemma));
+          slots[i].push_back({std::move(lemma), {}});
         } else {
-          LookupResult& current = slots[existing->second.first][existing->second.second];
-          if (better(lemma, current)) current = std::move(lemma);
+          auto& current = slots[existing->second.first][existing->second.second];
+          if (better(lemma, current.result)) current = {std::move(lemma), {}};
         }
       }
     }
   }
 
-  std::vector<LookupResult> followed;
+  std::vector<screenlate_japanese::JapaneseLookupResult> followed;
   for (auto& slot : slots) {
     for (auto& result : slot) followed.push_back(std::move(result));
   }

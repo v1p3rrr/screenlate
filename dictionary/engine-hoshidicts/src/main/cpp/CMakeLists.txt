@@ -25,12 +25,17 @@ target_include_directories(quickjs PUBLIC quickjs)
 
 add_library(screenlate_hoshidicts SHARED
     form_of.cpp
+    japanese_lookup.cpp
     jni_bridge.cpp
     language/archive_split.cpp
     language/candidate_lookup.cpp
     language/form_of_table.cpp
     language/headword_list.cpp
     language/yomitan_language.cpp
+)
+
+target_include_directories(screenlate_hoshidicts PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/hoshidicts/src
 )
 
 target_compile_options(screenlate_hoshidicts PRIVATE -fvisibility=hidden -Wall)

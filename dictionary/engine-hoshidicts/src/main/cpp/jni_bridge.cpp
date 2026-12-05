@@ -33,6 +33,7 @@
 #include "hoshidicts/importer.hpp"
 #include "hoshidicts/lookup.hpp"
 #include "hoshidicts/query.hpp"
+#include "japanese_lookup.hpp"
 #include "language/archive_split.hpp"
 #include "language/candidate_lookup.hpp"
 #include "language/form_of_table.hpp"
@@ -117,7 +118,7 @@ struct LookupDto {
   std::string matched;
   std::string deinflected;
   std::vector<TransformDto> trace;
-  // Further rule chains to the same term (languages other than Japanese).
+  // Further rule chains to the same term.
   std::vector<std::vector<TransformDto>> otherTraces;
   TermDto term;
   int preprocessorSteps = 0;
@@ -223,13 +224,22 @@ Session* session(jlong handle) { return reinterpret_cast<Session*>(handle); }
 
 void fill_term(TermDto& dto, TermResult& term);
 
-LookupDto to_dto(LookupResult&& result) {
+LookupDto to_dto(screenlate_japanese::JapaneseLookupResult&& wrapped) {
+  auto& result = wrapped.result;
   LookupDto dto;
   dto.matched = std::move(result.matched);
   dto.deinflected = std::move(result.deinflected);
   dto.preprocessorSteps = result.preprocessor_steps;
   for (auto& group : result.trace) {
     dto.trace.push_back({std::move(group.name), std::move(group.description)});
+  }
+  for (auto& chain : wrapped.other_traces) {
+    std::vector<TransformDto> extra;
+    extra.reserve(chain.size());
+    for (auto& group : chain) {
+      extra.push_back({std::move(group.name), std::move(group.description)});
+    }
+    dto.otherTraces.push_back(std::move(extra));
   }
   fill_term(dto.term, result.term);
   return dto;
@@ -436,11 +446,10 @@ JNIEXPORT jbyteArray JNICALL Java_com_vpr_screenlate_dictionary_engine_hoshidict
     options.frequency_order = static_cast<LookupFrequencyOrder>(frequency_order);
     options.primary_reading = to_optional_string(env, primary_reading);
 
-    Lookup lookup(s->query, s->deinflector);
     // Every result first: form-of entries give way to their lemmas and must not take the places of other terms.
-    std::vector<LookupResult> results = screenlate_form_of::follow_form_of(
-        s->query, lookup.lookup(to_string(env, text), std::numeric_limits<int>::max(),
-                                static_cast<size_t>(scan_length), options));
+    std::vector<screenlate_japanese::JapaneseLookupResult> results = screenlate_form_of::follow_form_of(
+        s->query, screenlate_japanese::lookup_japanese(s->query, s->deinflector, to_string(env, text),
+                                                       static_cast<size_t>(std::max(scan_length, 0)), options));
     if (max_results >= 0 && results.size() > static_cast<size_t>(max_results)) {
       results.resize(static_cast<size_t>(max_results));
     }

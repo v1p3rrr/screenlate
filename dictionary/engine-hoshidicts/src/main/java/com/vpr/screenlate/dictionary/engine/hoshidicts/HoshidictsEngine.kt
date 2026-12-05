@@ -94,10 +94,15 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
             primaryReading = options.primaryReading?.encodeToByteArray(),
         )
         json.decodeFromString<List<LookupResult>>(raw.decodeToString()).map { result ->
-            if (result.trace.isEmpty()) {
+            if (result.trace.isEmpty() && result.otherTraces.isEmpty()) {
                 result
             } else {
-                result.copy(trace = result.trace.map { JapaneseInflections.localize(context.resources, it) })
+                result.copy(
+                    trace = result.trace.map { JapaneseInflections.localize(context.resources, it) },
+                    otherTraces = result.otherTraces.map { chain ->
+                        chain.map { JapaneseInflections.localize(context.resources, it) }
+                    },
+                )
             }
         }
     }
