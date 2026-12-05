@@ -4,13 +4,14 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ---
 
-## Current Status & Context (2026-11-30)
+## Current Status & Context (2026-12-05)
 
-- **Production baseline:** Screenlate v1.2.0 released (multilingual lookup across 62 source languages, 27 interface locales, camera lookup, custom color palettes, forced offline mode, Senren scene switching & append, external link actions, settings search, and diagnostics).
-- **Active development branch (`exp/video-auto-pause` / `codex/sentence-audio-recording`):**
-  - **Sentence audio recording:** Internal playback audio capture (API 29+ `AudioPlaybackCaptureConfiguration`), PCM ring buffer, in-popup waveform editor with trim/cuts, conservative silence detection, and `{sentence-audio}` Anki export are implemented and through initial unit/legacy/R8 gates.
-  - **Video auto-pause:** Experimental video auto-pause on dock pull-out via `MediaSession` matching visible foreground apps, multi-window/PiP capture, and auto-resume logic are implemented and undergoing testing.
-- **Physical device acceptance:** Live physical phone testing of sentence recording acoustics and video auto-pause remains in progress.
+- **Production / `main` baseline:** Released `v1.2.0` (`62` source languages), followed on `main` (`70aef17f`) by popup sentence copy & pinned first-run bar (`2026-11-27`), `Tips & gestures` guide (`9711a66a`, `086df8d2`), **Group 6 + Urdu languages** (`languages/group-6`, bringing the app from 62 to **70 source languages** across **27 interface locales**; `2026-12-05`), and **Backlog 1.2 refinements** (`1.2.1`–`1.2.4`: Japanese rule chains under `+N`, Dutch/Swedish compounds confirmed, in-app release notes Markdown, and `src/debug/` vs `src/release/` diagnostics isolation).
+- **Active development branch (`exp/video-auto-pause`, rebased onto `main` + `codex/sentence-audio-recording`):**
+  - **Sentence audio recording:** Internal playback audio capture (API 29+ `AudioPlaybackCaptureConfiguration`), PCM ring buffer, in-popup waveform editor with trim/cuts, conservative silence detection, RMS loudness normalization (`AudioNormalizer`, ON by default), and `{sentence-audio}` Anki export are implemented and through unit/page/R8/legacy emulator gates (`de67a6f0`, `3dab87eb`).
+  - **Video auto-pause:** Experimental video auto-pause on dock pull-out via foreground-matched `MediaSession`, auto-resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode removed at `34b3d076`), plus Tips & gestures integration (`d322eda1`).
+  - **Latest minified Dev build:** `screenlate-dev-7ef9395c-min.apk` (`1.2.0-7ef9395c-min`, `arm64-v8a`, `26,010,916` bytes).
+- **Physical device acceptance:** Live physical phone testing of sentence recording acoustics, video auto-pause, and Group 6 device cases (`GRP6-1`..`GRP6-5`) remains open.
 
 ---
 
@@ -55,21 +56,21 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ### 1.2. Minor & Quality-of-Life Refinements
 
-#### 1.2.1. Japanese Deinflection Rule Chains under "+N" in Popup
-* **Primary authority:** [2026-10-15-main-fixes-and-backups.md](plans/2026-10-15-main-fixes-and-backups.md#L22).
-* **Concept:** In Yomitan, clicking the "+N" chip exposes alternative deinflection rule chains. For languages using Yomitan's JS bundle, rule chains are collected. In the C++ `hoshidicts` Japanese engine, collecting dropped intermediate chains was deferred to far backlog.
+#### 1.2.1. Japanese Deinflection Rule Chains under "+N" in Popup *(Implemented 2026-12-05 on `main`)*
+* **Primary authority:** [2026-10-15-main-fixes-and-backups.md](plans/2026-10-15-main-fixes-and-backups.md#L22), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
+* **Status:** Implemented in `japanese_lookup.hpp`/`japanese_lookup.cpp` (`dictionary:engine-hoshidicts`, outside the `hoshidicts` submodule) and `HoshidictsEngine.lookupNative`: collects all unique deinflection chains per `(expression, reading)` at the winning `(matched, preprocessor_steps)` filtered by POS `rules`, sorted shortest first (`trace` + `otherTraces`), while keeping `form_of` single-chain. Verified on `Screenlate_API24` (`HoshidictsEngineTest`, `LookupPipelineTest`, `JapaneseInflectionsLocaleTest`).
 
-#### 1.2.2. Compound Word Splitting for Additional Languages (Dutch, Swedish)
-* **Primary authority:** [2026-10-10-languages-implementation.md](plans/2026-10-10-languages-implementation.md#L389).
-* **Concept:** German compound word splitting (`Haustürschlüssel` -> `Haus`, `Tür`, `Schlüssel`) is implemented. Extend the same decomposition logic to Dutch (`stadsbestuurder`) and Swedish when a compound headword is missing from installed dictionaries.
+#### 1.2.2. Compound Word Splitting for Additional Languages (Dutch, Swedish) *(Implemented on `main`)*
+* **Primary authority:** [2026-10-10-languages-implementation.md](plans/2026-10-10-languages-implementation.md#L389), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
+* **Status:** Already implemented and covered in `main` (`DutchSupport.compoundLinks = ["s", "en", "e"]`, `SwedishSupport.compoundLinks = ["s", "e", "u", "o", "a"]`, `CompoundsTest`, `LanguageRulesIsolationTest`).
 
-#### 1.2.3. Diagnostics Isolation (`src/debug/` vs `src/release/`)
-* **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L64).
-* **Concept:** Move `DiagnosticsHud`, `ProcessDiagnostics`, `BackgroundDiagnostics`, and the About diagnostics card completely into `src/debug/` source sets with no-op stubs in `src/release/` so release binaries contain zero dead diagnostic monitoring code.
+#### 1.2.3. Diagnostics Isolation (`src/debug/` vs `src/release/`) *(Implemented 2026-12-05 on `main`)*
+* **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L64), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
+* **Status:** Moved `BackgroundDiagnostics`, `BackgroundDiagnosticState`, `ProcessDiagnostics`, `DiagnosticsHud`, `AboutDiagnosticsCard`, `AboutDiagnosticsSupport`, and the About HUD search index entry into `src/debug/` with no-op `src/release/` stubs (`core:common`, `overlay`, `app`), plus `-Pscreenlate.diagnostics` (`allowReleaseDiagnosticsFromProperty()`) for opt-in Dev release builds. Verified via pure release JAR inspection, `:app:lintVitalRelease`, and `BackgroundDiagnosticsDeviceTest` on `Screenlate_API24`.
 
-#### 1.2.4. In-App Release Notes Markdown Rendering
-* **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L65).
-* **Concept:** Enhance the in-app release notes viewer (`About -> Updates`) with rich Compose markdown rendering, categorized collapsible sections, and visual assets rather than plain text rendering.
+#### 1.2.4. In-App Release Notes Markdown Rendering *(Implemented 2026-12-05 on `main`)*
+* **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L65), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
+* **Status:** Implemented in `ReleaseNotesMarkdown` and `ReleaseNotesView` (`app`) using a dependency-free Compose parser/renderer supporting headings, collapsible category sections (expanded by default), nested lists, inline formatting, safe HTTP(S) links, blockquotes, fenced code blocks, dividers, and light/dark/e-ink themes (`ReleaseNotesMarkdownTest`). Remaining follow-up: manual visual UI check (`UPD10` in [test-model.md](test-model.md)) when updating an earlier build.
 
 ---
 
@@ -79,10 +80,10 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Primary authority:** [sentence-audio-handoff.md](notes/sentence-audio-handoff.md#L41-L47), [status.md](status.md#L27).
 * **Open checks:**
   1. **Acoustic & hardware audibility:** Physical sound verification across speaker, 3.5mm wired headphones, USB-C DACs, and Bluetooth headsets (A2DP / SCO); verify zero-volume/mute behavior and absence of audio ducking artifacts.
-  2. **Interruption matrix:** Incoming cellular calls, alarms, notifications, screen-off, device lock/unlock during active capture and editor operation; verify clean pause and resume without PCM drift or clock regression.
+  2. **Interruption matrix:** Incoming cellular calls, alarms, notifications, screen-off, and lock/unlock on physical hardware during active capture and editor operation (API 29 emulator suspend gaps & outside-tap/screen-off suppression verified at `de67a6f0`; physical phone calls/alarms/lock remain open).
   3. **External TTS self-exclusion:** Confirm external system TTS speech during pronunciation does not feed back into the sentence capture ring buffer.
   4. **Desktop Anki compatibility:** Confirm exported Opus/Ogg clips import cleanly and play back seamlessly in desktop Anki (Linux/Windows/macOS) and AnkiMobile.
-  5. **Video auto-pause physical matrix:** Test automatic pause on dock pull-out across real media players (YouTube, MX Player, VLC, browser players, MPV) and gaming apps; verify `MediaSession` transport controls, resume behavior when leaving dock, and multi-window/PiP handling.
+  5. **Video auto-pause physical matrix:** Test automatic pause on dock pull-out via `MediaSession` across real media players (YouTube, MX Player, VLC, browser players, MPV) and gaming apps, conservative resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode was removed at `34b3d076`).
   6. **Thermal & battery endurance:** Extended multi-hour playback recording on hardware to measure battery drain, CPU load, and native memory stability under prolonged capture.
 
 ### 2.2. Camera Hardware Acceptance
@@ -92,12 +93,12 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   2. **Memory on 50MP+ sensors:** Repeated camera captures on modern high-resolution device sensors; verify heap and bitmap recycling without `OutOfMemoryError`.
   3. **Gallery integration:** Android Photo Picker (`ACTION_PICK_IMAGES`) and system "Share image to Screenlate" verification on physical hardware.
 
-### 2.3. Full 62-Language Test Model Execution & Regression
+### 2.3. Full 70-Language Test Model Execution & Regression
 * **Primary authority:** [test-model.md](test-model.md), [status.md](status.md#L616-L619).
 * **Open checks:**
-  1. Execute remaining unrun test cases across all 62 language profiles (`test-model.md`).
+  1. Execute remaining unrun device test cases across all 70 language profiles (`test-model.md`, including Group 6 + Urdu `GRP6-1`..`GRP6-5` added 2026-12-05).
   2. Legacy Android 7.0 (API 24) physical hardware smoke test (verifying TLS backports, legacy `MediaProjection`, and older WebView rendering).
-  3. Full pre-release regression: R8 minification verification (`:app:lintVitalRelease`), database migration round-trips, and full settings backup/restore verification.
+  3. Pre-release database migration round-trips and full settings backup/restore verification on device (`:app:lintVitalRelease` and R8 ARM64 Dev packaging already pass on `7ef9395c`).
 
 ### 2.4. Aggressive OEM Background Limit Observation
 * **Primary authority:** [oem-background-limits.md](notes/oem-background-limits.md), [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md).
@@ -112,7 +113,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ### 3.1. Comprehensive 18-Module Code Review
 * **Primary authority:** [module-map.md](notes/module-map.md), [2026-10-15-full-code-review.md](plans/2026-10-15-full-code-review.md).
-* **Scope:** Systematic, bottom-up code review covering the entire repository across all functional modules (plus newly added `core:photos` and `core:media`), following callers, callees, and non-Gradle integration paths (JS bridge, Room, DataStore, WorkManager, JNI, assets, network):
+* **Scope:** Systematic, bottom-up code review covering the entire repository across all functional modules (plus `core:photos` and `core:media`, and all 70 language supports), following callers, callees, and non-Gradle integration paths (JS bridge, Room, DataStore, WorkManager, JNI, assets, network). Note: per-feature two-axis reviews were already completed on `codex/sentence-audio-recording` (`de67a6f0`), `exp/video-auto-pause` (`cff5c4a6`), and `languages/group-6` (`83a0ec8a`). Modules for the repo-wide audit:
   1. Build, CI and release
   2. Common (`core:common`)
   3. Language support (`core:common:language`)
@@ -156,7 +157,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
     - Mueller 7 (`en -> ru`);
     - ESPDIC (`eo -> en`);
     - FreeDict Slovenian (`sl -> en`);
-    - PanLex pairs (`kk`, `ky`, `tt`, `ba` -> `ru`, `en`);
+    - PanLex pairs (`kk`, `ky`, `tt`, `ba` -> `ru`, `en`; offline converter `panlex_yomitan.py` supports all four, `tt`/`ba` catalog entries deferred until hosted per Q17);
     - MonWN Mongolian (`mn -> en`);
     - FreeDict Afrikaans (`af -> en`);
     - BÍN Icelandic inflections;
@@ -165,7 +166,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
     - Jiten Global frequency dictionary (reliable mirror to avoid mobile carrier timeouts).
     - Backup mirror of upstream catalog archives in case of upstream deletion.
   - **OCR models:**
-    - PaddleOCR MNN models (detector v5/v6, Latin, Cyrillic, Greek, Korean, Devanagari, Thai, Arabic, Tamil, Telugu). Currently on GitHub release `ocr-models-1`.
+    - All 12 PaddleOCR MNN archives (detectors v5/v6 and recognizers for Latin, Cyrillic, Greek, Korean, and the 5 approved on `2026-11-06`: Devanagari, Thai, Arabic, Tamil, Telugu) are already built and uploaded to GitHub release `ocr-models-1` ([hosting-files.md](notes/hosting-files.md#L57-L68)); only permanent non-GitHub mirroring remains optional with the general hosting setup.
   - **Audio:**
     - Offline word pronunciation packs (Wiktionary Commons / Lingua Libre).
 
@@ -202,24 +203,15 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ## 6. Future Languages & Upstream Tracking (Новые языки)
 
-### 6.1. Group 6 Languages Implementation
-* **Primary authority:** [2026-10-20-group-6-research.md](plans/2026-10-20-group-6-research.md), [status.md](status.md#L620, L2850).
-* **Scope:** 7 researched languages ready for implementation:
-  - **Catalan (`ca`):** Wiktionary + WikDict, folding rules, Latin OCR.
-  - **Galician (`gl`):** Wiktionary + Freeling/Leipzig, folding rules, Latin OCR.
-  - **Icelandic (`is`):** Wiktionary + BÍN inflections, special characters (`ð`, `þ`, `æ`), Latin OCR.
-  - **Afrikaans (`af`):** Wiktionary + FreeDict, Latin OCR.
-  - **Tatar (`tt`):** Wiktionary (`wty tt-ru`/`tt-en`), draft Cyrillic rule tables (`group-6-turkic.patch`), Cyrillic OCR.
-  - **Bashkir (`ba`):** Wiktionary, draft rule tables (`group-6-turkic.patch`), Cyrillic OCR.
-  - **Sanskrit (`sa`):** Monier-Williams dictionary, Devanagari script, Latin transliteration, sandhi splitting rules.
+### 6.1. Group 6 Languages Implementation *(Completed 2026-12-05, merged into `main` at `83a0ec8a`)*
+* **Primary authority:** [2026-10-20-group-6-research.md](plans/2026-10-20-group-6-research.md), [2026-12-05-group-6-and-urdu.md](plans/2026-12-05-group-6-and-urdu.md), [status.md](status.md#L3-L10).
+* **Status:** All 7 languages (**Catalan `ca`**, **Galician `gl`**, **Icelandic `is`**, **Afrikaans `af`**, **Tatar `tt`**, **Bashkir `ba`**, **Sanskrit `sa`**) are implemented with Yomitan bundles, language support classes, `TurkicEntryFilter`, flags, catalog/frequency/OCR entries, 27-locale strings, and unit/JS/lint gates. Remaining follow-ups move to §4.1 (hosting converted dictionaries: `WikDict ca -> ru`, `FreeDict af -> en`, `BÍN is`, `PanLex tt`/`ba`, `Monier-Williams sa -> en`) and §2.3 (physical/emulator test cases `GRP6-1`..`GRP6-5`).
 
-### 6.2. Group 5f Languages
-* **Primary authority:** [2026-10-10-languages-implementation.md](plans/2026-10-10-languages-implementation.md#L1403), [status.md](status.md#L621).
-* **Scope:** 4 planned candidate languages:
-  - **Yiddish (`yi`):** Hebrew script, Wiktionary.
-  - **Egyptian Arabic (`arz`):** Arabic script.
-  - **Assyrian Neo-Aramaic (`aii`):** Syriac script.
-  - **Urdu (`ur`):** Arabic Nastaliq script, candidate dictionaries.
+### 6.2. Group 5f Languages *(Resolved 2026-12-05)*
+* **Primary authority:** [2026-12-05-group-6-and-urdu.md](plans/2026-12-05-group-6-and-urdu.md#L27), [status.md](status.md#L8).
+* **Status:**
+  - **Urdu (`ur`):** **Implemented and merged into `main` (`83a0ec8a`)** alongside Group 6 (`UrduSupport`, RTL terminators, `Noto Nastaliq Urdu`, `paddle-arabic`, `wty-ur-ru` exception).
+  - **Yiddish (`yi`), Egyptian Arabic (`arz`), Assyrian Neo-Aramaic (`aii`):** **Cancelled** by owner decision (`2026-12-05`). No further source languages (or extra interface locales beyond the 27) are planned.
 
 ### 6.3. Upstream Wiktextract Issue #1734 Tracking
 * **Primary authority:** [status.md](status.md#L298, L627), [2026-10-20-group-6-research.md](plans/2026-10-20-group-6-research.md#L1611).
