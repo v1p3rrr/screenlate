@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Keress kijelölt szöveget az Android kijelölési menüjéből („Keresés a Screenlate-ben”), vagy ossz meg képet a Screenlate-tel a Kamera lapon történő szkenneléshez és vágáshoz.</string>
     <string name="tips_more_recognition_title">Szövegfelismerés</string>
     <string name="tips_more_recognition_body">Ha az apró szöveg, a zsúfolt háttér vagy az e-ink kijelzők felismerése gyenge, nézd meg a Szövegfelismerés beállításaiban a motorokat, a kis szöveg erősítést és az alkalmazásszöveg-módokat.</string>
+    <string name="tips_more_background_title">Ha a buborék eltűnik</string>
+    <string name="tips_more_background_body">Ha a lebegő buborék magától bezárul, és újra be kell kapcsolni a kisegítő lehetőségeket, ellenőrizze a «Háttérmunka» beállításait: akkumulátor-optimalizálás, automatikus indítás és állandó értesítés.</string>
+    <string name="first_run_intro_title">Hogyan működik a Screenlate</string>
+    <string name="first_run_intro_popup_title">Felugró szótár, nem képernyőfordító</string>
+    <string name="first_run_intro_popup_body">A teljes képernyő lefordítása helyett egyes szavak szótári szócikkeit jeleníti meg bármely alkalmazás felett.</string>
+    <string name="first_run_intro_bubble_title">Húzza ki a szkenneléshez, mutasson a szóra</string>
+    <string name="first_run_intro_bubble_body">Húzza el a lebegő buborékot a szélétől egy egyszeri szkenneléshez, majd mozgassa a szavak fölé. Koppintson rá az újrabeolvasáshoz, ha változik a szöveg.</string>
+    <string name="first_run_intro_dicts_title">Nyelvek és szótárak</string>
+    <string name="first_run_intro_dicts_body">Ezután válasszon tanulandó nyelvet, és töltsön le szótárakat a katalógusból, vagy importáljon Yomitan-archívumokat.</string>
+    <string name="first_run_intro_anki_title">Offline keresés és Anki</string>
+    <string name="first_run_intro_anki_body">A szótári keresés helyben, az eszközön fut. Igény esetén kontextussal és képernyőképpel mentheti a szavakat az AnkiDroidba.</string>
 </resources>

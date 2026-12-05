@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Vyhledejte označený text přes nabídku výběru Androidu („Vyhledat ve Screenlate“) nebo sdílejte obrázek do Screenlate pro skenování a oříznutí na kartě Fotoaparát.</string>
     <string name="tips_more_recognition_title">Rozpoznávání textu</string>
     <string name="tips_more_recognition_body">Pokud se drobný text, složité pozadí nebo displeje e-ink rozpoznávají špatně, zkontrolujte v nastavení Rozpoznávání textu enginy, zesílení drobného textu a režimy textu aplikací.</string>
+    <string name="tips_more_background_title">Pokud bublina sama mizí</string>
+    <string name="tips_more_background_body">Pokud se plovoucí bublina sama zavírá a je nutné znovu zapínat přístupnost, zkontrolujte «Práce na pozadí»: optimalizaci baterie, automatické spuštění a trvalé oznámení.</string>
+    <string name="first_run_intro_title">Jak Screenlate funguje</string>
+    <string name="first_run_intro_popup_title">Vyskakovací slovník, ne překladač obrazovky</string>
+    <string name="first_run_intro_popup_body">Zobrazuje slovníková hesla pro jednotlivá slova nad libovolnou aplikací místo překladu celé obrazovky.</string>
+    <string name="first_run_intro_bubble_title">Vytáhněte pro sken, namiřte na slovo</string>
+    <string name="first_run_intro_bubble_body">Odtažením plovoucí bubliny od okraje obrazovku jednorázově naskenujete a pak ji přesouvejte po slovech. Klepnutím ji při změně textu naskenujete znovu.</string>
+    <string name="first_run_intro_dicts_title">Jazyky a slovníky</string>
+    <string name="first_run_intro_dicts_body">Dále vyberte studovaný jazyk a stáhněte slovníky z katalogu nebo importujte archivy Yomitan.</string>
+    <string name="first_run_intro_anki_title">Offline vyhledávání a Anki</string>
+    <string name="first_run_intro_anki_body">Vyhledávání ve slovnících probíhá lokálně v zařízení. Slova lze volitelně ukládat s kontextem a snímkem obrazovky do AnkiDroid.</string>
 </resources>

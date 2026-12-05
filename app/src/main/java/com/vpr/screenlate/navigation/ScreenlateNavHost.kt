@@ -54,6 +54,7 @@ import com.vpr.screenlate.debug.ImageViewerScreen
 import com.vpr.screenlate.debug.OcrTestScreen
 import com.vpr.screenlate.dictionaries.DictionariesScreen
 import com.vpr.screenlate.home.HomeScreen
+import com.vpr.screenlate.languages.FirstRunIntroScreen
 import com.vpr.screenlate.languages.FirstRunScreen
 import com.vpr.screenlate.languages.LanguageSetupScreen
 import com.vpr.screenlate.languages.LanguagesScreen
@@ -158,6 +159,9 @@ private object CameraHistoryRoute
 private object CameraSettingsRoute
 
 @Serializable
+private object FirstRunIntroRoute
+
+@Serializable
 private object FirstRunRoute
 
 @Serializable
@@ -205,10 +209,10 @@ fun ScreenlateNavHost(
     tip: BackgroundTipViewModel = hiltViewModel(),
 ) {
     val navController = rememberNavController()
-    val start: Any = debugImagePath?.let { ImageViewerRoute(it, debugImageCaption) } ?: if (firstRun) FirstRunRoute else HomeRoute
+    val start: Any = debugImagePath?.let { ImageViewerRoute(it, debugImageCaption) } ?: if (firstRun) FirstRunIntroRoute else HomeRoute
     var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
     // Until the first run ends at the home screen it stays under every page it opens, and no bar can leave it.
-    var inFirstRun by rememberSaveable { mutableStateOf(start == FirstRunRoute) }
+    var inFirstRun by rememberSaveable { mutableStateOf(start == FirstRunIntroRoute) }
     val entry by navController.currentBackStackEntryAsState()
     val settingsBadge = rememberBackgroundTipBadge(tip)
     val back: () -> Unit = { navController.fromResumed { popBackStack() } }
@@ -287,6 +291,9 @@ fun ScreenlateNavHost(
             composable<LanguagesRoute> {
                 LanguagesScreen(onBack = back, onOpenLanguageSetup = { go(LanguageSetupRoute(it.code)) })
             }
+            composable<FirstRunIntroRoute> {
+                FirstRunIntroScreen(onContinue = { go(FirstRunRoute) })
+            }
             composable<FirstRunRoute> {
                 FirstRunScreen(onSetup = { go(LanguageSetupRoute(it.code, firstRun = true)) }, onDone = home)
             }
@@ -355,6 +362,7 @@ fun ScreenlateNavHost(
                     onOpenPopup = { go(PopupRoute) },
                     onOpenTranslation = { go(TranslationRoute) },
                     onOpenRecognition = { go(RecognitionRoute()) },
+                    onOpenBackground = { go(BackgroundRoute) },
                     onOpenAnki = { go(AnkiRoute()) },
                 )
             }

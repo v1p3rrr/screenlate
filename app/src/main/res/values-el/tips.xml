@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Αναζητήστε επιλεγμένο κείμενο από το μενού επιλογής του Android («Αναζήτηση στο Screenlate») ή μοιραστείτε μια εικόνα στο Screenlate για σάρωση και περικοπή στην καρτέλα Κάμερα.</string>
     <string name="tips_more_recognition_title">Αναγνώριση κειμένου</string>
     <string name="tips_more_recognition_body">Αν μικρό κείμενο, σύνθετο φόντο ή οθόνες e-ink αναγνωρίζονται δύσκολα, ελέγξτε τις ρυθμίσεις Αναγνώρισης κειμένου για μηχανές, ενίσχυση και λειτουργίες κειμένου εφαρμογών.</string>
+    <string name="tips_more_background_title">Αν η φούσκα εξαφανίζεται</string>
+    <string name="tips_more_background_body">Αν η αιωρούμενη φούσκα κλείνει μόνη της και χρειάζεται να ενεργοποιείτε ξανά την προσβασιμότητα, ελέγξτε τη «Λειτουργία στο παρασκήνιο»: βελτιστοποίηση μπαταρίας, αυτόματη εκκίνηση και μόνιμη ειδοποίηση.</string>
+    <string name="first_run_intro_title">Πώς λειτουργεί το Screenlate</string>
+    <string name="first_run_intro_popup_title">Αναδυόμενο λεξικό, όχι μεταφραστής οθόνης</string>
+    <string name="first_run_intro_popup_body">Εμφανίζει λήμματα λεξικού για μεμονωμένες λέξεις πάνω από κάθε εφαρμογή αντί να μεταφράζει όλη την οθόνη.</string>
+    <string name="first_run_intro_bubble_title">Τραβήξτε για σάρωση, στοχεύστε στη λέξη</string>
+    <string name="first_run_intro_bubble_body">Τραβήξτε τη φούσκα από την άκρη για μία σάρωση και μετακινήστε την πάνω από λέξεις. Πατήστε την για νέα σάρωση όταν αλλάξει το κείμενο.</string>
+    <string name="first_run_intro_dicts_title">Γλώσσες και λεξικά</string>
+    <string name="first_run_intro_dicts_body">Στη συνέχεια, επιλέξτε γλώσσα μελέτης και κατεβάστε λεξικά από τον κατάλογο ή εισαγάγετε αρχεία Yomitan.</string>
+    <string name="first_run_intro_anki_title">Αναζήτηση εκτός σύνδεσης και Anki</string>
+    <string name="first_run_intro_anki_body">Η αναζήτηση στα λεξικά γίνεται τοπικά στη συσκευή. Προαιρετικά, αποθηκεύστε λέξεις με συμφραζόμενα και στιγμιότυπο στο AnkiDroid.</string>
 </resources>

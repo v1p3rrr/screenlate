@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Szukaj zaznaczonego tekstu z menu Androida („Szukaj w Screenlate”) lub udostępnij obraz do Screenlate, aby zeskanować i przyciąć go na karcie Aparat.</string>
     <string name="tips_more_recognition_title">Rozpoznawanie tekstu</string>
     <string name="tips_more_recognition_body">Jeśli drobny tekst, złożone tło lub ekrany e-ink są słabo rozpoznawane, sprawdź w ustawieniach Rozpoznawania tekstu silniki, wzmocnienie i tryby tekstu aplikacji.</string>
+    <string name="tips_more_background_title">Gdy dymek sam znika</string>
+    <string name="tips_more_background_body">Jeśli pływający dymek sam się zamyka i trzeba ponownie włączać ułatwienia dostępu, sprawdź «Praca w tle»: optymalizację baterii, autostart i stałe powiadomienie.</string>
+    <string name="first_run_intro_title">Jak działa Screenlate</string>
+    <string name="first_run_intro_popup_title">Słownik wyskakujący, nie tłumacz ekranu</string>
+    <string name="first_run_intro_popup_body">Wyświetla hasła słownikowe dla pojedynczych słów nad dowolną aplikacją zamiast tłumaczyć cały ekran.</string>
+    <string name="first_run_intro_bubble_title">Wyciągnij, by skanować, wskaż słowo</string>
+    <string name="first_run_intro_bubble_body">Odsuń pływający dymek od krawędzi, aby zeskanować raz, i przesuwaj go po słowach. Stuknij go, aby zeskanować ponownie po zmianie tekstu.</string>
+    <string name="first_run_intro_dicts_title">Języki i słowniki</string>
+    <string name="first_run_intro_dicts_body">Następnie wybierz język nauki i pobierz słowniki z katalogu lub zaimportuj archiwa Yomitan.</string>
+    <string name="first_run_intro_anki_title">Wyszukiwanie offline i Anki</string>
+    <string name="first_run_intro_anki_body">Wyszukiwanie w słownikach działa lokalnie na urządzeniu. Opcjonalnie zapisuj słowa z kontekstem i zrzutem ekranu do AnkiDroid.</string>
 </resources>

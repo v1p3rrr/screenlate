@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Android の選択メニュー（「Screenlate で検索」）で選択テキストを検索したり、画像を Screenlate に共有してカメラタブで認識・切り抜きできます。</string>
     <string name="tips_more_recognition_title">文字認識</string>
     <string name="tips_more_recognition_body">小さい文字や背景が複雑な画面、電子ペーパー端末で認識しにくい場合は、文字認識設定でエンジン、文字強調、アプリテキストモードを確認してください。</string>
+    <string name="tips_more_background_title">バブルが消える場合</string>
+    <string name="tips_more_background_body">フローティングバブルが勝手に閉じてユーザー補助の再有効化が必要になる場合は、「バックグラウンド動作」のバッテリー最適化・自動起動・常駐通知を確認してください。</string>
+    <string name="first_run_intro_title">Screenlate のしくみ</string>
+    <string name="first_run_intro_popup_title">画面翻訳ではなくポップアップ辞書</string>
+    <string name="first_run_intro_popup_body">画面全体を翻訳するのではなく、任意のアプリ上で単語ごとの辞書項目を表示します。</string>
+    <string name="first_run_intro_bubble_title">引き出してスキャン、単語に合わせる</string>
+    <string name="first_run_intro_bubble_body">端からバブルを引き出して1回スキャンし、単語の上に動かします。文字が変わったらタップして再スキャンできます。</string>
+    <string name="first_run_intro_dicts_title">言語と辞書</string>
+    <string name="first_run_intro_dicts_body">次に学習する言語を選び、カタログから辞書をダウンロードするか Yomitan アーカイブを取り込みます。</string>
+    <string name="first_run_intro_anki_title">オフライン検索と Anki</string>
+    <string name="first_run_intro_anki_body">辞書検索は端末内でローカルに動作します。必要に応じて文脈やスクリーンショット付きで AnkiDroid に保存できます。</string>
 </resources>

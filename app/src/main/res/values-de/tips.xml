@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Schlage markierten Text über das Android-Auswahlmenü („In Screenlate nachschlagen“) nach oder teile ein Bild mit Screenlate, um es im Tab „Kamera“ zu scannen und zuzuschneiden.</string>
     <string name="tips_more_recognition_title">Texterkennung</string>
     <string name="tips_more_recognition_body">Wenn kleiner Text, unruhige Hintergründe oder E-Ink-Displays schlecht erkannt werden, prüfe in den Einstellungen für Texterkennung die Engines, OCR-Verstärkung und App-Text-Modi.</string>
+    <string name="tips_more_background_title">Wenn die Blase verschwindet</string>
+    <string name="tips_more_background_body">Wenn sich die schwebende Blase von selbst schließt und die Bedienungshilfe neu aktiviert werden muss, prüfe «Hintergrundaktivität»: Akkuoptimierung, Autostart und die dauerhafte Benachrichtigung.</string>
+    <string name="first_run_intro_title">So funktioniert Screenlate</string>
+    <string name="first_run_intro_popup_title">Popup-Wörterbuch statt Bildschirmübersetzer</string>
+    <string name="first_run_intro_popup_body">Zeigt Wörterbucheinträge für einzelne Wörter über jeder App an, statt den gesamten Bildschirm zu übersetzen.</string>
+    <string name="first_run_intro_bubble_title">Zum Scannen ziehen, auf Wort richten</string>
+    <string name="first_run_intro_bubble_body">Ziehe die schwebende Blase vom Rand weg, um einmal zu scannen, und bewege sie über Wörter. Tippe sie an, um bei geändertem Text neu zu scannen.</string>
+    <string name="first_run_intro_dicts_title">Sprachen und Wörterbücher</string>
+    <string name="first_run_intro_dicts_body">Wähle als Nächstes eine Lernsprache und lade Wörterbücher aus dem Katalog herunter oder importiere Yomitan-Archive.</string>
+    <string name="first_run_intro_anki_title">Offline-Suche und Anki</string>
+    <string name="first_run_intro_anki_body">Die Wörterbuchsuche läuft lokal auf dem Gerät. Optional kannst du Wörter samt Kontext und Screenshot in AnkiDroid speichern.</string>
 </resources>

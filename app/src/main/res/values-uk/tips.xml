@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Шукайте виділений текст через системне меню («Знайти в Screenlate») або надішліть будь-яке зображення в Screenlate через «Поділитися» для сканування у вкладці «Камера».</string>
     <string name="tips_more_recognition_title">Розпізнавання тексту</string>
     <string name="tips_more_recognition_body">Якщо дрібний текст, складне тло або екрани e-ink розпізнаються погано, перевірте налаштування розпізнавання тексту: рушії, підсилення дрібного тексту та режими тексту додатків.</string>
+    <string name="tips_more_background_title">Якщо кружок зникає сам</string>
+    <string name="tips_more_background_body">Якщо плаваючий кружок зникає і спецдоступ доводиться вмикати знову, перевірте «Роботу у фоні»: оптимізацію батареї, автозапуск і постійне сповіщення.</string>
+    <string name="first_run_intro_title">Як працює Screenlate</string>
+    <string name="first_run_intro_popup_title">Словник у спливному вікні, а не перекладач екрана</string>
+    <string name="first_run_intro_popup_body">Показує словникові статті для окремих слів поверх будь-яких застосунків, а не перекладає весь екран.</string>
+    <string name="first_run_intro_bubble_title">Витягніть кружок, наведіть на слово</string>
+    <string name="first_run_intro_bubble_body">Відведіть плаваючий кружок від краю, щоб один раз просканувати екран, і наводьте на слова. Натисніть на нього для повторного сканування, якщо текст змінився.</string>
+    <string name="first_run_intro_dicts_title">Мови та словники</string>
+    <string name="first_run_intro_dicts_body">Далі оберіть мову для вивчення та завантажте словники з каталогу або імпортуйте архіви Yomitan.</string>
+    <string name="first_run_intro_anki_title">Робота офлайн і Anki</string>
+    <string name="first_run_intro_anki_body">Пошук у словниках працює локально на пристрої. За бажанням слова з контекстом і знімком екрана можна зберігати в AnkiDroid.</string>
 </resources>

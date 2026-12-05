@@ -35,6 +35,7 @@ enum class TipTarget(@param:StringRes val labelRes: Int) {
     POPUP(R.string.popup_settings_title),
     TRANSLATION(R.string.translation_title),
     RECOGNITION(R.string.recognition_title),
+    BACKGROUND(R.string.background_title),
     ANKI(R.string.anki_title),
 }
 
@@ -168,6 +169,12 @@ object TipsCatalog {
                     visual = TipVisual.Icon(R.drawable.ic_document_scanner),
                     target = TipTarget.RECOGNITION,
                 ),
+                TipItem(
+                    titleRes = R.string.tips_more_background_title,
+                    bodyRes = R.string.tips_more_background_body,
+                    visual = TipVisual.Icon(R.drawable.ic_battery),
+                    target = TipTarget.BACKGROUND,
+                ),
             ),
         ),
     )
@@ -181,6 +188,7 @@ fun TipsScreen(
     onOpenPopup: () -> Unit,
     onOpenTranslation: () -> Unit,
     onOpenRecognition: () -> Unit,
+    onOpenBackground: () -> Unit = {},
     onOpenAnki: () -> Unit = {},
 ) {
     val sections = TipsCatalog.sections()
@@ -205,6 +213,7 @@ fun TipsScreen(
                                     TipTarget.POPUP -> onOpenPopup()
                                     TipTarget.TRANSLATION -> onOpenTranslation()
                                     TipTarget.RECOGNITION -> onOpenRecognition()
+                                    TipTarget.BACKGROUND -> onOpenBackground()
                                     TipTarget.ANKI -> onOpenAnki()
                                 }
                             },

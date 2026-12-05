@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Cari teks terpilih lewat menu pilihan Android (“Cari di Screenlate”), atau bagikan gambar apa pun ke Screenlate untuk dipindai dan dipotong di tab Kamera.</string>
     <string name="tips_more_recognition_title">Pengenalan teks</string>
     <string name="tips_more_recognition_body">Jika teks kecil, latar ramai, atau layar e-ink kurang terbaca, periksa setelan Pengenalan teks untuk mesin, penguat teks kecil, dan mode teks aplikasi.</string>
+    <string name="tips_more_background_title">Jika gelembung hilang sendiri</string>
+    <string name="tips_more_background_body">Jika gelembung mengambang menutup sendiri dan aksesibilitas harus diaktifkan ulang, periksa «Kerja latar belakang»: optimasi baterai, mulai otomatis, dan notifikasi persisten.</string>
+    <string name="first_run_intro_title">Cara kerja Screenlate</string>
+    <string name="first_run_intro_popup_title">Kamus sembul, bukan penerjemah layar</string>
+    <string name="first_run_intro_popup_body">Menampilkan entri kamus untuk kata tertentu di atas aplikasi apa pun, bukan menerjemahkan seluruh layar.</string>
+    <string name="first_run_intro_bubble_title">Tarik untuk memindai, arahkan ke kata</string>
+    <string name="first_run_intro_bubble_body">Tarik gelembung mengambang dari tepi untuk memindai sekali, lalu gerakkan ke atas kata. Ketuk untuk memindai ulang saat teks berubah.</string>
+    <string name="first_run_intro_dicts_title">Bahasa dan kamus</string>
+    <string name="first_run_intro_dicts_body">Selanjutnya, pilih bahasa yang dipelajari dan unduh kamus dari katalog atau impor arsip Yomitan.</string>
+    <string name="first_run_intro_anki_title">Pencarian offline dan Anki</string>
+    <string name="first_run_intro_anki_body">Pencarian kamus berjalan secara lokal di perangkat. Secara opsional simpan kata beserta konteks dan tangkapan layar ke AnkiDroid.</string>
 </resources>

@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">透過 Android 文字選取選單（「在 Screenlate 中查詢」）查詞，或將任意圖片分享到 Screenlate 在「相機」分頁辨識裁切。</string>
     <string name="tips_more_recognition_title">文字辨識</string>
     <string name="tips_more_recognition_body">若小字、複雜背景或電子紙螢幕辨識效果不佳，請在「文字辨識」設定中查看引擎、小字強化與應用程式文字模式。</string>
+    <string name="tips_more_background_title">如果懸浮球自動消失</string>
+    <string name="tips_more_background_body">如果懸浮球自行關閉且需要重新開啟無障礙權限，請檢查「背景執行」中的電池最佳化、自動啟動與常駐通知。</string>
+    <string name="first_run_intro_title">Screenlate 運作方式</string>
+    <string name="first_run_intro_popup_title">彈窗詞典，而非全螢幕翻譯器</string>
+    <string name="first_run_intro_popup_body">在任何應用程式上方顯示單一詞語的詞典釋義，而不是翻譯整個畫面。</string>
+    <string name="first_run_intro_bubble_title">拉出掃描，對準查詞</string>
+    <string name="first_run_intro_bubble_body">從邊緣拉出懸浮球即可掃描一次畫面，接著將它移到詞語上。文字變更時點按即可重新掃描。</string>
+    <string name="first_run_intro_dicts_title">語言與詞典</string>
+    <string name="first_run_intro_dicts_body">接下來請選擇要學習的語言，並從目錄下載詞典或匯入 Yomitan 壓縮檔。</string>
+    <string name="first_run_intro_anki_title">離線查詞與 Anki</string>
+    <string name="first_run_intro_anki_body">詞典查詢於裝置本機執行。亦可選擇將詞語連同上下文與截圖儲存至 AnkiDroid。</string>
 </resources>

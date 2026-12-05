@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Android নির্বাচন মেনু (“Screenlate-এ খুঁজুন”) দিয়ে নির্বাচিত লেখা খুঁজুন, বা ক্যামেরা ট্যাবে স্ক্যান ও ক্রপ করতে যেকোনো ছবি Screenlate-এ শেয়ার করুন।</string>
     <string name="tips_more_recognition_title">টেক্সট শনাক্তকরণ</string>
     <string name="tips_more_recognition_body">ছোট লেখা, জটিল পটভূমি বা ই-ইংক স্ক্রিন ভালোভাবে শনাক্ত না হলে ইঞ্জিন, ছোট লেখা বুস্ট ও অ্যাপ টেক্সট মোডের জন্য টেক্সট শনাক্তকরণ সেটিংস দেখুন।</string>
+    <string name="tips_more_background_title">বাবল নিজে থেকে উধাও হলে</string>
+    <string name="tips_more_background_body">ভাসমান বাবল নিজে থেকে বন্ধ হয়ে গেলে এবং অ্যাক্সেসিবিলিটি আবার চালু করতে হলে «পটভূমির কাজ» পরীক্ষা করুন: ব্যাটারি অপ্টিমাইজেশন, অটোস্টার্ট ও স্থায়ী বিজ্ঞপ্তি।</string>
+    <string name="first_run_intro_title">Screenlate কীভাবে কাজ করে</string>
+    <string name="first_run_intro_popup_title">পপ-আপ অভিধান, স্ক্রিন অনুবাদক নয়</string>
+    <string name="first_run_intro_popup_body">পুরো স্ক্রিন অনুবাদ করার বদলে যেকোনো অ্যাপের উপরে আলাদা শব্দের অভিধান ভুক্তি দেখায়।</string>
+    <string name="first_run_intro_bubble_title">টেনে স্ক্যান করুন, শব্দে ধরুন</string>
+    <string name="first_run_intro_bubble_body">একবার স্ক্যান করতে ধার থেকে ভাসমান বাবলটি টেনে আনুন, তারপর শব্দের উপরে নিন। লেখা বদলালে পুনরায় স্ক্যান করতে ট্যাপ করুন।</string>
+    <string name="first_run_intro_dicts_title">ভাষা ও অভিধান</string>
+    <string name="first_run_intro_dicts_body">এরপর শেখার ভাষা বেছে নিন এবং ক্যাটালগ থেকে অভিধান ডাউনলোড করুন বা Yomitan আর্কাইভ আমদানি করুন।</string>
+    <string name="first_run_intro_anki_title">অফলাইন অনুসন্ধান ও Anki</string>
+    <string name="first_run_intro_anki_body">অভিধান অনুসন্ধান ডিভাইসেই স্থানীয়ভাবে চলে। চাইলে প্রসঙ্গ ও স্ক্রিনশটসহ শব্দ AnkiDroid-এ সংরক্ষণ করতে পারেন।</string>
 </resources>

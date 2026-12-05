@@ -9,11 +9,12 @@
 - **Sanskrit (`sa`):** Implemented `SanskritSupport` (`SearchResolution.LETTER` with akshara-safe `shownMatchLengths`, Vedic accent & 20-pair homorganic nasal `HeadwordMarks`, `S/s/5 → ऽ` OCR fix, danda/double-danda terminators), `MarkStripper` `UTF8PROC_CATEGORY_MC` fix in `archive_split.cpp`, `sa.js` bundle + `sanskritAnusvara` + `sanskritTransforms` (`inflections_sa.xml`), `Tiro Devanagari Sanskrit` + Mukta/Tiro Hindi in `fonts/catalog.json`, `in` flag (6 India languages), Tesseract (`san`) + `paddle-devanagari` (ML Kit remains recommended), Wiktionary catalog entries, 27-locale strings, `glue.test.mjs` (170/170), and unit tests.
 - **Documentation & Verification (`languages/group-6`):** Updated `README.md`, `docs/index.html`, `docs/usage.md`, `docs/development.md`, and `NOTICE` to 70 languages, recorded rules in `ai/notes/language-rules.md` and test cases in `ai/test-model.md`, and completed two-axis senior code review fixes and full verification gates.
 
-## Tips & gestures screen (2026-12-04)
+## Tips & gestures screen (2026-12-05)
 
-- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`).
+- Added `FirstRunIntroScreen` (`FirstRunIntroCatalog` + `WelcomeIllustrationBox` in `TipAnimations.kt`), shown once on first launch before language selection (`FirstRunIntroRoute` → `FirstRunRoute`), summarizing Screenlate's pop-up dictionary workflow in four compact blocks with lightweight animations and static `LocalEInk` diagrams.
+- Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, background work troubleshooting, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`, `Background work`, `Anki`).
 - Added the `?` (`ic_help`) action button to the top bar of `HomeScreen` and `SettingsScreen` (positioned on the far right in Settings, to the right of Search and Reset) wired via `TipsRoute` in `ScreenlateNavHost`.
-- Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, and documentation in [docs/usage.md](../docs/usage.md).
+- Added localized `tips.xml` strings across all 27 locales, `TipsCatalogTest`, updated `FirstRunRequestTest`, and documentation in [docs/usage.md](../docs/usage.md).
 
 ## Release v1.2.0 preparation (2026-11-28)
 

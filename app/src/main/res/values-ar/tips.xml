@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">ابحث عن النص المحدد عبر قائمة تحديد Android («البحث في Screenlate»)، أو شارك أي صورة مع Screenlate لمسحها وقصّها في تبويب الكاميرا.</string>
     <string name="tips_more_recognition_title">التعرّف على النص</string>
     <string name="tips_more_recognition_body">إذا كان التعرّف على الخط الصغير أو الخلفيات المزدحمة أو شاشات الحبر الإلكتروني ضعيفاً، فراجع إعدادات التعرّف على النص للمحركات وتعزيز النص الصغير وأوضاع نص التطبيقات.</string>
+    <string name="tips_more_background_title">إذا اختفت الفقاعة تلقائيًا</string>
+    <string name="tips_more_background_body">إذا أُغلقت الفقاعة العائمة من تلقاء نفسها واضطررت لإعادة تفعيل إمكانية الوصول، فتحقق من «العمل في الخلفية»: تحسين البطارية، والتشغيل التلقائي، والإشعار الدائم.</string>
+    <string name="first_run_intro_title">كيف يعمل Screenlate</string>
+    <string name="first_run_intro_popup_title">قاموس منبثق، وليس مترجم شاشة</string>
+    <string name="first_run_intro_popup_body">يعرض مداخل القاموس للكلمات الفردية فوق أي تطبيق بدلًا من ترجمة الشاشة بالكامل.</string>
+    <string name="first_run_intro_bubble_title">اسحب للمسح، ووجّه للبحث</string>
+    <string name="first_run_intro_bubble_body">اسحب الفقاعة العائمة من الحافة لمسح الشاشة مرة واحدة، ثم حرّكها فوق الكلمات. انقر عليها لإعادة المسح عند تغيّر النص.</string>
+    <string name="first_run_intro_dicts_title">اللغات والقواميس</string>
+    <string name="first_run_intro_dicts_body">بعد ذلك اختر لغة للدراسة وحمّل القواميس من الدليل أو استورد أرشيفات Yomitan.</string>
+    <string name="first_run_intro_anki_title">البحث دون إنترنت وAnki</string>
+    <string name="first_run_intro_anki_body">يعمل البحث في القواميس محليًا على الجهاز. ويمكنك حفظ الكلمات مع السياق ولقطة الشاشة إلى AnkiDroid.</string>
 </resources>

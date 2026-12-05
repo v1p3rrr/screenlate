@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">متن انتخاب‌شده را از منوی انتخاب Android («جستجو در Screenlate») بیابید یا هر تصویر را با Screenlate هم‌رسانی کنید تا در زبانه دوربین اسکن و برش یابد.</string>
     <string name="tips_more_recognition_title">تشخیص متن</string>
     <string name="tips_more_recognition_body">اگر متن ریز، پس‌زمینه شلوغ یا نمایشگر e-ink به‌خوبی تشخیص داده نمی‌شود، در تنظیمات تشخیص متن موتورها، تقویت متن ریز و حالت‌های متن برنامه را بررسی کنید.</string>
+    <string name="tips_more_background_title">اگر حباب خودبه‌خود ناپدید می‌شود</string>
+    <string name="tips_more_background_body">اگر حباب شناور خودبه‌خود بسته می‌شود و باید دسترسی‌پذیری را دوباره روشن کنید، «کار در پس‌زمینه» را بررسی کنید: بهینه‌سازی باتری، اجرای خودکار و اعلان دائمی.</string>
+    <string name="first_run_intro_title">Screenlate چگونه کار می‌کند</string>
+    <string name="first_run_intro_popup_title">فرهنگ لغت بازشو، نه مترجم صفحه</string>
+    <string name="first_run_intro_popup_body">به‌جای ترجمه کل صفحه، مدخل‌های فرهنگ لغت را برای واژه‌های تکی روی هر برنامه‌ای نمایش می‌دهد.</string>
+    <string name="first_run_intro_bubble_title">برای اسکن بکشید، روی واژه بگیرید</string>
+    <string name="first_run_intro_bubble_body">حباب شناور را از لبه بکشید تا یک‌بار اسکن شود و روی واژه‌ها ببرید. با تغییر متن، برای اسکن دوباره روی آن ضربه بزنید.</string>
+    <string name="first_run_intro_dicts_title">زبان‌ها و واژه‌نامه‌ها</string>
+    <string name="first_run_intro_dicts_body">در ادامه زبان مورد نظر را انتخاب کنید و واژه‌نامه‌ها را از فهرست دانلود کنید یا بایگانی‌های Yomitan را وارد کنید.</string>
+    <string name="first_run_intro_anki_title">جستجوی آفلاین و Anki</string>
+    <string name="first_run_intro_anki_body">جستجوی واژه‌نامه به‌صورت محلی روی دستگاه انجام می‌شود. در صورت تمایل واژه‌ها را با متن و نماگرفت در AnkiDroid ذخیره کنید.</string>
 </resources>

@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Android انتخاب مینو (“Screenlate میں تلاش کریں”) سے منتخب متن تلاش کریں، یا کیمرا ٹیب پر اسکین اور کراپ کرنے کے لیے کوئی بھی تصویر Screenlate میں شیئر کریں۔</string>
     <string name="tips_more_recognition_title">متن کی شناخت</string>
     <string name="tips_more_recognition_body">اگر چھوٹا متن، پیچیدہ پس منظر یا ای-انک اسکرین ٹھیک شناخت نہ ہوں تو انجن، چھوٹے متن کی تقویت اور ایپ ٹیکسٹ موڈز کے لیے متن کی شناخت کی ترتیبات دیکھیں۔</string>
+    <string name="tips_more_background_title">اگر ببل خود بخود غائب ہو جائے</string>
+    <string name="tips_more_background_body">اگر تیرتا ہوا ببل خود بخود بند ہو جائے اور ایکسیسبیلٹی دوبارہ آن کرنی پڑے تو «پسِ منظر میں کام» دیکھیں: بیٹری آپٹیمائزیشن، آٹو اسٹارٹ اور مستقل اطلاع۔</string>
+    <string name="first_run_intro_title">Screenlate کیسے کام کرتا ہے</string>
+    <string name="first_run_intro_popup_title">پاپ اپ لغت، اسکرین مترجم نہیں</string>
+    <string name="first_run_intro_popup_body">پوری اسکرین کا ترجمہ کرنے کے بجائے کسی بھی ایپ کے اوپر انفرادی الفاظ کے لغوی اندراجات دکھاتا ہے۔</string>
+    <string name="first_run_intro_bubble_title">اسکین کے لیے کھینچیں، لفظ پر رکھیں</string>
+    <string name="first_run_intro_bubble_body">ایک بار اسکین کرنے کے لیے تیرتے ببل کو کنارے سے کھینچیں اور الفاظ پر لے جائیں۔ متن بدلنے پر دوبارہ اسکین کے لیے ٹیپ کریں۔</string>
+    <string name="first_run_intro_dicts_title">زبانیں اور لغات</string>
+    <string name="first_run_intro_dicts_body">اگلے مرحلے میں سیکھنے کی زبان منتخب کریں اور کیٹلاگ سے لغات ڈاؤن لوڈ کریں یا Yomitan آرکائیوز درآمد کریں۔</string>
+    <string name="first_run_intro_anki_title">آف لائن تلاش اور Anki</string>
+    <string name="first_run_intro_anki_body">لغت کی تلاش ڈیوائس پر مقامی طور پر چلتی ہے۔ چاہیں تو الفاظ کو سیاق و سباق اور اسکرین شاٹ کے ساتھ AnkiDroid میں محفوظ کریں۔</string>
 </resources>

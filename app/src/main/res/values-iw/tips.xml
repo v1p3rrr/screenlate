@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">חפשו טקסט מסומן דרך תפריט הבחירה של Android (\"חיפוש ב-Screenlate\") או שתפו תמונה אל Screenlate לסריקה וחיתוך בלשונית המצלמה.</string>
     <string name="tips_more_recognition_title">זיהוי טקסט</string>
     <string name="tips_more_recognition_body">אם טקסט קטן, רקע עמוס או מסכי דיו אלקטרוני מזוהים פחות טוב, בדקו בהגדרות זיהוי טקסט את המנועים, חיזוק טקסט קטן ומצבי טקסט אפליקציות.</string>
+    <string name="tips_more_background_title">אם הבועה נעלמת מעצמה</string>
+    <string name="tips_more_background_body">אם הבועה הצפה נסגרת מעצמה ויש להפעיל מחדש את הנגישות, בדקו את «עבודה ברקע»: אופטימיזציית סוללה, הפעלה אוטומטית והתראה קבועה.</string>
+    <string name="first_run_intro_title">איך Screenlate עובד</string>
+    <string name="first_run_intro_popup_title">מילון קופץ, לא מתרגם מסך</string>
+    <string name="first_run_intro_popup_body">מציג ערכי מילון למילים בודדות מעל כל אפליקציה במקום לתרגם את כל המסך.</string>
+    <string name="first_run_intro_bubble_title">משכו לסריקה, כוונו למילה</string>
+    <string name="first_run_intro_bubble_body">משכו את הבועה הצפה מהקצה לסריקה חד-פעמית והזיזו אותה מעל מילים. הקישו עליה לסריקה מחדש כשהטקסט משתנה.</string>
+    <string name="first_run_intro_dicts_title">שפות ומילונים</string>
+    <string name="first_run_intro_dicts_body">לאחר מכן בחרו שפה ללימוד והורידו מילונים מהקטלוג או ייבאו ארכיוני Yomitan.</string>
+    <string name="first_run_intro_anki_title">חיפוש לא מקוון ו-Anki</string>
+    <string name="first_run_intro_anki_body">חיפוש המילון רץ מקומית במכשיר. ניתן לשמור מילים עם הקשר וצילום מסך אל AnkiDroid.</string>
 </resources>

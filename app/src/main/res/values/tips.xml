@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Look up selected text via Android\'s selection menu (“Look up in Screenlate”), or share any image to Screenlate to scan and crop it on the Camera tab.</string>
     <string name="tips_more_recognition_title">Text recognition</string>
     <string name="tips_more_recognition_body">If small text, busy screens, or e-ink readers recognize poorly, check Text recognition settings for engines, OCR boost, and app text modes.</string>
+    <string name="tips_more_background_title">If the bubble disappears</string>
+    <string name="tips_more_background_body">If the floating bubble closes on its own and accessibility has to be turned back on, check Background work: battery optimization, autostart, and the persistent notification.</string>
+    <string name="first_run_intro_title">How Screenlate works</string>
+    <string name="first_run_intro_popup_title">Pop-up dictionary, not a screen translator</string>
+    <string name="first_run_intro_popup_body">Shows dictionary entries for individual words over any app instead of translating the whole screen.</string>
+    <string name="first_run_intro_bubble_title">Pull to scan, aim to look up</string>
+    <string name="first_run_intro_bubble_body">Pull the floating bubble from the edge to scan once, then move it over words. Tap it to rescan when the text changes.</string>
+    <string name="first_run_intro_dicts_title">Languages and dictionaries</string>
+    <string name="first_run_intro_dicts_body">Next, pick a language to study and download dictionaries from the catalog or import Yomitan archives.</string>
+    <string name="first_run_intro_anki_title">Offline lookup and Anki</string>
+    <string name="first_run_intro_anki_body">Dictionary lookups run locally on the device. Optionally save words with context and screenshots to AnkiDroid.</string>
 </resources>

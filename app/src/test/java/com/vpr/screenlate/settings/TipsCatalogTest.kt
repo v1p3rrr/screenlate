@@ -1,6 +1,7 @@
 package com.vpr.screenlate.settings
 
 import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.languages.FirstRunIntroCatalog
 import org.junit.Test
 
 class TipsCatalogTest {
@@ -11,7 +12,7 @@ class TipsCatalogTest {
         assertThat(sections).hasSize(3)
         assertThat(sections[0].items).hasSize(5)
         assertThat(sections[1].items).hasSize(8)
-        assertThat(sections[2].items).hasSize(5)
+        assertThat(sections[2].items).hasSize(6)
     }
 
     @Test
@@ -31,7 +32,7 @@ class TipsCatalogTest {
     }
 
     @Test
-    fun `settings targets cover bubble, popup, translation, and recognition`() {
+    fun `settings targets cover bubble, popup, translation, recognition, background, and anki`() {
         val targets = TipsCatalog.sections()
             .flatMap { it.items }
             .mapNotNull { it.target }
@@ -41,7 +42,21 @@ class TipsCatalogTest {
             TipTarget.POPUP,
             TipTarget.TRANSLATION,
             TipTarget.RECOGNITION,
+            TipTarget.BACKGROUND,
             TipTarget.ANKI,
         )
+    }
+
+    @Test
+    fun `first run intro catalog covers four distinct overview items`() {
+        val items = FirstRunIntroCatalog.items()
+        assertThat(items).hasSize(4)
+        assertThat(items.map { it.titleRes }.toSet()).hasSize(4)
+        assertThat(items.map { it.bodyRes }.toSet()).hasSize(4)
+        items.forEach { item ->
+            assertThat(item.titleRes).isNotEqualTo(0)
+            assertThat(item.bodyRes).isNotEqualTo(0)
+        }
+        assertThat(items.map { it.illustration }).containsExactlyElementsIn(WelcomeIllustration.entries).inOrder()
     }
 }

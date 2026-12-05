@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">通过 Android 文本选择菜单（“在 Screenlate 中查询”）查词，或将任意图片分享到 Screenlate 在“相机”标签页识别裁剪。</string>
     <string name="tips_more_recognition_title">文字识别</string>
     <string name="tips_more_recognition_body">若小字、复杂背景或墨水屏识别效果不佳，请在“文字识别”设置中查看引擎、小字增强与应用文本模式。</string>
+    <string name="tips_more_background_title">如果悬浮球自动消失</string>
+    <string name="tips_more_background_body">如果悬浮球自行关闭且需要重新开启无障碍权限，请检查“后台运行”中的电池优化、自启动和常驻通知。</string>
+    <string name="first_run_intro_title">Screenlate 工作方式</string>
+    <string name="first_run_intro_popup_title">弹窗词典，而非全屏翻译器</string>
+    <string name="first_run_intro_popup_body">在任意应用上方显示单个词语的词典释义，而不是整屏翻译。</string>
+    <string name="first_run_intro_bubble_title">拉出扫描，瞄准查词</string>
+    <string name="first_run_intro_bubble_body">从边缘拉出悬浮球即可扫描一次屏幕，然后将其移动到词语上。文字变化时点按即可重新扫描。</string>
+    <string name="first_run_intro_dicts_title">语言与词典</string>
+    <string name="first_run_intro_dicts_body">接下来选择要学习的语言，并从词典目录下载词典或导入 Yomitan 压缩包。</string>
+    <string name="first_run_intro_anki_title">离线查词与 Anki</string>
+    <string name="first_run_intro_anki_body">词典查询在设备本地运行。也可按需将词语连同上下文和截图保存到 AnkiDroid。</string>
 </resources>

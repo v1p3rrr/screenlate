@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Caută textul selectat prin meniul Android („Caută în Screenlate”) sau distribuie orice imagine către Screenlate pentru scanare și decupare în fila Cameră.</string>
     <string name="tips_more_recognition_title">Recunoașterea textului</string>
     <string name="tips_more_recognition_body">Dacă textul mic, fundalurile încărcate sau ecranele e-ink sunt recunoscute slab, verifică în setările de Recunoaștere text motoarele, amplificarea și modurile de text al aplicațiilor.</string>
+    <string name="tips_more_background_title">Dacă bula dispare singură</string>
+    <string name="tips_more_background_body">Dacă bula plutitoare se închide singură și accesibilitatea trebuie reactivată, verifică «Lucru în fundal»: optimizarea bateriei, pornirea automată și notificarea persistentă.</string>
+    <string name="first_run_intro_title">Cum funcționează Screenlate</string>
+    <string name="first_run_intro_popup_title">Dicționar pop-up, nu traducător de ecran</string>
+    <string name="first_run_intro_popup_body">Afișează articole de dicționar pentru cuvinte individuale peste orice aplicație, în loc să traducă tot ecranul.</string>
+    <string name="first_run_intro_bubble_title">Trage pentru scanare, pune pe cuvânt</string>
+    <string name="first_run_intro_bubble_body">Îndepărtează bula de margine pentru a scana o dată, apoi mut-o peste cuvinte. Atinge-o pentru a rescana când textul se schimbă.</string>
+    <string name="first_run_intro_dicts_title">Limbi și dicționare</string>
+    <string name="first_run_intro_dicts_body">Apoi alege o limbă de studiat și descarcă dicționare din catalog sau importă arhive Yomitan.</string>
+    <string name="first_run_intro_anki_title">Căutare offline și Anki</string>
+    <string name="first_run_intro_anki_body">Căutarea în dicționare rulează local pe dispozitiv. Opțional, poți salva cuvinte cu context și captură de ecran în AnkiDroid.</string>
 </resources>

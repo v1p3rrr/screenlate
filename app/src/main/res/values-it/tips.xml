@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Cerca il testo selezionato dal menu di Android (“Cerca in Screenlate”) o condividi un’immagine con Screenlate per scansionarla e ritagliarla nella scheda Fotocamera.</string>
     <string name="tips_more_recognition_title">Riconoscimento testo</string>
     <string name="tips_more_recognition_body">Se testo piccolo, sfondi complessi o schermi e-ink vengono riconosciuti male, controlla le impostazioni di Riconoscimento testo per motori, potenziamento e modalità testo delle app.</string>
+    <string name="tips_more_background_title">Se la bolla scompare</string>
+    <string name="tips_more_background_body">Se la bolla mobile si chiude da sola e devi riattivare l\'accessibilità, controlla «Lavoro in background»: ottimizzazione batteria, avvio automatico e notifica persistente.</string>
+    <string name="first_run_intro_title">Come funziona Screenlate</string>
+    <string name="first_run_intro_popup_title">Dizionario a comparsa, non traduttore di schermo</string>
+    <string name="first_run_intro_popup_body">Mostra le voci di dizionario per singole parole sopra qualsiasi app invece di tradurre l\'intero schermo.</string>
+    <string name="first_run_intro_bubble_title">Trascina per scansionare, punta alla parola</string>
+    <string name="first_run_intro_bubble_body">Allontana la bolla dal bordo per scansionare una volta, poi spostala sulle parole. Toccala per scansionare di nuovo quando il testo cambia.</string>
+    <string name="first_run_intro_dicts_title">Lingue e dizionari</string>
+    <string name="first_run_intro_dicts_body">Poi scegli una lingua da studiare e scarica i dizionari dal catalogo o importa archivi Yomitan.</string>
+    <string name="first_run_intro_anki_title">Ricerca offline e Anki</string>
+    <string name="first_run_intro_anki_body">La ricerca nei dizionari avviene localmente sul dispositivo. Facoltativamente salva parole con contesto e schermata in AnkiDroid.</string>
 </resources>

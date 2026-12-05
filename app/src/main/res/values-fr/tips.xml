@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Recherchez un texte sélectionné via le menu Android (« Chercher dans Screenlate ») ou partagez une image vers Screenlate pour l’analyser et la recadrer dans l’onglet Appareil photo.</string>
     <string name="tips_more_recognition_title">Reconnaissance de texte</string>
     <string name="tips_more_recognition_body">Si le petit texte, les arrière-plans chargés ou les écrans e-ink sont mal reconnus, consultez les paramètres de Reconnaissance de texte pour les moteurs, le renforcement et les modes de texte des applis.</string>
+    <string name="tips_more_background_title">Si la bulle disparaît</string>
+    <string name="tips_more_background_body">Si la bulle flottante se ferme seule et qu\'il faut réactiver l\'accessibilité, vérifiez « Travail en arrière-plan » : optimisation de batterie, démarrage automatique et notification persistante.</string>
+    <string name="first_run_intro_title">Fonctionnement de Screenlate</string>
+    <string name="first_run_intro_popup_title">Dictionnaire contextuel, pas traducteur d\'écran</string>
+    <string name="first_run_intro_popup_body">Affiche les entrées de dictionnaire pour des mots précis par-dessus n\'importe quelle application au lieu de traduire tout l\'écran.</string>
+    <string name="first_run_intro_bubble_title">Tirez pour scanner, visez un mot</string>
+    <string name="first_run_intro_bubble_body">Écartez la bulle flottante du bord pour scanner une fois, puis déplacez-la sur les mots. Touchez-la pour rescanner si le texte change.</string>
+    <string name="first_run_intro_dicts_title">Langues et dictionnaires</string>
+    <string name="first_run_intro_dicts_body">Ensuite, choisissez une langue à étudier et téléchargez des dictionnaires depuis le catalogue ou importez des archives Yomitan.</string>
+    <string name="first_run_intro_anki_title">Recherche hors ligne et Anki</string>
+    <string name="first_run_intro_anki_body">La recherche dans les dictionnaires s\'effectue localement sur l\'appareil. Vous pouvez aussi enregistrer des mots avec contexte et capture dans AnkiDroid.</string>
 </resources>

@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Tra văn bản đã chọn qua menu chọn của Android (“Tra trong Screenlate”) hoặc chia sẻ ảnh bất kỳ tới Screenlate để quét và cắt trên thẻ Máy ảnh.</string>
     <string name="tips_more_recognition_title">Nhận dạng văn bản</string>
     <string name="tips_more_recognition_body">Nếu chữ nhỏ, nền phức tạp hoặc màn hình e-ink nhận dạng kém, hãy kiểm tra cài đặt Nhận dạng văn bản để chỉnh bộ máy, tăng cường chữ nhỏ và chế độ văn bản ứng dụng.</string>
+    <string name="tips_more_background_title">Nếu bong bóng tự biến mất</string>
+    <string name="tips_more_background_body">Nếu bong bóng nổi tự đóng và phải bật lại trợ năng, hãy kiểm tra «Chạy nền»: tối ưu hóa pin, tự khởi chạy và thông báo cố định.</string>
+    <string name="first_run_intro_title">Screenlate hoạt động ra sao</string>
+    <string name="first_run_intro_popup_title">Từ điển bật lên, không phải trình dịch màn hình</string>
+    <string name="first_run_intro_popup_body">Hiển thị mục từ điển cho từng từ riêng lẻ phía trên mọi ứng dụng thay vì dịch toàn bộ màn hình.</string>
+    <string name="first_run_intro_bubble_title">Kéo để quét, trỏ vào từ để tra</string>
+    <string name="first_run_intro_bubble_body">Kéo bong bóng nổi ra khỏi cạnh để quét một lần rồi di chuyển qua các từ. Chạm vào bong bóng để quét lại khi chữ thay đổi.</string>
+    <string name="first_run_intro_dicts_title">Ngôn ngữ và từ điển</string>
+    <string name="first_run_intro_dicts_body">Tiếp theo, chọn ngôn ngữ muốn học và tải từ điển từ danh mục hoặc nhập tệp lưu trữ Yomitan.</string>
+    <string name="first_run_intro_anki_title">Tra cứu ngoại tuyến và Anki</string>
+    <string name="first_run_intro_anki_body">Việc tra từ điển chạy cục bộ trên thiết bị. Có thể lưu từ kèm ngữ cảnh và ảnh chụp màn hình vào AnkiDroid.</string>
 </resources>

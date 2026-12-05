@@ -50,6 +50,10 @@ class FirstRunRequestTest {
     fun backFromARequestedPageReturnsToTheFirstRun() {
         context.startActivity(context.packageManager.getLaunchIntentForPackage(context.packageName)!!
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        awaitText(R.string.first_run_intro_title)
+        assertThat(shows(R.string.first_run_continue, onScreen = true)).isTrue()
+        clickText(R.string.first_run_continue)
+
         awaitText(R.string.first_run_question)
         assertThat(shows(R.string.first_run_continue, onScreen = true)).isTrue()
         assertThat(shows(R.string.first_run_hint, onScreen = true)).isTrue()
@@ -87,6 +91,23 @@ class FirstRunRequestTest {
             return (0 until childCount).any { getChild(it)?.has() == true }
         }
         return root.has()
+    }
+
+    private fun clickText(text: Int) {
+        val root = instrumentation.uiAutomation.rootInActiveWindow ?: error("No active window")
+        val string = context.getString(text)
+        fun AccessibilityNodeInfo.findNode(): AccessibilityNodeInfo? {
+            if (this.text?.toString() == string || contentDescription?.toString() == string) return this
+            for (i in 0 until childCount) {
+                getChild(i)?.findNode()?.let { return it }
+            }
+            return null
+        }
+        var node: AccessibilityNodeInfo? = root.findNode() ?: error("Node not found: $string")
+        while (node != null && !node.isClickable) {
+            node = node.parent
+        }
+        check(node != null && node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) { "Could not click $string" }
     }
 
     private fun awaitText(text: Int) {

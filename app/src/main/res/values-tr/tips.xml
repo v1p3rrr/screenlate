@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Android seçim menüsünden (“Screenlate’te ara”) seçili metni arayın veya herhangi bir görseli Kamera sekmesinde tarayıp kırpmak için Screenlate ile paylaşın.</string>
     <string name="tips_more_recognition_title">Metin tanıma</string>
     <string name="tips_more_recognition_body">Küçük metinler, karmaşık arka planlar veya e-ink ekranlar kötü tanınıyorsa motorlar, küçük metin güçlendirme ve uygulama metni modları için Metin tanıma ayarlarına bakın.</string>
+    <string name="tips_more_background_title">Baloncuk kendiliğinden kayboluyorsa</string>
+    <string name="tips_more_background_body">Yüzen baloncuk kendiliğinden kapanıyor ve erişilebilirliği yeniden açmanız gerekiyorsa «Arka plan çalışması» bölümünü kontrol edin: pil optimizasyonu, otomatik başlatma ve kalıcı bildirim.</string>
+    <string name="first_run_intro_title">Screenlate nasıl çalışır</string>
+    <string name="first_run_intro_popup_title">Açılır sözlük, ekran çevirmeni değil</string>
+    <string name="first_run_intro_popup_body">Tüm ekranı çevirmek yerine herhangi bir uygulamanın üzerinde tek tek kelimeler için sözlük maddelerini gösterir.</string>
+    <string name="first_run_intro_bubble_title">Taramak için çekin, kelimeye yöneltin</string>
+    <string name="first_run_intro_bubble_body">Bir kez taramak için yüzen baloncuğu kenardan çekin ve kelimelerin üzerine getirin. Metin değiştiğinde yeniden taramak için dokunun.</string>
+    <string name="first_run_intro_dicts_title">Diller ve sözlükler</string>
+    <string name="first_run_intro_dicts_body">Ardından çalışacağınız dili seçin ve katalogdan sözlük indirin veya Yomitan arşivlerini içe aktarın.</string>
+    <string name="first_run_intro_anki_title">Çevrimdışı arama ve Anki</string>
+    <string name="first_run_intro_anki_body">Sözlük aramaları cihazda yerel olarak çalışır. İsterseniz kelimeleri bağlam ve ekran görüntüsüyle AnkiDroid\'e kaydedin.</string>
 </resources>

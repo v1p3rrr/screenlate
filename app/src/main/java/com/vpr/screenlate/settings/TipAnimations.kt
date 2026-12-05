@@ -40,6 +40,13 @@ enum class BubbleGesture {
     HOLD_BUBBLE,
 }
 
+enum class WelcomeIllustration {
+    POPUP_DICTIONARY,
+    PULL_SCAN,
+    DICTIONARIES,
+    OFFLINE_ANKI,
+}
+
 enum class TipBadge {
     ANKI_HOLD,
     AUDIO_HOLD,
@@ -505,6 +512,266 @@ fun TipIconVisual(
             modifier = Modifier.size(24.dp),
         )
     }
+}
+
+/**
+ * Compact 48dp illustration for the first-launch overview screen.
+ * Draws a static high-contrast diagram when [LocalEInk] is active.
+ */
+@Composable
+fun WelcomeIllustrationBox(
+    illustration: WelcomeIllustration,
+    modifier: Modifier = Modifier,
+) {
+    if (illustration == WelcomeIllustration.PULL_SCAN) {
+        BubbleGestureAnimation(BubbleGesture.PULL_SCAN, modifier)
+        return
+    }
+    val eInk = LocalEInk.current
+    val phase = if (eInk) {
+        0.55f
+    } else {
+        val transition = rememberInfiniteTransition(label = "welcomeIllustration")
+        val animated by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = LOOP_DURATION_MS, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "phase",
+        )
+        animated
+    }
+    val accent = if (eInk) Color.Black else MaterialTheme.colorScheme.primary
+    val fg = if (eInk) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
+    val cardBg = if (eInk) Color.White else MaterialTheme.colorScheme.surface
+    val cardBorder = if (eInk) Color.Black else MaterialTheme.colorScheme.outlineVariant
+
+    VisualContainer(modifier) {
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            when (illustration) {
+                WelcomeIllustration.POPUP_DICTIONARY ->
+                    drawPopupDictionary(phase, eInk, accent, fg, cardBg, cardBorder)
+                WelcomeIllustration.DICTIONARIES ->
+                    drawDictionaries(phase, eInk, accent, fg, cardBg, cardBorder)
+                WelcomeIllustration.OFFLINE_ANKI ->
+                    drawOfflineAnki(phase, eInk, accent, fg, cardBg, cardBorder)
+                WelcomeIllustration.PULL_SCAN -> Unit
+            }
+        }
+    }
+}
+
+private fun DrawScope.drawPopupDictionary(
+    phase: Float,
+    eInk: Boolean,
+    accent: Color,
+    fg: Color,
+    cardBg: Color,
+    cardBorder: Color,
+) {
+    val w = size.width
+    val h = size.height
+    val appear = if (eInk) 1f else when {
+        phase < 0.25f -> phase / 0.25f
+        phase < 0.85f -> 1f
+        else -> (1f - phase) / 0.15f
+    }
+
+    // Two subtle text lines at top; highlighted word pill in the first line
+    drawRoundRect(
+        color = accent.copy(alpha = if (eInk) 0.22f else 0.25f),
+        topLeft = Offset(w * 0.16f, h * 0.16f),
+        size = Size(w * 0.34f, 5.dp.toPx()),
+        cornerRadius = CornerRadius(2.dp.toPx()),
+    )
+    drawRoundRect(
+        color = accent,
+        topLeft = Offset(w * 0.18f, h * 0.19f),
+        size = Size(w * 0.30f, 2.5.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.28f),
+        topLeft = Offset(w * 0.54f, h * 0.19f),
+        size = Size(w * 0.30f, 2.5.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+
+    // Pop-up dictionary card rising underneath the highlighted word
+    val yOffset = lerp(4.dp.toPx(), 0f, appear)
+    val cardTop = h * 0.36f + yOffset
+    val cardH = h * 0.48f
+    drawRoundRect(
+        color = cardBg.copy(alpha = appear),
+        topLeft = Offset(w * 0.14f, cardTop),
+        size = Size(w * 0.72f, cardH),
+        cornerRadius = CornerRadius(5.dp.toPx()),
+    )
+    drawRoundRect(
+        color = cardBorder.copy(alpha = appear),
+        topLeft = Offset(w * 0.14f, cardTop),
+        size = Size(w * 0.72f, cardH),
+        cornerRadius = CornerRadius(5.dp.toPx()),
+        style = Stroke(1.2.dp.toPx()),
+    )
+    // Headword bar + two definition lines
+    drawRoundRect(
+        color = accent.copy(alpha = appear),
+        topLeft = Offset(w * 0.22f, cardTop + cardH * 0.22f),
+        size = Size(w * 0.34f, 3.dp.toPx()),
+        cornerRadius = CornerRadius(1.5.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.5f * appear),
+        topLeft = Offset(w * 0.22f, cardTop + cardH * 0.50f),
+        size = Size(w * 0.54f, 2.2.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.35f * appear),
+        topLeft = Offset(w * 0.22f, cardTop + cardH * 0.72f),
+        size = Size(w * 0.42f, 2.2.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+}
+
+private fun DrawScope.drawDictionaries(
+    phase: Float,
+    eInk: Boolean,
+    accent: Color,
+    fg: Color,
+    cardBg: Color,
+    cardBorder: Color,
+) {
+    val w = size.width
+    val h = size.height
+    // Miniature dictionary book body
+    val bookLeft = w * 0.20f
+    val bookTop = h * 0.18f
+    val bookW = w * 0.54f
+    val bookH = h * 0.64f
+    drawRoundRect(
+        color = cardBg,
+        topLeft = Offset(bookLeft, bookTop),
+        size = Size(bookW, bookH),
+        cornerRadius = CornerRadius(4.dp.toPx()),
+    )
+    drawRoundRect(
+        color = cardBorder,
+        topLeft = Offset(bookLeft, bookTop),
+        size = Size(bookW, bookH),
+        cornerRadius = CornerRadius(4.dp.toPx()),
+        style = Stroke(1.2.dp.toPx()),
+    )
+    // Spine stripe
+    drawRoundRect(
+        color = accent.copy(alpha = if (eInk) 0.9f else 0.85f),
+        topLeft = Offset(bookLeft, bookTop),
+        size = Size(4.dp.toPx(), bookH),
+        cornerRadius = CornerRadius(2.dp.toPx()),
+    )
+    // Two horizontal lines on the book cover
+    drawRoundRect(
+        color = fg.copy(alpha = 0.55f),
+        topLeft = Offset(bookLeft + 8.dp.toPx(), bookTop + bookH * 0.30f),
+        size = Size(bookW * 0.48f, 2.5.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.32f),
+        topLeft = Offset(bookLeft + 8.dp.toPx(), bookTop + bookH * 0.48f),
+        size = Size(bookW * 0.36f, 2.2.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+
+    // Corner badge: pulses/settles to checkmark
+    val badgeCx = w * 0.74f
+    val badgeCy = h * 0.72f
+    val badgeR = 6.5.dp.toPx()
+    val pulse = if (eInk) 1f else 0.88f + 0.12f * kotlin.math.sin(phase * Math.PI * 2.0).toFloat()
+    drawCircle(color = accent, radius = badgeR * pulse, center = Offset(badgeCx, badgeCy))
+    // Checkmark inside badge
+    drawLine(
+        color = Color.White,
+        start = Offset(badgeCx - 3.dp.toPx(), badgeCy + 0.2.dp.toPx()),
+        end = Offset(badgeCx - 0.6.dp.toPx(), badgeCy + 2.6.dp.toPx()),
+        strokeWidth = 1.6.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+    drawLine(
+        color = Color.White,
+        start = Offset(badgeCx - 0.6.dp.toPx(), badgeCy + 2.6.dp.toPx()),
+        end = Offset(badgeCx + 3.2.dp.toPx(), badgeCy - 2.2.dp.toPx()),
+        strokeWidth = 1.6.dp.toPx(),
+        cap = StrokeCap.Round,
+    )
+}
+
+private fun DrawScope.drawOfflineAnki(
+    phase: Float,
+    eInk: Boolean,
+    accent: Color,
+    fg: Color,
+    cardBg: Color,
+    cardBorder: Color,
+) {
+    val w = size.width
+    val h = size.height
+    // Back stacked card
+    drawRoundRect(
+        color = fg.copy(alpha = 0.14f),
+        topLeft = Offset(w * 0.24f, h * 0.18f),
+        size = Size(w * 0.56f, h * 0.50f),
+        cornerRadius = CornerRadius(4.dp.toPx()),
+    )
+    // Front flashcard
+    val cardLeft = w * 0.16f
+    val cardTop = h * 0.26f
+    val cardW = w * 0.58f
+    val cardH = h * 0.52f
+    drawRoundRect(
+        color = cardBg,
+        topLeft = Offset(cardLeft, cardTop),
+        size = Size(cardW, cardH),
+        cornerRadius = CornerRadius(4.dp.toPx()),
+    )
+    drawRoundRect(
+        color = cardBorder,
+        topLeft = Offset(cardLeft, cardTop),
+        size = Size(cardW, cardH),
+        cornerRadius = CornerRadius(4.dp.toPx()),
+        style = Stroke(1.2.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.6f),
+        topLeft = Offset(cardLeft + 5.dp.toPx(), cardTop + cardH * 0.28f),
+        size = Size(cardW * 0.55f, 2.8.dp.toPx()),
+        cornerRadius = CornerRadius(1.2.dp.toPx()),
+    )
+    drawRoundRect(
+        color = fg.copy(alpha = 0.3f),
+        topLeft = Offset(cardLeft + 5.dp.toPx(), cardTop + cardH * 0.54f),
+        size = Size(cardW * 0.42f, 2.2.dp.toPx()),
+        cornerRadius = CornerRadius(1.dp.toPx()),
+    )
+
+    // Animated '+' export badge in bottom-right
+    val pop = if (eInk) 1f else {
+        when {
+            phase < 0.3f -> lerp(0.82f, 1.08f, phase / 0.3f)
+            phase < 0.5f -> lerp(1.08f, 1f, (phase - 0.3f) / 0.2f)
+            else -> 1f
+        }
+    }
+    val bx = w * 0.74f
+    val by = h * 0.74f
+    val br = 6.5.dp.toPx() * pop
+    drawCircle(color = accent, radius = br, center = Offset(bx, by))
+    val arm = 3.2.dp.toPx() * pop
+    drawLine(Color.White, Offset(bx - arm, by), Offset(bx + arm, by), 1.6.dp.toPx(), StrokeCap.Round)
+    drawLine(Color.White, Offset(bx, by - arm), Offset(bx, by + arm), 1.6.dp.toPx(), StrokeCap.Round)
 }
 
 @Composable

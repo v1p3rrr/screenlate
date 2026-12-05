@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Android चयन मेनू (“Screenlate में खोजें”) से चयनित टेक्स्ट खोजें, या कैमरा टैब पर स्कैन और क्रॉप करने के लिए कोई भी छवि Screenlate पर साझा करें।</string>
     <string name="tips_more_recognition_title">टेक्स्ट पहचान</string>
     <string name="tips_more_recognition_body">यदि छोटा टेक्स्ट, व्यस्त पृष्ठभूमि या ई-इंक स्क्रीन ठीक से नहीं पहचाने जाते, तो इंजन, छोटे टेक्स्ट बूस्ट और ऐप टेक्स्ट मोड के लिए टेक्स्ट पहचान सेटिंग्स देखें।</string>
+    <string name="tips_more_background_title">यदि बबल अपने आप गायब हो जाए</string>
+    <string name="tips_more_background_body">यदि फ्लोटिंग बबल अपने आप बंद हो जाता है और एक्सेसिबिलिटी फिर से चालू करनी पड़ती है, तो «पृष्ठभूमि कार्य» जांचें: बैटरी अनुकूलन, ऑटोस्टार्ट और स्थायी सूचना।</string>
+    <string name="first_run_intro_title">Screenlate कैसे काम करता है</string>
+    <string name="first_run_intro_popup_title">पॉप-अप शब्दकोश, स्क्रीन अनुवादक नहीं</string>
+    <string name="first_run_intro_popup_body">पूरी स्क्रीन का अनुवाद करने के बजाय किसी भी ऐप के ऊपर अलग-अलग शब्दों की शब्दकोश प्रविष्टियाँ दिखाता है।</string>
+    <string name="first_run_intro_bubble_title">स्कैन करने के लिए खींचें, शब्द पर रखें</string>
+    <string name="first_run_intro_bubble_body">एक बार स्कैन करने के लिए फ्लोटिंग बबल को किनारे से खींचें और शब्दों पर ले जाएँ। टेक्स्ट बदलने पर फिर से स्कैन करने के लिए टैप करें।</string>
+    <string name="first_run_intro_dicts_title">भाषाएँ और शब्दकोश</string>
+    <string name="first_run_intro_dicts_body">आगे सीखने की भाषा चुनें और कैटलॉग से शब्दकोश डाउनलोड करें या Yomitan संग्रह आयात करें।</string>
+    <string name="first_run_intro_anki_title">ऑफ़लाइन खोज और Anki</string>
+    <string name="first_run_intro_anki_body">शब्दकोश खोज डिवाइस पर स्थानीय रूप से चलती है। चाहें तो संदर्भ और स्क्रीनशॉट के साथ शब्द AnkiDroid में सहेजें।</string>
 </resources>

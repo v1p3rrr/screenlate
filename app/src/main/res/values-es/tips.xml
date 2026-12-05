@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">Busca texto seleccionado desde el menú de Android («Buscar en Screenlate») o comparte cualquier imagen con Screenlate para analizarla y recortarla en la pestaña Cámara.</string>
     <string name="tips_more_recognition_title">Reconocimiento de texto</string>
     <string name="tips_more_recognition_body">Si el texto pequeño, los fondos complejos o las pantallas e-ink se reconocen mal, revisa en los ajustes de Reconocimiento de texto los motores, el refuerzo de texto pequeño y los modos de texto de aplicaciones.</string>
+    <string name="tips_more_background_title">Si la burbuja desaparece</string>
+    <string name="tips_more_background_body">Si la burbuja flotante se cierra sola y hay que volver a activar la accesibilidad, revisa «Trabajo en segundo plano»: optimización de batería, inicio automático y la notificación persistente.</string>
+    <string name="first_run_intro_title">Cómo funciona Screenlate</string>
+    <string name="first_run_intro_popup_title">Diccionario emergente, no traductor de pantalla</string>
+    <string name="first_run_intro_popup_body">Muestra definiciones de diccionario para palabras concretas sobre cualquier aplicación en lugar de traducir toda la pantalla.</string>
+    <string name="first_run_intro_bubble_title">Tira para escanear, apunta a la palabra</string>
+    <string name="first_run_intro_bubble_body">Separa la burbuja flotante del borde para escanear una vez y muévela sobre las palabras. Tócala para volver a escanear si cambia el texto.</string>
+    <string name="first_run_intro_dicts_title">Idiomas y diccionarios</string>
+    <string name="first_run_intro_dicts_body">A continuación, elige un idioma de estudio y descarga diccionarios del catálogo o importa archivos de Yomitan.</string>
+    <string name="first_run_intro_anki_title">Búsqueda sin conexión y Anki</string>
+    <string name="first_run_intro_anki_body">Las consultas de diccionario funcionan localmente en el dispositivo. Opcionalmente guarda palabras con contexto y captura en AnkiDroid.</string>
 </resources>

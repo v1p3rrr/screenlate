@@ -40,4 +40,15 @@
     <string name="tips_more_other_apps_body">ค้นหาข้อความที่เลือกผ่านเมนูเลือกของ Android (“ค้นหาใน Screenlate”) หรือแชร์รูปภาพใดๆ มายัง Screenlate เพื่อสแกนและครอปในแท็บกล้อง</string>
     <string name="tips_more_recognition_title">การรู้จำข้อความ</string>
     <string name="tips_more_recognition_body">หากข้อความขนาดเล็ก พื้นหลังซับซ้อน หรือหน้าจอ e-ink รู้จำได้ไม่ดี ให้ตรวจสอบตัวเลือกเอนจิน การเสริมตัวอักษรเล็ก และโหมดข้อความแอปในการตั้งค่าการรู้จำข้อความ</string>
+    <string name="tips_more_background_title">หากฟองลอยหายไปเอง</string>
+    <string name="tips_more_background_body">หากฟองลอยปิดตัวเองและต้องเปิดการช่วยการเข้าถึงใหม่ ให้ตรวจสอบ «การทำงานเบื้องหลัง»: การเพิ่มประสิทธิภาพแบตเตอรี่ การเริ่มอัตโนมัติ และการแจ้งเตือนแบบถาวร</string>
+    <string name="first_run_intro_title">Screenlate ทำงานอย่างไร</string>
+    <string name="first_run_intro_popup_title">พจนานุกรมป๊อปอัป ไม่ใช่เครื่องมือแปลทั้งหน้าจอ</string>
+    <string name="first_run_intro_popup_body">แสดงคำอธิบายพจนานุกรมของคำแต่ละคำเหนือแอปใดก็ได้ แทนการแปลทั้งหน้าจอ</string>
+    <string name="first_run_intro_bubble_title">ลากเพื่อสแกน ชี้ที่คำเพื่อค้นหา</string>
+    <string name="first_run_intro_bubble_body">ดึงฟองลอยออกจากขอบเพื่อสแกนหนึ่งครั้ง แล้วเลื่อนไปเหนือคำ แตะเพื่อสแกนใหม่เมื่อข้อความเปลี่ยน</string>
+    <string name="first_run_intro_dicts_title">ภาษาและพจนานุกรม</string>
+    <string name="first_run_intro_dicts_body">ถัดไป เลือกภาษาที่ต้องการเรียนและดาวน์โหลดพจนานุกรมจากแคตตาล็อก หรือนำเข้าไฟล์ Yomitan</string>
+    <string name="first_run_intro_anki_title">ค้นหาแบบออฟไลน์และ Anki</string>
+    <string name="first_run_intro_anki_body">การค้นหาพจนานุกรมทำงานบนอุปกรณ์โดยตรง และสามารถบันทึกคำพร้อมบริบทและภาพหน้าจอไปยัง AnkiDroid ได้</string>
 </resources>
