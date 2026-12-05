@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">拉出扫描，瞄准查词</string>
     <string name="first_run_intro_bubble_body">从边缘拉出悬浮球即可扫描一次屏幕，然后将其移动到词语上。文字变化时点按即可重新扫描。</string>
     <string name="first_run_intro_dicts_title">语言与词典</string>
-    <string name="first_run_intro_dicts_body">接下来选择要学习的语言，并从词典目录下载词典或导入 Yomitan 压缩包。</string>
-    <string name="first_run_intro_anki_title">离线查词与 Anki</string>
-    <string name="first_run_intro_anki_body">词典查询在设备本地运行。也可按需将词语连同上下文和截图保存到 AnkiDroid。</string>
+    <string name="first_run_intro_dicts_body">接下来选择要学习的语言，并从词典目录下载词典或导入您自己的 Yomitan 格式词典。</string>
+    <string name="first_run_intro_anki_title">导出到 Anki</string>
+    <string name="first_run_intro_anki_body">也可按需将词语连同释义、例句、音频和截图直接保存到 AnkiDroid。</string>
 </resources>

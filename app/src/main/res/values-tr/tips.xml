@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Taramak için çekin, kelimeye yöneltin</string>
     <string name="first_run_intro_bubble_body">Bir kez taramak için yüzen baloncuğu kenardan çekin ve kelimelerin üzerine getirin. Metin değiştiğinde yeniden taramak için dokunun.</string>
     <string name="first_run_intro_dicts_title">Diller ve sözlükler</string>
-    <string name="first_run_intro_dicts_body">Ardından çalışacağınız dili seçin ve katalogdan sözlük indirin veya Yomitan arşivlerini içe aktarın.</string>
-    <string name="first_run_intro_anki_title">Çevrimdışı arama ve Anki</string>
-    <string name="first_run_intro_anki_body">Sözlük aramaları cihazda yerel olarak çalışır. İsterseniz kelimeleri bağlam ve ekran görüntüsüyle AnkiDroid\'e kaydedin.</string>
+    <string name="first_run_intro_dicts_body">Ardından çalışacağınız dili seçin ve katalogdan sözlük indirin veya kendi sözlüklerinizi Yomitan biçiminde içe aktarın.</string>
+    <string name="first_run_intro_anki_title">Anki\'ye aktarma</string>
+    <string name="first_run_intro_anki_body">İsterseniz kelimeleri tanımları, cümleleri, sesi ve ekran görüntüleriyle doğrudan AnkiDroid\'e kaydedin.</string>
 </resources>

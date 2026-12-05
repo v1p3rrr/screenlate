@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">اسحب للمسح، ووجّه للبحث</string>
     <string name="first_run_intro_bubble_body">اسحب الفقاعة العائمة من الحافة لمسح الشاشة مرة واحدة، ثم حرّكها فوق الكلمات. انقر عليها لإعادة المسح عند تغيّر النص.</string>
     <string name="first_run_intro_dicts_title">اللغات والقواميس</string>
-    <string name="first_run_intro_dicts_body">بعد ذلك اختر لغة للدراسة وحمّل القواميس من الدليل أو استورد أرشيفات Yomitan.</string>
-    <string name="first_run_intro_anki_title">البحث دون إنترنت وAnki</string>
-    <string name="first_run_intro_anki_body">يعمل البحث في القواميس محليًا على الجهاز. ويمكنك حفظ الكلمات مع السياق ولقطة الشاشة إلى AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">بعد ذلك اختر لغة للدراسة وحمّل القواميس من الدليل أو استورد قواميسك الخاصة بصيغة Yomitan.</string>
+    <string name="first_run_intro_anki_title">التصدير إلى Anki</string>
+    <string name="first_run_intro_anki_body">يمكنك اختياريًا حفظ الكلمات مع التعريفات والجمل والصوت ولقطات الشاشة مباشرة في AnkiDroid.</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Pull to scan, aim to look up</string>
     <string name="first_run_intro_bubble_body">Pull the floating bubble from the edge to scan once, then move it over words. Tap it to rescan when the text changes.</string>
     <string name="first_run_intro_dicts_title">Languages and dictionaries</string>
-    <string name="first_run_intro_dicts_body">Next, pick a language to study and download dictionaries from the catalog or import Yomitan archives.</string>
-    <string name="first_run_intro_anki_title">Offline lookup and Anki</string>
-    <string name="first_run_intro_anki_body">Dictionary lookups run locally on the device. Optionally save words with context and screenshots to AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Next, pick a language to study and download dictionaries from the catalog or import your own in Yomitan format.</string>
+    <string name="first_run_intro_anki_title">Anki export</string>
+    <string name="first_run_intro_anki_body">Optionally save words with definitions, sentences, audio, and screenshots straight to AnkiDroid.</string>
 </resources>

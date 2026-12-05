@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Витягніть кружок, наведіть на слово</string>
     <string name="first_run_intro_bubble_body">Відведіть плаваючий кружок від краю, щоб один раз просканувати екран, і наводьте на слова. Натисніть на нього для повторного сканування, якщо текст змінився.</string>
     <string name="first_run_intro_dicts_title">Мови та словники</string>
-    <string name="first_run_intro_dicts_body">Далі оберіть мову для вивчення та завантажте словники з каталогу або імпортуйте архіви Yomitan.</string>
-    <string name="first_run_intro_anki_title">Робота офлайн і Anki</string>
-    <string name="first_run_intro_anki_body">Пошук у словниках працює локально на пристрої. За бажанням слова з контекстом і знімком екрана можна зберігати в AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Далі оберіть мову для вивчення та завантажте словники з каталогу або імпортуйте власні у форматі Yomitan.</string>
+    <string name="first_run_intro_anki_title">Експорт в Anki</string>
+    <string name="first_run_intro_anki_body">За бажанням зберігайте слова з визначеннями, реченнями, озвученням і знімками екрана прямо в AnkiDroid.</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">اسکین کے لیے کھینچیں، لفظ پر رکھیں</string>
     <string name="first_run_intro_bubble_body">ایک بار اسکین کرنے کے لیے تیرتے ببل کو کنارے سے کھینچیں اور الفاظ پر لے جائیں۔ متن بدلنے پر دوبارہ اسکین کے لیے ٹیپ کریں۔</string>
     <string name="first_run_intro_dicts_title">زبانیں اور لغات</string>
-    <string name="first_run_intro_dicts_body">اگلے مرحلے میں سیکھنے کی زبان منتخب کریں اور کیٹلاگ سے لغات ڈاؤن لوڈ کریں یا Yomitan آرکائیوز درآمد کریں۔</string>
-    <string name="first_run_intro_anki_title">آف لائن تلاش اور Anki</string>
-    <string name="first_run_intro_anki_body">لغت کی تلاش ڈیوائس پر مقامی طور پر چلتی ہے۔ چاہیں تو الفاظ کو سیاق و سباق اور اسکرین شاٹ کے ساتھ AnkiDroid میں محفوظ کریں۔</string>
+    <string name="first_run_intro_dicts_body">اگلے مرحلے میں سیکھنے کی زبان منتخب کریں اور کیٹلاگ سے لغات ڈاؤن لوڈ کریں یا Yomitan فارمیٹ میں اپنی لغات درآمد کریں۔</string>
+    <string name="first_run_intro_anki_title">Anki میں برآمد</string>
+    <string name="first_run_intro_anki_body">چاہیں تو الفاظ کو تعریف، جملوں، آڈیو اور اسکرین شاٹس کے ساتھ براہِ راست AnkiDroid میں محفوظ کریں۔</string>
 </resources>

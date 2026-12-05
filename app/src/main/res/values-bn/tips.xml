@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">টেনে স্ক্যান করুন, শব্দে ধরুন</string>
     <string name="first_run_intro_bubble_body">একবার স্ক্যান করতে ধার থেকে ভাসমান বাবলটি টেনে আনুন, তারপর শব্দের উপরে নিন। লেখা বদলালে পুনরায় স্ক্যান করতে ট্যাপ করুন।</string>
     <string name="first_run_intro_dicts_title">ভাষা ও অভিধান</string>
-    <string name="first_run_intro_dicts_body">এরপর শেখার ভাষা বেছে নিন এবং ক্যাটালগ থেকে অভিধান ডাউনলোড করুন বা Yomitan আর্কাইভ আমদানি করুন।</string>
-    <string name="first_run_intro_anki_title">অফলাইন অনুসন্ধান ও Anki</string>
-    <string name="first_run_intro_anki_body">অভিধান অনুসন্ধান ডিভাইসেই স্থানীয়ভাবে চলে। চাইলে প্রসঙ্গ ও স্ক্রিনশটসহ শব্দ AnkiDroid-এ সংরক্ষণ করতে পারেন।</string>
+    <string name="first_run_intro_dicts_body">এরপর শেখার ভাষা বেছে নিন এবং ক্যাটালগ থেকে অভিধান ডাউনলোড করুন বা Yomitan ফরম্যাটে নিজের অভিধান আমদানি করুন।</string>
+    <string name="first_run_intro_anki_title">Anki রপ্তানি</string>
+    <string name="first_run_intro_anki_body">চাইলে সংজ্ঞা, বাক্য, অডিও ও স্ক্রিনশটসহ শব্দ সরাসরি AnkiDroid-এ সংরক্ষণ করতে পারেন।</string>
 </resources>

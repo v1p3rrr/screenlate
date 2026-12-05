@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">拉出掃描，對準查詞</string>
     <string name="first_run_intro_bubble_body">從邊緣拉出懸浮球即可掃描一次畫面，接著將它移到詞語上。文字變更時點按即可重新掃描。</string>
     <string name="first_run_intro_dicts_title">語言與詞典</string>
-    <string name="first_run_intro_dicts_body">接下來請選擇要學習的語言，並從目錄下載詞典或匯入 Yomitan 壓縮檔。</string>
-    <string name="first_run_intro_anki_title">離線查詞與 Anki</string>
-    <string name="first_run_intro_anki_body">詞典查詢於裝置本機執行。亦可選擇將詞語連同上下文與截圖儲存至 AnkiDroid。</string>
+    <string name="first_run_intro_dicts_body">接下來請選擇要學習的語言，並從目錄下載詞典或匯入您自己的 Yomitan 格式詞典。</string>
+    <string name="first_run_intro_anki_title">匯出至 Anki</string>
+    <string name="first_run_intro_anki_body">亦可選擇將詞語連同釋義、例句、音訊與截圖直接儲存至 AnkiDroid。</string>
 </resources>

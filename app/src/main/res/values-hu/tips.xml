@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Húzza ki a szkenneléshez, mutasson a szóra</string>
     <string name="first_run_intro_bubble_body">Húzza el a lebegő buborékot a szélétől egy egyszeri szkenneléshez, majd mozgassa a szavak fölé. Koppintson rá az újrabeolvasáshoz, ha változik a szöveg.</string>
     <string name="first_run_intro_dicts_title">Nyelvek és szótárak</string>
-    <string name="first_run_intro_dicts_body">Ezután válasszon tanulandó nyelvet, és töltsön le szótárakat a katalógusból, vagy importáljon Yomitan-archívumokat.</string>
-    <string name="first_run_intro_anki_title">Offline keresés és Anki</string>
-    <string name="first_run_intro_anki_body">A szótári keresés helyben, az eszközön fut. Igény esetén kontextussal és képernyőképpel mentheti a szavakat az AnkiDroidba.</string>
+    <string name="first_run_intro_dicts_body">Ezután válasszon tanulandó nyelvet, és töltsön le szótárakat a katalógusból, vagy importáljon sajátokat Yomitan formátumban.</string>
+    <string name="first_run_intro_anki_title">Anki-exportálás</string>
+    <string name="first_run_intro_anki_body">Igény esetén közvetlenül az AnkiDroidba mentheti a szavakat jelentésekkel, mondatokkal, hanggal és képernyőképekkel.</string>
 </resources>

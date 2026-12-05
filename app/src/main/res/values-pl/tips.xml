@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Wyciągnij, by skanować, wskaż słowo</string>
     <string name="first_run_intro_bubble_body">Odsuń pływający dymek od krawędzi, aby zeskanować raz, i przesuwaj go po słowach. Stuknij go, aby zeskanować ponownie po zmianie tekstu.</string>
     <string name="first_run_intro_dicts_title">Języki i słowniki</string>
-    <string name="first_run_intro_dicts_body">Następnie wybierz język nauki i pobierz słowniki z katalogu lub zaimportuj archiwa Yomitan.</string>
-    <string name="first_run_intro_anki_title">Wyszukiwanie offline i Anki</string>
-    <string name="first_run_intro_anki_body">Wyszukiwanie w słownikach działa lokalnie na urządzeniu. Opcjonalnie zapisuj słowa z kontekstem i zrzutem ekranu do AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Następnie wybierz język nauki i pobierz słowniki z katalogu lub zaimportuj własne w formacie Yomitan.</string>
+    <string name="first_run_intro_anki_title">Eksport do Anki</string>
+    <string name="first_run_intro_anki_body">Opcjonalnie zapisuj słowa z definicjami, zdaniami, dźwiękiem i zrzutami ekranu prosto do AnkiDroid.</string>
 </resources>

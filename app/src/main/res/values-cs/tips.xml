@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Vytáhněte pro sken, namiřte na slovo</string>
     <string name="first_run_intro_bubble_body">Odtažením plovoucí bubliny od okraje obrazovku jednorázově naskenujete a pak ji přesouvejte po slovech. Klepnutím ji při změně textu naskenujete znovu.</string>
     <string name="first_run_intro_dicts_title">Jazyky a slovníky</string>
-    <string name="first_run_intro_dicts_body">Dále vyberte studovaný jazyk a stáhněte slovníky z katalogu nebo importujte archivy Yomitan.</string>
-    <string name="first_run_intro_anki_title">Offline vyhledávání a Anki</string>
-    <string name="first_run_intro_anki_body">Vyhledávání ve slovnících probíhá lokálně v zařízení. Slova lze volitelně ukládat s kontextem a snímkem obrazovky do AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Dále vyberte studovaný jazyk a stáhněte slovníky z katalogu nebo importujte vlastní ve formátu Yomitan.</string>
+    <string name="first_run_intro_anki_title">Export do Anki</string>
+    <string name="first_run_intro_anki_body">Volitelně ukládejte slova s definicemi, větami, zvukem a snímky obrazovky přímo do AnkiDroid.</string>
 </resources>

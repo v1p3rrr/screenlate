@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">स्कैन करने के लिए खींचें, शब्द पर रखें</string>
     <string name="first_run_intro_bubble_body">एक बार स्कैन करने के लिए फ्लोटिंग बबल को किनारे से खींचें और शब्दों पर ले जाएँ। टेक्स्ट बदलने पर फिर से स्कैन करने के लिए टैप करें।</string>
     <string name="first_run_intro_dicts_title">भाषाएँ और शब्दकोश</string>
-    <string name="first_run_intro_dicts_body">आगे सीखने की भाषा चुनें और कैटलॉग से शब्दकोश डाउनलोड करें या Yomitan संग्रह आयात करें।</string>
-    <string name="first_run_intro_anki_title">ऑफ़लाइन खोज और Anki</string>
-    <string name="first_run_intro_anki_body">शब्दकोश खोज डिवाइस पर स्थानीय रूप से चलती है। चाहें तो संदर्भ और स्क्रीनशॉट के साथ शब्द AnkiDroid में सहेजें।</string>
+    <string name="first_run_intro_dicts_body">आगे सीखने की भाषा चुनें और कैटलॉग से शब्दकोश डाउनलोड करें या Yomitan फ़ॉर्मेट में अपने शब्दकोश आयात करें।</string>
+    <string name="first_run_intro_anki_title">Anki निर्यात</string>
+    <string name="first_run_intro_anki_body">चाहें तो शब्दों को अर्थ, वाक्य, ऑडियो और स्क्रीनशॉट के साथ सीधे AnkiDroid में सहेजें।</string>
 </resources>

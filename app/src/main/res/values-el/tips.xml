@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Τραβήξτε για σάρωση, στοχεύστε στη λέξη</string>
     <string name="first_run_intro_bubble_body">Τραβήξτε τη φούσκα από την άκρη για μία σάρωση και μετακινήστε την πάνω από λέξεις. Πατήστε την για νέα σάρωση όταν αλλάξει το κείμενο.</string>
     <string name="first_run_intro_dicts_title">Γλώσσες και λεξικά</string>
-    <string name="first_run_intro_dicts_body">Στη συνέχεια, επιλέξτε γλώσσα μελέτης και κατεβάστε λεξικά από τον κατάλογο ή εισαγάγετε αρχεία Yomitan.</string>
-    <string name="first_run_intro_anki_title">Αναζήτηση εκτός σύνδεσης και Anki</string>
-    <string name="first_run_intro_anki_body">Η αναζήτηση στα λεξικά γίνεται τοπικά στη συσκευή. Προαιρετικά, αποθηκεύστε λέξεις με συμφραζόμενα και στιγμιότυπο στο AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Στη συνέχεια, επιλέξτε γλώσσα μελέτης και κατεβάστε λεξικά από τον κατάλογο ή εισαγάγετε δικά σας σε μορφή Yomitan.</string>
+    <string name="first_run_intro_anki_title">Εξαγωγή στο Anki</string>
+    <string name="first_run_intro_anki_body">Προαιρετικά, αποθηκεύστε λέξεις με ορισμούς, προτάσεις, ήχο και στιγμιότυπα απευθείας στο AnkiDroid.</string>
 </resources>

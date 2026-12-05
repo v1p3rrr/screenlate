@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Kéo để quét, trỏ vào từ để tra</string>
     <string name="first_run_intro_bubble_body">Kéo bong bóng nổi ra khỏi cạnh để quét một lần rồi di chuyển qua các từ. Chạm vào bong bóng để quét lại khi chữ thay đổi.</string>
     <string name="first_run_intro_dicts_title">Ngôn ngữ và từ điển</string>
-    <string name="first_run_intro_dicts_body">Tiếp theo, chọn ngôn ngữ muốn học và tải từ điển từ danh mục hoặc nhập tệp lưu trữ Yomitan.</string>
-    <string name="first_run_intro_anki_title">Tra cứu ngoại tuyến và Anki</string>
-    <string name="first_run_intro_anki_body">Việc tra từ điển chạy cục bộ trên thiết bị. Có thể lưu từ kèm ngữ cảnh và ảnh chụp màn hình vào AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Tiếp theo, chọn ngôn ngữ muốn học và tải từ điển từ danh mục hoặc nhập từ điển của riêng bạn theo định dạng Yomitan.</string>
+    <string name="first_run_intro_anki_title">Xuất sang Anki</string>
+    <string name="first_run_intro_anki_body">Có thể lưu từ kèm định nghĩa, câu ví dụ, âm thanh và ảnh chụp màn hình trực tiếp vào AnkiDroid.</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Zum Scannen ziehen, auf Wort richten</string>
     <string name="first_run_intro_bubble_body">Ziehe die schwebende Blase vom Rand weg, um einmal zu scannen, und bewege sie über Wörter. Tippe sie an, um bei geändertem Text neu zu scannen.</string>
     <string name="first_run_intro_dicts_title">Sprachen und Wörterbücher</string>
-    <string name="first_run_intro_dicts_body">Wähle als Nächstes eine Lernsprache und lade Wörterbücher aus dem Katalog herunter oder importiere Yomitan-Archive.</string>
-    <string name="first_run_intro_anki_title">Offline-Suche und Anki</string>
-    <string name="first_run_intro_anki_body">Die Wörterbuchsuche läuft lokal auf dem Gerät. Optional kannst du Wörter samt Kontext und Screenshot in AnkiDroid speichern.</string>
+    <string name="first_run_intro_dicts_body">Wähle als Nächstes eine Lernsprache und lade Wörterbücher aus dem Katalog herunter oder importiere eigene im Yomitan-Format.</string>
+    <string name="first_run_intro_anki_title">Anki-Export</string>
+    <string name="first_run_intro_anki_body">Speichere Wörter optional samt Definitionen, Sätzen, Audio und Screenshots direkt in AnkiDroid.</string>
 </resources>

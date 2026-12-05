@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Trage pentru scanare, pune pe cuvânt</string>
     <string name="first_run_intro_bubble_body">Îndepărtează bula de margine pentru a scana o dată, apoi mut-o peste cuvinte. Atinge-o pentru a rescana când textul se schimbă.</string>
     <string name="first_run_intro_dicts_title">Limbi și dicționare</string>
-    <string name="first_run_intro_dicts_body">Apoi alege o limbă de studiat și descarcă dicționare din catalog sau importă arhive Yomitan.</string>
-    <string name="first_run_intro_anki_title">Căutare offline și Anki</string>
-    <string name="first_run_intro_anki_body">Căutarea în dicționare rulează local pe dispozitiv. Opțional, poți salva cuvinte cu context și captură de ecran în AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Apoi alege o limbă de studiat și descarcă dicționare din catalog sau importă-le pe ale tale în format Yomitan.</string>
+    <string name="first_run_intro_anki_title">Export în Anki</string>
+    <string name="first_run_intro_anki_body">Opțional, salvează cuvinte cu definiții, propoziții, audio și capturi de ecran direct în AnkiDroid.</string>
 </resources>

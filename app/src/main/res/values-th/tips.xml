@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">ลากเพื่อสแกน ชี้ที่คำเพื่อค้นหา</string>
     <string name="first_run_intro_bubble_body">ดึงฟองลอยออกจากขอบเพื่อสแกนหนึ่งครั้ง แล้วเลื่อนไปเหนือคำ แตะเพื่อสแกนใหม่เมื่อข้อความเปลี่ยน</string>
     <string name="first_run_intro_dicts_title">ภาษาและพจนานุกรม</string>
-    <string name="first_run_intro_dicts_body">ถัดไป เลือกภาษาที่ต้องการเรียนและดาวน์โหลดพจนานุกรมจากแคตตาล็อก หรือนำเข้าไฟล์ Yomitan</string>
-    <string name="first_run_intro_anki_title">ค้นหาแบบออฟไลน์และ Anki</string>
-    <string name="first_run_intro_anki_body">การค้นหาพจนานุกรมทำงานบนอุปกรณ์โดยตรง และสามารถบันทึกคำพร้อมบริบทและภาพหน้าจอไปยัง AnkiDroid ได้</string>
+    <string name="first_run_intro_dicts_body">ถัดไป เลือกภาษาที่ต้องการเรียนและดาวน์โหลดพจนานุกรมจากแคตตาล็อก หรือนำเข้าพจนานุกรมของคุณเองในรูปแบบ Yomitan</string>
+    <string name="first_run_intro_anki_title">ส่งออกไปยัง Anki</string>
+    <string name="first_run_intro_anki_body">สามารถบันทึกคำพร้อมคำนิยาม ประโยค เสียง และภาพหน้าจอไปยัง AnkiDroid ได้โดยตรง</string>
 </resources>

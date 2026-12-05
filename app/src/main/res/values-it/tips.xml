@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">Trascina per scansionare, punta alla parola</string>
     <string name="first_run_intro_bubble_body">Allontana la bolla dal bordo per scansionare una volta, poi spostala sulle parole. Toccala per scansionare di nuovo quando il testo cambia.</string>
     <string name="first_run_intro_dicts_title">Lingue e dizionari</string>
-    <string name="first_run_intro_dicts_body">Poi scegli una lingua da studiare e scarica i dizionari dal catalogo o importa archivi Yomitan.</string>
-    <string name="first_run_intro_anki_title">Ricerca offline e Anki</string>
-    <string name="first_run_intro_anki_body">La ricerca nei dizionari avviene localmente sul dispositivo. Facoltativamente salva parole con contesto e schermata in AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">Poi scegli una lingua da studiare e scarica i dizionari dal catalogo oppure importa i tuoi in formato Yomitan.</string>
+    <string name="first_run_intro_anki_title">Esportazione in Anki</string>
+    <string name="first_run_intro_anki_body">Facoltativamente salva parole con definizioni, frasi, audio e schermate direttamente in AnkiDroid.</string>
 </resources>

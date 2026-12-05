@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">משכו לסריקה, כוונו למילה</string>
     <string name="first_run_intro_bubble_body">משכו את הבועה הצפה מהקצה לסריקה חד-פעמית והזיזו אותה מעל מילים. הקישו עליה לסריקה מחדש כשהטקסט משתנה.</string>
     <string name="first_run_intro_dicts_title">שפות ומילונים</string>
-    <string name="first_run_intro_dicts_body">לאחר מכן בחרו שפה ללימוד והורידו מילונים מהקטלוג או ייבאו ארכיוני Yomitan.</string>
-    <string name="first_run_intro_anki_title">חיפוש לא מקוון ו-Anki</string>
-    <string name="first_run_intro_anki_body">חיפוש המילון רץ מקומית במכשיר. ניתן לשמור מילים עם הקשר וצילום מסך אל AnkiDroid.</string>
+    <string name="first_run_intro_dicts_body">לאחר מכן בחרו שפה ללימוד והורידו מילונים מהקטלוג או ייבאו מילונים משלכם בפורמט Yomitan.</string>
+    <string name="first_run_intro_anki_title">ייצוא ל-Anki</string>
+    <string name="first_run_intro_anki_body">ניתן לשמור מילים עם הגדרות, משפטים, שמע וצילומי מסך ישירות אל AnkiDroid.</string>
 </resources>

@@ -48,7 +48,7 @@
     <string name="first_run_intro_bubble_title">引き出してスキャン、単語に合わせる</string>
     <string name="first_run_intro_bubble_body">端からバブルを引き出して1回スキャンし、単語の上に動かします。文字が変わったらタップして再スキャンできます。</string>
     <string name="first_run_intro_dicts_title">言語と辞書</string>
-    <string name="first_run_intro_dicts_body">次に学習する言語を選び、カタログから辞書をダウンロードするか Yomitan アーカイブを取り込みます。</string>
-    <string name="first_run_intro_anki_title">オフライン検索と Anki</string>
-    <string name="first_run_intro_anki_body">辞書検索は端末内でローカルに動作します。必要に応じて文脈やスクリーンショット付きで AnkiDroid に保存できます。</string>
+    <string name="first_run_intro_dicts_body">次に学習する言語を選び、カタログから辞書をダウンロードするか Yomitan 形式の辞書を取り込みます。</string>
+    <string name="first_run_intro_anki_title">Anki へのエクスポート</string>
+    <string name="first_run_intro_anki_body">必要に応じて、単語を定義・例文・音声・スクリーンショット付きで直接 AnkiDroid に保存できます。</string>
 </resources>
