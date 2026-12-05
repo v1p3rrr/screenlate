@@ -199,14 +199,14 @@
 
 .sl-wave-wrap {
     position: relative;
-    height: 117px;
+    height: 112px;
     touch-action: pan-y;
 }
 
 .sl-wave {
     display: block;
     width: 100%;
-    height: 112px;
+    height: 94px;
     background: rgba(0, 0, 0, 0.04);
     border: 1px solid var(--border);
     border-radius: 8px;
@@ -222,7 +222,7 @@
 .sl-boundary {
     position: absolute;
     top: 4px;
-    bottom: 20px;
+    bottom: 22px;
     width: 14px;
     padding: 0;
     transform: translateX(-50%);
@@ -243,7 +243,7 @@
 .sl-boundary::after {
     content: '';
     position: absolute;
-    inset: -6px -15px;
+    inset: -4px -15px;
 }
 
 .sl-cut-handles {
@@ -254,8 +254,8 @@
 
 .sl-cut-edge {
     position: absolute;
-    top: 18px;
-    bottom: 24px;
+    top: 12px;
+    bottom: 26px;
     width: 11px;
     transform: translateX(-50%);
     border: 0;
@@ -285,7 +285,7 @@
     -webkit-appearance: none;
     position: absolute;
     left: -11px;
-    bottom: 1px;
+    bottom: 0;
     width: calc(100% + 22px);
     margin: 0;
     height: 20px;
@@ -338,7 +338,7 @@
     font-size: 11px;
     font-variant-numeric: tabular-nums;
     color: var(--muted);
-    margin-top: -6px;
+    margin-top: -2px;
 }
 
 .sl-range-summary {
@@ -640,6 +640,10 @@
 .sl-tools { border-top: 1px solid var(--divider); padding-top: 8px; }
 .sl-tools .sl-cuts:not(:empty), .sl-tools .sl-suggestions { margin-top: 8px; }
 .sl-cuts:empty { display: none; }
+.sl-editor .sl-button, .sl-editor .sl-segments button {
+    white-space: nowrap;
+}
+
 .sl-editor .sl-button, .sl-editor .sl-icon, .sl-editor .sl-segments button { min-height: 40px; }
 .sl-editor .sl-icon { width: 40px; height: 40px; }
 .sl-editor .sl-cut-chip button { min-height: 36px; }
@@ -672,14 +676,16 @@
 .sl-record-state > .sl-push, .sl-edit-tools > .sl-push, .sl-range-summary > .sl-push, .sl-controls-row > .sl-push { margin-left: auto; }
 
 /* Short overlay windows keep the whole main waveform reachable without a first scroll. */
-@media (max-height: 520px) {
-    .sl-editor-head { padding-top: 4px; padding-bottom: 4px; }
-    .sl-controls-row, .sl-refresh-row, .sl-editor-footer { padding-top: 3px; padding-bottom: 3px; }
-    .sl-editor-content { padding-top: 8px; }
-    .sl-editor-content > * + * { margin-top: 6px; }
-    .sl-overview { height: 24px; }
-    .sl-wave-wrap { height: 88px; }
-    .sl-wave { height: 83px; }
+@media (min-height: 421px) and (max-height: 520px) {
+    .sl-editor:not(.sl-expanded) .sl-editor-head { padding-top: 4px; padding-bottom: 4px; }
+    .sl-editor:not(.sl-expanded) .sl-controls-row,
+    .sl-editor:not(.sl-expanded) .sl-refresh-row,
+    .sl-editor:not(.sl-expanded) .sl-editor-footer { padding-top: 3px; padding-bottom: 3px; }
+    .sl-editor:not(.sl-expanded) .sl-editor-content { padding-top: 8px; }
+    .sl-editor:not(.sl-expanded) .sl-editor-content > * + * { margin-top: 6px; }
+    .sl-editor:not(.sl-expanded) .sl-overview { height: 24px; }
+    .sl-editor:not(.sl-expanded) .sl-wave-wrap { height: 88px; }
+    .sl-editor:not(.sl-expanded) .sl-wave { height: 70px; }
 }
 
 @media (max-height: 420px) {
@@ -697,8 +703,8 @@
     .sl-record-state, .sl-overview-label, .sl-range-summary { font-size: 11px; line-height: 1.25; }
     .sl-overview { height: 16px; }
     .sl-wave-wrap { height: 64px; }
-    .sl-wave { height: 59px; }
-    .sl-cut-edge { top: 8px; bottom: 20px; }
+    .sl-wave { height: 46px; }
+    .sl-cut-edge { top: 8px; bottom: 24px; }
     .sl-toast { bottom: 40px; padding: 6px 10px; font-size: 11px; }
 }
 

@@ -4767,3 +4767,30 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
   passed (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152,
   `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped],
   `dictionary:engine-hoshidicts` 27, `overlay` 379; 0 failures/errors).
+
+
+## Adaptive editor sizing & trimmed waveform frame (`codex/sentence-audio-recording`, 2026-12-05)
+
+- Restored compact portrait ceiling from `60%` to `55%` in `PopupPlacement.audioEditorSize`.
+- Shortened `.sl-wave` / `drawWave` (`h = 94`, CSS `.sl-wave-wrap`/`.sl-wave`: `112/94 px`, `88/70 px` at `421–520 px` for
+  `:not(.sl-expanded)`, `64/46 px` at `<= 420 px`) so the bordered waveform ends symmetrically with `.sl-boundary` (`top: 4 px;
+  bottom: 22 px`), removing empty bottom slack inside `.sl-wave` while the playhead dot sits cleanly right below the frame.
+- Replaced fixed editor height with adaptive content-fit sizing via `fit` command (`PopupPlacement.fitAudioEditor` +
+  `PopupController.fitAudioEditor`) up to each mode's height ceiling (`55%`/`88%` portrait, `90%`/`95%` landscape) in both
+  compact and expanded states, and narrowed compact landscape width adaptively to the active locale's unwrapped button rows
+  within `[max(50% screen, 95% maxWidth), min(72% screen, 135% maxWidth)]`. Non-ack presentation actions (`fit`, `expand`,
+  `collapse`, `drag`) no longer increment `state.sequence`.
+- Verification (`Screenlate_API30_x86`):
+  - `AudioEditorTouchTest` (`am instrument`, `1/1`, `10.229 s`): covers `55%` compact scroll, shrink-wrapped expanded
+    portrait (`< 85%` screen height with zero slack above pinned bars), compact landscape adaptation (`[400, 324]` dp),
+    waveform gestures, Cut/Undo, and disabled-Undo tooltip. Visual screenshots (`touch-compact.png`,
+    `touch-compact-scroll.png`, `touch-expanded.png`, `touch-landscape-compact.png`) inspected; test APK uninstalled and AVD
+    powered off.
+  - `AudioEditorResizeTest` (`1/1`) & `AudioEditorDeviceTest` (`4/4`): passed together (`5/5`, `22.744 s` with `TouchTest` skipped
+    for missing `appops` permission) immediately prior to the final one-line `@media (min-height: 421px)` specificity fix in
+    `audio-editor.css`, while `AudioEditorTouchTest` (`1/1`, `10.229 s`) passed after that final CSS fix.
+- Verification (host): `npm --prefix scripts/page-tests test` passed `257/257`; full Gradle gate
+  `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease`
+  passed (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152,
+  `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped],
+  `dictionary:engine-hoshidicts` 27, `overlay` 380; 0 failures/errors).
