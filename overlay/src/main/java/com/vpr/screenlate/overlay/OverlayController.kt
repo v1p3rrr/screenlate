@@ -280,7 +280,7 @@ class OverlayController(
             onVisibilityChanged = ::onAudioEditorVisibilityChanged,
             onOpenAnkiSettings = {
                 OverlayIntents.openAnkiSettings(service, language)
-                dock()
+                dock(resumeVideo = false)
             },
         )
     }
@@ -304,7 +304,7 @@ class OverlayController(
         audioEditor = audioEditorController,
         recordingSettings = recordingSettings,
         currentAudioContext = { currentScanAudioContextId },
-        onAnkiOpened = { dock() },
+        onAnkiOpened = { dock(resumeVideo = false) },
         onNoteAdded = {
             if (settings.hideAfterAdd) {
                 Log.d(TAG, "Popup closed after adding a note")
@@ -314,7 +314,7 @@ class OverlayController(
         onOpenAnkiSettings = {
             // The settings the grey ➕ explains: those of the popup's language, the photo's over a photo.
             OverlayIntents.openAnkiSettings(service, language)
-            dock()
+            dock(resumeVideo = false)
         },
     )
 
@@ -913,7 +913,7 @@ class OverlayController(
      * @param atCurrentPlace dock where the bubble is now along the edge (when dragged into the dock) instead of the
      *   saved place.
      */
-    private fun dock(side: DockSide = settings.dockSide, atCurrentPlace: Boolean = false) {
+    private fun dock(side: DockSide = settings.dockSide, atCurrentPlace: Boolean = false, resumeVideo: Boolean = true) {
         val wasFloating = state != State.DOCKED
         if (wasFloating) Log.d(TAG, "Bubble docked")
         state = State.DOCKED
@@ -921,7 +921,11 @@ class OverlayController(
         dockOnRelease = false
         closeScan()
         if (wasFloating) {
-            videoAutoPause.onDock(currentVisiblePackages(), settings.videoAutoResume)
+            if (resumeVideo) {
+                videoAutoPause.onDock(currentVisiblePackages(), settings.videoAutoResume)
+            } else {
+                videoAutoPause.release()
+            }
         }
         takeActiveLanguage()
         haptic()
@@ -1105,7 +1109,7 @@ class OverlayController(
     /** Brings the app to the front as the launcher does; the bubble docks so it does not hang over the app. */
     private fun openApp() {
         OverlayIntents.openApp(service)
-        dock()
+        dock(resumeVideo = false)
     }
 
     private fun copyText(text: String) {
@@ -2217,17 +2221,17 @@ class OverlayController(
         override fun onOpenUrl(url: String) {
             if (url == OverlayIntents.INSTALLATION_URL) {
                 OverlayIntents.openInstallation(service, language)
-                dock()
+                dock(resumeVideo = false)
                 return
             }
             if (url == OverlayIntents.OCR_MODELS_URL) {
                 OverlayIntents.openOcrModels(service, language)
-                dock()
+                dock(resumeVideo = false)
                 return
             }
             val intent = Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             runCatching { service.startActivity(intent) }.onFailure { Log.w(TAG, "Cannot open ${redactUrl(url)}", it.redacted()) }
-            dock()
+            dock(resumeVideo = false)
         }
 
         override fun onCopy(text: String, html: String?) = PageState.copy(service, text, html)
