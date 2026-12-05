@@ -1031,4 +1031,6 @@
     <string name="popup_font_script_only_ba">Chỉ cho chữ tiếng Bashkir</string>
     <string name="popup_font_script_only_is">Chỉ dành cho văn bản tiếng Iceland</string>
     <string name="popup_font_script_only_af">Chỉ dành cho văn bản tiếng Afrikaans</string>
+    <string name="popup_font_script_only_ca">Chỉ dành cho văn bản tiếng Catalan</string>
+    <string name="popup_font_script_only_gl">Chỉ dành cho văn bản tiếng Galicia</string>
 </resources>

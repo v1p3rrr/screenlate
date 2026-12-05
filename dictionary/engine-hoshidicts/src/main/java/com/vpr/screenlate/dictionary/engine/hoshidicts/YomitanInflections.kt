@@ -308,6 +308,9 @@ internal object YomitanInflections {
             "t-prothesis" to Strings(R.string.inflection_gd_t_prothesis_label, R.string.inflection_gd_t_prothesis),
             "h-prothesis" to Strings(R.string.inflection_gd_h_prothesis_label, R.string.inflection_gd_h_prothesis),
         ),
+        "gl" to mapOf(
+            "contraction" to Strings(R.string.inflection_gl_contraction_label, R.string.inflection_gl_contraction),
+        ),
         "he" to mapOf(
             "ו-" to Strings(R.string.inflection_he_v_label, R.string.inflection_he_v),
             "ש-" to Strings(R.string.inflection_he_sh_label, R.string.inflection_he_sh),

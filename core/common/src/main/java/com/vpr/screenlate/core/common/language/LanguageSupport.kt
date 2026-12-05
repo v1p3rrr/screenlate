@@ -670,6 +670,8 @@ val Language.support: LanguageSupport
         Language.BASHKIR -> BashkirSupport
         Language.ICELANDIC -> IcelandicSupport
         Language.AFRIKAANS -> AfrikaansSupport
+        Language.CATALAN -> CatalanSupport
+        Language.GALICIAN -> GalicianSupport
     }
 
 /**

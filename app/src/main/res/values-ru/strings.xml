@@ -1071,4 +1071,6 @@
     <string name="popup_font_script_only_ba">Только для башкирского текста</string>
     <string name="popup_font_script_only_is">Только для исландского текста</string>
     <string name="popup_font_script_only_af">Только для текста на африкаанс</string>
+    <string name="popup_font_script_only_ca">Только для каталанского текста</string>
+    <string name="popup_font_script_only_gl">Только для галисийского текста</string>
 </resources>

@@ -66,6 +66,7 @@ CORPORA["mn"] = leipzig("mon_news_2020_100K", "mn", version="2020")
 CORPORA["tt"] = leipzig("tat_news_2015_100K", "tt", version="2015")
 CORPORA["ba"] = leipzig("bak_wikipedia_2021_100K", "ba", template="leipzig-wikipedia", version="2021")
 CORPORA["af"] = leipzig("afr_mixed_2019_100K", "af", template="leipzig-mixed", version="2019")
+CORPORA["gl"] = leipzig("glg_newscrawl_2016_100K", "gl")
 CORPORA["yue"] = {
     "template": "rime-cantonese",
     "title": "rime-cantonese (yue)",

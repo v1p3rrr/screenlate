@@ -1031,4 +1031,6 @@
     <string name="popup_font_script_only_ba">僅用於巴什基爾文文字</string>
     <string name="popup_font_script_only_is">僅用於冰島語文字</string>
     <string name="popup_font_script_only_af">僅用於南非荷蘭語文字</string>
+    <string name="popup_font_script_only_ca">僅用於加泰隆尼亞語文字</string>
+    <string name="popup_font_script_only_gl">僅用於加利西亞語文字</string>
 </resources>

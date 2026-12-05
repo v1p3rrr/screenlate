@@ -1023,4 +1023,6 @@
     <string name="popup_font_script_only_ba">Hanya untuk teks Bashkir</string>
     <string name="popup_font_script_only_is">Hanya untuk teks Islandia</string>
     <string name="popup_font_script_only_af">Hanya untuk teks Afrikaans</string>
+    <string name="popup_font_script_only_ca">Hanya untuk teks Katalan</string>
+    <string name="popup_font_script_only_gl">Hanya untuk teks Galisia</string>
 </resources>

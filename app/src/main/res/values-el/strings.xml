@@ -1036,4 +1036,6 @@
     <string name="popup_font_script_only_ba">Μόνο για μπασκιρικό κείμενο</string>
     <string name="popup_font_script_only_is">Μόνο για ισλανδικό κείμενο</string>
     <string name="popup_font_script_only_af">Μόνο για κείμενο αφρικάανς</string>
+    <string name="popup_font_script_only_ca">Μόνο για καταλανικό κείμενο</string>
+    <string name="popup_font_script_only_gl">Μόνο για γαλικιανό κείμενο</string>
 </resources>

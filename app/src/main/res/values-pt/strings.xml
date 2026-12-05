@@ -1057,4 +1057,6 @@
     <string name="popup_font_script_only_ba">Só para texto em basquir</string>
     <string name="popup_font_script_only_is">Apenas para texto em islandês</string>
     <string name="popup_font_script_only_af">Apenas para texto em africâner</string>
+    <string name="popup_font_script_only_ca">Apenas para texto em catalão</string>
+    <string name="popup_font_script_only_gl">Apenas para texto em galego</string>
 </resources>

@@ -1044,4 +1044,6 @@
     <string name="popup_font_script_only_ba">Nur für baschkirischen Text</string>
     <string name="popup_font_script_only_is">Nur für isländischen Text</string>
     <string name="popup_font_script_only_af">Nur für Afrikaans-Text</string>
+    <string name="popup_font_script_only_ca">Nur für katalanischen Text</string>
+    <string name="popup_font_script_only_gl">Nur für galicischen Text</string>
 </resources>

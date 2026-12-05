@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="inflection_gl_contraction_label">contraction</string>
+    <string name="inflection_gl_contraction">de/en + démonstratif (desta, noutro)</string>
+</resources>

@@ -1057,4 +1057,6 @@
     <string name="popup_font_script_only_ba">Seulement pour le texte bachkir</string>
     <string name="popup_font_script_only_is">Uniquement pour le texte islandais</string>
     <string name="popup_font_script_only_af">Uniquement pour le texte afrikaans</string>
+    <string name="popup_font_script_only_ca">Uniquement pour le texte catalan</string>
+    <string name="popup_font_script_only_gl">Uniquement pour le texte galicien</string>
 </resources>

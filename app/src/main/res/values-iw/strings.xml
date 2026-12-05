@@ -1058,4 +1058,6 @@
     <string name="popup_font_script_only_ba">רק לטקסט בבשקירית</string>
     <string name="popup_font_script_only_is">רק לטקסט איסלנדי</string>
     <string name="popup_font_script_only_af">רק לטקסט אפריקאנס</string>
+    <string name="popup_font_script_only_ca">רק לטקסט קטלאני</string>
+    <string name="popup_font_script_only_gl">רק לטקסט גליסיאני</string>
 </resources>

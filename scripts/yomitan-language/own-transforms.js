@@ -2975,3 +2975,26 @@ export const bashkirTransforms = /* @__PURE__ */ turkicTransforms({
         {id: 'causative', name: 'causative', example: 'яҙҙырҙы', endings: {voice: 'тыр тер тор төр ҙыр ҙер ҙор ҙөр ғыҙ геҙ ҡыҙ кеҙ т'}},
     ],
 });
+
+/**
+ * Galician demonstrative contractions (de/en + demonstrative: desta -> esta, noutro -> outro), tried only where the
+ * word has no entry of its own (`LanguageSupport.inflectionRulesOnlyWithoutEntry`).
+ */
+export const galicianTransforms = {
+    language: 'gl',
+    conditions: {},
+    transforms: {
+        contraction: {
+            name: 'contraction',
+            description: 'de/en + demonstrative (desta, noutro)',
+            rules: [{
+                type: 'prefix',
+                isInflected: /^[dn](?:est[ae]s?|es[ae]s?|aquel(?:as?|es)?|outr[ao]s?|isto|iso|aquilo)$/,
+                deinflected: '',
+                deinflect: (text) => text.slice(1),
+                conditionsIn: [],
+                conditionsOut: [],
+            }],
+        },
+    },
+};

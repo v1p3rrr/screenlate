@@ -1096,4 +1096,6 @@
     <string name="popup_font_script_only_ba">للنص الباشكيري فقط</string>
     <string name="popup_font_script_only_is">للنص الأيسلندي فقط</string>
     <string name="popup_font_script_only_af">للنص الأفريقاني فقط</string>
+    <string name="popup_font_script_only_ca">للنص الكتالوني فقط</string>
+    <string name="popup_font_script_only_gl">للنص الجاليكي فقط</string>
 </resources>

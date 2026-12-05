@@ -1070,4 +1070,6 @@
     <string name="popup_font_script_only_ba">Tylko dla tekstu baszkirskiego</string>
     <string name="popup_font_script_only_is">Tylko dla tekstu islandzkiego</string>
     <string name="popup_font_script_only_af">Tylko dla tekstu w języku afrikaans</string>
+    <string name="popup_font_script_only_ca">Tylko dla tekstu katalońskiego</string>
+    <string name="popup_font_script_only_gl">Tylko dla tekstu galicyjskiego</string>
 </resources>

@@ -56,6 +56,8 @@ const borrowed = {
     ba: {from: 'mn', iso639_3: 'bak', name: 'Bashkir', exampleText: 'уҡыу'},
     is: {from: 'sv', iso639_3: 'isl', name: 'Icelandic', exampleText: 'lesa'},
     af: {from: 'nl', iso639_3: 'afr', name: 'Afrikaans', exampleText: 'lees'},
+    ca: {from: 'pt', iso639_3: 'cat', name: 'Catalan', exampleText: 'llegir'},
+    gl: {from: 'pt', iso639_3: 'glg', name: 'Galician', exampleText: 'ler'},
 };
 
 /**
@@ -117,6 +119,7 @@ const addedPreprocessors = {
     tt: ['tatarLegacyLetters', 'tatarParticleVariants'],
     ba: ['bashkirParticleVariants'],
     af: ['ukrainianApostropheVariants', 'afrikaansApostropheN'],
+    ca: ['ukrainianApostropheVariants'],
 };
 
 /**
@@ -128,7 +131,7 @@ const addedPreprocessors = {
 const foldedMarkLanguages = [
     'az', 'be', 'bg', 'cs', 'cy', 'da', 'de', 'en', 'eo', 'es', 'et', 'fi', 'fr', 'ga', 'gd', 'hu', 'id', 'it', 'kk',
     'ky', 'la', 'lt', 'lv', 'mk', 'mn', 'ms', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sh', 'sk', 'sl', 'sq', 'sv', 'sw',
-    'tl', 'tr', 'uk', 'uz', 'tt', 'ba', 'is', 'af',
+    'tl', 'tr', 'uk', 'uz', 'tt', 'ba', 'is', 'af', 'ca', 'gl',
 ];
 
 /**
@@ -162,6 +165,7 @@ const addedTransforms = {
     kn: 'kannadaTransforms',
     tt: 'tatarTransforms',
     ba: 'bashkirTransforms',
+    gl: 'galicianTransforms',
 };
 
 /**

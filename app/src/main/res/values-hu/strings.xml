@@ -1036,4 +1036,6 @@
     <string name="popup_font_script_only_ba">Csak baskír szöveghez</string>
     <string name="popup_font_script_only_is">Csak izlandi szöveghez</string>
     <string name="popup_font_script_only_af">Csak afrikaans szöveghez</string>
+    <string name="popup_font_script_only_ca">Csak katalán szöveghez</string>
+    <string name="popup_font_script_only_gl">Csak galíciai szöveghez</string>
 </resources>

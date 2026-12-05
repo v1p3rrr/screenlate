@@ -1036,4 +1036,6 @@
     <string name="popup_font_script_only_ba">صرف باشکر متن کے لیے</string>
     <string name="popup_font_script_only_is">صرف آئس لینڈی متن کے لیے</string>
     <string name="popup_font_script_only_af">صرف افریکانز متن کے لیے</string>
+    <string name="popup_font_script_only_ca">صرف کاتالان متن کے لیے</string>
+    <string name="popup_font_script_only_gl">صرف گالیشیائی متن کے لیے</string>
 </resources>

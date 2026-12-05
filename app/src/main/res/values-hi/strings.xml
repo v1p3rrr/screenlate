@@ -1036,4 +1036,6 @@
     <string name="popup_font_script_only_ba">केवल बश्क़ीर टेक्स्ट के लिए</string>
     <string name="popup_font_script_only_is">केवल आइसलैंडिक पाठ के लिए</string>
     <string name="popup_font_script_only_af">केवल अफ़्रीकी पाठ के लिए</string>
+    <string name="popup_font_script_only_ca">केवल कैटलन पाठ के लिए</string>
+    <string name="popup_font_script_only_gl">केवल गैलिशियाई पाठ के लिए</string>
 </resources>

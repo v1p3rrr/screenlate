@@ -76,7 +76,7 @@ class CatalogFileTest {
     fun `every source language but Japanese, Belarusian, Georgian, Armenian and Thai has a frequency dictionary built from wordfreq`() {
         val built = catalog!!.entries.filter { it.build == BUILD_WORDFREQ }
         assertThat(built.map { it.sourceLanguage })
-            .containsExactly("en", "zh", "ko", "es", "fr", "de", "it", "pt", "ru", "pl", "tr", "vi", "lv", "nl", "cs", "id", "ms", "tl", "sh", "uk", "el", "hi", "bn", "ar", "fa", "he", "sv", "no", "da", "ro", "lt", "sk", "sl", "fi", "hu", "bg", "mk", "ta", "is")
+            .containsExactly("en", "zh", "ko", "es", "fr", "de", "it", "pt", "ru", "pl", "tr", "vi", "lv", "nl", "cs", "id", "ms", "tl", "sh", "uk", "el", "hi", "bn", "ar", "fa", "he", "sv", "no", "da", "ro", "lt", "sk", "sl", "fi", "hu", "bg", "mk", "ta", "is", "ca")
         for (entry in built) {
             assertThat(entry.build).isEqualTo(BUILD_WORDFREQ)
             assertThat(entry.category).isEqualTo(CatalogCategory.FREQUENCY)
@@ -105,7 +105,7 @@ class CatalogFileTest {
     fun `thai, kazakh, kyrgyz, latin, esperanto, albanian, swahili, estonian, azerbaijani, uzbek, mongolian and cantonese have frequency dictionaries built from corpus counts, of PyThaiNLP, Leipzig and rime-cantonese`() {
         val built = catalog!!.entries.filter { it.build == BUILD_CORPUS_COUNTS }
         assertThat(built.map { it.sourceLanguage })
-            .containsExactly("th", "kk", "ky", "la", "eo", "sq", "sw", "et", "az", "uz", "mn", "tt", "ba", "af", "yue").inOrder()
+            .containsExactly("th", "kk", "ky", "la", "eo", "sq", "sw", "et", "az", "uz", "mn", "tt", "ba", "af", "gl", "yue").inOrder()
         val cantonese = built.single { it.sourceLanguage == "yue" }
         assertThat(cantonese.recommended).isTrue()
         assertThat(cantonese.sha256).isEqualTo("d08836175f598219f43c2f2f9e12e12711212dbefe08d57b2eddb7a9d9f22a5d")

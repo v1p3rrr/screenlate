@@ -1031,4 +1031,6 @@
     <string name="popup_font_script_only_ba">바시키르어 텍스트에만 사용</string>
     <string name="popup_font_script_only_is">아이슬란드어 글자에만 사용</string>
     <string name="popup_font_script_only_af">아프리칸스어 글자에만 사용</string>
+    <string name="popup_font_script_only_ca">카탈루냐어 글자에만 사용</string>
+    <string name="popup_font_script_only_gl">갈리시아어 글자에만 사용</string>
 </resources>

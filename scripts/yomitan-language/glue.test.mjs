@@ -2723,3 +2723,14 @@ test('icelandic and afrikaans capitalization, folded marks and apostrophes', () 
     assert.ok(queried('af', '’n').has("'n"));
     assert.ok(queriedFromOcr('af', 'sê').has('se'));
 });
+
+test('catalan and galician capitalization, folded marks, apostrophes and demonstrative contractions', () => {
+    assert.ok(queried('ca', 'l’aigua').has("l'aigua"));
+    assert.ok(queriedFromOcr('ca', 'català').has('catala'));
+    assert.ok(queried('gl', 'desta').has('esta'));
+    assert.ok(queried('gl', 'noutro').has('outro'));
+    assert.ok(queried('gl', 'naquela').has('aquela'));
+    assert.ok(queried('gl', 'disto').has('isto'));
+    assert.ok(!queried('ca', 'desta').has('esta'));
+    assert.ok(queriedFromOcr('gl', 'lingua').has('lingua'));
+});

@@ -1048,4 +1048,6 @@
     <string name="popup_font_script_only_ba">Only for Bashkir text</string>
     <string name="popup_font_script_only_is">Only for Icelandic text</string>
     <string name="popup_font_script_only_af">Only for Afrikaans text</string>
+    <string name="popup_font_script_only_ca">Only for Catalan text</string>
+    <string name="popup_font_script_only_gl">Only for Galician text</string>
 </resources>

@@ -1045,4 +1045,6 @@
     <string name="popup_font_script_only_ba">فقط برای متن باشقیری</string>
     <string name="popup_font_script_only_is">فقط برای متن ایسلندی</string>
     <string name="popup_font_script_only_af">فقط برای متن آفریکانس</string>
+    <string name="popup_font_script_only_ca">فقط برای متن کاتالان</string>
+    <string name="popup_font_script_only_gl">فقط برای متن گالیسیایی</string>
 </resources>

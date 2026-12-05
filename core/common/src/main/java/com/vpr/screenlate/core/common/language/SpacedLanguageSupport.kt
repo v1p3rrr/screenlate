@@ -274,7 +274,8 @@ abstract class SpacedLanguageSupport : LanguageSupport {
         var start = index
         while (start > 0) {
             val previous = text[start - 1]
-            val joining = previous == '.' || previous in abbreviationApostrophes
+            val joining = previous == '.' || previous in abbreviationApostrophes ||
+                (previous == '·' && '·' in wordConnectors)
             val inWord = previous.isLetterOrMark() || previous.isJoiner() ||
                 joining && start > 1 && text[start - 2].isLetterOrMark()
             if (!inWord) break

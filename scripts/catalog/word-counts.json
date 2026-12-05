@@ -79,6 +79,10 @@
     "size": 204366,
     "words": 7729
   },
+  "dict/all/ca/wty-ca-ipa.zip": {
+    "size": 1293025,
+    "words": 52017
+  },
   "dict/all/cs/wty-cs-ipa.zip": {
     "size": 1727145,
     "words": 122390
@@ -122,6 +126,10 @@
   "dict/all/gd/wty-gd-ipa.zip": {
     "size": 105415,
     "words": 4437
+  },
+  "dict/all/gl/wty-gl-ipa.zip": {
+    "size": 291423,
+    "words": 15168
   },
   "dict/all/he/wty-he-ipa.zip": {
     "size": 198816,
@@ -582,6 +590,54 @@
   "dict/bn/zh/wty-bn-zh.zip": {
     "size": 156574,
     "words": 1459
+  },
+  "dict/ca/de/wty-ca-de.zip": {
+    "size": 411976,
+    "words": 5117
+  },
+  "dict/ca/en/wty-ca-en.zip": {
+    "size": 4647635,
+    "words": 31706
+  },
+  "dict/ca/es/wty-ca-es.zip": {
+    "size": 174465,
+    "words": 2755
+  },
+  "dict/ca/fr/wty-ca-fr.zip": {
+    "size": 887910,
+    "words": 17310
+  },
+  "dict/ca/it/wty-ca-it.zip": {
+    "size": 30355,
+    "words": 544
+  },
+  "dict/ca/ja/wty-ca-ja.zip": {
+    "size": 245605,
+    "words": 5458
+  },
+  "dict/ca/pl/wty-ca-pl.zip": {
+    "size": 263480,
+    "words": 7394
+  },
+  "dict/ca/pt/wty-ca-pt.zip": {
+    "size": 131204,
+    "words": 2678
+  },
+  "dict/ca/ru/wty-ca-ru.zip": {
+    "size": 407526,
+    "words": 8417
+  },
+  "dict/ca/tr/wty-ca-tr.zip": {
+    "size": 37612,
+    "words": 903
+  },
+  "dict/ca/vi/wty-ca-vi.zip": {
+    "size": 35583,
+    "words": 276
+  },
+  "dict/ca/zh/wty-ca-zh.zip": {
+    "size": 1090997,
+    "words": 6920
   },
   "dict/cs/de/wty-cs-de-gloss.zip": {
     "size": 601363,
@@ -1538,6 +1594,54 @@
   "dict/gd/zh/wty-gd-zh.zip": {
     "size": 40086,
     "words": 313
+  },
+  "dict/gl/en/wty-gl-en.zip": {
+    "size": 3800470,
+    "words": 18698
+  },
+  "dict/gl/es/wty-gl-es.zip": {
+    "size": 165479,
+    "words": 2239
+  },
+  "dict/gl/fr/wty-gl-fr.zip": {
+    "size": 111735,
+    "words": 2137
+  },
+  "dict/gl/it/wty-gl-it.zip": {
+    "size": 19338,
+    "words": 272
+  },
+  "dict/gl/ja/wty-gl-ja.zip": {
+    "size": 143764,
+    "words": 3132
+  },
+  "dict/gl/ko/wty-gl-ko.zip": {
+    "size": 27941,
+    "words": 520
+  },
+  "dict/gl/pl/wty-gl-pl.zip": {
+    "size": 105859,
+    "words": 2729
+  },
+  "dict/gl/pt/wty-gl-pt.zip": {
+    "size": 2150881,
+    "words": 27203
+  },
+  "dict/gl/ru/wty-gl-ru.zip": {
+    "size": 300320,
+    "words": 5855
+  },
+  "dict/gl/tr/wty-gl-tr.zip": {
+    "size": 25242,
+    "words": 564
+  },
+  "dict/gl/vi/wty-gl-vi.zip": {
+    "size": 17779,
+    "words": 94
+  },
+  "dict/gl/zh/wty-gl-zh.zip": {
+    "size": 529440,
+    "words": 2389
   },
   "dict/he/de/wty-he-de.zip": {
     "size": 31601,

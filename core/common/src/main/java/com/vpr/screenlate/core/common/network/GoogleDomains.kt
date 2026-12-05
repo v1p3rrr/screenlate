@@ -14,7 +14,9 @@ object GoogleDomains {
         Language.ENGLISH -> "www.google.com"
         Language.GERMAN -> "www.google.de"
         Language.FRENCH -> "www.google.fr"
-        Language.SPANISH -> "www.google.es"
+        Language.SPANISH,
+        Language.CATALAN,
+        Language.GALICIAN -> "www.google.es"
         Language.ITALIAN -> "www.google.it"
         Language.PORTUGUESE -> "www.google.pt"
         Language.POLISH -> "www.google.pl"

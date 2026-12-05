@@ -1031,4 +1031,6 @@
     <string name="popup_font_script_only_ba">バシキール語の文字だけに使う</string>
     <string name="popup_font_script_only_is">アイスランド語の文字だけに使う</string>
     <string name="popup_font_script_only_af">アフリカーンス語の文字だけに使う</string>
+    <string name="popup_font_script_only_ca">カタルーニャ語の文字だけに使う</string>
+    <string name="popup_font_script_only_gl">ガリシア語の文字だけに使う</string>
 </resources>

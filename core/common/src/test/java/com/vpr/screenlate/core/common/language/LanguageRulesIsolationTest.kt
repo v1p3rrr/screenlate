@@ -23,12 +23,12 @@ class LanguageRulesIsolationTest {
     @Test
     fun `an elided word starts a new word only in French, Italian, Portuguese, Greek, Albanian, Irish and Scottish Gaelic`() {
         assertThat(spaced.where { it.wordStartOffset("de l'ea", "u") == 2 })
-            .containsExactly(Language.FRENCH, Language.ITALIAN)
+            .containsExactly(Language.FRENCH, Language.ITALIAN, Language.CATALAN)
         assertThat(spaced.where { it.wordStartOffset("gota d'águ", "a") == 3 })
-            .containsExactly(Language.FRENCH, Language.ITALIAN, Language.PORTUGUESE, Language.IRISH, Language.SCOTTISH_GAELIC)
+            .containsExactly(Language.FRENCH, Language.ITALIAN, Language.PORTUGUESE, Language.IRISH, Language.SCOTTISH_GAELIC, Language.CATALAN)
         // Irish and Gaelic m' (mo) and b' (ba, bu): m'athair, b'fhéidir.
         assertThat(spaced.where { it.wordStartOffset("is m'athai", "r") == 5 })
-            .containsExactly(Language.FRENCH, Language.ITALIAN, Language.ALBANIAN, Language.IRISH, Language.SCOTTISH_GAELIC)
+            .containsExactly(Language.FRENCH, Language.ITALIAN, Language.ALBANIAN, Language.IRISH, Language.SCOTTISH_GAELIC, Language.CATALAN)
         assertThat(spaced.where { it.wordStartOffset("b'fhéidi", "r") == 6 })
             .containsExactly(Language.IRISH, Language.SCOTTISH_GAELIC)
         // Gaelic dh' and the th' of tha written onto ann: dh'fhàg, th'ann.
@@ -272,7 +272,7 @@ class LanguageRulesIsolationTest {
         assertThat(periodEnding.where { holds(it, "hhv. Aars") }).containsExactly(Language.DANISH)
         assertThat(periodEnding.where { holds(it, "stk. Tuborg") }).containsExactly(Language.DANISH)
         // Romanian dl. (domnul), and î.Hr., which holds only before a lowercase word.
-        assertThat(periodEnding.where { holds(it, "Dl. Popescu") }).containsExactly(Language.ROMANIAN)
+        assertThat(periodEnding.where { holds(it, "Dl. Popescu") }).containsExactly(Language.ROMANIAN, Language.CATALAN)
         val beforeChrist = "anul 44 î.Hr. a fost"
         assertThat(periodEnding.where { !it.endsSentence(beforeChrist, beforeChrist.indexOf(". ")) })
             .containsExactly(Language.ROMANIAN)
@@ -559,6 +559,7 @@ class LanguageRulesIsolationTest {
             .containsExactly(
                 Language.ROMANIAN, Language.LATIN, Language.SWAHILI, Language.HUNGARIAN, Language.AZERBAIJANI,
                 Language.UZBEK, Language.BULGARIAN, Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA,
+                Language.GALICIAN,
             )
         assertThat(all.where { it.ruleChainsOnlyWithoutRow }).containsExactly(Language.FINNISH)
         // Hungarian, Tamil and Telugu were enabled after the agreed news-corpus measurement.
@@ -647,6 +648,7 @@ class LanguageRulesIsolationTest {
             Language.ALBANIAN, Language.SWAHILI, Language.WELSH, Language.IRISH, Language.SCOTTISH_GAELIC, Language.FINNISH,
             Language.HUNGARIAN, Language.ESTONIAN, Language.AZERBAIJANI, Language.UZBEK, Language.BULGARIAN,
             Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR, Language.ICELANDIC, Language.AFRIKAANS,
+            Language.CATALAN, Language.GALICIAN,
         )
     }
 

@@ -83,10 +83,11 @@ class FallbackDictionariesTest {
     }
 
     @Test
-    fun `slovak falls back to czech and afrikaans falls back to dutch`() {
+    fun `slovak falls back to czech, afrikaans to dutch, and galician to spanish`() {
         assertThat(Language.SLOVAK.support.fallbackLanguage).isEqualTo(Language.CZECH)
         assertThat(Language.AFRIKAANS.support.fallbackLanguage).isEqualTo(Language.DUTCH)
+        assertThat(Language.GALICIAN.support.fallbackLanguage).isEqualTo(Language.SPANISH)
         assertThat(Language.entries.filter { it.support.fallbackLanguage != null })
-            .containsExactly(Language.SLOVAK, Language.AFRIKAANS)
+            .containsExactly(Language.SLOVAK, Language.AFRIKAANS, Language.GALICIAN)
     }
 }
