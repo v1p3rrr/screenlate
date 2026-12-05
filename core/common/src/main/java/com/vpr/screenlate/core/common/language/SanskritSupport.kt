@@ -32,18 +32,24 @@ object SanskritSupport : SpacedLanguageSupport() {
         for (cp in 0x0904..0x097F) if (Character.isLetter(cp)) appendCodePoint(cp)
     }
 
+    private val HOMORGANIC_NASAL_PAIRS: Map<String, String> = buildMap {
+        val groups = listOf(
+            "ङ्" to "कखगघ",
+            "ञ्" to "चछजझ",
+            "ण्" to "टठडढ",
+            "न्" to "तथदध",
+            "म्" to "पफबभ",
+        )
+        for ((nasal, stops) in groups) {
+            for (stop in stops) put("$nasal$stop", "\u0902$stop")
+        }
+    }
+
     override val headwordMarks = HeadwordMarks(
-        marks = VEDIC_ACCENTS + "\u0901",
+        marks = VEDIC_ACCENTS,
         bases = DEVANAGARI_LETTERS,
         everyHeadword = true,
-        replacements = mapOf(
-            "ङ्" to "ं",
-            "ञ्" to "ं",
-            "ण्" to "ं",
-            "न्" to "ं",
-            "म्" to "ं",
-            "ँ" to "ं",
-        ),
+        replacements = HOMORGANIC_NASAL_PAIRS,
         lemmasAsWritten = false,
         formsInScript = true,
     )

@@ -123,7 +123,7 @@ const addedPreprocessors = {
     af: ['ukrainianApostropheVariants', 'afrikaansApostropheN'],
     ca: ['ukrainianApostropheVariants'],
     ur: ['urduLetters'],
-    sa: ['composeCharacters', 'removeVedicAccents'],
+    sa: ['composeCharacters', 'removeVedicAccents', 'sanskritAnusvara'],
 };
 
 /**

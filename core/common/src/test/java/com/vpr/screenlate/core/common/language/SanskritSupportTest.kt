@@ -28,8 +28,13 @@ class SanskritSupportTest {
         assertThat(marks.lemmasAsWritten).isFalse()
         assertThat(marks.formsInScript).isTrue()
         assertThat(marks.marks).contains("\u0951")
-        assertThat(marks.replacements).containsEntry("म्", "ं")
-        assertThat(marks.replacements).containsEntry("न्", "ं")
+        assertThat(marks.marks).doesNotContain("\u0901")
+        assertThat(marks.replacements).hasSize(20)
+        assertThat(marks.replacements).containsEntry("ङ्क", "ंक")
+        assertThat(marks.replacements).containsEntry("न्त", "ंत")
+        assertThat(marks.replacements).containsEntry("म्प", "ंप")
+        assertThat(marks.replacements).doesNotContainKey("म्")
+        assertThat(marks.replacements).doesNotContainKey("न्")
     }
 
     @Test

@@ -31,12 +31,14 @@ object AfrikaansSupport : SpacedLanguageSupport() {
 
     override val abbreviations = setOf(
         "bv", "d.w.s", "m.a.w", "nl", "v.g.n", "bl", "nr", "dr", "mnr", "mev", "mej", "prof", "ds", "genl", "kol",
-        "lt", "kapt", "sers", "korp",
+        "lt", "kapt", "sers", "korp", "adv", "t.o.v", "i.p.v", "o.a", "vgl", "asb", "e.a", "jr", "sr", "st", "hfst",
+        "ca", "v.c",
     )
 
-    override val abbreviationsBeforeLowercase = setOf("ens")
+    override val abbreviationsBeforeLowercase = setOf("ens", "n.c")
 
-    override fun showsHeadword(headword: String): Boolean = headword.none { it in '\u0600'..'\u06FF' }
+    override fun showsHeadword(headword: String): Boolean =
+        headword.none { it in '\u0600'..'\u06FF' || it in '\u0750'..'\u077F' || it in '\u08A0'..'\u08FF' }
 
     override fun lookupStart(text: String, latinAsNative: Boolean): LookupStart? {
         if (isApostropheArticle(text, 0)) return LookupStart.Any

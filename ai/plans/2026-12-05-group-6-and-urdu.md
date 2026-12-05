@@ -3,7 +3,7 @@
 ## Resume / Handoff
 
 - **Active branch:** `languages/group-6` (branched from `main` at `086df8d2`)
-- **Current status:** Blocks 1–5 complete; proceeding to Step 6 (Senior Code Review)
+- **Current status:** Blocks 1–5 and Step 6 (Senior Code Review) complete; branch `languages/group-6` ready for owner acceptance
 - **Last verified commit:** `cf0420c0` (`languages/group-6` — updating to Block 5 commit next)
 - **Next block:** Step 6 — Senior Code Review (`git diff main...languages/group-6`)
 - **Active wakeup timers:** `task-113` (4h10m) — cancel once Senior Code Review & final push complete
@@ -49,7 +49,7 @@ Group 5f candidates `yi` (Yiddish), `arz` (Egyptian Arabic), and `aii` (Assyrian
 - [x] **Block 3 (`6a`):** Catalan (`ca`) & Galician (`gl`) — `CatalanSupport`, `GalicianSupport`, `l·l` connector & variants, Spanish fallback, Galician contractions, flags `es-ct`/`es-ga`, catalog/frequency/OCR, 27-locale strings, tests
 - [x] **Block 4 (`6e`):** Urdu (`ur`) — `UrduSupport`, RTL & `۔`/`؟` terminators, `Noto Nastaliq Urdu`, `ur-ru` exception, `paddle-arabic`, flag `pk`, 27-locale strings, tests
 - [x] **Block 5 (`6d`):** Sanskrit (`sa`) — `SanskritSupport`, Vedic accents & import cleanup, longest-start sandhi lookup, `Tiro Devanagari Sanskrit` + Mukta/Tiro Hindi, `FlagsTest` 6 India languages, 27-locale strings, docs, full verification gates
-- [ ] **Step 6:** Senior code review of `git diff main...languages/group-6` & final push
+- [x] **Step 6:** Senior code review of `git diff main...languages/group-6` & final push
 
 ---
 

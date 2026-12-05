@@ -641,7 +641,10 @@ const CANTONESE_VARIANT_GROUPS = '偽偽僞 兑兌 叁叄 啓啟 囱囪 妝妝�
 export const tatarLegacyLetters = {
     name: 'Tatar legacy letters',
     description: 'ђ → ә, љ → ө, њ → ү, ћ → ң, ќ → җ, џ → һ',
-    process: (str) => [str, str.replace(/[ђљњћќџЂЉЊЋЌЏ]/g, (c) => TATAR_LEGACY[c])],
+    process: (str) => {
+        const mapped = str.replace(/[ђљњћќџЂЉЊЋЌЏ]/g, (c) => TATAR_LEGACY[c]);
+        return mapped === str ? [str] : [str, mapped];
+    },
 };
 
 const TATAR_LEGACY = {
@@ -714,6 +717,24 @@ export const removeVedicAccents = {
     process: (str) => {
         const stripped = str.replace(/[\u0951-\u0954\u1CD0-\u1CFF]/g, '');
         return stripped === str ? [str] : [str, stripped];
+    },
+};
+
+/**
+ * Sanskrit class nasal + virama before a homorganic stop read as anusvara + stop (सङ्कल्प → संकल्प).
+ * @type {import('language').TextProcessor}
+ */
+export const sanskritAnusvara = {
+    name: 'Sanskrit homorganic nasal as anusvara',
+    description: 'ङ्क → ंक, ञ्च → ंच, ण्ट → ंट, न्त → ंत, म्प → ंप',
+    process: (str) => {
+        const mapped = str
+            .replace(/ङ्([कखगघ])/g, 'ं$1')
+            .replace(/ञ्([चछजझ])/g, 'ं$1')
+            .replace(/ण्([टठडढ])/g, 'ं$1')
+            .replace(/न्([तथदध])/g, 'ं$1')
+            .replace(/म्([पफबभ])/g, 'ं$1');
+        return mapped === str ? [str] : [str, mapped];
     },
 };
 
