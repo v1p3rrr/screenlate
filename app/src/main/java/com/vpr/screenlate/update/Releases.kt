@@ -54,4 +54,7 @@ object Releases {
         .dropWhile { it.isBlank() || it.equals("Changes", ignoreCase = true) }
         .joinToString("\n")
         .trim()
+
+    /** The changelog parsed as structured Markdown blocks for rich Compose rendering. */
+    fun parsedNotes(release: Release): List<ReleaseNotesMarkdown.Block> = ReleaseNotesMarkdown.parse(release.body)
 }

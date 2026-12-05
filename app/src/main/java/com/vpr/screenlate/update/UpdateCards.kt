@@ -103,15 +103,15 @@ fun AboutUpdateCard(viewModel: UpdateViewModel, currentVersion: String) {
 /** "What's new" as a button: release notes can be long. */
 @Composable
 private fun ReleaseNotes(release: Release) {
-    val notes = remember(release) { Releases.notes(release) }
-    if (notes.isEmpty()) return
+    val blocks = remember(release) { Releases.parsedNotes(release) }
+    if (blocks.isEmpty()) return
     var open by rememberSaveable(release.tag) { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
         Text(stringResource(R.string.update_whats_new), textAlign = TextAlign.Center)
     }
     if (open) {
         InfoDialog(stringResource(R.string.update_available_title, release.tag.removePrefix("v")), onDismiss = { open = false }) {
-            Text(notes, style = MaterialTheme.typography.bodyMedium)
+            ReleaseNotesView(blocks = blocks, releaseTag = release.tag)
         }
     }
 }
