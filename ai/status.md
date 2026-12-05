@@ -1,5 +1,11 @@
 # Status
 
+## Rebased Dev build with language list ordering & search (`exp/video-auto-pause`, 2026-12-05)
+
+- Rebased `codex/sentence-audio-recording` (`5cbd6e7a`) onto `main` (`51d044ad`) and `exp/video-auto-pause` (`75ebea6c`) onto `codex/sentence-audio-recording` (`5cbd6e7a`).
+- **Verification on `exp/video-auto-pause` (`75ebea6c`):** `assembleDebug`, `testDebugUnitTest` (`app` 315, `build-logic/convention` 12, `core:anki` 231, `core:common` 645 [3 skipped], `core:media` 152, `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 389 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 379), `lintDebug`, `assembleDebugAndroidTest`, `:app:lintVitalRelease` (`BUILD SUCCESSFUL`), and `npm --prefix scripts/page-tests test` (253/253).
+- **Minified ARM64 Dev APK (`testdata/local-research/builds/dev-release-75ebea6c.gradle`, `-Pscreenlate.diagnostics=true`):** `testdata/local-research/builds/screenlate-dev-75ebea6c-min.apk`, `33,802,383` bytes, `com.vpr.screenlate.debug`, `Screenlate Dev`, `1.2.0-75ebea6c-min` (`arm64-v8a`, `application-debuggable`, diagnostics enabled), signer SHA-256 `3d48893b7563cfa738335edcd9bcd0f148e4d76ef4086511b6eefb2d4e7c3d22`, APK SHA-256 `1A950FE6662AC70F054951D586A16CB99BCE1E9297DBBB3E0E88CCA9C7C3BDF3`, R8 mapping `testdata/local-research/builds/screenlate-dev-75ebea6c-min.mapping.txt`.
+
 ## Language list ordering & search (`main`, 2026-12-05)
 
 - Added shared `LanguageOrder` and `LanguagePickerWidgets` (`LanguageSearchField`, `LanguageSectionHeading`) unifying language ordering and filtering on both `FirstRunScreen` and `LanguagesScreen` ("Not enabled").

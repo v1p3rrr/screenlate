@@ -6,11 +6,11 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ## Current Status & Context (2026-12-05)
 
-- **Production / `main` baseline:** Released `v1.2.0` (`62` source languages), followed on `main` (`70aef17f`) by popup sentence copy & pinned first-run bar (`2026-11-27`), `Tips & gestures` guide (`9711a66a`, `086df8d2`), **Group 6 + Urdu languages** (`languages/group-6`, bringing the app from 62 to **70 source languages** across **27 interface locales**; `2026-12-05`), and **Backlog 1.2 refinements** (`1.2.1`–`1.2.4`: Japanese rule chains under `+N`, Dutch/Swedish compounds confirmed, in-app release notes Markdown, and `src/debug/` vs `src/release/` diagnostics isolation).
-- **Active development branch (`exp/video-auto-pause`, rebased at `7987d6c6` onto `main` `70aef17f` + `codex/sentence-audio-recording` `07684fc5f`):**
+- **Production / `main` baseline:** Released `v1.2.0` (`62` source languages), followed on `main` (`51d044ad`) by popup sentence copy & pinned first-run bar (`2026-11-27`), `Tips & gestures` guide (`9711a66a`, `086df8d2`), **Group 6 + Urdu languages** (`languages/group-6`, bringing the app from 62 to **70 source languages** across **27 interface locales**; `2026-12-05`), **Backlog 1.2 refinements** (`1.2.1`–`1.2.4`), and unified popular-first language ordering & search (`LNG01`).
+- **Active development branch (`exp/video-auto-pause`, rebased at `75ebea6c` onto `main` `51d044ad` + `codex/sentence-audio-recording` `5cbd6e7a`):**
   - **Sentence audio recording:** Internal playback audio capture (API 29+ `AudioPlaybackCaptureConfiguration`), PCM ring buffer, in-popup waveform editor with trim/cuts, conservative silence detection, RMS loudness normalization (`AudioNormalizer`, ON by default), and `{sentence-audio}` Anki export are implemented and through unit/page/R8/legacy emulator gates (`de67a6f0`, `3dab87eb`).
-  - **Video auto-pause:** Experimental video auto-pause on dock pull-out via foreground-matched `MediaSession`, auto-resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode removed at `34b3d076`), plus Tips & gestures integration (`11090865e`).
-  - **Latest minified Dev build:** `screenlate-dev-7987d6c6-min.apk` (`1.2.0-7987d6c6-min`, `arm64-v8a`, `33,787,779` bytes, with `src/debug/` diagnostics enabled).
+  - **Video auto-pause:** Experimental video auto-pause on dock pull-out via foreground-matched `MediaSession`, auto-resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode removed at `34b3d076`), plus Tips & gestures integration (`d322eda1`).
+  - **Latest minified Dev build:** `screenlate-dev-75ebea6c-min.apk` (`1.2.0-75ebea6c-min`, `arm64-v8a`, `33,802,383` bytes, `application-debuggable` with `src/debug/` diagnostics enabled).
 - **Physical device acceptance:** Live physical phone testing of sentence recording acoustics, video auto-pause, and Group 6 device cases (`GRP6-1`..`GRP6-5`) remains open.
 
 ---
