@@ -1040,4 +1040,6 @@
     <string name="about_diagnostics_cpu">Prozess-CPU-Zeit: %1$d s</string>
     <string name="diagnostics_hud_title">Schwebendes Diagnose-HUD</string>
     <string name="diagnostics_hud_summary">Zeigt Live-Speicher (PSS, Heap), CPU-Zeit und Servicestatus in einem ziehbaren Overlay an.</string>
+    <string name="popup_font_script_only_tt">Nur für tatarischen Text</string>
+    <string name="popup_font_script_only_ba">Nur für baschkirischen Text</string>
 </resources>

@@ -232,7 +232,7 @@ function fallbackStep(d, rules, language) {
  * Turkic verb stem, which only the hidden dictionary form rule makes a word of, and the present tense mark that a
  * person ending leaves; the Swahili texts that a tense or an object prefix still has to come off.
  */
-const markedLanguages = new Set(['kk', 'ky', 'az', 'uz', 'sw']);
+const markedLanguages = new Set(['kk', 'ky', 'az', 'uz', 'sw', 'tt', 'ba']);
 
 const PRIVATE_USE_FIRST = 0xe000;
 const PRIVATE_USE_LAST = 0xf8ff;
@@ -279,6 +279,8 @@ function isMarkedStep(d, language) {
 const taggedRules = new Map([
     ['kk', {v: ['v']}],
     ['ky', {v: ['v']}],
+    ['tt', {v: ['v']}],
+    ['ba', {v: ['v']}],
     ['az', {v: ['v']}],
     ['uz', {v: ['v']}],
     ['no', {n: ['n', 'name', 'non-lemma']}],
@@ -349,6 +351,8 @@ const untypedRules = new Map([
     ['he', {shortest: 2}],
     ['kk', {shortest: 2, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv', 'pn']}],
     ['ky', {shortest: 2, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv', 'pn']}],
+    ['tt', {shortest: 2, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv']}],
+    ['ba', {shortest: 2, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv']}],
     ['az', {shortest: 3, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv']}],
     ['uz', {shortest: 3, conditions: ['n', 'q', 'cs', 'px', 'pl', 'pt', 'cv']}],
     ['cy', {shortest: 2}],
@@ -373,6 +377,8 @@ const untypedRules = new Map([
 const skippedByNominalRules = new Map([
     ['kk', new Set(['ол', 'бұл', 'бул', 'сол'])],
     ['ky', new Set(['ал', 'бул', 'ошол'])],
+    ['tt', new Set(['ул', 'бу', 'шул'])],
+    ['ba', new Set(['ул', 'был', 'шул'])],
 ]);
 
 /**

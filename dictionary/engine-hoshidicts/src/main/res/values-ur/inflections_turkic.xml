@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">تمام حالیہ فعل</string>
     <string name="inflection_turkic_when_label">جب</string>
     <string name="inflection_turkic_as_soon_as_label">جیسے ہی</string>
+    <string name="inflection_turkic_agent_label">فاعل</string>
+    <string name="inflection_turkic_until_verb_label">تک</string>
+    <string name="inflection_turkic_terminative_label">تک</string>
 </resources>

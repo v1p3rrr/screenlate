@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">quand</string>
     <string name="inflection_turkic_as_soon_as_label">dès que</string>
     <string name="inflection_turkic_without_label">sans</string>
+    <string name="inflection_turkic_agent_label">agent</string>
+    <string name="inflection_turkic_until_verb_label">jusqu’à ce que</string>
+    <string name="inflection_turkic_terminative_label">jusqu’à</string>
 </resources>

@@ -415,6 +415,18 @@ interface LanguageSupport {
     val inflectionRulesOnlyWithoutEntry: Boolean get() = false
 
     /**
+     * When [inflectionRulesOnlyWithoutEntry] is false, whether results reached only through inflection rules are
+     * filtered beside an own entry via [keepsRuleResultBesideEntry] (Tatar and Bashkir).
+     */
+    val filtersRuleResultsBesideEntry: Boolean get() = false
+
+    /**
+     * When [filtersRuleResultsBesideEntry] is true and [matched] also has an entry of its own without inflection
+     * rules, whether a result reached only through [ruleIds] to [headword] is still shown.
+     */
+    fun keepsRuleResultBesideEntry(matched: String, headword: String, ruleIds: List<String>): Boolean = true
+
+    /**
      * With [inflectionRulesOnlyWithoutEntry], whether a word that is a headword of the dictionary a "Word forms" item
      * was cut from counts as having an entry, though the item brings none of its definitions: Uzbek davom with the word
      * forms and a dictionary without davom shows nothing from the rules, not davo (remedy) with -m.
@@ -654,6 +666,8 @@ val Language.support: LanguageSupport
         Language.TELUGU -> TeluguSupport
         Language.KANNADA -> KannadaSupport
         Language.CANTONESE -> CantoneseSupport
+        Language.TATAR -> TatarSupport
+        Language.BASHKIR -> BashkirSupport
     }
 
 /**

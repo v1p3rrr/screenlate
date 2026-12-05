@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">befejezett konverb</string>
     <string name="inflection_turkic_when_label">amikor</string>
     <string name="inflection_turkic_as_soon_as_label">amint</string>
+    <string name="inflection_turkic_agent_label">cselekvő</string>
+    <string name="inflection_turkic_until_verb_label">amíg</string>
+    <string name="inflection_turkic_terminative_label">ig</string>
 </resources>

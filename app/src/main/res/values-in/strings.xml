@@ -1019,4 +1019,6 @@
     <string name="about_diagnostics_cpu">Waktu CPU proses: %1$d dtk</string>
     <string name="diagnostics_hud_title">HUD diagnostik mengambang</string>
     <string name="diagnostics_hud_summary">Menampilkan memori langsung (PSS, Heap), waktu CPU, dan status layanan dalam hamparan yang dapat diseret.</string>
+    <string name="popup_font_script_only_tt">Hanya untuk teks Tatar</string>
+    <string name="popup_font_script_only_ba">Hanya untuk teks Bashkir</string>
 </resources>

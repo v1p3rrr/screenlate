@@ -1053,4 +1053,6 @@
     <string name="about_diagnostics_cpu">Temps CPU du processus : %1$d s</string>
     <string name="diagnostics_hud_title">HUD de diagnostic flottant</string>
     <string name="diagnostics_hud_summary">Affiche la mémoire (PSS, Heap), le temps CPU et l’état du service dans un volet déplaçable.</string>
+    <string name="popup_font_script_only_tt">Seulement pour le texte tatar</string>
+    <string name="popup_font_script_only_ba">Seulement pour le texte bachkir</string>
 </resources>

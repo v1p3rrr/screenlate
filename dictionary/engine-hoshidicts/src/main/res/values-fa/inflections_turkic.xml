@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">وقتی</string>
     <string name="inflection_turkic_as_soon_as_label">به محض اینکه</string>
     <string name="inflection_turkic_without_label">بدون</string>
+    <string name="inflection_turkic_agent_label">کننده</string>
+    <string name="inflection_turkic_until_verb_label">تا</string>
+    <string name="inflection_turkic_terminative_label">تا</string>
 </resources>

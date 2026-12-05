@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">当……时</string>
     <string name="inflection_turkic_as_soon_as_label">一……就</string>
     <string name="inflection_turkic_without_label">无</string>
+    <string name="inflection_turkic_agent_label">施动者</string>
+    <string name="inflection_turkic_until_verb_label">直到</string>
+    <string name="inflection_turkic_terminative_label">直到</string>
 </resources>

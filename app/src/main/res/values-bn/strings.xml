@@ -1032,4 +1032,6 @@
     <string name="about_diagnostics_cpu">প্রসেস সিপিইউ সময়: %1$d সেকেন্ড</string>
     <string name="diagnostics_hud_title">ভাসমান ডায়াগনস্টিক HUD</string>
     <string name="diagnostics_hud_summary">টেনে আনা যায় এমন ওভারলেতে রিয়েল-টাইম মেমরি (PSS, Heap), CPU সময় এবং পরিষেবার অবস্থা দেখায়।</string>
+    <string name="popup_font_script_only_tt">শুধু তাতার লেখার জন্য</string>
+    <string name="popup_font_script_only_ba">শুধু বাশকির লেখার জন্য</string>
 </resources>

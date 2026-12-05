@@ -16,12 +16,21 @@ import com.vpr.screenlate.dictionary.api.model.Transform
 internal fun List<LookupResult>.withoutRuleOnlyResults(
     rules: Set<String>,
     headwords: Set<String> = emptySet(),
+    keepBesideEntry: (matched: String, headword: String, ruleIds: List<String>) -> Boolean = { _, _, _ -> false },
 ): List<LookupResult> {
     if (rules.isEmpty()) return this
     fun onlyThroughRules(result: LookupResult) = chains(result).all { it.throughAny(rules) }
     val plain = filterNot(::onlyThroughRules).mapTo(HashSet()) { it.matched }
-    return filterNot { onlyThroughRules(it) && (it.matched in plain || it.matched in headwords) }
-        .withoutRuleChainsBesideFreeOnes(rules)
+    return mapNotNull { result ->
+        if (!onlyThroughRules(result)) return@mapNotNull result
+        if (result.matched in headwords) return@mapNotNull null
+        if (result.matched !in plain) return@mapNotNull result
+        val kept = chains(result).filter { chain ->
+            !chain.throughAny(rules) ||
+                keepBesideEntry(result.matched, result.term.expression, chain.filterNot { it.form }.map { it.name })
+        }
+        if (kept.isEmpty()) null else result.copy(trace = kept.first(), otherTraces = kept.drop(1))
+    }.withoutRuleChainsBesideFreeOnes(rules)
 }
 
 /**

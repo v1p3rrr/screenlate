@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">पूर्ण सहक्रिया कृदंत</string>
     <string name="inflection_turkic_when_label">जब</string>
     <string name="inflection_turkic_as_soon_as_label">जैसे ही</string>
+    <string name="inflection_turkic_agent_label">कर्ता</string>
+    <string name="inflection_turkic_until_verb_label">जब तक</string>
+    <string name="inflection_turkic_terminative_label">तक</string>
 </resources>

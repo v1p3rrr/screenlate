@@ -8,7 +8,9 @@ import com.vpr.screenlate.core.common.Language
 object GoogleDomains {
     fun domain(language: Language): String = when (language) {
         Language.JAPANESE -> "www.google.co.jp"
-        Language.RUSSIAN -> "www.google.ru"
+        Language.RUSSIAN,
+        Language.TATAR,
+        Language.BASHKIR -> "www.google.ru"
         Language.ENGLISH -> "www.google.com"
         Language.GERMAN -> "www.google.de"
         Language.FRENCH -> "www.google.fr"

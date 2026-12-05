@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">gdy</string>
     <string name="inflection_turkic_as_soon_as_label">gdy tylko</string>
     <string name="inflection_turkic_without_label">bez</string>
+    <string name="inflection_turkic_agent_label">wykonawca</string>
+    <string name="inflection_turkic_until_verb_label">aż do</string>
+    <string name="inflection_turkic_terminative_label">aż do</string>
 </resources>

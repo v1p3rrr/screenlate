@@ -2654,3 +2654,64 @@ test('mongolian rules stay out of other languages', () => {
         assert.ok(!queried(language, 'хуулийн').has('хууль'), language);
     }
 });
+
+test('tatar nominal, possessive, case, verb endings, voicing, legacy letters and particle variants', () => {
+    const nounCases = [
+        ['китаплар', 'китап', ['plural']],
+        ['китабым', 'китап', ['possessive 1sg']],
+        ['китапларда', 'китап', ['plural', 'locative']],
+        ['көннән', 'көн', ['ablative']],
+        ['баласына', 'бала', ['possessive 3rd', 'dative']],
+        ['өйдәге', 'өй', ['attributive locative']],
+        ['татарча', 'татар', ['manner']],
+    ];
+    for (const [text, lemma, chain] of nounCases) {
+        const found = candidatesTo('tt', text, lemma);
+        assert.ok(found.some((c) => c.u && c.g === undefined && c.r.some((r) => JSON.stringify(r) === JSON.stringify(chain))), `${text} -> ${lemma}`);
+    }
+    const verbCases = [
+        ['барам', 'барырга', ['present', '1sg']],
+        ['барды', 'барырга', ['past']],
+        ['алдылар', 'алырга', ['past', 'plural']],
+        ['бармады', 'барырга', ['negative', 'past']],
+        ['барачак', 'барырга', ['future']],
+        ['барасыңмы', 'барырга', ['present', '2sg', 'question']],
+    ];
+    for (const [text, lemma, chain] of verbCases) {
+        const found = candidatesTo('tt', text, lemma);
+        assert.ok(isVerbThrough(found, chain), `${text} -> ${lemma}`);
+    }
+    assert.ok(queried('tt', 'ќылы').has('җылы'));
+    assert.ok(queried('tt', 'ђнием').has('әни'));
+    assert.ok(queried('tt', 'да').has('да'));
+    assert.ok(queried('tt', 'та').has('да'));
+    assert.ok(queriedFromOcr('tt', 'җылы').has('жылы'));
+});
+
+test('bashkir nominal, rounding harmony, verb endings, -ырға infinitive and particle variants', () => {
+    const nounCases = [
+        ['китаптар', 'китап', ['plural']],
+        ['китабым', 'китап', ['possessive 1sg']],
+        ['ҡалала', 'ҡала', ['locative']],
+        ['өйҙәге', 'өй', ['attributive locative']],
+        ['болоттор', 'болот', ['plural']],
+        ['башҡортса', 'башҡорт', ['manner']],
+    ];
+    for (const [text, lemma, chain] of nounCases) {
+        const found = candidatesTo('ba', text, lemma);
+        assert.ok(found.some((c) => c.u && c.g === undefined && c.r.some((r) => JSON.stringify(r) === JSON.stringify(chain))), `${text} -> ${lemma}`);
+    }
+    const verbCases = [
+        ['барамын', 'барыу', ['present', '1sg']],
+        ['барҙылар', 'барыу', ['past', 'plural']],
+        ['барманы', 'барыу', ['negative', 'past']],
+        ['йоҡларға', 'йоҡлау', ['verbal noun']],
+    ];
+    for (const [text, lemma, chain] of verbCases) {
+        const found = candidatesTo('ba', text, lemma);
+        assert.ok(isVerbThrough(found, chain), `${text} -> ${lemma}`);
+    }
+    assert.ok(queried('ba', 'ла').has('да'));
+    assert.ok(queried('ba', 'ҙа').has('да'));
+    assert.ok(queriedFromOcr('ba', 'ҡала').has('кала'));
+});

@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">כאשר</string>
     <string name="inflection_turkic_as_soon_as_label">ברגע ש־</string>
     <string name="inflection_turkic_without_label">ללא</string>
+    <string name="inflection_turkic_agent_label">עושה הפעולה</string>
+    <string name="inflection_turkic_until_verb_label">עד ש־</string>
+    <string name="inflection_turkic_terminative_label">עד</string>
 </resources>

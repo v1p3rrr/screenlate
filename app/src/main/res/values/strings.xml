@@ -1044,4 +1044,6 @@
     <string name="lookup_text_replacement_ignore_case">Ignore case</string>
     <string name="yomitan_summary_replacements_imported">Text replacement rules imported: %1$d</string>
     <string name="lookup_text_replacement_test">Test text</string>
+    <string name="popup_font_script_only_tt">Only for Tatar text</string>
+    <string name="popup_font_script_only_ba">Only for Bashkir text</string>
 </resources>

@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">khi</string>
     <string name="inflection_turkic_as_soon_as_label">ngay khi</string>
     <string name="inflection_turkic_without_label">không có</string>
+    <string name="inflection_turkic_agent_label">tác nhân</string>
+    <string name="inflection_turkic_until_verb_label">cho đến khi</string>
+    <string name="inflection_turkic_terminative_label">đến</string>
 </resources>

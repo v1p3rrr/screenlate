@@ -7,6 +7,10 @@
     "size": 184390,
     "words": 9514
   },
+  "dict/all/ba/wty-ba-ipa.zip": {
+    "size": 62877,
+    "words": 3178
+  },
   "dict/all/be/wty-be-ipa.zip": {
     "size": 202048,
     "words": 14335
@@ -207,6 +211,10 @@
     "size": 484283,
     "words": 28604
   },
+  "dict/all/tt/wty-tt-ipa.zip": {
+    "size": 32438,
+    "words": 1691
+  },
   "dict/all/uk/wty-uk-ipa.zip": {
     "size": 924760,
     "words": 66232
@@ -318,6 +326,50 @@
   "dict/az/zh/wty-az-zh.zip": {
     "size": 465686,
     "words": 3861
+  },
+  "dict/ba/de/wty-ba-de.zip": {
+    "size": 17722,
+    "words": 192
+  },
+  "dict/ba/en/wty-ba-en.zip": {
+    "size": 872074,
+    "words": 3042
+  },
+  "dict/ba/fr/wty-ba-fr.zip": {
+    "size": 55518,
+    "words": 1314
+  },
+  "dict/ba/ja/wty-ba-ja.zip": {
+    "size": 17278,
+    "words": 116
+  },
+  "dict/ba/ko/wty-ba-ko.zip": {
+    "size": 37313,
+    "words": 797
+  },
+  "dict/ba/pl/wty-ba-pl.zip": {
+    "size": 203826,
+    "words": 2045
+  },
+  "dict/ba/pt/wty-ba-pt.zip": {
+    "size": 17545,
+    "words": 283
+  },
+  "dict/ba/ru/wty-ba-ru.zip": {
+    "size": 708029,
+    "words": 4180
+  },
+  "dict/ba/tr/wty-ba-tr.zip": {
+    "size": 28794,
+    "words": 443
+  },
+  "dict/ba/vi/wty-ba-vi.zip": {
+    "size": 24257,
+    "words": 373
+  },
+  "dict/ba/zh/wty-ba-zh.zip": {
+    "size": 176337,
+    "words": 781
   },
   "dict/be/de/wty-be-de.zip": {
     "size": 192314,
@@ -3706,6 +3758,50 @@
   "dict/tr/zh/wty-tr-zh.zip": {
     "size": 478135,
     "words": 5779
+  },
+  "dict/tt/de/wty-tt-de.zip": {
+    "size": 10806,
+    "words": 81
+  },
+  "dict/tt/en/wty-tt-en.zip": {
+    "size": 239531,
+    "words": 1770
+  },
+  "dict/tt/fr/wty-tt-fr.zip": {
+    "size": 63859,
+    "words": 1229
+  },
+  "dict/tt/ja/wty-tt-ja.zip": {
+    "size": 37673,
+    "words": 876
+  },
+  "dict/tt/ko/wty-tt-ko.zip": {
+    "size": 209770,
+    "words": 4596
+  },
+  "dict/tt/pl/wty-tt-pl.zip": {
+    "size": 25894,
+    "words": 377
+  },
+  "dict/tt/pt/wty-tt-pt.zip": {
+    "size": 23516,
+    "words": 424
+  },
+  "dict/tt/ru/wty-tt-ru.zip": {
+    "size": 1242240,
+    "words": 11817
+  },
+  "dict/tt/tr/wty-tt-tr.zip": {
+    "size": 165339,
+    "words": 5839
+  },
+  "dict/tt/vi/wty-tt-vi.zip": {
+    "size": 12375,
+    "words": 101
+  },
+  "dict/tt/zh/wty-tt-zh.zip": {
+    "size": 66097,
+    "words": 914
   },
   "dict/uk/de/wty-uk-de.zip": {
     "size": 532008,

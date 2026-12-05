@@ -3,9 +3,9 @@
 ## Resume / Handoff
 
 - **Active branch:** `languages/group-6` (branched from `main` at `086df8d2`)
-- **Current status:** Step 0 (branch setup, plan, backlog update) in progress
-- **Last verified commit:** `086df8d2` (`main`)
-- **Next block:** Block 1 (`6c`) — Tatar (`tt`) and Bashkir (`ba`)
+- **Current status:** Block 1 (`6c`: `tt`, `ba`) complete; proceeding to Block 2 (`6b`: `is`, `af`)
+- **Last verified commit:** `7a54f2ae` (`languages/group-6` — updating to Block 1 commit next)
+- **Next block:** Block 2 (`6b`) — Icelandic (`is`) and Afrikaans (`af`)
 - **Active wakeup timers:** `task-112` (2h05m), `task-113` (4h10m)
 - **How to resume in a fresh session (Hydrogen Medium or Orchestrator):**
   1. Check `git -C d:/Documents/ClaudeProjects/Screenlate status -sb` and `git log -n 5 --oneline` on `languages/group-6`.
@@ -43,8 +43,8 @@ Group 5f candidates `yi` (Yiddish), `arz` (Egyptian Arabic), and `aii` (Assyrian
 
 ## Block Checklist
 
-- [ ] **Step 0:** Branch `languages/group-6` from `main`, Yomitan checkout, plan & backlog update, initial push
-- [ ] **Block 1 (`6c`):** Tatar (`tt`) & Bashkir (`ba`) — `TatarSupport`, `BashkirSupport`, Turkic engine updates + Question 27 filter, `Җ/җ` fold, flags `ru-ta`/`ru-ba`, catalog/Leipzig/Paddle, 27-locale strings, tests
+- [x] **Step 0:** Branch `languages/group-6` from `main`, Yomitan checkout, plan & backlog update, initial push
+- [x] **Block 1 (`6c`):** Tatar (`tt`) & Bashkir (`ba`) — `TatarSupport`, `BashkirSupport`, Turkic engine updates + Question 27 filter, `Җ/җ` fold, flags `ru-ta`/`ru-ba`, catalog/Leipzig/Paddle, 27-locale strings, tests
 - [ ] **Block 2 (`6b`):** Icelandic (`is`) & Afrikaans (`af`) — `IcelandicSupport`, `AfrikaansSupport`, OCR `misreadSpellings` (`Þ`/`Æ`), `'n` word-start, Dutch fallback, flags `is`/`za`, catalog/frequency/OCR, 27-locale strings, tests
 - [ ] **Block 3 (`6a`):** Catalan (`ca`) & Galician (`gl`) — `CatalanSupport`, `GalicianSupport`, `l·l` connector & variants, Spanish fallback, Galician contractions (and enclitics check), flags `es-ct`/`es-ga`, catalog/frequency/OCR, 27-locale strings, tests
 - [ ] **Block 4 (`6e`):** Urdu (`ur`) — `UrduSupport`, RTL & `۔`/`؟` terminators, `Noto Nastaliq Urdu`, `ur-ru` exception, `paddle-arabic`, flag `pk`, 27-locale strings, tests

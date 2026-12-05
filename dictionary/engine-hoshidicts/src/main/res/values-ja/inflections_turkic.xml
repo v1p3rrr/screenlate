@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">〜とき</string>
     <string name="inflection_turkic_as_soon_as_label">〜するとすぐ</string>
     <string name="inflection_turkic_without_label">～なし</string>
+    <string name="inflection_turkic_agent_label">行為者</string>
+    <string name="inflection_turkic_until_verb_label">〜まで</string>
+    <string name="inflection_turkic_terminative_label">〜まで</string>
 </resources>

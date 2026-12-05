@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">converb perfectiv</string>
     <string name="inflection_turkic_when_label">când</string>
     <string name="inflection_turkic_as_soon_as_label">de îndată ce</string>
+    <string name="inflection_turkic_agent_label">agent</string>
+    <string name="inflection_turkic_until_verb_label">până la</string>
+    <string name="inflection_turkic_terminative_label">până la</string>
 </resources>

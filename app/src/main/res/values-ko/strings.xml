@@ -1027,4 +1027,6 @@
     <string name="about_diagnostics_cpu">프로세스 CPU 시간: %1$d초</string>
     <string name="diagnostics_hud_title">플로팅 진단 HUD</string>
     <string name="diagnostics_hud_summary">실시간 메모리(PSS, Heap), CPU 시간 및 서비스 상태를 드래그 가능한 오버레이에 표시합니다.</string>
+    <string name="popup_font_script_only_tt">타타르어 텍스트에만 사용</string>
+    <string name="popup_font_script_only_ba">바시키르어 텍스트에만 사용</string>
 </resources>

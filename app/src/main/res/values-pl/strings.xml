@@ -1066,4 +1066,6 @@
     <string name="about_diagnostics_cpu">Czas CPU procesu: %1$d s</string>
     <string name="diagnostics_hud_title">Pływający HUD diagnostyczny</string>
     <string name="diagnostics_hud_summary">Wyświetla pamięć (PSS, Heap), czas procesora i stan usługi w przeciąganym panelu.</string>
+    <string name="popup_font_script_only_tt">Tylko dla tekstu tatarskiego</string>
+    <string name="popup_font_script_only_ba">Tylko dla tekstu baszkirskiego</string>
 </resources>

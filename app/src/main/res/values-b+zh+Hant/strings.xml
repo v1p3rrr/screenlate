@@ -1027,4 +1027,6 @@
     <string name="about_diagnostics_cpu">行程 CPU 時間：%1$d 秒</string>
     <string name="diagnostics_hud_title">懸浮診斷 HUD</string>
     <string name="diagnostics_hud_summary">在可拖曳的浮動面板中顯示即時記憶體（PSS、Heap）、CPU 時間和服務狀態。</string>
+    <string name="popup_font_script_only_tt">僅用於韃靼文文字</string>
+    <string name="popup_font_script_only_ba">僅用於巴什基爾文文字</string>
 </resources>

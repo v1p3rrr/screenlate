@@ -841,6 +841,7 @@ const turkicSlots = {
     case: {conditionsIn: ['q', 'cs'], conditionsOut: ['px', 'pl', 'pt', 'n']},
     possessive: {conditionsIn: ['q', 'cs', 'px'], conditionsOut: ['pl', 'pt', 'n']},
     plural: {conditionsIn: ['q', 'cs', 'px', 'pl'], conditionsOut: ['pt', 'n']},
+    verbPlural: {conditionsIn: ['q'], conditionsOut: ['pc', 'pr']},
     // A derived nominal can take outer noun endings, and its base can already have plural or possessive endings.
     without: {conditionsIn: ['q', 'cs', 'px', 'pl', 'pt'], conditionsOut: ['px', 'pl', 'n']},
     verbalNoun: {conditionsIn: ['q', 'cs', 'px', 'pl', 'pt'], conditionsOut: ['v']},
@@ -1008,7 +1009,7 @@ function turkicTransforms(grammar) {
     for (const {id, name, example, endings, afterNegation = []} of list) {
         const rules = Object.entries(endings).flatMap(([slot, list]) => list.split(' ').flatMap((ending) => rulesOf(ending, slot)));
         for (const ending of afterNegation) {
-            for (const spelling of spellings(ending)) rules.push(rule(spelling, 'participle', '[мбп][аеоө]'));
+            for (const spelling of spellings(ending)) rules.push(rule(spelling, 'participle', '[мбп][аеоөә]'));
         }
         const listed = [...new Set([...Object.values(endings).flatMap((list) => list.split(' ')), ...afterNegation]
             .map((item) => item.split(/[/>]/)[0]))];
@@ -1031,7 +1032,7 @@ function turkicTransforms(grammar) {
     transforms['dictionary form'] = {
         name: 'dictionary form',
         hidden: true,
-        rules: [0, 1, 2, 3].map((index) => ({
+        rules: [0, 1, 2, 3, 4, 5].map((index) => ({
             type: 'suffix',
             isInflected: new RegExp(TURKIC_VERB + '$'),
             deinflected: '',
@@ -2835,3 +2836,142 @@ export function withOwnTransforms(base, own) {
         transforms: {...base.transforms, ...own.transforms},
     };
 }
+
+const TATAR_BACK = 'аыоуяё';
+/** Tatar: two-way harmony, the letters ә ө ү җ ң һ, plus 3rd-person finite verb plural -лар/-ләр. */
+export const tatarTransforms = /* @__PURE__ */ turkicTransforms({
+    language: 'tt',
+    vowels: 'аәеиоөуүыэюяё',
+    linkingVowels: 'ые',
+    glides: 'и',
+    consonants: 'бвгджзйклмнңпрстфхһцчшщъьҗ',
+    presentVowels: 'аәйи',
+    twins: {'ә': 'а', 'ө': 'о', 'ү': 'у', 'җ': 'ж', 'ң': 'н', 'һ': 'х'},
+    hardened: {'г': 'к', 'б': 'п'},
+    contracted: {'ый': ['а'], 'и': ['ә'], 'учы': ['ы'], 'у': ['ы']},
+    dictionaryForms: (stem) => {
+        const last = stem.slice(-1);
+        const rest = stem.slice(0, -1);
+        const vowel = [...stem].reverse().find((c) => 'аәеиоөуүыэюяё'.includes(c)) ?? 'а';
+        const back = TATAR_BACK.includes(vowel);
+        const voiced = {'п': 'б', 'к': 'г'}[last];
+        if ('аәеиоөуүыэюяё'.includes(last)) {
+            const u = last === 'ы' ? rest + 'у' : last === 'е' ? rest + 'ү' : stem + (back ? 'у' : 'ү');
+            return [stem + (back ? 'рга' : 'ргә'), u];
+        }
+        const forms = back ? [stem + 'ырга', stem + 'арга', stem + 'у'] : [stem + 'ергә', stem + 'әргә', stem + 'ү'];
+        if (voiced) forms.push(rest + voiced + (back ? 'арга' : 'әргә'), rest + voiced + (back ? 'ырга' : 'ергә'));
+        return forms;
+    },
+    transforms: [
+        {id: 'question', name: 'question', example: 'барасыңмы', endings: {question: 'мы ме'}},
+        {id: 'plural', name: 'plural', example: 'китаплар', endings: {plural: 'лар ләр нар нәр', verbPlural: 'лар ләр'}},
+        {id: 'possessive 1sg', name: 'my', example: 'китабым', endings: {possessive: 'ым ем м'}},
+        {id: 'possessive 2sg', name: 'your', example: 'китабың', endings: {possessive: 'ың ең ң'}},
+        {id: 'possessive 3rd', name: 'his, her, their', example: 'китабы, баласы', endings: {possessive: 'ы е сы се'}},
+        {id: 'possessive 1pl', name: 'our', example: 'китабыбыз', endings: {possessive: 'ыбыз ебез быз без'}},
+        {id: 'possessive 2pl', name: 'your (pl.)', example: 'китабыгыз', endings: {possessive: 'ыгыз егез гыз гез'}},
+        {id: 'genitive', name: 'genitive', example: 'китапның', endings: {case: 'ның нең'}},
+        {id: 'dative', name: 'dative', example: 'китапка, баласына', endings: {case: 'га гә ка кә на/ые нә/ые а/мң ә/мң'}},
+        {id: 'accusative', name: 'accusative', example: 'китапны, баласын', endings: {case: 'ны не н/ые'}},
+        {id: 'locative', name: 'locative', example: 'китапта, баласында', endings: {case: 'да дә та тә нда/ые ндә/ые'}},
+        {id: 'ablative', name: 'ablative', example: 'китаптан, баласыннан', endings: {case: 'дан дән тан тән нан нән ннан/ые ннән/ые'}},
+        {id: 'attributive locative', name: 'attributive locative', example: 'өйдәге', endings: {case: 'дагы дәге тагы тәге ндагы/ые ндәге/ые'}},
+        {id: 'terminative', name: 'until', example: 'Казанга кадәр, Казангача', endings: {case: 'гача гәчә кача кәчә'}},
+        {id: 'equative', name: 'equative', example: 'таудай', endings: {case: 'дай дәй тай тәй'}},
+        {id: 'manner', name: 'manner', example: 'татарча', endings: {case: 'ча чә'}},
+        {persons: [
+            ['1sg', '1st sg.', 'барам, бардым', 'мын мен', 'м', 'м'],
+            ['2sg', '2nd sg.', 'барасың, бардың', 'сың сең', 'сың сең', 'ң'],
+            ['1pl', '1st pl.', 'барабыз, бардык', 'быз без', 'быз без', 'к'],
+            ['2pl', '2nd pl.', 'барасыз, бардыгыз', 'сыз сез', 'сыз сез', 'гыз гез'],
+        ]},
+        {id: 'past', name: 'past', example: 'барды', endings: {past: 'ды де ты те'}},
+        {id: 'present', name: 'present', example: 'бара, укый, эшли', endings: {present: 'а ә й ый и'}},
+        {id: 'conditional', name: 'conditional', example: 'барса', endings: {conditional: 'са сә'}},
+        {id: 'past participle', name: 'past participle', example: 'барган', endings: {participle: 'ган гән кан кән'}},
+        {id: 'future', name: 'future', example: 'барачак, укыячак', endings: {participle: 'ачак әчәк ячак ячәк'}},
+        {id: 'aorist', name: 'aorist', example: 'барыр, бармас', endings: {participle: 'ыр ер ар әр р'}, afterNegation: ['с']},
+        {id: 'agent', name: 'agent', example: 'укучы', endings: {participle: 'учы үче'}},
+        {id: 'verbal noun', name: 'verbal noun', example: 'бару, уку', endings: {participle: 'у ү'}},
+        {id: 'converb', name: 'converb', example: 'барып, бара', endings: {converb: 'ып еп п', converbAlone: 'а ә й ый и'}},
+        {id: 'when', name: 'when', example: 'баргач', endings: {converb: 'гач гәч кач кәч'}},
+        {id: 'until', name: 'until', example: 'барганчы', endings: {converb: 'ганчы гәнче канчы кәнче'}},
+        {id: 'imperative', name: 'imperative', example: 'барыгыз, барсын', endings: {imperative: 'ыгыз егез гыз гез сын сен ыйм им ыйк ик'}},
+        {id: 'negative', name: 'negative', example: 'бармады', endings: {negation: 'ма мә'}},
+        {id: 'passive', name: 'passive', example: 'язылды', endings: {voice: 'ыл ел л'}},
+        {id: 'reflexive', name: 'reflexive', example: 'киенде', endings: {voice: 'ын ен н'}},
+        {id: 'reciprocal', name: 'reciprocal', example: 'күреште', endings: {voice: 'ыш еш ш'}},
+        {id: 'causative', name: 'causative', example: 'яздырды', endings: {voice: 'дыр дер тыр тер гыз гез кыз кез т'}},
+    ],
+});
+
+const BASHKIR_VOWELS = 'аәеиоөуүыэюяё';
+/** Bashkir: harmony with rounding, the letters ә ө ү ҡ ғ ҙ ҫ ң һ, plus 3rd-person finite verb plural and -ырға infinitive. */
+export const bashkirTransforms = /* @__PURE__ */ turkicTransforms({
+    language: 'ba',
+    vowels: BASHKIR_VOWELS,
+    linkingVowels: 'ыеоө',
+    glides: 'и',
+    consonants: 'бвгғдҙжзйкҡлмнңпрсҫтфхһцчшщъь',
+    presentVowels: 'аәй',
+    twins: {'ә': 'а', 'ө': 'о', 'ү': 'у', 'ҡ': 'к', 'ғ': 'г', 'ҙ': 'з', 'ҫ': 'с', 'ң': 'н', 'һ': 'х'},
+    hardened: {'ғ': 'ҡ', 'г': 'к', 'б': 'п'},
+    contracted: {'усы': ['ы'], 'үсе': ['е']},
+    dictionaryForms: (stem) => {
+        const last = stem.slice(-1);
+        const rest = stem.slice(0, -1);
+        const vowel = [...stem].reverse().find((c) => BASHKIR_VOWELS.includes(c)) ?? 'а';
+        const voiced = {'п': 'б', 'ҡ': 'ғ', 'к': 'г'}[last];
+        if (BASHKIR_VOWELS.includes(last)) return [stem + ('аыоуяё'.includes(vowel) ? 'у' : 'ү')];
+        const endings = 'аыяё'.includes(vowel) ? ['ыу'] : 'оу'.includes(vowel) ? ['оу', 'ыу'] :
+            'өү'.includes(vowel) ? ['өү', 'еү'] : ['еү'];
+        const forms = endings.map((e) => stem + e);
+        if (voiced) forms.push(rest + voiced + endings[0]);
+        return forms;
+    },
+    transforms: [
+        {id: 'question', name: 'question', example: 'бараһыңмы', endings: {question: 'мы ме мо мө'}},
+        {id: 'plural', name: 'plural', example: 'китаптар', endings: {
+            plural: 'лар ләр лор лөр дар дәр дор дөр тар тәр тор төр ҙар ҙәр ҙор ҙөр нар нәр нор нөр',
+            verbPlural: 'лар ләр лор лөр дар дәр дор дөр тар тәр тор төр ҙар ҙәр ҙор ҙөр',
+        }},
+        {id: 'possessive 1sg', name: 'my', example: 'китабым', endings: {possessive: 'ым ем ом өм м'}},
+        {id: 'possessive 2sg', name: 'your', example: 'китабың', endings: {possessive: 'ың ең оң өң ң'}},
+        {id: 'possessive 3rd', name: 'his, her, their', example: 'китабы, балаһы', endings: {possessive: 'ы е о ө һы/V һе/V һо/V һө/V'}},
+        {id: 'possessive 1pl', name: 'our', example: 'китабыбыҙ', endings: {possessive: 'ыбыҙ ебеҙ обоҙ өбөҙ быҙ беҙ боҙ бөҙ'}},
+        {id: 'possessive 2pl', name: 'your (pl.)', example: 'китабығыҙ', endings: {possessive: 'ығыҙ егеҙ оғоҙ өгөҙ ғыҙ геҙ ғоҙ гөҙ'}},
+        {id: 'genitive', name: 'genitive', example: 'китаптың', endings: {case: 'ның нең ноң нөң дың/C дең/C доң/C дөң/C тың/C тең/C тоң/C төң/C ҙың/C ҙең/C ҙоң/C ҙөң/C'}},
+        {id: 'dative', name: 'dative', example: 'китапҡа, балаһына', endings: {case: 'ға гә ҡа кә го гө на/ыеоө нә/ыеоө а/мң ә/мң'}},
+        {id: 'accusative', name: 'accusative', example: 'китапты, балаһын', endings: {case: 'ны не но нө ды/C де/C до/C дө/C ты/C те/C то/C тө/C ҙы/C ҙе/C ҙо/C ҙө/C н/ыеоө'}},
+        {id: 'locative', name: 'locative', example: 'китапта, ҡалала, балаһында', endings: {case: 'ла/V лә/V да дә та тә ҙа ҙә нда/ыеоө ндә/ыеоө'}},
+        {id: 'ablative', name: 'ablative', example: 'китаптан, ҡаланан', endings: {case: 'нан/V нән/V дан дән тан тән ҙан ҙән ндан/ыеоө ндән/ыеоө'}},
+        {id: 'attributive locative', name: 'attributive locative', example: 'өйҙәге', endings: {case: 'лағы/V ләге/V дағы дәге тағы тәге ҙағы ҙәге ндағы/ыеоө ндәге/ыеоө'}},
+        {id: 'until', name: 'until', example: 'ҡалаға тиклем', endings: {case: 'ғаса гәсә ҡаса кәсә'}},
+        {id: 'equative', name: 'equative', example: 'таулай', endings: {case: 'лай/V ләй/V дай дәй тай тәй ҙай ҙәй'}},
+        {id: 'manner', name: 'manner', example: 'башҡортса', endings: {case: 'са сә'}},
+        {persons: [
+            ['1sg', '1st sg.', 'барамын, барҙым', 'мын мен мон мөн', 'мын мен мон мөн м', 'м'],
+            ['2sg', '2nd sg.', 'бараһың, барҙың', 'һың һең һоң һөң', 'һың һең һоң һөң', 'ң'],
+            ['1pl', '1st pl.', 'барабыҙ, барҙыҡ', 'быҙ беҙ боҙ бөҙ', 'быҙ беҙ боҙ бөҙ', 'ҡ к'],
+            ['2pl', '2nd pl.', 'бараһығыҙ, барҙығыҙ', 'һығыҙ һегеҙ һоғоҙ һөгөҙ', 'һығыҙ һегеҙ һоғоҙ һөгөҙ', 'ғыҙ геҙ ғоҙ гөҙ'],
+        ]},
+        {id: 'past', name: 'past', example: 'барҙы, уҡыны', endings: {past: 'ны не но нө ды де до дө ты те то тө ҙы ҙе ҙо ҙө'}},
+        {id: 'present', name: 'present', example: 'бара, уҡый', endings: {present: 'а ә й'}},
+        {id: 'conditional', name: 'conditional', example: 'барһа', endings: {conditional: 'һа һә'}},
+        {id: 'past participle', name: 'past participle', example: 'барған', endings: {participle: 'ған гән ҡан кән'}},
+        {id: 'future', name: 'future', example: 'барасаҡ', endings: {participle: 'асаҡ әсәк ясаҡ йәсәк'}},
+        {id: 'aorist', name: 'aorist', example: 'барыр, бармаҫ', endings: {participle: 'ыр ер ор өр ар әр р'}, afterNegation: ['ҫ']},
+        {id: 'agent', name: 'agent', example: 'уҡыусы', endings: {participle: 'ыусы еүсе оусы өүсө усы үсе'}},
+        {id: 'verbal noun', name: 'verbal noun', example: 'барыу, уҡыу', endings: {participle: 'ыу еү оу өү у ү ырға ергә орға өргә рға/V ргә/V'}},
+        {id: 'converb', name: 'converb', example: 'барып, бара', endings: {converb: 'ып еп оп өп п', converbAlone: 'а ә й'}},
+        {id: 'when', name: 'when', example: 'барғас', endings: {converb: 'ғас гәс ҡас кәс'}},
+        {id: 'until verb', name: 'until', example: 'барғансы', endings: {converb: 'ғансы гәнсе ҡансы кәнсе'}},
+        {id: 'imperative', name: 'imperative', example: 'барығыҙ, барһын', endings: {imperative: 'ығыҙ егеҙ оғоҙ өгөҙ һын һен һон һөн айым әйем айыҡ әйек'}},
+        {id: 'negative', name: 'negative', example: 'барманы', endings: {negation: 'ма мә'}},
+        {id: 'passive', name: 'passive', example: 'яҙылды', endings: {voice: 'ыл ел ол өл л'}},
+        {id: 'reflexive', name: 'reflexive', example: 'кейенде', endings: {voice: 'ын ен он өн н'}},
+        {id: 'reciprocal', name: 'reciprocal', example: 'күреште', endings: {voice: 'ыш еш ош өш ш'}},
+        {id: 'causative', name: 'causative', example: 'яҙҙырҙы', endings: {voice: 'тыр тер тор төр ҙыр ҙер ҙор ҙөр ғыҙ геҙ ҡыҙ кеҙ т'}},
+    ],
+});

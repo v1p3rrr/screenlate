@@ -21,9 +21,12 @@ class YomitanInflectionsTest {
     @Test
     fun `languages whose rules give way to entries or rows have their rule ids`() {
         val filtered = Language.entries.filter {
-            it.support.inflectionRulesOnlyWithoutEntry || it.support.ruleChainsOnlyWithoutRow
+            it.support.inflectionRulesOnlyWithoutEntry || it.support.ruleChainsOnlyWithoutRow ||
+                it.support.filtersRuleResultsBesideEntry
         }
-        assertThat(filtered).containsAtLeast(Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA)
+        assertThat(filtered).containsAtLeast(
+            Language.MARATHI, Language.TAMIL, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
+        )
         for (language in filtered) {
             assertWithMessage(language.name).that(YomitanInflections.names(language.dictionaryCode)).isNotEmpty()
         }

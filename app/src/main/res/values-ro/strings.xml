@@ -1045,4 +1045,6 @@
     <string name="about_diagnostics_cpu">Timp CPU proces: %1$d s</string>
     <string name="diagnostics_hud_title">HUD plutitor de diagnosticare</string>
     <string name="diagnostics_hud_summary">Afișează memoria în timp real (PSS, Heap), timpul CPU și starea serviciului într-o suprapunere glisantă.</string>
+    <string name="popup_font_script_only_tt">Doar pentru text în tătară</string>
+    <string name="popup_font_script_only_ba">Doar pentru text în bașchiră</string>
 </resources>

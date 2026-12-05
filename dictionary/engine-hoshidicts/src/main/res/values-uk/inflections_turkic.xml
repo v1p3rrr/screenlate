@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">дієприслівник доконаного виду</string>
     <string name="inflection_turkic_when_label">коли</string>
     <string name="inflection_turkic_as_soon_as_label">щойно</string>
+    <string name="inflection_turkic_agent_label">діяч</string>
+    <string name="inflection_turkic_until_verb_label">доки не</string>
+    <string name="inflection_turkic_terminative_label">аж до</string>
 </resources>

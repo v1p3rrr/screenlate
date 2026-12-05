@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">-dığında</string>
     <string name="inflection_turkic_as_soon_as_label">-ır -maz</string>
     <string name="inflection_turkic_without_label">-siz (yokluk)</string>
+    <string name="inflection_turkic_agent_label">etken isim</string>
+    <string name="inflection_turkic_until_verb_label">-e kadar</string>
+    <string name="inflection_turkic_terminative_label">-e kadar</string>
 </resources>

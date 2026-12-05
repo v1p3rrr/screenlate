@@ -23,8 +23,11 @@ export const SOURCES = [
   'ja', 'en', 'zh', 'ko', 'es', 'fr', 'de', 'it', 'pt', 'ru', 'pl', 'tr', 'vi', 'lv',
   'nl', 'cs', 'id', 'ms', 'tl', 'sh', 'uk', 'be', 'el', 'hi', 'bn', 'ka', 'hy', 'th', 'km',
   'ar', 'fa', 'he', 'kk', 'ky', 'sv', 'no', 'da', 'ro', 'la', 'lt', 'sk', 'sl', 'eo', 'sq', 'sw', 'cy', 'ga', 'gd',
-  'fi', 'hu', 'et', 'az', 'uz', 'bg', 'mk', 'mn', 'mr', 'ta', 'te', 'kn',
+  'fi', 'hu', 'et', 'az', 'uz', 'bg', 'mk', 'mn', 'mr', 'ta', 'te', 'kn', 'tt', 'ba',
 ];
+
+/** Wiktionary pairs left out of the catalog even if they pass MIN_WORDS (tt-tr is mostly Latin Zamanälif). */
+const EXCLUDED_PAIRS = new Set(['tt-tr']);
 
 /**
  * Wiktionary folders a source language reads under other codes, in the order a pair is ticked from: Norwegian (no)
@@ -215,6 +218,7 @@ export function wiktionaryEntries(files, manual, words = new Map(), templates = 
     const ticked = new Set();
     for (const folder of folders(source)) {
       for (const target of targets(folder)) {
+        if (EXCLUDED_PAIRS.has(`${source}-${target}`)) continue;
         const file = `dict/${folder}/${target}/wty-${folder}-${target}.zip`;
         if (!passes(file)) continue;
         const recommended = GLOSSES.includes(target) && !recommendedPairs.has(`${source}-${target}`) &&

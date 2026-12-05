@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">সম্পূর্ণ কনভার্ব</string>
     <string name="inflection_turkic_when_label">যখন</string>
     <string name="inflection_turkic_as_soon_as_label">মাত্রই</string>
+    <string name="inflection_turkic_agent_label">কর্তা</string>
+    <string name="inflection_turkic_until_verb_label">পর্যন্ত</string>
+    <string name="inflection_turkic_terminative_label">পর্যন্ত</string>
 </resources>

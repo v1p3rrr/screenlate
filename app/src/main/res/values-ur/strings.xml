@@ -1032,4 +1032,6 @@
     <string name="about_diagnostics_cpu">عمل کا سی پی یو وقت: %1$d سیکنڈ</string>
     <string name="diagnostics_hud_title">فلوٹنگ ڈائیگنوسٹکس HUD</string>
     <string name="diagnostics_hud_summary">کھینچنے کے قابل اوورلے میں براہ راست میموری (PSS، Heap)، CPU وقت اور سروس کی حیثیت دکھاتا ہے۔</string>
+    <string name="popup_font_script_only_tt">صرف تاتاری متن کے لیے</string>
+    <string name="popup_font_script_only_ba">صرف باشکر متن کے لیے</string>
 </resources>

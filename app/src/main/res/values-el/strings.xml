@@ -1032,4 +1032,6 @@
     <string name="about_diagnostics_cpu">Χρόνος CPU διαδικασίας: %1$d δευτ.</string>
     <string name="diagnostics_hud_title">Αιωρούμενο διαγνωστικό HUD</string>
     <string name="diagnostics_hud_summary">Εμφανίζει ζωντανή μνήμη (PSS, Heap), χρόνο CPU και κατάσταση υπηρεσίας σε ένα μεταφερόμενο πλαίσιο.</string>
+    <string name="popup_font_script_only_tt">Μόνο για ταταρικό κείμενο</string>
+    <string name="popup_font_script_only_ba">Μόνο για μπασκιρικό κείμενο</string>
 </resources>

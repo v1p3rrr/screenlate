@@ -76,7 +76,7 @@ RECOGNIZERS = {
     "paddle-latin": {"source": "latin_PP-OCRv5_mobile_rec", "template": "paddle-v5", "requires": "paddle-detector-v5",
                      "languages": LATIN},
     "paddle-cyrillic": {"source": "cyrillic_PP-OCRv5_mobile_rec", "template": "paddle-v5",
-                        "requires": "paddle-detector-v5", "languages": ["ru", "uk", "be", "sr", "kk", "ky", "bg", "mk", "mn"]},
+                        "requires": "paddle-detector-v5", "languages": ["ru", "uk", "be", "sr", "kk", "ky", "bg", "mk", "mn", "tt", "ba"]},
     "paddle-korean": {"source": "korean_PP-OCRv5_mobile_rec", "template": "paddle-v5",
                       "requires": "paddle-detector-v5", "languages": ["ko"]},
     "paddle-el": {"source": "el_PP-OCRv5_mobile_rec", "template": "paddle-v5", "requires": "paddle-detector-v5",
@@ -117,6 +117,7 @@ RECOMMENDED = {
     "la": "paddle-v6", "sl": "paddle-latin", "sq": "paddle-latin", "et": "paddle-v6", "az": "paddle-v6",
     "bg": "paddle-cyrillic", "mk": "paddle-cyrillic", "mn": "paddle-cyrillic", "th": "paddle-thai",
     "ar": "paddle-arabic", "fa": "paddle-arabic", "ta": "paddle-tamil", "te": "paddle-telugu",
+    "tt": "paddle-cyrillic", "ba": "paddle-cyrillic",
 }
 
 # Languages ML Kit reads whose comparison found several models more accurate than ML Kit: each is marked, Tesseract's

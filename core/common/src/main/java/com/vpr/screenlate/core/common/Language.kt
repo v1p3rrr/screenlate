@@ -75,6 +75,8 @@ enum class Language(val code: String, val dictionaryCode: String = code) {
     TELUGU("te"),
     KANNADA("kn"),
     CANTONESE("yue"),
+    TATAR("tt"),
+    BASHKIR("ba"),
     ;
 
     companion object {

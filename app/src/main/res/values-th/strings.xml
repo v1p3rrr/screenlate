@@ -1019,4 +1019,6 @@
     <string name="about_diagnostics_cpu">เวลา CPU ของกระบวนการ: %1$d วินาที</string>
     <string name="diagnostics_hud_title">HUD การวินิจฉัยแบบลอย</string>
     <string name="diagnostics_hud_summary">แสดงหน่วยความจำสด (PSS, Heap), เวลา CPU และสถานะบริการในโอเวอร์เลย์ที่ลากได้</string>
+    <string name="popup_font_script_only_tt">เฉพาะข้อความภาษาตาตาร์</string>
+    <string name="popup_font_script_only_ba">เฉพาะข้อความภาษาบัชคีร์</string>
 </resources>

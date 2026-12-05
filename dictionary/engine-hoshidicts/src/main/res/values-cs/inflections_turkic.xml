@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">dokonavý konverb</string>
     <string name="inflection_turkic_when_label">když</string>
     <string name="inflection_turkic_as_soon_as_label">jakmile</string>
+    <string name="inflection_turkic_agent_label">činitel</string>
+    <string name="inflection_turkic_until_verb_label">dokud</string>
+    <string name="inflection_turkic_terminative_label">až do</string>
 </resources>

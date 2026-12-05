@@ -52,6 +52,8 @@ const borrowed = {
     mr: {from: 'hi', iso639_3: 'mar', name: 'Marathi', exampleText: 'वाचण्यासाठी'},
     ta: {from: 'kn', iso639_3: 'tam', name: 'Tamil', exampleText: 'படிக்க'},
     te: {from: 'kn', iso639_3: 'tel', name: 'Telugu', exampleText: 'చదవడానికి'},
+    tt: {from: 'mn', iso639_3: 'tat', name: 'Tatar', exampleText: 'укырга'},
+    ba: {from: 'mn', iso639_3: 'bak', name: 'Bashkir', exampleText: 'уҡыу'},
 };
 
 /**
@@ -110,6 +112,8 @@ const addedPreprocessors = {
     te: ['composeCharacters', 'removeZeroWidthCharacters'],
     kn: ['composeCharacters', 'removeZeroWidthCharacters'],
     yue: ['cantoneseVariants'],
+    tt: ['tatarLegacyLetters', 'tatarParticleVariants'],
+    ba: ['bashkirParticleVariants'],
 };
 
 /**
@@ -121,7 +125,7 @@ const addedPreprocessors = {
 const foldedMarkLanguages = [
     'az', 'be', 'bg', 'cs', 'cy', 'da', 'de', 'en', 'eo', 'es', 'et', 'fi', 'fr', 'ga', 'gd', 'hu', 'id', 'it', 'kk',
     'ky', 'la', 'lt', 'lv', 'mk', 'mn', 'ms', 'nl', 'no', 'pl', 'pt', 'ro', 'ru', 'sh', 'sk', 'sl', 'sq', 'sv', 'sw',
-    'tl', 'tr', 'uk', 'uz',
+    'tl', 'tr', 'uk', 'uz', 'tt', 'ba',
 ];
 
 /**
@@ -153,6 +157,8 @@ const addedTransforms = {
     ta: 'tamilTransforms',
     te: 'teluguTransforms',
     kn: 'kannadaTransforms',
+    tt: 'tatarTransforms',
+    ba: 'bashkirTransforms',
 };
 
 /**

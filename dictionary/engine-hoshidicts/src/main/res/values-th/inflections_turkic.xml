@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">กริยาวิเศษณ์เชื่อมสมบูรณ์</string>
     <string name="inflection_turkic_when_label">เมื่อ</string>
     <string name="inflection_turkic_as_soon_as_label">ทันทีที่</string>
+    <string name="inflection_turkic_agent_label">ผู้กระทำ</string>
+    <string name="inflection_turkic_until_verb_label">จนกระทั่ง</string>
+    <string name="inflection_turkic_terminative_label">จนถึง</string>
 </resources>

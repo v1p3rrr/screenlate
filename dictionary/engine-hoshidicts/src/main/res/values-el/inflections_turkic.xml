@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">συνοπτικό σύρρημα</string>
     <string name="inflection_turkic_when_label">όταν</string>
     <string name="inflection_turkic_as_soon_as_label">μόλις</string>
+    <string name="inflection_turkic_agent_label">δράστης</string>
+    <string name="inflection_turkic_until_verb_label">μέχρι</string>
+    <string name="inflection_turkic_terminative_label">μέχρι</string>
 </resources>

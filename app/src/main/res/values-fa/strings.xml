@@ -1041,4 +1041,6 @@
     <string name="about_diagnostics_cpu">زمان CPU پردازش: %1$d ثانیه</string>
     <string name="diagnostics_hud_title">نمایشگر شناور عیب‌یابی (HUD)</string>
     <string name="diagnostics_hud_summary">نمایش حافظه زنده (PSS، Heap)، زمان پردازنده و وضعیت سرویس در لایه شناور قابل جابجایی.</string>
+    <string name="popup_font_script_only_tt">فقط برای متن تاتاری</string>
+    <string name="popup_font_script_only_ba">فقط برای متن باشقیری</string>
 </resources>

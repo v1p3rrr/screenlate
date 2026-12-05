@@ -2418,6 +2418,44 @@
       "homepage": "https://wortschatz.uni-leipzig.de/en/download"
     },
     {
+      "id": "corpus-tt",
+      "title": "Leipzig Corpora Collection (tt)",
+      "template": "leipzig",
+      "oldTitles": [
+        "Leipzig Corpora Collection (tt)"
+      ],
+      "kind": "FREQUENCY",
+      "category": "FREQUENCY",
+      "sourceLanguage": "tt",
+      "recommended": true,
+      "downloadUrl": "https://downloads.wortschatz-leipzig.de/corpora/tat_news_2015_100K.tar.gz",
+      "downloadSize": 19633068,
+      "sha256": "33fb5b22d12f9b9c90e5f4c88abab2907add52bc7a17208b62e0ce65dba03c57",
+      "build": "corpus-counts",
+      "version": "2015",
+      "license": "CC BY",
+      "homepage": "https://wortschatz.uni-leipzig.de/en/download"
+    },
+    {
+      "id": "corpus-ba",
+      "title": "Leipzig Corpora Collection (ba)",
+      "template": "leipzig-wikipedia",
+      "oldTitles": [
+        "Leipzig Corpora Collection (ba)"
+      ],
+      "kind": "FREQUENCY",
+      "category": "FREQUENCY",
+      "sourceLanguage": "ba",
+      "recommended": true,
+      "downloadUrl": "https://downloads.wortschatz-leipzig.de/corpora/bak_wikipedia_2021_100K.tar.gz",
+      "downloadSize": 19279631,
+      "sha256": "801b859ed64f1909384aadf2900d741d7f1eadb18bf48ec26d6fdcb90dc90530",
+      "build": "corpus-counts",
+      "version": "2021",
+      "license": "CC BY",
+      "homepage": "https://wortschatz.uni-leipzig.de/en/download"
+    },
+    {
       "id": "corpus-yue",
       "title": "rime-cantonese (yue)",
       "template": "rime-cantonese",
@@ -7455,6 +7493,76 @@
       "template": "paddle-detector-v5",
       "category": "OCR_MODEL",
       "sourceLanguage": "mn",
+      "recommended": false,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
+      "downloadSize": 4502663,
+      "sha256": "c2e0b767fa07edca31ead94c6489fb84e77923c0f39ece577db52fc8172e4fcf",
+      "model": "paddle-detector-v5",
+      "engine": "paddle",
+      "version": "c2e0b767fa07",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR"
+    },
+    {
+      "id": "paddle-cyrillic-tt",
+      "title": "PaddleOCR cyrillic (tt)",
+      "template": "paddle-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "tt",
+      "recommended": true,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-cyrillic.zip",
+      "downloadSize": 7344469,
+      "sha256": "e22911ed9991338d24651c81887fa77d18eda89e56efbca5006ea41991f5ebbf",
+      "model": "paddle-cyrillic",
+      "engine": "paddle",
+      "version": "e22911ed9991",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR",
+      "requires": [
+        "paddle-detector-v5"
+      ]
+    },
+    {
+      "id": "paddle-detector-v5-tt",
+      "title": "PaddleOCR detector-v5 (tt)",
+      "template": "paddle-detector-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "tt",
+      "recommended": false,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
+      "downloadSize": 4502663,
+      "sha256": "c2e0b767fa07edca31ead94c6489fb84e77923c0f39ece577db52fc8172e4fcf",
+      "model": "paddle-detector-v5",
+      "engine": "paddle",
+      "version": "c2e0b767fa07",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR"
+    },
+    {
+      "id": "paddle-cyrillic-ba",
+      "title": "PaddleOCR cyrillic (ba)",
+      "template": "paddle-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ba",
+      "recommended": true,
+      "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-cyrillic.zip",
+      "downloadSize": 7344469,
+      "sha256": "e22911ed9991338d24651c81887fa77d18eda89e56efbca5006ea41991f5ebbf",
+      "model": "paddle-cyrillic",
+      "engine": "paddle",
+      "version": "e22911ed9991",
+      "license": "Apache-2.0",
+      "homepage": "https://github.com/PaddlePaddle/PaddleOCR",
+      "requires": [
+        "paddle-detector-v5"
+      ]
+    },
+    {
+      "id": "paddle-detector-v5-ba",
+      "title": "PaddleOCR detector-v5 (ba)",
+      "template": "paddle-detector-v5",
+      "category": "OCR_MODEL",
+      "sourceLanguage": "ba",
       "recommended": false,
       "downloadUrl": "https://github.com/v1p3rrr/screenlate/releases/download/ocr-models-1/paddle-detector-v5.zip",
       "downloadSize": 4502663,
@@ -20723,6 +20831,162 @@
       "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/kn/wty-kn-ipa.zip?download=true",
       "resolveLatest": true,
       "downloadSize": 35053,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-tt-en",
+      "title": "Wiktionary (tt–en)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-tt-en",
+        "kty-tt-en"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "tt",
+      "targetLanguage": "en",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-tt-en-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/tt/en/wty-tt-en.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 239531,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-tt-ru",
+      "title": "Wiktionary (tt–ru)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-tt-ru",
+        "kty-tt-ru"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "tt",
+      "targetLanguage": "ru",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-tt-ru-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/tt/ru/wty-tt-ru.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 1242240,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-tt-ko",
+      "title": "Wiktionary (tt–ko)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-tt-ko",
+        "kty-tt-ko"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "tt",
+      "targetLanguage": "ko",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-tt-ko-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/tt/ko/wty-tt-ko.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 209770,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-tt-transcription",
+      "title": "Wiktionary transcription (tt)",
+      "template": "wiktionary-transcription",
+      "oldTitles": [
+        "wty-tt-ipa"
+      ],
+      "kind": "PITCH",
+      "category": "PRONUNCIATION",
+      "sourceLanguage": "tt",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-tt-ipa-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/tt/wty-tt-ipa.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 32438,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ba-en",
+      "title": "Wiktionary (ba–en)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ba-en",
+        "kty-ba-en"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ba",
+      "targetLanguage": "en",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ba-en-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ba/en/wty-ba-en.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 872074,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ba-ru",
+      "title": "Wiktionary (ba–ru)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ba-ru",
+        "kty-ba-ru"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ba",
+      "targetLanguage": "ru",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ba-ru-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ba/ru/wty-ba-ru.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 708029,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ba-pl",
+      "title": "Wiktionary (ba–pl)",
+      "template": "wiktionary",
+      "oldTitles": [
+        "wty-ba-pl",
+        "kty-ba-pl"
+      ],
+      "kind": "TERM",
+      "category": "MAIN",
+      "sourceLanguage": "ba",
+      "targetLanguage": "pl",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ba-pl-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/ba/pl/wty-ba-pl.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 203826,
+      "license": "CC BY-SA 4.0",
+      "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
+    },
+    {
+      "id": "wiktionary-ba-transcription",
+      "title": "Wiktionary transcription (ba)",
+      "template": "wiktionary-transcription",
+      "oldTitles": [
+        "wty-ba-ipa"
+      ],
+      "kind": "PITCH",
+      "category": "PRONUNCIATION",
+      "sourceLanguage": "ba",
+      "recommended": true,
+      "indexUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/index/wty-ba-ipa-index.json?download=true",
+      "downloadUrl": "https://huggingface.co/datasets/daxida/wty-release/resolve/main/latest/dict/all/ba/wty-ba-ipa.zip?download=true",
+      "resolveLatest": true,
+      "downloadSize": 62877,
       "license": "CC BY-SA 4.0",
       "homepage": "https://github.com/yomidevs/wiktionary-to-yomitan"
     }

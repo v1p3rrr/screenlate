@@ -132,13 +132,20 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
         val support = language.support
         val lookup = json.decodeFromString<NativeLanguageLookup>(raw.decodeToString())
         lookup.results.let { results ->
+            val names = YomitanInflections.names(language.dictionaryCode)
             when {
                 support.inflectionRulesOnlyWithoutEntry -> results.withoutRuleOnlyResults(
-                    YomitanInflections.names(language.dictionaryCode),
+                    names,
                     if (support.formsHeadwordsCountAsEntries) lookup.headwords else emptySet(),
                 )
+                support.filtersRuleResultsBesideEntry ->
+                    results.withoutRuleOnlyResults(
+                        names,
+                        emptySet(),
+                        support::keepsRuleResultBesideEntry,
+                    )
                 support.ruleChainsOnlyWithoutRow ->
-                    results.withoutRuleChainsBesideFreeOnes(YomitanInflections.names(language.dictionaryCode))
+                    results.withoutRuleChainsBesideFreeOnes(names)
                 else -> results
             }
         }.withFormTagsAsRules(support.formTagRules).let { results ->

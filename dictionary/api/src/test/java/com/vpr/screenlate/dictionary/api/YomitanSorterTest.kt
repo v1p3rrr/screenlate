@@ -21,8 +21,9 @@ class YomitanSorterTest {
             .copy(trace = listOf(Transform("past", form = true)))
         for (language in Language.entries) {
             val sorted = YomitanSorter.sort(listOf(rule, form), options.copy(language = language), emptyList())
-            assertThat(sorted.first()).isEqualTo(if (language == Language.KAZAKH) form else rule)
-            assertThat(language.support.preferDictionaryForms).isEqualTo(language == Language.KAZAKH)
+            val prefers = language in setOf(Language.KAZAKH, Language.TATAR, Language.BASHKIR)
+            assertThat(sorted.first()).isEqualTo(if (prefers) form else rule)
+            assertThat(language.support.preferDictionaryForms).isEqualTo(prefers)
         }
     }
 

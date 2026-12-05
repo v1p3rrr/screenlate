@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">когда</string>
     <string name="inflection_turkic_as_soon_as_label">как только</string>
     <string name="inflection_turkic_without_label">без</string>
+    <string name="inflection_turkic_agent_label">деятель</string>
+    <string name="inflection_turkic_until_verb_label">до тех пор, пока</string>
+    <string name="inflection_turkic_terminative_label">до</string>
 </resources>

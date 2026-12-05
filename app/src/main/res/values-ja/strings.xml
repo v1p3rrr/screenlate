@@ -1027,4 +1027,6 @@
     <string name="about_diagnostics_cpu">プロセス CPU 時間：%1$d 秒</string>
     <string name="diagnostics_hud_title">フローティング診断 HUD</string>
     <string name="diagnostics_hud_summary">リアルタイムのメモリ（PSS、Heap）、CPU 時間、サービス状態をドラッグ可能なオーバーレイに表示します。</string>
+    <string name="popup_font_script_only_tt">タタール語の文字だけに使う</string>
+    <string name="popup_font_script_only_ba">バシキール語の文字だけに使う</string>
 </resources>

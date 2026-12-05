@@ -238,6 +238,7 @@ class FontCatalogFileTest {
             Language.WELSH to setOf("pt-serif", "pt-sans"),
             Language.AZERBAIJANI to setOf("atkinson-hyperlegible-next", "pt-serif", "pt-sans"),
             Language.UZBEK to setOf("atkinson-hyperlegible-next", "pt-serif", "pt-sans"),
+            Language.BASHKIR to setOf("literata"),
         )
         for (language in Language.entries.filter { it.support.fontSubsets.isNotEmpty() }) {
             val bySubsets = fonts.filter {

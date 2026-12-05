@@ -206,13 +206,14 @@ class LanguageRulesIsolationTest {
         // г. is год, гады and година; Croatian keeps the Cyrillic abbreviations Serbian has.
         assertThat(periodEnding.where { holds(it, "у 1991 г. ён") }).containsExactly(
             Language.RUSSIAN, Language.BELARUSIAN, Language.CROATIAN, Language.SERBIAN, Language.BULGARIAN, Language.MACEDONIAN,
+            Language.TATAR,
         )
         assertThat(periodEnding.where { holds(it, "ở TP. Hồ") }).containsExactly(Language.VIETNAMESE)
         // Kazakh and Kyrgyz ж. (year) holds before a lowercase word only; Kyrgyz writes ж. б. (and so on) spaced.
         assertThat(periodEnding.where { holds(it, "2007 ж. қазанда") }).containsExactly(Language.KAZAKH, Language.KYRGYZ)
         assertThat(periodEnding.where { holds(it, "1991 ж. Кейін") }).isEmpty()
         val andSoOn = "алма ж. б. жемиштер"
-        assertThat(periodEnding.where { !it.endsSentence(andSoOn, andSoOn.lastIndexOf(". ")) }).containsExactly(Language.KYRGYZ)
+        assertThat(periodEnding.where { !it.endsSentence(andSoOn, andSoOn.lastIndexOf(". ")) }).containsExactly(Language.KYRGYZ, Language.BASHKIR)
         val example = "π.χ. το"
         assertThat(periodEnding.where { !it.endsSentence(example, example.indexOf(". ")) }).containsExactly(Language.GREEK)
         // Hindi and Marathi डॉ., whose vowel sign is a mark, and Latin letter names joined by periods; Bengali the same
@@ -483,7 +484,7 @@ class LanguageRulesIsolationTest {
     @Test
     fun `a later part of a hyphenated word is looked up in every spaced language`() {
         // Kazakh and Kyrgyz start at each hyphen before a part as well, for their particles and endings (сондай-ақ).
-        val hyphened = setOf(Language.KAZAKH.support, Language.KYRGYZ.support)
+        val hyphened = setOf(Language.KAZAKH.support, Language.KYRGYZ.support, Language.TATAR.support, Language.BASHKIR.support)
         for (support in spaced) {
             fun starts(vararg parts: String) =
                 parts.flatMap { if (support in hyphened) listOf(it.length - 1, it.length) else listOf(it.length) }
@@ -506,18 +507,19 @@ class LanguageRulesIsolationTest {
         assertThat(spaced.where { it.partStarts("1990-ға", 0, "1990-ғ".length) != listOf("1990-".length) })
             .containsExactly(
                 Language.KAZAKH, Language.KYRGYZ, Language.FINNISH, Language.HUNGARIAN, Language.ESTONIAN,
-                Language.AZERBAIJANI, Language.UZBEK,
+                Language.AZERBAIJANI, Language.UZBEK, Language.TATAR, Language.BASHKIR,
             )
         assertThat(spaced.where { it.partStarts("сондай-ақ", 0, "сондай-а".length) != listOf("сондай-".length) })
-            .containsExactly(Language.KAZAKH, Language.KYRGYZ)
+            .containsExactly(Language.KAZAKH, Language.KYRGYZ, Language.TATAR, Language.BASHKIR)
         assertThat(spaced.where { it.partStarts("EU-maat", 0, "EU-m".length) != listOf("EU-".length) })
             .containsExactly(
                 Language.KAZAKH, Language.KYRGYZ, Language.HUNGARIAN, Language.ESTONIAN, Language.AZERBAIJANI, Language.UZBEK,
+                Language.TATAR, Language.BASHKIR,
             )
         assertThat(all.where { it.lookupStart("-ға", latinAsNative = false) != null })
             .containsExactly(
                 Language.KAZAKH, Language.KYRGYZ, Language.FINNISH, Language.HUNGARIAN, Language.ESTONIAN,
-                Language.AZERBAIJANI, Language.UZBEK,
+                Language.AZERBAIJANI, Language.UZBEK, Language.TATAR, Language.BASHKIR,
             )
         // The maqaf divides Hebrew words only.
         assertThat(spaced.where { it.partStarts("בית\u05BEספר", 0, "בית\u05BEס".length).isNotEmpty() })
@@ -542,6 +544,7 @@ class LanguageRulesIsolationTest {
             .containsExactly(
                 Language.VIETNAMESE, Language.INDONESIAN, Language.MALAY, Language.FILIPINO, Language.CROATIAN, Language.SERBIAN,
                 Language.THAI, Language.KAZAKH, Language.KYRGYZ, Language.WELSH, Language.IRISH, Language.SCOTTISH_GAELIC,
+                Language.TATAR, Language.BASHKIR,
             )
         assertThat(all.where { it.spellingFormTags.isNotEmpty() }).containsExactly(Language.CHINESE)
         // Welsh, Irish and Gaelic name their dictionaries' mutation rows after their own rules.
@@ -605,11 +608,11 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.headwordMarks?.everyHeadword == true }).containsExactly(
             Language.GREEK, Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ,
             Language.ROMANIAN, Language.LITHUANIAN, Language.SLOVAK, Language.SLOVENIAN, Language.ESPERANTO, Language.WELSH,
-            Language.SCOTTISH_GAELIC, Language.UZBEK, Language.TELUGU, Language.KANNADA,
+            Language.SCOTTISH_GAELIC, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
         )
         assertThat(all.where { it.headwordMarks?.replacements.orEmpty().isNotEmpty() }).containsExactly(
             Language.HINDI, Language.KHMER, Language.ARABIC, Language.PERSIAN, Language.KAZAKH, Language.KYRGYZ, Language.ROMANIAN,
-            Language.SLOVENIAN, Language.UZBEK, Language.TELUGU, Language.KANNADA,
+            Language.SLOVENIAN, Language.UZBEK, Language.TELUGU, Language.KANNADA, Language.TATAR, Language.BASHKIR,
         )
         assertThat(all.where { it.headwordMarks?.furtherReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.ARABIC)
         assertThat(all.where { it.headwordMarks?.endingReplacements.orEmpty().isNotEmpty() }).containsExactly(Language.TELUGU)
@@ -628,8 +631,8 @@ class LanguageRulesIsolationTest {
         // Only Kazakh and Kyrgyz look a word up again with their letters keyed when it keeps some of them and loses
         // others, each with its own letters.
         assertThat(all.where { it.keyedSpelling("Қазакстан", 3) != null }).containsExactly(Language.KAZAKH)
-        assertThat(all.where { it.keyedSpelling("Үйлорду", 2) != null }).containsExactly(Language.KAZAKH, Language.KYRGYZ)
-        assertThat(all.where { !it.keepsWrittenLetters("оң", "он") }).containsExactly(Language.KAZAKH, Language.KYRGYZ)
+        assertThat(all.where { it.keyedSpelling("Үйлорду", 2) != null }).containsExactly(Language.KAZAKH, Language.KYRGYZ, Language.TATAR, Language.BASHKIR)
+        assertThat(all.where { !it.keepsWrittenLetters("оң", "он") }).containsExactly(Language.KAZAKH, Language.KYRGYZ, Language.TATAR, Language.BASHKIR)
     }
 
     @Test
@@ -642,7 +645,7 @@ class LanguageRulesIsolationTest {
             Language.ROMANIAN, Language.LATIN, Language.LITHUANIAN, Language.SLOVAK, Language.SLOVENIAN, Language.ESPERANTO,
             Language.ALBANIAN, Language.SWAHILI, Language.WELSH, Language.IRISH, Language.SCOTTISH_GAELIC, Language.FINNISH,
             Language.HUNGARIAN, Language.ESTONIAN, Language.AZERBAIJANI, Language.UZBEK, Language.BULGARIAN,
-            Language.MACEDONIAN, Language.MONGOLIAN,
+            Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR,
         )
     }
 
@@ -674,7 +677,7 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.ocrWord("\u043co\u0440e") != "\u043co\u0440e" })
             .containsExactly(
                 Language.RUSSIAN, Language.SERBIAN, Language.UKRAINIAN, Language.BELARUSIAN, Language.KAZAKH, Language.KYRGYZ,
-                Language.BULGARIAN, Language.MACEDONIAN, Language.MONGOLIAN,
+                Language.BULGARIAN, Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR,
             )
         assertThat(all.where { it.ocrWord("j\u043e\u0448") != "j\u043e\u0448" })
             .containsExactly(Language.SERBIAN, Language.MACEDONIAN)
@@ -688,13 +691,13 @@ class LanguageRulesIsolationTest {
         assertThat(all.where { it.ocrWord("y") != "y" })
             .containsExactly(
                 Language.RUSSIAN, Language.SERBIAN, Language.UKRAINIAN, Language.BELARUSIAN, Language.GREEK, Language.KAZAKH,
-                Language.KYRGYZ, Language.BULGARIAN, Language.MACEDONIAN, Language.MONGOLIAN,
+                Language.KYRGYZ, Language.BULGARIAN, Language.MACEDONIAN, Language.MONGOLIAN, Language.TATAR, Language.BASHKIR,
             )
         assertThat(all.where { it.ocrWord("i") != "i" })
             .containsExactly(Language.UKRAINIAN, Language.BELARUSIAN, Language.GREEK, Language.KAZAKH)
-        // Kazakh writes Latin h and the schwa as һ and ә.
-        assertThat(all.where { it.ocrWord("шаhар") != "шаhар" }).containsExactly(Language.KAZAKH)
-        assertThat(all.where { it.ocrWord("\u0259лем") != "\u0259лем" }).containsExactly(Language.KAZAKH)
+        // Kazakh, Tatar and Bashkir write Latin h and the schwa as һ and ә.
+        assertThat(all.where { it.ocrWord("шаhар") != "шаhар" }).containsExactly(Language.KAZAKH, Language.TATAR, Language.BASHKIR)
+        assertThat(all.where { it.ocrWord("\u0259лем") != "\u0259лем" }).containsExactly(Language.KAZAKH, Language.TATAR, Language.BASHKIR)
         // Kyrgyz writes the barred o as ө.
         assertThat(all.where { it.ocrWord("к\u0275л") != "к\u0275л" }).containsExactly(Language.KYRGYZ)
         assertThat(all.where { it.ocrWord("TOP") != "TOP" }).isEmpty()

@@ -1032,4 +1032,6 @@
     <string name="about_diagnostics_cpu">Folyamat CPU-idő: %1$d mp</string>
     <string name="diagnostics_hud_title">Lebegő diagnosztikai HUD</string>
     <string name="diagnostics_hud_summary">Valós idejű memóriát (PSS, Heap), CPU-időt és szolgáltatásállapotot jelenít meg egy áthelyezhető ablakban.</string>
+    <string name="popup_font_script_only_tt">Csak tatár szöveghez</string>
+    <string name="popup_font_script_only_ba">Csak baskír szöveghez</string>
 </resources>

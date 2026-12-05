@@ -1027,4 +1027,6 @@
     <string name="about_diagnostics_cpu">Thời gian CPU tiến trình: %1$d giây</string>
     <string name="diagnostics_hud_title">HUD chẩn đoán nổi</string>
     <string name="diagnostics_hud_summary">Hiển thị bộ nhớ trực tiếp (PSS, Heap), thời gian CPU và trạng thái dịch vụ trong lớp phủ có thể kéo.</string>
+    <string name="popup_font_script_only_tt">Chỉ cho chữ tiếng Tatar</string>
+    <string name="popup_font_script_only_ba">Chỉ cho chữ tiếng Bashkir</string>
 </resources>

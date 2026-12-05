@@ -61,4 +61,7 @@
     <string name="inflection_turkic_perfective_converb_label">konverba perfektif</string>
     <string name="inflection_turkic_when_label">ketika</string>
     <string name="inflection_turkic_as_soon_as_label">segera setelah</string>
+    <string name="inflection_turkic_agent_label">pelaku</string>
+    <string name="inflection_turkic_until_verb_label">hingga</string>
+    <string name="inflection_turkic_terminative_label">hingga</string>
 </resources>

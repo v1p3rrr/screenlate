@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">wenn</string>
     <string name="inflection_turkic_as_soon_as_label">sobald</string>
     <string name="inflection_turkic_without_label">ohne</string>
+    <string name="inflection_turkic_agent_label">Agens</string>
+    <string name="inflection_turkic_until_verb_label">bis</string>
+    <string name="inflection_turkic_terminative_label">bis</string>
 </resources>

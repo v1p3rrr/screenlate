@@ -1092,4 +1092,6 @@
     <string name="about_diagnostics_cpu">وقت وحدة المعالجة المركزية للعملية: %1$d ثانية</string>
     <string name="diagnostics_hud_title">شاشة تشخيص عائمة (HUD)</string>
     <string name="diagnostics_hud_summary">يعرض الذاكرة المباشرة (PSS، Heap) ووقت المعالجة وحالة الخدمة في نافذة قابلة للسحب.</string>
+    <string name="popup_font_script_only_tt">للنص التتري فقط</string>
+    <string name="popup_font_script_only_ba">للنص الباشكيري فقط</string>
 </resources>

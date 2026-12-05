@@ -32,7 +32,7 @@ MIRROR = "https://huggingface.co/datasets/cointegrated/panlex-meanings"
 MIRROR_REVISION = "0422f0e60f39a5ed9306ee637555789fdc5b5837"
 
 #: ISO 639-3 codes of the files the converter knows, as the app's language codes.
-LANGUAGES = {"kaz": "kk", "kir": "ky", "eng": "en", "rus": "ru"}
+LANGUAGES = {"kaz": "kk", "kir": "ky", "tat": "tt", "bak": "ba", "eng": "en", "rus": "ru"}
 
 RUSSIAN_LETTERS = set("абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
 
@@ -40,12 +40,16 @@ RUSSIAN_LETTERS = set("абвгдеёжзийклмнопрстуфхцчшщъ�
 ALPHABETS = {
     "kk": RUSSIAN_LETTERS | set("әғқңөұүһі"),
     "ky": RUSSIAN_LETTERS | set("ңөү"),
+    "tt": RUSSIAN_LETTERS | set("әөүҗңһ"),
+    "ba": RUSSIAN_LETTERS | set("әөүҡғҙҫңһ"),
 }
 
 #: The word "time" of a time zone's name in each source language; a capitalized headword with it is left out.
 TIME_ZONE_WORDS = {
     "kk": {"уақыт", "уақыты"},
     "ky": {"убакыт", "убакыты", "убактысы"},
+    "tt": {"вакыт", "вакыты"},
+    "ba": {"ваҡыт", "ваҡыты"},
 }
 
 STRESS_MARKS = "\u0301\u0300"

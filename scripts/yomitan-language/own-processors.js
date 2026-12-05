@@ -574,7 +574,7 @@ const FOLDED_LETTERS = /* @__PURE__ */ new Map([
     [0x00D8, 0x004F], [0x00F8, 0x006F], [0x0110, 0x0044], [0x0111, 0x0064], [0x0126, 0x0048], [0x0127, 0x0068],
     [0x0131, 0x0069], [0x0141, 0x004C], [0x0142, 0x006C], [0x0166, 0x0054], [0x0167, 0x0074], [0x0180, 0x0062],
     [0x0197, 0x0049], [0x01B5, 0x005A], [0x01B6, 0x007A], [0x01E4, 0x0047], [0x01E5, 0x0067], [0x0243, 0x0042],
-    [0x0268, 0x0069], [0x0492, 0x0413], [0x0493, 0x0433], [0x0494, 0x0413], [0x0495, 0x0433], [0x0498, 0x0417],
+    [0x0268, 0x0069], [0x0492, 0x0413], [0x0493, 0x0433], [0x0494, 0x0413], [0x0495, 0x0433], [0x0496, 0x0416], [0x0497, 0x0436], [0x0498, 0x0417],
     [0x0499, 0x0437], [0x049A, 0x041A], [0x049B, 0x043A], [0x049C, 0x041A], [0x049D, 0x043A], [0x049E, 0x041A],
     [0x049F, 0x043A], [0x04A0, 0x041A], [0x04A1, 0x043A], [0x04A2, 0x041D], [0x04A3, 0x043D], [0x04AA, 0x0421],
     [0x04AB, 0x0441], [0x04AC, 0x0422], [0x04AD, 0x0442], [0x04AE, 0x0423], [0x04AF, 0x0443], [0x04B0, 0x0423],
@@ -633,6 +633,49 @@ export const cantoneseVariants = {
  * group gives the Hong Kong form, the Taiwan form, then the others. `CantoneseVariants` in the app holds the same groups.
  */
 const CANTONESE_VARIANT_GROUPS = '偽偽僞 兑兌 叁叄 啓啟 囱囪 妝妝粧 媪媼 嫺嫻 媯媯嬀 峯峰 悦悅 愠慍 户戶 捝挩 揾搵 敚敓 敍敘 枴柺 棁梲 榅榲 檐簷 氲氳 污汙 泄洩 涚涗 温溫 濕溼 溈溈潙 潀潀潨 煴熅 為為爲 牀床 痹痺 痴痴癡 皂皂皁 睾睪 秘祕 税稅 灶灶竈 粽粽糉糭 線線綫 緼縕 繮韁 羣群 唇唇脣 脱脫 腽膃 卧臥 蒀蒕 葱蔥 蒍蒍蔿 藴蘊 蜕蛻 眾眾衆 衞衛 裏裡 説說 輼轀 醖醞 缽缽鉢 鈎鉤 鋭銳 閲閱 鮎鯰 鰛鰮 麪麵 齶顎';
+
+/**
+ * Tatar text written in legacy 8-bit Cyrillic encodings where ђ љ њ ћ ќ џ stand for ә ө ү ң җ һ.
+ * @type {import('language').TextProcessor}
+ */
+export const tatarLegacyLetters = {
+    name: 'Tatar legacy letters',
+    description: 'ђ → ә, љ → ө, њ → ү, ћ → ң, ќ → җ, џ → һ',
+    process: (str) => [str, str.replace(/[ђљњћќџЂЉЊЋЌЏ]/g, (c) => TATAR_LEGACY[c])],
+};
+
+const TATAR_LEGACY = {
+    'ђ': 'ә', 'љ': 'ө', 'њ': 'ү', 'ћ': 'ң', 'ќ': 'җ', 'џ': 'һ',
+    'Ђ': 'Ә', 'Љ': 'Ө', 'Њ': 'Ү', 'Ћ': 'Ң', 'Ќ': 'Җ', 'Џ': 'Һ',
+};
+
+/**
+ * Tatar postpositional particle variants та/тә looked up as the dictionary headword да/дә.
+ * @type {import('language').TextProcessor}
+ */
+export const tatarParticleVariants = {
+    name: 'Tatar particle variants',
+    description: 'та → да, тә → дә',
+    process: (str) => {
+        if (str === 'та') return [str, 'да'];
+        if (str === 'тә') return [str, 'дә'];
+        return [str];
+    },
+};
+
+/**
+ * Bashkir postpositional particle variants ла/лә/ҙа/ҙә/та/тә looked up as the dictionary headword да/дә.
+ * @type {import('language').TextProcessor}
+ */
+export const bashkirParticleVariants = {
+    name: 'Bashkir particle variants',
+    description: 'ла/ҙа/та → да, лә/ҙә/тә → дә',
+    process: (str) => {
+        if (str === 'ла' || str === 'ҙа' || str === 'та') return [str, 'да'];
+        if (str === 'лә' || str === 'ҙә' || str === 'тә') return [str, 'дә'];
+        return [str];
+    },
+};
 
 /** Each character of [CANTONESE_VARIANT_GROUPS] to its group's characters. */
 const CANTONESE_VARIANTS = /* @__PURE__ */ (() => new Map(

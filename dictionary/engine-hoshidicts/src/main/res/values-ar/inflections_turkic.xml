@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">عندما</string>
     <string name="inflection_turkic_as_soon_as_label">بمجرد أن</string>
     <string name="inflection_turkic_without_label">بدون</string>
+    <string name="inflection_turkic_agent_label">اسم فاعل</string>
+    <string name="inflection_turkic_until_verb_label">حتى</string>
+    <string name="inflection_turkic_terminative_label">حتى</string>
 </resources>

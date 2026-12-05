@@ -1053,4 +1053,6 @@
     <string name="about_diagnostics_cpu">Tempo CPU del processo: %1$d s</string>
     <string name="diagnostics_hud_title">HUD diagnostico mobile</string>
     <string name="diagnostics_hud_summary">Mostra memoria (PSS, Heap), tempo CPU e stato del servizio in una scheda trascinabile.</string>
+    <string name="popup_font_script_only_tt">Solo per il testo tataro</string>
+    <string name="popup_font_script_only_ba">Solo per il testo baschiro</string>
 </resources>

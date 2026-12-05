@@ -1,5 +1,10 @@
 # Status
 
+## Group 6 Languages (`languages/group-6`, 2026-12-05)
+
+- **Tatar (`tt`) & Bashkir (`ba`):** Implemented `TatarSupport`, `BashkirSupport`, `TurkicEntryFilter` (Question 27 nominal-beside-entry filter with vowel harmony, consonant assimilation, stem voicing, and authentic-letter checks), `Җ/җ → Ж/ж` folding in `own-processors.js` and `archive_split.cpp`, `tatarTransforms`/`bashkirTransforms` in `own-transforms.js` (including finite-verb 3pl and Bashkir `-ырға/-ергә` infinitives), `ru-ta`/`ru-ba` flags, Leipzig corpus frequency entries (`corpus_catalog.py`), PanLex mappings, Wiktionary catalog entries (`tt-tr` excluded), 27-locale UI/inflection strings, `glue.test.mjs` (166/166), and unit tests across `:core:common`, `:dictionary:api`, `:dictionary:engine-hoshidicts`, `:overlay`, and `:app`.
+- **Remaining on `languages/group-6`:** Icelandic (`is`) & Afrikaans (`af`), Catalan (`ca`) & Galician (`gl`), Urdu (`ur`), Sanskrit (`sa`), plus senior code review.
+
 ## Tips & gestures screen (2026-12-04)
 
 - Added `TipsScreen` and `TipAnimations` (`BubbleGestureAnimation`, `TipBadgeVisual`, `TipIconVisual`) summarizing floating bubble gestures (with looping Compose Canvas animations and static high-contrast diagrams under `LocalEInk`), popup hold/tap interactions, and off-by-default features with direct settings links (`Bubble`, `Popup`, `Translation`, `Text recognition`).

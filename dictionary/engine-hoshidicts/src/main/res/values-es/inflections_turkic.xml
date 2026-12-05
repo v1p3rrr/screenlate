@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">cuando</string>
     <string name="inflection_turkic_as_soon_as_label">en cuanto</string>
     <string name="inflection_turkic_without_label">sin</string>
+    <string name="inflection_turkic_agent_label">agente</string>
+    <string name="inflection_turkic_until_verb_label">hasta que</string>
+    <string name="inflection_turkic_terminative_label">hasta</string>
 </resources>

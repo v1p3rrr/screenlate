@@ -232,7 +232,7 @@ class LanguageProfilesTest {
         for (language in Language.entries) {
             val countries = language.support.flagCountries
             assertThat(countries).isNotEmpty()
-            countries.forEach { assertThat(it).matches("[a-z]{2}(-[a-z]{3})?|lang_${language.code}") }
+            countries.forEach { assertThat(it).matches("[a-z]{2}(-[a-z]{2,3})?|lang_${language.code}") }
         }
         assertThat(Language.LATIN.support.flagCountries).containsExactly("lang_la")
         assertThat(Language.WELSH.support.flagCountries).containsExactly("gb-wls")

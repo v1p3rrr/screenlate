@@ -62,4 +62,7 @@
     <string name="inflection_turkic_when_label">~할 때</string>
     <string name="inflection_turkic_as_soon_as_label">~하자마자</string>
     <string name="inflection_turkic_without_label">없이</string>
+    <string name="inflection_turkic_agent_label">행위자</string>
+    <string name="inflection_turkic_until_verb_label">~까지</string>
+    <string name="inflection_turkic_terminative_label">~까지</string>
 </resources>
