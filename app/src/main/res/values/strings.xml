@@ -1066,6 +1066,6 @@
     <string name="dictionaries_download_source_label">Download source</string>
     <string name="dictionaries_download_source_original">Original</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Downloads from the original host first and falls back to the Screenlate mirror if needed.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Uses Screenlate mirrors when available; entries without a mirror still download from the original host.</string>
+    <string name="dictionaries_download_source_hint_original">Downloads from the original host first; Screenlate mirror if unreachable.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Downloads from Screenlate mirrors first — when original hosts are unreachable or slow.</string>
 </resources>

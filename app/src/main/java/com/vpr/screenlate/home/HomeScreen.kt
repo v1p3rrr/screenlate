@@ -50,6 +50,7 @@ import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
+import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import com.vpr.screenlate.languages.LanguageFlag
 import com.vpr.screenlate.languages.label
 import com.vpr.screenlate.overlay.OverlayServiceStatus
@@ -89,6 +90,7 @@ fun HomeScreen(
     val languages by viewModel.languages.collectAsStateWithLifecycle()
     val installation by viewModel.installation.collectAsStateWithLifecycle()
     val catalogEntries by viewModel.catalogEntries.collectAsStateWithLifecycle()
+    val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
     val openAccessibilitySettings = rememberOpenAccessibilitySettings()
     LaunchedEffect(Unit) { updates.checkIfDue() }
     LifecycleResumeEffect(Unit) {
@@ -126,7 +128,7 @@ fun HomeScreen(
                     onClose = viewModel::markResetGaveUpTold,
                 )
             }
-            if (problems.isNotEmpty()) ProblemsCard(problems, viewModel, onOpenDictionaries, onOpenAnki, onOpenAudio)
+            if (problems.isNotEmpty()) ProblemsCard(problems, viewModel, offlineMode, onOpenDictionaries, onOpenAnki, onOpenAudio)
 
             LanguagesCard(
                 languages = languages,
@@ -300,6 +302,7 @@ private fun BubbleControls(
 private fun ProblemsCard(
     problems: List<HomeProblem>,
     viewModel: HomeViewModel,
+    offlineMode: Boolean,
     onOpenDictionaries: () -> Unit,
     onOpenAnki: (Language?) -> Unit,
     onOpenAudio: (Language?) -> Unit,
@@ -326,13 +329,16 @@ private fun ProblemsCard(
                         is HomeProblem.MissingDictionaries -> {
                             Text(stringResource(R.string.problems_dictionaries_missing))
                             problem.dictionaries.forEach { missing ->
-                                Text("• " + missing.dictionary.title, style = MaterialTheme.typography.bodyMedium)
+                                Text("• " + missing.dictionary.displayTitle(), style = MaterialTheme.typography.bodyMedium)
                                 Row {
                                     if (missing.catalogEntry != null) {
-                                        TextButton(onClick = {
-                                            askNotifications()
-                                            viewModel.downloadAgain(missing)
-                                        }) {
+                                        TextButton(
+                                            onClick = {
+                                                askNotifications()
+                                                viewModel.downloadAgain(missing)
+                                            },
+                                            enabled = !offlineMode,
+                                        ) {
                                             Text(stringResource(R.string.problems_download_again))
                                         }
                                     } else {
@@ -357,10 +363,13 @@ private fun ProblemsCard(
                                 Text("• " + (model.catalogEntry?.displayTitle() ?: model.id), style = MaterialTheme.typography.bodyMedium)
                                 Row {
                                     if (model.catalogEntry != null) {
-                                        TextButton(onClick = {
-                                            askNotifications()
-                                            viewModel.downloadAgain(model)
-                                        }) {
+                                        TextButton(
+                                            onClick = {
+                                                askNotifications()
+                                                viewModel.downloadAgain(model)
+                                            },
+                                            enabled = !offlineMode,
+                                        ) {
                                             Text(stringResource(R.string.problems_download_again))
                                         }
                                     }

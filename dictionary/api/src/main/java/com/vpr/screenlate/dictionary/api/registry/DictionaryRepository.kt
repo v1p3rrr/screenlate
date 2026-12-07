@@ -55,7 +55,10 @@ class DictionaryRepository @Inject constructor(
 ) {
     private val mutex = Mutex()
     private val integrityMutex = Mutex()
+    @Volatile
     private var loadedLanguage: Language? = null
+    @Volatile
+    private var loadedIds: Set<Long> = emptySet()
     private var sortDictionary: DictionaryEntity? = null
     private var sortAggregateId: Long? = null
     private var frequencyModes: Map<String, String> = emptyMap()
@@ -517,22 +520,26 @@ class DictionaryRepository @Inject constructor(
             for (dictionary in dao.getAll()) {
                 currentCoroutineContext().ensureActive()
                 val directory = storage.directoryOf(dictionary)
-                val wasFailed = storage.hasFailedMarker(directory)
+                val activeLang = loadedLanguage
+                val wasLoaded = if (activeLang != null) dictionary.id in loadedIds else isIntactQuick(dictionary)
                 val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
                 if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
-                when (status) {
+                val nowLoaded = when (status) {
                     DictionaryIntegrityStatus.VERIFIED -> {
                         verified++
-                        if (wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                        if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
                     }
                     DictionaryIntegrityStatus.LEGACY_BASELINED -> {
                         legacyBaselined++
-                        if (wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                        if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
                     }
                     DictionaryIntegrityStatus.DAMAGED -> {
                         damaged += dictionary
-                        if (!wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                        false
                     }
+                }
+                if (nowLoaded != wasLoaded && dictionary.enabled) {
+                    activeIntactStateChanged = true
                 }
             }
             mutableIntegrityChanges.update { it + 1 }
@@ -542,6 +549,9 @@ class DictionaryRepository @Inject constructor(
             IntegrityScanSummary(verified, legacyBaselined, damaged)
         }
     }
+
+    private fun isLoadedCandidate(dictionary: DictionaryEntity, language: Language): Boolean =
+        usable(dictionary, language) || (dictionary.enabled && !dictionary.isFor(language) && dictionary.isReadBy(language) && isIntactQuick(dictionary))
 
     private fun isIntactQuick(dictionary: DictionaryEntity): Boolean =
         storage.isQuicklyIntact(dictionary, engine.isComplete(storage.directoryOf(dictionary)))
@@ -581,6 +591,7 @@ class DictionaryRepository @Inject constructor(
         frequencyModes = frequencies.mapNotNull { entity -> entity.frequencyMode?.let { entity.title to it } }.toMap()
         termOrder = terms.map { it.title }
         fallbackTitles = fallback.mapTo(HashSet()) { it.title }
+        loadedIds = (enabled + fallback).mapTo(HashSet()) { it.id }
         loadedLanguage = language
         changes.incrementAndGet()
     }

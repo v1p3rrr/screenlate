@@ -1062,6 +1062,6 @@
     <string name="dictionaries_download_source_label">İndirme kaynağı</string>
     <string name="dictionaries_download_source_original">Orijinal</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Önce orijinal sunucudan indirir ve gerekirse Screenlate yansısına geçer.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Varsa Screenlate yansılarını kullanır; yansısı olmayanlar orijinal sunucudan indirilir.</string>
+    <string name="dictionaries_download_source_hint_original">Önce orijinal sunucudan indirir; erişilemezse Screenlate yansısını kullanır.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Önce Screenlate yansılarından indirir — orijinal kaynak erişilemez veya yavaşsa.</string>
 </resources>

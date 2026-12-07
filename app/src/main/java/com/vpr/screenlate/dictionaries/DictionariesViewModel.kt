@@ -530,8 +530,7 @@ class DictionariesViewModel @Inject constructor(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Checking dictionary integrity failed", e)
-                integrityCheck.value = null
-                copyError.value = e.message ?: e.javaClass.simpleName
+                integrityCheck.value = IntegrityCheckState.Failed(e.message ?: e.javaClass.simpleName)
             }
         }
     }
@@ -672,6 +671,7 @@ data class DamagedDictionary(
 
 sealed interface IntegrityCheckState {
     data object Checking : IntegrityCheckState
+    data class Failed(val error: String) : IntegrityCheckState
     data class Done(
         val verifiedCount: Int,
         val legacyBaselinedCount: Int,

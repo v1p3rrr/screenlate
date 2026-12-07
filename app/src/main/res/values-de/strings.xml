@@ -1062,6 +1062,6 @@
     <string name="dictionaries_download_source_label">Downloadquelle</string>
     <string name="dictionaries_download_source_original">Original</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Lädt zuerst vom ursprünglichen Server und weicht bei Bedarf auf den Screenlate-Mirror aus.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Nutzt Screenlate-Mirrors, sofern verfügbar; Einträge ohne Mirror laden vom ursprünglichen Server.</string>
+    <string name="dictionaries_download_source_hint_original">Lädt zuerst vom ursprünglichen Server; bei Nichterreichbarkeit vom Screenlate-Mirror.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Lädt zuerst von Screenlate-Mirrors — wenn die Originalquelle nicht erreichbar oder langsam ist.</string>
 </resources>

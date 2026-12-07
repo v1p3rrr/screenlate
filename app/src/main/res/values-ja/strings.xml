@@ -1049,6 +1049,6 @@
     <string name="dictionaries_download_source_label">ダウンロード元</string>
     <string name="dictionaries_download_source_original">オリジナル</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">最初に元のサーバーからダウンロードし、必要な場合のみ Screenlate ミラーへ切り替えます。</string>
-    <string name="dictionaries_download_source_hint_screenlate">ミラーがある項目は Screenlate から、ない項目は元のサーバーからダウンロードします。</string>
+    <string name="dictionaries_download_source_hint_original">元のサーバーから先にダウンロードし、利用できない場合は Screenlate ミラーを使います。</string>
+    <string name="dictionaries_download_source_hint_screenlate">先に Screenlate ミラーからダウンロード — 元の取得元が利用できない、または遅い場合。</string>
 </resources>

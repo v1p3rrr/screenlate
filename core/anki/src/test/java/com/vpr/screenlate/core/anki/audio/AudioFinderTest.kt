@@ -934,4 +934,69 @@ class AudioFinderTest {
         assertThat(blockedMenu.candidates).isEmpty()
         assertThat(blockedMenu.failure?.error?.kind).isEqualTo(AudioError.Kind.OFFLINE_MODE)
     }
+
+    @Test
+    fun `http 429 on clip download is treated as transient failure, not cached, and warns after two failures`() = runBlocking<Unit> {
+        finder = AudioFinder(folder.newFolder("rate_limit_clip"), client, settings, clock = { now })
+        val jsonSource = AudioSource(AudioSourceType.CUSTOM_JSON, "https://clip.example/list?term={term}")
+        sources(jsonSource)
+        routes["/list"] = { text("""{"audioSources":[{"url":"/clip429.mp3"}]}""", "application/json") }
+        routes["/clip429.mp3"] = { MockResponse.Builder().code(429).build() }
+
+        val firstOutcome = finder.resolvePronunciation("猫", "ねこ", Language.JAPANESE)
+        assertThat(firstOutcome.pronunciation).isNull()
+        assertThat(firstOutcome.failure).isEqualTo(
+            AudioLookupFailure(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 429"), jsonSource.url),
+        )
+        assertThat(finder.recentFailures()).isEmpty()
+
+        // 429 must not be cached in clipCache: switching to 200 immediately returns audio for the same word.
+        routes["/clip429.mp3"] = { audio(byteArrayOf(7, 8, 9)) }
+        val recovered = finder.find("猫", "ねこ", Language.JAPANESE)
+        assertThat(recovered?.file?.readBytes()).isEqualTo(byteArrayOf(7, 8, 9))
+        assertThat(finder.recentFailures()).isEmpty()
+
+        // Two consecutive 429 clip failures on distinct words activate the Home warning, and downloadClip reports 429.
+        routes["/clip429.mp3"] = { MockResponse.Builder().code(429).build() }
+        val candidates = finder.findCandidates("犬", "いぬ", Language.JAPANESE, listOf(jsonSource)).candidates
+        assertThat(finder.downloadClip(candidates.single(), "犬", "いぬ").failure)
+            .isEqualTo(AudioLookupFailure(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 429"), jsonSource.url))
+        assertThat(finder.recentFailures()).isEmpty()
+
+        assertThat(finder.find("鳥", "とり", Language.JAPANESE)).isNull()
+        assertThat(finder.recentFailures().single().error).isEqualTo(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 429"))
+    }
+
+    @Test
+    fun `loopback custom json source works in forced offline mode and warns after two refusals when stopped`() = runBlocking<Unit> {
+        val directClient = OkHttpClient()
+        val offlineFinder = AudioFinder(folder.newFolder("offline_loopback_json"), directClient, settings, clock = { now }, isOffline = { true })
+        val port = server.port
+        val loopbackJson = AudioSource(AudioSourceType.CUSTOM_JSON, "http://127.0.0.1:$port/local_list?term={term}")
+        sources(loopbackJson)
+        routes["/local_list"] = {
+            text("""{"audioSources":[{"url":"https://remote.example/far.mp3"},{"url":"/local.mp3"}]}""", "application/json")
+        }
+        routes["/local.mp3"] = { audio(byteArrayOf(5, 4, 3)) }
+
+        val candidatesResult = offlineFinder.findCandidates("猫", "ねこ", Language.JAPANESE, listOf(loopbackJson))
+        assertThat(candidatesResult.failure).isNull()
+        assertThat(candidatesResult.candidates.map { it.url }).containsExactly(
+            "https://remote.example/far.mp3",
+            "http://127.0.0.1:$port/local.mp3",
+        ).inOrder()
+        // Non-loopback clip URL from local JSON stays blocked offline; loopback clip downloads cleanly.
+        assertThat(offlineFinder.downloadClip(candidatesResult.candidates[0], "猫", "ねこ").clip).isNull()
+        assertThat(offlineFinder.find("猫", "ねこ", Language.JAPANESE)?.file?.readBytes()).isEqualTo(byteArrayOf(5, 4, 3))
+        val resolved = offlineFinder.resolvePronunciation("犬", "いぬ", Language.JAPANESE)
+        assertThat((resolved.pronunciation as Pronunciation.Clip).clip.url).isEqualTo("http://127.0.0.1:$port/local.mp3")
+
+        val closedPort = ServerSocket(0).use { it.localPort }
+        val stoppedJson = AudioSource(AudioSourceType.CUSTOM_JSON, "http://127.0.0.1:$closedPort/local_list?term={term}")
+        sources(stoppedJson)
+        assertThat(offlineFinder.find("鳥", "とり", Language.JAPANESE)).isNull()
+        assertThat(offlineFinder.recentFailures()).isEmpty()
+        assertThat(offlineFinder.find("魚", "さかな", Language.JAPANESE)).isNull()
+        assertThat(offlineFinder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.REFUSED)
+    }
 }

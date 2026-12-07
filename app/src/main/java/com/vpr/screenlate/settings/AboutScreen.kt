@@ -41,6 +41,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
+import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import com.vpr.screenlate.home.AccessibilityDisclosureDialog
 import com.vpr.screenlate.logs.LogExport
 import com.vpr.screenlate.logs.SavedLog
@@ -199,9 +200,10 @@ fun AboutScreen(
 @Composable
 private fun DictionaryAttribution(dictionary: DictionaryEntity) {
     val context = LocalContext.current
+    val title = dictionary.displayTitle()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(dictionary.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        InfoButton(dictionary.title) {
+        Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        InfoButton(title) {
             listOfNotNull(
                 dictionary.revision.takeIf { it.isNotBlank() }?.let { stringResource(R.string.about_dictionary_revision, it) },
                 dictionary.author?.takeIf { it.isNotBlank() }?.let { stringResource(R.string.about_dictionary_author, it) },

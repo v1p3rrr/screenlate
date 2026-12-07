@@ -232,6 +232,82 @@ class DictionaryIntegrityTest {
         assertThat(dao.getAll().map { it.id }).containsExactly(dictA.id)
     }
 
+    @Test
+    fun `legacy baseline write failure does not abort remaining dictionaries and cleans up temp file`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_write_fail.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val legacyDir = File(storage.root, "legacy-unwritable").apply {
+            mkdirs()
+            writeCompleteLayout(this, "legacy-payload")
+            File(this, DictionaryIntegrityFiles.INTEGRITY_TEMP).mkdirs()
+        }
+        val legacy = entity("LegacyNoBaseline", "legacy-unwritable").also { dao.insert(it) }
+        val second = repository.import(fakeArchive("SecondDict", blobsContent = "second"))
+
+        val summary = repository.verifyIntegrity()
+        assertThat(summary.verifiedCount).isEqualTo(2)
+        assertThat(summary.legacyBaselinedCount).isEqualTo(0)
+        assertThat(summary.damaged).isEmpty()
+        assertThat(File(legacyDir, DictionaryIntegrityFiles.INTEGRITY_TEMP).exists()).isFalse()
+        assertThat(File(legacyDir, DictionaryIntegrityFiles.INTEGRITY_FAILED_MARKER).exists()).isFalse()
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly(legacy.title, second.title)
+    }
+
+    @Test
+    fun `verifyIntegrity uses isIntactQuick so repeated missing scans skip reload and corrupt manifest recovery reloads`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        var loadCalls = 0
+        val baseEngine = FakeEngine()
+        val countingEngine = object : DictionaryEngine by baseEngine {
+            override suspend fun load(dictionaries: DictionarySet) {
+                loadCalls++
+                baseEngine.load(dictionaries)
+            }
+        }
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, countingEngine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_reload.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val dict = repository.import(fakeArchive("DictReload", blobsContent = "payload"))
+        repository.withLookup(Language.ENGLISH) {}
+        val dir = storage.directoryOf(dict)
+        val loadsAfterImport = loadCalls
+
+        // Deleting directory leaves no .integrity_failed marker; first scan reloads, second scan sees wasIntact == false -> no reload.
+        dir.deleteRecursively()
+        val firstMissingScan = repository.verifyIntegrity()
+        assertThat(firstMissingScan.damaged.map { it.id }).containsExactly(dict.id)
+        assertThat(loadCalls).isEqualTo(loadsAfterImport + 1)
+
+        val secondMissingScan = repository.verifyIntegrity()
+        assertThat(secondMissingScan.damaged.map { it.id }).containsExactly(dict.id)
+        assertThat(loadCalls).isEqualTo(loadsAfterImport + 1)
+
+        // Restore files with a valid manifest after a corrupt integrity.json (no .integrity_failed): wasIntact was false -> reload runs.
+        dir.mkdirs()
+        writeCompleteLayout(dir, "payload")
+        File(dir, DictionaryIntegrityFiles.INTEGRITY_MANIFEST).writeText("{corrupt")
+        assertThat(repository.verifyIntegrity().damaged.map { it.id }).containsExactly(dict.id)
+        val loadsBeforeRestore = loadCalls
+        DictionaryIntegrityFiles.clearFailed(dir)
+        DictionaryIntegrityFiles.writeBaseline(dir)
+
+        val restoredScan = repository.verifyIntegrity()
+        assertThat(restoredScan.verifiedCount).isEqualTo(1)
+        assertThat(restoredScan.damaged).isEmpty()
+        assertThat(loadCalls).isEqualTo(loadsBeforeRestore + 1)
+    }
+
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {
         val zip = File(base, "$title.zip")
         ZipOutputStream(zip.outputStream()).use { out ->

@@ -1067,6 +1067,6 @@
     <string name="dictionaries_download_source_label">Sursă descărcare</string>
     <string name="dictionaries_download_source_original">Original</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Descarcă mai întâi de pe serverul original și trece la oglinda Screenlate la nevoie.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Folosește oglinzile Screenlate când sunt disponibile; restul se descarcă de pe serverul original.</string>
+    <string name="dictionaries_download_source_hint_original">Descărcare mai întâi de pe serverul original; dacă nu răspunde, de pe oglinda Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Descărcare direct de pe oglinzile Screenlate — când sursa originală este indisponibilă sau lentă.</string>
 </resources>

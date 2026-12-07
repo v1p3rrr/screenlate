@@ -1049,6 +1049,6 @@
     <string name="dictionaries_download_source_label">Nguồn tải xuống</string>
     <string name="dictionaries_download_source_original">Bản gốc</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Tải từ máy chủ gốc trước và chuyển sang bản sao Screenlate khi cần.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Dùng bản sao Screenlate nếu có; các mục không có bản sao vẫn tải từ máy chủ gốc.</string>
+    <string name="dictionaries_download_source_hint_original">Tải từ máy chủ gốc trước; dùng bản sao Screenlate nếu không truy cập được.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Tải từ bản sao Screenlate trước — khi nguồn gốc không truy cập được hoặc chậm.</string>
 </resources>

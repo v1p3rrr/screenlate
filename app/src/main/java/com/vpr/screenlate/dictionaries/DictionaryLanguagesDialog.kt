@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.languageName
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
+import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import java.util.Locale
 
 /** Sets a dictionary's languages by hand; frequency and pitch dictionaries have only the language of their words. */
@@ -44,7 +45,7 @@ fun DictionaryLanguagesDialog(
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(dictionary.title)
+                Text(dictionary.displayTitle())
                 LanguageField(stringResource(R.string.dictionaries_language_source), source) { source = it }
                 if (dictionary.kind.hasTarget) {
                     LanguageField(stringResource(R.string.dictionaries_language_target), target) { target = it }

@@ -1114,6 +1114,6 @@
     <string name="dictionaries_download_source_label">مصدر التنزيل</string>
     <string name="dictionaries_download_source_original">الأصل</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">ينزّل من المضيف الأصلي أولًا، وينتقل إلى مرآة Screenlate عند تعذّره.</string>
-    <string name="dictionaries_download_source_hint_screenlate">يستخدم مرايا Screenlate عند توفرها؛ وتنزّل العناصر التي بلا مرآة من المضيف الأصلي.</string>
+    <string name="dictionaries_download_source_hint_original">التنزيل من المضيف الأصلي أولًا، ومن مرآة Screenlate عند تعذّره.</string>
+    <string name="dictionaries_download_source_hint_screenlate">التنزيل من مرايا Screenlate أولًا — عند تعذّر المضيف الأصلي أو بطئه.</string>
 </resources>

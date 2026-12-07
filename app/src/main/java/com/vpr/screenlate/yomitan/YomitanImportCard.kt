@@ -29,6 +29,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
+import com.vpr.screenlate.dictionary.api.registry.formatDictionaryDisplayTitle
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.listSeparator
@@ -123,7 +124,7 @@ private fun CollectionChecklist(state: CollectionState.Listed, viewModel: Collec
         ) {
             Checkbox(checked = item.checked, onCheckedChange = { viewModel.toggle(dictionary.title) }, colors = AccentDefaults.checkboxColors())
             Column {
-                Text(dictionary.title, fontWeight = FontWeight.SemiBold)
+                Text(formatDictionaryDisplayTitle(dictionary.title), fontWeight = FontWeight.SemiBold)
                 Hint(
                     listOfNotNull(
                         stringResource(R.string.yomitan_collection_entries, dictionary.entries),

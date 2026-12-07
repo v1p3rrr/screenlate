@@ -16,6 +16,7 @@ import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.core.ocr.model.InstalledOcrModel
@@ -170,7 +171,11 @@ class HomeViewModel @Inject constructor(
     private val profiles: LanguageProfiles,
     private val installs: LanguageInstallation,
     private val models: OcrModelStore,
+    private val appSettings: AppSettingsRepository,
 ) : ViewModel() {
+    val offlineMode: StateFlow<Boolean> = appSettings.offlineMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), appSettings.cachedOfflineMode ?: false)
+
     val installation: StateFlow<InstallationStatus?> = profiles.active.flatMapLatest(installs::observe)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -312,6 +317,7 @@ class HomeViewModel @Inject constructor(
     fun downloadAgain(missing: MissingDictionary) {
         val entry = missing.catalogEntry ?: return
         viewModelScope.launch {
+            if (appSettings.offlineMode.first()) return@launch
             imports.download(
                 entry.downloadUrl,
                 entry.title,
@@ -319,9 +325,9 @@ class HomeViewModel @Inject constructor(
                 replaces = missing.dictionary.id,
                 entry = entry,
             )
+            downloading += missing.dictionary.id
+            resolved(missing)
         }
-        downloading += missing.dictionary.id
-        resolved(missing)
     }
 
     fun remove(missing: MissingDictionary) {
@@ -348,7 +354,10 @@ class HomeViewModel @Inject constructor(
 
     fun downloadAgain(model: DamagedModel) {
         val entry = model.catalogEntry ?: return
-        viewModelScope.launch { imports.downloadModel(entry) }
+        viewModelScope.launch {
+            if (appSettings.offlineMode.first()) return@launch
+            imports.downloadModel(entry)
+        }
     }
 
     fun remove(model: DamagedModel) {

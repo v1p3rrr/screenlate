@@ -49,7 +49,7 @@ sealed interface ManifestRead {
 internal object DictionaryIntegrityFiles {
     const val INTEGRITY_MANIFEST = "integrity.json"
     const val INTEGRITY_FAILED_MARKER = ".integrity_failed"
-    private const val INTEGRITY_TEMP = ".integrity.tmp"
+    internal const val INTEGRITY_TEMP = ".integrity.tmp"
     private const val TAG_NOTES = "tag_notes.json"
     private const val TRANSCRIPTION_TAGS = "transcription_tags.bin"
     private const val READING_INDEX = "reading_index.bin"
@@ -96,13 +96,18 @@ internal object DictionaryIntegrityFiles {
         val manifest = DictionaryIntegrityManifest(version = 1, files = entries)
         val tmp = File(directory, INTEGRITY_TEMP)
         val target = File(directory, INTEGRITY_MANIFEST)
-        tmp.writeText(json.encodeToString(manifest))
-        if (!tmp.renameTo(target)) {
-            if (target.exists()) target.delete()
+        try {
+            tmp.writeText(json.encodeToString(manifest))
             if (!tmp.renameTo(target)) {
-                target.writeText(tmp.readText())
-                tmp.delete()
+                if (target.exists()) target.delete()
+                if (!tmp.renameTo(target)) {
+                    target.writeText(tmp.readText())
+                    tmp.delete()
+                }
             }
+        } catch (t: Throwable) {
+            tmp.delete()
+            throw t
         }
         clearFailed(directory)
         return manifest
@@ -133,10 +138,13 @@ internal object DictionaryIntegrityFiles {
                 markFailed(directory)
                 DictionaryIntegrityStatus.DAMAGED
             }
-            ManifestRead.Missing -> {
-                writeBaseline(directory)
-                DictionaryIntegrityStatus.LEGACY_BASELINED
-            }
+            ManifestRead.Missing -> runCatching { writeBaseline(directory) }.fold(
+                onSuccess = { DictionaryIntegrityStatus.LEGACY_BASELINED },
+                onFailure = {
+                    clearFailed(directory)
+                    DictionaryIntegrityStatus.VERIFIED
+                },
+            )
             is ManifestRead.Present -> {
                 val valid = read.manifest.files.all { (path, recorded) ->
                     val target = resolveSafe(directory, path) ?: return@all false

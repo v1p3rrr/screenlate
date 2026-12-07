@@ -92,4 +92,10 @@ class UpdateCheckTest {
         assertThat(canRepairDictionary(bundledAvailable = false, hasCatalogEntry = true, offlineMode = false)).isTrue()
         assertThat(canRepairDictionary(bundledAvailable = false, hasCatalogEntry = false, offlineMode = false)).isFalse()
     }
+
+    @Test
+    fun `integrity check failed state ignores repaired ids`() {
+        val failed = IntegrityCheckState.Failed("disk error")
+        assertThat(failed.without(setOf(1L, 2L))).isSameInstanceAs(failed)
+    }
 }

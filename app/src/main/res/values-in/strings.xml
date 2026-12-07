@@ -1041,6 +1041,6 @@
     <string name="dictionaries_download_source_label">Sumber unduhan</string>
     <string name="dictionaries_download_source_original">Asli</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Mengunduh dari server asli terlebih dahulu dan beralih ke cermin Screenlate bila gagal.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Menggunakan cermin Screenlate jika tersedia; item tanpa cermin tetap diunduh dari server asli.</string>
+    <string name="dictionaries_download_source_hint_original">Unduh dari server asli dulu; cermin Screenlate bila tidak dapat diakses.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Unduh langsung dari cermin Screenlate — saat sumber asli tidak tersedia atau lambat.</string>
 </resources>

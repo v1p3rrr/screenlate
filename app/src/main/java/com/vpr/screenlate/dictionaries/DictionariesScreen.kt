@@ -74,6 +74,8 @@ import com.vpr.screenlate.dictionary.api.imports.ImportTask
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryKind
 import com.vpr.screenlate.dictionary.api.registry.DictionaryUpdate
+import com.vpr.screenlate.dictionary.api.registry.displayTitle
+import com.vpr.screenlate.dictionary.api.registry.formatDictionaryDisplayTitle
 import com.vpr.screenlate.dictionary.api.registry.isLastTermDictionary
 import com.vpr.screenlate.languages.LanguageCard
 import com.vpr.screenlate.languages.dictionaryStrings
@@ -202,7 +204,7 @@ fun DictionariesScreen(
                         )
                         is TaskItem.One -> TaskCard(
                             item.task,
-                            name = state.taskNames[item.task.id] ?: item.task.name,
+                            name = state.taskNames[item.task.id] ?: formatDictionaryDisplayTitle(item.task.name),
                             noNetwork = item.task.id in state.waitingForNetwork,
                             onDismiss = { viewModel.dismiss(item.task) },
                             onCancel = { viewModel.cancel(item.task) },
@@ -400,7 +402,7 @@ fun DictionariesScreen(
         AlertDialog(
             onDismissRequest = { pendingDelete = null },
             title = { Text(stringResource(R.string.dictionaries_delete_title)) },
-            text = { Text(stringResource(R.string.dictionaries_delete_message, dictionary.title)) },
+            text = { Text(stringResource(R.string.dictionaries_delete_message, dictionary.displayTitle())) },
             confirmButton = {
                 TextButton(onClick = {
                     viewModel.delete(dictionary)
@@ -616,7 +618,7 @@ private fun DictionaryCard(
                     .clickable { expanded = !expanded }
                     .padding(vertical = 12.dp),
             ) {
-                Text(dictionary.title, style = MaterialTheme.typography.bodyLarge)
+                Text(dictionary.displayTitle(), style = MaterialTheme.typography.bodyLarge)
                 Text(
                     subtitle(dictionary),
                     style = MaterialTheme.typography.bodySmall,
@@ -757,7 +759,7 @@ private fun UpdatesCard(check: UpdateCheck, turnedOn: List<String>, onUpdate: (L
                     updates.forEach { update ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(update.dictionary.title, style = MaterialTheme.typography.bodyLarge)
+                                Text(update.dictionary.displayTitle(), style = MaterialTheme.typography.bodyLarge)
                                 Text(
                                     "${update.dictionary.revision} → ${update.revision}",
                                     style = MaterialTheme.typography.bodySmall,
@@ -814,6 +816,12 @@ private fun IntegrityCheckCard(
                     Text(stringResource(R.string.dictionaries_checking_integrity))
                     LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
                 }
+                is IntegrityCheckState.Failed -> {
+                    Text(state.error, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+                    TextButton(onClick = onDismiss, modifier = Modifier.align(Alignment.End)) {
+                        Text(stringResource(R.string.action_ok))
+                    }
+                }
                 is IntegrityCheckState.Done -> {
                     if (state.damaged.isEmpty()) {
                         Text(stringResource(R.string.dictionaries_integrity_ok, state.checkedCount))
@@ -841,7 +849,7 @@ private fun IntegrityCheckCard(
                     state.damaged.forEach { item ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Column(modifier = Modifier.weight(1f)) {
-                                Text(item.dictionary.title, style = MaterialTheme.typography.bodyLarge)
+                                Text(item.dictionary.displayTitle(), style = MaterialTheme.typography.bodyLarge)
                                 if (!item.bundledAvailable && item.catalogEntry == null) {
                                     Text(
                                         stringResource(R.string.problems_import_again),
@@ -1024,7 +1032,7 @@ private fun WaitingTasksCard(
 ) {
     var expanded by rememberSaveable { mutableStateOf(false) }
     val bundled = stringResource(R.string.dictionaries_bundled)
-    val shown = tasks.map { (names[it.id] ?: it.name).ifEmpty { bundled } }
+    val shown = tasks.map { (names[it.id] ?: formatDictionaryDisplayTitle(it.name)).ifEmpty { bundled } }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 16.dp, top = 16.dp, end = 8.dp, bottom = 4.dp)) {
             val title = if (expanded) {
@@ -1153,7 +1161,7 @@ private fun CatalogCard(
                 val outdated = item.outdated
                 if (outdated != null && task == null && !requested) {
                     Text(
-                        stringResource(R.string.dictionaries_outdated_copy, outdated.revision.ifBlank { outdated.title }),
+                        stringResource(R.string.dictionaries_outdated_copy, outdated.revision.ifBlank { outdated.displayTitle() }),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.primary,
                     )

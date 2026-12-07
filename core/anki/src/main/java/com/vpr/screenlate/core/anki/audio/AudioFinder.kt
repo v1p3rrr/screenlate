@@ -142,7 +142,7 @@ class AudioFinder internal constructor(
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun isLocal(source: AudioSource): Boolean =
-        source.type == AudioSourceType.URL && LocalNetwork.isLoopbackUrl(source.url)
+        source.type.hasUrl && LocalNetwork.isLoopbackUrl(source.url)
 
     /** The first clip of the sources in priority order, for notes; text-to-speech is skipped. */
     suspend fun find(term: String, reading: String, language: Language): AudioClip? =
@@ -621,9 +621,9 @@ class AudioFinder internal constructor(
             }
 
     /**
-     * Null when the server has no such clip (4xx or a non-audio answer); throws for server and network errors, and
-     * when [listIsError] for a Yomitan source list, which a URL source mistaken for a "Custom URL (JSON)" one gets.
-     * A clip downloaded in the last [CACHE_MS] is not downloaded again.
+     * Null when the server has no such clip (4xx other than 429, or a non-audio answer); throws for server,
+     * rate-limit (429), and network errors, and when [listIsError] for a Yomitan source list, which a URL source
+     * mistaken for a "Custom URL (JSON)" one gets. A clip downloaded in the last [CACHE_MS] is not downloaded again.
      */
     private suspend fun download(url: String, term: String, reading: String, deadline: Deadline, listIsError: Boolean): AudioClip? {
         val key = "$term\n$reading\n$url"
@@ -646,7 +646,7 @@ class AudioFinder internal constructor(
             if (!LocalNetwork.isLoopbackUrl(url)) return null
         }
         val clip = execute(request(url).build(), deadline) { response ->
-            if (response.code >= 500) throw HttpStatusException(response.code)
+            if (response.code >= 500 || response.code == 429) throw HttpStatusException(response.code)
             if (!response.isSuccessful) return@execute null
             val contentType = response.header("Content-Type").orEmpty()
             if (contentType.startsWith("text/") || contentType.contains("json")) {

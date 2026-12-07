@@ -1054,6 +1054,6 @@
     <string name="dictionaries_download_source_label">ডাউনলোড উৎস</string>
     <string name="dictionaries_download_source_original">মূল উৎস</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">প্রথমে মূল সার্ভার থেকে ডাউনলোড করে এবং প্রয়োজনে Screenlate মিরর ব্যবহার করে।</string>
-    <string name="dictionaries_download_source_hint_screenlate">উপলব্ধ থাকলে Screenlate মিরর ব্যবহার করে; মিরর ছাড়া এন্ট্রি মূল সার্ভার থেকে ডাউনলোড হয়।</string>
+    <string name="dictionaries_download_source_hint_original">প্রথমে মূল সার্ভার থেকে ডাউনলোড; না পাওয়া গেলে Screenlate মিরর।</string>
+    <string name="dictionaries_download_source_hint_screenlate">আগে Screenlate মিরর থেকে ডাউনলোড — মূল উৎস অপ্রাপ্য বা ধীর হলে।</string>
 </resources>

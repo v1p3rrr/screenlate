@@ -1080,6 +1080,6 @@
     <string name="dictionaries_download_source_label">Zdroj stahování</string>
     <string name="dictionaries_download_source_original">Originál</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Nejprve stahuje z původního serveru a při nedostupnosti přepne na zrcadlo Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Používá zrcadla Screenlate, pokud jsou dostupná; položky bez zrcadla se stahují z původního serveru.</string>
+    <string name="dictionaries_download_source_hint_original">Stahování nejprve z původního serveru; při nedostupnosti ze zrcadla Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Stahování nejprve ze zrcadel Screenlate — při nedostupnosti či pomalosti původního zdroje.</string>
 </resources>

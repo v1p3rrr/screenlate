@@ -50,6 +50,7 @@ import com.vpr.screenlate.core.common.languageName
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.dictionaries.DictionaryLanguagesDialog
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
+import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import com.vpr.screenlate.dictionary.api.settings.LookupSettings
 import com.vpr.screenlate.overlay.install.InstallationStatus
 import com.vpr.screenlate.overlay.ui.Flags
@@ -190,7 +191,7 @@ fun LanguagesScreen(
     deletingDictionary?.let { dictionary ->
         ConfirmDelete(
             title = stringResource(R.string.dictionaries_delete_title),
-            text = stringResource(R.string.dictionaries_delete_message, dictionary.title),
+            text = stringResource(R.string.dictionaries_delete_message, dictionary.displayTitle()),
             onDelete = { viewModel.deleteDictionary(dictionary) },
             onDismiss = { deletingDictionary = null },
         )
@@ -393,7 +394,7 @@ private fun LeftoverCard(
                     HorizontalDivider()
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
-                            Text(dictionary.title, style = MaterialTheme.typography.bodyLarge)
+                            Text(dictionary.displayTitle(), style = MaterialTheme.typography.bodyLarge)
                             leftover.sizes[dictionary.id]?.let { Hint(Formatter.formatShortFileSize(context, it)) }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Hint(
