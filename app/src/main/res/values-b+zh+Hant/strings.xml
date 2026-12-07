@@ -203,6 +203,15 @@
     <string name="dictionaries_update">更新</string>
     <string name="dictionaries_update_all">全部更新</string>
     <string name="dictionaries_outdated_copy">已安裝舊版（%1$s），更新時將會取代。</string>
+    <string name="dictionaries_check_integrity">檢查完整性</string>
+    <string name="dictionaries_checking_integrity">正在檢查詞典完整性…</string>
+    <string name="dictionaries_integrity_ok">全部 %1$d 本詞典已通過驗證。</string>
+    <string name="dictionaries_integrity_sha_count">已通過 SHA-256 驗證：%1$d</string>
+    <string name="dictionaries_integrity_legacy_count">已通過結構驗證（已儲存雜湊）：%1$d</string>
+    <string name="dictionaries_integrity_damaged_title">檔案損毀或遺失（%1$d）：</string>
+    <string name="dictionaries_damaged_status">⚠ 檔案遺失或已損毀。</string>
+    <string name="dictionaries_repair">修復</string>
+    <string name="dictionaries_repair_all">全部修復</string>
     <string name="dictionaries_sort_by">依此詞典排序結果</string>
     <string name="bubble_title">懸浮球</string>
     <string name="bubble_aim">瞄準點</string>
@@ -1037,4 +1046,9 @@
     <string name="popup_font_script_only_gl">僅用於加利西亞語文字</string>
     <string name="popup_font_script_only_ur">僅用於烏爾都語文字</string>
     <string name="popup_font_script_only_sa">僅用於梵語文字</string>
+    <string name="dictionaries_download_source_label">下載來源</string>
+    <string name="dictionaries_download_source_original">原始來源</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">優先從原始伺服器下載，無法存取時自動切換至 Screenlate 鏡像。</string>
+    <string name="dictionaries_download_source_hint_screenlate">有鏡像時使用 Screenlate 鏡像；沒有鏡像的詞典仍從原始伺服器下載。</string>
 </resources>

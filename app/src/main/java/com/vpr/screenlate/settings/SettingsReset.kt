@@ -73,6 +73,7 @@ object SettingsKeys {
         "notification_permission_asked",
         "accessibility_agreed",
         "offline_mode",
+        "download_source",
     ) + BackupChoiceStore.KEYS
 
     /**

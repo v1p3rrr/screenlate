@@ -190,6 +190,14 @@ object SettingsIndex {
         ),
         SettingsIndexItem(
             page = SettingsPage.DICTIONARIES,
+            titleRes = R.string.dictionaries_download_source_label,
+            summaryRes = R.string.dictionaries_download_source_hint_original,
+            sectionRes = R.string.home_dictionaries_title,
+            iconRes = R.drawable.ic_library_books,
+            keywords = listOf("download source", "mirror", "screenlate", "original"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.DICTIONARIES,
             titleRes = R.string.dictionaries_sort_harmonic,
             summaryRes = R.string.dictionaries_sort_aggregate_hint,
             sectionRes = R.string.home_dictionaries_title,

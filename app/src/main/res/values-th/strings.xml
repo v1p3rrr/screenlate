@@ -195,6 +195,15 @@
     <string name="dictionaries_update">อัปเดต</string>
     <string name="dictionaries_update_all">อัปเดตทั้งหมด</string>
     <string name="dictionaries_outdated_copy">มีเวอร์ชันเก่ากว่าติดตั้งอยู่ (%1$s) การอัปเดตจะแทนที่เวอร์ชันเดิม</string>
+    <string name="dictionaries_check_integrity">ตรวจสอบความสมบูรณ์</string>
+    <string name="dictionaries_checking_integrity">กำลังตรวจสอบความสมบูรณ์ของพจนานุกรม…</string>
+    <string name="dictionaries_integrity_ok">พจนานุกรมทั้งหมด %1$d รายการผ่านการตรวจสอบแล้ว</string>
+    <string name="dictionaries_integrity_sha_count">ตรวจสอบด้วย SHA-256 แล้ว: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">ตรวจสอบโครงสร้างแล้ว (บันทึกแฮชแล้ว): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">ไฟล์เสียหายหรือขาดหาย (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ ไฟล์ขาดหายหรือเสียหาย</string>
+    <string name="dictionaries_repair">ซ่อมแซม</string>
+    <string name="dictionaries_repair_all">ซ่อมแซมทั้งหมด</string>
     <string name="dictionaries_sort_by">เรียงลำดับผลลัพธ์ตามพจนานุกรมนี้</string>
     <string name="bubble_title">ปุ่มลอย</string>
     <string name="bubble_aim">จุดเล็ง</string>
@@ -1029,4 +1038,9 @@
     <string name="popup_font_script_only_gl">เฉพาะข้อความภาษากาลิเซีย</string>
     <string name="popup_font_script_only_ur">เฉพาะข้อความภาษาอูรดู</string>
     <string name="popup_font_script_only_sa">เฉพาะข้อความภาษาสันสกฤต</string>
+    <string name="dictionaries_download_source_label">แหล่งดาวน์โหลด</string>
+    <string name="dictionaries_download_source_original">ต้นฉบับ</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">ดาวน์โหลดจากเซิร์ฟเวอร์ต้นฉบับก่อน และสลับไปใช้มิเรอร์ Screenlate หากจำเป็น</string>
+    <string name="dictionaries_download_source_hint_screenlate">ใช้มิเรอร์ Screenlate เมื่อมีให้ใช้ ส่วนรายการที่ไม่มีจะดาวน์โหลดจากต้นฉบับ</string>
 </resources>

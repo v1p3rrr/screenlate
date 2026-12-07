@@ -130,10 +130,18 @@ data class CatalogEntry(
     val requires: List<String> = emptyList(),
     val version: String? = null,
     val build: String? = null,
+    val mirrorUrl: String? = null,
+    val mirrorIndexUrl: String? = null,
+    val mirrorSha256: String? = null,
+    val mirrorRevision: String? = null,
+    val mirrorSize: Long = 0,
 ) {
     val category: CatalogCategory get() = declaredCategory ?: kind?.let(CatalogCategory::of) ?: CatalogCategory.MAIN
 
     val isModel: Boolean get() = category == CatalogCategory.OCR_MODEL
+
+    /** Whether a Screenlate-hosted mirror is configured for this entry. */
+    val hasMirror: Boolean get() = !mirrorUrl.isNullOrBlank()
 
     /** Whether the entry is one of [language]'s: by its own code for a model, by its dictionaries' code otherwise. */
     fun isFor(language: Language): Boolean = sourceLanguage == if (isModel) language.code else language.dictionaryCode
@@ -222,9 +230,10 @@ data class CatalogEntry(
      * forms of a dictionary ([BUILD_FORMS]) share its index URL; their title tells them apart ([isFormsOnly]).
      */
     fun matches(indexUrl: String?, title: String): Boolean =
-        isFormsOnly(title) == (build == BUILD_FORMS) &&
-            ((this.indexUrl != null && indexUrl == this.indexUrl) || installedTitle?.let(title::startsWith) == true ||
-                formerTitles.any(title::startsWith) || oldTitles.any { title == it || title.startsWith("$it [") })
+        formerTitles.any(title::startsWith) ||
+            (isFormsOnly(title) == (build == BUILD_FORMS) &&
+                ((this.indexUrl != null && indexUrl == this.indexUrl) || installedTitle?.let(title::startsWith) == true ||
+                    oldTitles.any { title == it || title.startsWith("$it [") }))
 
     /**
      * Whether this entry, the forms of a dictionary ([BUILD_FORMS]), is cut from [dictionary], an installed copy of the

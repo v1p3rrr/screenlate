@@ -136,6 +136,7 @@ object BackupPreferences {
         "theme_color_preset",
         "theme_color_custom",
         E_INK,
+        "download_source",
         "update_announce",
         LanguageProfiles.TURNED_ON.name,
         LanguageProfiles.ACTIVE.name,

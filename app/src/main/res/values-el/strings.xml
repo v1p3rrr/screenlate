@@ -197,6 +197,15 @@
     <string name="dictionaries_update">Ενημέρωση</string>
     <string name="dictionaries_update_all">Ενημέρωση όλων</string>
     <string name="dictionaries_outdated_copy">Υπάρχει παλαιότερη εγκατεστημένη έκδοση (%1$s)· η ενημέρωση θα την αντικαταστήσει.</string>
+    <string name="dictionaries_check_integrity">Έλεγχος ακεραιότητας</string>
+    <string name="dictionaries_checking_integrity">Έλεγχος ακεραιότητας λεξικών…</string>
+    <string name="dictionaries_integrity_ok">Και τα %1$d λεξικά πέρασαν τον έλεγχο.</string>
+    <string name="dictionaries_integrity_sha_count">Επαληθεύτηκαν με SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Επαληθεύτηκαν δομικά (αποθηκεύτηκαν κατακερματισμοί): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Κατεστραμμένα ή ελλιπή αρχεία (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Λείπουν αρχεία ή είναι κατεστραμμένα.</string>
+    <string name="dictionaries_repair">Επιδιόρθωση</string>
+    <string name="dictionaries_repair_all">Επιδιόρθωση όλων</string>
     <string name="dictionaries_sort_by">Ταξινόμηση αποτελεσμάτων βάσει αυτού του λεξικού</string>
     <string name="bubble_title">Φυσαλίδα</string>
     <string name="bubble_aim">Σημείο στόχευσης</string>
@@ -1042,4 +1051,9 @@
     <string name="popup_font_script_only_gl">Μόνο για γαλικιανό κείμενο</string>
     <string name="popup_font_script_only_ur">Μόνο για κείμενο Ούρντου</string>
     <string name="popup_font_script_only_sa">Μόνο για σανσκριτικό κείμενο</string>
+    <string name="dictionaries_download_source_label">Πηγή λήψης</string>
+    <string name="dictionaries_download_source_original">Αρχική</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Γίνεται λήψη πρώτα από τον αρχικό διακομιστή και εφεδρικά από το αντίγραφο του Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Χρησιμοποιεί αντίγραφα του Screenlate όπου υπάρχουν· όσα δεν έχουν γίνονται λήψη από τον αρχικό διακομιστή.</string>
 </resources>

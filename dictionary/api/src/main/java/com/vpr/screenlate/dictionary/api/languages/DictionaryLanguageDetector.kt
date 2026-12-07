@@ -21,7 +21,12 @@ data class DetectedLanguages(val source: String?, val target: String?)
  * Android's on-device language detection.
  */
 @Singleton
-class DictionaryLanguageDetector @Inject constructor(@ApplicationContext private val context: Context) {
+class DictionaryLanguageDetector internal constructor(
+    private val context: Context?,
+    @Suppress("UNUSED_PARAMETER") unused: Boolean = false,
+) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(context, false)
 
     suspend fun detect(sample: DictionarySample): DetectedLanguages = withContext(Dispatchers.Default) {
         DetectedLanguages(
@@ -33,7 +38,7 @@ class DictionaryLanguageDetector @Inject constructor(@ApplicationContext private
     /** The language of [text] when the system's detector is confident about it. */
     private fun identify(text: String): String? = runCatching {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@runCatching null
-        val classifier = context.getSystemService(TextClassificationManager::class.java)?.textClassifier
+        val classifier = context?.getSystemService(TextClassificationManager::class.java)?.textClassifier
             ?: return@runCatching null
         val result = classifier.detectLanguage(TextLanguage.Request.Builder(text).build())
         if (result.localeHypothesisCount == 0) return@runCatching null

@@ -345,4 +345,30 @@ class LanguageSetupTest {
             .containsExactly(queued, importing)
         assertThat(downloadsOf(setOf("en"), tasks, catalog, emptyList(), Language.JAPANESE)).isEmpty()
     }
+
+    @Test
+    fun `forms category item is not marked ownEdition when target matches source language`() {
+        val bin = CatalogEntry(
+            id = "bin-is-forms",
+            title = "BÍN is",
+            installedTitle = "BÍN is",
+            formerTitles = listOf("BÍN is (forms)"),
+            kind = DictionaryKind.TERM,
+            declaredCategory = CatalogCategory.FORMS,
+            sourceLanguage = "is",
+            targetLanguage = "is",
+            recommended = true,
+            downloadUrl = "https://example.org/bin-is-forms.zip",
+            downloadSize = 2_152_572,
+        )
+        val categories = setupCategories(
+            catalog = Catalog(listOf(bin), mandatory = mapOf("is" to setOf(CatalogCategory.MAIN, CatalogCategory.FORMS))),
+            language = Language.ICELANDIC,
+            glosses = listOf("en"),
+            installed = emptyList(),
+            mlKitReads = true,
+        )
+        val forms = categories.single { it.category == CatalogCategory.FORMS }
+        assertThat(forms.items.single { it.entry.id == "bin-is-forms" }.ownEdition).isFalse()
+    }
 }

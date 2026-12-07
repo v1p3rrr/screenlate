@@ -346,8 +346,10 @@ export function rebuild(document, generated) {
   const mandatory = Object.fromEntries(
     Object.entries(document.mandatory ?? {}).filter(([, categories]) => !categories.includes('FORMS')),
   );
-  for (const entry of generated) {
-    if (entry.template === TEMPLATE_FORMS) mandatory[entry.sourceLanguage] = ['MAIN', 'FORMS'];
+  for (const entry of [...manual, ...generated]) {
+    if (entry.template === TEMPLATE_FORMS || (entry.category === 'FORMS' && entry.recommended)) {
+      mandatory[entry.sourceLanguage] = ['MAIN', 'FORMS'];
+    }
   }
   return { ...document, mandatory, dictionaries: [...manual, ...generated] };
 }

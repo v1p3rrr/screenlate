@@ -27,18 +27,22 @@
 
 #include <glaze/glaze.hpp>
 #include <utf8.h>
+#include <zstd.h>
 
 #include "form_of.hpp"
+#include "hash/hash.hpp"
 #include "hoshidicts/deinflector.hpp"
 #include "hoshidicts/importer.hpp"
 #include "hoshidicts/lookup.hpp"
 #include "hoshidicts/query.hpp"
 #include "japanese_lookup.hpp"
+#include "json/yomitan_parser.hpp"
 #include "language/archive_split.hpp"
 #include "language/candidate_lookup.hpp"
 #include "language/form_of_table.hpp"
 #include "language/headword_list.hpp"
 #include "language/yomitan_language.hpp"
+#include "memory/memory.hpp"
 
 // glaze reflection needs types with linkage, so this is a named namespace.
 namespace screenlate_jni {
@@ -336,6 +340,72 @@ ImportResult import_forms_only(const screenlate_language::ArchiveSplit& split, c
   return result;
 }
 
+bool verify_directory(const std::filesystem::path& path) {
+  std::ifstream index_file(path / "index.json", std::ios::binary);
+  if (!index_file) return false;
+  std::string buf(std::istreambuf_iterator<char>(index_file), {});
+  Summary summary;
+  if (glz::read<glz::opts{.error_on_unknown_keys = false}>(summary, buf) || summary.title.empty()) return false;
+
+  int version = 0;
+  for (int v = 4; v >= 1; v--) {
+    if (std::filesystem::is_regular_file(path / (".hoshidicts_" + std::to_string(v)))) {
+      version = v;
+      break;
+    }
+  }
+  if (version == 0) {
+    try {
+      auto table = screenlate_language::FormOfTable::open(path / kFormOfTable);
+      if (!table) return false;
+      screenlate_language::HeadwordList::open(path / kHeadwordList);
+      return true;
+    } catch (const std::exception&) {
+      return false;
+    }
+  }
+  memory::mapped_file hash_file = memory::map_rd(path / "hash.table");
+  if (!hash_file) return false;
+  hash::linear table;
+  const bool table_ok = table.load(hash_file.data, hash_file.size);
+  memory::unmap(hash_file);
+  if (!table_ok) return false;
+
+  memory::mapped_file bloom_file = memory::map_rd(path / "bloom.filter");
+  if (!bloom_file) return false;
+  hash::bloom bloom;
+  const bool bloom_ok = bloom.load(bloom_file.data, bloom_file.size);
+  memory::unmap(bloom_file);
+  if (!bloom_ok) return false;
+
+  memory::mapped_file blobs_file = memory::map_rd(path / "blobs.bin");
+  const bool blobs_ok = static_cast<bool>(blobs_file) && blobs_file.size > 0;
+  memory::unmap(blobs_file);
+  if (!blobs_ok) return false;
+
+  if (std::filesystem::exists(path / "media.bin")) {
+    memory::mapped_file media_idx = memory::map_rd(path / "media.idx");
+    const bool idx_ok = static_cast<bool>(media_idx) && media_idx.size > 0;
+    memory::unmap(media_idx);
+    if (!idx_ok) return false;
+  }
+  if (version >= 4) {
+    std::ifstream dict_file(path / "dict.zstd", std::ios::binary);
+    if (!dict_file) return false;
+    const std::string blob(std::istreambuf_iterator<char>(dict_file), {});
+    ZSTD_DDict* zdict = ZSTD_createDDict(blob.data(), blob.size());
+    if (zdict == nullptr) return false;
+    ZSTD_freeDDict(zdict);
+  }
+  try {
+    screenlate_language::FormOfTable::open(path / kFormOfTable);
+    screenlate_language::HeadwordList::open(path / kHeadwordList);
+  } catch (const std::exception&) {
+    return false;
+  }
+  return true;
+}
+
 }  // namespace screenlate_jni
 
 using namespace screenlate_jni;
@@ -567,6 +637,16 @@ JNIEXPORT jbyteArray JNICALL Java_com_vpr_screenlate_dictionary_engine_hoshidict
   } catch (const std::exception& e) {
     throw_runtime(env, e.what());
     return nullptr;
+  }
+}
+
+JNIEXPORT jboolean JNICALL Java_com_vpr_screenlate_dictionary_engine_hoshidicts_HoshidictsNative_verify(
+    JNIEnv* env, jobject, jbyteArray directory) {
+  try {
+    const std::filesystem::path path(to_string(env, directory));
+    return verify_directory(path) ? JNI_TRUE : JNI_FALSE;
+  } catch (const std::exception&) {
+    return JNI_FALSE;
   }
 }
 

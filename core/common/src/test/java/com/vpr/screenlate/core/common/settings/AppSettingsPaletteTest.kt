@@ -98,4 +98,13 @@ class AppSettingsPaletteTest {
         assertThat(config.useSystemWallpaper).isTrue()
         assertThat(repository.appColors.first()).isEqualTo(AppColors.SYSTEM)
     }
+
+    @Test
+    fun `download source defaults to original first and persists switch`() = runTest {
+        val repository = AppSettingsRepository(MemoryDataStore())
+        assertThat(repository.downloadSource.first()).isEqualTo(DownloadSourcePreference.ORIGINAL_FIRST)
+
+        repository.setDownloadSource(DownloadSourcePreference.SCREENLATE_FIRST)
+        assertThat(repository.downloadSource.first()).isEqualTo(DownloadSourcePreference.SCREENLATE_FIRST)
+    }
 }

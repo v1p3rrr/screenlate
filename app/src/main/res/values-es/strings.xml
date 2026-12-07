@@ -207,6 +207,15 @@
     <string name="dictionaries_update">Actualizar</string>
     <string name="dictionaries_update_all">Actualizar todo</string>
     <string name="dictionaries_outdated_copy">Hay una versión anterior instalada (%1$s); al actualizar se reemplazará.</string>
+    <string name="dictionaries_check_integrity">Comprobar integridad</string>
+    <string name="dictionaries_checking_integrity">Comprobando integridad de los diccionarios…</string>
+    <string name="dictionaries_integrity_ok">Los %1$d diccionarios pasaron la verificación.</string>
+    <string name="dictionaries_integrity_sha_count">Verificados por SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Verificados estructuralmente (resúmenes guardados): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Archivos dañados o faltantes (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Faltan archivos o están dañados.</string>
+    <string name="dictionaries_repair">Reparar</string>
+    <string name="dictionaries_repair_all">Reparar todo</string>
     <string name="dictionaries_sort_by">Ordenar resultados según este diccionario</string>
     <string name="bubble_title">Burbuja</string>
     <string name="bubble_aim">Punto de mira</string>
@@ -1063,4 +1072,9 @@
     <string name="popup_font_script_only_gl">Solo para texto en gallego</string>
     <string name="popup_font_script_only_ur">Solo para texto en urdu</string>
     <string name="popup_font_script_only_sa">Solo para texto en sánscrito</string>
+    <string name="dictionaries_download_source_label">Origen de descarga</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Descarga primero desde el servidor original y usa el espejo de Screenlate como respaldo.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Usa espejos de Screenlate cuando están disponibles; los demás descargan desde el servidor original.</string>
 </resources>

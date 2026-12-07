@@ -20,31 +20,89 @@ internal class ResumableDownload(private val client: OkHttpClient) {
     class FinalStatusException(val code: Int) : IOException("HTTP $code")
 
     /**
-     * Downloads [url] into [file], continuing what it holds; [progress] gets the bytes in the file and the total, -1
-     * when unknown. Throws [IOException] when the download breaks off; what arrived stays for the next call.
+     * Downloads [url] into [file], continuing what it holds when [sourceKey] matches (or verified byte identity holds);
+     * [progress] gets the bytes in the file and the total, -1 when unknown. Throws [IOException] when the download
+     * breaks off or integrity fails.
      */
-    suspend fun fetch(url: String, file: File, sidecar: File, progress: suspend (Long, Long) -> Unit) {
-        if (isComplete(file, sidecar)) return
-        val validator = readValidator(sidecar)
+    suspend fun fetch(
+        url: String,
+        file: File,
+        sidecar: File,
+        progress: suspend (Long, Long) -> Unit,
+    ) = fetch(url, file, sidecar, sourceKey = url, expectedSha256 = null, expectedSize = null, progress = progress)
+
+    suspend fun fetch(
+        url: String,
+        file: File,
+        sidecar: File,
+        sourceKey: String,
+        expectedSha256: String?,
+        expectedSize: Long?,
+        progress: suspend (Long, Long) -> Unit,
+    ) {
+        val state = readState(sidecar)
+        var crossSource = false
+        if (state.sourceKey == null) {
+            // Legacy sidecars from older builds never wrote sourceKey and only came from original URLs.
+            if (file.exists() && sourceKey.startsWith("MIRROR:")) {
+                file.delete()
+                sidecar.delete()
+            }
+        } else if (state.sourceKey != sourceKey) {
+            val verifiedSameBytes = expectedSha256 != null &&
+                expectedSha256.equals(state.expectedSha256, ignoreCase = true) &&
+                file.exists()
+            if (verifiedSameBytes) {
+                crossSource = true
+            } else {
+                file.delete()
+                sidecar.delete()
+            }
+        }
+        if (isComplete(file, sidecar)) {
+            if (matchesTarget(file, expectedSize, expectedSha256)) return
+            file.delete()
+            sidecar.delete()
+        }
+        val validator = if (crossSource) null else readValidator(sidecar)
         val existing = if (file.exists()) file.length() else 0L
-        if (existing > 0 && validator != null) {
-            val request = Request.Builder().url(url).header("Range", "bytes=$existing-").header("If-Range", validator).build()
+        if (existing > 0 && (validator != null || crossSource)) {
+            val requestBuilder = Request.Builder().url(url).header("Range", "bytes=$existing-")
+            if (validator != null) requestBuilder.header("If-Range", validator)
+            val request = requestBuilder.build()
+            var resumedOk = false
             client.newCall(request).execute().use { response ->
                 // 416: the range is past the end, e.g. the file got shorter; anything else unexpected starts over too.
                 if (response.code == HTTP_PARTIAL && contentRangeStart(response.header("Content-Range")) == existing) {
-                    write(response, file, sidecar, append = true, existing, progress)
-                    return
+                    write(response, file, sidecar, append = true, existing, sourceKey, expectedSha256, validator, progress)
+                    resumedOk = true
+                } else if (response.code == HTTP_OK) {
+                    write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, progress)
+                    resumedOk = true
+                } else if (response.code != HTTP_RANGE_NOT_SATISFIABLE) {
+                    check(response)
                 }
-                if (response.code == HTTP_OK) {
-                    write(response, file, sidecar, append = false, 0L, progress)
-                    return
-                }
-                if (response.code != HTTP_RANGE_NOT_SATISFIABLE && response.code != HTTP_PARTIAL) check(response)
+            }
+            if (resumedOk) {
+                if (matchesTarget(file, expectedSize, expectedSha256)) return
+                // Partial splice disagreed with the expected checksum or length; restart once cleanly.
+                file.delete()
+                sidecar.delete()
             }
         }
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             check(response)
-            write(response, file, sidecar, append = false, 0L, progress)
+            write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, progress)
+        }
+        if (!matchesTarget(file, expectedSize, expectedSha256)) {
+            val mismatch = if (expectedSize != null && expectedSize > 0 && file.length() != expectedSize) {
+                "The downloaded file size (${file.length()}) does not match expected $expectedSize bytes"
+            } else {
+                "The downloaded file does not match its checksum"
+            }
+            file.delete()
+            sidecar.delete()
+            throw IOException(mismatch)
         }
     }
 
@@ -61,6 +119,9 @@ internal class ResumableDownload(private val client: OkHttpClient) {
         sidecar: File,
         append: Boolean,
         start: Long,
+        sourceKey: String,
+        expectedSha256: String?,
+        previousValidator: String?,
         progress: suspend (Long, Long) -> Unit,
     ) {
         val body = response.body
@@ -69,8 +130,9 @@ internal class ResumableDownload(private val client: OkHttpClient) {
         } else {
             body.contentLength()
         }
+        val activeValidator = validatorOf(response) ?: previousValidator.orEmpty()
         // Written before the body, so that a download cut short by the app dying can continue.
-        if (!append) sidecar.writeText(validatorOf(response).orEmpty())
+        writeState(sidecar, activeValidator, complete = false, sourceKey, expectedSha256)
         var copied = start
         body.byteStream().use { input ->
             FileOutputStream(file, append).use { output ->
@@ -88,8 +150,15 @@ internal class ResumableDownload(private val client: OkHttpClient) {
             }
         }
         if (total >= 0 && copied != total) throw IOException("Download ended at $copied of $total bytes")
-        sidecar.writeText(readValidator(sidecar).orEmpty() + "\n" + COMPLETE)
+        writeState(sidecar, activeValidator, complete = true, sourceKey, expectedSha256)
     }
+
+    private data class SidecarState(
+        val validator: String? = null,
+        val complete: Boolean = false,
+        val sourceKey: String? = null,
+        val expectedSha256: String? = null,
+    )
 
     companion object {
         private const val HTTP_OK = 200
@@ -100,6 +169,40 @@ internal class ResumableDownload(private val client: OkHttpClient) {
         /** Whether [file] holds a download that finished. */
         fun isComplete(file: File, sidecar: File): Boolean =
             file.exists() && sidecar.exists() && sidecar.readLines().getOrNull(1) == COMPLETE
+
+        private fun readState(sidecar: File): SidecarState {
+            if (!sidecar.exists()) return SidecarState()
+            val lines = sidecar.readLines()
+            return SidecarState(
+                validator = lines.getOrNull(0)?.takeIf { it.isNotBlank() },
+                complete = lines.getOrNull(1) == COMPLETE,
+                sourceKey = lines.getOrNull(2)?.takeIf { it.isNotBlank() },
+                expectedSha256 = lines.getOrNull(3)?.takeIf { it.isNotBlank() },
+            )
+        }
+
+        private fun writeState(
+            sidecar: File,
+            validator: String,
+            complete: Boolean,
+            sourceKey: String,
+            expectedSha256: String?,
+        ) {
+            sidecar.writeText(
+                listOf(
+                    validator,
+                    if (complete) COMPLETE else "",
+                    sourceKey,
+                    expectedSha256.orEmpty(),
+                ).joinToString("\n"),
+            )
+        }
+
+        private fun matchesTarget(file: File, expectedSize: Long?, expectedSha256: String?): Boolean {
+            if (expectedSize != null && expectedSize > 0 && file.length() != expectedSize) return false
+            if (expectedSha256 != null && !WordfreqDictionary.hasChecksum(file, expectedSha256)) return false
+            return true
+        }
 
         private fun readValidator(sidecar: File): String? =
             sidecar.takeIf { it.exists() }?.readLines()?.firstOrNull()?.takeIf { it.isNotBlank() }

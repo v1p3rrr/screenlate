@@ -72,9 +72,9 @@ GENDERED = {"n", "name", ""}
 
 #: Languages of FreeDict file names (ISO 639-3) as the app's codes, for files whose text names none.
 LANGUAGES = {
-    "dan": "da", "deu": "de", "eng": "en", "epo": "eo", "fra": "fr", "ita": "it", "jpn": "ja", "kor": "ko",
-    "nld": "nl", "nor": "no", "pol": "pl", "por": "pt", "rus": "ru", "slv": "sl", "spa": "es", "swe": "sv",
-    "tur": "tr", "vie": "vi", "zho": "zh",
+    "afr": "af", "cat": "ca", "dan": "da", "deu": "de", "eng": "en", "epo": "eo", "fra": "fr", "ita": "it",
+    "jpn": "ja", "kor": "ko", "nld": "nl", "nor": "no", "pol": "pl", "por": "pt", "rus": "ru", "slv": "sl",
+    "spa": "es", "swe": "sv", "tur": "tr", "vie": "vi", "zho": "zh",
 }
 
 #: Parts of speech that Yomitan's deinflection rules know, under the condition names they use.
@@ -285,10 +285,31 @@ def build(header, source, target, rows):
     pair = f"{source}-{target}"
     if header["wikdict"]:
         author = ", ".join(f"{name} (WikDict)" for name in header["authors"] or ["Karl Bartel"])
-        made = "translations from Wiktionary by WikDict, distributed by FreeDict"
+        made = "translations from Wiktionary via DBnary and WikDict, distributed by FreeDict"
+        changes = "Converted to Yomitan JSON format by Screenlate (usage examples omitted; definitions cleaned)."
+        extra = (
+            f" Base data from Wiktionary.org (https://www.wiktionary.org/) via DBnary "
+            f"(http://kaiko.getalp.org/about-dbnary/) and WikDict (https://www.wikdict.com/). "
+            f"FreeDict edition {header['edition']}."
+        )
     else:
         author = ", ".join(header["authors"])
         made = "distributed by FreeDict"
+        changes = "Converted to Yomitan JSON format by Screenlate (usage examples omitted)."
+        extra = ""
+        if "gpl" in (header["license"] + " " + header["license_url"]).lower():
+            extra = (
+                " Distributed WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or "
+                "FITNESS FOR A PARTICULAR PURPOSE. Corresponding source (FreeDict source archive and Screenlate "
+                "converter) is provided alongside this distribution."
+            )
+        elif pair == "eo-en":
+            extra = (
+                f" Original source: ESPDIC by Paul Denisowski "
+                f"(http://www.denisowski.org/Esperanto/ESPDIC/espdic_readme.htm), FreeDict edition "
+                f"{header['edition']} (https://freedict.org/)."
+            )
+    attribution = " ".join(part for part in (header["license"], header["license_url"]) if part).strip() + extra
     index = {
         "title": f"FreeDict {pair}",
         "format": 3,
@@ -296,8 +317,8 @@ def build(header, source, target, rows):
         "sequenced": True,
         "author": ", ".join(filter(None, [author, "FreeDict"])),
         "url": "https://freedict.org/",
-        "description": f"{header['title']}: {made}. Converted for Yomitan by Screenlate.",
-        "attribution": f"{header['license']} {header['license_url']}".strip(),
+        "description": f"{header['title']}: {made}. {changes}",
+        "attribution": attribution,
         "sourceLanguage": source,
         "targetLanguage": target,
     }
@@ -320,8 +341,12 @@ def build(header, source, target, rows):
 def write_zip(files, out):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, value in files.items():
-            archive.writestr(name, json.dumps(value, ensure_ascii=False, separators=(",", ":")))
-        archive.writestr("styles.css", STYLES)
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+        info = zipfile.ZipInfo("styles.css", date_time=(1980, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        archive.writestr(info, STYLES)
 
 
 def main(argv=None):

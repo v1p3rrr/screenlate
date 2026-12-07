@@ -203,6 +203,15 @@
     <string name="dictionaries_update">Cập nhật</string>
     <string name="dictionaries_update_all">Cập nhật tất cả</string>
     <string name="dictionaries_outdated_copy">Đã cài phiên bản cũ hơn (%1$s); cập nhật sẽ thay thế bản này.</string>
+    <string name="dictionaries_check_integrity">Kiểm tra tính toàn vẹn</string>
+    <string name="dictionaries_checking_integrity">Đang kiểm tra tính toàn vẹn của từ điển…</string>
+    <string name="dictionaries_integrity_ok">Tất cả %1$d từ điển đã đạt kiểm tra.</string>
+    <string name="dictionaries_integrity_sha_count">Đã xác minh bằng SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Đã xác minh cấu trúc (đã lưu mã băm): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Tệp bị hỏng hoặc thiếu (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Tệp bị thiếu hoặc bị hỏng.</string>
+    <string name="dictionaries_repair">Sửa chữa</string>
+    <string name="dictionaries_repair_all">Sửa tất cả</string>
     <string name="dictionaries_sort_by">Sắp xếp kết quả theo từ điển này</string>
     <string name="bubble_title">Bong bóng</string>
     <string name="bubble_aim">Điểm ngắm</string>
@@ -1037,4 +1046,9 @@
     <string name="popup_font_script_only_gl">Chỉ dành cho văn bản tiếng Galicia</string>
     <string name="popup_font_script_only_ur">Chỉ dành cho văn bản tiếng Urdu</string>
     <string name="popup_font_script_only_sa">Chỉ dành cho văn bản tiếng Phạn</string>
+    <string name="dictionaries_download_source_label">Nguồn tải xuống</string>
+    <string name="dictionaries_download_source_original">Bản gốc</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Tải từ máy chủ gốc trước và chuyển sang bản sao Screenlate khi cần.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Dùng bản sao Screenlate nếu có; các mục không có bản sao vẫn tải từ máy chủ gốc.</string>
 </resources>

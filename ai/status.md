@@ -1,5 +1,57 @@
 # Status
 
+## Pass 2 review fixes, dictionary integrity (Stage 5) & monthly catalog link check (`codex/download-hosting-archive`, 2026-12-07)
+
+- **Pass 2 code-review fixes:**
+  - Preserved `KEY_EXPECTED_REVISION` in `DictionaryImports.RESUME_KEYS` while keeping `KEY_ROUTE`, `KEY_EXPECTED_SHA256`, and `KEY_EXPECTED_SIZE` clear across resumes; cleared mirror-pinned checksum/size on `originalRoute` when toggling a mirror-queued `resolveLatest` download to `ORIGINAL_FIRST` (`DownloadRouting.kt`).
+  - Allowed explicit `formerTitles` matches across the `formsOnly` title boundary in `CatalogEntry.matches` (`bin-is-forms` now matches `"BÍN is (forms)"`) and scoped `LanguageSetup.ownEdition` to `CatalogCategory.MAIN`.
+  - Fixed `mueller_yomitan.py` `restore_russian_stress` to preserve capitalized proper nouns inside unaccented parenthetical remarks and common country/region names, rebuilt `mueller7-en-ru.zip` (`3,421,017` B, SHA-256 `3d3ceb2b130772763d556c403f88cfe346759b55694b318d06a98773c66b1747`, 45,984 entries), published archive + `mueller_yomitan.py` to `vprlol/screenlate-dictionaries` (`9a686447db65df1c1ce689374a731e3064aa3296`), and updated `dictionaries-v2.json` and `ai/notes/hosting-files.md`.
+- **Stage 5 — Dictionary integrity & recovery:**
+  - Added per-directory `integrity.json` baselines + `.integrity_failed` marker in `DictionaryIntegrity.kt` (`DictionaryStorage`, `DictionaryRepository`, `DictionaryRepair`), `DictionaryEngine.verifyStructure`, and JNI `HoshidictsNative.verify` (`verify_directory` in `jni_bridge.cpp`, version-aware `HoshidictsEngine.isComplete`). New imports verify structure and write SHA-256 baselines before replacing prior copies; pre-existing legacy installs pass full structural validation and automatically save SHA-256 baselines on pass; broken dictionaries are isolated from `load()` while healthy dictionaries keep running.
+  - Added manual **Check integrity** button, `IntegrityCheckCard`, per-card damaged banner and repair actions on `DictionariesScreen` / `DictionariesViewModel` across all 27 `strings.xml` locales, plus unit (`DictionaryIntegrityTest`, `UpdateCheckTest`) and instrumentation (`LanguageLookupTest`) coverage (`DIC57`).
+- **Monthly catalog URL reachability check:**
+  - Added `scripts/catalog/check-links.mjs` (deduplicated `HEAD` + 1-byte `Range` GET checks across `dictionaries-v2.json` and `fonts/catalog.json`, optional `--verify-sha256`), unit tests in `scripts/catalog/check-links.test.mjs`, and `.github/workflows/catalog-links.yml` (`cron: '0 6 1 * *'` + `workflow_dispatch`), plus updated `docs/usage.md`, `docs/development.md`, `ai/backlog.md`, and `ai/plans/2026-12-05-download-hosting-and-offline-audio.md`.
+- **Verification (branch uncommitted):**
+  - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease` -> `BUILD SUCCESSFUL` (`2,324` JUnit total: `2,319` passed, `5` skipped, `0` failed, `0` errors).
+  - `node --test scripts/catalog/generate.test.mjs scripts/catalog/check-links.test.mjs` -> `13/13` pass; `npm --prefix scripts/page-tests test` -> `200/200` pass; `python -m unittest discover -s scripts/mueller` -> `4/4` pass.
+  - `Screenlate_API30_glide`: `LanguageLookupTest` (`cutTableFailsTheCompletenessCheck`, `missingOrDamagedEngineFilesFailStructuralVerification`) 2/2 pass; 1st manual check baselined 15 legacy dictionaries (`Проверено структурно (хэши сохранены): 15`), 2nd verified 15/15 by SHA-256, 1-byte same-size `blobs.bin` edit to `Monier-Williams sa-en` caught on card & Home and repaired cleanly to 15/15 SHA-256 pass.
+
+## Hosted dictionaries Batch 2, 15 mirrors & download routing (`codex/download-hosting-archive`, 2026-12-07)
+
+- **Converters & new Batch 2 dictionaries:**
+  - Fixed `panlex_yomitan.py` `VARIETIES` for Cyrillic Tatar (`tat-001`), added Tatar/Bashkir and Afrikaans/Catalan/Danish/Norwegian unit tests (`unittest`: `panlex` 16, `freedict` 18).
+  - Implemented and unit-tested 4 new converters: `scripts/bin/bin_yomitan.py` (3/3), `scripts/mueller/mueller_yomitan.py` (3/3), `scripts/zaliznyak/zaliznyak_yomitan.py` (2/2), and `scripts/monier_williams/monier_williams_yomitan.py` (2/2), plus updated `scripts/catalog/generate.mjs` (11/11) so manual `FORMS` entries with `recommended: true` populate `mandatory`.
+  - Built all 12 Batch 2 ZIPs (`freedict-af-en`, `freedict-cat-rus`, `wikdict-da-ru`, `wikdict-no-ru`, `panlex-{tt,ba}-{en,ru}`, `bin-is-forms`, `mueller7-en-ru`, `openrussian-zaliznyak-ru`, `monier-williams-sa-en`), verified `testzip()` & deterministic output, synced into `dictionary-archive/sources/manifest.tsv`.
+- **Hugging Face Batch 2 + 15 upstream mirrors (`vprlol/screenlate-dictionaries` `805082d9119299426351936e5dd6960214110044`):**
+  - Published all 28 converted dictionary ZIPs + 15 mirrors (`jiten-global` `26-12-06` + `jiten-global-index.json` + 14 Leipzig `.tar.gz` corpora matching catalog SHA-256) + sidecar notices/licenses and GPL source packages (`freedict-sl-en`, `freedict-af-en`, `mueller`). Verified anonymous HTTP 200 downloads, SHA-256 checksums, `cdn-lfs-us-1.hf.co` CDN redirect host, and HTTP 206 `Range` resume.
+- **Stage 3 Download Routing & UI (`core:common`, `dictionary:api`, `app`):**
+  - Added `DownloadSourcePreference` (`ORIGINAL_FIRST` default, `SCREENLATE_FIRST`) in `AppSettingsRepository`, mirror metadata (`mirrorUrl`, `mirrorIndexUrl`, `mirrorSha256`, `mirrorRevision`, `mirrorSize`) on `CatalogEntry`, `DownloadRouting.kt` (`planDownloadRoutes`, `RevisionOrder`, `ScreenlateRoutePolicy`; enforces `expectedSize` only alongside a verified `sha256` or explicit `mirrorSize`), `ResumableDownload` source-identity sidecar + verified-hash/size enforcement, `DictionaryUpdates` / `RoutedUpdateChecker`, `DictionaryImportWorker` routed execution & online fallback, and `DownloadSourceCard` above catalog downloads on `DictionariesScreen` with strings across all 27 locales (`TranslationsTest`).
+  - Updated `dictionaries-v2.json` (`1,146` entries: all 12 new Batch 2 entries, `mandatory["is"] = ["MAIN", "FORMS"]`, and all 15 mirror configurations), `CatalogFileTest.kt`, `NOTICE`, `docs/usage.md`, `ai/notes/hosting-files.md`, `ai/backlog.md`, `ai/test-model.md` (`DIC55`, `DIC56`), and deleted the 5 temporary 2026-12-06 research notes (`ai/notes/*-2026-12-06*`).
+  - Verified on `Screenlate_API30_glide` emulator (`catalog-v2.json` staged with `chmod 444`, restored to `chmod 600` afterward): toggled `Download source` to `Screenlate`, downloaded & looked up `OpenRussian Zaliznyak` (`рука́`, `за́мок`/`замо́к` with `wordfreq ru` sort preserved), `Jiten` from HF mirror (`mirrors/jiten/26-12-06/jiten-global.zip`), `Mueller 7 en-ru` (`shop` IPA + `go shopping`, `abandon`), `BÍN is` mandatory forms (`skildi` → `skilja`/`skjöldur`, `handar` → `hönd`), `Monier-Williams sa-en` (`योग`, `अकार`), and fixed/re-verified upstream `Kanjium Pitch Accents` download after catching approximate `downloadSize` enforcement.
+- **Post-review fix pass (`49d010131a6184e9f3d18de57c85918c94909258`, 2026-12-07):**
+  - **Routing & resume (`dictionary:api`):** Replaced network interceptor with `followRedirects(false)` + pre-connect application interceptor (`ScreenlateRoutePolicy`, supporting IPv6 `::1` & port 443 check); stopped swallowing `RouteViolationException` on moved `indexUrl` hops (`fetchRemoteIndex`, `IndexMoves.follow`); fixed `networkLost(0L)` (`isNetworkLost`); hardened `ResumableDownload` (case-insensitive SHA-256 comparison, legacy 1-line sidecar discard on mirror, no cross-host `If-Range`, always update sidecar on append); dropped stale route/pin keys from `RESUME_KEYS`, cleared `mirrorRouteOf` `expectedRevision` on fresh installs, guarded `checkMirror` size check by `sha != null`, fixed `DictionaryUpdates.check()` offline check (`offlineMode.first()`), hardened `RevisionOrder` separator & suffix-extension handling, and removed dead code.
+  - **UI, settings & translations (`app`):** Cleared stale `updateCheck` on `setDownloadSource` change, renamed `DownloadSourceSection`, wired `download_source` into `SettingsKeys.globalOnly`, `BackupPreferences.general`, and `SettingsIndex`, and polished `pl`/`bn`/`de`/`iw`/`fa` localization strings.
+  - **Converters & HF republish:** Fixed Mueller `Ё`/`ё` double stress, capitalized initial + later-stress words, single initial-vowel lowercase stress, Cyrillic `а>`/`б>` subsenses, tar error handling, CSS opacity, and stale docs; added Monier-Williams SLP1 `L -> ळ`/`ḻ`, `<chg>`/`<br/>`/residual tag stripping, multi-hop `Lbody`, and CSS opacity; renamed Zaliznyak to `Zaliznyak (gramdict)` with root `dictionary/` ZIP matching and empty-rows guard; normalized BÍN UTF-8-SIG/strip/sorted targets and removed `"build": "forms"` from `bin-is-forms` (`installedTitle: "BÍN is"`, `formerTitles: ["BÍN is (forms)"]`); fixed FreeDict `"gpl"` license header check. Rebuilt & published updated ZIPs + `mueller_yomitan.py` + `SHA256SUMS.txt` + `README.md` at `49d010131a6184e9f3d18de57c85918c94909258`, updated `NOTICE`, removed dangling links to deleted `*-2026-12-06*.md` notes, strengthened `CatalogFileTest`, and normalized LF line endings. No git commit made yet.
+
+## Hosted dictionaries publication & app catalog integration (`codex/download-hosting-archive`, 2026-12-06)
+
+- **Converter updates (`scripts/{freedict,openrussian,monwn,panlex}`):** Fixed deterministic `ZipInfo` timestamps (`1980-01-01`), added explicit license links, attribution notices, and change descriptions, and fixed PanLex's broken `panlex.org/license` reference to point to CC0 1.0 with an archived snapshot note (`unittest`: 17 + 11 + 10 + 15 = 53 tests pass). Rebuilt all 16 ZIPs deterministically and synced copies + `manifest.tsv` into local `dictionary-archive/sources/`.
+- **Hugging Face publication (`vprlol/screenlate-dictionaries`):** Uploaded the 16 converted dictionary ZIPs, dataset card `README.md`, `NOTICE.md`, per-group `LICENSE*`/`NOTICE.txt` sidecars, GPL Corresponding Source (`dictionaries/freedict-sl-en/source/`), and `SHA256SUMS.txt` at commit `25fc84e8a93726a7077e4f34ce51f91d84c590be`. Verified anonymous full downloads, SHA-256 checksums, and HTTP 206 `Range`/`If-Range` resume.
+- **App catalog & download integrity (`dictionary:api`):**
+  - Added templates (`openrussian`, `freedict`, `panlex`) and all 16 entries to `dictionaries-v2.json` pinned to commit `25fc84e8a93726a7077e4f34ce51f91d84c590be` with `sha256`, `downloadSize`, `installedTitle`, `license`, `homepage`, and 14-locale titles/descriptions. Marked `openrussian-ru-en`, `openrussian-ru-de`, `monwn-mn-en`, `panlex-ky-en`, and `panlex-ky-ru` as `recommended: true` (clearing `recommended` on the 5 corresponding `wiktionary-*` pairs per `generate.mjs` / `CatalogFileTest`); kept FreeDict/WikDict `*->ru`, `espdic-eo-en`, `freedict-sl-en`, and `panlex-kk-*` unticked.
+  - Added `pinnedDownloadSha256` and `requireDownloadChecksum` in `DictionaryImportWorker.kt` so catalog ZIP downloads without `indexUrl` verify SHA-256 before import (and discard partial/corrupt files on mismatch), plus unit tests in `DictionaryImportsTest.kt` and `CatalogFileTest.kt`. Updated `ai/notes/hosting-files.md` and `ai/test-model.md` (`DIC55`).
+- **Verification (`Screenlate_API30_glide` emulator + CI gates):**
+  - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease` passed (`BUILD SUCCESSFUL`; 2,298 unit tests passed, 5 skipped, 0 failed).
+  - `node --test scripts/catalog/generate.test.mjs` (11/11 pass) and `npm --prefix scripts/page-tests test` (200/200 pass).
+  - Emulator (`Screenlate_API30_glide`, API 30, staged new `catalog-v2.json`): verified `MonWN (mn–en)` and `OpenRussian (ru–en)` appear ticked on Language Setup, downloaded both from Hugging Face (`713 KB` and `7,032 KB`), imported with `mediaCount = 0` (`24,590` and `486,805` terms), verified attribution on Dictionaries, and verified popup lookups (`хүн`, `домо́й`, `домы́ть`) via `mn-sample.png` and `ru-sample.png`.
+  - No git commit made yet; licensing/hosting research files remain uncommitted (`ai/notes/*research*`, `archive-*`, `dictionary-license-catalog*`).
+  - Note: `Pixel_10_Pro.avd` failed to boot with `userdata-qemu.img.qcow2: qcow2: Image is corrupt`.
+
+## Dictionary license and hosting research (2026-12-06)
+
+- Inventoried 796 catalog records against main commit 51d044ad (temporary per-file research notes deleted per owner request after Batch 1/Batch 2 publication).
+
+
 ## Language list ordering & search (`main`, 2026-12-05)
 
 - Added shared `LanguageOrder` and `LanguagePickerWidgets` (`LanguageSearchField`, `LanguageSectionHeading`) unifying language ordering and filtering on both `FirstRunScreen` and `LanguagesScreen` ("Not enabled").
@@ -3360,3 +3412,22 @@ it runs only against com.vpr.screenlate.verification. No production locale chang
   pre-existing Screenlate packages remain. Accessibility settings were restored exactly; no owner app update,
   collection access, force-stop or shared-storage fixture was performed. Resume the two defects and visual UI
   checks on an unlocked phone; temporary verification packages will need reinstalling.
+
+## Private archive and hosting pilot (2026-12-06)
+
+- Refreshed the catalog and OCR archive, added the popup fonts and locally verified PanLex inputs and conversions, and independently checked 1,914 manifest entries. Refreshed the listed source inputs while retaining earlier releases and conversions.
+- Recorded Ethernet-bound and VPN-route download and interrupted-resume measurements and mobile/Wi-Fi phone transfer checks (temporary 2026-12-06 pilot reports deleted after Hugging Face publication).
+
+## Archive and transfer follow-up (2026-12-06)
+
+- Confirmed that the Ethernet-bound and Xray routes have different egress addresses and tested full and resumed 212 MB and 111 MB downloads on both routes.
+- Added six missing source inputs and reverified all 1,920 archive entries.
+
+## Source recovery and phone hosting checks (2026-12-06)
+
+- Reconstructed ESPDIC, Slovenian, Swedish and MonWN dictionaries from archived inputs; verified their ZIP contents on an independent rebuild and ran 27 converter unit tests.
+- Archived PanLex pages before and after the pinned 2024 snapshot state CC0; phone tests passed on mobile and Wi-Fi without VPN and on mobile-VPN after endpoint switch.
+
+- Added an archived Norwegian WikDict source, version 2024.10.30, and verified 1,928 manifest entries.
+
+- A mobile-VPN retry passed full download and resumed SHA-256 checks for both providers after switching VPN endpoints; the earlier Hugging Face interruption remains a one-off observation. GitHub CLI already has write access to the project repository.

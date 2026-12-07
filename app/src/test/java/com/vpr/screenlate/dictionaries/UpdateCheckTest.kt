@@ -71,4 +71,16 @@ class UpdateCheckTest {
         assertEquals(UpdateCheck(emptyList(), listOf(update)), UpdateCheck(listOf(a), listOf(update)).without(listOf(a)))
         assertNull(UpdateCheck(listOf(a), listOf(update)).without(listOf(a), listOf(update)))
     }
+
+    @Test
+    fun `integrity check card drops repaired dictionaries and closes once none remain`() {
+        val bundledItem = DamagedDictionary(a.dictionary.copy(id = 1L), catalogEntry = null, bundledAvailable = true)
+        val personalItem = DamagedDictionary(b.dictionary.copy(id = 2L), catalogEntry = null, bundledAvailable = false)
+        val state = IntegrityCheckState.Done(verifiedCount = 3, legacyBaselinedCount = 1, damaged = listOf(bundledItem, personalItem))
+        assertThat(state.checkedCount).isEqualTo(6)
+
+        val remaining = state.without(setOf(1L)) as IntegrityCheckState.Done
+        assertThat(remaining.damaged).containsExactly(personalItem)
+        assertNull(remaining.without(setOf(2L)))
+    }
 }

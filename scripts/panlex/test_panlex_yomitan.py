@@ -173,6 +173,8 @@ class PanLexTest(unittest.TestCase):
         self.assertEqual(index["revision"], "2024-03-01")
         self.assertEqual((index["sourceLanguage"], index["targetLanguage"]), ("ky", "ru"))
         self.assertIn("CC0 1.0", index["attribution"])
+        self.assertIn("https://creativecommons.org/publicdomain/zero/1.0/", index["attribution"])
+        self.assertNotIn("(https://panlex.org/license)", index["attribution"])
         self.assertIn(converter.MIRROR_REVISION[:12], index["attribution"])
 
     def test_rows_are_yomitan_terms_without_tags_and_the_archive_is_reproducible(self):
@@ -202,6 +204,30 @@ class PanLexTest(unittest.TestCase):
         self.assertFalse(converter.is_headword("Малайзия уақыты", "kk"))
         self.assertTrue(converter.is_headword("жазғы уақыт", "kk"))
         self.assertFalse(converter.is_headword("Қытай", "ky"))
+
+    def test_tatar_reads_cyrillic_variety_and_bashkir_keeps_bashkir_letters(self):
+        (self.folder / "tat.tsv").write_text(tsv([
+            ("китап", 1, "tat-001"),
+            ("көз", 2, "tat-001"),
+            ("kitap", 1, "tat-000"),
+            ("аға", 3, "tat-001"),
+        ]), encoding="utf-8")
+        (self.folder / "bak.tsv").write_text(tsv([
+            ("ҡала", 4, "bak-000"),
+            ("башҡорт", 5, "bak-000"),
+            ("qala", 4, "bak-001"),
+        ]), encoding="utf-8")
+        (self.folder / "rus.tsv").write_text(tsv([
+            ("книга", 1, "rus-000"),
+            ("осень", 2, "rus-000"),
+            ("брат", 3, "rus-000"),
+            ("город", 4, "rus-000"),
+            ("башкир", 5, "rus-000"),
+        ]), encoding="utf-8")
+        tat_entries = {row[0]: row[5][0] for row in converter.convert(self.folder / "tat.tsv", self.folder / "rus.tsv")["term_bank_1.json"]}
+        self.assertEqual(tat_entries, {"китап": "книга", "көз": "осень"})
+        bak_entries = {row[0]: row[5][0] for row in converter.convert(self.folder / "bak.tsv", self.folder / "rus.tsv")["term_bank_1.json"]}
+        self.assertEqual(bak_entries, {"ҡала": "город", "башҡорт": "башкир"})
 
 
 if __name__ == "__main__":

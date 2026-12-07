@@ -197,6 +197,15 @@
     <string name="dictionaries_update">اپ ڈیٹ</string>
     <string name="dictionaries_update_all">سب اپ ڈیٹ کریں</string>
     <string name="dictionaries_outdated_copy">پرانا ورژن (%1$s) انسٹال ہے؛ اپ ڈیٹ کرنے سے اس کی جگہ نیا ورژن آ جائے گا۔</string>
+    <string name="dictionaries_check_integrity">سالمیت کی جانچ کریں</string>
+    <string name="dictionaries_checking_integrity">لغات کی سالمیت کی جانچ ہو رہی ہے…</string>
+    <string name="dictionaries_integrity_ok">تمام %1$d لغات جانچ میں کامیاب رہیں۔</string>
+    <string name="dictionaries_integrity_sha_count">SHA-256 سے تصدیق شدہ: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">ساختی طور پر تصدیق شدہ (ہیش محفوظ کیے گئے): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">خراب یا غائب فائلیں (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ فائلیں غائب یا خراب ہیں۔</string>
+    <string name="dictionaries_repair">مرمت کریں</string>
+    <string name="dictionaries_repair_all">سب کی مرمت کریں</string>
     <string name="dictionaries_sort_by">نتائج اس لغت کے مطابق ترتیب دیں</string>
     <string name="bubble_title">ببل</string>
     <string name="bubble_aim">نقطۂ نشانہ</string>
@@ -1042,4 +1051,9 @@
     <string name="popup_font_script_only_gl">صرف گالیشیائی متن کے لیے</string>
     <string name="popup_font_script_only_ur">صرف اردو متن کے لیے</string>
     <string name="popup_font_script_only_sa">صرف سنسکرت متن کے لیے</string>
+    <string name="dictionaries_download_source_label">ڈاؤن لوڈ ماخذ</string>
+    <string name="dictionaries_download_source_original">اصل</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">پہلے اصل سرور سے ڈاؤن لوڈ کرتا ہے اور ضرورت پڑنے پر Screenlate مرر پر منتقل ہو جاتا ہے۔</string>
+    <string name="dictionaries_download_source_hint_screenlate">دستیاب ہونے پر Screenlate مررز استعمال کرتا ہے؛ بغیر مرر والے آئٹمز اصل سرور سے ڈاؤن لوڈ ہوتے ہیں۔</string>
 </resources>

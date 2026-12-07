@@ -149,7 +149,7 @@ private fun setupCategoriesOf(
                     SetupItem(
                         entry,
                         installed.any { entry.matches(it) || entry.isCutFrom(it) },
-                        ownEdition = entry.targetLanguage == code && code !in glosses,
+                        ownEdition = entry.category == CatalogCategory.MAIN && entry.targetLanguage == code && code !in glosses,
                         fallback = fallback(entry),
                     )
                 }

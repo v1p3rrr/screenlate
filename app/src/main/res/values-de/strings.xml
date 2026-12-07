@@ -205,6 +205,15 @@
     <string name="dictionaries_update">Aktualisieren</string>
     <string name="dictionaries_update_all">Alle aktualisieren</string>
     <string name="dictionaries_outdated_copy">Eine ältere Version ist installiert (%1$s); beim Aktualisieren wird sie ersetzt.</string>
+    <string name="dictionaries_check_integrity">Integrität prüfen</string>
+    <string name="dictionaries_checking_integrity">Wörterbuchintegrität wird geprüft…</string>
+    <string name="dictionaries_integrity_ok">Alle %1$d Wörterbücher haben die Prüfung bestanden.</string>
+    <string name="dictionaries_integrity_sha_count">Mit SHA-256 geprüft: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Strukturell geprüft (Prüfsummen gespeichert): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Beschädigte oder fehlende Dateien (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Dateien fehlen oder sind beschädigt.</string>
+    <string name="dictionaries_repair">Reparieren</string>
+    <string name="dictionaries_repair_all">Alle reparieren</string>
     <string name="dictionaries_sort_by">Ergebnisse nach diesem Wörterbuch sortieren</string>
     <string name="bubble_title">Blase</string>
     <string name="bubble_aim">Zielpunkt</string>
@@ -1050,4 +1059,9 @@
     <string name="popup_font_script_only_gl">Nur für galicischen Text</string>
     <string name="popup_font_script_only_ur">Nur für Urdu-Text</string>
     <string name="popup_font_script_only_sa">Nur für Sanskrit-Text</string>
+    <string name="dictionaries_download_source_label">Downloadquelle</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Lädt zuerst vom ursprünglichen Server und weicht bei Bedarf auf den Screenlate-Mirror aus.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Nutzt Screenlate-Mirrors, sofern verfügbar; Einträge ohne Mirror laden vom ursprünglichen Server.</string>
 </resources>

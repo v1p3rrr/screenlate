@@ -210,6 +210,15 @@
     <string name="dictionaries_update">Обновить</string>
     <string name="dictionaries_update_all">Обновить все</string>
     <string name="dictionaries_outdated_copy">Установлена устаревшая версия (%1$s); обновление заменит её.</string>
+    <string name="dictionaries_check_integrity">Проверить целостность</string>
+    <string name="dictionaries_checking_integrity">Проверка целостности словарей…</string>
+    <string name="dictionaries_integrity_ok">Все словари (%1$d) прошли проверку.</string>
+    <string name="dictionaries_integrity_sha_count">Проверено по SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Проверено структурно (хэши сохранены): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Повреждённые или неполные (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Файлы отсутствуют или повреждены.</string>
+    <string name="dictionaries_repair">Восстановить</string>
+    <string name="dictionaries_repair_all">Восстановить все</string>
     <string name="dictionaries_sort_by">Сортировать результаты по этому словарю</string>
     <string name="bubble_title">Плавающая кнопка</string>
     <string name="bubble_aim">Прицел</string>
@@ -1077,4 +1086,9 @@
     <string name="popup_font_script_only_gl">Только для галисийского текста</string>
     <string name="popup_font_script_only_ur">Только для текста на урду</string>
     <string name="popup_font_script_only_sa">Только для санскритского текста</string>
+    <string name="dictionaries_download_source_label">Источник загрузки</string>
+    <string name="dictionaries_download_source_original">Оригинал</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Сначала скачивает с исходного сервера, а при недоступности переключается на зеркало Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Использует зеркала Screenlate при наличии; словари без зеркала скачиваются с исходного сервера.</string>
 </resources>

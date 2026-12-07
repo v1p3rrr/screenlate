@@ -207,6 +207,15 @@
     <string name="dictionaries_update">Atualizar</string>
     <string name="dictionaries_update_all">Atualizar todos</string>
     <string name="dictionaries_outdated_copy">Uma versão anterior está instalada (%1$s); a atualização substituirá essa versão.</string>
+    <string name="dictionaries_check_integrity">Verificar integridade</string>
+    <string name="dictionaries_checking_integrity">Verificando a integridade dos dicionários…</string>
+    <string name="dictionaries_integrity_ok">Todos os %1$d dicionários passaram na verificação.</string>
+    <string name="dictionaries_integrity_sha_count">Verificados por SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Verificados estruturalmente (hashes salvos): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Arquivos corrompidos ou ausentes (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Faltam arquivos ou estão corrompidos.</string>
+    <string name="dictionaries_repair">Reparar</string>
+    <string name="dictionaries_repair_all">Reparar tudo</string>
     <string name="dictionaries_sort_by">Ordenar resultados por este dicionário</string>
     <string name="bubble_title">Bolha</string>
     <string name="bubble_aim">Ponto de mira</string>
@@ -1063,4 +1072,9 @@
     <string name="popup_font_script_only_gl">Apenas para texto em galego</string>
     <string name="popup_font_script_only_ur">Apenas para texto em urdu</string>
     <string name="popup_font_script_only_sa">Apenas para texto em sânscrito</string>
+    <string name="dictionaries_download_source_label">Origem dos downloads</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Baixa primeiro do servidor original e usa o espelho do Screenlate se necessário.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Usa os espelhos do Screenlate quando disponíveis; itens sem espelho baixam do servidor original.</string>
 </resources>

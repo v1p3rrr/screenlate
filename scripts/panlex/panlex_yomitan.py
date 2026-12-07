@@ -34,6 +34,9 @@ MIRROR_REVISION = "0422f0e60f39a5ed9306ee637555789fdc5b5837"
 #: ISO 639-3 codes of the files the converter knows, as the app's language codes.
 LANGUAGES = {"kaz": "kk", "kir": "ky", "tat": "tt", "bak": "ba", "eng": "en", "rus": "ru"}
 
+#: Standard varieties for languages whose primary script lives under an extra PanLex variety (`tat-001` = Cyrillic Tatar).
+VARIETIES = {"tat": ("tat-000", "tat-001")}
+
 RUSSIAN_LETTERS = set("абвгдеёжзийклмнопрстуфхцчшщъыьэюя")
 
 #: The lowercase letters of each source language; a headword with any other letter, in either case, is left out.
@@ -114,11 +117,12 @@ def variety_of(path):
 
 
 def read_meanings(path, variety, keep, among=None):
-    """Meaning → expressions of [variety] in [path] for which [keep] holds, in file order; only the meanings [among]
-    when given, as the English file has tens of millions of rows."""
+    """Meaning → expressions of [variety] (or any of its codes) in [path] for which [keep] holds, in file order;
+    only the meanings [among] when given, as the English file has tens of millions of rows."""
+    varieties = {variety} if isinstance(variety, str) else set(variety)
     meanings = {}
     for text, meaning, uid in read_rows(path):
-        if uid != variety or (among is not None and meaning not in among) or not keep(text):
+        if uid not in varieties or (among is not None and meaning not in among) or not keep(text):
             continue
         texts = meanings.setdefault(meaning, [])
         if text not in texts:
@@ -176,8 +180,12 @@ def build(entries, source, target):
         "description": f"Translations from the PanLex database (the {DUMP} snapshot), each headword with the "
                        "translations of every source PanLex gathered, the most often given first. "
                        "Converted for Yomitan by Screenlate.",
-        "attribution": f"PanLex database snapshot of {DUMP}, CC0 1.0 (https://panlex.org/license), as mirrored at "
-                       f"{MIRROR} (revision {MIRROR_REVISION[:12]}).",
+        "attribution": f"PanLex database snapshot of {DUMP}, originally published under CC0 1.0 "
+                       "(https://creativecommons.org/publicdomain/zero/1.0/; archived license pages 2023-12-29 / "
+                       "2024-06-09; later panlex.org releases use CC BY-NC-SA 4.0), as mirrored at "
+                       f"{MIRROR} (revision {MIRROR_REVISION[:12]}). PanLex aggregated third-party sources under "
+                       "provenance/fair-use terms and the mirror omits the per-entry source table. Cite PanLex "
+                       "(Kamholz et al., LREC 2014). Converted to Yomitan JSON format by Screenlate.",
         "sourceLanguage": source,
         "targetLanguage": target,
     }
@@ -205,8 +213,10 @@ def convert(source_path, target_path):
     target_variety, target = variety_of(target_path)
     if source not in ALPHABETS:
         raise ValueError(f"{Path(source_path).name}: no alphabet for {source}")
-    headwords = read_meanings(source_path, source_variety, lambda text: is_headword(text, source))
-    translations = read_meanings(target_path, target_variety, lambda text: is_translation(text, target), headwords)
+    source_varieties = VARIETIES.get(Path(source_path).stem, (source_variety,))
+    target_varieties = VARIETIES.get(Path(target_path).stem, (target_variety,))
+    headwords = read_meanings(source_path, source_varieties, lambda text: is_headword(text, source))
+    translations = read_meanings(target_path, target_varieties, lambda text: is_translation(text, target), headwords)
     return build(join(headwords, translations), source, target)
 
 

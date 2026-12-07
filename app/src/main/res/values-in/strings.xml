@@ -195,6 +195,15 @@
     <string name="dictionaries_update">Perbarui</string>
     <string name="dictionaries_update_all">Perbarui semua</string>
     <string name="dictionaries_outdated_copy">Versi lama terpasang (%1$s); pembaruan akan menggantikannya.</string>
+    <string name="dictionaries_check_integrity">Periksa integritas</string>
+    <string name="dictionaries_checking_integrity">Memeriksa integritas kamus…</string>
+    <string name="dictionaries_integrity_ok">Semua %1$d kamus lolos verifikasi.</string>
+    <string name="dictionaries_integrity_sha_count">Diverifikasi dengan SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Diverifikasi secara struktural (hash disimpan): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">File rusak atau hilang (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ File hilang atau rusak.</string>
+    <string name="dictionaries_repair">Perbaiki</string>
+    <string name="dictionaries_repair_all">Perbaiki semua</string>
     <string name="dictionaries_sort_by">Urutkan hasil berdasarkan kamus ini</string>
     <string name="bubble_title">Gelembung</string>
     <string name="bubble_aim">Titik bidik</string>
@@ -1029,4 +1038,9 @@
     <string name="popup_font_script_only_gl">Hanya untuk teks Galisia</string>
     <string name="popup_font_script_only_ur">Hanya untuk teks Urdu</string>
     <string name="popup_font_script_only_sa">Hanya untuk teks Sanskerta</string>
+    <string name="dictionaries_download_source_label">Sumber unduhan</string>
+    <string name="dictionaries_download_source_original">Asli</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Mengunduh dari server asli terlebih dahulu dan beralih ke cermin Screenlate bila gagal.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Menggunakan cermin Screenlate jika tersedia; item tanpa cermin tetap diunduh dari server asli.</string>
 </resources>

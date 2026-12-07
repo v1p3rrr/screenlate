@@ -199,6 +199,15 @@
     <string name="dictionaries_update">Actualizează</string>
     <string name="dictionaries_update_all">Actualizează tot</string>
     <string name="dictionaries_outdated_copy">Este instalată o versiune mai veche (%1$s); actualizarea o va înlocui.</string>
+    <string name="dictionaries_check_integrity">Verifică integritatea</string>
+    <string name="dictionaries_checking_integrity">Se verifică integritatea dicționarelor…</string>
+    <string name="dictionaries_integrity_ok">Toate cele %1$d dicționare au trecut verificarea.</string>
+    <string name="dictionaries_integrity_sha_count">Verificate prin SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Verificate structural (hash-uri salvate): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Fișiere deteriorate sau lipsă (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Fișierele lipsesc sau sunt deteriorate.</string>
+    <string name="dictionaries_repair">Repară</string>
+    <string name="dictionaries_repair_all">Repară tot</string>
     <string name="dictionaries_sort_by">Sortează rezultatele după acest dicționar</string>
     <string name="bubble_title">Bulă</string>
     <string name="bubble_aim">Punct de vizare</string>
@@ -1055,4 +1064,9 @@
     <string name="popup_font_script_only_gl">Numai pentru text galician</string>
     <string name="popup_font_script_only_ur">Numai pentru text urdu</string>
     <string name="popup_font_script_only_sa">Numai pentru text sanscrit</string>
+    <string name="dictionaries_download_source_label">Sursă descărcare</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Descarcă mai întâi de pe serverul original și trece la oglinda Screenlate la nevoie.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Folosește oglinzile Screenlate când sunt disponibile; restul se descarcă de pe serverul original.</string>
 </resources>

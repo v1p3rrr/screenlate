@@ -42,6 +42,12 @@ interface DictionaryEngine {
      * transfer makes the dictionary count as broken, as missing files do.
      */
     fun isComplete(directory: File): Boolean = true
+
+    /**
+     * Deep structural check of [directory], used after import and when manually scanning pre-existing installations
+     * that have no recorded file hashes yet.
+     */
+    fun verifyStructure(directory: File): Boolean = isComplete(directory)
 }
 
 /** Engine directories to load, each list in priority order. A directory may appear in several lists. */

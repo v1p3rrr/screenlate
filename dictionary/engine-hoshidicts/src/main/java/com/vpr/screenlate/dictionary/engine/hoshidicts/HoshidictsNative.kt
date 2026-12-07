@@ -79,4 +79,7 @@ internal object HoshidictsNative {
     external fun media(handle: Long, dictionary: ByteArray, path: ByteArray): ByteArray?
 
     external fun kanji(handle: Long, character: ByteArray): ByteArray
+
+    /** Verifies a dictionary directory structurally on disk without mutating a session. */
+    external fun verify(directory: ByteArray): Boolean
 }

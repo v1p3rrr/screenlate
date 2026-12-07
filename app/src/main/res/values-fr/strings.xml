@@ -207,6 +207,15 @@
     <string name="dictionaries_update">Mettre à jour</string>
     <string name="dictionaries_update_all">Tout mettre à jour</string>
     <string name="dictionaries_outdated_copy">Une version antérieure est installée (%1$s) ; la mise à jour la remplacera.</string>
+    <string name="dictionaries_check_integrity">Vérifier l’intégrité</string>
+    <string name="dictionaries_checking_integrity">Vérification de l’intégrité des dictionnaires…</string>
+    <string name="dictionaries_integrity_ok">Les %1$d dictionnaires ont réussi la vérification.</string>
+    <string name="dictionaries_integrity_sha_count">Vérifiés par SHA-256 : %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Vérifiés structurellement (empreintes enregistrées) : %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Fichiers endommagés ou manquants (%1$d) :</string>
+    <string name="dictionaries_damaged_status">⚠ Fichiers manquants ou endommagés.</string>
+    <string name="dictionaries_repair">Réparer</string>
+    <string name="dictionaries_repair_all">Tout réparer</string>
     <string name="dictionaries_sort_by">Trier les résultats selon ce dictionnaire</string>
     <string name="bubble_title">Bulle</string>
     <string name="bubble_aim">Point de visée</string>
@@ -1063,4 +1072,9 @@
     <string name="popup_font_script_only_gl">Uniquement pour le texte galicien</string>
     <string name="popup_font_script_only_ur">Uniquement pour le texte ourdou</string>
     <string name="popup_font_script_only_sa">Uniquement pour le texte sanskrit</string>
+    <string name="dictionaries_download_source_label">Source de téléchargement</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Télécharge d’abord depuis l’hôte d’origine et bascule sur le miroir Screenlate si besoin.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Utilise les miroirs Screenlate lorsqu’ils existent ; les entrées sans miroir utilisent l’hôte d’origine.</string>
 </resources>

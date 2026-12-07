@@ -1,0 +1,33 @@
+name: Catalog link check
+
+# Checks every external download, update-index, mirror and font URL in the catalogs once a month (or on demand).
+# Scheduled failures notify repository watchers on GitHub Actions by email (account Notifications -> Actions).
+on:
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+    inputs:
+      verify_sha256:
+        description: 'Download pinned archives and verify their SHA-256 checksums (slower)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check-links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Check dictionary and font catalog URLs
+        run: |
+          args=""
+          if [ "${{ inputs.verify_sha256 }}" = "true" ]; then
+            args="--verify-sha256"
+          fi
+          node scripts/catalog/check-links.mjs $args

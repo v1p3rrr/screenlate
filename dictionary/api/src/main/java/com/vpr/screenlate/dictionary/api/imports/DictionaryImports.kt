@@ -25,6 +25,7 @@ import androidx.work.await
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.catalog.ASSET_URL_PREFIX
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ARCHIVE
@@ -34,6 +35,9 @@ import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companio
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_DOWNLOAD_STOPPED
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ENTRY_ID
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ERROR
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_EXPECTED_REVISION
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_EXPECTED_SHA256
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_EXPECTED_SIZE
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_FREE_BYTES
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_INDEX_URL
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_INTERRUPTED
@@ -46,6 +50,7 @@ import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companio
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_REQUEUED
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_RESUMABLE
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_RETRIES
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ROUTE
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_SELECTED
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_SIZE
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_SOURCE
@@ -154,6 +159,7 @@ class DictionaryImports constructor(
     private val preferences: DataStore<Preferences>,
     private val offlineModeFlow: Flow<Boolean> = flowOf(false),
     private val isOffline: () -> Boolean = { false },
+    private val downloadSourceFlow: Flow<DownloadSourcePreference> = flowOf(DownloadSourcePreference.ORIGINAL_FIRST),
 ) {
     @Inject
     constructor(
@@ -167,7 +173,12 @@ class DictionaryImports constructor(
         preferences,
         offlineModeFlow = appSettings.offlineMode,
         isOffline = { appSettings.cachedOfflineMode == true },
+        downloadSourceFlow = appSettings.downloadSource,
     )
+
+    internal suspend fun downloadSource(): DownloadSourcePreference = downloadSourceFlow.first()
+
+    internal fun isOfflineNow(): Boolean = isOffline()
     private val workManager get() = WorkManager.getInstance(context)
 
     /** The queue position of the last enqueued import; see [ORDER_TAG_PREFIX]. */
@@ -232,8 +243,7 @@ class DictionaryImports constructor(
      * Whether the network is gone ([online]) now or within [settleMs]: a download that breaks off as the network goes
      * may fail a moment before the system notices.
      */
-    internal suspend fun networkLost(settleMs: Long): Boolean =
-        isOffline() || withTimeoutOrNull(settleMs) { online.first { !it } } != null
+    internal suspend fun networkLost(settleMs: Long): Boolean = isNetworkLost(isOffline(), online, settleMs)
 
     /** Waits up to [timeoutMs] for a network ([online]); returns whether one came. */
     internal suspend fun awaitNetwork(timeoutMs: Long): Boolean =
@@ -329,7 +339,17 @@ class DictionaryImports constructor(
      * [replaces] is the id of the installed dictionary this download updates. A download of the same entry or URL is
      * queued once; see [enqueueDownload].
      */
-    suspend fun download(url: String, name: String, indexUrl: String? = null, replaces: Long? = null, entry: CatalogEntry? = null) = enqueueDownload(
+    suspend fun download(
+        url: String,
+        name: String,
+        indexUrl: String? = null,
+        replaces: Long? = null,
+        entry: CatalogEntry? = null,
+        route: DownloadRouteKind? = null,
+        expectedSha256: String? = null,
+        expectedSize: Long? = null,
+        expectedRevision: String? = null,
+    ) = enqueueDownload(
         workDataOf(
             KEY_SOURCE to SOURCE_URL,
             KEY_URL to url,
@@ -338,6 +358,10 @@ class DictionaryImports constructor(
             KEY_REPLACE_ID to (replaces ?: -1L),
             // A dictionary the worker builds from the download looks its entry up.
             KEY_ENTRY_ID to entry?.id,
+            KEY_ROUTE to route?.name,
+            KEY_EXPECTED_SHA256 to expectedSha256,
+            KEY_EXPECTED_SIZE to (expectedSize ?: -1L),
+            KEY_EXPECTED_REVISION to expectedRevision,
         ),
         name = name,
         language = entry?.sourceLanguage,
@@ -710,7 +734,16 @@ class DictionaryImports constructor(
         private const val RETRY_DELAY_SECONDS = 30L
 
         /** What a stopped download keeps in its output to be queued again; see [resume]. */
-        val RESUME_KEYS = listOf(KEY_SOURCE, KEY_URL, KEY_INDEX_URL, KEY_NAME, KEY_REPLACE_ID, KEY_ENTRY_ID, KEY_ARCHIVE)
+        val RESUME_KEYS = listOf(
+            KEY_SOURCE,
+            KEY_URL,
+            KEY_INDEX_URL,
+            KEY_NAME,
+            KEY_REPLACE_ID,
+            KEY_EXPECTED_REVISION,
+            KEY_ENTRY_ID,
+            KEY_ARCHIVE,
+        )
 
         /** Reads [STOPPED]; entries that do not parse are dropped. */
         fun readStops(entries: Set<String>): Map<String, Int> = entries.mapNotNull { entry ->
@@ -734,6 +767,12 @@ class DictionaryImports constructor(
 
         private fun endId(entry: String): String = entry.substringBefore('=')
     }
+}
+
+internal suspend fun isNetworkLost(offline: Boolean, online: Flow<Boolean>, settleMs: Long): Boolean {
+    if (offline) return true
+    if (settleMs <= 0L) return !online.first()
+    return withTimeoutOrNull(settleMs) { online.first { !it } } != null
 }
 
 /**

@@ -209,6 +209,15 @@
     <string name="dictionaries_update">Aktualizuj</string>
     <string name="dictionaries_update_all">Aktualizuj wszystkie</string>
     <string name="dictionaries_outdated_copy">Zainstalowano starszą wersję (%1$s); aktualizacja ją zastąpi.</string>
+    <string name="dictionaries_check_integrity">Sprawdź integralność</string>
+    <string name="dictionaries_checking_integrity">Sprawdzanie integralności słowników…</string>
+    <string name="dictionaries_integrity_ok">Wszystkie słowniki (%1$d) przeszły weryfikację.</string>
+    <string name="dictionaries_integrity_sha_count">Zweryfikowano przez SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Zweryfikowano strukturalnie (zapisano skróty): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Uszkodzone lub brakujące pliki (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Brakuje plików lub są uszkodzone.</string>
+    <string name="dictionaries_repair">Napraw</string>
+    <string name="dictionaries_repair_all">Napraw wszystkie</string>
     <string name="dictionaries_sort_by">Sortuj wyniki według tego słownika</string>
     <string name="bubble_title">Dymek</string>
     <string name="bubble_aim">Celownik</string>
@@ -1076,4 +1085,9 @@
     <string name="popup_font_script_only_gl">Tylko dla tekstu galicyjskiego</string>
     <string name="popup_font_script_only_ur">Tylko dla tekstu urdu</string>
     <string name="popup_font_script_only_sa">Tylko dla tekstu sanskryckiego</string>
+    <string name="dictionaries_download_source_label">Źródło pobierania</string>
+    <string name="dictionaries_download_source_original">Oryginał</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Pobiera najpierw z oryginalnego serwera, a w razie potrzeby przełącza się na serwer lustrzany Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Używa serwerów lustrzanych Screenlate, gdy są dostępne; pozostałe pobiera z oryginału.</string>
 </resources>

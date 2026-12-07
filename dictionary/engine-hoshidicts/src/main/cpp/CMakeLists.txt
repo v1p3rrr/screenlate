@@ -44,6 +44,7 @@ target_link_libraries(screenlate_hoshidicts PRIVATE
     hoshidicts
     glaze::glaze
     libdeflate_static
+    libzstd_static
     quickjs
     utf8proc::utf8proc
     log

@@ -198,8 +198,58 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
         }
     }
 
-    /** A form-of table cut short (see `form_of_table.hpp`) makes the dictionary broken; one without a table is whole. */
-    override fun isComplete(directory: File): Boolean = FormOfTableFile.isComplete(File(directory, FORM_OF_TABLE))
+    /** Version-aware check of engine files and binary table headers in [directory]. */
+    override fun isComplete(directory: File): Boolean {
+        if (!directory.isDirectory) return false
+        val index = File(directory, INDEX_JSON)
+        if (!index.isFile || index.length() <= 0L) return false
+        val titleOk = runCatching { json.decodeFromString<DirectoryIndexHeader>(index.readText()).title.isNotBlank() }.getOrDefault(false)
+        if (!titleOk) return false
+        val version = (4 downTo 1).firstOrNull { File(directory, ".hoshidicts_$it").isFile }
+        val formOfFile = File(directory, FORM_OF_TABLE)
+        val headwordsFile = File(directory, HEADWORD_LIST)
+        if (version == null) {
+            return formOfFile.isFile && FormOfTableFile.isComplete(formOfFile) && isHeadwordListComplete(headwordsFile)
+        }
+        val required = if (version >= 4) REQUIRED_ENGINE_FILES + DICT_ZSTD else REQUIRED_ENGINE_FILES
+        if (required.any { name -> File(directory, name).let { !it.isFile || it.length() <= 0L } }) return false
+        if (File(directory, MEDIA_BIN).exists() && File(directory, MEDIA_IDX).let { !it.isFile || it.length() <= 0L }) return false
+        return FormOfTableFile.isComplete(formOfFile) && isHeadwordListComplete(headwordsFile)
+    }
+
+    override fun verifyStructure(directory: File): Boolean =
+        isComplete(directory) && HoshidictsNative.verify(directory.absolutePath.encodeToByteArray())
+
+    private fun isHeadwordListComplete(file: File): Boolean {
+        if (!file.exists()) return true
+        val length = file.length()
+        if (!file.isFile || length < 16L) return false
+        return runCatching {
+            java.io.RandomAccessFile(file, "r").use { raf ->
+                val header = ByteArray(12)
+                raf.readFully(header)
+                if (header[0] != 'S'.code.toByte() || header[1] != 'L'.code.toByte() ||
+                    header[2] != 'H'.code.toByte() || header[3] != 'W'.code.toByte()
+                ) return@use false
+                val version = readLeInt(header, 4)
+                val count = readLeInt(header, 8).toLong() and 0xFFFFFFFFL
+                if (version != 1) return@use false
+                val wordsAt = 12L + 4L * (count + 1L)
+                if (wordsAt > length) return@use false
+                val lastBytes = ByteArray(4)
+                raf.seek(12L + 4L * count)
+                raf.readFully(lastBytes)
+                val lastOffset = readLeInt(lastBytes, 0).toLong() and 0xFFFFFFFFL
+                lastOffset == length - wordsAt
+            }
+        }.getOrDefault(false)
+    }
+
+    private fun readLeInt(bytes: ByteArray, offset: Int): Int =
+        (bytes[offset].toInt() and 0xFF) or
+            ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
+            ((bytes[offset + 2].toInt() and 0xFF) shl 16) or
+            ((bytes[offset + 3].toInt() and 0xFF) shl 24)
 
     private fun List<File>.toPaths(): Array<ByteArray> = map { it.absolutePath.encodeToByteArray() }.toTypedArray()
 
@@ -218,6 +268,12 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
 
         /** Written next to a dictionary's files by the import (`jni_bridge.cpp`). */
         const val FORM_OF_TABLE = "form_of.bin"
+        const val HEADWORD_LIST = "headwords.bin"
+        private const val INDEX_JSON = "index.json"
+        private const val DICT_ZSTD = "dict.zstd"
+        private const val MEDIA_BIN = "media.bin"
+        private const val MEDIA_IDX = "media.idx"
+        private val REQUIRED_ENGINE_FILES = listOf("hash.table", "bloom.filter", "blobs.bin")
 
         /**
          * Each language's [headwordMarks][com.vpr.screenlate.core.common.language.LanguageSupport.headwordMarks] and
@@ -261,6 +317,9 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
         const val ORDER_DISABLED = 3
     }
 }
+
+@Serializable
+private data class DirectoryIndexHeader(val title: String = "")
 
 /**
  * @property headwords scanned texts that are headwords of a dictionary loaded for its forms only, whose definitions the

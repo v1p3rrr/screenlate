@@ -124,7 +124,12 @@ Dictionaries offered for download are not part of the APK; each one carries its 
 attribution, shown in the app under Dictionaries. Optional Cantonese dictionaries from Words.hk
 (https://words.hk/), converted by Marv (https://github.com/MarvNC/wordshk-yomitan), are under the
 words.hk Non-Commercial Open Data License 1.0 (https://words.hk/base/hoifong/); they are not bundled
-with the application. The frequency dictionaries that the app builds on the device
+with the application. A mirror of Jiten Global frequency list (https://jiten.moe/, CC BY-SA 4.0) is also offered
+for download as an optional mirror source. Other hosted dictionary conversions offered for download are credited in each dictionary's
+index and companion NOTICE/LICENSE files (including ESPDIC [CC BY 3.0], FreeDict/WikDict [CC BY-SA 3.0 /
+CC BY-SA 4.0 / GPL-2.0-or-later / GPL-3.0-or-later], OpenRussian [CC BY-SA 4.0], MonWN [CC BY-SA 4.0 + WordNet 3.0],
+PanLex [CC0 1.0], BÍN/DMII [CC BY-SA 4.0], Mueller 7 [GPL-2.0-or-later], A. A. Zaliznyak's Grammatical Dictionary
+[CC BY-NC 4.0], and Monier-Williams Sanskrit-English [CC BY-NC-SA 3.0]). The frequency dictionaries that the app builds on the device
 (and scripts/frequency on a computer) use the word lists of wordfreq (https://github.com/rspeer/wordfreq) by
 Robyn Speer, data licensed CC BY-SA 4.0, which come from Wikipedia, OpenSubtitles, SUBTLEX, Google Books Ngrams
 and other sources; each built dictionary names them all and is shared under CC BY-SA 4.0. For Thai, which wordfreq

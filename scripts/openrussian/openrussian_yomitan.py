@@ -204,10 +204,13 @@ def build(lemmas, form_rows, gloss, revision):
         "author": "OpenRussian.org",
         "url": "https://en.openrussian.org/",
         "description": f"Russian words with stress marks, {LANGUAGE_NAMES[gloss]} translations and inflected forms "
-                       f"from the OpenRussian.org dictionary data (export of {revision}). "
-                       "Converted for Yomitan by Screenlate.",
-        "attribution": "OpenRussian.org, Creative Commons Attribution-ShareAlike 4.0 International "
-                       "https://creativecommons.org/licenses/by-sa/4.0/",
+                       f"from OpenRussian.org CSV export {revision}. Converted to Yomitan JSON format by Screenlate "
+                       "(sentences and audio excluded; combining stress marks and form-of rows added).",
+        "attribution": f"OpenRussian.org (export {revision}, https://en.openrussian.org/), Creative Commons "
+                       "Attribution-ShareAlike 4.0 International (https://creativecommons.org/licenses/by-sa/4.0/). "
+                       "Dictionary sources credited by OpenRussian: Wiktionary (attributes and flexions), Dicipedia "
+                       "(translations), Starling (flexions), and OpenRussian contributors. Converted by Screenlate "
+                       "(Tatoeba sentences and Shtooka audio are not included).",
         "sourceLanguage": "ru",
         "targetLanguage": gloss,
     }
@@ -236,7 +239,9 @@ def build(lemmas, form_rows, gloss, revision):
 def write_zip(files, out):
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, value in files.items():
-            archive.writestr(name, json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+            info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            archive.writestr(info, json.dumps(value, ensure_ascii=False, separators=(",", ":")))
 
 
 def main(argv=None):

@@ -203,6 +203,15 @@
     <string name="dictionaries_update">업데이트</string>
     <string name="dictionaries_update_all">모두 업데이트</string>
     <string name="dictionaries_outdated_copy">이전 버전(%1$s)이 설치되어 있습니다. 업데이트 시 대체됩니다.</string>
+    <string name="dictionaries_check_integrity">무결성 검사</string>
+    <string name="dictionaries_checking_integrity">사전 무결성 검사 중…</string>
+    <string name="dictionaries_integrity_ok">%1$d개 사전이 모두 검증을 통과했습니다.</string>
+    <string name="dictionaries_integrity_sha_count">SHA-256으로 검증됨: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">구조 검증됨(해시 저장됨): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">손상되었거나 누락된 파일(%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ 파일이 누락되었거나 손상되었습니다.</string>
+    <string name="dictionaries_repair">복구</string>
+    <string name="dictionaries_repair_all">모두 복구</string>
     <string name="dictionaries_sort_by">이 사전 기준으로 결과 정렬</string>
     <string name="bubble_title">버블</string>
     <string name="bubble_aim">조준점</string>
@@ -1037,4 +1046,9 @@
     <string name="popup_font_script_only_gl">갈리시아어 글자에만 사용</string>
     <string name="popup_font_script_only_ur">우르두어 글자에만 사용</string>
     <string name="popup_font_script_only_sa">산스크리트어 글자에만 사용</string>
+    <string name="dictionaries_download_source_label">다운로드 출처</string>
+    <string name="dictionaries_download_source_original">원본</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">원본 서버에서 먼저 다운로드하고, 실패하면 Screenlate 미러로 전환합니다.</string>
+    <string name="dictionaries_download_source_hint_screenlate">가능한 경우 Screenlate 미러를 사용하며, 미러가 없는 항목은 원본 서버에서 다운로드합니다.</string>
 </resources>

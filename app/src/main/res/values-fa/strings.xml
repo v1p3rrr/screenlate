@@ -200,6 +200,15 @@
     <string name="dictionaries_update">به‌روزرسانی</string>
     <string name="dictionaries_update_all">به‌روزرسانی همه</string>
     <string name="dictionaries_outdated_copy">نسخه قدیمی‌تری نصب شده است (%1$s)؛ به‌روزرسانی جایگزین آن می‌شود.</string>
+    <string name="dictionaries_check_integrity">بررسی یکپارچگی</string>
+    <string name="dictionaries_checking_integrity">در حال بررسی یکپارچگی واژه‌نامه‌ها…</string>
+    <string name="dictionaries_integrity_ok">همه %1$d واژه‌نامه از بررسی گذشتند.</string>
+    <string name="dictionaries_integrity_sha_count">تأییدشده با SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">تأیید ساختاری (هش‌ها ذخیره شد): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">فایل‌های آسیب‌دیده یا مفقود (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ فایل‌ها مفقود یا آسیب‌دیده‌اند.</string>
+    <string name="dictionaries_repair">تعمیر</string>
+    <string name="dictionaries_repair_all">تعمیر همه</string>
     <string name="dictionaries_sort_by">مرتب‌سازی نتایج بر اساس این واژه‌نامه</string>
     <string name="bubble_title">حباب</string>
     <string name="bubble_aim">نقطه هدف</string>
@@ -1051,4 +1060,9 @@
     <string name="popup_font_script_only_gl">فقط برای متن گالیسیایی</string>
     <string name="popup_font_script_only_ur">فقط برای متن اردو</string>
     <string name="popup_font_script_only_sa">فقط برای متن سانسکریت</string>
+    <string name="dictionaries_download_source_label">منبع دانلود</string>
+    <string name="dictionaries_download_source_original">اصلی</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">ابتدا از میزبان اصلی دانلود می‌کند و در صورت نیاز از آینهٔ Screenlate استفاده می‌کند.</string>
+    <string name="dictionaries_download_source_hint_screenlate">در صورت وجود از آینه‌های Screenlate استفاده می‌کند؛ موارد بدون آینه از میزبان اصلی دانلود می‌شوند.</string>
 </resources>

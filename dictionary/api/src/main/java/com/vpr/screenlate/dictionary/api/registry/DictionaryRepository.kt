@@ -5,6 +5,7 @@ import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.preferenceKey
 import com.vpr.screenlate.dictionary.api.DictionaryEngine
+import com.vpr.screenlate.dictionary.api.DictionaryImportException
 import com.vpr.screenlate.dictionary.api.DictionarySet
 import com.vpr.screenlate.dictionary.api.FrequencyOrder
 import com.vpr.screenlate.dictionary.api.FrequencySort
@@ -25,6 +26,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -56,6 +59,8 @@ class DictionaryRepository @Inject constructor(
     private var termOrder: List<String> = emptyList()
     private var fallbackTitles: Set<String> = emptySet()
     private val changes = AtomicInteger()
+    private val mutableIntegrityChanges = MutableStateFlow(0)
+    val integrityChanges: StateFlow<Int> = mutableIntegrityChanges
 
     /**
      * Changes whenever the loaded dictionaries, their switches, order or files may have changed; values derived from
@@ -138,57 +143,67 @@ class DictionaryRepository @Inject constructor(
                     .onFailure { Log.w(TAG, "Writing the reading index failed", it) }
                 Log.i(TAG, "Reading index of ${metadata.title} took ${System.currentTimeMillis() - indexStarted} ms")
             }
+            if (!engine.verifyStructure(imported.directory)) {
+                throw DictionaryImportException("Imported dictionary failed verification")
+            }
+            storage.writeIntegrityBaseline(imported.directory)
             // The engine's step cannot be stopped; a cancelled import ends here instead of registering its dictionary.
             currentCoroutineContext().ensureActive()
             onRegister()
             return mutex.withLock {
                 val existing = replaced(replaces, metadata.title, kind, bundled)
-                // An update may take the title of another installed dictionary, which it then replaces as well.
-                val collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
-                collided?.let { dao.delete(it) }
-                val entity = DictionaryEntity(
-                    id = existing?.id ?: 0,
-                    title = metadata.title,
-                    revision = metadata.revision,
-                    kind = kind,
-                    sourceLanguage = source ?: detected?.source,
-                    targetLanguage = (target ?: detected?.target ?: indexLanguage(metadata.targetLanguage))
-                        .takeIf { kind.hasTarget },
-                    frequencyMode = metadata.frequencyMode,
-                    enabled = existing?.enabled ?: true,
-                    priority = existing?.priority ?: (dao.maxPriority() + 1),
-                    directory = storage.adopt(imported.directory),
-                    termCount = metadata.termCount,
-                    frequencyCount = metadata.frequencyCount,
-                    pitchCount = metadata.pitchCount,
-                    kanjiCount = metadata.kanjiCount,
-                    mediaCount = metadata.mediaCount,
-                    isUpdatable = metadata.isUpdatable,
-                    indexUrl = metadata.indexUrl,
-                    downloadUrl = metadata.downloadUrl,
-                    author = metadata.author,
-                    url = metadata.url,
-                    description = metadata.description,
-                    attribution = metadata.attribution,
-                    bundled = bundled || existing?.bundled == true,
-                    importedAt = System.currentTimeMillis(),
-                )
-                val saved = if (existing == null) {
-                    entity.copy(id = dao.insert(entity))
-                } else {
-                    dao.update(entity)
-                    entity
+                val adopted = storage.adopt(imported.directory)
+                try {
+                    // An update may take the title of another installed dictionary, which it then replaces as well.
+                    val collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
+                    collided?.let { dao.delete(it) }
+                    val entity = DictionaryEntity(
+                        id = existing?.id ?: 0,
+                        title = metadata.title,
+                        revision = metadata.revision,
+                        kind = kind,
+                        sourceLanguage = source ?: detected?.source,
+                        targetLanguage = (target ?: detected?.target ?: indexLanguage(metadata.targetLanguage))
+                            .takeIf { kind.hasTarget },
+                        frequencyMode = metadata.frequencyMode,
+                        enabled = existing?.enabled ?: true,
+                        priority = existing?.priority ?: (dao.maxPriority() + 1),
+                        directory = adopted,
+                        termCount = metadata.termCount,
+                        frequencyCount = metadata.frequencyCount,
+                        pitchCount = metadata.pitchCount,
+                        kanjiCount = metadata.kanjiCount,
+                        mediaCount = metadata.mediaCount,
+                        isUpdatable = metadata.isUpdatable,
+                        indexUrl = metadata.indexUrl,
+                        downloadUrl = metadata.downloadUrl,
+                        author = metadata.author,
+                        url = metadata.url,
+                        description = metadata.description,
+                        attribution = metadata.attribution,
+                        bundled = bundled || existing?.bundled == true,
+                        importedAt = System.currentTimeMillis(),
+                    )
+                    val saved = if (existing == null) {
+                        entity.copy(id = dao.insert(entity))
+                    } else {
+                        dao.update(entity)
+                        entity
+                    }
+                    reloadLocked()
+                    // The old files are unmapped only after the reload.
+                    listOfNotNull(existing, collided).forEach { storage.directoryOf(it).deleteRecursively() }
+                    Log.i(
+                        TAG,
+                        "Registered ${saved.title} as ${saved.id} in ${System.currentTimeMillis() - started} ms" +
+                            (existing?.let { ", replacing ${it.id} ${it.title}" } ?: "") +
+                            (collided?.let { ", removing ${it.id} ${it.title} of the same title" } ?: ""),
+                    )
+                    saved
+                } catch (t: Throwable) {
+                    File(storage.root, adopted).deleteRecursively()
+                    throw t
                 }
-                reloadLocked()
-                // The old files are unmapped only after the reload.
-                listOfNotNull(existing, collided).forEach { storage.directoryOf(it).deleteRecursively() }
-                Log.i(
-                    TAG,
-                    "Registered ${saved.title} as ${saved.id} in ${System.currentTimeMillis() - started} ms" +
-                        (existing?.let { ", replacing ${it.id} ${it.title}" } ?: "") +
-                        (collided?.let { ", removing ${it.id} ${it.title} of the same title" } ?: ""),
-                )
-                saved
             }
         } finally {
             staging.deleteRecursively()
@@ -453,14 +468,40 @@ class DictionaryRepository @Inject constructor(
     }
 
     /**
-     * Dictionaries whose files are gone or cut short (e.g. after a data transfer that skipped large files, or stopped
-     * in the middle of one).
+     * Dictionaries whose files are gone, cut short or failed integrity checks.
      */
     suspend fun missingFiles(): List<DictionaryEntity> = withContext(Dispatchers.IO) {
-        dao.getAll().filter { !storage.hasFiles(it) || !engine.isComplete(storage.directoryOf(it)) }.also { missing ->
+        dao.getAll().filter { !isIntactQuick(it) }.also { missing ->
             if (missing.isNotEmpty()) Log.w(TAG, "Files missing: ${missing.map { "${it.id} ${it.title}" }}")
         }
     }
+
+    /**
+     * Runs a full manual integrity check over every installed dictionary, comparing SHA-256 checksums against recorded
+     * baselines or structurally verifying pre-existing installs (and recording their baseline on success). Newly
+     * detected damaged dictionaries are isolated from the active engine session.
+     */
+    suspend fun verifyIntegrity(): IntegrityScanSummary = withContext(Dispatchers.IO) {
+        var verified = 0
+        var legacyBaselined = 0
+        val damaged = mutableListOf<DictionaryEntity>()
+        for (dictionary in dao.getAll()) {
+            val directory = storage.directoryOf(dictionary)
+            when (storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }) {
+                DictionaryIntegrityStatus.VERIFIED -> verified++
+                DictionaryIntegrityStatus.LEGACY_BASELINED -> legacyBaselined++
+                DictionaryIntegrityStatus.DAMAGED -> damaged += dictionary
+            }
+        }
+        mutableIntegrityChanges.value++
+        if (damaged.any { it.enabled }) {
+            mutex.withLock { reloadLocked() }
+        }
+        IntegrityScanSummary(verified, legacyBaselined, damaged)
+    }
+
+    private fun isIntactQuick(dictionary: DictionaryEntity): Boolean =
+        storage.isQuicklyIntact(dictionary, engine.isComplete(storage.directoryOf(dictionary)))
 
     /** The bytes the files of each of [dictionaries] take on disk, by id. */
     suspend fun sizes(dictionaries: List<DictionaryEntity>): Map<Long, Long> = withContext(Dispatchers.IO) {
@@ -474,7 +515,7 @@ class DictionaryRepository @Inject constructor(
         val enabled = all.filter { usable(it, language) }
         // Only definitions (isReadBy): the fallback language's frequencies, transcriptions and characters are not this
         // language's.
-        val fallback = all.filter { it.enabled && !it.isFor(language) && it.isReadBy(language) && storage.hasFiles(it) }
+        val fallback = all.filter { it.enabled && !it.isFor(language) && it.isReadBy(language) && isIntactQuick(it) }
         val terms = enabled.filter { it.termCount > 0 } + fallback
         fun List<DictionaryEntity>.directories() = map { storage.directoryOf(it) }
         engine.load(
@@ -503,7 +544,7 @@ class DictionaryRepository @Inject constructor(
 
     /** Whether lookups in [language] load [dictionary]. */
     private fun usable(dictionary: DictionaryEntity, language: Language): Boolean =
-        dictionary.enabled && dictionary.isFor(language) && storage.hasFiles(dictionary)
+        dictionary.enabled && dictionary.isFor(language) && isIntactQuick(dictionary)
 }
 
 /**

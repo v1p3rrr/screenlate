@@ -2,12 +2,19 @@ package com.vpr.screenlate.dictionary.api.registry
 
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
+import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
 import com.vpr.screenlate.dictionary.api.catalog.outdatedCopies
+import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
+import com.vpr.screenlate.dictionary.api.imports.RevisionOrder
+import com.vpr.screenlate.dictionary.api.imports.RouteViolationException
+import com.vpr.screenlate.dictionary.api.imports.ScreenlateRoutePolicy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -24,6 +31,11 @@ data class DictionaryUpdate(
     val dictionary: DictionaryEntity,
     val revision: String,
     val downloadUrl: String,
+    val entry: CatalogEntry? = null,
+    val route: DownloadRouteKind = DownloadRouteKind.ORIGINAL,
+    val indexUrl: String? = null,
+    val expectedSha256: String? = null,
+    val expectedSize: Long? = null,
 )
 
 /** Checks installed dictionaries for updates the way Yomitan does: the index file's revision differs. */
@@ -34,62 +46,185 @@ class DictionaryUpdates @Inject constructor(
     private val catalog: DictionaryCatalog,
     private val appSettings: AppSettingsRepository,
 ) {
-    private val json = Json { ignoreUnknownKeys = true }
-
     /**
      * Updates for every updatable dictionary and the current builds for old copies the catalog knows
      * ([outdatedCopies]); dictionaries whose index cannot be read are skipped.
      */
     suspend fun check(): List<DictionaryUpdate> {
-        if (appSettings.cachedOfflineMode == true) return emptyList()
-        return coroutineScope {
-            val dictionaries = repository.getAll()
-            val updatable = dictionaries.filter { it.updatesItself }
-            val outdated = outdatedCopies(withContext(Dispatchers.IO) { catalog.local() }, dictionaries)
-            val updates = updatable.map { dictionary ->
-                async { check(dictionary, dictionary.indexUrl.orEmpty(), dictionary.downloadUrl, outdated = false) }
-            }
-            val replacements = outdated.map { (dictionary, entry) ->
-                async { check(dictionary, entry.indexUrl.orEmpty(), entry.downloadUrl, outdated = true) }
-            }
-            (updates + replacements)
-                .awaitAll()
-                .filterNotNull()
-                .also { Log.i(TAG, "Checked ${updatable.size} dictionaries and ${outdated.size} old copies, ${it.size} updates") }
-        }
+        if (appSettings.offlineMode.first()) return emptyList()
+        val preference = appSettings.downloadSource.first()
+        val dictionaries = repository.getAll()
+        val catalogEntries = withContext(Dispatchers.IO) { catalog.local() }
+        return RoutedUpdateChecker.checkAll(dictionaries, catalogEntries, httpClient, preference)
     }
 
-    private suspend fun check(
+    private companion object {
+        const val TAG = "DictionaryUpdates"
+    }
+}
+
+/** Pure routed update checker testable with plain OkHttp / MockWebServer. */
+internal object RoutedUpdateChecker {
+    private const val TAG = "DictionaryUpdates"
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private class CheckOutcome(val update: DictionaryUpdate?)
+
+    suspend fun checkAll(
+        dictionaries: List<DictionaryEntity>,
+        catalogEntries: List<CatalogEntry>,
+        httpClient: OkHttpClient,
+        preference: DownloadSourcePreference,
+    ): List<DictionaryUpdate> = coroutineScope {
+        val updatable = dictionaries.filter { it.updatesItself }
+        val outdated = outdatedCopies(catalogEntries, dictionaries)
+        val updates = updatable.map { dictionary ->
+            val entry = catalogEntries.firstOrNull { it.matches(dictionary) }
+            async { checkRouted(dictionary, entry, outdated = false, httpClient = httpClient, preference = preference) }
+        }
+        val replacements = outdated.map { (dictionary, entry) ->
+            async { checkRouted(dictionary, entry, outdated = true, httpClient = httpClient, preference = preference) }
+        }
+        (updates + replacements)
+            .awaitAll()
+            .filterNotNull()
+            .also { Log.i(TAG, "Checked ${updatable.size} dictionaries and ${outdated.size} old copies, ${it.size} updates") }
+    }
+
+    private suspend fun checkRouted(
         dictionary: DictionaryEntity,
+        entry: CatalogEntry?,
+        outdated: Boolean,
+        httpClient: OkHttpClient,
+        preference: DownloadSourcePreference,
+    ): DictionaryUpdate? {
+        if (preference == DownloadSourcePreference.SCREENLATE_FIRST && entry?.hasMirror == true) {
+            return checkMirror(dictionary, entry, outdated, httpClient)?.update
+        }
+        val original = checkOriginal(dictionary, entry, outdated, httpClient)
+        if (original != null) return original.update
+        if (preference == DownloadSourcePreference.ORIGINAL_FIRST && entry?.hasMirror == true) {
+            return checkMirror(dictionary, entry, outdated, httpClient)?.update
+        }
+        return null
+    }
+
+    private suspend fun checkOriginal(
+        dictionary: DictionaryEntity,
+        entry: CatalogEntry?,
+        outdated: Boolean,
+        httpClient: OkHttpClient,
+    ): CheckOutcome? = checkIndex(
+        dictionary = dictionary,
+        entry = entry,
+        route = DownloadRouteKind.ORIGINAL,
+        indexUrl = entry?.indexUrl?.takeIf { outdated } ?: dictionary.indexUrl.orEmpty(),
+        fallbackDownloadUrl = entry?.downloadUrl ?: dictionary.downloadUrl,
+        outdated = outdated,
+        opaqueAssumedNewer = true,
+        strictMirrorHost = false,
+        pinnedSha256 = null,
+        pinnedSize = null,
+        httpClient = httpClient,
+    )
+
+    private suspend fun checkMirror(
+        dictionary: DictionaryEntity,
+        entry: CatalogEntry,
+        outdated: Boolean,
+        httpClient: OkHttpClient,
+    ): CheckOutcome? {
+        val mirrorIndexUrl = entry.mirrorIndexUrl
+        if (!mirrorIndexUrl.isNullOrBlank()) {
+            return checkIndex(
+                dictionary = dictionary,
+                entry = entry,
+                route = DownloadRouteKind.MIRROR,
+                indexUrl = mirrorIndexUrl,
+                fallbackDownloadUrl = entry.mirrorUrl,
+                outdated = outdated,
+                opaqueAssumedNewer = outdated,
+                strictMirrorHost = true,
+                pinnedSha256 = entry.mirrorSha256,
+                pinnedSize = entry.mirrorSize.takeIf { it > 0 },
+                httpClient = httpClient,
+            )
+        }
+        if (!outdated) return CheckOutcome(null)
+        val mirrorUrl = entry.mirrorUrl ?: return null
+        val rev = entry.mirrorRevision ?: entry.version.orEmpty()
+        val sha = entry.mirrorSha256 ?: entry.sha256
+        return CheckOutcome(
+            DictionaryUpdate(
+                dictionary = dictionary,
+                revision = rev,
+                downloadUrl = mirrorUrl,
+                entry = entry,
+                route = DownloadRouteKind.MIRROR,
+                expectedSha256 = sha,
+                expectedSize = entry.mirrorSize.takeIf { it > 0 } ?: entry.downloadSize.takeIf { it > 0 && sha != null },
+            ),
+        )
+    }
+
+    private suspend fun checkIndex(
+        dictionary: DictionaryEntity,
+        entry: CatalogEntry?,
+        route: DownloadRouteKind,
         indexUrl: String,
         fallbackDownloadUrl: String?,
         outdated: Boolean,
-    ): DictionaryUpdate? = withContext(Dispatchers.IO) {
+        opaqueAssumedNewer: Boolean,
+        strictMirrorHost: Boolean,
+        pinnedSha256: String?,
+        pinnedSize: Long?,
+        httpClient: OkHttpClient,
+    ): CheckOutcome? = withContext(Dispatchers.IO) {
+        if (indexUrl.isBlank()) return@withContext null
         runCatching {
-            val index = IndexMoves.follow(indexUrl) { url -> fetch(dictionary, url) } ?: return@runCatching null
+            val client = if (strictMirrorHost) ScreenlateRoutePolicy.strictClient(httpClient, indexUrl) else httpClient
+            val index = IndexMoves.follow(
+                url = indexUrl,
+                validateMove = { moved ->
+                    if (strictMirrorHost && !ScreenlateRoutePolicy.isAllowedMirrorUrl(moved, indexUrl)) {
+                        throw RouteViolationException("Mirror index move leaves allowed hosts")
+                    }
+                },
+            ) { url -> fetch(dictionary, client, url) } ?: return@runCatching null
             val downloadUrl = index.downloadUrl ?: fallbackDownloadUrl ?: return@runCatching null
-            // An old copy is a different build: its revision cannot be compared with the current one.
-            if (index.revision.isNotBlank() && (outdated || index.revision != dictionary.revision)) {
-                Log.i(TAG, "Update for ${dictionary.title}: ${dictionary.revision} → ${index.revision}")
-                DictionaryUpdate(dictionary, index.revision, downloadUrl)
-            } else {
-                null
+            if (strictMirrorHost && !ScreenlateRoutePolicy.isAllowedMirrorUrl(downloadUrl, indexUrl)) {
+                throw RouteViolationException("Mirror downloadUrl leaves allowed hosts")
             }
+            if (index.revision.isBlank()) return@runCatching null
+            val isUpdate = outdated || RevisionOrder.isNewer(dictionary.revision, index.revision, opaqueAssumedNewer)
+            if (!isUpdate) return@runCatching CheckOutcome(null)
+            val samePinnedMirrorRev = entry?.mirrorRevision != null && index.revision == entry.mirrorRevision
+            val expectedSha = pinnedSha256?.takeIf { entry?.mirrorRevision == null || samePinnedMirrorRev }
+            val expectedLen = pinnedSize?.takeIf { entry?.mirrorRevision == null || samePinnedMirrorRev }
+            Log.i(TAG, "Update for ${dictionary.title}: ${dictionary.revision} → ${index.revision} ($route)")
+            CheckOutcome(
+                DictionaryUpdate(
+                    dictionary = dictionary,
+                    revision = index.revision,
+                    downloadUrl = downloadUrl,
+                    entry = entry,
+                    route = route,
+                    indexUrl = indexUrl,
+                    expectedSha256 = expectedSha,
+                    expectedSize = expectedLen,
+                ),
+            )
         }.onFailure { Log.i(TAG, "Update check for ${dictionary.title} failed: ${it.message}") }.getOrNull()
     }
 
-    private fun fetch(dictionary: DictionaryEntity, url: String): RemoteIndex? =
-        httpClient.newCall(Request.Builder().url(url).build()).execute().use { response ->
+    private fun fetch(dictionary: DictionaryEntity, client: OkHttpClient, url: String): RemoteIndex? =
+        client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) {
                 Log.i(TAG, "Update check for ${dictionary.title} failed: HTTP ${response.code}")
                 return@use null
             }
             json.decodeFromString<RemoteIndex>(response.body.string())
         }
-
-    private companion object {
-        const val TAG = "DictionaryUpdates"
-    }
 }
 
 /** Whether the dictionary can be checked for updates through its own Yomitan `indexUrl`. */
@@ -105,9 +240,24 @@ internal data class RemoteIndex(val revision: String = "", val downloadUrl: Stri
  * kty-* to wty-* that way); its revision there is frozen, so the check follows the new address once.
  */
 internal object IndexMoves {
-    fun follow(url: String, fetch: (String) -> RemoteIndex?): RemoteIndex? {
+    fun follow(url: String, fetch: (String) -> RemoteIndex?): RemoteIndex? = follow(url, {}, fetch)
+
+    fun follow(
+        url: String,
+        validateMove: (String) -> Unit,
+        fetch: (String) -> RemoteIndex?,
+    ): RemoteIndex? {
         val first = fetch(url) ?: return null
         val moved = first.indexUrl?.takeIf { it.isNotBlank() && it != url } ?: return first
-        return runCatching { fetch(moved) }.getOrNull() ?: first
+        validateMove(moved)
+        return try {
+            fetch(moved) ?: first
+        } catch (e: RouteViolationException) {
+            throw e
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            first
+        }
     }
 }

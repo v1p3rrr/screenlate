@@ -195,6 +195,21 @@ class AppSettingsRepository @Inject constructor(
         dataStore.edit { it[OFFLINE_MODE] = enabled }
     }
 
+    private val readDownloadSource: (Preferences) -> DownloadSourcePreference = { prefs ->
+        prefs[DOWNLOAD_SOURCE]?.let { stored -> DownloadSourcePreference.entries.firstOrNull { it.name == stored } }
+            ?: DownloadSourcePreference.ORIGINAL_FIRST
+    }
+
+    /** Preferred source route for catalog downloads, updates, and repairs. */
+    val downloadSource: Flow<DownloadSourcePreference> = dataStore.data.map { readDownloadSource(it) }
+
+    /** [downloadSource] as last read; null before the first read. */
+    val cachedDownloadSource: DownloadSourcePreference? get() = dataStore.cached(readDownloadSource)
+
+    suspend fun setDownloadSource(source: DownloadSourcePreference) {
+        dataStore.edit { it[DOWNLOAD_SOURCE] = source.name }
+    }
+
     private companion object {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val APP_COLORS = stringPreferencesKey("theme_colors")
@@ -205,6 +220,7 @@ class AppSettingsRepository @Inject constructor(
         val BACKGROUND_TIP_SEEN = booleanPreferencesKey("background_tip_seen")
         val ACCESSIBILITY_AGREED = booleanPreferencesKey("accessibility_agreed")
         val OFFLINE_MODE = booleanPreferencesKey("offline_mode")
+        val DOWNLOAD_SOURCE = stringPreferencesKey("download_source")
         val E_INK = booleanPreferencesKey("e_ink")
         val E_INK_HINT_SEEN = booleanPreferencesKey("e_ink_hint_seen")
         val E_INK_BUBBLE_BEFORE = intPreferencesKey("e_ink_bubble_before")

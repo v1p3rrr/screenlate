@@ -247,28 +247,28 @@ class CatalogFileTest {
     }
 
     @Test
-    fun `kazakh offers six wiktionaries, its transcription, the leipzig counts and paddle, ticked, and tesseract`() {
+    fun `kazakh offers six wiktionaries, its transcription, the leipzig counts and paddle, ticked, and panlex and tesseract`() {
         val kazakh = catalog!!.entries.filter { it.sourceLanguage == "kk" }
         assertThat(kazakh.filter { it.recommended }.map { it.id }).containsExactly(
             "wiktionary-kk-en", "wiktionary-kk-ru", "wiktionary-kk-fr", "wiktionary-kk-ko", "wiktionary-kk-pl",
             "wiktionary-kk-zh", "wiktionary-kk-transcription", "corpus-kk", "paddle-cyrillic-kk",
         )
         assertThat(kazakh.filterNot { it.recommended }.map { it.id })
-            .containsExactly("tesseract-fast-kaz", "tesseract-best-kaz", "paddle-detector-v5-kk")
+            .containsExactly("panlex-kk-en", "panlex-kk-ru", "tesseract-fast-kaz", "tesseract-best-kaz", "paddle-detector-v5-kk")
     }
 
     @Test
-    fun `kyrgyz offers two wiktionaries, its transcription, the leipzig counts and paddle, ticked, and tesseract`() {
+    fun `kyrgyz offers panlex en and ru, its transcription, the leipzig counts and paddle, ticked, and wiktionaries and tesseract`() {
         val kyrgyz = catalog!!.entries.filter { it.sourceLanguage == "ky" }
         assertThat(kyrgyz.filter { it.recommended }.map { it.id }).containsExactly(
-            "wiktionary-ky-en", "wiktionary-ky-ru", "wiktionary-ky-transcription", "corpus-ky", "paddle-cyrillic-ky",
+            "panlex-ky-en", "panlex-ky-ru", "wiktionary-ky-transcription", "corpus-ky", "paddle-cyrillic-ky",
         )
         assertThat(kyrgyz.filterNot { it.recommended }.map { it.id })
-            .containsExactly("tesseract-fast-kir", "tesseract-best-kir", "paddle-detector-v5-ky")
+            .containsExactly("wiktionary-ky-en", "wiktionary-ky-ru", "tesseract-fast-kir", "tesseract-best-kir", "paddle-detector-v5-ky")
     }
 
     @Test
-    fun `swedish offers eleven wiktionaries, its transcription, wordfreq's large list and paddle latin, ticked, and the other models`() {
+    fun `swedish offers eleven wiktionaries, its transcription, wordfreq's large list and paddle latin, ticked, wikdict and the other models`() {
         val swedish = catalog!!.entries.filter { it.sourceLanguage == "sv" }
         assertThat(swedish.filter { it.recommended }.map { it.id }).containsExactly(
             "wiktionary-sv-en", "wiktionary-sv-ru", "wiktionary-sv-de", "wiktionary-sv-es", "wiktionary-sv-fr",
@@ -276,7 +276,7 @@ class CatalogFileTest {
             "wiktionary-sv-zh", "wiktionary-sv-transcription", "wordfreq-sv", "paddle-latin-sv",
         )
         assertThat(swedish.filterNot { it.recommended }.map { it.id }).containsExactly(
-            "tesseract-fast-swe", "tesseract-best-swe", "paddle-v6-sv", "paddle-detector-v5-sv", "paddle-detector-v6-sv",
+            "wikdict-sv-ru", "tesseract-fast-swe", "tesseract-best-swe", "paddle-v6-sv", "paddle-detector-v5-sv", "paddle-detector-v6-sv",
         )
         assertThat(swedish.first { it.id == "wordfreq-sv" }.downloadUrl).endsWith("/large_sv.msgpack.gz")
     }
@@ -289,7 +289,8 @@ class CatalogFileTest {
             "wiktionary-da-tr", "wiktionary-da-zh", "wiktionary-da-transcription", "wordfreq-da", "paddle-latin-da",
         )
         assertThat(danish.filterNot { it.recommended }.map { it.id }).containsExactly(
-            "tesseract-fast-dan", "tesseract-best-dan", "paddle-v6-da", "paddle-detector-v5-da", "paddle-detector-v6-da",
+            "wikdict-da-ru", "tesseract-fast-dan", "tesseract-best-dan", "paddle-v6-da", "paddle-detector-v5-da",
+            "paddle-detector-v6-da",
         )
         assertThat(danish.first { it.id == "wordfreq-da" }.downloadUrl).endsWith("/small_da.msgpack.gz")
         assertThat(danish.first { it.id == "wiktionary-da-en" }.displayTitle(Locale.ENGLISH)).isEqualTo("Wiktionary (da–en)")
@@ -353,21 +354,21 @@ class CatalogFileTest {
     }
 
     @Test
-    fun `slovenian offers six wiktionaries, its transcription, wordfreq's small list and paddle latin, ticked, and the other models`() {
+    fun `slovenian offers six wiktionaries, its transcription, wordfreq's small list and paddle latin, ticked, freedict and the other models`() {
         val slovenian = catalog!!.entries.filter { it.isFor(Language.SLOVENIAN) }
         assertThat(slovenian.filter { it.recommended }.map { it.id }).containsExactly(
             "wiktionary-sl-en", "wiktionary-sl-ru", "wiktionary-sl-fr", "wiktionary-sl-pl", "wiktionary-sl-tr",
             "wiktionary-sl-zh", "wiktionary-sl-transcription", "wordfreq-sl", "paddle-latin-sl",
         )
         assertThat(slovenian.filterNot { it.recommended }.map { it.id }).containsExactly(
-            "tesseract-fast-slv", "tesseract-best-slv", "paddle-v6-sl", "paddle-detector-v5-sl", "paddle-detector-v6-sl",
+            "freedict-sl-en", "tesseract-fast-slv", "tesseract-best-slv", "paddle-v6-sl", "paddle-detector-v5-sl", "paddle-detector-v6-sl",
         )
         assertThat(slovenian.first { it.id == "wordfreq-sl" }.downloadUrl).endsWith("/small_sl.msgpack.gz")
         assertThat(catalog!!.entries.filter { it.isReadBy(Language.SLOVENIAN) }).isEqualTo(slovenian)
     }
 
     @Test
-    fun `esperanto offers ten wiktionaries, its transcription, the leipzig counts and tesseract fast, ticked, tesseract best and no paddle`() {
+    fun `esperanto offers ten wiktionaries, its transcription, the leipzig counts and tesseract fast, ticked, espdic, tesseract best and no paddle`() {
         val esperanto = catalog!!.entries.filter { it.isFor(Language.ESPERANTO) }
         assertThat(esperanto.filter { it.recommended }.map { it.id }).containsExactly(
             "wiktionary-eo-en", "wiktionary-eo-ru", "wiktionary-eo-de", "wiktionary-eo-es", "wiktionary-eo-fr",
@@ -375,7 +376,7 @@ class CatalogFileTest {
             "wiktionary-eo-transcription", "corpus-eo", "tesseract-fast-epo",
         )
         // Paddle's models read every hat letter wrong.
-        assertThat(esperanto.filterNot { it.recommended }.map { it.id }).containsExactly("tesseract-best-epo")
+        assertThat(esperanto.filterNot { it.recommended }.map { it.id }).containsExactly("espdic-eo-en", "tesseract-best-epo")
         assertThat(esperanto.filter { it.category == CatalogCategory.FREQUENCY }.map { it.id }).containsExactly("corpus-eo")
         assertThat(catalog!!.entries.filter { it.isReadBy(Language.ESPERANTO) }).isEqualTo(esperanto)
     }
@@ -520,19 +521,22 @@ class CatalogFileTest {
             "wordfreq-mk", "paddle-cyrillic-mk", "wiktionary-mk-en", "wiktionary-mk-ru", "wiktionary-mk-pl", "wiktionary-mk-zh",
             "wiktionary-mk-transcription",
         )
-        // Mongolian has no wordfreq list; its frequencies are built from Leipzig's news.
+        // Mongolian has no wordfreq list; its frequencies are built from Leipzig's news, and MonWN replaces Wiktionary mn-en as the ticked English dictionary.
         val mongolian = catalog!!.entries.filter { it.isFor(Language.MONGOLIAN) }
         assertThat(mongolian.filter { it.recommended }.map { it.id }).containsExactly(
-            "corpus-mn", "paddle-cyrillic-mn", "wiktionary-mn-en", "wiktionary-mn-ru", "wiktionary-mn-fr", "wiktionary-mn-zh",
+            "corpus-mn", "paddle-cyrillic-mn", "monwn-mn-en", "wiktionary-mn-ru", "wiktionary-mn-fr", "wiktionary-mn-zh",
             "wiktionary-mn-transcription",
         )
         // Paddle's Cyrillic model got 6, 25 and 0 characters wrong over the four screens against Tesseract fast's 104,
         // 115 and 174; Tesseract is offered unticked, the eslav model not at all.
         for ((language, code) in listOf(Language.BULGARIAN to "bul", Language.MACEDONIAN to "mkd", Language.MONGOLIAN to "mon")) {
             val entries = catalog!!.entries.filter { it.isFor(language) }
-            assertThat(entries.filterNot { it.recommended }.map { it.id }).containsExactly(
-                "tesseract-fast-$code", "tesseract-best-$code", "paddle-detector-v5-${language.code}",
-            )
+            val expectedUnticked = if (language == Language.MONGOLIAN) {
+                listOf("wiktionary-mn-en", "tesseract-fast-$code", "tesseract-best-$code", "paddle-detector-v5-${language.code}")
+            } else {
+                listOf("tesseract-fast-$code", "tesseract-best-$code", "paddle-detector-v5-${language.code}")
+            }
+            assertThat(entries.filterNot { it.recommended }.map { it.id }).containsExactlyElementsIn(expectedUnticked)
             assertThat(catalog!!.mandatory(language)).containsExactly(CatalogCategory.MAIN)
             assertThat(catalog!!.entries.filter { it.isReadBy(language) }).isEqualTo(entries)
         }
@@ -823,5 +827,91 @@ class CatalogFileTest {
         val v2Japanese = catalog!!.entries.filter { it.sourceLanguage == "ja" && it.category != CatalogCategory.GLOSSARY }
             .filter { it.template != "wiktionary-transcription" && !it.isModel }
         assertThat(entries.map { it.id }).containsExactlyElementsIn(v2Japanese.map { it.id })
+    }
+
+    @Test
+    fun `hosted dictionary conversions carry pinned hugging face URLs, sha256 checksums and all locales`() {
+        val hosted = catalog!!.entries.filter {
+            it.downloadUrl.startsWith("https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/")
+        }
+        assertThat(hosted.map { it.id }).containsExactly(
+            "openrussian-ru-en",
+            "openrussian-ru-de",
+            "monwn-mn-en",
+            "panlex-ky-en",
+            "panlex-ky-ru",
+            "panlex-kk-en",
+            "panlex-kk-ru",
+            "espdic-eo-en",
+            "freedict-sl-en",
+            "freedict-de-ru",
+            "freedict-en-ru",
+            "freedict-fr-ru",
+            "freedict-it-ru",
+            "freedict-pl-ru",
+            "freedict-es-ru",
+            "wikdict-sv-ru",
+            "freedict-af-en",
+            "freedict-ca-ru",
+            "wikdict-da-ru",
+            "wikdict-no-ru",
+            "panlex-tt-en",
+            "panlex-tt-ru",
+            "panlex-ba-en",
+            "panlex-ba-ru",
+            "bin-is-forms",
+            "mueller7-en-ru",
+            "openrussian-zaliznyak-ru",
+            "monier-williams-sa-en",
+        )
+        assertThat(hosted.filter { it.recommended }.map { it.id }).containsExactly(
+            "openrussian-ru-en", "openrussian-ru-de", "monwn-mn-en", "panlex-ky-en", "panlex-ky-ru", "bin-is-forms",
+        )
+        assertThat(catalog.mandatory(Language.ICELANDIC)).containsExactly(CatalogCategory.MAIN, CatalogCategory.FORMS)
+        val mirrored = catalog.entries.filter { it.hasMirror }
+        assertThat(mirrored.map { it.id }).containsExactly(
+            "jiten-global", "corpus-kk", "corpus-ky", "corpus-la", "corpus-eo", "corpus-sq", "corpus-sw",
+            "corpus-et", "corpus-az", "corpus-uz", "corpus-mn", "corpus-tt", "corpus-ba", "corpus-af", "corpus-gl",
+        )
+        for (entry in mirrored) {
+            assertThat(entry.mirrorUrl).startsWith("https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/")
+            assertThat(entry.mirrorSha256).matches("[0-9a-f]{64}")
+            assertThat(entry.mirrorRevision).isNotEmpty()
+            assertThat(entry.mirrorSize).isGreaterThan(0L)
+            if (entry.id == "jiten-global") {
+                assertThat(entry.mirrorIndexUrl)
+                    .startsWith("https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/")
+            } else {
+                assertThat(entry.mirrorSha256).isEqualTo(entry.sha256)
+                assertThat(entry.mirrorSize).isEqualTo(entry.downloadSize)
+            }
+        }
+        for (entry in hosted) {
+            assertThat(entry.resolveLatest).isFalse()
+            assertThat(entry.indexUrl).isNull()
+            assertThat(entry.sha256).matches("[0-9a-f]{64}")
+            assertThat(entry.installedTitle).isNotEmpty()
+            assertThat(entry.titles.keys).containsAtLeastElementsIn(locales)
+            assertThat(entry.description.keys).containsAtLeastElementsIn(locales)
+            for (locale in locales) {
+                val tag = Locale.forLanguageTag(locale)
+                assertThat(entry.displayTitle(tag)).doesNotContain("{")
+                assertThat(entry.description(tag)).doesNotContain("{")
+            }
+        }
+    }
+
+    @Test
+    fun `formerTitles match renamed hosted entries even across formsOnly boundary`() {
+        val entries = catalog!!.entries
+        val bin = entries.single { it.id == "bin-is-forms" }
+        assertThat(bin.matches(null, "BÍN is")).isTrue()
+        assertThat(bin.matches(null, "BÍN is (forms)")).isTrue()
+        assertThat(entries.filter { it.kind == DictionaryKind.TERM && it.matches(null, "BÍN is (forms)") }.map { it.id })
+            .containsExactly("bin-is-forms")
+
+        val zaliznyak = entries.single { it.id == "openrussian-zaliznyak-ru" }
+        assertThat(zaliznyak.matches(null, "Zaliznyak (gramdict)")).isTrue()
+        assertThat(zaliznyak.matches(null, "OpenRussian Zaliznyak")).isTrue()
     }
 }

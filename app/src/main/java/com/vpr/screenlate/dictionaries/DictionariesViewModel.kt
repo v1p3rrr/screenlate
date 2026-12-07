@@ -9,6 +9,7 @@ import com.vpr.screenlate.core.common.languageName
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.core.ocr.model.InstalledOcrModel
@@ -19,6 +20,7 @@ import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
 import com.vpr.screenlate.dictionary.api.imports.BundledDictionaries
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
+import com.vpr.screenlate.dictionary.api.imports.DictionaryRepair
 import com.vpr.screenlate.dictionary.api.imports.DictionaryReset
 import com.vpr.screenlate.dictionary.api.imports.ImportTask
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
@@ -50,6 +52,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.last
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -196,12 +199,15 @@ data class DictionariesState(
     val remoteCss: Map<String, List<String>> = emptyMap(),
     /** Ids of the dictionaries whose files are gone. */
     val withoutFiles: Set<Long> = emptySet(),
+    /** Subset of [withoutFiles] that can be reinstalled from the app bundle or downloaded again from the catalog. */
+    val repairableIds: Set<Long> = emptySet(),
     /** Bytes on disk by dictionary id, for the dictionaries in [others]; empty until measured. */
     val sizes: Map<Long, Long> = emptyMap(),
     /** The recognition models in [others], by language code. */
     val otherModels: Map<String, List<LeftoverModel>> = emptyMap(),
     val profiles: LanguageProfilesState = LanguageProfilesState.DEFAULT,
     val offlineMode: Boolean = false,
+    val downloadSource: DownloadSourcePreference = DownloadSourcePreference.ORIGINAL_FIRST,
     val loaded: Boolean = false,
 ) {
     /** The turned-on languages, for which the last dictionary with definitions stays on. */
@@ -242,6 +248,7 @@ class DictionariesViewModel @Inject constructor(
     private val dictionaryUpdates: DictionaryUpdates,
     private val bundled: BundledDictionaries,
     private val lookup: DictionaryLookup,
+    private val dictionaryRepair: DictionaryRepair,
     private val dictionaryReset: DictionaryReset,
     private val cache: DictionariesStateCache,
     private val catalog: DictionaryCatalog,
@@ -255,26 +262,43 @@ class DictionariesViewModel @Inject constructor(
     private val copyError = MutableStateFlow<String?>(null)
     private val mutableDeleteError = MutableStateFlow<String?>(null)
     private val updateCheck = MutableStateFlow<UpdateCheck?>(null)
+    private val integrityCheck = MutableStateFlow<IntegrityCheckState?>(null)
 
     /** Null until the user checks for updates. */
     val updateState: StateFlow<UpdateCheck?> = updateCheck
 
+    /** Null until the user checks dictionary integrity. */
+    val integrityState: StateFlow<IntegrityCheckState?> = integrityCheck
+
     val state: StateFlow<DictionariesState> = combine(
         repository.dictionaries,
-        combine(imports.tasks, imports.online, appSettings.offlineMode, ::Triple),
+        combine(imports.tasks, imports.online, appSettings.offlineMode, appSettings.downloadSource, ::ImportEnvironment),
         catalog.entries(),
         combine(sortDictionaryIds(), profiles.state, shownLanguage.language, ::Triple),
         // Reading the styles loads the engine and checking files takes a moment; the list does not wait for them.
-        combine(repository.dictionaries, profiles.state.map { it.turnedOn }.distinctUntilChanged(), store.models, ::Triple)
+        combine(
+            repository.dictionaries,
+            profiles.state.map { it.turnedOn }.distinctUntilChanged(),
+            store.models,
+            repository.integrityChanges,
+        ) { dictionaries, turnedOn, models, _ ->
+            Triple(dictionaries, turnedOn, models)
+        }
             .map { (dictionaries, turnedOn, models) ->
+                val missing = withoutFilesList()
+                val missingIds = missing.mapTo(hashSetOf()) { it.id }
+                val bundledRepairable = missing.filter { dictionaryRepair.isRepairableFromBundle(it) }.mapTo(hashSetOf()) { it.id }
                 FileChecks(
-                    remoteCss(), withoutFiles(), sizes(ofOtherLanguages(dictionaries, turnedOn)),
+                    remoteCss(),
+                    missingIds,
+                    bundledRepairable,
+                    sizes(ofOtherLanguages(dictionaries, turnedOn)),
                     leftoverCards(turnedOn, catalog.local(), models, Locale.getDefault()),
                 )
             }
-            .onStart { emit(cache.last?.let { FileChecks(it.remoteCss, it.withoutFiles, it.sizes, it.otherModels) } ?: FileChecks()) },
-    ) { dictionaries, (tasks, online, offlineMode), entries, (sortIds, profileState, shown), checks ->
-        val items = catalogItems(entries, dictionaries, tasks)
+            .onStart { emit(cache.last?.let { FileChecks(it.remoteCss, it.withoutFiles, it.repairableIds, it.sizes, it.otherModels) } ?: FileChecks()) },
+    ) { dictionaries, env, entries, (sortIds, profileState, shown), checks ->
+        val items = catalogItems(entries, dictionaries, env.tasks)
         val shownDictionaries = dictionaries.filter { it.isReadBy(shown) }
         DictionariesState(
             all = dictionaries,
@@ -283,10 +307,11 @@ class DictionariesViewModel @Inject constructor(
             },
             others = otherLanguages(dictionaries, profileState.turnedOn, checks.sizes, checks.models),
             shown = shown,
-            tasks = tasks.filter { !it.finished || it.state == ImportTask.State.FAILED },
-            taskNames = tasks.associate { it.id to it.shownName(entries) },
-            waitingForNetwork = waitingForNetwork(tasks, online),
-            offlineMode = offlineMode,
+            tasks = env.tasks.filter { !it.finished || it.state == ImportTask.State.FAILED },
+            taskNames = env.tasks.associate { it.id to it.shownName(entries) },
+            waitingForNetwork = waitingForNetwork(env.tasks, env.online),
+            offlineMode = env.offlineMode,
+            downloadSource = env.downloadSource,
             catalog = groupCatalog(items.filter { !it.entry.isModel && it.entry.isReadBy(shown) }, shown),
             sortDictionaryId = sortDictionaryId(shownDictionaries.filter { it.id !in checks.withoutFiles }, sortIds[shown]),
             links = dictionaries.associate { dictionary ->
@@ -294,6 +319,10 @@ class DictionariesViewModel @Inject constructor(
             },
             remoteCss = checks.remoteCss,
             withoutFiles = checks.withoutFiles,
+            repairableIds = checks.withoutFiles.filterTo(hashSetOf()) { id ->
+                val dictionary = dictionaries.firstOrNull { it.id == id }
+                dictionary != null && (id in checks.bundledRepairable || entries.any { it.matches(dictionary) })
+            },
             sizes = checks.sizes,
             otherModels = checks.models,
             profiles = profileState,
@@ -329,12 +358,12 @@ class DictionariesViewModel @Inject constructor(
     /** Shows the dictionaries and the catalog of a turned-on [language]. */
     fun show(language: Language) = shownLanguage.show(language)
 
-    private suspend fun withoutFiles(): Set<Long> = try {
-        repository.missingFiles().mapTo(hashSetOf()) { it.id }
+    private suspend fun withoutFilesList(): List<DictionaryEntity> = try {
+        repository.missingFiles()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        emptySet()
+        emptyList()
     }
 
     /** The step of a running dictionary reset; null when none runs. */
@@ -424,6 +453,11 @@ class DictionariesViewModel @Inject constructor(
         }
     }
 
+    fun setDownloadSource(source: DownloadSourcePreference) {
+        if (state.value.downloadSource != source) updateCheck.value = null
+        viewModelScope.launch { appSettings.setDownloadSource(source) }
+    }
+
     private fun sortDictionaryIds(): Flow<Map<Language, Long?>> =
         combine(Language.entries.map { language -> repository.sortDictionaryId(language).map { language to it } }) { it.toMap() }
 
@@ -441,10 +475,102 @@ class DictionariesViewModel @Inject constructor(
 
     fun update(items: List<DictionaryUpdate>, models: List<ModelUpdate> = emptyList()) {
         viewModelScope.launch {
-            items.forEach { imports.download(it.downloadUrl, it.dictionary.title, replaces = it.dictionary.id) }
+            items.forEach { update ->
+                imports.download(
+                    url = update.downloadUrl,
+                    name = update.dictionary.title,
+                    indexUrl = update.indexUrl,
+                    replaces = update.dictionary.id,
+                    entry = update.entry,
+                    route = update.route,
+                    expectedSha256 = update.expectedSha256,
+                    expectedSize = update.expectedSize,
+                    expectedRevision = update.revision,
+                )
+            }
             models.forEach { imports.downloadModel(it.entry) }
         }
         updateCheck.value = updateCheck.value.without(items, models)
+    }
+
+    fun checkIntegrity() {
+        integrityCheck.value = IntegrityCheckState.Checking
+        viewModelScope.launch {
+            val summary = dictionaryRepair.verifyIntegrity()
+            val entries = try {
+                catalog.entries().first()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                catalog.local()
+            }
+            val damaged = summary.damaged.map { dictionary ->
+                DamagedDictionary(
+                    dictionary = dictionary,
+                    catalogEntry = entries.firstOrNull { it.matches(dictionary) },
+                    bundledAvailable = dictionaryRepair.isRepairableFromBundle(dictionary),
+                )
+            }
+            integrityCheck.value = IntegrityCheckState.Done(
+                verifiedCount = summary.verifiedCount,
+                legacyBaselinedCount = summary.legacyBaselinedCount,
+                damaged = damaged,
+            )
+        }
+    }
+
+    fun dismissIntegrityCheck() {
+        integrityCheck.value = null
+    }
+
+    fun repairDictionary(dictionary: DictionaryEntity) {
+        viewModelScope.launch {
+            if (dictionaryRepair.isRepairableFromBundle(dictionary)) {
+                dictionaryRepair.repairBundled(listOf(dictionary))
+            } else {
+                val entries = try {
+                    catalog.entries().first()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    catalog.local()
+                }
+                val entry = entries.firstOrNull { it.matches(dictionary) } ?: return@launch
+                imports.download(
+                    url = entry.downloadUrl,
+                    name = entry.title,
+                    indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
+                    replaces = dictionary.id,
+                    entry = entry,
+                )
+            }
+            removeFromIntegrityCard(setOf(dictionary.id))
+        }
+    }
+
+    fun repairAll(items: List<DamagedDictionary>) {
+        val autoRepairable = items.filter { it.bundledAvailable || it.catalogEntry != null }
+        if (autoRepairable.isEmpty()) return
+        viewModelScope.launch {
+            val bundledTargets = autoRepairable.filter { it.bundledAvailable }.map { it.dictionary }
+            if (bundledTargets.isNotEmpty()) dictionaryRepair.repairBundled(bundledTargets)
+            autoRepairable.filterNot { it.bundledAvailable }.forEach { item ->
+                val entry = item.catalogEntry ?: return@forEach
+                imports.download(
+                    url = entry.downloadUrl,
+                    name = entry.title,
+                    indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
+                    replaces = item.dictionary.id,
+                    entry = entry,
+                )
+            }
+            removeFromIntegrityCard(autoRepairable.mapTo(hashSetOf()) { it.dictionary.id })
+        }
+    }
+
+    private fun removeFromIntegrityCard(repairedIds: Set<Long>) {
+        val current = integrityCheck.value ?: return
+        integrityCheck.value = current.without(repairedIds)
     }
 
     fun delete(dictionary: DictionaryEntity) {
@@ -501,13 +627,44 @@ class DictionariesViewModel @Inject constructor(
 
 private const val TAG = "Dictionaries"
 
+private data class ImportEnvironment(
+    val tasks: List<ImportTask>,
+    val online: Boolean,
+    val offlineMode: Boolean,
+    val downloadSource: DownloadSourcePreference,
+)
+
 /** Results of the checks that read files, which the list does not wait for. */
 private data class FileChecks(
     val remoteCss: Map<String, List<String>> = emptyMap(),
     val withoutFiles: Set<Long> = emptySet(),
+    val bundledRepairable: Set<Long> = emptySet(),
     val sizes: Map<Long, Long> = emptyMap(),
     val models: Map<String, List<LeftoverModel>> = emptyMap(),
 )
+
+data class DamagedDictionary(
+    val dictionary: DictionaryEntity,
+    val catalogEntry: CatalogEntry?,
+    val bundledAvailable: Boolean,
+)
+
+sealed interface IntegrityCheckState {
+    data object Checking : IntegrityCheckState
+    data class Done(
+        val verifiedCount: Int,
+        val legacyBaselinedCount: Int,
+        val damaged: List<DamagedDictionary>,
+    ) : IntegrityCheckState {
+        val checkedCount: Int get() = verifiedCount + legacyBaselinedCount + damaged.size
+    }
+
+    fun without(repairedIds: Set<Long>): IntegrityCheckState? {
+        val done = this as? Done ?: return this
+        val remaining = done.damaged.filterNot { it.dictionary.id in repairedIds }
+        return if (remaining.isEmpty()) null else done.copy(damaged = remaining)
+    }
+}
 
 /**
  * [all] with the dictionaries of [ordered] in its order, in the places they held; the others stay where they are, so a

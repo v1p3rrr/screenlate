@@ -119,6 +119,7 @@ class BuildTest(unittest.TestCase):
         self.assertEqual((index["sourceLanguage"], index["targetLanguage"], index["format"]), ("mn", "en", 3))
         self.assertIn("WordNet 3.0 Copyright 2006 by Princeton University", index["attribution"])
         self.assertIn("CC BY-SA 4.0", index["attribution"])
+        self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", index["attribution"])
         self.assertEqual({tag[0] for tag in files["tag_bank_1.json"]}, {"n", "v", "adj", "adv"})
         rows = files["term_bank_1.json"]
         name = [row for row in rows if row[0] == "нэр"]

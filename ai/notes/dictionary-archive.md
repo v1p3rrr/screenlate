@@ -43,6 +43,32 @@ passed its checks, and keeps files their source no longer lists (status "kept; n
 owner chose (2026-10-19). The future languages' candidates are recounted only when their archive changed. A converted
 archive is rebuilt when its source or its converter's blob changes.
 
+### Coverage audit (2026-12-05)
+
+A read-only scan found all 1,083 files listed by the three manifests. Every size and SHA-256 matched the stored
+metadata. They total 2,593,508,370 bytes (2.42 GiB). This checks the existing backup against its manifests.
+
+| Paths expected by the refresh script from `main` (`51d044ad`) | Total | No active manifest row | Same relative path under `future/` |
+|---|---:|---:|---:|
+| Dictionary downloads and inputs used to build frequency lists | 788 | 335 | 50 |
+| Dictionary update indexes | 713 | 305 | 0 |
+| Downloadable OCR model files, deduplicated across languages | 138 | 89 | 16 |
+
+The audit checked the presence of files behind matching rows and compared the catalog's pinned hashes with those
+rows where a pin exists. It did not resolve current upstream revisions. A matching name under `future/` still needs
+a hash or upstream revision check before it can fill an active path.
+
+The script defaults to `languages/main` and encodes the October language list in `FUTURE`. Use the intended catalog
+ref explicitly and reassess that list before a refresh. Its `sources/` inventory still covers only the original
+FreeDict pairs, OpenRussian, Mueller and Unihan. The asset scope may also need popup fonts. The current font catalog
+lists 72 distinct file URLs and the mirror script has no font set. Track approved source and conversion files from
+the [hosting inventory](hosting-files.md) separately from active app downloads.
+
+The first refresh should report missing, retained, updated and failed items separately. Keep the existing copy when
+its source no longer serves it. Before resuming a partial file from an unpinned URL, check that it still belongs to
+the same remote object. The current script sends `Range` without `If-Range`. For cleanup, show the owner the candidate
+list after comparing the hashes against the active files. This audit did not refresh or remove any file.
+
 ## Sharing and licenses
 
 - CC BY-SA (Wiktionary, JMdict family, Jitendex, Kolobok, CC-CEDICT, wordfreq, Wikipedia, KANJIDIC, Kanjium, JLPT,
@@ -53,3 +79,7 @@ archive is rebuilt when its source or its converter's blob changes.
   (BCCWJ, NWJC, CSJ, CEJC: NINJAL's terms, not an open license). Keep them for our own use; do not pass them on.
 - KRDICT and STDICT: the NIKL data is CC BY-SA (third parties say 2.0 KR), but the Yomitan packaging (Lyroxide) states
   no license of its own (`languages.md`, "Catalog candidates and licenses").
+
+## Refresh (2026-12-06 – 2026-12-07)
+
+The catalog, models, popup fonts, PanLex, FreeDict/WikDict, BÍN, Mueller, Zaliznyak, and Monier-Williams inputs/outputs were refreshed and verified against `manifest.tsv` and SHA-256 digests; the approved conversions and 15 mirrors are hosted on Hugging Face (`notes/hosting-files.md`).

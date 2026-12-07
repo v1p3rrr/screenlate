@@ -205,6 +205,15 @@
     <string name="dictionaries_update">Güncelle</string>
     <string name="dictionaries_update_all">Tümünü güncelle</string>
     <string name="dictionaries_outdated_copy">Eski sürüm yüklü (%1$s); güncelleme mevcut sürümün yerini alır.</string>
+    <string name="dictionaries_check_integrity">Bütünlüğü denetle</string>
+    <string name="dictionaries_checking_integrity">Sözlük bütünlüğü denetleniyor…</string>
+    <string name="dictionaries_integrity_ok">%1$d sözlüğün tümü doğrulamayı geçti.</string>
+    <string name="dictionaries_integrity_sha_count">SHA-256 ile doğrulanan: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Yapısal olarak doğrulanan (karma değerleri kaydedildi): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Hasarlı veya eksik dosyalar (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Dosyalar eksik veya hasarlı.</string>
+    <string name="dictionaries_repair">Onar</string>
+    <string name="dictionaries_repair_all">Tümünü onar</string>
     <string name="dictionaries_sort_by">Sonuçları bu sözlüğe göre sırala</string>
     <string name="bubble_title">Baloncuk</string>
     <string name="bubble_aim">Nişan noktası</string>
@@ -1050,4 +1059,9 @@
     <string name="popup_font_script_only_gl">Yalnızca Galiçyaca metin için</string>
     <string name="popup_font_script_only_ur">Yalnızca Urduca metin için</string>
     <string name="popup_font_script_only_sa">Yalnızca Sanskritçe metin için</string>
+    <string name="dictionaries_download_source_label">İndirme kaynağı</string>
+    <string name="dictionaries_download_source_original">Orijinal</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Önce orijinal sunucudan indirir ve gerekirse Screenlate yansısına geçer.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Varsa Screenlate yansılarını kullanır; yansısı olmayanlar orijinal sunucudan indirilir.</string>
 </resources>

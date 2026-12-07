@@ -156,4 +156,91 @@ class ResumableDownloadTest {
         assertThat(ResumableDownload.contentRangeTotal("bytes 100-199/*")).isNull()
         assertThat(ResumableDownload.contentRangeStart(null)).isNull()
     }
+
+    @Test
+    fun `source key change deletes partial and mismatched resumed checksum forces fresh transfer`() {
+        val full = "0123456789"
+        val fullSha = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(full.toByteArray()).joinToString("") { "%02x".format(it) }
+
+        // 1. Source change with unknown checksum discards partial and fetches cleanly from 0.
+        file.writeText("01234")
+        state.writeText("\"v1\"\n\nORIGINAL:https://old.example/a.zip\n")
+        server.enqueue(ok(full))
+        runBlocking {
+            download.fetch(url, file, state, sourceKey = "MIRROR:$url", expectedSha256 = fullSha, expectedSize = 10L) { _, _ -> }
+        }
+        assertThat(server.takeRequest().headers["Range"]).isNull()
+        assertThat(file.readText()).isEqualTo(full)
+
+        // 2. Partial file with matching verified sha256 keeps bytes and resumes via Range across source switch.
+        val server2 = MockWebServer()
+        server2.start()
+        try {
+            val file2 = File(directory, "b.zip").apply { writeText("01234") }
+            val state2 = File(directory, "b.zip.state").apply {
+                writeText("\"v1\"\n\nORIGINAL:https://old.example/b.zip\n$fullSha")
+            }
+            server2.enqueue(MockResponse.Builder().code(206).addHeader("Content-Range", "bytes 5-9/10").body("56789").build())
+            val mirrorUrl = server2.url("/mirror/b.zip").toString()
+            runBlocking {
+                download.fetch(mirrorUrl, file2, state2, sourceKey = "MIRROR:$mirrorUrl", expectedSha256 = fullSha, expectedSize = 10L) { _, _ -> }
+            }
+            assertThat(server2.takeRequest().headers["Range"]).isEqualTo("bytes=5-")
+            assertThat(file2.readText()).isEqualTo(full)
+        } finally {
+            server2.close()
+        }
+
+        // 3. Resumed file that fails checksum deletes corrupt partial and re-downloads fresh.
+        val file3 = File(directory, "c.zip").apply { writeText("XXXXX") }
+        val state3 = File(directory, "c.zip.state").apply { writeText("\"v1\"\n\nMIRROR:$url\n$fullSha") }
+        server.enqueue(MockResponse.Builder().code(206).addHeader("Content-Range", "bytes 5-9/10").body("56789").build())
+        server.enqueue(ok(full))
+        runBlocking {
+            download.fetch(url, file3, state3, sourceKey = "MIRROR:$url", expectedSha256 = fullSha, expectedSize = 10L) { _, _ -> }
+        }
+        assertThat(server.takeRequest().headers["Range"]).isEqualTo("bytes=5-")
+        assertThat(server.takeRequest().headers["Range"]).isNull()
+        assertThat(file3.readText()).isEqualTo(full)
+
+        // 4. Legacy 1-line sidecar transitioning onto a mirror restarts cleanly from byte 0.
+        val file4 = File(directory, "d.zip").apply { writeText("01234") }
+        val state4 = File(directory, "d.zip.state").apply { writeText("\"legacy-v1\"\n") }
+        server.enqueue(ok(full))
+        runBlocking {
+            download.fetch(url, file4, state4, sourceKey = "MIRROR:$url", expectedSha256 = fullSha, expectedSize = 10L) { _, _ -> }
+        }
+        assertThat(server.takeRequest().headers["Range"]).isNull()
+        assertThat(file4.readText()).isEqualTo(full)
+
+        // 5. Cross-source resume with mixed-case SHA-256 omits Server A's If-Range validator and records Server B's validator + sourceKey.
+        val serverB = MockWebServer()
+        serverB.start()
+        try {
+            val file5 = File(directory, "e.zip").apply { writeText("01234") }
+            val state5 = File(directory, "e.zip.state").apply {
+                writeText("\"server-a-etag\"\n\nORIGINAL:https://a.example/e.zip\n${fullSha.uppercase()}")
+            }
+            serverB.enqueue(
+                MockResponse.Builder()
+                    .code(206)
+                    .addHeader("Content-Range", "bytes 5-9/10")
+                    .addHeader("ETag", "\"server-b-etag\"")
+                    .body("56789")
+                    .build(),
+            )
+            val urlB = serverB.url("/mirror/e.zip").toString()
+            runBlocking {
+                download.fetch(urlB, file5, state5, sourceKey = "MIRROR:$urlB", expectedSha256 = fullSha.lowercase(), expectedSize = 10L) { _, _ -> }
+            }
+            val reqB = serverB.takeRequest()
+            assertThat(reqB.headers["Range"]).isEqualTo("bytes=5-")
+            assertThat(reqB.headers["If-Range"]).isNull()
+            assertThat(file5.readText()).isEqualTo(full)
+            assertThat(state5.readLines()).containsExactly("\"server-b-etag\"", "complete", "MIRROR:$urlB", fullSha.lowercase()).inOrder()
+        } finally {
+            serverB.close()
+        }
+    }
 }

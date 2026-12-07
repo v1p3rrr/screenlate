@@ -66,6 +66,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.languageName
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.FrequencySort
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker
 import com.vpr.screenlate.dictionary.api.imports.DictionaryReset
@@ -79,6 +80,7 @@ import com.vpr.screenlate.languages.dictionaryStrings
 import com.vpr.screenlate.ui.components.BackButton
 import com.vpr.screenlate.ui.components.ReorderableColumn
 import com.vpr.screenlate.ui.components.IconButtonProgress
+import com.vpr.screenlate.ui.components.Segments
 import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.components.listSeparator
 import com.vpr.screenlate.ui.components.ownDirection
@@ -101,6 +103,7 @@ fun DictionariesScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val importError by viewModel.importError.collectAsStateWithLifecycle()
     val updateCheck by viewModel.updateState.collectAsStateWithLifecycle()
+    val integrityState by viewModel.integrityState.collectAsStateWithLifecycle()
     val resetPhase by viewModel.resetPhase.collectAsStateWithLifecycle()
     val resetError by viewModel.resetError.collectAsStateWithLifecycle()
     val resetGaveUp by viewModel.resetGaveUp.collectAsStateWithLifecycle()
@@ -231,6 +234,29 @@ fun DictionariesScreen(
                 )
             }
             SectionTitle(stringResource(R.string.dictionaries_installed), anchors.at(0))
+            if (state.all.isNotEmpty()) {
+                OutlinedButton(
+                    onClick = viewModel::checkIntegrity,
+                    enabled = integrityState !is IntegrityCheckState.Checking,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.dictionaries_check_integrity), textAlign = TextAlign.Center)
+                }
+                integrityState?.let { check ->
+                    IntegrityCheckCard(
+                        state = check,
+                        onRepair = { dictionary ->
+                            askNotifications()
+                            viewModel.repairDictionary(dictionary)
+                        },
+                        onRepairAll = { items ->
+                            askNotifications()
+                            viewModel.repairAll(items)
+                        },
+                        onDismiss = viewModel::dismissIntegrityCheck,
+                    )
+                }
+            }
             if (state.installed.isEmpty()) {
                 Text(stringResource(R.string.dictionaries_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
@@ -281,6 +307,15 @@ fun DictionariesScreen(
                         onEditLanguages = { editingLanguages = dictionary },
                         links = state.links[dictionary.id],
                         remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
+                        damaged = dictionary.id in state.withoutFiles,
+                        onRepair = if (dictionary.id in state.repairableIds) {
+                            {
+                                askNotifications()
+                                viewModel.repairDictionary(dictionary)
+                            }
+                        } else {
+                            null
+                        },
                         sort = if (section.kind == DictionaryKind.FREQUENCY) {
                             SortChoice(dictionary.id == state.sortDictionaryId) { viewModel.setSortDictionary(dictionary) }
                         } else {
@@ -299,6 +334,10 @@ fun DictionariesScreen(
                     modifier = Modifier.padding(vertical = 4.dp),
                 )
             }
+            DownloadSourceSection(
+                selected = state.downloadSource,
+                onSelect = viewModel::setDownloadSource,
+            )
             // Takes the item instead of capturing it, so the cards whose item did not change skip a progress update.
             val download = { item: CatalogItem ->
                 askNotifications()
@@ -369,6 +408,35 @@ fun DictionariesScreen(
             dismissButton = {
                 TextButton(onClick = { pendingDelete = null }) { Text(stringResource(R.string.action_cancel)) }
             },
+        )
+    }
+}
+
+@Composable
+private fun DownloadSourceSection(
+    selected: DownloadSourcePreference,
+    onSelect: (DownloadSourcePreference) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(stringResource(R.string.dictionaries_download_source_label), style = MaterialTheme.typography.titleSmall)
+        Segments(
+            options = DownloadSourcePreference.entries,
+            selected = selected,
+            label = { option ->
+                when (option) {
+                    DownloadSourcePreference.ORIGINAL_FIRST -> stringResource(R.string.dictionaries_download_source_original)
+                    DownloadSourcePreference.SCREENLATE_FIRST -> stringResource(R.string.dictionaries_download_source_screenlate)
+                }
+            },
+            onSelect = onSelect,
+        )
+        Hint(
+            stringResource(
+                when (selected) {
+                    DownloadSourcePreference.ORIGINAL_FIRST -> R.string.dictionaries_download_source_hint_original
+                    DownloadSourcePreference.SCREENLATE_FIRST -> R.string.dictionaries_download_source_hint_screenlate
+                },
+            ),
         )
     }
 }
@@ -518,6 +586,8 @@ private fun DictionaryCard(
     onEditLanguages: () -> Unit,
     links: DictionaryLinks?,
     remoteHosts: List<String> = emptyList(),
+    damaged: Boolean = false,
+    onRepair: (() -> Unit)? = null,
     sort: SortChoice? = null,
 ) {
     var expanded by rememberSaveable(dictionary.id) { mutableStateOf(false) }
@@ -555,6 +625,20 @@ private fun DictionaryCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
+                }
+                if (damaged) {
+                    Text(
+                        stringResource(R.string.dictionaries_damaged_status),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    if (onRepair != null) {
+                        OutlinedButton(onClick = onRepair, modifier = Modifier.padding(top = 4.dp)) {
+                            Text(stringResource(R.string.dictionaries_repair))
+                        }
+                    } else {
+                        Hint(stringResource(R.string.problems_import_again))
+                    }
                 }
                 if (sort != null && dictionary.enabled) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -704,6 +788,90 @@ private fun UpdatesCard(check: UpdateCheck, turnedOn: List<String>, onUpdate: (L
                     if (updates.size + check.models.size > 1) {
                         Button(onClick = { onUpdate(updates, check.models) }, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
                             Text(stringResource(R.string.dictionaries_update_all), textAlign = TextAlign.Center)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntegrityCheckCard(
+    state: IntegrityCheckState,
+    onRepair: (DictionaryEntity) -> Unit,
+    onRepairAll: (List<DamagedDictionary>) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            when (state) {
+                IntegrityCheckState.Checking -> {
+                    Text(stringResource(R.string.dictionaries_checking_integrity))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
+                }
+                is IntegrityCheckState.Done -> {
+                    if (state.damaged.isEmpty()) {
+                        Text(stringResource(R.string.dictionaries_integrity_ok, state.checkedCount))
+                    } else {
+                        Text(
+                            stringResource(R.string.dictionaries_integrity_damaged_title, state.damaged.size),
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                    if (state.verifiedCount > 0) {
+                        Text(
+                            stringResource(R.string.dictionaries_integrity_sha_count, state.verifiedCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    if (state.legacyBaselinedCount > 0) {
+                        Text(
+                            stringResource(R.string.dictionaries_integrity_legacy_count, state.legacyBaselinedCount),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    state.damaged.forEach { item ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(item.dictionary.title, style = MaterialTheme.typography.bodyLarge)
+                                if (!item.bundledAvailable && item.catalogEntry == null) {
+                                    Text(
+                                        stringResource(R.string.problems_import_again),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            if (item.bundledAvailable || item.catalogEntry != null) {
+                                TextButton(onClick = { onRepair(item.dictionary) }) {
+                                    Text(
+                                        stringResource(
+                                            if (item.bundledAvailable) R.string.dictionaries_repair else R.string.problems_download_again,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    val repairable = state.damaged.filter { it.bundledAvailable || it.catalogEntry != null }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    ) {
+                        if (repairable.size > 1) {
+                            Button(
+                                onClick = { onRepairAll(repairable) },
+                                colors = AccentDefaults.buttonColors(),
+                            ) {
+                                Text(stringResource(R.string.dictionaries_repair_all))
+                            }
+                        }
+                        TextButton(onClick = onDismiss) {
+                            Text(stringResource(R.string.action_ok))
                         }
                     }
                 }

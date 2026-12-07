@@ -201,6 +201,15 @@
     <string name="dictionaries_update">Оновити</string>
     <string name="dictionaries_update_all">Оновити все</string>
     <string name="dictionaries_outdated_copy">Установлено старішу версію (%1$s); оновлення замінить її.</string>
+    <string name="dictionaries_check_integrity">Перевірити цілісність</string>
+    <string name="dictionaries_checking_integrity">Перевірка цілісності словників…</string>
+    <string name="dictionaries_integrity_ok">Усі словники (%1$d) пройшли перевірку.</string>
+    <string name="dictionaries_integrity_sha_count">Перевірено за SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Перевірено структурно (хеші збережено): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Пошкоджені або неповні (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Файли відсутні або пошкоджені.</string>
+    <string name="dictionaries_repair">Відновити</string>
+    <string name="dictionaries_repair_all">Відновити все</string>
     <string name="dictionaries_sort_by">Сортувати результати за цим словником</string>
     <string name="bubble_title">Рухома кнопка</string>
     <string name="bubble_aim">Точка прицілу</string>
@@ -1068,4 +1077,9 @@
     <string name="popup_font_script_only_gl">Лише для галісійського тексту</string>
     <string name="popup_font_script_only_ur">Лише для тексту урду</string>
     <string name="popup_font_script_only_sa">Лише для санскритського тексту</string>
+    <string name="dictionaries_download_source_label">Джерело завантаження</string>
+    <string name="dictionaries_download_source_original">Оригінал</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Спочатку завантажує з початкового сервера, а за потреби перемикається на дзеркало Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Використовує дзеркала Screenlate за наявності; елементи без дзеркала завантажуються з оригіналу.</string>
 </resources>

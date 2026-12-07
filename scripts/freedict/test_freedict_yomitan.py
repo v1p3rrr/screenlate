@@ -134,19 +134,20 @@ class ConverterTest(unittest.TestCase):
     def test_wikdict_files_credit_wikdict(self):
         index = convert(SAMPLE)["index.json"]
         self.assertEqual(index["author"], "Karl Bartel (WikDict), FreeDict")
-        self.assertIn("translations from Wiktionary by WikDict", index["description"])
+        self.assertIn("translations from Wiktionary via DBnary and WikDict", index["description"])
+        self.assertIn("https://www.wiktionary.org/", index["attribution"])
+        self.assertIn("https://www.wikdict.com/", index["attribution"])
 
     def test_an_old_header_takes_the_languages_of_the_file_name_and_its_own_authors(self):
         index = convert(OLD_HEADER, "slv-eng.tei")["index.json"]
         self.assertEqual(index["title"], "FreeDict sl-en")
         self.assertEqual((index["sourceLanguage"], index["targetLanguage"]), ("sl", "en"))
         self.assertEqual(index["author"], "Gorazd Gorup, FreeDict")
-        self.assertEqual(index["description"],
-                         "Slovenian-English FreeDict Dictionary: distributed by FreeDict. Converted for Yomitan by Screenlate.")
-        # The license ends with the paragraph that links it.
-        self.assertEqual(index["attribution"], "Copyright (C) by various authors listed in revisionDesc below. Available "
-                         "under the terms of the GNU General Public License ver. 3.0 or any later version. "
-                         "http://www.gnu.org/licenses/gpl.html")
+        self.assertIn("Slovenian-English FreeDict Dictionary: distributed by FreeDict.", index["description"])
+        self.assertIn("Converted to Yomitan JSON format by Screenlate", index["description"])
+        self.assertIn("GNU General Public License ver. 3.0 or any later version", index["attribution"])
+        self.assertIn("WITHOUT ANY WARRANTY", index["attribution"])
+        self.assertIn("Corresponding source", index["attribution"])
 
     def test_old_genders_and_parts_of_speech_become_tags_and_examples_are_left_out(self):
         terms = {t[0]: t for t in convert(OLD_HEADER, "slv-eng.tei")["term_bank_1.json"]}
@@ -254,6 +255,20 @@ class ConverterTest(unittest.TestCase):
                     ["index.json", "styles.css", "tag_bank_1.json", "term_bank_1.json"],
                 )
                 self.assertEqual(json.loads(archive.read("index.json"))["format"], 3)
+
+    def test_afrikaans_catalan_danish_and_norwegian_language_codes_map(self):
+        for filename, src, tgt, orth, trans in (
+            ("afr-eng.tei", "af", "en", "boek", "book"),
+            ("cat-rus.tei", "ca", "ru", "llibre", "книга"),
+            ("dan-rus.tei", "da", "ru", "bog", "книга"),
+            ("nor-rus.tei", "no", "ru", "bok", "книга"),
+        ):
+            tei = OLD_HEADER.replace("<orth>abeceda</orth>", f"<orth>{orth}</orth>").replace("<quote>alphabet</quote>", f"<quote>{trans}</quote>")
+            files = convert(tei, filename)
+            index = files["index.json"]
+            self.assertEqual((index["sourceLanguage"], index["targetLanguage"]), (src, tgt))
+            self.assertEqual(index["title"], f"FreeDict {src}-{tgt}")
+            self.assertIn(orth, [row[0] for row in files["term_bank_1.json"]])
 
 
 if __name__ == "__main__":

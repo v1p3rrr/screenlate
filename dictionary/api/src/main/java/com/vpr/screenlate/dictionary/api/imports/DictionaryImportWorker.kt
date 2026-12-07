@@ -19,6 +19,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
 import com.vpr.screenlate.dictionary.api.R
@@ -203,14 +204,20 @@ class DictionaryImportWorker @AssistedInject constructor(
                     // Reading the index and connecting take a moment; the task says it is downloading meanwhile.
                     setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD))
                     val entry = inputData.getString(KEY_ENTRY_ID)?.let { id -> catalogEntries.firstOrNull { it.id == id } }
-                    val built = entry?.takeIf { it.build != null && it.build != BUILD_FORMS }
-                    if (built != null) {
-                        listOf(download(built.downloadUrl, name) { buildAndImport(built, it, name) })
-                    } else {
-                        val url = inputData.getString(KEY_INDEX_URL)?.let { latestDownloadUrl(it) }
-                            ?: requireNotNull(inputData.getString(KEY_URL))
-                        listOf(download(url, name) { importDownloaded(it, formsOnly = entry?.build == BUILD_FORMS) })
+                    val explicitRoute = inputData.getString(KEY_ROUTE)?.let { raw ->
+                        DownloadRouteKind.entries.firstOrNull { it.name == raw }
                     }
+                    val routes = planDownloadRoutes(
+                        entry = entry,
+                        fallbackUrl = requireNotNull(inputData.getString(KEY_URL)),
+                        fallbackIndexUrl = inputData.getString(KEY_INDEX_URL),
+                        preference = imports.downloadSource(),
+                        pinnedSha256 = inputData.getString(KEY_EXPECTED_SHA256),
+                        pinnedSize = inputData.getLong(KEY_EXPECTED_SIZE, -1L).takeIf { it > 0 },
+                        preferredRoute = explicitRoute,
+                        requiredRevision = inputData.getString(KEY_EXPECTED_REVISION),
+                    )
+                    runRoutedDownload(routes, entry, name)
                 }
                 SOURCE_MODEL -> {
                     setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD))
@@ -446,23 +453,101 @@ class DictionaryImportWorker @AssistedInject constructor(
         }
     }
 
-    /** `downloadUrl` from a Yomitan index file, or null if it cannot be read. */
-    private fun latestDownloadUrl(indexUrl: String): String? = runCatching {
-        downloadClient.newCall(Request.Builder().url(indexUrl).build()).execute().use { response ->
-            if (!response.isSuccessful) {
-                Log.w(TAG, "Cannot read $indexUrl: HTTP ${response.code}")
-                return null
+    /** Executes [routes] in order, falling back to the next route only on eligible source errors while online. */
+    private suspend fun runRoutedDownload(
+        routes: List<DownloadRoute>,
+        entry: CatalogEntry?,
+        name: String,
+    ): List<String> {
+        var lastError: Exception? = null
+        for ((index, route) in routes.withIndex()) {
+            val hasNext = index + 1 < routes.size
+            try {
+                return listOf(executeRoute(route, entry, name))
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: NotEnoughSpaceException) {
+                throw e
+            } catch (e: Exception) {
+                if (!hasNext || imports.isOfflineNow() || imports.networkLost(0L) || e !is IOException && e !is IllegalStateException) {
+                    throw e
+                }
+                Log.w(TAG, "Task $id: route ${route.kind} failed (${e.message ?: e.javaClass.simpleName}); falling back to ${routes[index + 1].kind}")
+                lastError = e
             }
-            Json.parseToJsonElement(response.body.string()).jsonObject["downloadUrl"]?.jsonPrimitive?.contentOrNull
         }
-    }.onFailure { Log.w(TAG, "Cannot read $indexUrl", it) }.getOrNull()
+        throw checkNotNull(lastError)
+    }
+
+    private suspend fun executeRoute(route: DownloadRoute, entry: CatalogEntry?, name: String): String {
+        val indexUrl = route.indexUrl
+        val resolved = indexUrl?.let { resolveRemoteIndex(it, route.strictMirrorHost) }
+        if (indexUrl != null && resolved == null && route.kind == DownloadRouteKind.MIRROR && entry?.mirrorIndexUrl != null) {
+            throw IOException("Cannot read mirror index")
+        }
+        val targetRevision = route.expectedRevision
+        val resolvedRevision = resolved?.first
+        if (targetRevision != null && resolvedRevision != null && resolvedRevision != targetRevision) {
+            throw IOException("Index revision $resolvedRevision does not match requested $targetRevision")
+        }
+        val targetUrl = resolved?.second ?: route.url
+        if (route.strictMirrorHost && !ScreenlateRoutePolicy.isAllowedMirrorUrl(targetUrl, indexUrl ?: route.url)) {
+            throw RouteViolationException("Download URL leaves allowed mirror host")
+        }
+        val expectedSha256 = if (route.kind == DownloadRouteKind.MIRROR && entry?.mirrorIndexUrl != null &&
+            entry.mirrorRevision != null && resolvedRevision != entry.mirrorRevision
+        ) {
+            null
+        } else {
+            route.expectedSha256
+        }
+        val expectedSize = if (route.kind == DownloadRouteKind.MIRROR && entry?.mirrorIndexUrl != null &&
+            entry.mirrorRevision != null && resolvedRevision != entry.mirrorRevision
+        ) {
+            null
+        } else {
+            route.expectedSize
+        }
+        val client = if (route.strictMirrorHost) {
+            ScreenlateRoutePolicy.strictClient(downloadClient, indexUrl ?: route.url)
+        } else {
+            downloadClient
+        }
+        val built = entry?.takeIf { it.build != null && it.build != BUILD_FORMS }
+        return download(
+            url = targetUrl,
+            name = name,
+            sourceKey = "${route.kind.name}:$targetUrl",
+            expectedSha256 = expectedSha256,
+            expectedSize = expectedSize,
+            client = client,
+        ) { file ->
+            if (built != null) {
+                buildAndImport(built, file, name, expectedSha256 ?: built.sha256, expectedSize ?: built.downloadSize.takeIf { it > 0 })
+            } else {
+                importDownloaded(file, formsOnly = entry?.build == BUILD_FORMS, expectedSha256 = expectedSha256, expectedSize = expectedSize)
+            }
+        }
+    }
+
+    /** `(revision, downloadUrl)` from a Yomitan index file, following moves under [strictMirrorHost] policy, or null. */
+    private fun resolveRemoteIndex(indexUrl: String, strictMirrorHost: Boolean): Pair<String?, String?>? =
+        fetchRemoteIndex(downloadClient, indexUrl, strictMirrorHost)
 
     /**
      * Downloads [url] into the task's archive, which [install] gets; returns what [install] returns. The archive stays
      * when the download breaks off ([DownloadBrokeOffException]), so the next run continues it; it is deleted once
      * installed or when the install fails.
      */
-    private suspend fun download(url: String, name: String, install: suspend (File) -> String): String {
+    private suspend fun download(
+        url: String,
+        name: String,
+        sourceKey: String = url,
+        expectedSha256: String? = null,
+        expectedSize: Long? = null,
+        client: OkHttpClient = downloadClient,
+        install: suspend (File) -> String,
+    ): String {
         if (url.startsWith(ASSET_URL_PREFIX)) return installAsset(url.removePrefix(ASSET_URL_PREFIX), name, install)
         // Queued by an older version: no archive of its own to continue.
         val archive = inputData.getString(KEY_ARCHIVE)?.let(storage::downloadFile) ?: storage.newArchiveFile()
@@ -474,7 +559,14 @@ class DictionaryImportWorker @AssistedInject constructor(
         val throttle = ProgressThrottle()
         while (true) {
             try {
-                ResumableDownload(downloadClient).fetch(url, archive, state) { copied, total ->
+                ResumableDownload(client).fetch(
+                    url = url,
+                    file = archive,
+                    sidecar = state,
+                    sourceKey = sourceKey,
+                    expectedSha256 = expectedSha256,
+                    expectedSize = expectedSize,
+                ) { copied, total ->
                     val percent = if (total > 0) (copied * 100 / total).toInt() else -1
                     if (throttle.pass(percent)) {
                         setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD, KEY_PERCENT to percent))
@@ -482,6 +574,8 @@ class DictionaryImportWorker @AssistedInject constructor(
                 }
                 break
             } catch (e: ResumableDownload.FinalStatusException) {
+                throw e
+            } catch (e: RouteViolationException) {
                 throw e
             } catch (e: IOException) {
                 val failure = failedRead(
@@ -539,7 +633,13 @@ class DictionaryImportWorker @AssistedInject constructor(
         fun reason(): String = cause?.message ?: cause?.javaClass?.simpleName.orEmpty()
     }
 
-    private suspend fun importDownloaded(archive: File, formsOnly: Boolean): String {
+    private suspend fun importDownloaded(
+        archive: File,
+        formsOnly: Boolean,
+        expectedSha256: String?,
+        expectedSize: Long? = null,
+    ): String {
+        requireDownloadLengthAndChecksum(archive, expectedSize, expectedSha256)
         val replaces = inputData.getLong(KEY_REPLACE_ID, -1).takeIf { it >= 0 }
         return importArchive(archive, replaces = replaces, formsOnly = formsOnly).title
     }
@@ -548,10 +648,14 @@ class DictionaryImportWorker @AssistedInject constructor(
      * Builds the dictionary of [entry] from its checked [source] file and imports it. A frequency dictionary built
      * for a language sorts its results, unless the user chose another one.
      */
-    private suspend fun buildAndImport(entry: CatalogEntry, source: File, name: String): String {
-        if (!WordfreqDictionary.hasChecksum(source, requireNotNull(entry.sha256))) {
-            throw IOException("The downloaded file does not match its checksum")
-        }
+    private suspend fun buildAndImport(
+        entry: CatalogEntry,
+        source: File,
+        name: String,
+        expectedSha256: String? = entry.sha256,
+        expectedSize: Long? = null,
+    ): String {
+        requireDownloadLengthAndChecksum(source, expectedSize, requireNotNull(expectedSha256))
         setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_CONVERT))
         val archive = storage.newArchiveFile()
         try {
@@ -638,6 +742,10 @@ class DictionaryImportWorker @AssistedInject constructor(
         const val KEY_URL = "url"
         const val KEY_INDEX_URL = "index_url"
         const val KEY_REPLACE_ID = "replace_id"
+        const val KEY_ROUTE = "route"
+        const val KEY_EXPECTED_SHA256 = "expected_sha256"
+        const val KEY_EXPECTED_SIZE = "expected_size"
+        const val KEY_EXPECTED_REVISION = "expected_revision"
 
         /** The file name of a download's archive in the downloads directory, kept across the task's runs. */
         const val KEY_ARCHIVE = "archive"
@@ -786,4 +894,65 @@ internal suspend fun importEach(
     }
     if (failures.isNotEmpty()) throw DictionaryImportException(failures.joinToString("; "))
     return titles
+}
+
+/** Reads `(revision, downloadUrl)` from [indexUrl], following one `indexUrl` move while enforcing [strictMirrorHost]. */
+internal fun fetchRemoteIndex(
+    baseClient: OkHttpClient,
+    indexUrl: String,
+    strictMirrorHost: Boolean,
+): Pair<String?, String?>? {
+    val client = if (strictMirrorHost) ScreenlateRoutePolicy.strictClient(baseClient, indexUrl) else baseClient
+    fun fetchOne(url: String): Pair<String?, Pair<String?, String?>?>? {
+        if (strictMirrorHost && !ScreenlateRoutePolicy.isAllowedMirrorUrl(url, indexUrl)) {
+            throw RouteViolationException("Blocked index move off mirror route")
+        }
+        return client.newCall(Request.Builder().url(url).build()).execute().use { response ->
+            if (!response.isSuccessful) {
+                Log.w("DictionaryImport", "Cannot read $url: HTTP ${response.code}")
+                return null
+            }
+            val obj = Json.parseToJsonElement(response.body.string()).jsonObject
+            val rev = obj["revision"]?.jsonPrimitive?.contentOrNull
+            val dl = obj["downloadUrl"]?.jsonPrimitive?.contentOrNull
+            val moved = obj["indexUrl"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() && it != url }
+            moved to (rev to dl)
+        }
+    }
+    return try {
+        val first = fetchOne(indexUrl) ?: return null
+        val moved = first.first ?: return first.second
+        try {
+            fetchOne(moved)?.second ?: first.second
+        } catch (e: RouteViolationException) {
+            throw e
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w("DictionaryImport", "Cannot read moved index $moved", e)
+            first.second
+        }
+    } catch (e: RouteViolationException) {
+        throw e
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        Log.w("DictionaryImport", "Cannot read $indexUrl", e)
+        null
+    }
+}
+
+/** Throws [IOException] when [expectedSha256] is given and [file] does not match it. */
+internal fun requireDownloadChecksum(file: File, expectedSha256: String?) {
+    if (expectedSha256 != null && !WordfreqDictionary.hasChecksum(file, expectedSha256)) {
+        throw IOException("The downloaded file does not match its checksum")
+    }
+}
+
+/** Verifies optional expected byte [expectedSize] and SHA-256 [expectedSha256] before import or activation. */
+internal fun requireDownloadLengthAndChecksum(file: File, expectedSize: Long?, expectedSha256: String?) {
+    if (expectedSize != null && expectedSize > 0 && file.length() != expectedSize) {
+        throw IOException("The downloaded file size (${file.length()}) does not match expected $expectedSize bytes")
+    }
+    requireDownloadChecksum(file, expectedSha256)
 }

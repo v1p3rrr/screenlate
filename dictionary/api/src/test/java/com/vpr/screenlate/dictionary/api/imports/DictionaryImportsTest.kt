@@ -1,6 +1,7 @@
 package com.vpr.screenlate.dictionary.api.imports
 
 import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_CANCELLED
@@ -31,10 +32,13 @@ import androidx.work.NetworkType
 import androidx.work.WorkInfo
 import androidx.work.workDataOf
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
+import java.security.MessageDigest
 import java.util.Locale
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -553,5 +557,59 @@ class DictionaryImportsTest {
         // A task queued again leaves itself out.
         assertThat(leastLoadedChain(listOf(old, first, second), emptySet(), exclude = second.id)).isEqualTo(1)
         assertThat(leastLoadedChain(emptyList(), emptySet())).isEqualTo(0)
+    }
+
+    @Test
+    fun `pinned downloads verify their checksum and reject mismatched archives`() {
+        val archive = File(directory, "dict.zip").apply { writeText("dictionary bytes") }
+        val digest = MessageDigest.getInstance("SHA-256").digest("dictionary bytes".toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        val pinned = CatalogEntry(
+            id = "monwn-mn-en",
+            title = "MonWN (mn–en)",
+            sourceLanguage = "mn",
+            targetLanguage = "en",
+            downloadUrl = "https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/abc/monwn.zip?download=true",
+            sha256 = digest,
+        )
+
+        assertThat(
+            planDownloadRoutes(pinned, pinned.downloadUrl, fallbackIndexUrl = null, DownloadSourcePreference.ORIGINAL_FIRST)
+                .single().expectedSha256,
+        ).isEqualTo(digest)
+        assertThat(
+            planDownloadRoutes(pinned, pinned.downloadUrl, fallbackIndexUrl = "https://example.org/index.json", DownloadSourcePreference.ORIGINAL_FIRST)
+                .single().expectedSha256,
+        ).isNull()
+        assertThat(
+            planDownloadRoutes(pinned, "https://example.org/other.zip", fallbackIndexUrl = null, DownloadSourcePreference.ORIGINAL_FIRST)
+                .single().expectedSha256,
+        ).isNull()
+        assertThat(
+            planDownloadRoutes(null, pinned.downloadUrl, fallbackIndexUrl = null, DownloadSourcePreference.ORIGINAL_FIRST)
+                .single().expectedSha256,
+        ).isNull()
+
+        requireDownloadChecksum(archive, digest.uppercase())
+        requireDownloadChecksum(archive, null)
+        val mismatch = assertThrows(IOException::class.java) {
+            requireDownloadChecksum(archive, "0".repeat(64))
+        }
+        assertThat(mismatch.message).contains("checksum")
+    }
+
+    @Test
+    fun `zero-settle network check inspects live online state without timing out`() = runBlocking {
+        assertThat(isNetworkLost(offline = false, online = flowOf(false), settleMs = 0L)).isTrue()
+        assertThat(isNetworkLost(offline = false, online = flowOf(true), settleMs = 0L)).isFalse()
+        assertThat(isNetworkLost(offline = true, online = flowOf(true), settleMs = 0L)).isTrue()
+    }
+
+    @Test
+    fun `resume keys preserve expected revision while dropping planned route and checksums`() {
+        assertThat(DictionaryImports.RESUME_KEYS).contains(DictionaryImportWorker.KEY_EXPECTED_REVISION)
+        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_ROUTE)
+        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SHA256)
+        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SIZE)
     }
 }

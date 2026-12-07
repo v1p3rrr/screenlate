@@ -197,6 +197,15 @@
     <string name="dictionaries_update">হালনাগাদ</string>
     <string name="dictionaries_update_all">সব হালনাগাদ</string>
     <string name="dictionaries_outdated_copy">একটি পুরোনো সংস্করণ ইনস্টল করা আছে (%1$s); হালনাগাদ করলে এটি প্রতিস্থাপিত হবে।</string>
+    <string name="dictionaries_check_integrity">অখণ্ডতা যাচাই করুন</string>
+    <string name="dictionaries_checking_integrity">অভিধানের অখণ্ডতা যাচাই করা হচ্ছে…</string>
+    <string name="dictionaries_integrity_ok">সব %1$dটি অভিধান যাচাইয়ে উত্তীর্ণ হয়েছে।</string>
+    <string name="dictionaries_integrity_sha_count">SHA-256 দ্বারা যাচাইকৃত: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">গঠনগতভাবে যাচাইকৃত (হ্যাশ সংরক্ষিত): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">ক্ষতিগ্রস্ত বা অনুপস্থিত ফাইল (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ ফাইল অনুপস্থিত বা ক্ষতিগ্রস্ত।</string>
+    <string name="dictionaries_repair">মেরামত করুন</string>
+    <string name="dictionaries_repair_all">সব মেরামত করুন</string>
     <string name="dictionaries_sort_by">এই অভিধান অনুযায়ী ফলাফল সাজান</string>
     <string name="bubble_title">বাবল</string>
     <string name="bubble_aim">লক্ষ্যবিন্দু</string>
@@ -1042,4 +1051,9 @@
     <string name="popup_font_script_only_gl">শুধু গ্যালিসীয় লেখার জন্য</string>
     <string name="popup_font_script_only_ur">শুধু উর্দু লেখার জন্য</string>
     <string name="popup_font_script_only_sa">শুধু সংস্কৃত লেখার জন্য</string>
+    <string name="dictionaries_download_source_label">ডাউনলোড উৎস</string>
+    <string name="dictionaries_download_source_original">মূল উৎস</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">প্রথমে মূল সার্ভার থেকে ডাউনলোড করে এবং প্রয়োজনে Screenlate মিরর ব্যবহার করে।</string>
+    <string name="dictionaries_download_source_hint_screenlate">উপলব্ধ থাকলে Screenlate মিরর ব্যবহার করে; মিরর ছাড়া এন্ট্রি মূল সার্ভার থেকে ডাউনলোড হয়।</string>
 </resources>

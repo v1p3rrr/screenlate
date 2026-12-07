@@ -19,17 +19,38 @@ import kotlinx.serialization.json.Json
  * as it does in the cache.
  */
 @Singleton
-class DictionaryStorage @Inject constructor(@ApplicationContext context: Context) {
-    val root: File = File(context.filesDir, "dictionaries")
+class DictionaryStorage internal constructor(
+    filesDir: File,
+    noBackupFilesDir: File,
+    cacheDir: File,
+) {
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(
+        filesDir = context.filesDir,
+        noBackupFilesDir = context.noBackupFilesDir,
+        cacheDir = context.cacheDir,
+    )
+
+    val root: File = File(filesDir, "dictionaries")
     private val staging: File = File(root, ".staging")
-    private val downloads: File = File(context.noBackupFilesDir, "dictionary-downloads")
+    private val downloads: File = File(noBackupFilesDir, "dictionary-downloads")
 
     /** Where older versions kept archives. */
-    private val cachedDownloads: File = File(context.cacheDir, "dictionary-downloads")
+    private val cachedDownloads: File = File(cacheDir, "dictionary-downloads")
 
     fun directoryOf(dictionary: DictionaryEntity): File = File(root, dictionary.directory)
 
-    fun hasFiles(dictionary: DictionaryEntity): Boolean = directoryOf(dictionary).list()?.isNotEmpty() == true
+    fun hasFiles(dictionary: DictionaryEntity): Boolean = DictionaryIntegrityFiles.hasPayloadFiles(directoryOf(dictionary))
+
+    fun isQuicklyIntact(dictionary: DictionaryEntity, engineComplete: Boolean): Boolean =
+        DictionaryIntegrityFiles.checkQuick(directoryOf(dictionary), engineComplete)
+
+    fun writeIntegrityBaseline(directory: File) {
+        DictionaryIntegrityFiles.writeBaseline(directory)
+    }
+
+    fun verifyIntegrity(dictionary: DictionaryEntity, verifyStructure: () -> Boolean): DictionaryIntegrityStatus =
+        DictionaryIntegrityFiles.verifyFull(directoryOf(dictionary), verifyStructure)
 
     /** Whether the tag descriptions of [dictionary] were saved, possibly as none (see `TagBanks`). */
     fun hasTagNotes(dictionary: DictionaryEntity): Boolean = File(directoryOf(dictionary), TAG_NOTES).exists()

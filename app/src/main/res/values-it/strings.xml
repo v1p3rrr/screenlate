@@ -207,6 +207,15 @@
     <string name="dictionaries_update">Aggiorna</string>
     <string name="dictionaries_update_all">Aggiorna tutti</string>
     <string name="dictionaries_outdated_copy">È installata una versione precedente (%1$s); l’aggiornamento la sostituirà.</string>
+    <string name="dictionaries_check_integrity">Verifica integrità</string>
+    <string name="dictionaries_checking_integrity">Verifica dell’integrità dei dizionari…</string>
+    <string name="dictionaries_integrity_ok">Tutti i %1$d dizionari hanno superato la verifica.</string>
+    <string name="dictionaries_integrity_sha_count">Verificati con SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Verificati strutturalmente (hash salvati): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">File danneggiati o mancanti (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ File mancanti o danneggiati.</string>
+    <string name="dictionaries_repair">Ripara</string>
+    <string name="dictionaries_repair_all">Ripara tutto</string>
     <string name="dictionaries_sort_by">Ordina i risultati secondo questo dizionario</string>
     <string name="bubble_title">Bolla</string>
     <string name="bubble_aim">Punto di mira</string>
@@ -1063,4 +1072,9 @@
     <string name="popup_font_script_only_gl">Solo per testo galiziano</string>
     <string name="popup_font_script_only_ur">Solo per testo urdu</string>
     <string name="popup_font_script_only_sa">Solo per testo sanscrito</string>
+    <string name="dictionaries_download_source_label">Origine download</string>
+    <string name="dictionaries_download_source_original">Originale</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Scarica prima dal server originale e passa al mirror Screenlate se necessario.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Usa i mirror Screenlate quando disponibili; le voci senza mirror usano il server originale.</string>
 </resources>

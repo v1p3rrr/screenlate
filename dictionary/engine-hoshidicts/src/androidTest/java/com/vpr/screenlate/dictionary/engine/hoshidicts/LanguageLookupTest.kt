@@ -117,10 +117,32 @@ class LanguageLookupTest {
     @Test
     fun cutTableFailsTheCompletenessCheck() = runTest {
         val imported = engine.import(englishDictionary(), File(root, "out"))
+        assertThat(engine.verifyStructure(imported.directory)).isTrue()
+
         val table = File(imported.directory, FORM_OF_TABLE)
         table.writeBytes(table.readBytes().copyOf(table.length().toInt() - 3))
 
         assertThat(engine.isComplete(imported.directory)).isFalse()
+        assertThat(engine.verifyStructure(imported.directory)).isFalse()
+    }
+
+    @Test
+    fun missingOrDamagedEngineFilesFailStructuralVerification() = runTest {
+        val imported = engine.import(englishDictionary(), File(root, "out"))
+        val dir = imported.directory
+        assertThat(engine.verifyStructure(dir)).isTrue()
+
+        val hashTable = File(dir, "hash.table")
+        val originalHash = hashTable.readBytes()
+        hashTable.writeBytes(originalHash.copyOf(4))
+        assertThat(engine.verifyStructure(dir)).isFalse()
+
+        hashTable.writeBytes(originalHash)
+        assertThat(engine.verifyStructure(dir)).isTrue()
+
+        File(dir, "blobs.bin").delete()
+        assertThat(engine.isComplete(dir)).isFalse()
+        assertThat(engine.verifyStructure(dir)).isFalse()
     }
 
     @Test

@@ -201,6 +201,15 @@
     <string name="dictionaries_update">Aktualizovat</string>
     <string name="dictionaries_update_all">Aktualizovat vše</string>
     <string name="dictionaries_outdated_copy">Je nainstalována starší verze (%1$s); aktualizace ji nahradí.</string>
+    <string name="dictionaries_check_integrity">Zkontrolovat integritu</string>
+    <string name="dictionaries_checking_integrity">Kontrola integrity slovníků…</string>
+    <string name="dictionaries_integrity_ok">Všech %1$d slovníků prošlo ověřením.</string>
+    <string name="dictionaries_integrity_sha_count">Ověřeno pomocí SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Strukturálně ověřeno (otisky uloženy): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Poškozené nebo chybějící soubory (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Soubory chybí nebo jsou poškozené.</string>
+    <string name="dictionaries_repair">Opravit</string>
+    <string name="dictionaries_repair_all">Opravit vše</string>
     <string name="dictionaries_sort_by">Řadit výsledky podle tohoto slovníku</string>
     <string name="bubble_title">Bublina</string>
     <string name="bubble_aim">Zaměřovací bod</string>
@@ -1068,4 +1077,9 @@
     <string name="popup_font_script_only_gl">Pouze pro galicijský text</string>
     <string name="popup_font_script_only_ur">Pouze pro urdský text</string>
     <string name="popup_font_script_only_sa">Pouze pro sanskrtský text</string>
+    <string name="dictionaries_download_source_label">Zdroj stahování</string>
+    <string name="dictionaries_download_source_original">Originál</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Nejprve stahuje z původního serveru a při nedostupnosti přepne na zrcadlo Screenlate.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Používá zrcadla Screenlate, pokud jsou dostupná; položky bez zrcadla se stahují z původního serveru.</string>
 </resources>

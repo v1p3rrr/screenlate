@@ -146,6 +146,9 @@ class ConverterTest(unittest.TestCase):
         self.assertEqual(index["revision"], "2020-09-09")
         self.assertEqual((index["sourceLanguage"], index["targetLanguage"]), ("ru", "en"))
         self.assertIn("https://creativecommons.org/licenses/by-sa/4.0/", index["attribution"])
+        self.assertIn("Wiktionary", index["attribution"])
+        self.assertIn("Dicipedia", index["attribution"])
+        self.assertIn("Starling", index["attribution"])
 
     def test_archive_holds_the_index_and_banks(self):
         files = convert()

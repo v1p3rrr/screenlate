@@ -209,6 +209,15 @@
     <string name="dictionaries_update">Update</string>
     <string name="dictionaries_update_all">Update all</string>
     <string name="dictionaries_outdated_copy">An older version is installed (%1$s); updating will replace it.</string>
+    <string name="dictionaries_check_integrity">Check integrity</string>
+    <string name="dictionaries_checking_integrity">Checking dictionary integrity…</string>
+    <string name="dictionaries_integrity_ok">All %1$d dictionaries passed verification.</string>
+    <string name="dictionaries_integrity_sha_count">Verified by SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Verified structurally (hashes saved): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">Damaged or missing files (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ Files are missing or corrupted.</string>
+    <string name="dictionaries_repair">Repair</string>
+    <string name="dictionaries_repair_all">Repair all</string>
     <string name="dictionaries_sort_by">Sort results by this dictionary</string>
     <string name="bubble_title">Bubble</string>
     <string name="bubble_aim">Aim point</string>
@@ -1054,4 +1063,9 @@
     <string name="popup_font_script_only_gl">Only for Galician text</string>
     <string name="popup_font_script_only_ur">Only for Urdu text</string>
     <string name="popup_font_script_only_sa">Only for Sanskrit text</string>
+    <string name="dictionaries_download_source_label">Download source</string>
+    <string name="dictionaries_download_source_original">Original</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">Downloads from the original host first and falls back to the Screenlate mirror if needed.</string>
+    <string name="dictionaries_download_source_hint_screenlate">Uses Screenlate mirrors when available; entries without a mirror still download from the original host.</string>
 </resources>

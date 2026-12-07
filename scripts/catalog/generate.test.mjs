@@ -181,6 +181,10 @@ test('a language whose forms only the English edition lists gets a mandatory wor
 
   const document = { format: 2, templates: {}, mandatory: { et: ['MAIN', 'FORMS'], xx: ['MAIN', 'GLOSSARY'] }, dictionaries: [] };
   assert.deepEqual(rebuild(document, entries).mandatory, { xx: ['MAIN', 'GLOSSARY'], fi: ['MAIN', 'FORMS'] });
+
+  const manualForms = { id: 'bin-is-forms', category: 'FORMS', recommended: true, sourceLanguage: 'is', downloadUrl: 'https://x/bin.zip' };
+  const withManual = rebuild({ format: 2, templates: {}, mandatory: {}, dictionaries: [manualForms] }, entries);
+  assert.deepEqual(withManual.mandatory, { is: ['MAIN', 'FORMS'], fi: ['MAIN', 'FORMS'] });
 });
 
 test('templates take language names in the locale and codes', () => {

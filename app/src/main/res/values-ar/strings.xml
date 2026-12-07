@@ -213,6 +213,15 @@
     <string name="dictionaries_update">تحديث</string>
     <string name="dictionaries_update_all">تحديث الكل</string>
     <string name="dictionaries_outdated_copy">الإصدار المثبّت أقدم (%1$s)؛ سيستبدله التحديث.</string>
+    <string name="dictionaries_check_integrity">التحقق من السلامة</string>
+    <string name="dictionaries_checking_integrity">جارٍ التحقق من سلامة القواميس…</string>
+    <string name="dictionaries_integrity_ok">اجتازت جميع القواميس (%1$d) الفحص.</string>
+    <string name="dictionaries_integrity_sha_count">تم التحقق عبر SHA-256: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">تم التحقق من البنية (تم حفظ التجزئات): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">ملفات تالفة أو مفقودة (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ الملفات مفقودة أو تالفة.</string>
+    <string name="dictionaries_repair">إصلاح</string>
+    <string name="dictionaries_repair_all">إصلاح الكل</string>
     <string name="dictionaries_sort_by">فرز النتائج حسب هذا القاموس</string>
     <string name="bubble_title">الفقاعة</string>
     <string name="bubble_aim">نقطة التصويب</string>
@@ -1102,4 +1111,9 @@
     <string name="popup_font_script_only_gl">للنص الجاليكي فقط</string>
     <string name="popup_font_script_only_ur">للنص الأردي فقط</string>
     <string name="popup_font_script_only_sa">للنص السنسكريتي فقط</string>
+    <string name="dictionaries_download_source_label">مصدر التنزيل</string>
+    <string name="dictionaries_download_source_original">الأصل</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">ينزّل من المضيف الأصلي أولًا، وينتقل إلى مرآة Screenlate عند تعذّره.</string>
+    <string name="dictionaries_download_source_hint_screenlate">يستخدم مرايا Screenlate عند توفرها؛ وتنزّل العناصر التي بلا مرآة من المضيف الأصلي.</string>
 </resources>

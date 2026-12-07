@@ -197,6 +197,15 @@
     <string name="dictionaries_update">अपडेट करें</string>
     <string name="dictionaries_update_all">सभी अपडेट करें</string>
     <string name="dictionaries_outdated_copy">पुराना संस्करण इंस्टॉल है (%1$s); अपडेट करने पर यह बदल जाएगा।</string>
+    <string name="dictionaries_check_integrity">अखंडता जांचें</string>
+    <string name="dictionaries_checking_integrity">शब्दकोश अखंडता जांची जा रही है…</string>
+    <string name="dictionaries_integrity_ok">सभी %1$d शब्दकोश सत्यापन में सफल रहे।</string>
+    <string name="dictionaries_integrity_sha_count">SHA-256 से सत्यापित: %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">संरचनात्मक रूप से सत्यापित (हैश सहेजे गए): %1$d</string>
+    <string name="dictionaries_integrity_damaged_title">क्षतिग्रस्त या गुम फ़ाइलें (%1$d):</string>
+    <string name="dictionaries_damaged_status">⚠ फ़ाइलें गुम या क्षतिग्रस्त हैं।</string>
+    <string name="dictionaries_repair">ठीक करें</string>
+    <string name="dictionaries_repair_all">सभी ठीक करें</string>
     <string name="dictionaries_sort_by">इस शब्दकोश के अनुसार परिणाम क्रमित करें</string>
     <string name="bubble_title">बबल</string>
     <string name="bubble_aim">लक्ष्य बिंदु</string>
@@ -1042,4 +1051,9 @@
     <string name="popup_font_script_only_gl">केवल गैलिशियाई पाठ के लिए</string>
     <string name="popup_font_script_only_ur">केवल उर्दू पाठ के लिए</string>
     <string name="popup_font_script_only_sa">केवल संस्कृत पाठ के लिए</string>
+    <string name="dictionaries_download_source_label">डाउनलोड स्रोत</string>
+    <string name="dictionaries_download_source_original">मूल</string>
+    <string name="dictionaries_download_source_screenlate">Screenlate</string>
+    <string name="dictionaries_download_source_hint_original">पहले मूल सर्वर से डाउनलोड करता है और आवश्यकता होने पर Screenlate मिरर का उपयोग करता है।</string>
+    <string name="dictionaries_download_source_hint_screenlate">उपलब्ध होने पर Screenlate मिरर उपयोग करता है; बिना मिरर वाले आइटम मूल सर्वर से डाउनलोड होते हैं।</string>
 </resources>
