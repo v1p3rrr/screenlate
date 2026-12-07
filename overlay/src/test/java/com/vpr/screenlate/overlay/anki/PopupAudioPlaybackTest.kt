@@ -68,7 +68,7 @@ class PopupAudioPlaybackTest {
         view.show(cat)
         view.playback.request(cat, rememberClip = { view.remembered += it }) {
             withContext(NonCancellable) { reply.await() }
-            clip
+            PronunciationLookup(clip)
         }
         runCurrent()
         view.playback.onResultsHidden()

@@ -1614,4 +1614,3 @@ test('fractional left-edge cut drag preserves activeCut, mixed drafts show cut l
     assert.ok(manyWaveCmd);
     assert.equal(manyWaveCmd.segments, undefined);
 });
-
