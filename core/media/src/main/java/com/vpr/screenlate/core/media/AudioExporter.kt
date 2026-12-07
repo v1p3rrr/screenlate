@@ -9,6 +9,7 @@ import android.os.SystemClock
 import androidx.annotation.RequiresApi
 import java.io.File
 import java.io.InputStream
+import kotlin.math.ceil
 
 /** One PCM encoder and Ogg muxer; timestamps follow cumulative kept frames across every cut. */
 @RequiresApi(Build.VERSION_CODES.Q)
@@ -25,15 +26,24 @@ internal object AudioExporter {
         destination: File,
         bitRate: Int = DEFAULT_BITRATE,
         normalizeGain: Float? = null,
+        speed: Float = PlaybackSpeeds.DEFAULT,
         checkActive: () -> Unit = {},
         minFreeSpaceBytes: Long = 52_428_800L,
         usableSpace: (File) -> Long = { it.usableSpace },
     ): ExportResult {
-        val workspace = AudioExportWorkspace(destination, edit.outputFrames, minFreeSpaceBytes, usableSpace)
+        require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $speed"
+        }
+        val workspaceFrames = if (PlaybackSpeeds.isIdentity(speed)) {
+            edit.outputFrames
+        } else {
+            maxOf(1L, ceil(edit.outputFrames.toDouble() / speed.toDouble()).toLong() + sampleRate)
+        }
+        val workspace = AudioExportWorkspace(destination, workspaceFrames, minFreeSpaceBytes, usableSpace)
         workspace.preflight()
         val quiet = PcmAudioEncoder.encode(stream, edit.outputFrames, sampleRate,
             factory = { createEncoder(destination, sampleRate, bitRate, workspace) },
-            nowMillis = SystemClock::elapsedRealtime, normalizeGain = normalizeGain, checkActive = checkActive)
+            nowMillis = SystemClock::elapsedRealtime, normalizeGain = normalizeGain, speed = speed, checkActive = checkActive)
         workspace.finish()
         check(destination.length() > 0) { "Audio export produced an empty file" }
         return ExportResult(quiet)

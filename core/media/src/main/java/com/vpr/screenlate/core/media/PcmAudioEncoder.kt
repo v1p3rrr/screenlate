@@ -3,6 +3,7 @@ package com.vpr.screenlate.core.media
 import java.io.IOException
 import java.io.InputStream
 import kotlin.math.abs
+import kotlin.math.ceil
 
 /** Owns native encoding/container resources. Every call uses a bounded native buffer wait. */
 internal interface PcmEncoder : AutoCloseable {
@@ -26,17 +27,31 @@ internal object PcmAudioEncoder {
         factory: () -> PcmEncoder,
         nowMillis: () -> Long,
         normalizeGain: Float? = null,
+        speed: Float = PlaybackSpeeds.DEFAULT,
         checkActive: () -> Unit = {},
     ): Boolean {
         require(frames > 0 && sampleRate > 0)
-        val durationMillis = Math.addExact(Math.multiplyExact(frames, 1000L), sampleRate - 1L) / sampleRate
+        require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $speed"
+        }
+        val estimatedOutputFrames = if (PlaybackSpeeds.isIdentity(speed)) {
+            frames
+        } else {
+            maxOf(1L, ceil(frames.toDouble() / speed.toDouble()).toLong() + sampleRate)
+        }
+        val durationMillis = Math.addExact(Math.multiplyExact(estimatedOutputFrames, 1000L), sampleRate - 1L) / sampleRate
         val overallMillis = Math.addExact(STARTUP_MILLIS, Math.multiplyExact(durationMillis, 2L))
         val started = nowMillis()
         var lastProgress = started
+        var rawSubmitted = 0L
         var submitted = 0L
         var inputDone = false
+        var allBuffered = false
+        var flushed = false
         var maxAmplitude = 0f
         val buffer = ByteArray(8192)
+        val stretcher = if (PlaybackSpeeds.isIdentity(speed)) null else SonicTimeStretcher(sampleRate, speed)
+        val rawBuffer = if (stretcher != null) ByteArray(8192) else buffer
         var pending = 0
         var offset = 0
         fun checkpoint(): Long {
@@ -52,8 +67,27 @@ internal object PcmAudioEncoder {
                 checkpoint()
                 if (!inputDone) {
                     if (offset == pending) {
-                        pending = (minOf(buffer.size / 2L, frames - submitted) * 2).toInt()
-                        input.readPcm16(buffer, pending) { checkpoint() }
+                        if (stretcher == null) {
+                            pending = (minOf(buffer.size / 2L, frames - rawSubmitted) * 2).toInt()
+                            input.readPcm16(buffer, pending) { checkpoint() }
+                            rawSubmitted += pending / 2
+                            allBuffered = rawSubmitted == frames
+                        } else {
+                            while (stretcher.availableOutputBytes == 0 && !flushed) {
+                                if (rawSubmitted < frames) {
+                                    val toRead = (minOf(rawBuffer.size / 2L, frames - rawSubmitted) * 2).toInt()
+                                    input.readPcm16(rawBuffer, toRead) { checkpoint() }
+                                    rawSubmitted += toRead / 2
+                                    stretcher.queueBytes(rawBuffer, 0, toRead)
+                                }
+                                if (rawSubmitted == frames) {
+                                    stretcher.flush()
+                                    flushed = true
+                                }
+                            }
+                            pending = stretcher.readBytes(buffer, 0, buffer.size)
+                            allBuffered = rawSubmitted == frames && flushed && stretcher.availableOutputBytes == 0
+                        }
                         if (normalizeGain != null) {
                             AudioNormalizer.applyPcm16(buffer, 0, pending, normalizeGain)
                         }
@@ -64,7 +98,7 @@ internal object PcmAudioEncoder {
                         }
                     }
                     val remaining = pending - offset
-                    val final = submitted + remaining / 2 == frames
+                    val final = allBuffered
                     checkpoint()
                     val accepted = encoder.write(buffer, offset, remaining,
                         submitted * 1_000_000L / sampleRate, final)
@@ -85,7 +119,7 @@ internal object PcmAudioEncoder {
                     PcmEncoder.Drain.NONE -> Unit
                     PcmEncoder.Drain.PROGRESS -> lastProgress = observed
                     PcmEncoder.Drain.FINISHED -> {
-                        if (!inputDone || submitted != frames) throw IOException("Audio encoder ended before all input")
+                        if (!inputDone || rawSubmitted != frames || submitted == 0L) throw IOException("Audio encoder ended before all input")
                         checkActive()
                         return maxAmplitude < QUIET_AMPLITUDE
                     }

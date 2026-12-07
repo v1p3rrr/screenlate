@@ -57,7 +57,7 @@ class AudioEditorTouchTest {
             } as WindowManager
             PopupController(context, windows, callbacks)
         }
-        val commands = mutableListOf<String>()
+        val commands = java.util.concurrent.CopyOnWriteArrayList<String>()
         var fitCount = 0
         suspend fun js(script: String): String = withContext(Dispatchers.Main) {
             withTimeout(5000) {
@@ -100,6 +100,16 @@ class AudioEditorTouchTest {
             input(MotionEvent.ACTION_DOWN, p.first, p.second, down)
             input(MotionEvent.ACTION_UP, p.first, p.second, down)
             delay(100)
+        }
+        suspend fun pointByQuery(selector: String): Pair<Float, Float> {
+            val escaped = JSONObject.quote(selector)
+            val values = JSONArray(JSONArray("[" + js("JSON.stringify((()=>{const el=document.querySelector($escaped);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return [r.x+r.width*0.5,r.top+r.height*0.5,innerWidth]})())") + "]").getString(0))
+            return withContext(Dispatchers.Main) {
+                val location = IntArray(2)
+                popup.page.container.getLocationOnScreen(location)
+                val scale = popup.page.container.width.toFloat() / values.getDouble(2).toFloat()
+                location[0] + values.getDouble(0).toFloat() * scale to location[1] + values.getDouble(1).toFloat() * scale
+            }
         }
         fun snapshot(name: String) {
             val bitmap = checkNotNull(instrument.uiAutomation.takeScreenshot())
@@ -205,7 +215,44 @@ class AudioEditorTouchTest {
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
-            // Even on a 360dp portrait phone, all 4 Russian edit tools stay in one row without wrapping Undo
+            // Speed dropdown opens within editor bounds, selects 1.5x while playing (seek), then 1x when paused (speed)
+            js("document.getElementById('sl-action-speed').scrollIntoView({block:'nearest'}); true")
+            delay(100)
+            tap("sl-action-speed")
+            until("!document.getElementById('sl-speed-menu').hidden")
+            js("window.__rafDone=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__rafDone=true})); true")
+            until("window.__rafDone===true")
+            delay(100)
+            assertThat(js("(()=>{const m=document.getElementById('sl-speed-menu').getBoundingClientRect();return m.width>=80 && m.height>=80 && m.top>=0 && m.bottom<=innerHeight && m.left>=0 && m.right<=innerWidth})()")).isEqualTo("true")
+            snapshot("touch-speed-menu.png")
+            val opt15 = pointByQuery("#sl-speed-menu [data-speed=\"1.5\"]")
+            val optDown = SystemClock.uptimeMillis()
+            val commandsBefore15 = commands.size
+            input(MotionEvent.ACTION_DOWN, opt15.first, opt15.second, optDown)
+            input(MotionEvent.ACTION_UP, opt15.first, opt15.second, optDown)
+            until("document.getElementById('sl-speed-menu').hidden && document.getElementById('sl-speed-label').textContent === '1.5×'")
+            withTimeout(2000) {
+                while (commands.drop(commandsBefore15).none { it !in setOf("fit", "waveform") }) delay(20)
+            }
+            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:03\"")
+            assertThat(commands.drop(commandsBefore15).last { it !in setOf("fit", "waveform") }).isEqualTo("seek")
+            tap("sl-action-play")
+            until("!AudioEditor.state.playing")
+            assertThat(commands.last { it !in setOf("fit", "waveform") }).isEqualTo("pause")
+            tap("sl-action-speed")
+            until("!document.getElementById('sl-speed-menu').hidden")
+            val opt1 = pointByQuery("#sl-speed-menu [data-speed=\"1\"]")
+            val opt1Down = SystemClock.uptimeMillis()
+            val commandsBefore1 = commands.size
+            input(MotionEvent.ACTION_DOWN, opt1.first, opt1.second, opt1Down)
+            input(MotionEvent.ACTION_UP, opt1.first, opt1.second, opt1Down)
+            until("document.getElementById('sl-speed-menu').hidden && document.getElementById('sl-speed-label').textContent === '1×'")
+            withTimeout(2000) {
+                while (commands.drop(commandsBefore1).none { it !in setOf("fit", "waveform") }) delay(20)
+            }
+            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:05\"")
+            assertThat(commands.drop(commandsBefore1).last { it !in setOf("fit", "waveform") }).isEqualTo("speed")
+            // Even on a 360dp portrait phone, all 4 base Russian edit tools stay in one row without wrapping Undo; landscape keeps all 5 in one row
             withContext(Dispatchers.Main) {
                 popup.relayout(Box(0f, 0f, 360f * landscapeDensity, 740f * landscapeDensity), 420f * landscapeDensity)
             }
@@ -225,6 +272,7 @@ class AudioEditorTouchTest {
             val widthBeforeZoom = js("AudioEditor.state.width").toLong()
             tap("sl-action-zoom-in")
             until("AudioEditor.state.width<$widthBeforeZoom")
+            assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-speed').getBoundingClientRect().top) < 4")).isEqualTo("true")
             snapshot("touch-landscape-compact.png")
         } finally { withContext(Dispatchers.Main) { popup.release() } }
     }

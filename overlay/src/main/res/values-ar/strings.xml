@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">إعادة المحاولة</string>
     <string name="anki_sentence_fields_preserved">أُبقيت الحقول التي تحتوي على صوت الجملة دون تغيير، بما في ذلك نصوصها.</string>
     <string name="overlay_recording_start_failed">تعذّر بدء تسجيل صوت الجملة. حاول مرة أخرى.</string>
+    <string name="audio_editor_speed">سرعة التشغيل</string>
 </resources>

@@ -888,3 +888,199 @@ test('showTooltip resets left and top before reading offsetWidth', t => {
     assert.equal(tip.style.left, '132px');
     AudioEditor.close();
 });
+
+test('speed dropdown lists all options, defaults to 1x, scales duration without dirty prompt, and resets on reopen', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    // 480000 frames = 10 s at 48 kHz
+    AudioEditor.open({
+        operation: 'speed-test',
+        sampleRate: 48000,
+        totalFrames: 960000,
+        selection: [0, 480000],
+        labels: { audio_editor_speed: 'Скорость воспроизведения' },
+    });
+
+    const speedBtn = page.document.getElementById('sl-action-speed');
+    const speedLabel = page.document.getElementById('sl-speed-label');
+    const lengthLabel = page.document.getElementById('sl-length-label');
+    const menu = page.document.getElementById('sl-speed-menu');
+    assert.equal(speedLabel.textContent, '1×');
+    assert.equal(speedBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(lengthLabel.textContent, '0:10');
+
+    tap(speedBtn);
+    assert.equal(menu.hidden, false);
+    assert.equal(speedBtn.getAttribute('aria-expanded'), 'true');
+    const options = Array.from(menu.querySelectorAll('[data-speed]'));
+    assert.deepEqual(
+        options.map(o => Number(o.dataset.speed)),
+        [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5],
+    );
+    assert.equal(options.find(o => Number(o.dataset.speed) === 1).getAttribute('aria-selected'), 'true');
+
+    // Back / requestCancel while menu is open closes only the menu, not the editor
+    AudioEditor.requestCancel('speed-test');
+    assert.equal(menu.hidden, true);
+    assert.equal(speedBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(sent.some(c => c.action === 'cancel'), false);
+
+    // Choose 2x while paused -> sends 'speed', updates length to 0:05, keeps dirty false
+    tap(speedBtn);
+    tap(menu.querySelector('[data-speed="2"]'));
+    assert.equal(menu.hidden, true);
+    assert.equal(speedLabel.textContent, '2×');
+    assert.equal(lengthLabel.textContent, '0:05');
+    assert.equal(AudioEditor.state.speed, 2);
+    assert.equal(AudioEditor.state.dirty, false);
+    assert.equal(sent.at(-1).action, 'speed');
+    assert.equal(sent.at(-1).speed, 2);
+
+    // Cancel after only changing speed proceeds directly without discard confirmation
+    AudioEditor.requestCancel('speed-test');
+    assert.equal(page.document.getElementById('sl-dialog-layer').hidden, true);
+    assert.equal(sent.at(-1).action, 'cancel');
+    AudioEditor.close();
+
+    // Next editor open resets back to 1x
+    AudioEditor.open({ operation: 'speed-test-2', sampleRate: 48000, totalFrames: 960000, selection: [0, 480000] });
+    assert.equal(AudioEditor.state.speed, 1);
+    assert.equal(page.document.getElementById('sl-speed-label').textContent, '1×');
+    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:10');
+    AudioEditor.close();
+});
+
+test('speed change restarts active Result preview, keeps active Original uninterrupted, and disables during export', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({ operation: 'speed-live', sampleRate: 48000, totalFrames: 960000, selection: [0, 480000] });
+
+    const playBtn = page.document.getElementById('sl-action-play');
+    const speedBtn = page.document.getElementById('sl-action-speed');
+    const menu = page.document.getElementById('sl-speed-menu');
+    const backdrop = page.document.getElementById('sl-speed-backdrop');
+
+    // Start playing Result
+    tap(playBtn);
+    assert.equal(AudioEditor.state.playing, true);
+    tap(speedBtn);
+    tap(menu.querySelector('[data-speed="1.5"]'));
+    assert.equal(sent.at(-1).action, 'seek');
+    assert.equal(sent.at(-1).speed, 1.5);
+    assert.equal(sent.at(-1).mode, 'result');
+
+    // Switch to Original while playing -> selecting 0.75 sends 'speed' (not 'seek'), keeping Original at 1x
+    tap(page.document.getElementById('sl-mode-original'));
+    tap(speedBtn);
+    tap(menu.querySelector('[data-speed="0.75"]'));
+    assert.equal(sent.at(-1).action, 'speed');
+    assert.equal(sent.at(-1).speed, 0.75);
+    assert.equal(sent.at(-1).mode, 'original');
+    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:13');
+
+    // Clicking backdrop dismisses speed menu without triggering save/cancel
+    tap(speedBtn);
+    assert.equal(menu.hidden, false);
+    tap(backdrop);
+    assert.equal(menu.hidden, true);
+
+    // Add carries speed in save and disables speed button while exporting
+    tap(page.document.getElementById('sl-action-add'));
+    assert.equal(sent.at(-1).action, 'save');
+    assert.equal(sent.at(-1).speed, 0.75);
+    assert.equal(speedBtn.disabled, true);
+    AudioEditor.close();
+});
+
+test('speed backdrop absorbs pointerdown and pointerup until click, Escape works anywhere in editor, and failed send rolls back speed', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({ operation: 'speed-edge', sampleRate: 48000, totalFrames: 960000, selection: [0, 480000] });
+
+    const speedBtn = page.document.getElementById('sl-action-speed');
+    const menu = page.document.getElementById('sl-speed-menu');
+    const backdrop = page.document.getElementById('sl-speed-backdrop');
+
+    // Touch sequence on backdrop must keep backdrop visible across pointerdown/pointerup so click does not leak through
+    tap(speedBtn);
+    assert.equal(menu.hidden, false);
+    backdrop.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    backdrop.dispatchEvent(new page.window.Event('pointerup', { bubbles: true }));
+    assert.equal(backdrop.hidden, false);
+    assert.equal(menu.hidden, false);
+    tap(backdrop);
+    assert.equal(backdrop.hidden, true);
+    assert.equal(menu.hidden, true);
+
+    // Escape closes speed menu even if focus moved to another element inside the editor
+    tap(speedBtn);
+    assert.equal(menu.hidden, false);
+    const playBtn = page.document.getElementById('sl-action-play');
+    playBtn.focus();
+    playBtn.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    assert.equal(menu.hidden, true);
+
+    // Failed send (e.g. packet > 65000 bytes) keeps previous state.speed instead of diverging from native
+    tap(speedBtn);
+    const bigCuts = Array.from({ length: 4500 }, (_, i) => [i * 100, i * 100 + 20]);
+    AudioEditor.state.cuts = bigCuts;
+    tap(menu.querySelector('[data-speed="2.5"]'));
+    assert.equal(AudioEditor.state.speed, 1);
+    assert.equal(page.document.getElementById('sl-speed-label').textContent, '1×');
+    AudioEditor.close();
+});
+
+test('speed menu supports keyboard navigation, RTL right-edge positioning, and preserves speed across Retry', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({ operation: 'speed-rtl-retry', sampleRate: 48000, totalFrames: 960000, selection: [0, 480000], rtl: true });
+
+    const editor = page.document.getElementById('audio-editor');
+    const speedBtn = page.document.getElementById('sl-action-speed');
+    const menu = page.document.getElementById('sl-speed-menu');
+    const origEditorRect = editor.getBoundingClientRect;
+    const origBtnRect = speedBtn.getBoundingClientRect;
+    const origMenuWidth = Object.getOwnPropertyDescriptor(menu, 'offsetWidth');
+    const origMenuHeight = Object.getOwnPropertyDescriptor(menu, 'offsetHeight');
+    try {
+        editor.getBoundingClientRect = () => ({ left: 10, top: 20, right: 330, bottom: 420, width: 320, height: 400 });
+        speedBtn.getBoundingClientRect = () => ({ left: 220, top: 260, right: 290, bottom: 296, width: 70, height: 36 });
+        Object.defineProperty(menu, 'offsetWidth', { configurable: true, get: () => 96 });
+        Object.defineProperty(menu, 'offsetHeight', { configurable: true, get: () => 200 });
+
+        tap(speedBtn);
+        // RTL right-aligns menu with btnRect.right - editorRect.left - menuWidth = 290 - 10 - 96 = 184px
+        assert.equal(menu.style.left, '184px');
+
+        // ArrowDown/ArrowUp moves focus through options; Enter/click activates focused option
+        menu.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        assert.equal(page.document.activeElement.dataset.speed, '1.25');
+        menu.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+        assert.equal(page.document.activeElement.dataset.speed, '1');
+        menu.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        menu.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+        assert.equal(page.document.activeElement.dataset.speed, '1.5');
+        tap(page.document.activeElement);
+        assert.equal(AudioEditor.state.speed, 1.5);
+
+        // Save -> export failure -> Retry preserves 1.5x speed in retried save packet
+        tap(page.document.getElementById('sl-action-add'));
+        assert.equal(sent.at(-1).action, 'save');
+        assert.equal(sent.at(-1).speed, 1.5);
+        AudioEditor.receive({ operation: 'speed-rtl-retry', phase: 'failed', error: 'transfer failed' });
+        assert.equal(page.document.getElementById('sl-action-add').textContent, 'Retry');
+        assert.equal(speedBtn.disabled, false);
+        assert.equal(AudioEditor.state.speed, 1.5);
+        tap(page.document.getElementById('sl-action-add'));
+        assert.equal(sent.at(-1).action, 'save');
+        assert.equal(sent.at(-1).speed, 1.5);
+    } finally {
+        editor.getBoundingClientRect = origEditorRect;
+        speedBtn.getBoundingClientRect = origBtnRect;
+        if (origMenuWidth) Object.defineProperty(menu, 'offsetWidth', origMenuWidth);
+        else delete menu.offsetWidth;
+        if (origMenuHeight) Object.defineProperty(menu, 'offsetHeight', origMenuHeight);
+        else delete menu.offsetHeight;
+        AudioEditor.close();
+    }
+});

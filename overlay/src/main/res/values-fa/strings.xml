@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">تلاش دوباره</string>
     <string name="anki_sentence_fields_preserved">فیلدهای دارای صدای جمله، همراه با متنشان، بدون تغییر باقی ماندند.</string>
     <string name="overlay_recording_start_failed">ضبط صدای جمله شروع نشد. دوباره تلاش کنید.</string>
+    <string name="audio_editor_speed">سرعت پخش</string>
 </resources>

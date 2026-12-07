@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">重試</string>
     <string name="anki_sentence_fields_preserved">含有例句音訊的欄位保持不變，包括其中的文字。</string>
     <string name="overlay_recording_start_failed">無法開始錄製句子音訊。請再試一次。</string>
+    <string name="audio_editor_speed">播放速度</string>
 </resources>
