@@ -1089,6 +1089,6 @@
     <string name="dictionaries_download_source_label">Источник загрузки</string>
     <string name="dictionaries_download_source_original">Оригинал</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Загрузка с исходного сервера; при недоступности — с зеркала Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Загрузка сразу с зеркал Screenlate — при недоступности или низкой скорости оригинального источника.</string>
+    <string name="dictionaries_download_source_hint_original">Загрузка с исходного сервера; при недоступности — с зеркала Screenlate (применимо только к некоторым источникам).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Загрузка сразу с зеркал Screenlate — при недоступности или низкой скорости оригинального источника (применимо только к некоторым источникам).</string>
 </resources>

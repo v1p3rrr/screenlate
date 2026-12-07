@@ -1049,6 +1049,6 @@
     <string name="dictionaries_download_source_label">下載來源</string>
     <string name="dictionaries_download_source_original">原始來源</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">先從原始伺服器下載，無法存取時改用 Screenlate 鏡像。</string>
-    <string name="dictionaries_download_source_hint_screenlate">優先從 Screenlate 鏡像下載 —— 適用於原始來源無法存取或速度較慢的情況。</string>
+    <string name="dictionaries_download_source_hint_original">先從原始伺服器下載，無法存取時改用 Screenlate 鏡像（僅適用於部分來源）。</string>
+    <string name="dictionaries_download_source_hint_screenlate">優先從 Screenlate 鏡像下載 —— 適用於原始來源無法存取或速度較慢的情況（僅適用於部分來源）。</string>
 </resources>

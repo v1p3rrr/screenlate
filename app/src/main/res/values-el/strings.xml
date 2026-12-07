@@ -1054,6 +1054,6 @@
     <string name="dictionaries_download_source_label">Πηγή λήψης</string>
     <string name="dictionaries_download_source_original">Αρχική</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Λήψη πρώτα από τον αρχικό διακομιστή· αν δεν είναι διαθέσιμος, από το αντίγραφο του Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Λήψη πρώτα από αντίγραφα του Screenlate — όταν η αρχική πηγή δεν είναι διαθέσιμη ή είναι αργή.</string>
+    <string name="dictionaries_download_source_hint_original">Λήψη πρώτα από τον αρχικό διακομιστή· αν δεν είναι διαθέσιμος, από το αντίγραφο του Screenlate (ισχύει μόνο για ορισμένες πηγές).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Λήψη πρώτα από αντίγραφα του Screenlate — όταν η αρχική πηγή δεν είναι διαθέσιμη ή είναι αργή (ισχύει μόνο για ορισμένες πηγές).</string>
 </resources>

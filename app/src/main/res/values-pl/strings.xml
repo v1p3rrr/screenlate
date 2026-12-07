@@ -1088,6 +1088,6 @@
     <string name="dictionaries_download_source_label">Źródło pobierania</string>
     <string name="dictionaries_download_source_original">Oryginał</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Pobieranie najpierw z serwera oryginalnego; w razie niedostępności z lustra Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Pobieranie najpierw z serwerów lustrzanych Screenlate — gdy oryginalne źródło jest niedostępne lub wolne.</string>
+    <string name="dictionaries_download_source_hint_original">Pobieranie najpierw z serwera oryginalnego; w razie niedostępności z lustra Screenlate (dotyczy tylko części źródeł).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Pobieranie najpierw z serwerów lustrzanych Screenlate — gdy oryginalne źródło jest niedostępne lub wolne (dotyczy tylko części źródeł).</string>
 </resources>

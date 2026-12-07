@@ -1076,6 +1076,6 @@
     <string name="dictionaries_download_source_label">מקור ההורדה</string>
     <string name="dictionaries_download_source_original">מקורי</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">הורדה תחילה מהשרת המקורי; אם אינו זמין, ממראת Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">הורדה קודם ממראות Screenlate — כשהמקור הראשי לא זמין או איטי.</string>
+    <string name="dictionaries_download_source_hint_original">הורדה תחילה מהשרת המקורי; אם אינו זמין, ממראת Screenlate (תקף לחלק מהמקורות בלבד).</string>
+    <string name="dictionaries_download_source_hint_screenlate">הורדה קודם ממראות Screenlate — כשהמקור הראשי לא זמין או איטי (תקף לחלק מהמקורות בלבד).</string>
 </resources>

@@ -1054,6 +1054,6 @@
     <string name="dictionaries_download_source_label">Letöltési forrás</string>
     <string name="dictionaries_download_source_original">Eredeti</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Letöltés először az eredeti szerverről; elérhetetlenség esetén a Screenlate tükörről.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Letöltés először Screenlate tükrökről — ha az eredeti forrás nem elérhető vagy lassú.</string>
+    <string name="dictionaries_download_source_hint_original">Letöltés először az eredeti szerverről; elérhetetlenség esetén a Screenlate tükörről (csak egyes forrásokra érvényes).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Letöltés először Screenlate tükrökről — ha az eredeti forrás nem elérhető vagy lassú (csak egyes forrásokra érvényes).</string>
 </resources>

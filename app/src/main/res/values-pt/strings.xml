@@ -1075,6 +1075,6 @@
     <string name="dictionaries_download_source_label">Origem dos downloads</string>
     <string name="dictionaries_download_source_original">Original</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">Baixa primeiro do servidor original; se indisponível, do espelho do Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Baixa primeiro dos espelhos do Screenlate — quando a fonte original está indisponível ou lenta.</string>
+    <string name="dictionaries_download_source_hint_original">Baixa primeiro do servidor original; se indisponível, do espelho do Screenlate (aplicável apenas a algumas fontes).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Baixa primeiro dos espelhos do Screenlate — quando a fonte original está indisponível ou lenta (aplicável apenas a algumas fontes).</string>
 </resources>

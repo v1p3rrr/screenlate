@@ -1063,6 +1063,6 @@
     <string name="dictionaries_download_source_label">منبع دانلود</string>
     <string name="dictionaries_download_source_original">اصلی</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">دانلود ابتدا از میزبان اصلی؛ در صورت در دسترس نبودن، از آینهٔ Screenlate.</string>
-    <string name="dictionaries_download_source_hint_screenlate">دانلود ابتدا از آینه‌های Screenlate — وقتی منبع اصلی در دسترس نیست یا کند است.</string>
+    <string name="dictionaries_download_source_hint_original">دانلود ابتدا از میزبان اصلی؛ در صورت در دسترس نبودن، از آینهٔ Screenlate (فقط برای برخی منابع).</string>
+    <string name="dictionaries_download_source_hint_screenlate">دانلود ابتدا از آینه‌های Screenlate — وقتی منبع اصلی در دسترس نیست یا کند است (فقط برای برخی منابع).</string>
 </resources>

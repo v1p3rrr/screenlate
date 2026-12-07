@@ -1054,6 +1054,6 @@
     <string name="dictionaries_download_source_label">ڈاؤن لوڈ ماخذ</string>
     <string name="dictionaries_download_source_original">اصل</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">پہلے اصل سرور سے ڈاؤن لوڈ؛ دستیاب نہ ہونے پر Screenlate مرر سے۔</string>
-    <string name="dictionaries_download_source_hint_screenlate">پہلے Screenlate مررز سے ڈاؤن لوڈ — جب اصل ماخذ دستیاب نہ ہو یا سست ہو۔</string>
+    <string name="dictionaries_download_source_hint_original">پہلے اصل سرور سے ڈاؤن لوڈ؛ دستیاب نہ ہونے پر Screenlate مرر سے (صرف چند ماخذوں کے لیے لاگو)۔</string>
+    <string name="dictionaries_download_source_hint_screenlate">پہلے Screenlate مررز سے ڈاؤن لوڈ — جب اصل ماخذ دستیاب نہ ہو یا سست ہو (صرف چند ماخذوں کے لیے لاگو)۔</string>
 </resources>

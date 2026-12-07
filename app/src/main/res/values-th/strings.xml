@@ -1041,6 +1041,6 @@
     <string name="dictionaries_download_source_label">แหล่งดาวน์โหลด</string>
     <string name="dictionaries_download_source_original">ต้นฉบับ</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">ดาวน์โหลดจากเซิร์ฟเวอร์ต้นฉบับก่อน หากเข้าถึงไม่ได้จึงใช้มิเรอร์ Screenlate</string>
-    <string name="dictionaries_download_source_hint_screenlate">ดาวน์โหลดจากมิเรอร์ Screenlate ก่อน — เมื่อแหล่งต้นฉบับไม่พร้อมใช้งานหรือช้า</string>
+    <string name="dictionaries_download_source_hint_original">ดาวน์โหลดจากเซิร์ฟเวอร์ต้นฉบับก่อน หากเข้าถึงไม่ได้จึงใช้มิเรอร์ Screenlate (ใช้ได้กับบางแหล่งเท่านั้น)</string>
+    <string name="dictionaries_download_source_hint_screenlate">ดาวน์โหลดจากมิเรอร์ Screenlate ก่อน — เมื่อแหล่งต้นฉบับไม่พร้อมใช้งานหรือช้า (ใช้ได้กับบางแหล่งเท่านั้น)</string>
 </resources>

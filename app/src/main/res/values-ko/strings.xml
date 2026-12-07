@@ -1049,6 +1049,6 @@
     <string name="dictionaries_download_source_label">다운로드 출처</string>
     <string name="dictionaries_download_source_original">원본</string>
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
-    <string name="dictionaries_download_source_hint_original">원본 서버에서 먼저 다운로드하며, 접속할 수 없으면 Screenlate 미러를 사용합니다.</string>
-    <string name="dictionaries_download_source_hint_screenlate">Screenlate 미러에서 먼저 다운로드 — 원본에 접속할 수 없거나 느릴 때.</string>
+    <string name="dictionaries_download_source_hint_original">원본 서버에서 먼저 다운로드하며, 접속할 수 없으면 Screenlate 미러를 사용합니다(일부 출처에만 적용).</string>
+    <string name="dictionaries_download_source_hint_screenlate">Screenlate 미러에서 먼저 다운로드 — 원본에 접속할 수 없거나 느릴 때(일부 출처에만 적용).</string>
 </resources>
