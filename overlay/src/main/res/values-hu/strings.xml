@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">A mondathangot tartalmazó mezők a szövegükkel együtt változatlanok maradtak.</string>
     <string name="overlay_recording_start_failed">Nem sikerült elindítani a mondat hangfelvételét. Próbálkozz újra.</string>
     <string name="audio_editor_speed">Lejátszási sebesség</string>
+    <string name="audio_editor_cut_draft">Kivágandó szakaszok: %1$d</string>
 </resources>

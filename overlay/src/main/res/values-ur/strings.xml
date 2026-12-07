@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">جملے کی آڈیو والے خانے، ان کے متن سمیت، بغیر تبدیلی کے رکھے گئے ہیں۔</string>
     <string name="overlay_recording_start_failed">جملے کی آڈیو ریکارڈنگ شروع نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="audio_editor_speed">پلے بیک کی رفتار</string>
+    <string name="audio_editor_cut_draft">کٹ حصے: %1$d</string>
 </resources>

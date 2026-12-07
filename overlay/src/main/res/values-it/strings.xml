@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">I campi con l’audio della frase sono rimasti invariati, compreso il testo.</string>
     <string name="overlay_recording_start_failed">Impossibile avviare la registrazione audio della frase. Riprova.</string>
     <string name="audio_editor_speed">Velocità di riproduzione</string>
+    <string name="audio_editor_cut_draft">Intervalli da tagliare: %1$d</string>
 </resources>

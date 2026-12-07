@@ -1,5 +1,17 @@
 # Status
 
+## Two-stage cuts, zoom preservation, > 2 s seam collapsing & pinch (`codex/sentence-audio-recording`, 2026-12-08)
+
+- Implemented owner-requested audio-editor waveform and cutting UX refinements (`overlay`, all 27 locales, `docs/usage.md`, `docs/architecture.md`, `ai/test-model.md`, and the `2026-11-19` plan changelog):
+  - Preserved zoom and viewport across `Cut`, `Find silence`, `Apply`, and cut selection (panning off-screen cuts only).
+  - Unified `Cut` and `Find silence` into a two-stage editable draft workflow (`suggestions` + `#sl-suggestions` `[Apply]`/`[Dismiss]`) with `< 0.1 s` internal gap auto-merging on `Apply` and handle release.
+  - Collapsed committed `> 2 s` exclusions into `~26 px` interactive `.sl-cut-seam` buttons (`#sl-cut-seams`) in `Result` mode via piecewise-linear `buildTimelineMap`, keeping handles, playhead, overview viewport, `segments` waveform requests (capped at 32 with `AudioEditorController.parseWaveformSegments`/`allocateSegmentBuckets`/`buildWaveformJson`), and `Result <-> Original` midpoint anchoring accurate.
+  - Added smooth midpoint-anchored two-finger pinch (`TouchEvent`/`PointerEvent` down to `1 s` min floor while preserving 1-finger vertical scroll) with unconditional 2-finger rollback of active `#sl-start`/`#sl-end`/`cutEdge`/`#sl-playhead` drags (sending `seek` back if playing) and no spurious `Undo`/`dirty`.
+  - Resolved all adversarial review findings (fractional left-edge anchor rounding, `points` multi-touch/cancel cleanup, 32-segment fallback & early cancellation, symmetric 24 px pinch min distance, linear `state.width` retention across seams/`Original`, mixed draft label, `initialSequence` preservation, and `AudioEditorWaveformSegmentsTest`).
+- **Verification on `codex/sentence-audio-recording`:**
+  - Host: `npm --prefix scripts/page-tests test` (`269/269`), `./gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease --max-workers=2 --console=plain` (`BUILD SUCCESSFUL` in `4m 25s`; `2,551` passed, `4` skipped, `0` failures/errors; `overlay` `389`).
+  - API 30 emulator (`Screenlate_API30_x86`): `AudioEditorTouchTest` (`2/2`), `AudioEditorResizeTest` (`1/1`), `AudioEditorDeviceTest` (`4/4`): `OK (7 tests)` (`38.669 s`, visual verification of collapsed seam & two-stage draft screenshots); uninstalled `com.vpr.screenlate.overlay.test` and powered off emulator (`adb devices` empty).
+
 ## Sentence audio playback & export speed (`codex/sentence-audio-recording`, 2026-12-07)
 
 - Implemented speed control (`0.5×`, `0.75×`, `1×` default, `1.25×`, `1.5×`, `1.75×`, `2×`, `2.5×`) across sentence-audio preview playback and Anki `.ogg` Opus export (`PlaybackSpeeds`, `SonicTimeStretcher` Apache-2.0 attribution added to `NOTICE`, `AudioPreviewPlayer`, `PcmAudioEncoder`, `AudioExporter`, `SentenceRecorder`, `AudioEditorOperation`, `AudioExportPreparation`, `AudioEditorController`, `popup.html`/`audio-editor.css`/`audio-editor.js`, all 27 `strings.xml` locales, plus `docs/architecture.md`, `docs/usage.md`, and the `2026-11-19` plan changelog).

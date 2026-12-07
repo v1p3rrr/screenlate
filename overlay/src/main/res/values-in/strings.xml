@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">Kolom dengan audio kalimat dibiarkan tetap sama, termasuk teksnya.</string>
     <string name="overlay_recording_start_failed">Perekaman audio kalimat tidak dapat dimulai. Coba lagi.</string>
     <string name="audio_editor_speed">Kecepatan pemutaran</string>
+    <string name="audio_editor_cut_draft">Bagian pemotongan: %1$d</string>
 </resources>

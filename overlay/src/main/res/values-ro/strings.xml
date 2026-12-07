@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">Câmpurile cu înregistrări ale propozițiilor au rămas neschimbate, inclusiv textul lor.</string>
     <string name="overlay_recording_start_failed">Nu s-a putut porni înregistrarea audio a propoziției. Încearcă din nou.</string>
     <string name="audio_editor_speed">Viteză de redare</string>
+    <string name="audio_editor_cut_draft">Segmente de decupat: %1$d</string>
 </resources>

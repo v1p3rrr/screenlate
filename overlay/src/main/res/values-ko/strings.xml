@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">문장 오디오가 있는 필드는 텍스트를 포함해 변경하지 않았습니다.</string>
     <string name="overlay_recording_start_failed">문장 오디오 녹음을 시작할 수 없습니다. 다시 시도하세요.</string>
     <string name="audio_editor_speed">재생 속도</string>
+    <string name="audio_editor_cut_draft">자를 구간: %1$d</string>
 </resources>

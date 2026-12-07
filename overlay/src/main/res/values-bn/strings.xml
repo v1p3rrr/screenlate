@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">বাক্যের অডিও থাকা ফিল্ডগুলো, সেগুলোর লেখাসহ, অপরিবর্তিত রাখা হয়েছে।</string>
     <string name="overlay_recording_start_failed">বাক্যের অডিও রেকর্ডিং শুরু করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="audio_editor_speed">প্লেব্যাকের গতি</string>
+    <string name="audio_editor_cut_draft">কাটার অংশ: %1$d</string>
 </resources>

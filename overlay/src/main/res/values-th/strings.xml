@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">คงฟิลด์ที่มีเสียงประโยคไว้ตามเดิม รวมถึงข้อความในฟิลด์นั้น</string>
     <string name="overlay_recording_start_failed">เริ่มบันทึกเสียงประโยคไม่ได้ ลองอีกครั้ง</string>
     <string name="audio_editor_speed">ความเร็วในการเล่น</string>
+    <string name="audio_editor_cut_draft">ช่วงที่จะตัด: %1$d</string>
 </resources>

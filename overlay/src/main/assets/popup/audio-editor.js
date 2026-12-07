@@ -23,6 +23,9 @@ var AudioEditor = (() => {
 
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
     const DEFAULT_SPEED = 1;
+    const SEAM_THRESHOLD_SECONDS = 2;
+    const TARGET_SEAM_PX = 26;
+    const MERGE_GAP_SECONDS = 0.1;
 
     const state = {
         isOpen: false,
@@ -57,6 +60,7 @@ var AudioEditor = (() => {
         detailSummary: null,
         dirty: false,
         activeCut: -1,
+        activeSuggestion: -1,
         minPauseSeconds: 1.5,
         edgeMarginMillis: 150,
         labels: {},
@@ -67,11 +71,13 @@ var AudioEditor = (() => {
     let restoreFocus = null;
     let activeDialogKind = null;
     let silenceRequestCount = 0;
+    let suggestionOrigin = 'silence';
     let lastSentEdit = null;
     let gestureRevision = 0;
     let waveformRequest = 0;
     let waveformKey = '';
     let waveformFrame = null;
+    let resetWaveWrapTracking = null;
     let toastTimeout = null;
     let tooltipTimeout = null;
     let suppressClickButton = null;
@@ -234,12 +240,141 @@ var AudioEditor = (() => {
 
     const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
     const sourceSpan = () => Math.max(1, state.sourceEnd - state.sourceStart);
-    const boundedWidth = width => clamp(width, Math.min(state.sampleRate, sourceSpan()), sourceSpan());
-    const boundedView = view => clamp(view, state.sourceStart, Math.max(state.sourceStart, state.sourceEnd - state.width));
+    function waveWidthPx() {
+        const svg = typeof document !== 'undefined' ? document.getElementById('sl-wave') : null;
+        return Math.max(1, (svg && svg.clientWidth) || 340);
+    }
+    function getCollapsedCuts() {
+        if (!state.isOpen || state.mode === 'original') return [];
+        const minLen = SEAM_THRESHOLD_SECONDS * (state.sampleRate || 48000);
+        const active = state.cuts[state.activeCut];
+        const out = [];
+        for (const row of normalizedCuts()) {
+            if ((row[1] - row[0]) <= minLen) continue;
+            // Expand the cut currently selected for adjustment to linear scale.
+            if (active && !(row[1] <= active[0] || row[0] >= active[1])) continue;
+            out.push({ start: row[0], end: row[1] });
+        }
+        return out;
+    }
+    function buildTimelineMap(widthPx = waveWidthPx(), widthOverride = null) {
+        const w = Math.max(1, widthPx || 340);
+        const start = state.sourceStart !== undefined ? state.sourceStart : 0;
+        const end = state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames;
+        const span = Math.max(1, end - start);
+        const collapsed = getCollapsedCuts();
+        const numSeams = collapsed.length;
+        const seamPx = numSeams > 0
+            ? Math.min(
+                TARGET_SEAM_PX,
+                Math.max(4, Math.floor((w * 0.55) / numSeams)),
+                Math.max(1, Math.floor((w * 0.85) / numSeams))
+            )
+            : 0;
+        let collapsedTotal = 0;
+        for (const s of collapsed) collapsedTotal += (s.end - s.start);
+        const activeTotal = Math.max(1, span - collapsedTotal);
+        const minLinearWidth = Math.min(state.sampleRate || 48000, span);
+        const maxWidth = (seamPx > 0 && w > numSeams * seamPx)
+            ? (activeTotal * w) / (w - numSeams * seamPx)
+            : span;
+        const minWidth = Math.min(state.sampleRate || 48000, maxWidth);
+        const rawWidth = widthOverride !== null && widthOverride !== undefined ? widthOverride : state.width;
+        const isFullOut = rawWidth === null || rawWidth === undefined || rawWidth >= span - 0.5;
+        const effWidth = (collapsed.length > 0 && isFullOut)
+            ? maxWidth
+            : clamp(rawWidth || maxWidth, minWidth, maxWidth);
+        const scale = w / Math.max(1, effWidth);
+
+        const segments = [];
+        let cur = start;
+        let worldPos = 0;
+        for (const s of collapsed) {
+            const ca = clamp(s.start, cur, end);
+            const cb = clamp(s.end, ca, end);
+            if (ca > cur) {
+                const lenPx = (ca - cur) * scale;
+                segments.push({ type: 'active', start: cur, end: ca, worldStart: worldPos, worldLen: lenPx });
+                worldPos += lenPx;
+            }
+            if (cb > ca) {
+                const cutIdx = state.cuts.findIndex(c => {
+                    const cs = Math.max(state.a, c[0]);
+                    const ce = Math.min(state.b, c[1]);
+                    return ce > cs && !(cb <= cs || ca >= ce);
+                });
+                segments.push({ type: 'seam', cutIndex: cutIdx, start: ca, end: cb, worldStart: worldPos, worldLen: seamPx });
+                worldPos += seamPx;
+            }
+            cur = cb;
+        }
+        if (cur < end || segments.length === 0) {
+            const lenPx = Math.max(0, end - cur) * scale;
+            segments.push({ type: 'active', start: cur, end, worldStart: worldPos, worldLen: lenPx });
+            worldPos += lenPx;
+        }
+        return { w, start, end, span, effWidth, minWidth, maxWidth, minLinearWidth, scale, seamPx, worldTotal: Math.max(1, worldPos), segments };
+    }
+    const boundedLinearWidth = (width, map = buildTimelineMap()) => clamp(width, map.minLinearWidth, map.span);
+    function frameToWorldX(frame, map) {
+        if (frame <= map.start) return 0;
+        if (frame >= map.end) return map.worldTotal;
+        for (const seg of map.segments) {
+            if (frame <= seg.end) {
+                const segSpan = seg.end - seg.start;
+                if (segSpan <= 0) return seg.worldStart;
+                return seg.worldStart + ((frame - seg.start) / segSpan) * seg.worldLen;
+            }
+        }
+        return map.worldTotal;
+    }
+    function worldXToFrame(wx, map) {
+        if (wx <= 0) return map.start;
+        if (wx >= map.worldTotal) return map.end;
+        for (const seg of map.segments) {
+            if (wx <= seg.worldStart + seg.worldLen) {
+                if (seg.worldLen <= 0) return seg.start;
+                return seg.start + ((wx - seg.worldStart) / seg.worldLen) * (seg.end - seg.start);
+            }
+        }
+        return map.end;
+    }
+    function viewWorldX(map) {
+        return clamp(frameToWorldX(state.view, map), 0, Math.max(0, map.worldTotal - map.w));
+    }
+    function frameToX(frame, map, viewWx) {
+        return frameToWorldX(frame, map) - viewWx;
+    }
+    function xToFrame(px, map, viewWx) {
+        return worldXToFrame(viewWx + px, map);
+    }
+    function isFrameInSeam(frame, map) {
+        for (const seg of map.segments) {
+            if (seg.type === 'seam' && frame >= seg.start && frame < seg.end) return true;
+        }
+        return false;
+    }
+    const boundedWidth = (width, map = buildTimelineMap()) => clamp(width, map.minWidth, map.maxWidth);
+    const boundedView = (view, map = buildTimelineMap()) => {
+        const wx = clamp(frameToWorldX(view, map), 0, Math.max(0, map.worldTotal - map.w));
+        return worldXToFrame(wx, map);
+    };
+    function viewForAnchorAt(anchorFrame, screenPx, map = buildTimelineMap()) {
+        const targetAnchorWx = frameToWorldX(anchorFrame, map);
+        const clampedPx = clamp(screenPx, 0, map.w);
+        const targetViewWx = clamp(targetAnchorWx - clampedPx, 0, Math.max(0, map.worldTotal - map.w));
+        return worldXToFrame(targetViewWx, map);
+    }
     const editable = () => state.isOpen && ['editing', 'failed'].includes(state.phase);
     function pointerFraction(event, element) {
         const rect = element.getBoundingClientRect();
         return rect.width > 0 && Number.isFinite(event.clientX) ? clamp((event.clientX - rect.left) / rect.width, 0, 1) : null;
+    }
+    function pointerFrame(event, element) {
+        const frac = pointerFraction(event, element);
+        if (frac === null) return null;
+        const map = buildTimelineMap();
+        return xToFrame(frac * map.w, map, viewWorldX(map));
     }
     function moveBoundary(key, frame) {
         if (key === 'a') state.a = clamp(frame, state.sourceStart, state.b - Math.min(1, state.b - state.sourceStart));
@@ -279,7 +414,7 @@ var AudioEditor = (() => {
         if (!state.isOpen || data.operation !== state.operation) return;
         if (data.closed) { close(); return; }
         if (data.sequence !== undefined && data.sequence < state.sequence) return;
-        if (data.initialSequence !== undefined && data.initialSequence !== state.initialSequence) return;
+        if (data.initialSequence !== undefined && (data.initialSequence !== state.initialSequence || state.suggestions.length > 0)) return;
         if (data.phase !== undefined) {
             if (data.phase === 'exporting' && state.phase !== 'exporting') {
                 hideMessage();
@@ -381,14 +516,83 @@ var AudioEditor = (() => {
     function invalidateSilence() {
         silenceRequestCount++;
         state.suggestions = [];
+        state.activeSuggestion = -1;
+        suggestionOrigin = 'silence';
+    }
+
+    function captureEditSnapshot() {
+        return {
+            a: state.a,
+            b: state.b,
+            cuts: state.cuts.map(c => c.slice()),
+            suggestions: state.suggestions.map(s => s.slice()),
+            activeCut: state.activeCut,
+            activeSuggestion: state.activeSuggestion,
+            suggestionOrigin,
+            initialSequence: state.initialSequence,
+        };
+    }
+
+    function snapshotEditChanged(snap) {
+        if (!snap) return false;
+        if (Math.round(state.a) !== Math.round(snap.a) || Math.round(state.b) !== Math.round(snap.b)) return true;
+        if (state.cuts.length !== snap.cuts.length) return true;
+        for (let i = 0; i < state.cuts.length; i++) {
+            const c = state.cuts[i];
+            const s = snap.cuts[i];
+            if (!s || Math.round(c[0]) !== Math.round(s[0]) || Math.round(c[1]) !== Math.round(s[1])) return true;
+        }
+        return false;
+    }
+
+    function pushUndoSnapshot(snap = null) {
+        const entry = snap
+            ? { a: snap.a, b: snap.b, cuts: snap.cuts.map(c => c.slice()) }
+            : { a: state.a, b: state.b, cuts: state.cuts.map(c => c.slice()) };
+        undo.push(entry);
+        if (undo.length > 30) undo.shift();
+        checkDirty();
     }
 
     function remember() {
         state.initialSequence = -1;
         invalidateSilence();
-        undo.push({ a: state.a, b: state.b, cuts: state.cuts.map(c => c.slice()) });
-        if (undo.length > 30) undo.shift();
-        checkDirty();
+        pushUndoSnapshot(null);
+    }
+
+    function mergeGapFrames() {
+        return Math.max(0, Math.round(MERGE_GAP_SECONDS * (state.sampleRate || 48000)));
+    }
+
+    function mergeAndNormalizeCuts(list, min = state.sourceStart, max = state.sourceEnd) {
+        const rows = list
+            .map(c => [clamp(Math.round(c[0]), min, max), clamp(Math.round(c[1]), min, max)])
+            .filter(c => c[1] > c[0])
+            .sort((x, y) => x[0] - y[0]);
+        const gap = mergeGapFrames();
+        const out = [];
+        for (const c of rows) {
+            const last = out.length ? out[out.length - 1] : null;
+            if (!last) {
+                out.push(c);
+                continue;
+            }
+            const overlapping = c[0] <= last[1];
+            const lastInPhrase = last[1] > state.a && last[0] < state.b;
+            const currInPhrase = c[1] > state.a && c[0] < state.b;
+            // Auto-merge small gaps (< 0.1 s) between neighboring exclusions inside the kept phrase.
+            const smallGap = lastInPhrase && currInPhrase && last[1] > state.a && c[0] < state.b && (c[0] - last[1]) < gap;
+            if (overlapping || smallGap) {
+                last[1] = Math.max(last[1], c[1]);
+            } else {
+                out.push(c);
+            }
+        }
+        return out;
+    }
+
+    function mergeSuggestionList(list) {
+        return mergeAndNormalizeCuts(list, state.a, state.b);
     }
 
     function checkDirty() {
@@ -446,10 +650,22 @@ var AudioEditor = (() => {
 
     function requestWaveform() {
         if (!editable()) return;
-        const range = [Math.floor(state.view), Math.min(state.sourceEnd, Math.ceil(state.view + state.width))];
-        if (range[1] <= range[0]) return;
+        const map = buildTimelineMap();
+        const viewWx = viewWorldX(map);
+        const visStart = Math.max(map.start, Math.floor(xToFrame(0, map, viewWx)));
+        const visEnd = Math.min(map.end, Math.ceil(xToFrame(map.w, map, viewWx)));
+        if (visEnd <= visStart) return;
+        const range = [visStart, visEnd];
+        const visibleSegments = [];
+        for (const seg of map.segments) {
+            if (seg.type !== 'active') continue;
+            const s0 = Math.max(visStart, Math.floor(seg.start));
+            const s1 = Math.min(visEnd, Math.ceil(seg.end));
+            if (s1 > s0) visibleSegments.push([s0, s1]);
+        }
         const buckets = 256;
-        const key = JSON.stringify([state.sourceRevision, range, buckets]);
+        const cappedSegments = visibleSegments.length > 32 ? [] : visibleSegments;
+        const key = JSON.stringify([state.sourceRevision, range, cappedSegments, buckets]);
         if (key === waveformKey) return;
         waveformKey = key;
         const request = ++waveformRequest;
@@ -458,16 +674,31 @@ var AudioEditor = (() => {
         waveformFrame = requestAnimationFrame(() => {
             waveformFrame = null;
             if (state.isOpen && operation === state.operation && request === waveformRequest) {
-                if (!send('waveform', { range, buckets, request })) waveformKey = '';
+                const fullCoverage = cappedSegments.length === 1 &&
+                    cappedSegments[0][0] === range[0] && cappedSegments[0][1] === range[1];
+                const payload = cappedSegments.length > 0 && !fullCoverage
+                    ? { range, segments: cappedSegments, buckets, request }
+                    : { range, buckets, request };
+                if (!send('waveform', payload)) waveformKey = '';
             }
         });
     }
 
     function getAmplitude(frame, overview) {
         const detail = state.detailSummary;
-        if (!overview && detail && frame >= detail.range[0] && frame < detail.range[1] && detail.peaks.length) {
-            const index = Math.floor((frame - detail.range[0]) / (detail.range[1] - detail.range[0]) * detail.peaks.length);
-            return detail.peaks[clamp(index, 0, detail.peaks.length - 1)];
+        if (!overview && detail) {
+            if (Array.isArray(detail.segments) && detail.segments.length) {
+                for (const seg of detail.segments) {
+                    if (frame >= seg.range[0] && frame < seg.range[1] && seg.peaks && seg.peaks.length) {
+                        const index = Math.floor((frame - seg.range[0]) / Math.max(1, seg.range[1] - seg.range[0]) * seg.peaks.length);
+                        return seg.peaks[clamp(index, 0, seg.peaks.length - 1)];
+                    }
+                }
+            }
+            if (detail.range && frame >= detail.range[0] && frame < detail.range[1] && detail.peaks && detail.peaks.length) {
+                const index = Math.floor((frame - detail.range[0]) / (detail.range[1] - detail.range[0]) * detail.peaks.length);
+                return detail.peaks[clamp(index, 0, detail.peaks.length - 1)];
+            }
         }
         if (!state.overviewSummary || state.overviewSummary.length === 0) return null;
         const start = state.sourceStart !== undefined ? state.sourceStart : 0;
@@ -480,13 +711,19 @@ var AudioEditor = (() => {
     }
 
     function drawWave(svg, overview) {
-        const w = svg.clientWidth || (overview ? 340 : 340);
+        const w = svg.clientWidth || 340;
         const h = overview ? 34 : 94;
         const start = state.sourceStart !== undefined ? state.sourceStart : 0;
         const end = state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames;
+        const span = Math.max(1, end - start);
+        const detailMap = overview ? buildTimelineMap(waveWidthPx()) : buildTimelineMap(w);
+        const detailViewWx = viewWorldX(detailMap);
         const from = overview ? start : state.view;
-        const span = overview ? Math.max(1, end - start) : Math.max(1, state.width);
-        const x = f => ((f - from) / span) * w;
+        const x = overview
+            ? (f => ((f - start) / span) * w)
+            : (f => frameToX(f, detailMap, detailViewWx));
+        const visStart = overview ? from : state.view;
+        const visEnd = overview ? end : xToFrame(w, detailMap, detailViewWx);
 
         svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         svg.setAttribute('preserveAspectRatio', 'none');
@@ -502,7 +739,8 @@ var AudioEditor = (() => {
 
         const step = 4;
         for (let i = 1; i < w; i += step) {
-            const f = from + (i / w) * span;
+            const f = overview ? (start + (i / w) * span) : xToFrame(i, detailMap, detailViewWx);
+            if (!overview && isFrameInSeam(f, detailMap)) continue;
             const amplitude = getAmplitude(f, overview);
             if (amplitude === null) continue;
             const amp = amplitude * (overview ? 11 : 33);
@@ -523,35 +761,39 @@ var AudioEditor = (() => {
             if (selRight > selLeft) {
                 html += `<rect x="${selLeft}" y="1" width="${selRight - selLeft}" height="32" fill="var(--chip-bg)" opacity="0.4"/>`;
             }
+            const ovVisEnd = xToFrame(detailMap.w, detailMap, detailViewWx);
             const viewLeft = x(state.view);
-            const viewWidth = (state.width / Math.max(1, span)) * w;
-            html += `<rect id="sl-overview-viewport" x="${viewLeft}" y="2" width="${Math.max(8, viewWidth)}" height="30" rx="3" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
+            const viewWidth = Math.max(8, x(ovVisEnd) - viewLeft);
+            html += `<rect id="sl-overview-viewport" x="${viewLeft}" y="2" width="${viewWidth}" height="30" rx="3" fill="none" stroke="var(--accent)" stroke-width="2"/>`;
         }
 
         if (!overview) {
             for (const c of normalizedCuts()) {
                 const cutLeft = Math.max(0, x(c[0]));
                 const cutRight = Math.min(w, x(c[1]));
-                if (cutRight > cutLeft) {
+                if (cutRight <= cutLeft) continue;
+                const seam = detailMap.segments.some(seg => seg.type === 'seam' && !(seg.end <= c[0] || seg.start >= c[1]));
+                if (!seam) {
                     html += `<rect x="${cutLeft}" y="3" width="${cutRight - cutLeft}" height="88" fill="#ffe0e5" opacity="0.85"/>`;
                     html += `<line x1="${cutLeft}" x2="${cutRight}" y1="25" y2="69" stroke="#b33b4a" stroke-width="1.5"/>`;
                 }
             }
-            for (const s of state.suggestions) {
+            state.suggestions.forEach((s, idx) => {
                 const sLeft = Math.max(0, x(s[0]));
                 const sRight = Math.min(w, x(s[1]));
                 if (sRight > sLeft) {
-                    html += `<rect x="${sLeft}" y="5" width="${sRight - sLeft}" height="84" fill="#ffe0e5" opacity="0.6" stroke="#b33b4a" stroke-dasharray="3 3"/>`;
+                    const sw = idx === state.activeSuggestion ? '2' : '1.2';
+                    html += `<rect x="${sLeft}" y="5" width="${sRight - sLeft}" height="84" fill="#ffe0e5" opacity="0.6" stroke="#b33b4a" stroke-width="${sw}" stroke-dasharray="3 3"/>`;
                 }
-            }
+            });
         }
 
-        if (state.scanFrame >= from && state.scanFrame <= from + span) {
+        if (state.scanFrame >= visStart && state.scanFrame <= visEnd) {
             const markerX = x(state.scanFrame);
             html += `<line x1="${markerX}" x2="${markerX}" y1="0" y2="${overview ? h : 94}" stroke="#99630b" stroke-width="2"/>`;
         }
 
-        if (!overview && state.cursor >= from && state.cursor <= from + span) {
+        if (!overview && state.cursor >= visStart && state.cursor <= visEnd) {
             const curX = x(state.cursor);
             html += `<line x1="${curX}" x2="${curX}" y1="0" y2="94" stroke="var(--fg)" stroke-width="1.5"/>`;
         }
@@ -590,14 +832,20 @@ var AudioEditor = (() => {
         if (!editor || !state.isOpen) return;
 
         checkDirty();
-        const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts()]);
+        const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts().map(c => c.map(Math.round))]);
         if (editKey !== lastSentEdit && editable()) {
             lastSentEdit = editKey;
             send('edit');
         }
-        state.width = boundedWidth(state.width);
-        state.view = boundedView(state.view);
+        const preMap = buildTimelineMap();
+        state.width = boundedLinearWidth(state.width || preMap.span, preMap);
+        state.view = boundedView(state.view, preMap);
         requestWaveform();
+
+        const map = buildTimelineMap();
+        const viewWx = viewWorldX(map);
+        const visStart = state.view;
+        const visEnd = xToFrame(map.w, map, viewWx);
 
         editor.classList.toggle('sl-expanded', state.expanded);
         applyHostBoundsClasses();
@@ -644,10 +892,10 @@ var AudioEditor = (() => {
         }
 
         const leftTimeEl = document.getElementById('sl-left-time');
-        if (leftTimeEl) leftTimeEl.textContent = relativeTime(state.view);
+        if (leftTimeEl) leftTimeEl.textContent = relativeTime(visStart);
 
         const rightTimeEl = document.getElementById('sl-right-time');
-        if (rightTimeEl) rightTimeEl.textContent = relativeTime(state.view + state.width);
+        if (rightTimeEl) rightTimeEl.textContent = relativeTime(visEnd);
 
         const playLabel = document.getElementById('sl-play-label');
         if (playLabel) {
@@ -667,37 +915,65 @@ var AudioEditor = (() => {
         // Boundaries
         const startHandle = document.getElementById('sl-start');
         if (startHandle) {
-            const inView = state.a >= state.view && state.a <= state.view + state.width;
+            const startPx = frameToX(state.a, map, viewWx);
+            const inView = state.a >= visStart - 1 && state.a <= visEnd + 1 && startPx >= -1 && startPx <= map.w + 1;
             startHandle.hidden = !inView;
             if (inView) {
-                startHandle.style.left = clamp(((state.a - state.view) / state.width) * 100, 0, 100) + '%';
+                startHandle.style.left = clamp((startPx / map.w) * 100, 0, 100) + '%';
             }
         }
 
         const endHandle = document.getElementById('sl-end');
         if (endHandle) {
-            const inView = state.b >= state.view && state.b <= state.view + state.width;
+            const endPx = frameToX(state.b, map, viewWx);
+            const inView = state.b >= visStart - 1 && state.b <= visEnd + 1 && endPx >= -1 && endPx <= map.w + 1;
             endHandle.hidden = !inView;
             if (inView) {
-                endHandle.style.left = clamp(((state.b - state.view) / state.width) * 100, 0, 100) + '%';
+                endHandle.style.left = clamp((endPx / map.w) * 100, 0, 100) + '%';
             }
         }
 
         // Playhead
         const playhead = document.getElementById('sl-playhead');
         if (playhead) {
-            const inView = state.cursor >= state.view && state.cursor <= state.view + state.width;
+            const curPx = frameToX(state.cursor, map, viewWx);
+            const inView = curPx >= -1 && curPx <= map.w + 1;
             playhead.hidden = !inView;
-            playhead.min = state.view;
-            playhead.max = Math.min(state.sourceEnd, state.view + state.width);
-            playhead.value = state.cursor;
+            playhead.min = 0;
+            playhead.max = map.w;
+            playhead.value = clamp(curPx, 0, map.w);
         }
 
-        // Cut handles
+        // Interactive seams for collapsed > 2 s cuts
+        const seamsContainer = document.getElementById('sl-cut-seams');
+        if (seamsContainer) {
+            const seamHtml = [];
+            for (const seg of map.segments) {
+                if (seg.type !== 'seam' || seg.cutIndex < 0) continue;
+                const sLeft = frameToX(seg.start, map, viewWx);
+                const sRight = frameToX(seg.end, map, viewWx);
+                if (sRight <= 0 || sLeft >= map.w) continue;
+                const cl = Math.max(0, sLeft);
+                const cr = Math.min(map.w, sRight);
+                const wPx = Math.max(1, cr - cl);
+                const editLabel = escapeHtml(labelOf('audio_editor_select_cut', 'Edit cut %1$d').replace('%1$d', String(seg.cutIndex + 1)));
+                seamHtml.push(
+                    `<button type="button" class="sl-cut-seam" data-edit-cut="${seg.cutIndex}" style="left:${cl.toFixed(1)}px;width:${wPx.toFixed(1)}px" aria-label="${editLabel}">` +
+                    `<svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M5 3L2 8l3 5M11 3l3 5-3 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+                    `</button>`
+                );
+            }
+            seamsContainer.innerHTML = seamHtml.join('');
+        }
+
+        // Cut / draft handles
         const cutHandles = document.getElementById('sl-cut-handles');
         if (cutHandles) {
-            const active = state.cuts[state.activeCut];
-            if (!active || active[1] <= state.a || active[0] >= state.b) {
+            const hasActiveSuggestion = state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion];
+            const activeTarget = hasActiveSuggestion
+                ? state.suggestions[state.activeSuggestion]
+                : (state.activeCut >= 0 ? state.cuts[state.activeCut] : null);
+            if (!activeTarget || activeTarget[1] <= state.a || activeTarget[0] >= state.b) {
                 cutHandles.innerHTML = '';
             } else {
                 if (!cutHandles.childElementCount) {
@@ -707,14 +983,18 @@ var AudioEditor = (() => {
                 }
                 const leftBtn = cutHandles.children[0];
                 const rightBtn = cutHandles.children[1];
+                leftBtn.classList.toggle('sl-suggestion-edge', Boolean(hasActiveSuggestion));
+                rightBtn.classList.toggle('sl-suggestion-edge', Boolean(hasActiveSuggestion));
                 leftBtn.setAttribute('aria-label', labelOf('audio_editor_cut_edge_start', 'Start of selected cut'));
                 rightBtn.setAttribute('aria-label', labelOf('audio_editor_cut_edge_end', 'End of selected cut'));
-                const leftInView = active[0] >= state.a && active[0] < state.b && active[0] >= state.view && active[0] <= state.view + state.width;
-                const rightInView = active[1] > state.a && active[1] <= state.b && active[1] >= state.view && active[1] <= state.view + state.width;
+                const leftPx = frameToX(activeTarget[0], map, viewWx);
+                const rightPx = frameToX(activeTarget[1], map, viewWx);
+                const leftInView = activeTarget[0] >= state.a && activeTarget[0] < state.b && leftPx >= -1 && leftPx <= map.w + 1;
+                const rightInView = activeTarget[1] > state.a && activeTarget[1] <= state.b && rightPx >= -1 && rightPx <= map.w + 1;
                 leftBtn.hidden = !leftInView;
                 rightBtn.hidden = !rightInView;
-                if (leftInView) leftBtn.style.left = clamp(((active[0] - state.view) / state.width) * 100, 0, 100) + '%';
-                if (rightInView) rightBtn.style.left = clamp(((active[1] - state.view) / state.width) * 100, 0, 100) + '%';
+                if (leftInView) leftBtn.style.left = clamp((leftPx / map.w) * 100, 0, 100) + '%';
+                if (rightInView) rightBtn.style.left = clamp((rightPx / map.w) * 100, 0, 100) + '%';
             }
         }
 
@@ -724,20 +1004,30 @@ var AudioEditor = (() => {
             cutsContainer.innerHTML = state.cuts.map((c, i) => {
                 const selectLabel = escapeHtml(labelOf('audio_editor_select_cut', 'Edit cut %1$d').replace('%1$d', String(i + 1)));
                 const removeLabel = escapeHtml(labelOf('audio_editor_remove_cut', 'Restore excluded section'));
-                return `<span class="sl-cut-chip">` +
+                const activeClass = i === state.activeCut && state.suggestions.length === 0 ? ' sl-active-cut' : '';
+                return `<span class="sl-cut-chip${activeClass}">` +
                     `<button type="button" data-select-cut="${i}" aria-label="${selectLabel}">${relativeTime(c[0])} — ${relativeTime(c[1])}</button>` +
                     `<button type="button" data-remove-cut="${i}" aria-label="${removeLabel}">×</button>` +
                     `</span>`;
             }).join('');
         }
 
-        // Suggestions
+        // Suggestions / active cut finish bar
         const suggestionsBox = document.getElementById('sl-suggestions');
         const suggestionLabel = document.getElementById('sl-suggestion-label');
+        const rejectBtn = document.getElementById('sl-action-reject-silence');
         if (suggestionsBox && suggestionLabel) {
-            suggestionsBox.hidden = state.suggestions.length === 0;
-            suggestionLabel.textContent = labelOf('audio_editor_found_pauses', 'Found %1$d pauses')
-                .replace('%1$d', state.suggestions.length);
+            const editingAppliedCut = state.suggestions.length === 0 && state.activeCut >= 0 && Boolean(state.cuts[state.activeCut]);
+            suggestionsBox.hidden = state.suggestions.length === 0 && !editingAppliedCut;
+            if (state.suggestions.length > 0) {
+                if (rejectBtn) rejectBtn.hidden = false;
+                suggestionLabel.textContent = suggestionOrigin !== 'silence'
+                    ? labelOf('audio_editor_cut_draft', 'Cut ranges: %1$d').replace('%1$d', state.suggestions.length)
+                    : labelOf('audio_editor_found_pauses', 'Found %1$d pauses').replace('%1$d', state.suggestions.length);
+            } else if (editingAppliedCut) {
+                if (rejectBtn) rejectBtn.hidden = true;
+                suggestionLabel.textContent = labelOf('audio_editor_select_cut', 'Edit cut %1$d').replace('%1$d', String(state.activeCut + 1));
+            }
         }
 
         const overviewSvg = document.getElementById('sl-overview');
@@ -757,13 +1047,32 @@ var AudioEditor = (() => {
         return (state.labels && state.labels[key]) || fallback;
     }
 
+    function focusIntervalPreservingZoom(start, end) {
+        const map = buildTimelineMap();
+        const viewWx = viewWorldX(map);
+        const targetStart = Math.max(state.a, start);
+        const targetEnd = Math.min(state.b, end);
+        const checkStart = targetEnd > targetStart ? targetStart : start;
+        const checkEnd = targetEnd > targetStart ? targetEnd : end;
+        const leftPx = frameToX(checkStart, map, viewWx);
+        const rightPx = frameToX(checkEnd, map, viewWx);
+        if (leftPx >= -0.5 && rightPx <= map.w + 0.5) return;
+        const intWidthPx = frameToWorldX(checkEnd, map) - frameToWorldX(checkStart, map);
+        if (intWidthPx <= map.w) {
+            state.view = viewForAnchorAt((checkStart + checkEnd) / 2, map.w / 2, map);
+        } else {
+            state.view = viewForAnchorAt(checkStart, map.w * 0.1, map);
+        }
+    }
+
     function focusCut(i) {
+        state.suggestions = [];
+        state.activeSuggestion = -1;
+        suggestionOrigin = 'silence';
         state.activeCut = i;
         const c = state.cuts[i];
         if (!c) return;
-        state.width = boundedWidth(state.sampleRate * 16);
-        const center = (c[0] + c[1]) / 2;
-        state.view = boundedView(center - state.width / 2);
+        focusIntervalPreservingZoom(c[0], c[1]);
     }
 
     function closeSpeedMenu(restoreFocusToButton = false) {
@@ -954,6 +1263,7 @@ var AudioEditor = (() => {
         resetFitCache();
         suppressClickButton = null;
         gestureRevision++;
+        if (resetWaveWrapTracking) resetWaveWrapTracking();
         state.isOpen = true;
         state.operation = data.operation || null;
         if (editor) editor.dir = data.rtl ? 'rtl' : 'ltr';
@@ -973,6 +1283,7 @@ var AudioEditor = (() => {
         state.b = clamp(data.selection ? data.selection[1] : state.sourceEnd, state.a, state.sourceEnd);
         state.cuts = (data.cuts || []).map(c => [c[0], c[1]]);
         state.suggestions = [];
+        suggestionOrigin = 'silence';
         state.cursor = state.a;
         const span = Math.max(1, state.sourceEnd - state.sourceStart);
         state.width = Math.min(span, Math.max(state.sampleRate * 10, (state.b - state.a) + state.sampleRate * 4));
@@ -995,6 +1306,7 @@ var AudioEditor = (() => {
         state.minPauseSeconds = Number.isFinite(data.minPauseSeconds) && data.minPauseSeconds > 0 ? data.minPauseSeconds : 1.5;
         state.edgeMarginMillis = Number.isFinite(data.edgeMarginMillis) && data.edgeMarginMillis >= 0 ? data.edgeMarginMillis : 150;
         state.activeCut = -1;
+        state.activeSuggestion = -1;
 
         initialBaseline = {
             a: state.a,
@@ -1112,9 +1424,13 @@ var AudioEditor = (() => {
         state.cursor = frame;
         const playhead = document.getElementById('sl-playhead');
         if (playhead) {
-            const inView = frame >= state.view && frame <= state.view + state.width;
+            const map = buildTimelineMap();
+            const curPx = frameToX(frame, map, viewWorldX(map));
+            const inView = curPx >= -1 && curPx <= map.w + 1;
             playhead.hidden = !inView;
-            playhead.value = frame;
+            playhead.min = 0;
+            playhead.max = map.w;
+            playhead.value = clamp(curPx, 0, map.w);
         }
         const waveSvg = document.getElementById('sl-wave');
         if (waveSvg) drawWave(waveSvg, false);
@@ -1228,7 +1544,10 @@ var AudioEditor = (() => {
 
     function setSilenceProposals(request, proposals) {
         if (request !== silenceRequestCount) return;
+        suggestionOrigin = 'silence';
         state.suggestions = (proposals || []).map(p => [p[0], p[1]]);
+        state.activeSuggestion = state.suggestions.length > 0 ? 0 : -1;
+        if (state.suggestions.length > 0) state.activeCut = -1;
         if (state.suggestions.length === 0) {
             showMessage(labelOf('audio_editor_no_silence', 'No confident pauses found in selection.'), true);
         }
@@ -1262,6 +1581,7 @@ var AudioEditor = (() => {
         waveformKey = '';
         state.detailSummary = null;
         gestureRevision++;
+        if (resetWaveWrapTracking) resetWaveWrapTracking();
         state.isOpen = false;
         updateScrollbar();
         if (editor) editor.hidden = true;
@@ -1321,32 +1641,288 @@ var AudioEditor = (() => {
             editorHead.addEventListener('lostpointercapture', stopDrag);
         }
 
+        const waveWrap = document.querySelector('.sl-wave-wrap');
+        const waveSvg = document.getElementById('sl-wave');
+        const wrapPointers = new Map();
+        const points = new Map();
+        const MIN_PINCH_DIST_PX = 24;
+        let wrapRevision = gestureRevision;
+        let activeHandleDrag = null;
+        let pinchState = null;
+        let waveGesture = null;
+        let sawTouchPinch = false;
+        let wasPinchedThisGesture = false;
+        let suppressNextSeamClick = false;
+        let suppressClickTimer = null;
+
+        function clearSuppressClickTimer() {
+            if (suppressClickTimer !== null) {
+                clearTimeout(suppressClickTimer);
+                suppressClickTimer = null;
+            }
+        }
+
+        function resetAllWaveTracking() {
+            clearSuppressClickTimer();
+            wrapRevision = gestureRevision;
+            wrapPointers.clear();
+            points.clear();
+            pinchState = null;
+            activeHandleDrag = null;
+            waveGesture = null;
+            sawTouchPinch = false;
+            wasPinchedThisGesture = false;
+            suppressNextSeamClick = false;
+            if (waveWrap) waveWrap.style.touchAction = '';
+        }
+        resetWaveWrapTracking = resetAllWaveTracking;
+
+        function resetWrapTrackingIfRevisionChanged() {
+            if (wrapRevision !== gestureRevision) resetAllWaveTracking();
+        }
+
+        function restoreHandleSnapshot(snap, includeCutsAndDrafts) {
+            if (!snap) return;
+            state.a = snap.a;
+            state.b = snap.b;
+            state.initialSequence = snap.initialSequence;
+            if (includeCutsAndDrafts) {
+                state.cuts = snap.cuts.map(c => c.slice());
+                state.suggestions = snap.suggestions.map(s => s.slice());
+                state.activeCut = snap.activeCut;
+                state.activeSuggestion = snap.activeSuggestion;
+                suggestionOrigin = snap.suggestionOrigin;
+            }
+        }
+
+        function intervalAnchor(pair) {
+            const r0 = Math.round(pair[0]);
+            const r1 = Math.round(pair[1]);
+            return r1 > r0 ? (r0 + r1) / 2 : r0;
+        }
+
+        function cancelHandleDragToPinch() {
+            if (!activeHandleDrag) return;
+            const d = activeHandleDrag;
+            activeHandleDrag = null;
+            if (d.kind === 'playhead') {
+                state.cursor = d.cursorBefore;
+                if (state.playing) send('seek');
+            } else if (d.snapshot) {
+                restoreHandleSnapshot(d.snapshot, d.kind !== 'boundary');
+            }
+            if (d.el && typeof d.el.releasePointerCapture === 'function') {
+                try { d.el.releasePointerCapture(d.pointerId); } catch (_) {}
+            }
+            checkDirty();
+        }
+
+        function startPinch(p0, p1, source) {
+            if (!state.isOpen || !waveSvg) return;
+            cancelHandleDragToPinch();
+            waveGesture = null;
+            wasPinchedThisGesture = true;
+            suppressNextSeamClick = true;
+            clearSuppressClickTimer();
+            if (waveWrap) waveWrap.style.touchAction = 'none';
+            const r = waveSvg.getBoundingClientRect();
+            if (r.width <= 0) return;
+            const map = buildTimelineMap(waveWidthPx());
+            const viewWx = viewWorldX(map);
+            const midPx = clamp(((p0.x + p1.x) / 2) - r.left, 0, r.width);
+            const dist = Math.max(MIN_PINCH_DIST_PX, Math.hypot(p0.x - p1.x, p0.y - p1.y));
+            const anchorFrame = xToFrame(midPx, map, viewWx);
+            pinchState = {
+                source,
+                startDist: dist,
+                startWidth: map.effWidth,
+                anchorFrame,
+                revision: gestureRevision,
+            };
+        }
+
+        function updatePinch(p0, p1) {
+            if (!pinchState || pinchState.revision !== gestureRevision || !state.isOpen || !waveSvg) return;
+            const r = waveSvg.getBoundingClientRect();
+            if (r.width <= 0) return;
+            const dist = Math.max(MIN_PINCH_DIST_PX, Math.hypot(p0.x - p1.x, p0.y - p1.y));
+            const midPx = clamp(((p0.x + p1.x) / 2) - r.left, 0, r.width);
+            const baseMap = buildTimelineMap(waveWidthPx());
+            const nextEff = boundedWidth(pinchState.startWidth * (pinchState.startDist / dist), baseMap);
+            state.width = nextEff >= baseMap.maxWidth - 0.5
+                ? baseMap.span
+                : clamp(nextEff, baseMap.minLinearWidth, baseMap.span);
+            const newMap = buildTimelineMap(waveWidthPx(), nextEff);
+            state.view = viewForAnchorAt(pinchState.anchorFrame, midPx, newMap);
+            render();
+        }
+
+        function clearWaveWrapGestureIfIdle() {
+            if (wrapPointers.size === 0 && !sawTouchPinch) {
+                pinchState = null;
+                wasPinchedThisGesture = false;
+                if (waveWrap) waveWrap.style.touchAction = '';
+                if (suppressNextSeamClick) {
+                    clearSuppressClickTimer();
+                    suppressClickTimer = setTimeout(() => {
+                        suppressNextSeamClick = false;
+                        suppressClickTimer = null;
+                    }, 50);
+                }
+            }
+        }
+
+        if (waveWrap) {
+            const applyTouchPinch = e => {
+                const t0 = e.touches[0];
+                const t1 = e.touches[1];
+                const p0 = { x: t0.clientX, y: t0.clientY };
+                const p1 = { x: t1.clientX, y: t1.clientY };
+                if (!pinchState) {
+                    startPinch(p0, p1, 'touch');
+                } else {
+                    pinchState.source = 'touch';
+                    updatePinch(p0, p1);
+                }
+            };
+
+            // Capture-phase tracker enforces unconditional 2-finger pinch priority over boundaries, cut handles, and playhead.
+            waveWrap.addEventListener('pointerdown', e => {
+                resetWrapTrackingIfRevisionChanged();
+                if (wrapPointers.size === 0 && !sawTouchPinch) {
+                    wasPinchedThisGesture = false;
+                }
+                wrapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType || '' });
+                if (wrapPointers.size >= 2) {
+                    cancelHandleDragToPinch();
+                    suppressNextSeamClick = true;
+                    clearSuppressClickTimer();
+                    if (!sawTouchPinch) {
+                        const pts = [...wrapPointers.values()];
+                        startPinch(pts[0], pts[1], 'pointer');
+                    }
+                    render();
+                }
+            }, true);
+
+            waveWrap.addEventListener('pointermove', e => {
+                resetWrapTrackingIfRevisionChanged();
+                if (!wrapPointers.has(e.pointerId)) return;
+                wrapPointers.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType || '' });
+                if (pinchState && pinchState.source === 'pointer' && wrapPointers.size >= 2) {
+                    const pts = [...wrapPointers.values()];
+                    updatePinch(pts[0], pts[1]);
+                }
+            }, true);
+
+            const finishWrapPointer = e => {
+                if (e.type === 'pointercancel' && points.delete(e.pointerId) && points.size === 0) {
+                    waveGesture = null;
+                }
+                if (!wrapPointers.has(e.pointerId)) return;
+                wrapPointers.delete(e.pointerId);
+                if (wrapPointers.size < 2 && pinchState && pinchState.source === 'pointer') {
+                    pinchState = null;
+                }
+                clearWaveWrapGestureIfIdle();
+            };
+            window.addEventListener('pointerup', finishWrapPointer, true);
+            window.addEventListener('pointercancel', finishWrapPointer, true);
+
+            waveWrap.addEventListener('touchstart', e => {
+                resetWrapTrackingIfRevisionChanged();
+                if (e.touches && e.touches.length >= 2) {
+                    if (e.cancelable) e.preventDefault();
+                    sawTouchPinch = true;
+                    suppressNextSeamClick = true;
+                    clearSuppressClickTimer();
+                    applyTouchPinch(e);
+                }
+            }, { passive: false });
+
+            waveWrap.addEventListener('touchmove', e => {
+                resetWrapTrackingIfRevisionChanged();
+                if (!e.touches) return;
+                if (e.touches.length >= 2 || sawTouchPinch) {
+                    if (e.cancelable) e.preventDefault();
+                }
+                if (e.touches.length >= 2) applyTouchPinch(e);
+            }, { passive: false });
+
+            const finishWrapTouch = e => {
+                const count = e.touches ? e.touches.length : 0;
+                if (count < 2 && pinchState && pinchState.source === 'touch') {
+                    pinchState = null;
+                }
+                if (count === 0) {
+                    sawTouchPinch = false;
+                    // Android WebView may skip pointercancel after preventDefault() on multi-touch, leaving touch IDs stale.
+                    for (const [id, ptr] of wrapPointers.entries()) {
+                        if (ptr.pointerType !== 'mouse') wrapPointers.delete(id);
+                    }
+                    for (const [id, ptr] of points.entries()) {
+                        if (ptr.pointerType !== 'mouse') points.delete(id);
+                    }
+                    if (points.size === 0) waveGesture = null;
+                    clearWaveWrapGestureIfIdle();
+                }
+            };
+            waveWrap.addEventListener('touchend', finishWrapTouch);
+            waveWrap.addEventListener('touchcancel', finishWrapTouch);
+        }
+
         // Start / End boundary handle dragging
         for (const [id, key] of [['sl-start', 'a'], ['sl-end', 'b']]) {
             const el = document.getElementById(id);
             if (!el) continue;
-            let active = false;
-            let handleRevision = -1;
             el.addEventListener('pointerdown', e => {
-                if (!editable()) return;
+                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
                 e.stopPropagation();
-                remember();
-                active = true;
-                handleRevision = gestureRevision;
-                el.setPointerCapture(e.pointerId);
+                const snap = captureEditSnapshot();
+                state.initialSequence = -1;
+                activeHandleDrag = {
+                    kind: 'boundary',
+                    key,
+                    el,
+                    pointerId: e.pointerId,
+                    snapshot: snap,
+                    revision: gestureRevision,
+                };
+                if (typeof el.setPointerCapture === 'function') {
+                    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                }
             });
             el.addEventListener('pointermove', e => {
-                if (!active || handleRevision !== gestureRevision || !editable()) return;
-                const waveSvg = document.getElementById('sl-wave');
-                const frac = pointerFraction(e, waveSvg);
-                if (frac === null) return;
-                const frame = state.view + frac * state.width;
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'boundary' || activeHandleDrag.key !== key ||
+                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
+                    !editable() || pinchState) return;
+                const frame = pointerFrame(e, waveSvg);
+                if (frame === null) return;
                 moveBoundary(key, frame);
                 render();
             });
-            const finish = () => { active = false; };
-            el.addEventListener('pointerup', finish);
-            el.addEventListener('pointercancel', finish);
+            const finishBoundary = e => {
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'boundary' || activeHandleDrag.key !== key ||
+                    activeHandleDrag.pointerId !== e.pointerId) return;
+                const d = activeHandleDrag;
+                activeHandleDrag = null;
+                const committed = e.type === 'pointerup' || e.type === 'lostpointercapture';
+                if (committed && d.revision === gestureRevision && editable()) {
+                    if (snapshotEditChanged(d.snapshot)) {
+                        invalidateSilence();
+                        pushUndoSnapshot(d.snapshot);
+                    } else {
+                        state.initialSequence = d.snapshot.initialSequence;
+                    }
+                    render();
+                } else if (d.snapshot) {
+                    restoreHandleSnapshot(d.snapshot, false);
+                    render();
+                }
+            };
+            el.addEventListener('pointerup', finishBoundary);
+            el.addEventListener('pointercancel', finishBoundary);
+            el.addEventListener('lostpointercapture', finishBoundary);
             el.addEventListener('keydown', e => {
                 if (!editable()) return;
                 if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
@@ -1358,28 +1934,44 @@ var AudioEditor = (() => {
             });
         }
 
-        // Cut edge dragging
-        let cutDrag = null;
+        // Cut / draft edge dragging
         const cutHandles = document.getElementById('sl-cut-handles');
         if (cutHandles) {
             cutHandles.addEventListener('pointerdown', e => {
-                if (!editable()) return;
-                const edge = e.target.closest('[data-cut-edge]');
-                if (!edge || !state.cuts[state.activeCut]) return;
+                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
+                const edgeEl = e.target.closest('[data-cut-edge]');
+                const hasSuggestion = state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion];
+                const targetKind = hasSuggestion ? 'suggestions' : 'cuts';
+                const targetIndex = hasSuggestion ? state.activeSuggestion : state.activeCut;
+                const list = hasSuggestion ? state.suggestions : state.cuts;
+                if (!edgeEl || !list[targetIndex]) return;
                 e.stopPropagation();
-                remember();
-                cutDrag = { index: state.activeCut, edge: parseInt(edge.dataset.cutEdge, 10), pointerId: e.pointerId, revision: gestureRevision };
-                edge.setPointerCapture(e.pointerId);
+                const snap = captureEditSnapshot();
+                state.initialSequence = -1;
+                activeHandleDrag = {
+                    kind: 'cutEdge',
+                    target: targetKind,
+                    index: targetIndex,
+                    edge: parseInt(edgeEl.dataset.cutEdge, 10),
+                    el: edgeEl,
+                    pointerId: e.pointerId,
+                    snapshot: snap,
+                    revision: gestureRevision,
+                };
+                if (typeof edgeEl.setPointerCapture === 'function') {
+                    try { edgeEl.setPointerCapture(e.pointerId); } catch (_) {}
+                }
             });
             cutHandles.addEventListener('pointermove', e => {
-                if (!cutDrag || cutDrag.pointerId !== e.pointerId || cutDrag.revision !== gestureRevision || !editable() || !state.cuts[cutDrag.index]) return;
-                const c = state.cuts[cutDrag.index];
-                if (c[1] <= state.a || c[0] >= state.b) return;
-                const waveSvg = document.getElementById('sl-wave');
-                const frac = pointerFraction(e, waveSvg);
-                if (frac === null) return;
-                const frame = state.view + frac * state.width;
-                if (cutDrag.edge === 0) {
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'cutEdge' ||
+                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
+                    !editable() || pinchState) return;
+                const c = state[activeHandleDrag.target][activeHandleDrag.index];
+                if (!c) return;
+                if (activeHandleDrag.target === 'cuts' && (c[1] <= state.a || c[0] >= state.b)) return;
+                const frame = pointerFrame(e, waveSvg);
+                if (frame === null) return;
+                if (activeHandleDrag.edge === 0) {
                     c[0] = clamp(frame, state.a, Math.min(c[1], state.b) - 1);
                 } else {
                     c[1] = clamp(frame, Math.max(c[0], state.a) + 1, state.b);
@@ -1387,56 +1979,81 @@ var AudioEditor = (() => {
                 render();
             });
             const finishCutDrag = e => {
-                if (!cutDrag || cutDrag.pointerId !== e.pointerId) return;
-                if (cutDrag && cutDrag.revision === gestureRevision && state.cuts[cutDrag.index]) {
-                    const anchor = state.cuts[cutDrag.index][0];
-                    state.cuts = normalizedCuts(state.sourceStart, state.sourceEnd);
-                    state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'cutEdge' || activeHandleDrag.pointerId !== e.pointerId) return;
+                const d = activeHandleDrag;
+                activeHandleDrag = null;
+                const committed = e.type === 'pointerup' || e.type === 'lostpointercapture';
+                if (committed && d.revision === gestureRevision && editable() && state[d.target][d.index]) {
+                    const anchor = intervalAnchor(state[d.target][d.index]);
+                    if (d.target === 'suggestions') {
+                        state.suggestions = mergeSuggestionList(state.suggestions);
+                        state.activeSuggestion = state.suggestions.findIndex(s => s[0] <= anchor && anchor <= s[1]);
+                        if (state.activeSuggestion < 0 && state.suggestions.length) state.activeSuggestion = 0;
+                        if (!snapshotEditChanged(d.snapshot)) state.initialSequence = d.snapshot.initialSequence;
+                        render();
+                    } else {
+                        state.cuts = mergeAndNormalizeCuts(state.cuts);
+                        state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
+                        if (snapshotEditChanged(d.snapshot)) {
+                            pushUndoSnapshot(d.snapshot);
+                        } else {
+                            state.initialSequence = d.snapshot.initialSequence;
+                        }
+                        render();
+                    }
+                } else if (d.snapshot) {
+                    restoreHandleSnapshot(d.snapshot, true);
                     render();
                 }
-                cutDrag = null;
             };
             cutHandles.addEventListener('pointerup', finishCutDrag);
             cutHandles.addEventListener('pointercancel', finishCutDrag);
             cutHandles.addEventListener('lostpointercapture', finishCutDrag);
         }
 
-        // Zoomed waveform gestures: pan, pinch, tap
-        const waveSvg = document.getElementById('sl-wave');
-        if (waveSvg) {
-            const points = new Map();
-            let gesture = null;
-
-            waveSvg.addEventListener('pointerdown', e => {
-                if (gesture && gesture.revision !== gestureRevision) { points.clear(); gesture = null; }
-                waveSvg.setPointerCapture(e.pointerId);
-                points.set(e.pointerId, { x: e.clientX, y: e.clientY });
-                if (points.size === 1) {
-                    gesture = { x: e.clientX, y: e.clientY, axis: null, view: state.view, width: state.width, moved: false, revision: gestureRevision };
-                } else if (points.size === 2) {
-                    const p = [...points.values()];
-                    gesture = { pinch: Math.abs(p[0].x - p[1].x), width: state.width, center: state.view + state.width / 2, revision: gestureRevision };
+        // Zoomed waveform gestures: pan and tap across wave background and collapsed seams (2-finger pinch via waveWrap)
+        if (waveWrap && waveSvg) {
+            waveWrap.addEventListener('pointerdown', e => {
+                if (e.target && e.target.closest && (e.target.closest('.sl-boundary') || e.target.closest('[data-cut-edge]') || e.target.closest('.sl-playhead'))) return;
+                if (waveGesture && waveGesture.revision !== gestureRevision) { points.clear(); waveGesture = null; }
+                const onSeam = Boolean(e.target && e.target.closest && e.target.closest('[data-edit-cut]'));
+                if (!onSeam && typeof waveSvg.setPointerCapture === 'function' && e.target === waveSvg) {
+                    try { waveSvg.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                points.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType || '' });
+                if (points.size === 1 && !pinchState && !wasPinchedThisGesture) {
+                    suppressNextSeamClick = false;
+                    clearSuppressClickTimer();
+                    const map = buildTimelineMap();
+                    waveGesture = {
+                        x: e.clientX,
+                        y: e.clientY,
+                        axis: null,
+                        viewWx: viewWorldX(map),
+                        moved: false,
+                        onSeam,
+                        revision: gestureRevision,
+                    };
+                } else if (points.size >= 2) {
+                    waveGesture = null;
                 }
             });
 
-            waveSvg.addEventListener('pointermove', e => {
-                if (!points.has(e.pointerId) || !gesture || gesture.revision !== gestureRevision || !state.isOpen) return;
-                points.set(e.pointerId, { x: e.clientX, y: e.clientY });
-                if (points.size === 2 && gesture.pinch) {
-                    const p = [...points.values()];
-                    const dist = Math.max(10, Math.abs(p[0].x - p[1].x));
-                    state.width = boundedWidth(gesture.width * gesture.pinch / dist);
-                    state.view = boundedView(gesture.center - state.width / 2);
-                    render();
-                } else if (points.size === 1 && !gesture.pinch) {
-                    const dx = e.clientX - gesture.x;
-                    const dy = e.clientY - gesture.y;
-                    if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
-                        gesture.axis = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
-                        gesture.moved = true;
+            waveWrap.addEventListener('pointermove', e => {
+                if (!points.has(e.pointerId) || !waveGesture || waveGesture.revision !== gestureRevision || !state.isOpen || pinchState || wasPinchedThisGesture) return;
+                points.set(e.pointerId, { x: e.clientX, y: e.clientY, pointerType: e.pointerType || '' });
+                if (points.size === 1) {
+                    const dx = e.clientX - waveGesture.x;
+                    const dy = e.clientY - waveGesture.y;
+                    if (!waveGesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 6) {
+                        waveGesture.axis = Math.abs(dy) > Math.abs(dx) ? 'vertical' : 'horizontal';
+                        waveGesture.moved = true;
+                        if (waveGesture.onSeam) suppressNextSeamClick = true;
                     }
-                    if (gesture.axis === 'horizontal') {
-                        state.view = boundedView(gesture.view - (dx / Math.max(1, waveSvg.clientWidth)) * gesture.width);
+                    if (waveGesture.axis === 'horizontal') {
+                        const map = buildTimelineMap();
+                        const nextWx = clamp(waveGesture.viewWx - dx, 0, Math.max(0, map.worldTotal - map.w));
+                        state.view = worldXToFrame(nextWx, map);
                         render();
                     }
                 }
@@ -1444,23 +2061,55 @@ var AudioEditor = (() => {
 
             const finishWaveGesture = e => {
                 if (!points.has(e.pointerId)) return;
-                if (gesture && gesture.revision === gestureRevision && state.isOpen && !gesture.moved && !gesture.pinch) {
-                    // Tap seeks
+                const g = waveGesture;
+                points.delete(e.pointerId);
+                if (!points.size) waveGesture = null;
+                if (g && g.revision === gestureRevision && state.isOpen && !g.moved && !g.onSeam && !pinchState && !wasPinchedThisGesture) {
                     const frac = pointerFraction(e, waveSvg);
                     if (frac !== null) {
-                        state.cursor = clamp(state.view + frac * state.width, state.sourceStart, state.sourceEnd);
+                        const map = buildTimelineMap();
+                        const viewWx = viewWorldX(map);
+                        const tapPx = frac * map.w;
+                        const tapFrame = clamp(xToFrame(tapPx, map, viewWx), map.start, map.end);
+                        if (state.suggestions.length > 0) {
+                            const hitSug = state.suggestions.findIndex(s => {
+                                const sl = frameToX(s[0], map, viewWx);
+                                const sr = frameToX(s[1], map, viewWx);
+                                return tapPx >= sl - 6 && tapPx <= sr + 6;
+                            });
+                            if (hitSug >= 0) {
+                                state.activeSuggestion = hitSug;
+                                render();
+                                return;
+                            }
+                        } else if (state.activeCut === -1 && state.mode !== 'original') {
+                            const hitCut = state.cuts.findIndex(c => {
+                                const cs = Math.max(state.a, c[0]);
+                                const ce = Math.min(state.b, c[1]);
+                                if (ce <= cs) return false;
+                                const cl = frameToX(cs, map, viewWx);
+                                const cr = frameToX(ce, map, viewWx);
+                                return tapPx >= cl - 4 && tapPx <= cr + 4;
+                            });
+                            if (hitCut >= 0) {
+                                focusCut(hitCut);
+                                render();
+                                return;
+                            }
+                        }
+                        state.cursor = tapFrame;
                         send('seek');
                     }
                 }
-                points.delete(e.pointerId);
-                if (!points.size) gesture = null;
                 render();
             };
-            waveSvg.addEventListener('pointerup', finishWaveGesture);
-            waveSvg.addEventListener('pointercancel', e => { points.delete(e.pointerId); gesture = null; });
+            window.addEventListener('pointerup', finishWaveGesture);
+            window.addEventListener('pointercancel', e => {
+                if (points.delete(e.pointerId) && !points.size) waveGesture = null;
+            });
         }
 
-        // Overview bar: continuous viewport drag without jump, tap to seek
+        // Overview bar: continuous viewport drag without jump, tap to reposition
         const overviewSvg = document.getElementById('sl-overview');
         if (overviewSvg) {
             let overviewDrag = null;
@@ -1468,14 +2117,22 @@ var AudioEditor = (() => {
                 const r = overviewSvg.getBoundingClientRect();
                 if (r.width <= 0) return;
                 const x = e.clientX - r.left;
-                const viewLeftPx = ((state.view - state.sourceStart) / sourceSpan()) * r.width;
-                const viewRightPx = ((state.view + state.width - state.sourceStart) / sourceSpan()) * r.width;
-                overviewSvg.setPointerCapture(e.pointerId);
+                const map = buildTimelineMap();
+                const viewWx = viewWorldX(map);
+                const visStart = state.view;
+                const visEnd = xToFrame(map.w, map, viewWx);
+                const span = map.span;
+                const viewLeftPx = ((visStart - map.start) / span) * r.width;
+                const viewRightPx = ((visEnd - map.start) / span) * r.width;
+                if (typeof overviewSvg.setPointerCapture === 'function') {
+                    try { overviewSvg.setPointerCapture(e.pointerId); } catch (_) {}
+                }
 
-                const anchor = x < viewLeftPx - 6 || x > viewRightPx + 6 ?
-                    boundedView(state.sourceStart + (x / r.width) * sourceSpan() - state.width / 2) : state.view;
+                const anchor = x < viewLeftPx - 6 || x > viewRightPx + 6
+                    ? viewForAnchorAt(map.start + (x / r.width) * span, map.w / 2, map)
+                    : state.view;
                 overviewDrag = { pointerId: e.pointerId, x: e.clientX, y: e.clientY, axis: null,
-                    view: anchor, total: sourceSpan(), widthPx: r.width, revision: gestureRevision };
+                    view: anchor, total: span, widthPx: r.width, revision: gestureRevision };
             });
 
             overviewSvg.addEventListener('pointermove', e => {
@@ -1505,20 +2162,82 @@ var AudioEditor = (() => {
         // Playhead range input: seeks playhead without panning
         const playhead = document.getElementById('sl-playhead');
         if (playhead) {
+            playhead.addEventListener('pointerdown', e => {
+                if (!state.isOpen || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
+                activeHandleDrag = {
+                    kind: 'playhead',
+                    el: playhead,
+                    pointerId: e.pointerId,
+                    cursorBefore: state.cursor,
+                    revision: gestureRevision,
+                };
+            });
             playhead.addEventListener('input', e => {
-                state.cursor = parseFloat(e.target.value);
+                if (pinchState || wasPinchedThisGesture || (activeHandleDrag && activeHandleDrag.kind !== 'playhead')) {
+                    render();
+                    return;
+                }
+                const px = parseFloat(e.target.value);
+                const map = buildTimelineMap();
+                state.cursor = clamp(xToFrame(px, map, viewWorldX(map)), map.start, map.end);
                 send('seek');
                 render();
             });
+            const endPlayhead = e => {
+                if (activeHandleDrag && activeHandleDrag.kind === 'playhead' && activeHandleDrag.pointerId === e.pointerId) {
+                    activeHandleDrag = null;
+                }
+            };
+            playhead.addEventListener('pointerup', endPlayhead);
+            playhead.addEventListener('pointercancel', endPlayhead);
+            playhead.addEventListener('lostpointercapture', endPlayhead);
         }
 
         function bind(id, event, handler) {
             const el = typeof id === 'string' ? document.getElementById(id) : id;
-            const edits = ['sl-action-cut', 'sl-cuts', 'sl-action-undo', 'sl-action-accept-silence'];
+            const edits = ['sl-action-cut', 'sl-cuts', 'sl-cut-seams', 'sl-action-undo', 'sl-action-accept-silence'];
             if (el) el.addEventListener(event, e => {
                 if (!editable() && edits.includes(id)) return;
                 handler(e);
             });
+        }
+
+        function switchMode(nextMode) {
+            if (state.mode === nextMode) {
+                render();
+                return;
+            }
+            const oldMap = buildTimelineMap();
+            const oldWx = viewWorldX(oldMap);
+            const curPx = frameToX(state.cursor, oldMap, oldWx);
+            const curInView = curPx >= 0 && curPx <= oldMap.w;
+            const anchorFrame = curInView ? state.cursor : xToFrame(oldMap.w / 2, oldMap, oldWx);
+            const pivotPx = curInView ? curPx : oldMap.w / 2;
+
+            state.mode = nextMode;
+            if (nextMode === 'original') state.activeCut = -1;
+            const baseNewMap = buildTimelineMap();
+            state.width = boundedLinearWidth(state.width || baseNewMap.span, baseNewMap);
+            const newMap = buildTimelineMap(baseNewMap.w);
+            state.view = viewForAnchorAt(anchorFrame, pivotPx, newMap);
+            if (state.playing) send('seek');
+            render();
+        }
+
+        function zoomBy(factor) {
+            const map = buildTimelineMap();
+            const viewWx = viewWorldX(map);
+            const curPx = frameToX(state.cursor, map, viewWx);
+            const cursorInView = curPx >= 0 && curPx <= map.w;
+            const anchorFrame = cursorInView ? state.cursor : xToFrame(map.w / 2, map, viewWx);
+            const pivotPx = cursorInView ? curPx : map.w / 2;
+            const nextEff = boundedWidth(map.effWidth * factor, map);
+            state.width = nextEff >= map.maxWidth - 0.5
+                ? map.span
+                : clamp(nextEff, map.minLinearWidth, map.span);
+            const newMap = buildTimelineMap(map.w, nextEff);
+            state.view = viewForAnchorAt(anchorFrame, pivotPx, newMap);
+            render();
         }
 
         // Buttons & controls
@@ -1533,42 +2252,76 @@ var AudioEditor = (() => {
             render();
         });
 
-        bind('sl-mode-result', 'click', () => {
-            state.mode = 'result';
-            if (state.playing) send('seek');
-            render();
-        });
+        bind('sl-mode-result', 'click', () => switchMode('result'));
 
-        bind('sl-mode-original', 'click', () => {
-            state.mode = 'original';
-            if (state.playing) send('seek');
-            render();
-        });
+        bind('sl-mode-original', 'click', () => switchMode('original'));
 
-        bind('sl-action-zoom-in', 'click', () => {
-            state.width = boundedWidth(state.width / 1.6);
-            state.view = boundedView(state.cursor - state.width / 2);
-            render();
-        });
+        bind('sl-action-zoom-in', 'click', () => zoomBy(1 / 1.6));
 
-        bind('sl-action-zoom-out', 'click', () => {
-            state.width = boundedWidth(state.width * 1.6);
-            state.view = boundedView(state.cursor - state.width / 2);
-            render();
-        });
+        bind('sl-action-zoom-out', 'click', () => zoomBy(1.6));
 
         bind('sl-action-cut', 'click', () => {
-            remember();
-            const cutStart = clamp(state.cursor - state.sampleRate * 0.5, state.a, state.b - Math.min(1, state.b - state.a));
-            const cutEnd = Math.min(state.b, cutStart + state.sampleRate * 1.5);
-            state.cuts.push([cutStart, cutEnd]);
-            state.cursor = cutEnd;
-            focusCut(state.cuts.length - 1);
+            closeSpeedMenu(false);
+            silenceRequestCount++;
+            state.activeCut = -1;
+            const map0 = buildTimelineMap();
+            const viewWx0 = viewWorldX(map0);
+            let visStart = state.view;
+            let visEnd = xToFrame(map0.w, map0, viewWx0);
+            let availStart = Math.max(state.a, visStart);
+            let availEnd = Math.min(state.b, visEnd);
+            if (availEnd <= availStart) {
+                focusIntervalPreservingZoom(state.a, state.b);
+                const map1 = buildTimelineMap();
+                const viewWx1 = viewWorldX(map1);
+                visStart = state.view;
+                visEnd = xToFrame(map1.w, map1, viewWx1);
+                availStart = Math.max(state.a, visStart);
+                availEnd = Math.min(state.b, visEnd);
+            }
+            const intA = Math.round(state.a);
+            const intB = Math.round(state.b);
+            let s0 = Math.max(intA, Math.floor(availStart));
+            let s1 = Math.min(intB, Math.ceil(availEnd));
+            if (s1 <= s0) { s0 = intA; s1 = intB; }
+            if (s1 <= s0) return;
+            const spanAvail = s1 - s0;
+            const minDraft = Math.min(spanAvail, Math.max(1, Math.round(0.2 * state.sampleRate)));
+            const draftFrames = clamp(Math.round(0.2 * Math.min(state.width, spanAvail)), minDraft, spanAvail);
+            const anchor = (state.cursor >= s0 && state.cursor <= s1)
+                ? state.cursor
+                : (s0 + spanAvail / 2);
+            const cutStart = clamp(Math.round(anchor - draftFrames * 0.25), s0, s1 - draftFrames);
+            const cutEnd = Math.min(s1, cutStart + draftFrames);
+            if (cutEnd <= cutStart) return;
+            if (state.suggestions.length === 0) {
+                suggestionOrigin = 'cut';
+            } else if (suggestionOrigin === 'silence') {
+                suggestionOrigin = 'mixed';
+            }
+            state.suggestions.push([cutStart, cutEnd]);
+            state.activeSuggestion = state.suggestions.length - 1;
+            render();
+        });
+
+        bind('sl-cut-seams', 'click', e => {
+            if (suppressNextSeamClick || wasPinchedThisGesture) {
+                suppressNextSeamClick = false;
+                clearSuppressClickTimer();
+                return;
+            }
+            const seamBtn = e.target.closest('[data-edit-cut]');
+            if (!seamBtn) return;
+            e.stopPropagation();
+            const idx = parseInt(seamBtn.dataset.editCut, 10);
+            if (!Number.isFinite(idx) || !state.cuts[idx]) return;
+            focusCut(idx);
             render();
         });
 
         bind('sl-action-silence', 'click', () => {
             invalidateSilence();
+            render();
             send('silence', { request: silenceRequestCount });
         });
 
@@ -1646,9 +2399,11 @@ var AudioEditor = (() => {
             if (state.suggestions.length) {
                 const accepted = state.suggestions.map(c => c.slice());
                 remember();
-                const first = state.cuts.length;
-                state.cuts.push(...accepted);
-                focusCut(first);
+                state.cuts = mergeAndNormalizeCuts([...state.cuts, ...accepted]);
+                state.activeCut = -1;
+                render();
+            } else if (state.activeCut >= 0) {
+                state.activeCut = -1;
                 render();
             }
         });
@@ -1860,7 +2615,8 @@ var AudioEditor = (() => {
                 remember();
                 const idx = parseInt(removeBtn.dataset.removeCut, 10);
                 state.cuts.splice(idx, 1);
-                state.activeCut = -1;
+                if (state.activeCut === idx) state.activeCut = -1;
+                else if (state.activeCut > idx) state.activeCut--;
                 render();
             }
         });
@@ -1870,6 +2626,7 @@ var AudioEditor = (() => {
     window.addEventListener('resize', () => {
         closeSpeedMenu(false);
         gestureRevision++;
+        if (resetWaveWrapTracking) resetWaveWrapTracking();
         if (awaitingHostResize) {
             const matchesHost = !hasHostBounds ||
                 ((hostTargetWidth <= 0 || Math.abs(window.innerWidth - hostTargetWidth) <= 6) &&

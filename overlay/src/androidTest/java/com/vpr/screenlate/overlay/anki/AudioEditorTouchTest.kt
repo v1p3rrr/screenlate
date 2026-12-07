@@ -117,6 +117,7 @@ class AudioEditorTouchTest {
             finally { bitmap.recycle() }
         }
         try {
+            var lastSilenceRequest = 0
             withContext(Dispatchers.Main) {
                 val metrics = context.resources.displayMetrics
                 val compactScreenHeight = minOf(metrics.heightPixels.toFloat(), 620 * metrics.density)
@@ -128,6 +129,7 @@ class AudioEditorTouchTest {
                         val obj = JSONObject(payload)
                         val action = obj.getString("action")
                         commands += action
+                        if (action == "silence") lastSilenceRequest = obj.optInt("request", 0)
                         if (action == "fit") {
                             fitCount++
                             val d = context.resources.displayMetrics.density
@@ -183,13 +185,20 @@ class AudioEditorTouchTest {
             until("!document.getElementById('sl-tooltip').hidden")
             assertThat(js("document.getElementById('sl-dialog-layer').hidden")).isEqualTo("true")
             js("document.getElementById('sl-action-cut').scrollIntoView({block:'nearest'}); true")
+            val widthBeforeCut = js("AudioEditor.state.width").toLong()
             tap("sl-action-cut")
-            until("AudioEditor.state.cuts.length===1")
+            until("AudioEditor.state.suggestions.length===1 && !document.getElementById('sl-suggestions').hidden")
+            assertThat(js("AudioEditor.state.cuts.length").toInt()).isEqualTo(0)
+            assertThat(js("AudioEditor.state.width").toLong()).isEqualTo(widthBeforeCut)
             js("document.querySelector('.sl-editor-content').scrollTop=0; true")
             delay(150)
             assertThat(js("!document.getElementById('sl-scrollbar').hidden")).isEqualTo("true")
             assertThat(js("!document.getElementById('sl-scroll-hint').hidden")).isEqualTo("true")
             snapshot("touch-compact-scroll.png")
+            js("document.getElementById('sl-action-accept-silence').scrollIntoView({block:'nearest'}); true")
+            tap("sl-action-accept-silence")
+            until("AudioEditor.state.cuts.length===1")
+            assertThat(js("AudioEditor.state.width").toLong()).isEqualTo(widthBeforeCut)
             js("document.getElementById('sl-action-undo').scrollIntoView({block:'nearest'}); true")
             tap("sl-action-undo")
             until("AudioEditor.state.cuts.length===0")
@@ -274,6 +283,175 @@ class AudioEditorTouchTest {
             until("AudioEditor.state.width<$widthBeforeZoom")
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-speed').getBoundingClientRect().top) < 4")).isEqualTo("true")
             snapshot("touch-landscape-compact.png")
+        } finally { withContext(Dispatchers.Main) { popup.release() } }
+    }
+
+    @Test
+    fun twoFingerPinchCancelsBoundaryDragAndOverTwoSecondCutCollapsesToInteractiveSeam() = runBlocking {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val context = instrument.targetContext
+        val callbacks = object : LookupPage.Callbacks {
+            override fun onClose() = Unit
+            override fun onLookup(query: String, primaryReading: String?) = Unit
+            override fun onOpenUrl(url: String) = Unit
+            override fun onKanji(character: String) = Unit
+            override fun onCopy(text: String, html: String?) = Unit
+            override fun media(dictionary: String, path: String): ByteArray? = null
+        }
+        val popup = withContext(Dispatchers.Main) {
+            val real = context.getSystemService(WindowManager::class.java)
+            val windows = Proxy.newProxyInstance(WindowManager::class.java.classLoader, arrayOf(WindowManager::class.java)) { _, method, args ->
+                if (method.name == "addView") (args[1] as WindowManager.LayoutParams).type =
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    } else {
+                        @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+                    }
+                method.invoke(real, *(args ?: emptyArray()))
+            } as WindowManager
+            PopupController(context, windows, callbacks)
+        }
+        var lastSilenceRequest = 0
+        suspend fun js(script: String): String = withContext(Dispatchers.Main) {
+            withTimeout(5000) {
+                var value = popup.page.evaluate(script)
+                while (value == null) { delay(10); value = popup.page.evaluate(script) }
+                value
+            }
+        }
+        suspend fun until(script: String) {
+            try {
+                withTimeout(5000) { while (js(script) != "true") delay(20) }
+            } catch (error: TimeoutCancellationException) {
+                throw AssertionError("Editor condition did not settle: $script", error)
+            }
+        }
+        suspend fun point(selector: String): Pair<Float, Float> {
+            val escaped = JSONObject.quote(selector)
+            val values = JSONArray(JSONArray("[" + js("JSON.stringify((()=>{const el=document.querySelector($escaped),r=el.getBoundingClientRect();return [r.x+r.width*0.5,r.top+r.height*0.5,innerWidth]})())") + "]").getString(0))
+            return withContext(Dispatchers.Main) {
+                val location = IntArray(2)
+                popup.page.container.getLocationOnScreen(location)
+                val scale = popup.page.container.width.toFloat() / values.getDouble(2).toFloat()
+                location[0] + values.getDouble(0).toFloat() * scale to location[1] + values.getDouble(1).toFloat() * scale
+            }
+        }
+        fun injectMulti(down: Long, action: Int, p0: Pair<Float, Float>, p1: Pair<Float, Float>? = null) {
+            val props = if (p1 == null) {
+                arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER })
+            } else {
+                arrayOf(
+                    MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER },
+                    MotionEvent.PointerProperties().apply { id = 1; toolType = MotionEvent.TOOL_TYPE_FINGER },
+                )
+            }
+            val coords = if (p1 == null) {
+                arrayOf(MotionEvent.PointerCoords().apply { x = p0.first; y = p0.second; pressure = 1f; size = 1f })
+            } else {
+                arrayOf(
+                    MotionEvent.PointerCoords().apply { x = p0.first; y = p0.second; pressure = 1f; size = 1f },
+                    MotionEvent.PointerCoords().apply { x = p1.first; y = p1.second; pressure = 1f; size = 1f },
+                )
+            }
+            val event = MotionEvent.obtain(down, SystemClock.uptimeMillis(), action, props.size, props, coords, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0)
+            try { check(instrument.uiAutomation.injectInputEvent(event, true)) } finally { event.recycle() }
+        }
+        suspend fun tap(selector: String) {
+            val p = point(selector)
+            val down = SystemClock.uptimeMillis()
+            injectMulti(down, MotionEvent.ACTION_DOWN, p)
+            delay(40)
+            injectMulti(down, MotionEvent.ACTION_UP, p)
+            delay(100)
+        }
+        try {
+            withContext(Dispatchers.Main) {
+                val metrics = context.resources.displayMetrics
+                val compactScreenHeight = minOf(metrics.heightPixels.toFloat(), 620 * metrics.density)
+                popup.show(PageState.build(context, PageTheme.DARK, "", 0, emptyList(), "-", language = Language.JAPANESE),
+                    Box(50f,50f,100f,100f), null, Box(0f,0f,metrics.widthPixels.toFloat(),compactScreenHeight), metrics.widthPixels.toFloat())
+                popup.enterAudioEditor()
+                popup.page.audioEditorActions = object : LookupPage.AudioEditorActions {
+                    override fun onAudioEditorCommand(payload: String) {
+                        val obj = JSONObject(payload)
+                        val action = obj.getString("action")
+                        if (action == "silence") lastSilenceRequest = obj.optInt("request", 0)
+                        if (action == "fit") {
+                            val d = context.resources.displayMetrics.density
+                            popup.fitAudioEditor(obj.optLong("generation", 0L), obj.getDouble("width").toFloat() * d, obj.getDouble("height").toFloat() * d)
+                        }
+                    }
+                }
+                popup.page.openAudioEditor("""{"operation":"touch-pinch","sampleRate":48000,"totalFrames":2880000,"selection":[960000,1296000],"overviewSummary":[0.2,0.7,0.3,0.8],"labels":{"audio_editor_cut":"Cut","audio_editor_find_silence":"Find silence","audio_editor_apply":"Apply"}}""")
+            }
+            until("typeof AudioEditor!=='undefined' && AudioEditor.state.isOpen")
+            withTimeout(5000) { while (!withContext(Dispatchers.Main) { popup.page.container.alpha > 0f }) delay(20) }
+            delay(500)
+
+            // 1) Grab #sl-start and drag right, then land 2nd finger on waveWrap -> boundary rolls back and pinch zooms in.
+            val initialA = js("AudioEditor.state.a").toLong()
+            val widthBefore = js("AudioEditor.state.width").toLong()
+            val startPos = point("#sl-start")
+            val waveRight = point("#sl-wave").let { (wx, wy) -> wx + 90f to wy }
+            val down = SystemClock.uptimeMillis()
+            injectMulti(down, MotionEvent.ACTION_DOWN, startPos)
+            for (i in 1..4) {
+                delay(20)
+                injectMulti(down, MotionEvent.ACTION_MOVE, startPos.first + i * 8f to startPos.second)
+            }
+            until("AudioEditor.state.a > $initialA")
+            val finger0 = startPos.first + 32f to startPos.second
+            injectMulti(down, MotionEvent.ACTION_POINTER_DOWN + (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT), finger0, waveRight)
+            for (i in 1..6) {
+                delay(20)
+                injectMulti(
+                    down,
+                    MotionEvent.ACTION_MOVE,
+                    finger0.first - i * 4f to finger0.second,
+                    waveRight.first + i * 6f to waveRight.second,
+                )
+            }
+            delay(60)
+            injectMulti(down, MotionEvent.ACTION_POINTER_UP + (1 shl MotionEvent.ACTION_POINTER_INDEX_SHIFT),
+                finger0.first - 24f to finger0.second, waveRight.first + 36f to waveRight.second)
+            injectMulti(down, MotionEvent.ACTION_UP, finger0.first - 24f to finger0.second)
+            until("AudioEditor.state.width < $widthBefore")
+            assertThat(js("AudioEditor.state.a").toLong()).isEqualTo(initialA)
+            assertThat(js("document.getElementById('sl-action-undo').getAttribute('aria-disabled')")).isEqualTo("\"true\"")
+
+            // 2) > 2 s exclusion collapses into a seam without zooming out; tapping seam opens it cleanly.
+            js("document.getElementById('sl-action-zoom-out').click(); document.getElementById('sl-action-zoom-out').click(); true")
+            delay(100)
+            val widthBeforeSeam = js("AudioEditor.state.width").toDouble()
+            js("document.getElementById('sl-action-silence').scrollIntoView({block:'nearest'}); true")
+            delay(80)
+            tap("#sl-action-silence")
+            withTimeout(2000) { while (lastSilenceRequest == 0) delay(20) }
+            js("AudioEditor.setSilenceProposals($lastSilenceRequest, [[1020000, 1188000]]); true")
+            until("AudioEditor.state.suggestions.length === 1")
+            js("document.getElementById('sl-action-accept-silence').scrollIntoView({block:'nearest'}); true")
+            delay(80)
+            tap("#sl-action-accept-silence")
+            until("AudioEditor.state.cuts.length === 1 && document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length === 1")
+            assertThat(js("AudioEditor.state.width").toDouble()).isEqualTo(widthBeforeSeam)
+
+            js("document.querySelector('.sl-editor-content').scrollTop = 0; true")
+            delay(100)
+            js("window.__rafDone=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__rafDone=true})); true")
+            until("window.__rafDone===true")
+            delay(100)
+            val bitmap = checkNotNull(instrument.uiAutomation.takeScreenshot())
+            try { File(context.cacheDir, "touch-collapsed-seam.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            finally { bitmap.recycle() }
+
+            js("document.querySelector('#sl-cut-seams .sl-cut-seam').scrollIntoView({block:'nearest'}); true")
+            delay(80)
+            tap("#sl-cut-seams .sl-cut-seam")
+            until("AudioEditor.state.activeCut === 0 && document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length === 0 && !document.getElementById('sl-suggestions').hidden")
+            js("document.getElementById('sl-action-accept-silence').scrollIntoView({block:'nearest'}); true")
+            delay(80)
+            tap("#sl-action-accept-silence")
+            until("AudioEditor.state.activeCut === -1 && document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length === 1")
         } finally { withContext(Dispatchers.Main) { popup.release() } }
     }
 }

@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">Τα πεδία με ήχο πρότασης διατηρήθηκαν αμετάβλητα, μαζί με το κείμενό τους.</string>
     <string name="overlay_recording_start_failed">Δεν ήταν δυνατή η έναρξη της ηχογράφησης της πρότασης. Δοκιμάστε ξανά.</string>
     <string name="audio_editor_speed">Ταχύτητα αναπαραγωγής</string>
+    <string name="audio_editor_cut_draft">Τμήματα αποκοπής: %1$d</string>
 </resources>
