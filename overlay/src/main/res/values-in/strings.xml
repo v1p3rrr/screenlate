@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid belum terpasang.</string>
     <string name="anki_no_permission">Berikan akses AnkiDroid di pengaturan Anki Screenlate.</string>
     <string name="audio_not_found">Audio tidak ditemukan.</string>
+    <string name="audio_not_found_reason">Audio tidak ditemukan (%1$s).</string>
+    <string name="audio_reason_timeout">waktu habis</string>
+    <string name="audio_reason_not_found">tidak ada jaringan</string>
+    <string name="audio_reason_offline">luring</string>
+    <string name="audio_reason_refused">ditolak</string>
+    <string name="audio_reason_bad_format">format salah</string>
+    <string name="audio_reason_server_error">kesalahan server</string>
+    <string name="audio_reason_local_network">jaringan lokal</string>
+    <string name="audio_reason_error">kesalahan jaringan</string>
     <string name="crop_whole_screen">Seluruh layar</string>
     <string name="crop_frame">Bingkai</string>
     <string name="crop_cancel">Batal</string>

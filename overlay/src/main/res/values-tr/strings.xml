@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid yüklü değil.</string>
     <string name="anki_no_permission">Screenlate Anki ayarlarından AnkiDroid erişimine izin verin.</string>
     <string name="audio_not_found">Ses bulunamadı.</string>
+    <string name="audio_not_found_reason">Ses bulunamadı (%1$s).</string>
+    <string name="audio_reason_timeout">zaman aşımı</string>
+    <string name="audio_reason_not_found">ağ yok</string>
+    <string name="audio_reason_offline">çevrimdışı</string>
+    <string name="audio_reason_refused">reddedildi</string>
+    <string name="audio_reason_bad_format">hatalı biçim</string>
+    <string name="audio_reason_server_error">sunucu hatası</string>
+    <string name="audio_reason_local_network">yerel ağ</string>
+    <string name="audio_reason_error">ağ hatası</string>
     <string name="crop_whole_screen">Tüm ekran</string>
     <string name="crop_frame">Çerçeve</string>
     <string name="crop_cancel">İptal</string>

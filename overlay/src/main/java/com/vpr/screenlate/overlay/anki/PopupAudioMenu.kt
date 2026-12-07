@@ -14,7 +14,11 @@ internal class PopupAudioMenu(
     private val load: suspend (expression: String, reading: String, language: Language) -> Clips,
     private val show: (request: Int, items: JsonArray, loading: Boolean) -> Unit,
 ) {
-    data class Clips(val candidates: List<AudioCandidate>, val items: JsonArray)
+    data class Clips(
+        val candidates: List<AudioCandidate>,
+        val items: JsonArray,
+        val cacheable: Boolean = true,
+    )
     data class Choice(val term: Pair<String, String>, val candidate: AudioCandidate)
 
     private data class Entry(val expression: String, val reading: String, val language: Language)
@@ -42,7 +46,7 @@ internal class PopupAudioMenu(
         job = scope.launch {
             val clips = load(expression, reading, language)
             ensureActive()
-            cache[entry] = clips
+            if (clips.cacheable) cache[entry] = clips
             present(request, entry, clips)
         }
     }

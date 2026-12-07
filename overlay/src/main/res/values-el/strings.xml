@@ -43,6 +43,15 @@
     <string name="anki_not_installed">Το AnkiDroid δεν είναι εγκατεστημένο.</string>
     <string name="anki_no_permission">Παραχωρήστε πρόσβαση στο AnkiDroid στις ρυθμίσεις Anki του Screenlate.</string>
     <string name="audio_not_found">Δεν βρέθηκε ήχος.</string>
+    <string name="audio_not_found_reason">Δεν βρέθηκε ήχος (%1$s).</string>
+    <string name="audio_reason_timeout">λήξη χρόνου</string>
+    <string name="audio_reason_not_found">χωρίς δίκτυο</string>
+    <string name="audio_reason_offline">εκτός σύνδεσης</string>
+    <string name="audio_reason_refused">απορρίφθηκε</string>
+    <string name="audio_reason_bad_format">λάθος μορφή</string>
+    <string name="audio_reason_server_error">σφάλμα διακομιστή</string>
+    <string name="audio_reason_local_network">τοπικό δίκτυο</string>
+    <string name="audio_reason_error">σφάλμα δικτύου</string>
     <string name="crop_whole_screen">Όλη η οθόνη</string>
     <string name="crop_frame">Πλαίσιο</string>
     <string name="crop_cancel">Ακύρωση</string>

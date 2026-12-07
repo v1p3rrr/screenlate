@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid نصب نیست.</string>
     <string name="anki_no_permission">در تنظیمات Anki در Screenlate، دسترسی AnkiDroid را اعطا کنید.</string>
     <string name="audio_not_found">صوتی یافت نشد.</string>
+    <string name="audio_not_found_reason">صوتی یافت نشد (%1$s).</string>
+    <string name="audio_reason_timeout">اتمام مهلت</string>
+    <string name="audio_reason_not_found">بدون شبکه</string>
+    <string name="audio_reason_offline">آفلاین</string>
+    <string name="audio_reason_refused">رد شد</string>
+    <string name="audio_reason_bad_format">قالب نادرست</string>
+    <string name="audio_reason_server_error">خطای سرور</string>
+    <string name="audio_reason_local_network">شبکه محلی</string>
+    <string name="audio_reason_error">خطای شبکه</string>
     <string name="crop_whole_screen">کل صفحه</string>
     <string name="crop_frame">قاب</string>
     <string name="crop_cancel">لغو</string>

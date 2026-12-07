@@ -1,5 +1,19 @@
 # Status
 
+## Home audio warning (Stage 6) & brief popup failure feedback (`codex/download-hosting-archive`, 2026-12-07)
+
+- **Audio failure state machine (`core:common`, `core:anki`, `app`):**
+  - Updated `AudioFinder` (`FailureRecord`, `ConcurrentHashMap.compute`, lazy expiry prune in `recentFailures()`) so transient/network/server failures (`TIMEOUT`, `REFUSED` including stopped loopback servers in Forced Offline Mode, `SECURE_CONNECTION`, `HTTP >= 500`, `HTTP 429`, `CommonsErrorException`, `OTHER`) require **2 consecutive failures within 10 minutes** (`FAILURE_WINDOW_MS = 10 min`) to trigger a Home warning and auto-expire **10 minutes** (`FAILURE_EXPIRY_MS = 10 min`) after the latest failure without background probes on Home.
+  - Marked explicit misconfiguration/format errors (`NotAudioListException`, `SourceListException`, and client `4xx` except `429` via `Throwable.isImmediateAudioFailure`) to warn immediately on the 1st failure (also auto-expiring after 10 minutes).
+  - Kept existing exclusions (`CancellationException`, `UnknownHostException`, `OfflineModeException`, normal missing-recording answers), moved `failures.remove(source to language)` in `firstClip()` to `.onSuccess` after `downloadChecked`, and shared `LocalNetwork.isAllowed` / `isPermissionMissing` cleanly in `core:common`.
+- **Brief "No audio found" failure reason in popup (`overlay`):**
+  - Added `AudioLookupFailure`, `PronunciationLookup`, `CandidateLookup`, and `ClipDownload` (`resolvePronunciation`, `findCandidates`, `downloadClip`), reporting the highest-priority failed source's reason only when all queried sources fail with an error (or Forced Offline blocks remote sources with no cached/local/TTS clip), leaving normal missing-word responses as plain `No audio found.`.
+  - Updated `PopupAudioPlayback`, `PopupAudioMenu` (`cacheable = failure == null`), `PopupNotes`, `popup.js` (`showAudioMenu` `item.empty`), and added brief localized reason strings (`audio_not_found_reason`, `audio_reason_*`) across all 27 `overlay` locales.
+- **Verification:**
+  - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease` -> `BUILD SUCCESSFUL` (`2,335` JUnit tests across `306` suites: `2,330` passed, `5` pre-existing skipped, `0` failed, `0` errors).
+  - `npm --prefix scripts/page-tests test` -> `201/201` passed (`0` failed, `0` skipped).
+  - Live emulator (`Screenlate_API30_glide`, API 30, local HTTP server at `10.0.2.2:18088`): confirmed 1st `503` leaves Home warning absent (0 probes on Home open), 2nd `503` shows Home card `Ошибка сервера (HTTP 503)` (0 probes on Home), Search word `дом` 🔊 tap Toast & long-press menu both display `Аудио не найдено (HTTP 503).`, Settings `Проверить` returning `200` clears Home card, and 1st `404` on `/list` shows Home warning immediately.
+
 ## Pass 2 review fixes, dictionary integrity (Stage 5) & monthly catalog link check (`codex/download-hosting-archive`, 2026-12-07)
 
 - **Pass 2 code-review fixes:**

@@ -1290,6 +1290,20 @@ test('holding and releasing audio only opens the menu, even if no sources have a
     assert.deepEqual(page.calls.slice(before).map(([method]) => method), ['onAudioMenu']);
 });
 
+test('holding audio shows a brief failure reason in the empty disabled row when provided', () => {
+    Popup.setActions({ anki: false, audio: true, ankiProblem: null });
+    Popup.render(state({ labels: { ...labels, audioNone: 'No audio found.' } }));
+    const before = page.calls.length;
+    const { request } = holdAudio();
+    Popup.showAudioMenu(request, [], true);
+    Popup.showAudioMenu(request, [{ label: 'No audio found (timeout).', empty: true }], false);
+    const item = page.document.querySelector('.menu .menu-item');
+    assert.equal(item.textContent, 'No audio found (timeout).');
+    assert.equal(item.disabled, true);
+    item.click();
+    assert.deepEqual(page.calls.slice(before).map(([method]) => method), ['onAudioMenu']);
+});
+
 test('a short audio tap requests playback without opening the source list', () => {
     Popup.setActions({ anki: false, audio: true, ankiProblem: null });
     Popup.render(state());

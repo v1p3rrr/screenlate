@@ -92,6 +92,18 @@ sealed interface Pronunciation {
  */
 data class AudioSourceFailure(val source: AudioSource, val error: AudioError, val language: Language)
 
+/** Why a word audio lookup or download failed instead of reporting no recording for the word. */
+data class AudioLookupFailure(val error: AudioError, val sourceUrl: String = "")
+
+/** Result of [AudioFinder.resolvePronunciation]. */
+data class PronunciationLookup(val pronunciation: Pronunciation?, val failure: AudioLookupFailure? = null)
+
+/** Result of [AudioFinder.findCandidates]. */
+data class CandidateLookup(val candidates: List<AudioCandidate>, val failure: AudioLookupFailure? = null)
+
+/** Result of [AudioFinder.downloadClip]. */
+data class ClipDownload(val clip: AudioClip?, val failure: AudioLookupFailure? = null)
+
 /**
  * Finds word audio in the configured sources. All sources are asked at once, each for at most [sourceTimeoutMs], and
  * the highest one in the list with a clip of the lowest [AudioCandidate.rank] wins. Answers and downloaded clips are
@@ -126,7 +138,7 @@ class AudioFinder internal constructor(
     private val httpClient = client.newBuilder().connectionPool(ConnectionPool(0, 1, TimeUnit.SECONDS)).build()
     private val clipCache = mutableMapOf<ClipKey, Kept<AudioClip?>>()
     private val downloads = ConcurrentHashMap<String, Kept<AudioClip>>()
-    private val failures = ConcurrentHashMap<Pair<AudioSource, Language>, AudioSourceFailure>()
+    private val failures = ConcurrentHashMap<Pair<AudioSource, Language>, FailureRecord>()
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun isLocal(source: AudioSource): Boolean =
@@ -142,30 +154,59 @@ class AudioFinder internal constructor(
         reading: String,
         language: Language,
         sources: List<AudioSource>,
-    ): AudioClip? = withContext(Dispatchers.IO) {
+    ): AudioClip? = findWithFailure(term, reading, language, sources).first
+
+    private suspend fun findWithFailure(
+        term: String,
+        reading: String,
+        language: Language,
+        sources: List<AudioSource>,
+    ): Pair<AudioClip?, AudioLookupFailure?> = withContext(Dispatchers.IO) {
         val profile = settings.current(language)
         val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
         // Other sources may have the clip, or no longer have it.
         val key = ClipKey(sources, regions, language, term, reading)
         synchronized(clipCache) {
             val kept = clipCache[key]
-            if (kept != null && kept.fresh()) return@withContext kept.value
+            if (kept != null && kept.fresh()) return@withContext kept.value to null
             clipCache.remove(key)
         }
         if (isOffline()) {
-            cachedClip(term, reading, language)?.let { return@withContext it }
+            cachedClip(term, reading, language)?.let { return@withContext it to null }
         }
         var failed = false
+        var normalMiss = false
+        var firstFailure: AudioLookupFailure? = null
         val started = clock()
         var position = 0
         val effectiveSources = if (isOffline()) sources.filter(::isLocal) else sources
         val asked = effectiveSources.withIndex().filter { it.value.type != AudioSourceType.TEXT_TO_SPEECH }
-        if (asked.isEmpty()) return@withContext null
+        if (asked.isEmpty()) {
+            val offlineFailure = if (isOffline() && sources.any { it.type != AudioSourceType.TEXT_TO_SPEECH }) {
+                AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""))
+            } else {
+                null
+            }
+            return@withContext null to offlineFailure
+        }
         val best = coroutineScope {
             val answers = asked.map { (index, source) -> async { firstClip(index, source, term, reading, language, regions) } }
             var best: Ranked? = null
             for ((n, answer) in answers.withIndex()) {
-                val ranked = answer.await().onFailure { failed = true }.getOrNull() ?: continue
+                val result = answer.await()
+                val err = result.exceptionOrNull()
+                if (err != null) {
+                    failed = true
+                    if (firstFailure == null && err !is CancellationException) {
+                        firstFailure = AudioLookupFailure(AudioError.of(err), asked[n].value.url)
+                    }
+                    continue
+                }
+                val ranked = result.getOrNull()
+                if (ranked == null) {
+                    normalMiss = true
+                    continue
+                }
                 if (best == null || ranked.rank < best.rank) {
                     best = ranked
                     position = n + 1
@@ -188,29 +229,37 @@ class AudioFinder internal constructor(
                 clipCache[key] = Kept(clip, clock())
             }
         }
-        clip
+        val failure = if (clip == null && !normalMiss) firstFailure else null
+        clip to failure
     }
 
     /**
-     * What to play: a clip of the sources, or text-to-speech when it is the first source or no source has a clip.
+     * What to play: a clip of the sources, or text-to-speech when it is the first source or no source has a clip,
+     * paired with the first source failure if all queried sources failed.
      * In Forced Offline Mode, remote network requests are skipped: plays cached clip if present, or queries local loopback
      * endpoints, else falls back to text-to-speech.
      */
-    suspend fun pronunciation(term: String, reading: String, language: Language): Pronunciation? {
+    suspend fun resolvePronunciation(term: String, reading: String, language: Language): PronunciationLookup {
         val sources = settings.current(language).sources
         val speech = Pronunciation.Speech.of(term, reading, language)
-        if (sources.firstOrNull()?.type == AudioSourceType.TEXT_TO_SPEECH) return speech
+        if (sources.firstOrNull()?.type == AudioSourceType.TEXT_TO_SPEECH) return PronunciationLookup(speech)
         if (isOffline()) {
-            cachedClip(term, reading, language)?.let { return Pronunciation.Clip(it) }
+            cachedClip(term, reading, language)?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
             val localSources = sources.filter(::isLocal)
             if (localSources.isNotEmpty()) {
-                find(term, reading, language, localSources)?.let { return Pronunciation.Clip(it) }
+                findWithFailure(term, reading, language, localSources).first?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
             }
-            return speech
+            return PronunciationLookup(speech)
         }
-        find(term, reading, language)?.let { return Pronunciation.Clip(it) }
-        return speech.takeIf { sources.any { it.type == AudioSourceType.TEXT_TO_SPEECH } }
+        val (clip, failure) = findWithFailure(term, reading, language, sources)
+        if (clip != null) return PronunciationLookup(Pronunciation.Clip(clip))
+        if (sources.any { it.type == AudioSourceType.TEXT_TO_SPEECH }) return PronunciationLookup(speech)
+        return PronunciationLookup(null, failure)
     }
+
+    /** What to play: a clip of the sources, or text-to-speech when it is the first source or no source has a clip. */
+    suspend fun pronunciation(term: String, reading: String, language: Language): Pronunciation? =
+        resolvePronunciation(term, reading, language).pronunciation
 
     private fun termKey(term: String, reading: String): String =
         sha256("$term\n$reading".toByteArray()).take(16)
@@ -238,6 +287,95 @@ class AudioFinder internal constructor(
     }
 
     /**
+     * Everything the sources offer for a term, in priority order with clips by [AudioCandidate.rank] first, or the first
+     * failure when no source offered anything and every queried source failed.
+     */
+    suspend fun findCandidates(
+        term: String,
+        reading: String,
+        language: Language,
+        sources: List<AudioSource>? = null,
+    ): CandidateLookup = withContext(Dispatchers.IO) {
+        val profile = settings.current(language)
+        val requested = sources ?: profile.sources
+        if (isOffline()) {
+            val cached = cachedClip(term, reading, language)
+            val asked = requested.withIndex()
+            val result = mutableListOf<AudioCandidate>()
+            if (cached != null) {
+                val candidateSource = AudioSource(AudioSourceType.URL, cached.url)
+                result.add(AudioCandidate("offline:0", 0, candidateSource, cached.url, cached.file.name, language))
+            }
+            val localAsked = asked.filter { isLocal(it.value) }
+            var firstLocalFailure: AudioLookupFailure? = null
+            var localNormalMiss = false
+            if (localAsked.isNotEmpty()) {
+                val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
+                val localResults = coroutineScope {
+                    localAsked.map { (index, source) ->
+                        async { candidatesResult(index, source, term, reading, language, regions) }
+                    }.awaitAll()
+                }
+                val localClips = mutableListOf<AudioCandidate>()
+                for ((i, res) in localResults.withIndex()) {
+                    val err = res.exceptionOrNull()
+                    if (err != null) {
+                        if (firstLocalFailure == null && err !is CancellationException) {
+                            firstLocalFailure = AudioLookupFailure(AudioError.of(err), localAsked[i].value.url)
+                        }
+                    } else {
+                        val list = res.getOrNull().orEmpty()
+                        if (list.isEmpty()) localNormalMiss = true
+                        else localClips.addAll(list)
+                    }
+                }
+                result.addAll(localClips.sortedBy { it.rank })
+            }
+            for ((index, source) in asked) {
+                if (source.type == AudioSourceType.TEXT_TO_SPEECH) {
+                    result.add(AudioCandidate("$index:0", index, source, "", "", language))
+                }
+            }
+            val failure = when {
+                result.isNotEmpty() -> null
+                localAsked.isNotEmpty() -> if (localNormalMiss) null else firstLocalFailure
+                asked.any { it.value.type != AudioSourceType.TEXT_TO_SPEECH } ->
+                    AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""))
+                else -> null
+            }
+            return@withContext CandidateLookup(result, failure)
+        }
+        val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
+        val askedSources = requested.withIndex().toList()
+        val results = coroutineScope {
+            askedSources.map { (index, source) ->
+                async { candidatesResult(index, source, term, reading, language, regions) }
+            }.awaitAll()
+        }
+        val found = mutableListOf<AudioCandidate>()
+        var firstFailure: AudioLookupFailure? = null
+        var normalMiss = false
+        for ((i, res) in results.withIndex()) {
+            val err = res.exceptionOrNull()
+            if (err != null) {
+                if (firstFailure == null && err !is CancellationException) {
+                    firstFailure = AudioLookupFailure(AudioError.of(err), askedSources[i].value.url)
+                }
+            } else {
+                val list = res.getOrNull().orEmpty()
+                if (list.isEmpty()) normalMiss = true
+                else found.addAll(list)
+            }
+        }
+        if (found.isEmpty()) {
+            return@withContext CandidateLookup(emptyList(), if (normalMiss) null else firstFailure)
+        }
+        // Clips by rank, as [find] takes them; text to speech keeps its place.
+        val clips = found.filterNot { it.isSpeech }.sortedBy { it.rank }.iterator()
+        CandidateLookup(found.map { if (it.isSpeech) it else clips.next() }, null)
+    }
+
+    /**
      * Everything the sources offer for a term, in priority order with clips by [AudioCandidate.rank] first, for
      * choosing a clip or testing sources. Lists are fetched, from all sources at once; clips are downloaded only by [download]. Sources
      * that fail are skipped.
@@ -247,49 +385,35 @@ class AudioFinder internal constructor(
         reading: String,
         language: Language,
         sources: List<AudioSource>? = null,
-    ): List<AudioCandidate> = withContext(Dispatchers.IO) {
-        if (isOffline()) {
-            val cached = cachedClip(term, reading, language)
-            val profile = settings.current(language)
-            val asked = (sources ?: profile.sources).withIndex()
-            val result = mutableListOf<AudioCandidate>()
-            if (cached != null) {
-                val candidateSource = AudioSource(AudioSourceType.URL, cached.url)
-                result.add(AudioCandidate("offline:0", 0, candidateSource, cached.url, cached.file.name, language))
+    ): List<AudioCandidate> = findCandidates(term, reading, language, sources).candidates
+
+    /** Downloads a candidate and returns any error that prevented fetching it. */
+    suspend fun downloadClip(candidate: AudioCandidate, term: String, reading: String): ClipDownload {
+        if (candidate.isSpeech) return ClipDownload(null, null)
+        return withContext(Dispatchers.IO) {
+            val result = attempt(candidate.source, candidate.language) {
+                downloadChecked(candidate, term, reading, Deadline())
+            }.onSuccess {
+                failures.remove(candidate.source to candidate.language)
             }
-            val localAsked = asked.filter { isLocal(it.value) }
-            if (localAsked.isNotEmpty()) {
-                val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
-                val localTasks = localAsked.map { (index, source) ->
-                    async { candidatesOrNull(index, source, term, reading, language, regions) }
-                }
-                val localClips = localTasks.flatMap { it.await().orEmpty() }.sortedBy { it.rank }
-                result.addAll(localClips)
+            val err = result.exceptionOrNull()
+            if (err != null) {
+                return@withContext ClipDownload(null, AudioLookupFailure(AudioError.of(err), candidate.source.url))
             }
-            for ((index, source) in asked) {
-                if (source.type == AudioSourceType.TEXT_TO_SPEECH) {
-                    result.add(AudioCandidate("$index:0", index, source, "", "", language))
-                }
+            val clip = result.getOrNull()
+            if (clip == null && isOffline() && !LocalNetwork.isLoopbackUrl(candidate.url)) {
+                return@withContext ClipDownload(
+                    null,
+                    AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""), candidate.source.url),
+                )
             }
-            return@withContext result
+            ClipDownload(clip, null)
         }
-        val profile = settings.current(language)
-        val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
-        val asked = (sources ?: profile.sources).withIndex()
-            .map { (index, source) -> async { candidatesOrNull(index, source, term, reading, language, regions) } }
-        val found = asked.flatMap { it.await().orEmpty() }
-        // Clips by rank, as [find] takes them; text to speech keeps its place.
-        val clips = found.filterNot { it.isSpeech }.sortedBy { it.rank }.iterator()
-        found.map { if (it.isSpeech) it else clips.next() }
     }
 
     /** Downloads a candidate; null when it is missing, a placeholder, or text-to-speech. */
-    suspend fun download(candidate: AudioCandidate, term: String, reading: String): AudioClip? {
-        if (candidate.isSpeech) return null
-        return withContext(Dispatchers.IO) {
-            attempt(candidate.source, candidate.language) { downloadChecked(candidate, term, reading, Deadline()) }.getOrNull()
-        }
-    }
+    suspend fun download(candidate: AudioCandidate, term: String, reading: String): AudioClip? =
+        downloadClip(candidate, term, reading).clip
 
     /**
      * What one source offers for a term, or why it failed, for testing a source in the settings. A URL source's
@@ -307,10 +431,18 @@ class AudioFinder internal constructor(
         }
 
     /**
-     * Sources that failed since the last [clearFailures], e.g. a local audio server that is not running, once per
-     * language whose lookups they failed in.
+     * Sources with an active, non-expired failure warning, e.g. a local server that is not running or a misconfigured
+     * URL, once per language whose lookups they failed in.
      */
-    fun recentFailures(): List<AudioSourceFailure> = failures.values.toList()
+    fun recentFailures(): List<AudioSourceFailure> {
+        val now = clock()
+        return buildList {
+            for ((key, record) in failures) {
+                if (record.isExpired(now)) failures.remove(key, record)
+                else if (record.active) add(record.failure)
+            }
+        }
+    }
 
     fun clearFailures() = failures.clear()
 
@@ -326,23 +458,22 @@ class AudioFinder internal constructor(
         val deadline = Deadline()
         return attempt(source, language) {
             val candidates = candidatesOf(index, source, term, reading, language, regions, deadline)
-            failures.remove(source to language)
             candidates.firstNotNullOfOrNull { candidate ->
                 downloadChecked(candidate, term, reading, deadline)?.let { Ranked(it, candidate.rank) }
             }
-        }
+        }.onSuccess { failures.remove(source to language) }
     }
 
-    private suspend fun candidatesOrNull(
+    private suspend fun candidatesResult(
         index: Int,
         source: AudioSource,
         term: String,
         reading: String,
         language: Language,
         regions: List<AudioRegion>,
-    ): List<AudioCandidate>? = attempt(source, language) { candidatesOf(index, source, term, reading, language, regions, Deadline()) }
-        .onSuccess { failures.remove(source to language) }
-        .getOrNull()
+    ): Result<List<AudioCandidate>> = attempt(source, language) {
+        candidatesOf(index, source, term, reading, language, regions, Deadline())
+    }.onSuccess { failures.remove(source to language) }
 
     /**
      * Runs requests of [source] for a lookup in [language] and notes a failure. A request cancelled because its answer
@@ -362,7 +493,23 @@ class AudioFinder internal constructor(
         Log.i(TAG, "Audio source ${source.type} failed", error.redacted())
         // Without a network or in offline mode every source fails; that is not a setup problem.
         if (error is UnknownHostException || error is OfflineModeException) return
-        failures[source to language] = AudioSourceFailure(source, AudioError.of(error), language)
+        val now = clock()
+        val immediate = error.isImmediateAudioFailure
+        val entry = AudioSourceFailure(source, AudioError.of(error), language)
+        failures.compute(source to language) { _, current ->
+            if (current == null || current.isExpired(now)) {
+                FailureRecord(count = 1, firstFailureAt = now, latestFailureAt = now, active = immediate, failure = entry)
+            } else {
+                val nextCount = current.count + 1
+                FailureRecord(
+                    count = nextCount,
+                    firstFailureAt = current.firstFailureAt,
+                    latestFailureAt = now,
+                    active = current.active || immediate || nextCount >= FAILURE_THRESHOLD,
+                    failure = entry,
+                )
+            }
+        }
     }
 
     private suspend fun candidatesOf(
@@ -593,6 +740,19 @@ class AudioFinder internal constructor(
         val reading: String,
     )
 
+    /** Tracked error state for a source and language pair. */
+    private data class FailureRecord(
+        val count: Int,
+        val firstFailureAt: Long,
+        val latestFailureAt: Long,
+        val active: Boolean,
+        val failure: AudioSourceFailure,
+    ) {
+        fun isExpired(now: Long): Boolean =
+            if (active) now - latestFailureAt >= FAILURE_EXPIRY_MS
+            else now - firstFailureAt > FAILURE_WINDOW_MS
+    }
+
     /** A source's first clip and the [AudioCandidate.rank] of its candidate. */
     private class Ranked(val clip: AudioClip, val rank: Int)
 
@@ -652,6 +812,15 @@ class AudioFinder internal constructor(
 
         /** How long a found clip, or "none" for a word, is kept before the sources are asked again. */
         internal const val CACHE_MS = 60_000L
+
+        /** Consecutive transient/network failures required before warning on Home. */
+        internal const val FAILURE_THRESHOLD = 2
+
+        /** Window in which consecutive transient failures accumulate toward [FAILURE_THRESHOLD]. */
+        internal const val FAILURE_WINDOW_MS = 10 * 60_000L
+
+        /** How long an active Home audio warning remains visible without a new failure or recovery. */
+        internal const val FAILURE_EXPIRY_MS = 10 * 60_000L
 
         /** JapanesePod101 answers unknown words with this "not available" clip (the same check as Yomitan). */
         private const val JPOD_PLACEHOLDER_SHA256 = "ae6398b5a27bc8c0a771df6c907ade794be15518174773c58c7c7ddd17098906"

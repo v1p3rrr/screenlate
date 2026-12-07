@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid غير مثبّت.</string>
     <string name="anki_no_permission">امنح إذن الوصول إلى AnkiDroid من إعدادات Anki في Screenlate.</string>
     <string name="audio_not_found">لم يُعثر على صوت.</string>
+    <string name="audio_not_found_reason">لم يُعثر على صوت (%1$s).</string>
+    <string name="audio_reason_timeout">انتهت المهلة</string>
+    <string name="audio_reason_not_found">لا توجد شبكة</string>
+    <string name="audio_reason_offline">وضع عدم الاتصال</string>
+    <string name="audio_reason_refused">رُفض الاتصال</string>
+    <string name="audio_reason_bad_format">تنسيق خاطئ</string>
+    <string name="audio_reason_server_error">خطأ في الخادم</string>
+    <string name="audio_reason_local_network">شبكة محلية</string>
+    <string name="audio_reason_error">خطأ في الشبكة</string>
     <string name="crop_whole_screen">الشاشة كاملة</string>
     <string name="crop_frame">إطار</string>
     <string name="crop_cancel">إلغاء</string>

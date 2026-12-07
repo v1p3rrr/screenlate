@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid לא מותקנת.</string>
     <string name="anki_no_permission">יש להעניק גישה ל-AnkiDroid בהגדרות Anki ב-Screenlate.</string>
     <string name="audio_not_found">לא נמצא שמע.</string>
+    <string name="audio_not_found_reason">לא נמצא שמע (%1$s).</string>
+    <string name="audio_reason_timeout">פג זמן</string>
+    <string name="audio_reason_not_found">אין רשת</string>
+    <string name="audio_reason_offline">לא מקוון</string>
+    <string name="audio_reason_refused">נדחה</string>
+    <string name="audio_reason_bad_format">פורמט שגוי</string>
+    <string name="audio_reason_server_error">שגיאת שרת</string>
+    <string name="audio_reason_local_network">רשת מקומית</string>
+    <string name="audio_reason_error">שגיאת רשת</string>
     <string name="crop_whole_screen">כל המסך</string>
     <string name="crop_frame">מסגרת</string>
     <string name="crop_cancel">ביטול</string>

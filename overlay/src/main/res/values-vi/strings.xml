@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid chưa được cài.</string>
     <string name="anki_no_permission">Cấp quyền truy cập AnkiDroid trong cài đặt Anki của Screenlate.</string>
     <string name="audio_not_found">Không tìm thấy âm thanh.</string>
+    <string name="audio_not_found_reason">Không tìm thấy âm thanh (%1$s).</string>
+    <string name="audio_reason_timeout">hết thời gian</string>
+    <string name="audio_reason_not_found">không có mạng</string>
+    <string name="audio_reason_offline">ngoại tuyến</string>
+    <string name="audio_reason_refused">bị từ chối</string>
+    <string name="audio_reason_bad_format">sai định dạng</string>
+    <string name="audio_reason_server_error">lỗi máy chủ</string>
+    <string name="audio_reason_local_network">mạng cục bộ</string>
+    <string name="audio_reason_error">lỗi mạng</string>
     <string name="crop_whole_screen">Toàn màn hình</string>
     <string name="crop_frame">Khung</string>
     <string name="crop_cancel">Hủy</string>

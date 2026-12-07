@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid가 설치되어 있지 않습니다.</string>
     <string name="anki_no_permission">Screenlate의 Anki 설정에서 AnkiDroid 접근 권한을 부여하세요.</string>
     <string name="audio_not_found">오디오를 찾지 못했습니다.</string>
+    <string name="audio_not_found_reason">오디오를 찾지 못했습니다 (%1$s).</string>
+    <string name="audio_reason_timeout">시간 초과</string>
+    <string name="audio_reason_not_found">네트워크 없음</string>
+    <string name="audio_reason_offline">오프라인</string>
+    <string name="audio_reason_refused">연결 거부</string>
+    <string name="audio_reason_bad_format">형식 오류</string>
+    <string name="audio_reason_server_error">서버 오류</string>
+    <string name="audio_reason_local_network">로컬 네트워크</string>
+    <string name="audio_reason_error">네트워크 오류</string>
     <string name="crop_whole_screen">전체 화면</string>
     <string name="crop_frame">프레임</string>
     <string name="crop_cancel">취소</string>

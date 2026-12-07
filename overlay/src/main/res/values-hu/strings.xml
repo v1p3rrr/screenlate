@@ -43,6 +43,15 @@
     <string name="anki_not_installed">Az AnkiDroid nincs telepítve.</string>
     <string name="anki_no_permission">AnkiDroid-hozzáférés engedélyezése szükséges a Screenlate Anki-beállításaiban.</string>
     <string name="audio_not_found">Nem található hang.</string>
+    <string name="audio_not_found_reason">Nem található hang (%1$s).</string>
+    <string name="audio_reason_timeout">időtúllépés</string>
+    <string name="audio_reason_not_found">nincs hálózat</string>
+    <string name="audio_reason_offline">offline</string>
+    <string name="audio_reason_refused">elutasítva</string>
+    <string name="audio_reason_bad_format">hibás formátum</string>
+    <string name="audio_reason_server_error">szerverhiba</string>
+    <string name="audio_reason_local_network">helyi hálózat</string>
+    <string name="audio_reason_error">hálózati hiba</string>
     <string name="crop_whole_screen">Teljes képernyő</string>
     <string name="crop_frame">Keret</string>
     <string name="crop_cancel">Mégse</string>

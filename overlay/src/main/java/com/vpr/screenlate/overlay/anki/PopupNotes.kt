@@ -15,7 +15,11 @@ import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.NoteRequest
 import com.vpr.screenlate.core.anki.audio.AudioCandidate
 import com.vpr.screenlate.core.anki.audio.AudioClip
+import com.vpr.screenlate.core.anki.audio.AudioError
 import com.vpr.screenlate.core.anki.audio.AudioFinder
+import com.vpr.screenlate.core.anki.audio.AudioLookupFailure
+import com.vpr.screenlate.core.anki.audio.PronunciationLookup
+import com.vpr.screenlate.core.common.network.LocalNetwork
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.Pronunciation
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
@@ -495,7 +499,7 @@ class PopupNotes(
 
     private suspend fun loadAudioMenu(expression: String, reading: String, language: Language): PopupAudioMenu.Clips {
         val sources = audioSettings.current(language).sources
-        val candidates = audio.candidates(expression, reading, language, sources)
+        val (candidates, failure) = audio.findCandidates(expression, reading, language, sources)
         val items = buildJsonArray {
             for (candidate in candidates) {
                 add(buildJsonObject {
@@ -505,32 +509,39 @@ class PopupNotes(
                     put("detail", if (candidate.name.isEmpty()) hostOf(candidate.url) else source)
                 })
             }
+            if (candidates.isEmpty() && failure != null) {
+                add(buildJsonObject {
+                    put("label", audioNotFoundText(context, failure))
+                    put("empty", true)
+                })
+            }
         }
-        return PopupAudioMenu.Clips(candidates, items)
+        return PopupAudioMenu.Clips(candidates, items, cacheable = failure == null)
     }
 
     override fun onPlayClip(request: Int, clipId: String) {
         val (term, candidate) = audioMenu.choose(request, clipId) ?: return
         audioPlayback.request(term, rememberClip = { chosenClips[term] = it }) {
             if (candidate.isSpeech) {
-                Pronunciation.Speech.of(term.first, term.second, candidate.language)
+                PronunciationLookup(Pronunciation.Speech.of(term.first, term.second, candidate.language))
             } else {
-                audio.download(candidate, term.first, term.second)?.let { Pronunciation.Clip(it) }
+                val download = audio.downloadClip(candidate, term.first, term.second)
+                PronunciationLookup(download.clip?.let(Pronunciation::Clip), download.failure)
             }
         }
     }
 
     /** Plays the clip chosen for this term in the menu, or the first one the sources have. */
     private fun play(expression: String, reading: String) = audioPlayback.request(expression to reading) {
-        chosenClips[expression to reading]?.let { Pronunciation.Clip(it) }
-            ?: audio.pronunciation(expression, reading, language())
+        chosenClips[expression to reading]?.let { PronunciationLookup(Pronunciation.Clip(it)) }
+            ?: audio.resolvePronunciation(expression, reading, language())
     }
 
     private fun setAudioFailure(failure: PopupAudioPlayback.Failure?) {
         audioToast?.cancel()
         val message = when (failure) {
-            PopupAudioPlayback.Failure.NO_AUDIO -> R.string.audio_not_found
-            PopupAudioPlayback.Failure.NO_VOICE -> R.string.audio_no_voice
+            is PopupAudioPlayback.Failure.NoAudio -> audioNotFoundText(context, failure.failure)
+            PopupAudioPlayback.Failure.NoVoice -> context.getString(R.string.audio_no_voice)
             null -> null
         }
         audioToast = message?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).also(Toast::show) }
@@ -721,4 +732,37 @@ class PopupNotes(
         const val SCREENSHOT_QUALITY = 85
         val IMG_SRC = Regex("""src="([^"]+)"""")
     }
+}
+
+internal sealed interface AudioReasonText {
+    data class Literal(val text: String) : AudioReasonText
+    data class Resource(@androidx.annotation.StringRes val resId: Int) : AudioReasonText
+}
+
+internal fun audioFailureReasonText(failure: AudioLookupFailure, localNetworkDenied: Boolean): AudioReasonText {
+    if (localNetworkDenied) return AudioReasonText.Resource(R.string.audio_reason_local_network)
+    val error = failure.error
+    return when (error.kind) {
+        AudioError.Kind.HTTP_STATUS ->
+            if (error.type.startsWith("HTTP ")) AudioReasonText.Literal(error.type)
+            else AudioReasonText.Resource(R.string.audio_reason_server_error)
+        AudioError.Kind.NOT_FOUND -> AudioReasonText.Resource(R.string.audio_reason_not_found)
+        AudioError.Kind.OFFLINE_MODE -> AudioReasonText.Resource(R.string.audio_reason_offline)
+        AudioError.Kind.REFUSED -> AudioReasonText.Resource(R.string.audio_reason_refused)
+        AudioError.Kind.TIMEOUT -> AudioReasonText.Resource(R.string.audio_reason_timeout)
+        AudioError.Kind.SECURE_CONNECTION -> AudioReasonText.Resource(R.string.audio_reason_ssl)
+        AudioError.Kind.NOT_A_LIST,
+        AudioError.Kind.SOURCE_LIST,
+        -> AudioReasonText.Resource(R.string.audio_reason_bad_format)
+        AudioError.Kind.OTHER -> AudioReasonText.Resource(R.string.audio_reason_error)
+    }
+}
+
+internal fun audioNotFoundText(context: Context, failure: AudioLookupFailure?): String {
+    if (failure == null) return context.getString(R.string.audio_not_found)
+    val reason = when (val display = audioFailureReasonText(failure, LocalNetwork.isPermissionMissing(context, failure.sourceUrl))) {
+        is AudioReasonText.Literal -> display.text
+        is AudioReasonText.Resource -> context.getString(display.resId)
+    }
+    return context.getString(R.string.audio_not_found_reason, reason)
 }

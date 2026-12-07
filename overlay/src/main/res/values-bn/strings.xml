@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid ইনস্টল করা নেই।</string>
     <string name="anki_no_permission">Screenlate-এর Anki সেটিংসে AnkiDroid-এর প্রবেশাধিকার দিন।</string>
     <string name="audio_not_found">কোনো অডিও পাওয়া যায়নি।</string>
+    <string name="audio_not_found_reason">কোনো অডিও পাওয়া যায়নি (%1$s)।</string>
+    <string name="audio_reason_timeout">সময় শেষ</string>
+    <string name="audio_reason_not_found">নেটওয়ার্ক নেই</string>
+    <string name="audio_reason_offline">অফলাইন</string>
+    <string name="audio_reason_refused">প্রত্যাখ্যাত</string>
+    <string name="audio_reason_bad_format">ভুল ফরম্যাট</string>
+    <string name="audio_reason_server_error">সার্ভার ত্রুটি</string>
+    <string name="audio_reason_local_network">লোকাল নেটওয়ার্ক</string>
+    <string name="audio_reason_error">নেটওয়ার্ক ত্রুটি</string>
     <string name="crop_whole_screen">সম্পূর্ণ স্ক্রিন</string>
     <string name="crop_frame">ফ্রেম</string>
     <string name="crop_cancel">বাতিল</string>

@@ -1,12 +1,28 @@
 package com.vpr.screenlate.core.common.network
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+
 /**
  * Tells addresses on the local network apart, for the local network permission of newer Android versions.
  * Loopback addresses are not on the local network.
  */
 object LocalNetwork {
+    /** Android 17 needs a runtime permission for devices on the local network, e.g. an audio server at home. */
+    const val LOCAL_NETWORK_SDK = 37
     private val HOST = Regex("""^[A-Za-z][A-Za-z0-9+.-]*://(?:[^/?#@]*@)?(\[[^]]*]|[^/?#:]*)""")
     private val LOCAL_SUFFIXES = listOf(".local", ".lan", ".home", ".home.arpa", ".internal")
+
+    /** Whether the app may reach devices on the local network; always true before Android 17. */
+    fun isAllowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < LOCAL_NETWORK_SDK ||
+            context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+
+    /** Whether [url] points to the local network while the permission for it is missing. */
+    fun isPermissionMissing(context: Context, url: String): Boolean =
+        isLocalUrl(url) && !isAllowed(context)
 
     /** Whether [url] (a URL or a URL template) points to a device on the local network. */
     fun isLocalUrl(url: String): Boolean = HOST.find(url.trim())?.groupValues?.get(1)?.let(::isLocalHost) == true

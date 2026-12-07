@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid není nainstalován.</string>
     <string name="anki_no_permission">Povolte přístup k AnkiDroidu v nastavení Anki ve Screenlate.</string>
     <string name="audio_not_found">Zvuk nebyl nalezen.</string>
+    <string name="audio_not_found_reason">Zvuk nebyl nalezen (%1$s).</string>
+    <string name="audio_reason_timeout">čas vypršel</string>
+    <string name="audio_reason_not_found">bez sítě</string>
+    <string name="audio_reason_offline">offline</string>
+    <string name="audio_reason_refused">odmítnuto</string>
+    <string name="audio_reason_bad_format">špatný formát</string>
+    <string name="audio_reason_server_error">chyba serveru</string>
+    <string name="audio_reason_local_network">místní síť</string>
+    <string name="audio_reason_error">chyba sítě</string>
     <string name="crop_whole_screen">Celá obrazovka</string>
     <string name="crop_frame">Výřez</string>
     <string name="crop_cancel">Zrušit</string>

@@ -43,6 +43,15 @@
     <string name="anki_not_installed">ยังไม่ได้ติดตั้ง AnkiDroid</string>
     <string name="anki_no_permission">อนุญาตการเข้าถึง AnkiDroid ในการตั้งค่า Anki ของ Screenlate</string>
     <string name="audio_not_found">ไม่พบเสียง</string>
+    <string name="audio_not_found_reason">ไม่พบเสียง (%1$s)</string>
+    <string name="audio_reason_timeout">หมดเวลา</string>
+    <string name="audio_reason_not_found">ไม่มีเครือข่าย</string>
+    <string name="audio_reason_offline">ออฟไลน์</string>
+    <string name="audio_reason_refused">ถูกปฏิเสธ</string>
+    <string name="audio_reason_bad_format">รูปแบบผิด</string>
+    <string name="audio_reason_server_error">ข้อผิดพลาดเซิร์ฟเวอร์</string>
+    <string name="audio_reason_local_network">เครือข่ายท้องถิ่น</string>
+    <string name="audio_reason_error">ข้อผิดพลาดเครือข่าย</string>
     <string name="crop_whole_screen">ทั้งหน้าจอ</string>
     <string name="crop_frame">กรอบภาพ</string>
     <string name="crop_cancel">ยกเลิก</string>

@@ -4,6 +4,8 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.MemoryDataStore
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.ArabicSupport
+import com.vpr.screenlate.core.common.network.OfflineModeException
+import java.net.ServerSocket
 import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -481,9 +483,10 @@ class AudioFinderTest {
             text("""{"error": {"code": "cirrussearch-regex-too-busy-error", "info": "Too many regular expression searches currently running."}}""", "application/json")
         }
         assertThat(finder.find("water", "", Language.ENGLISH)).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(finder.find("water", "", Language.ENGLISH)).isNull()
         assertThat(finder.recentFailures().single().error)
             .isEqualTo(AudioError(AudioError.Kind.HTTP_STATUS, "cirrussearch-regex-too-busy-error"))
-        assertThat(finder.find("water", "", Language.ENGLISH)).isNull()
         assertThat(requests).hasSize(2)
     }
 
@@ -491,8 +494,9 @@ class AudioFinderTest {
     fun `testing a source reports its error and clears it on success`() = runBlocking<Unit> {
         val source = AudioSource(AudioSourceType.CUSTOM_JSON, "https://local.example/list?term={term}")
         routes["/list"] = { MockResponse.Builder().code(500).build() }
-        val failed = finder.test(source, "猫", "ねこ", Language.JAPANESE)
-        assertThat(failed.isFailure).isTrue()
+        assertThat(finder.test(source, "猫", "ねこ", Language.JAPANESE).isFailure).isTrue()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(finder.test(source, "猫", "ねこ", Language.JAPANESE).isFailure).isTrue()
         assertThat(finder.recentFailures().map { it.source }).containsExactly(source)
 
         routes["/list"] = { text("""{"audioSources": []}""", "application/json") }
@@ -508,7 +512,9 @@ class AudioFinderTest {
         }
         routes["/word"] = { MockResponse.Builder().code(503).build() }
         assertThat(finder.find("nước", "", Language.VIETNAMESE)).isNull()
+        assertThat(finder.find("cơm", "", Language.VIETNAMESE)).isNull()
         assertThat(finder.find("water", "", Language.ENGLISH)).isNull()
+        assertThat(finder.find("fire", "", Language.ENGLISH)).isNull()
         assertThat(finder.recentFailures().map { it.language }).containsExactly(Language.VIETNAMESE, Language.ENGLISH)
         assertThat(finder.recentFailures().map { it.source }.distinct()).containsExactly(shared)
 
@@ -523,6 +529,8 @@ class AudioFinderTest {
         finder.clearFailures()
         routes["/word"] = { MockResponse.Builder().code(500).build() }
         assertThat(finder.download(candidate, "nhà", "")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(finder.download(candidate, "cây", "")).isNull()
         assertThat(finder.recentFailures().single().language).isEqualTo(Language.VIETNAMESE)
     }
 
@@ -549,6 +557,9 @@ class AudioFinderTest {
         val started = System.nanoTime()
         assertThat(find()?.url).startsWith("https://fast.example/fast")
         assertThat(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)).isLessThan(2_000)
+        assertThat(finder.recentFailures()).isEmpty()
+
+        assertThat(find("犬", "いぬ")?.url).startsWith("https://fast.example/fast")
         val failure = finder.recentFailures().single()
         assertThat(failure.source).isEqualTo(slow)
         assertThat(failure.error.kind).isEqualTo(AudioError.Kind.TIMEOUT)
@@ -739,5 +750,188 @@ class AudioFinderTest {
         val found = offlineFinder.find("猫", "ねこ", Language.JAPANESE)
         assertThat(found).isNull()
         assertThat(requests).isEmpty()
+    }
+
+    @Test
+    fun `two transient failures within ten minutes activate the home warning, third extends it, and ten quiet minutes expire it`() {
+        finder = AudioFinder(folder.newFolder("window"), client, settings, clock = { now })
+        val source = AudioSource(AudioSourceType.URL, "https://audio.example/word?term={term}")
+        sources(source)
+        routes["/word"] = { MockResponse.Builder().code(503).build() }
+
+        now = 1_000L
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+
+        now += AudioFinder.FAILURE_WINDOW_MS
+        assertThat(find("犬", "いぬ")).isNull()
+        assertThat(finder.recentFailures().single().source).isEqualTo(source)
+
+        now += AudioFinder.FAILURE_EXPIRY_MS - 1_000L
+        assertThat(finder.recentFailures()).hasSize(1)
+        assertThat(find("鳥", "とり")).isNull()
+
+        now += AudioFinder.FAILURE_EXPIRY_MS - 1L
+        assertThat(finder.recentFailures()).hasSize(1)
+        now += 1L
+        assertThat(finder.recentFailures()).isEmpty()
+    }
+
+    @Test
+    fun `transient failures more than ten minutes apart restart at one without warning`() {
+        finder = AudioFinder(folder.newFolder("gap"), client, settings, clock = { now })
+        sources(AudioSource(AudioSourceType.URL, "https://audio.example/word?term={term}"))
+        routes["/word"] = { MockResponse.Builder().code(503).build() }
+
+        now = 1_000L
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+
+        now += AudioFinder.FAILURE_WINDOW_MS + 1L
+        assertThat(find("犬", "いぬ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+
+        now += 1_000L
+        assertThat(find("鳥", "とり")).isNull()
+        assertThat(finder.recentFailures()).hasSize(1)
+    }
+
+    @Test
+    fun `an intervening normal miss resets a single transient failure sequence`() {
+        finder = AudioFinder(folder.newFolder("reset"), client, settings, clock = { now })
+        sources(AudioSource(AudioSourceType.URL, "https://audio.example/word?term={term}"))
+
+        routes["/word"] = { MockResponse.Builder().code(503).build() }
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+
+        routes.remove("/word")
+        assertThat(find("犬", "いぬ")).isNull()
+
+        routes["/word"] = { MockResponse.Builder().code(503).build() }
+        assertThat(find("鳥", "とり")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+    }
+
+    @Test
+    fun `client 4xx errors on a list warn immediately while http 429 takes two consecutive failures`() {
+        finder = AudioFinder(folder.newFolder("config_4xx"), client, settings, clock = { now })
+        val source = AudioSource(AudioSourceType.CUSTOM_JSON, "https://local.example/list?term={term}")
+        sources(source)
+
+        routes["/list"] = { MockResponse.Builder().code(404).build() }
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures().single().error).isEqualTo(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 404"))
+        now += AudioFinder.FAILURE_EXPIRY_MS
+        assertThat(finder.recentFailures()).isEmpty()
+
+        routes["/list"] = { MockResponse.Builder().code(429).build() }
+        assertThat(find("犬", "いぬ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(find("鳥", "とり")).isNull()
+        assertThat(finder.recentFailures().single().error).isEqualTo(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 429"))
+    }
+
+    @Test
+    fun `custom json list success followed by clip download failure preserves prior failure count`() {
+        finder = AudioFinder(folder.newFolder("json_clip"), client, settings, clock = { now })
+        val source = AudioSource(AudioSourceType.CUSTOM_JSON, "https://local.example/list?term={term}")
+        sources(source)
+        routes["/list"] = { text("""{"audioSources":[{"url":"/clip.mp3"}]}""", "application/json") }
+        routes["/clip.mp3"] = { MockResponse.Builder().code(503).build() }
+
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(find("犬", "いぬ")).isNull()
+        assertThat(finder.recentFailures().single().error).isEqualTo(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 503"))
+    }
+
+    @Test
+    fun `stopped loopback server warns after two refusals even in forced offline mode`() {
+        val port = ServerSocket(0).use { it.localPort }
+        val directClient = OkHttpClient()
+        finder = AudioFinder(folder.newFolder("loopback"), directClient, settings, clock = { now }, isOffline = { true })
+        val local = AudioSource(AudioSourceType.URL, "http://127.0.0.1:$port/word?term={term}")
+        sources(local)
+
+        assertThat(find("猫", "ねこ")).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+        assertThat(find("犬", "いぬ")).isNull()
+        assertThat(finder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.REFUSED)
+    }
+
+    @Test
+    fun `unknown host, offline mode exception, and rank zero cancellation leave failure counts untouched`() = runBlocking<Unit> {
+        var forceOfflineException = false
+        val routedClient = client.newBuilder()
+            .addInterceptor { chain ->
+                if (forceOfflineException) throw OfflineModeException()
+                chain.proceed(chain.request())
+            }
+            .build()
+        finder = AudioFinder(folder.newFolder("exclusions"), routedClient, settings, clock = { now })
+        val first = AudioSource(AudioSourceType.URL, "https://first.example/first?term={term}")
+        val second = AudioSource(AudioSourceType.URL, "https://second.example/second?term={term}")
+        sources(first)
+
+        routes["/first"] = { MockResponse.Builder().code(503).build() }
+        assertThat(finder.find("猫", "ねこ", Language.JAPANESE)).isNull()
+        assertThat(finder.recentFailures()).isEmpty()
+
+        offline = true
+        assertThat(finder.find("犬", "いぬ", Language.JAPANESE)).isNull()
+        offline = false
+        forceOfflineException = true
+        assertThat(finder.find("鳥", "とり", Language.JAPANESE)).isNull()
+        forceOfflineException = false
+        assertThat(finder.recentFailures()).isEmpty()
+
+        sources(second, first)
+        routes["/second"] = { audio() }
+        routes["/first"] = { audio(delayMs = 500) }
+        assertThat(finder.find("魚", "さかな", Language.JAPANESE)?.url).startsWith("https://second.example/second")
+        assertThat(finder.recentFailures()).isEmpty()
+
+        sources(first)
+        routes["/first"] = { MockResponse.Builder().code(503).build() }
+        assertThat(finder.find("木", "き", Language.JAPANESE)).isNull()
+        assertThat(finder.recentFailures().single().source).isEqualTo(first)
+    }
+
+    @Test
+    fun `detailed lookup outcomes report first failed source only when all sources errored`() = runBlocking<Unit> {
+        val first = AudioSource(AudioSourceType.URL, "https://first.example/first?term={term}")
+        val second = AudioSource(AudioSourceType.CUSTOM_JSON, "https://second.example/list?term={term}")
+        sources(first, second)
+
+        routes["/first"] = { MockResponse.Builder().code(503).build() }
+        routes["/list"] = { text("<html>not json</html>") }
+        val bothFailed = finder.resolvePronunciation("猫", "ねこ", Language.JAPANESE)
+        assertThat(bothFailed.pronunciation).isNull()
+        assertThat(bothFailed.failure).isEqualTo(AudioLookupFailure(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 503"), first.url))
+
+        routes["/list"] = { text("""{"audioSources": []}""", "application/json") }
+        val mixedMiss = finder.resolvePronunciation("犬", "いぬ", Language.JAPANESE)
+        assertThat(mixedMiss.pronunciation).isNull()
+        assertThat(mixedMiss.failure).isNull()
+
+        routes["/list"] = { MockResponse.Builder().code(502).build() }
+        offline = true
+        val noNetwork = finder.resolvePronunciation("鳥", "とり", Language.JAPANESE)
+        assertThat(noNetwork.pronunciation).isNull()
+        assertThat(noNetwork.failure?.error?.kind).isEqualTo(AudioError.Kind.NOT_FOUND)
+        offline = false
+
+        val urlCandidate = finder.findCandidates("魚", "さかな", Language.JAPANESE, listOf(first)).candidates.single()
+        routes["/first"] = { MockResponse.Builder().code(503).build() }
+        assertThat(finder.downloadClip(urlCandidate, "魚", "さかな").failure)
+            .isEqualTo(AudioLookupFailure(AudioError(AudioError.Kind.HTTP_STATUS, "HTTP 503"), first.url))
+        routes.remove("/first")
+        assertThat(finder.downloadClip(urlCandidate, "木", "き")).isEqualTo(ClipDownload(null, null))
+
+        val offlineFinder = AudioFinder(folder.newFolder("offline_menu"), client, settings, isOffline = { true })
+        val blockedMenu = offlineFinder.findCandidates("山", "やま", Language.JAPANESE, listOf(second))
+        assertThat(blockedMenu.candidates).isEmpty()
+        assertThat(blockedMenu.failure?.error?.kind).isEqualTo(AudioError.Kind.OFFLINE_MODE)
     }
 }

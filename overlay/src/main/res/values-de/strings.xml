@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid ist nicht installiert.</string>
     <string name="anki_no_permission">AnkiDroid-Zugriff in den Anki-Einstellungen von Screenlate gewähren.</string>
     <string name="audio_not_found">Kein Audio gefunden.</string>
+    <string name="audio_not_found_reason">Kein Audio gefunden (%1$s).</string>
+    <string name="audio_reason_timeout">Zeitüberschreitung</string>
+    <string name="audio_reason_not_found">kein Netzwerk</string>
+    <string name="audio_reason_offline">offline</string>
+    <string name="audio_reason_refused">abgelehnt</string>
+    <string name="audio_reason_bad_format">falsches Format</string>
+    <string name="audio_reason_server_error">Serverfehler</string>
+    <string name="audio_reason_local_network">lokales Netzwerk</string>
+    <string name="audio_reason_error">Netzwerkfehler</string>
     <string name="crop_whole_screen">Ganzer Bildschirm</string>
     <string name="crop_frame">Rahmen</string>
     <string name="crop_cancel">Abbrechen</string>

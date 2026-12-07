@@ -43,6 +43,15 @@
     <string name="anki_not_installed">未安装 AnkiDroid。</string>
     <string name="anki_no_permission">在 Screenlate 的 Anki 设置中授予 AnkiDroid 访问权限。</string>
     <string name="audio_not_found">未找到音频。</string>
+    <string name="audio_not_found_reason">未找到音频（%1$s）。</string>
+    <string name="audio_reason_timeout">超时</string>
+    <string name="audio_reason_not_found">无网络</string>
+    <string name="audio_reason_offline">离线</string>
+    <string name="audio_reason_refused">连接被拒</string>
+    <string name="audio_reason_bad_format">格式错误</string>
+    <string name="audio_reason_server_error">服务器错误</string>
+    <string name="audio_reason_local_network">本地网络</string>
+    <string name="audio_reason_error">网络错误</string>
     <string name="crop_whole_screen">整个屏幕</string>
     <string name="crop_frame">选框</string>
     <string name="crop_cancel">取消</string>

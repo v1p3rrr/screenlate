@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid nu este instalat.</string>
     <string name="anki_no_permission">Acordați acces la AnkiDroid în setările Anki din Screenlate.</string>
     <string name="audio_not_found">Nu s-a găsit audio.</string>
+    <string name="audio_not_found_reason">Nu s-a găsit audio (%1$s).</string>
+    <string name="audio_reason_timeout">timp expirat</string>
+    <string name="audio_reason_not_found">fără rețea</string>
+    <string name="audio_reason_offline">offline</string>
+    <string name="audio_reason_refused">refuzat</string>
+    <string name="audio_reason_bad_format">format greșit</string>
+    <string name="audio_reason_server_error">eroare server</string>
+    <string name="audio_reason_local_network">rețea locală</string>
+    <string name="audio_reason_error">eroare de rețea</string>
     <string name="crop_whole_screen">Tot ecranul</string>
     <string name="crop_frame">Cadru</string>
     <string name="crop_cancel">Anulează</string>

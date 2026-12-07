@@ -43,6 +43,15 @@
     <string name="anki_not_installed">AnkiDroid не встановлено.</string>
     <string name="anki_no_permission">Надайте доступ до AnkiDroid у налаштуваннях Anki в Screenlate.</string>
     <string name="audio_not_found">Аудіо не знайдено.</string>
+    <string name="audio_not_found_reason">Аудіо не знайдено (%1$s).</string>
+    <string name="audio_reason_timeout">час очікування</string>
+    <string name="audio_reason_not_found">немає мережі</string>
+    <string name="audio_reason_offline">офлайн</string>
+    <string name="audio_reason_refused">відмова</string>
+    <string name="audio_reason_bad_format">невірний формат</string>
+    <string name="audio_reason_server_error">помилка сервера</string>
+    <string name="audio_reason_local_network">локальна мережа</string>
+    <string name="audio_reason_error">помилка мережі</string>
     <string name="crop_whole_screen">Весь екран</string>
     <string name="crop_frame">Рамка</string>
     <string name="crop_cancel">Скасувати</string>

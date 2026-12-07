@@ -30,6 +30,12 @@ data class AudioError(val kind: Kind, val type: String) {
     }
 }
 
+/** Whether an exception indicates a broken URL/source configuration rather than a transient network/server fault. */
+internal val Throwable.isImmediateAudioFailure: Boolean
+    get() = this is NotAudioListException ||
+        this is SourceListException ||
+        (this is HttpStatusException && code in 400..499 && code != 429)
+
 internal class HttpStatusException(val code: Int) : IOException("HTTP $code")
 
 /**

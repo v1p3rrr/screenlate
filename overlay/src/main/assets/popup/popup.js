@@ -955,11 +955,13 @@ const Popup = (() => {
     function showAudioMenu(request, items, loading) {
         const pending = pendingAudio;
         if (!pending || pending.request !== request) return;
-        const rows = (items || []).map(item => ({
-            label: item.label,
-            detail: item.detail,
-            action: () => ScreenlateBridge.onPlayClip(request, item.id),
-        }));
+        const rows = (items || []).map(item => item.empty
+            ? { label: item.label, disabled: true }
+            : {
+                label: item.label,
+                detail: item.detail,
+                action: () => ScreenlateBridge.onPlayClip(request, item.id),
+            });
         if (loading) rows.push({ label: labelOf('audioLoading'), disabled: true });
         else if (!rows.length) rows.push({ label: labelOf('audioNone'), disabled: true });
         showMenu(pending.button, rows);

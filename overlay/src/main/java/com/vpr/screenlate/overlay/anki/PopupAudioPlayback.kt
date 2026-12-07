@@ -1,7 +1,9 @@
 package com.vpr.screenlate.overlay.anki
 
 import com.vpr.screenlate.core.anki.audio.AudioClip
+import com.vpr.screenlate.core.anki.audio.AudioLookupFailure
 import com.vpr.screenlate.core.anki.audio.Pronunciation
+import com.vpr.screenlate.core.anki.audio.PronunciationLookup
 import com.vpr.screenlate.core.ocr.TextPosition
 import com.vpr.screenlate.dictionary.api.model.LookupResult
 import kotlinx.coroutines.CoroutineScope
@@ -16,7 +18,10 @@ internal class PopupAudioPlayback(
     private val play: suspend (Pronunciation, canStart: () -> Boolean) -> Boolean,
     private val setFailure: (Failure?) -> Unit,
 ) {
-    enum class Failure { NO_AUDIO, NO_VOICE }
+    sealed interface Failure {
+        data class NoAudio(val failure: AudioLookupFailure? = null) : Failure
+        data object NoVoice : Failure
+    }
 
     private class Request(val term: Pair<String, String>) {
         var job: Job? = null
@@ -44,7 +49,7 @@ internal class PopupAudioPlayback(
     fun request(
         term: Pair<String, String>,
         rememberClip: (AudioClip) -> Unit = {},
-        resolve: suspend () -> Pronunciation?,
+        resolve: suspend () -> PronunciationLookup,
     ) {
         if (!isShowing()) return
         cancelRequest()
@@ -52,17 +57,18 @@ internal class PopupAudioPlayback(
         activeRequest = next
         val canStart = { activeRequest === next && isShowing() }
         next.job = scope.launch {
-            val pronunciation = resolve()
+            val lookup = resolve()
             if (!canStart()) return@launch
             // The rendered page may have changed while a button event or audio request was in flight.
             if (term !in renderedTerms().orEmpty() || !canStart()) return@launch
+            val pronunciation = lookup.pronunciation
             if (pronunciation == null) {
-                setFailure(Failure.NO_AUDIO)
+                setFailure(Failure.NoAudio(lookup.failure))
                 return@launch
             }
             if (pronunciation is Pronunciation.Clip) rememberClip(pronunciation.clip)
             if (!play(pronunciation, canStart) && canStart() && pronunciation is Pronunciation.Speech) {
-                setFailure(Failure.NO_VOICE)
+                setFailure(Failure.NoVoice)
             }
         }
     }

@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -23,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.core.app.ActivityCompat
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -33,25 +31,20 @@ import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.network.LocalNetwork
+import com.vpr.screenlate.core.common.network.LocalNetwork.LOCAL_NETWORK_SDK
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 
-/** Android 17 needs a runtime permission for devices on the local network, e.g. an audio server at home. */
-private const val LOCAL_NETWORK_SDK = 37
-
 /** Whether the app may reach devices on the local network; always true before Android 17. */
-fun localNetworkAllowed(context: Context): Boolean =
-    Build.VERSION.SDK_INT < LOCAL_NETWORK_SDK ||
-        ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+fun localNetworkAllowed(context: Context): Boolean = LocalNetwork.isAllowed(context)
 
 /** Whether [url] points to the local network while the permission for it is missing. */
-fun localNetworkMissing(context: Context, url: String): Boolean = LocalNetwork.isLocalUrl(url) && !localNetworkAllowed(context)
+fun localNetworkMissing(context: Context, url: String): Boolean = LocalNetwork.isPermissionMissing(context, url)
 
 @HiltViewModel
 class LocalNetworkViewModel @Inject constructor(repository: AudioSettingsRepository) : ViewModel() {
