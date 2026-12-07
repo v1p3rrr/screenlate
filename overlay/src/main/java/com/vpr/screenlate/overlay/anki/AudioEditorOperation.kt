@@ -120,7 +120,7 @@ internal class AudioEditorOperation(
         allowPreviousSourceRevision: Boolean = false,
     ): Boolean {
         val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return false
-        // Refresh can only append frames, so a speed change can still use its previous source coordinates.
+        // Refresh only appends frames, so commands editing or playing existing ranges remain valid.
         val validSource = sourceRevision == this.sourceRevision ||
             (allowPreviousSourceRevision && sourceRevision in 0 until this.sourceRevision)
         if (phase == Phase.FINISHED || phase == Phase.EXPORTING || phase == Phase.OPENING || sequence <= this.sequence ||

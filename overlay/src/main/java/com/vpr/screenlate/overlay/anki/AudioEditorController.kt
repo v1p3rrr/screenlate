@@ -513,9 +513,10 @@ class AudioEditorController(
         }.getOrNull() ?: run { rejectCommand(session); return }
         val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
         val restartForSpeed = command.action == "speed" && command.restartPreview && command.mode == "result"
+        val usesExistingFrames = command.action in setOf("edit", "play", "seek", "save", "speed")
         if (!operation.accept(
                 command.sequence, command.sourceRevision, edit, speed,
-                allowPreviousSourceRevision = command.action == "speed",
+                allowPreviousSourceRevision = usesExistingFrames,
             )
         ) {
             // Refresh may have published a new source while this command was in flight.

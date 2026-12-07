@@ -247,6 +247,24 @@ class AudioEditorOperationTest {
     }
 
     @Test
+    fun `an edit issued before refresh can still be saved from the extended source`() = runTest {
+        val edit = AudioEdit(AudioRange(250, 850), listOf(AudioRange(300, 400)))
+        val file = File.createTempFile("editor-refresh", ".opus")
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> file }
+        try {
+            assertThat(operation.append(AudioRange(100, 1_500))).isTrue()
+            assertThat(operation.accept(1, 0, edit, allowPreviousSourceRevision = true)).isTrue()
+            assertThat(operation.accept(2, 0, AudioEdit(AudioRange(0, 850)), allowPreviousSourceRevision = true)).isFalse()
+            assertThat(operation.accept(2, 0, edit, allowPreviousSourceRevision = true)).isTrue()
+            operation.save()
+            assertThat(operation.result.await()).isEqualTo(AudioEditorOperation.Result.Audio(file, edit))
+        } finally {
+            operation.cancel()
+            file.delete()
+        }
+    }
+
+    @Test
     fun `seek while paused returns false so controller can notify page that playback ended`() = runTest {
         val operation = AudioEditorOperation(this, source, initial) { _, _ -> null }
         assertThat(operation.seek(PreviewMode.RESULT, 250, 1, speed = 1.5f)).isFalse()

@@ -1211,6 +1211,8 @@ test('refresh extends the source at the current scale and an existing cut does n
     const draft = JSON.stringify(AudioEditor.state.suggestions);
     const [start, end] = AudioEditor.state.suggestions[0];
     assert.ok(end <= 3000 || start >= 13000);
+    AudioEditor.receive({ operation: 'refresh-zoom', timeline: { sourceRevision: 2, sourceStart: 0, sourceEnd: 34000 } });
+    assert.equal(JSON.stringify(AudioEditor.state.suggestions), draft);
     tap(page.document.querySelector('[data-select-cut="0"]'));
     assert.equal(JSON.stringify(AudioEditor.state.suggestions), draft);
     assert.equal(AudioEditor.state.activeSuggestion, -1);

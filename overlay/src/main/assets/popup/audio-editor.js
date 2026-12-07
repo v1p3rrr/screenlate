@@ -446,7 +446,8 @@ var AudioEditor = (() => {
         if (data.timeline) {
             if (data.timeline.sourceRevision < state.sourceRevision) return;
             if (data.timeline.sourceRevision !== state.sourceRevision) {
-                invalidateSilence();
+                // Refresh appends frames without moving the draft's source ranges.
+                silenceRequestCount++;
                 state.detailSummary = null;
                 state.overviewSummary = [];
             }
