@@ -250,18 +250,14 @@ class DictionaryImports constructor(
         !isOffline() && withTimeoutOrNull(timeoutMs) { online.first { it } } != null
 
     /**
-     * Installs bundled dictionaries that are not installed yet; returns the task's id (or an already-queued/running
-     * bundled task's id). Cheap when there is nothing to do or the install is paused ([BundledDictionaries.pauseUntilUpdate]).
+     * Installs bundled dictionaries that are not installed yet; returns the task's id (or an already-queued bundled
+     * task's id that has not started reading pending assets yet). Cheap when there is nothing to do or the install
+     * is paused ([BundledDictionaries.pauseUntilUpdate]).
      */
     suspend fun installBundled(): UUID = queue {
         val cancelled = preferences.data.first()[CANCELLED].orEmpty()
-        val active = workManager.getWorkInfosByTagFlow(TAG).first().firstOrNull { work ->
-            work.tagValue(SOURCE_TAG_PREFIX) == SOURCE_BUNDLED &&
-                !work.state.isFinished &&
-                work.state != WorkInfo.State.CANCELLED &&
-                work.id.toString() !in cancelled
-        }
-        active?.id?.also { Log.i(LOG_TAG, "Task $it ($SOURCE_BUNDLED) is queued already") }
+        val queued = queuedBundledWork(workManager.getWorkInfosByTagFlow(TAG).first(), cancelled)
+        queued?.id?.also { Log.i(LOG_TAG, "Task $it ($SOURCE_BUNDLED) is queued already") }
             ?: add(workDataOf(KEY_SOURCE to SOURCE_BUNDLED), name = "")
     }
 
@@ -823,6 +819,17 @@ internal fun sameDownload(works: List<WorkInfo>, key: String?, cancelled: Set<St
     }
     return same.firstOrNull { !it.state.isFinished } ?: same.filter { it.outputData.getBoolean(KEY_RESUMABLE, false) }.maxByOrNull { it.order() }
 }
+
+/**
+ * A bundled install task that is still queued and has not yet read the pending asset list; running tasks are excluded
+ * so a newly marked repair still gets a follow-up run.
+ */
+internal fun queuedBundledWork(works: List<WorkInfo>, cancelled: Set<String>): WorkInfo? =
+    works.firstOrNull { work ->
+        work.tagValue(DictionaryImports.SOURCE_TAG_PREFIX) == SOURCE_BUNDLED &&
+            (work.state == WorkInfo.State.ENQUEUED || work.state == WorkInfo.State.BLOCKED) &&
+            work.id.toString() !in cancelled
+    }
 
 /** The chain with the fewest unfinished tasks, those the user [cancelled] and [exclude] left out; the first on a tie. */
 internal fun leastLoadedChain(works: List<WorkInfo>, cancelled: Set<String>, exclude: UUID? = null): Int {

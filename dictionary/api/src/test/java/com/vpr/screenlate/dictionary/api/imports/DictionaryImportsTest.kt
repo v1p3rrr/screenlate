@@ -621,4 +621,18 @@ class DictionaryImportsTest {
         assertThat(isFatalDownloadError(ResumableDownload.FinalStatusException(404))).isTrue()
         assertThat(isFatalDownloadError(IOException("transient reset"))).isFalse()
     }
+
+    @Test
+    fun `queuedBundledWork deduplicates only enqueued or blocked tasks, not running or cancelled ones`() {
+        val running = work("", WorkInfo.State.RUNNING, 1, source = DictionaryImportWorker.SOURCE_BUNDLED)
+        val enqueuedCancelled = work("", WorkInfo.State.ENQUEUED, 2, source = DictionaryImportWorker.SOURCE_BUNDLED)
+        val succeeded = work("", WorkInfo.State.SUCCEEDED, 3, source = DictionaryImportWorker.SOURCE_BUNDLED)
+        val otherEnqueued = work("Dict", WorkInfo.State.ENQUEUED, 4, source = SOURCE_URL)
+        assertThat(
+            queuedBundledWork(listOf(running, enqueuedCancelled, succeeded, otherEnqueued), cancelled = setOf(enqueuedCancelled.id.toString())),
+        ).isNull()
+
+        val blocked = work("", WorkInfo.State.BLOCKED, 5, source = DictionaryImportWorker.SOURCE_BUNDLED)
+        assertThat(queuedBundledWork(listOf(running, blocked), emptySet())).isEqualTo(blocked)
+    }
 }

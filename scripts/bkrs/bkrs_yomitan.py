@@ -46,7 +46,7 @@ SENSE_DOT_RE = re.compile(r"^(\d{1,2}\.)\s+(.+)$")
 SUBSENSE_ALPHA_RE = re.compile(r"^([а-яё])\)\s+(.+)$")
 DASH_SEP_RE = re.compile(r"^-{5,}\s*(.*)$")
 PURE_REF_LINE_RE = re.compile(r"^[\[(]?(?:см\.|вм\.|ср\.)\s", re.IGNORECASE)
-PINYIN_TONE_RE = re.compile(r"[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛÜêÊ]")
+PINYIN_TONE_RE = re.compile(r"[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜĀÁǍÀĒÉĚÈĪÍǏÌŌÓǑÒŪÚǓÙǕǗǙǛ]")
 PINYIN_SYLLABLE_RE = re.compile(
     r"^(?:(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?"
     r"(?:iang|iong|uang|ueng|ang|eng|ing|ong|ian|iao|uai|uan|üan|ai|ao|an|ei|en|er|ia|ie|in|iu|ou|ua|uo|ui|un|üe|ue|ün|a|o|e|i|u|ü|ê)"
@@ -66,14 +66,15 @@ EX_SPACE_RE = re.compile(
     rf"^([^\u0400-\u04FF]*?[{CJK_CHAR}][^\u0400-\u04FF]*?(?<![—\s]))(?:\s+({RU_START}.*)|\s*(—\s+[А-ЯЁа-яё].*))$"
 )
 EX_PAREN_CYR_RE = re.compile(
-    rf"^([^\u0400-\u04FF]*?[{CJK_CHAR}](?:[^\u0400-\u04FF]*?\([^)]+\)[^\u0400-\u04FF]*?[{CJK_CHAR}])+[^\u0400-\u04FF]*?)"
+    rf"^([^\u0400-\u04FF(){CJK_CHAR}]*[{CJK_CHAR}][^\u0400-\u04FF()]*"
+    rf"(?:\([^)]+\)[^\u0400-\u04FF(){CJK_CHAR}]*[{CJK_CHAR}][^\u0400-\u04FF()]*)+)"
     rf"(?:\s+({RU_START}.*)|\s*(\(\s*[А-ЯЁа-яё][^)]*\).*))$"
 )
 EX_NO_SPACE_RE = re.compile(
     rf"^([^\u0400-\u04FF]*?[{CJK_CHAR}][^\u0400-\u04FF]*?[？！。…“”」』》~～）\)])\s*((?:—\s*|\(\s*)?[А-ЯЁа-яё«„\"\[].*)$"
 )
 EX_TRAILING_REMARK_RE = re.compile(
-    rf"^([^\u0400-\u04FF]*?[{CJK_CHAR}][^\u0400-\u04FF]*?)\s*(\(\s*[А-ЯЁа-яё][^)]*\)(?:\s+.*)?)$"
+    rf"^([^\u0400-\u04FF{CJK_CHAR}]*[{CJK_CHAR}][^\u0400-\u04FF]*?)\s*(\(\s*[А-ЯЁа-яё][^)]*\)(?:\s+.*)?)$"
 )
 
 BKRS_STYLES_CSS = """
@@ -248,7 +249,7 @@ def glossary_span(text):
 
 def split_example_line(line):
     """Split a Chinese example line into `(chinese_phrase, russian_translation)` or return `None`."""
-    if not EX_START_RE.match(line):
+    if not EX_START_RE.match(line) or not CYRILLIC_CHAR_RE.search(line):
         return None
     for rx in (EX_SPACE_RE, EX_PAREN_CYR_RE, EX_NO_SPACE_RE, EX_TRAILING_REMARK_RE):
         m = rx.match(line)

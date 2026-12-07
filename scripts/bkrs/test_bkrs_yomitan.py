@@ -123,14 +123,31 @@ class BkrsConverterTest(unittest.TestCase):
         self.assertEqual(converter.split_example_line("～一下 сделать разок"), ("～一下", "сделать разок"))
         self.assertEqual(converter.split_example_line("〇 год нулевой"), ("〇", "год нулевой"))
         self.assertIsNone(converter.split_example_line("库克群岛"))
+        # Many parenthetical groups without a Russian translation must finish linearly (no catastrophic backtracking).
+        self.assertIsNone(converter.split_example_line("汉" + "(a)汉" * 30 + " end"))
+        self.assertEqual(
+            converter.split_example_line("三豕(вм. 己亥)涉(уст.)河 перевод"),
+            ("三豕(вм. 己亥)涉(уст.)河", "перевод"),
+        )
 
     def test_split_leading_pinyin_rejects_non_pinyin_and_accepts_neutral_hyphens_and_tones(self):
-        for sample in ("html язык разметки", "x неизвестная величина", "a, b, c буквы", "de facto фактически", "vs", "Kawasaki бренд"):
+        for sample in (
+            "html язык разметки",
+            "x неизвестная величина",
+            "a, b, c буквы",
+            "de facto фактически",
+            "vs",
+            "Kawasaki бренд",
+            "München Мюнхен",
+            "über над",
+        ):
             self.assertEqual(converter.split_leading_pinyin(sample), (None, sample), msg=sample)
 
         self.assertEqual(converter.split_leading_pinyin("-de частица"), ("-de", "частица"))
         self.assertEqual(converter.split_leading_pinyin("-ba, -ma частицы"), ("-ba, -ma", "частицы"))
         self.assertEqual(converter.split_leading_pinyin("de, di, dei частицы"), ("de, di, dei", "частицы"))
+        self.assertEqual(converter.split_leading_pinyin("lü зелёный"), ("lü", "зелёный"))
+        self.assertEqual(converter.split_leading_pinyin("nü женщина"), ("nü", "женщина"))
         self.assertEqual(converter.split_leading_pinyin("Běijīng Пекин"), ("Běijīng", "Пекин"))
         self.assertEqual(converter.split_leading_pinyin("píng'ān спокойный"), ("píng'ān", "спокойный"))
         self.assertEqual(converter.split_leading_pinyin("hǎo хороший"), ("hǎo", "хороший"))
