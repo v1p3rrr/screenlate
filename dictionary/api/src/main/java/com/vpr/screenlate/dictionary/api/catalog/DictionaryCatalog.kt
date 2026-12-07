@@ -256,7 +256,7 @@ data class CatalogEntry(
             entry.indexUrl == indexUrl
 
     /** Whether this entry points to a checksum-verified unique archive without an upstream `indexUrl` or mirror. */
-    internal val isPinnedBuild: Boolean
+    val isPinnedBuild: Boolean
         get() = !isModel && build == null && indexUrl == null && !hasMirror && !sha256.isNullOrBlank() && !revision.isNullOrBlank()
 
     /**
@@ -400,6 +400,7 @@ class DictionaryCatalog internal constructor(
 
     private val cacheFile = File(context.filesDir, "catalog-v2.json")
     private val fetchMutex = Mutex()
+    private val cacheLock = Any()
 
     private val measuredSizes: Map<String, MeasuredSize> by lazy {
         runCatching { context.assets.open(SIZES_ASSET).use { parseSizes(it.readBytes().decodeToString()) } }
@@ -418,7 +419,7 @@ class DictionaryCatalog internal constructor(
     fun entries(): Flow<List<CatalogEntry>> = catalog().map { it.entries }
 
     /** The last fetched or the bundled catalog, without network access; parsed again only when a fetch changed it. */
-    fun localCatalog(): Catalog {
+    fun localCatalog(): Catalog = synchronized(cacheLock) {
         val stamp = cacheFile.lastModified()
         parsed?.takeIf { it.first == stamp }?.let { return it.second }
         return (cached() ?: bundled()).also { parsed = stamp to it }
@@ -444,9 +445,11 @@ class DictionaryCatalog internal constructor(
                         if (!response.isSuccessful) return@withContext null
                         val text = response.body.string()
                         val catalog = parse(text, measuredSizes) ?: return@withContext null
-                        writeCacheFile(text)
-                        parsed = cacheFile.lastModified() to catalog
-                        File(context.filesDir, FORMAT_1_CACHE).delete()
+                        synchronized(cacheLock) {
+                            writeCacheFile(text)
+                            parsed = cacheFile.lastModified() to catalog
+                            File(context.filesDir, FORMAT_1_CACHE).delete()
+                        }
                         catalog
                     }
                 } catch (e: CancellationException) {

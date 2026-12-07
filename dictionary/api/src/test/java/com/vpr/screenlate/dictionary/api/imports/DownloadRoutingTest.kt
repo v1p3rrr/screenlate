@@ -1,5 +1,6 @@
 package com.vpr.screenlate.dictionary.api.imports
 
+import androidx.work.workDataOf
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
@@ -271,5 +272,68 @@ class DownloadRoutingTest {
         )
         assertThat(lockedMirror.map { it.kind }).containsExactly(DownloadRouteKind.MIRROR)
         assertThat(lockedMirror[0].indexUrl).isEqualTo(entry.mirrorIndexUrl)
+
+        // Removing the mirror from the catalog stops locked mirror updates instead of falling back to the original URL.
+        val mirrorRemoved = unmirroredEntry()
+        assertThat(
+            planDownloadRoutes(
+                entry = mirrorRemoved,
+                fallbackUrl = mirrorRemoved.downloadUrl,
+                fallbackIndexUrl = mirrorRemoved.indexUrl,
+                preference = DownloadSourcePreference.ORIGINAL_FIRST,
+                preferredRoute = DownloadRouteKind.MIRROR,
+                lockRoute = true,
+            ),
+        ).isEmpty()
+
+        // Unlocked resumed downloads use the original route rather than labeling the original URL as MIRROR.
+        val unlockedFallback = planDownloadRoutes(
+            entry = mirrorRemoved,
+            fallbackUrl = mirrorRemoved.downloadUrl,
+            fallbackIndexUrl = mirrorRemoved.indexUrl,
+            preference = DownloadSourcePreference.SCREENLATE_FIRST,
+            preferredRoute = DownloadRouteKind.MIRROR,
+            lockRoute = false,
+        )
+        assertThat(unlockedFallback.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL)
+        assertThat(unlockedFallback[0].url).isEqualTo(mirrorRemoved.downloadUrl)
+    }
+
+    @Test
+    fun `worker route planning locks replacement tasks to existing route while letting fresh installs follow toggles`() {
+        val entry = mirroredEntry()
+        val resumedReplacement = workDataOf(
+            DictionaryImportWorker.KEY_URL to entry.downloadUrl,
+            DictionaryImportWorker.KEY_INDEX_URL to entry.indexUrl,
+            DictionaryImportWorker.KEY_REPLACE_ID to 7L,
+        )
+        val mirrorRoutes = planRoutesForTask(
+            inputData = resumedReplacement,
+            entry = entry,
+            existingRoute = DownloadRouteKind.MIRROR,
+            preference = DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(mirrorRoutes.map { it.kind }).containsExactly(DownloadRouteKind.MIRROR)
+
+        val originalRoutes = planRoutesForTask(
+            inputData = resumedReplacement,
+            entry = entry,
+            existingRoute = DownloadRouteKind.ORIGINAL,
+            preference = DownloadSourcePreference.SCREENLATE_FIRST,
+        )
+        assertThat(originalRoutes.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL)
+
+        val freshResumed = workDataOf(
+            DictionaryImportWorker.KEY_URL to entry.mirrorUrl,
+            DictionaryImportWorker.KEY_INDEX_URL to entry.mirrorIndexUrl,
+            DictionaryImportWorker.KEY_ROUTE to DownloadRouteKind.MIRROR.name,
+        )
+        val freshAfterToggle = planRoutesForTask(
+            inputData = freshResumed,
+            entry = entry,
+            existingRoute = null,
+            preference = DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(freshAfterToggle.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL, DownloadRouteKind.MIRROR).inOrder()
     }
 }

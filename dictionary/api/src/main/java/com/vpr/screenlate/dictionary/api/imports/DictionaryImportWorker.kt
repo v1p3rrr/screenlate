@@ -207,20 +207,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     val entry = inputData.getString(KEY_ENTRY_ID)?.let { id -> catalogEntries.firstOrNull { it.id == id } }
                     val replaces = inputData.getLong(KEY_REPLACE_ID, -1L).takeIf { it >= 0 }
                     val existingRoute = replaces?.let { repository.get(it)?.installRoute }
-                    val explicitRoute = inputData.getString(KEY_ROUTE)?.let { raw ->
-                        DownloadRouteKind.entries.firstOrNull { it.name == raw }
-                    }
-                    val routes = planDownloadRoutes(
-                        entry = entry,
-                        fallbackUrl = requireNotNull(inputData.getString(KEY_URL)),
-                        fallbackIndexUrl = inputData.getString(KEY_INDEX_URL),
-                        preference = imports.downloadSource(),
-                        pinnedSha256 = inputData.getString(KEY_EXPECTED_SHA256),
-                        pinnedSize = inputData.getLong(KEY_EXPECTED_SIZE, -1L).takeIf { it > 0 },
-                        preferredRoute = existingRoute ?: explicitRoute,
-                        requiredRevision = inputData.getString(KEY_EXPECTED_REVISION),
-                        lockRoute = existingRoute != null || (replaces != null && explicitRoute != null),
-                    )
+                    val routes = planRoutesForTask(inputData, entry, existingRoute, imports.downloadSource())
                     runRoutedDownload(routes, entry, name)
                 }
                 SOURCE_MODEL -> {
@@ -463,6 +450,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         entry: CatalogEntry?,
         name: String,
     ): List<String> {
+        if (routes.isEmpty()) throw IOException("Mirror source is no longer available")
         var lastError: Exception? = null
         for ((index, route) in routes.withIndex()) {
             val hasNext = index + 1 < routes.size
@@ -986,4 +974,28 @@ internal fun requireDownloadLengthAndChecksum(file: File, expectedSize: Long?, e
         throw IOException("The downloaded file size (${file.length()}) does not match expected $expectedSize bytes")
     }
     requireDownloadChecksum(file, expectedSha256)
+}
+
+/** Plans download routes from worker [inputData], locking replacement tasks to their recorded [existingRoute]. */
+internal fun planRoutesForTask(
+    inputData: Data,
+    entry: CatalogEntry?,
+    existingRoute: DownloadRouteKind?,
+    preference: DownloadSourcePreference,
+): List<DownloadRoute> {
+    val replaces = inputData.getLong(DictionaryImportWorker.KEY_REPLACE_ID, -1L).takeIf { it >= 0 }
+    val explicitRoute = inputData.getString(DictionaryImportWorker.KEY_ROUTE)?.let { raw ->
+        DownloadRouteKind.entries.firstOrNull { it.name == raw }
+    }
+    return planDownloadRoutes(
+        entry = entry,
+        fallbackUrl = requireNotNull(inputData.getString(DictionaryImportWorker.KEY_URL)),
+        fallbackIndexUrl = inputData.getString(DictionaryImportWorker.KEY_INDEX_URL),
+        preference = preference,
+        pinnedSha256 = inputData.getString(DictionaryImportWorker.KEY_EXPECTED_SHA256),
+        pinnedSize = inputData.getLong(DictionaryImportWorker.KEY_EXPECTED_SIZE, -1L).takeIf { it > 0 },
+        preferredRoute = existingRoute ?: explicitRoute,
+        requiredRevision = inputData.getString(DictionaryImportWorker.KEY_EXPECTED_REVISION),
+        lockRoute = existingRoute != null || (replaces != null && explicitRoute != null),
+    )
 }

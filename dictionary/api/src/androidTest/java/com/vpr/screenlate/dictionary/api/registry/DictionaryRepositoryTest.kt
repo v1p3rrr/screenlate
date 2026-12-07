@@ -2,6 +2,7 @@ package com.vpr.screenlate.dictionary.api.registry
 
 import com.vpr.screenlate.dictionary.api.languages.DictionaryLanguageDetector
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -14,6 +15,7 @@ import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import com.vpr.screenlate.dictionary.api.DictionaryMetadata
 import com.vpr.screenlate.dictionary.api.DictionarySet
 import com.vpr.screenlate.dictionary.api.FrequencyOrder
+import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
 import com.vpr.screenlate.dictionary.api.ImportedDictionary
 import com.vpr.screenlate.dictionary.api.LookupOptions
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
@@ -351,6 +353,56 @@ class DictionaryRepositoryTest {
         change.await()
         assertThat(engine.loaded.terms).isEmpty()
         assertThat(lookup.styles(Language.JAPANESE)).isNotNull()
+    }
+
+    @Test
+    fun versionOneDatabaseMigratesWithoutDroppingEntriesAndPersistsInstallRoute() = runTest {
+        val dbName = "migration-test-${UUID.randomUUID()}.db"
+        val dbPath = context.getDatabasePath(dbName)
+        dbPath.parentFile!!.mkdirs()
+        try {
+            SQLiteDatabase.openOrCreateDatabase(dbPath, null).use { legacy ->
+                legacy.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `dictionaries` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT NOT NULL, `revision` TEXT NOT NULL, `kind` TEXT NOT NULL, `sourceLanguage` TEXT, " +
+                        "`targetLanguage` TEXT, `frequencyMode` TEXT, `enabled` INTEGER NOT NULL, `priority` INTEGER NOT NULL, " +
+                        "`directory` TEXT NOT NULL, `termCount` INTEGER NOT NULL, `frequencyCount` INTEGER NOT NULL, " +
+                        "`pitchCount` INTEGER NOT NULL, `kanjiCount` INTEGER NOT NULL, `mediaCount` INTEGER NOT NULL, " +
+                        "`isUpdatable` INTEGER NOT NULL, `indexUrl` TEXT, `downloadUrl` TEXT, `author` TEXT, `url` TEXT, " +
+                        "`description` TEXT, `attribution` TEXT, `bundled` INTEGER NOT NULL, `importedAt` INTEGER NOT NULL)",
+                )
+                legacy.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_dictionaries_title` ON `dictionaries` (`title`)")
+                legacy.execSQL(
+                    "INSERT INTO dictionaries VALUES (1, 'LegacyDict', '1', 'TERM', 'ja', 'en', NULL, 1, 0, 'legacy-dir', " +
+                        "10, 0, 0, 0, 0, 0, NULL, NULL, NULL, NULL, NULL, NULL, 0, 123)",
+                )
+                legacy.version = 1
+            }
+
+            val migratedDb = Room.databaseBuilder(context, DictionaryDatabase::class.java, dbName)
+                .addMigrations(DictionaryDatabase.MIGRATION_1_2)
+                .build()
+            try {
+                val dao = migratedDb.dictionaryDao()
+                val legacyRow = dao.findByTitle("LegacyDict")
+                assertThat(legacyRow).isNotNull()
+                assertThat(legacyRow!!.installRoute).isNull()
+
+                val migratedRepo = DictionaryRepository(
+                    dao,
+                    FakeEngine(),
+                    DictionaryStorage(context),
+                    PreferenceDataStoreFactory.create { File(root, "migrated-prefs.preferences_pb") },
+                    DictionaryLanguageDetector(context),
+                )
+                val imported = migratedRepo.import(archive("MirrorDict", terms = 5), installRoute = DownloadRouteKind.MIRROR)
+                assertThat(migratedRepo.get(imported.id)?.installRoute).isEqualTo(DownloadRouteKind.MIRROR)
+            } finally {
+                migratedDb.close()
+            }
+        } finally {
+            context.deleteDatabase(dbName)
+        }
     }
 
     private fun archive(

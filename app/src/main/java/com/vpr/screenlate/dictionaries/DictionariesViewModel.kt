@@ -425,7 +425,7 @@ class DictionariesViewModel @Inject constructor(
     /** Replaces [copy], an old build of [entry], with the current build in its place. */
     fun replace(entry: CatalogEntry, copy: DictionaryEntity) {
         viewModelScope.launch {
-            val pinned = entry.indexUrl == null
+            val pinnedOrigin = entry.indexUrl == null && !entry.hasMirror
             imports.download(
                 entry.downloadUrl,
                 copy.title,
@@ -433,9 +433,9 @@ class DictionariesViewModel @Inject constructor(
                 replaces = copy.id,
                 entry = entry,
                 route = copy.installRoute,
-                expectedSha256 = entry.sha256.takeIf { pinned },
-                expectedSize = entry.downloadSize.takeIf { pinned && it > 0 && entry.sha256 != null },
-                expectedRevision = entry.revision.takeIf { pinned },
+                expectedSha256 = entry.sha256.takeIf { pinnedOrigin },
+                expectedSize = entry.downloadSize.takeIf { pinnedOrigin && it > 0 && entry.sha256 != null },
+                expectedRevision = entry.revision.takeIf { entry.isPinnedBuild },
             )
         }
     }

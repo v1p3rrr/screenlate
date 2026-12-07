@@ -221,6 +221,9 @@ internal fun planDownloadRoutes(
             return listOfNotNull(originalRoute, mirrorRoute)
         }
         if (mirrorRoute != null) return listOf(mirrorRoute)
+        if (entry != null) {
+            return if (lockRoute) emptyList() else listOf(originalRoute)
+        }
         return listOf(
             DownloadRoute(
                 kind = DownloadRouteKind.MIRROR,

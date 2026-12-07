@@ -411,5 +411,27 @@ class DictionaryUpdatesRoutingTest {
             ),
         ).isEmpty()
         assertThat(origin.requestCount).isEqualTo(0)
+
+        // Even if the entry becomes a pinned original build later, a mirror-installed copy never switches to origin.
+        val becamePinnedOriginal = CatalogEntry(
+            id = "jiten-global",
+            title = "Jiten",
+            installedTitle = "Jiten",
+            kind = DictionaryKind.FREQUENCY,
+            sourceLanguage = "ja",
+            downloadUrl = origin.url("/jiten.zip").toString(),
+            downloadSize = 100L,
+            sha256 = "b".repeat(64),
+            revision = "Jiten 26-12-12",
+        )
+        assertThat(
+            RoutedUpdateChecker.checkAll(
+                listOf(installed("Jiten 26-12-01").copy(isUpdatable = false, indexUrl = null, installRoute = DownloadRouteKind.MIRROR)),
+                listOf(becamePinnedOriginal),
+                client,
+                DownloadSourcePreference.ORIGINAL_FIRST,
+            ),
+        ).isEmpty()
+        assertThat(origin.requestCount).isEqualTo(0)
     }
 }

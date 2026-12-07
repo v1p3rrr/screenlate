@@ -101,12 +101,15 @@ internal object RoutedUpdateChecker {
         httpClient: OkHttpClient,
         preference: DownloadSourcePreference,
     ): DictionaryUpdate? {
+        if (dictionary.installRoute == DownloadRouteKind.MIRROR) {
+            return if (entry?.hasMirror == true) checkMirror(dictionary, entry, outdated, httpClient)?.update else null
+        }
         if (outdated && entry != null && entry.isPinnedBuild) {
             return checkPinnedBuild(dictionary, entry)
         }
         return when (dictionary.installRoute) {
             DownloadRouteKind.ORIGINAL -> checkOriginal(dictionary, entry, outdated, httpClient)?.update
-            DownloadRouteKind.MIRROR -> if (entry?.hasMirror == true) checkMirror(dictionary, entry, outdated, httpClient)?.update else null
+            DownloadRouteKind.MIRROR -> null
             null -> checkByPreference(dictionary, entry, outdated, httpClient, preference)
         }
     }
