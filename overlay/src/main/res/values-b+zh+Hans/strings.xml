@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">重试</string>
     <string name="anki_sentence_fields_preserved">含有例句音频的字段保持不变，包括其中的文本。</string>
     <string name="overlay_recording_start_failed">无法开始录制句子音频。请重试。</string>
+    <string name="audio_editor_speed">播放速度</string>
 </resources>

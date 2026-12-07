@@ -21,6 +21,9 @@ var AudioEditor = (() => {
     const dialogBody = document.getElementById('sl-dialog-body');
     const dialogActions = document.getElementById('sl-dialog-actions');
 
+    const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
+    const DEFAULT_SPEED = 1;
+
     const state = {
         isOpen: false,
         operation: null,
@@ -42,6 +45,7 @@ var AudioEditor = (() => {
         cuts: [],
         suggestions: [],
         mode: 'result',
+        speed: DEFAULT_SPEED,
         playing: false,
         expanded: false,
         collapsed: false,
@@ -169,8 +173,19 @@ var AudioEditor = (() => {
         if (tip) tip.hidden = true;
     }
 
+    function resolveSpeed(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return DEFAULT_SPEED;
+        const found = SPEEDS.find(s => Math.abs(s - n) < 0.001);
+        return found !== undefined ? found : DEFAULT_SPEED;
+    }
+
+    function formatSpeed(value) {
+        return String(resolveSpeed(value)) + '×';
+    }
+
     function showTooltip(button) {
-        const text = button && button.getAttribute('aria-label');
+        const text = button && (button.getAttribute('data-tooltip') || button.getAttribute('aria-label'));
         const tip = document.getElementById('sl-tooltip');
         if (!editor || !tip || !text) return;
         if (tooltipTimeout !== null) clearTimeout(tooltipTimeout);
@@ -239,11 +254,11 @@ var AudioEditor = (() => {
         const exportingAllowed = ['cancel', 'without', ...presentationActions];
         if (state.phase === 'opening' && !openingAllowed.includes(action)) return false;
         if (state.phase === 'exporting' && !exportingAllowed.includes(action)) return false;
-        const needsEdit = ['edit', 'play', 'seek', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action);
+        const needsEdit = ['edit', 'play', 'seek', 'save', 'silence', 'refresh', 'silenceSettings', 'speed'].includes(action);
         const edit = needsEdit ? {
             selection: [Math.round(state.a), Math.round(state.b)],
             exclusions: normalizedCuts().map(c => c.map(Math.round)),
-            cursor: Math.round(state.cursor), mode: state.mode,
+            cursor: Math.round(state.cursor), mode: state.mode, speed: state.speed,
         } : {};
         const seq = presentationActions.includes(action) ? state.sequence : ++state.sequence;
         const packet = JSON.stringify({
@@ -255,7 +270,7 @@ var AudioEditor = (() => {
             return false;
         }
         if (['play', 'seek', 'pause', 'edit', 'save'].includes(action)) state.previewSequence = seq;
-        if (['ready', 'edit', 'play', 'seek', 'pause', 'save', 'silence', 'refresh', 'silenceSettings'].includes(action)) state.initialSequence = seq;
+        if (['ready', 'edit', 'play', 'seek', 'pause', 'save', 'silence', 'refresh', 'silenceSettings', 'speed'].includes(action)) state.initialSequence = seq;
         ScreenlateBridge.onAudioEditorCommand(packet);
         return true;
     }
@@ -337,8 +352,9 @@ var AudioEditor = (() => {
 
     function updateBusy() {
         const busy = ['exporting', 'opening'].includes(state.phase);
+        if (busy) closeSpeedMenu(false);
         for (const id of ['sl-action-add', 'sl-action-play', 'sl-action-refresh', 'sl-action-cut',
-            'sl-action-silence', 'sl-action-accept-silence']) {
+            'sl-action-silence', 'sl-action-accept-silence', 'sl-action-speed']) {
             const el = document.getElementById(id);
             if (el) el.disabled = busy;
         }
@@ -411,6 +427,10 @@ var AudioEditor = (() => {
         const totalSelected = Math.max(0, state.b - state.a);
         const cutsTotal = normalizedCuts().reduce((acc, c) => acc + (c[1] - c[0]), 0);
         return Math.max(0, (totalSelected - cutsTotal) / state.sampleRate);
+    }
+
+    function exportedLengthSeconds() {
+        return outputLengthSeconds() / (state.speed || DEFAULT_SPEED);
     }
 
     function roundedOutputFrames() {
@@ -612,7 +632,16 @@ var AudioEditor = (() => {
         if (endEl) endEl.textContent = relativeTime(state.b);
 
         const lengthEl = document.getElementById('sl-length-label');
-        if (lengthEl) lengthEl.textContent = formatTime(outputLengthSeconds());
+        if (lengthEl) lengthEl.textContent = formatTime(exportedLengthSeconds());
+
+        const speedBtn = document.getElementById('sl-action-speed');
+        const speedLabel = document.getElementById('sl-speed-label');
+        const formattedSpeed = formatSpeed(state.speed);
+        if (speedLabel) speedLabel.textContent = formattedSpeed;
+        if (speedBtn) {
+            const speedTitle = labelOf('audio_editor_speed', 'Playback speed');
+            speedBtn.setAttribute('aria-label', `${speedTitle}: ${formattedSpeed}`);
+        }
 
         const leftTimeEl = document.getElementById('sl-left-time');
         if (leftTimeEl) leftTimeEl.textContent = relativeTime(state.view);
@@ -737,7 +766,81 @@ var AudioEditor = (() => {
         state.view = boundedView(center - state.width / 2);
     }
 
+    function closeSpeedMenu(restoreFocusToButton = false) {
+        const menu = document.getElementById('sl-speed-menu');
+        const backdrop = document.getElementById('sl-speed-backdrop');
+        const btn = document.getElementById('sl-action-speed');
+        if (menu) menu.hidden = true;
+        if (backdrop) backdrop.hidden = true;
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocusToButton && btn && btn.isConnected && !btn.disabled) btn.focus();
+    }
+
+    function selectSpeed(nextSpeed) {
+        const resolved = resolveSpeed(nextSpeed);
+        closeSpeedMenu(true);
+        if (Math.abs(resolved - state.speed) < 0.001) return;
+        const previous = state.speed;
+        state.speed = resolved;
+        const sent = (state.playing && state.mode === 'result') ? send('seek') : send('speed');
+        if (!sent) {
+            state.speed = previous;
+            return;
+        }
+        render();
+    }
+
+    function openSpeedMenu() {
+        const menu = document.getElementById('sl-speed-menu');
+        const backdrop = document.getElementById('sl-speed-backdrop');
+        const btn = document.getElementById('sl-action-speed');
+        if (!editor || !menu || !btn || btn.disabled || !editable()) return;
+        hideTooltip();
+        menu.innerHTML = SPEEDS.map(s => {
+            const selected = Math.abs(s - state.speed) < 0.001;
+            const check = '<svg class="sl-speed-check" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+            return `<button type="button" class="sl-speed-option" role="option" data-speed="${s}" aria-selected="${selected}"><span>${formatSpeed(s)}</span>${check}</button>`;
+        }).join('');
+        menu.style.left = '0px';
+        menu.style.top = '0px';
+        menu.style.maxHeight = '';
+        if (backdrop) backdrop.hidden = false;
+        menu.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+
+        const editorRect = editor.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        if (editorRect.width > 0 && editorRect.height > 0) {
+            const spaceAbove = Math.max(0, btnRect.top - editorRect.top - 10);
+            const spaceBelow = Math.max(0, editorRect.bottom - btnRect.bottom - 10);
+            const placeAbove = spaceAbove >= 140 || spaceAbove >= spaceBelow;
+            const availableVertical = placeAbove ? spaceAbove : spaceBelow;
+            menu.style.maxHeight = Math.max(80, Math.min(340, Math.floor(availableVertical))) + 'px';
+            const menuWidth = menu.offsetWidth || 96;
+            const menuHeight = menu.offsetHeight || 200;
+            const isRtl = editor.dir === 'rtl';
+            const desiredLeft = isRtl
+                ? (btnRect.right - editorRect.left - menuWidth)
+                : (btnRect.left - editorRect.left);
+            const left = clamp(desiredLeft, 6, Math.max(6, editorRect.width - menuWidth - 6));
+            const desiredTop = placeAbove
+                ? (btnRect.top - editorRect.top - menuHeight - 4)
+                : (btnRect.bottom - editorRect.top + 4);
+            const top = clamp(desiredTop, 6, Math.max(6, editorRect.height - menuHeight - 6));
+            menu.style.left = Math.round(left) + 'px';
+            menu.style.top = Math.round(top) + 'px';
+        }
+        const selectedOption = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[data-speed]');
+        if (selectedOption) {
+            if (typeof selectedOption.scrollIntoView === 'function') {
+                selectedOption.scrollIntoView({ block: 'nearest' });
+            }
+            selectedOption.focus();
+        }
+    }
+
     function showDialog(title, bodyHtml, buttons, kind = null) {
+        closeSpeedMenu(false);
         restoreFocus = document.activeElement;
         activeDialogKind = kind;
         dialogTitle.textContent = title;
@@ -822,6 +925,11 @@ var AudioEditor = (() => {
 
     function requestCancel(operation) {
         if (!state.isOpen || state.operation !== operation) return;
+        const speedMenu = document.getElementById('sl-speed-menu');
+        if (speedMenu && !speedMenu.hidden) {
+            closeSpeedMenu(true);
+            return;
+        }
         if (dialogLayer && !dialogLayer.hidden) {
             const kind = activeDialogKind;
             closeDialog();
@@ -842,6 +950,7 @@ var AudioEditor = (() => {
     function open(data) {
         hideMessage();
         hideTooltip();
+        closeSpeedMenu(false);
         resetFitCache();
         suppressClickButton = null;
         gestureRevision++;
@@ -869,6 +978,7 @@ var AudioEditor = (() => {
         state.width = Math.min(span, Math.max(state.sampleRate * 10, (state.b - state.a) + state.sampleRate * 4));
         state.view = clamp(state.a - state.sampleRate * 2, state.sourceStart, Math.max(state.sourceStart, state.sourceEnd - state.width));
         state.mode = data.mode || 'result';
+        state.speed = resolveSpeed(data.speed !== undefined ? data.speed : DEFAULT_SPEED);
         state.playing = false;
         state.recording = Boolean(data.recording);
         state.expanded = Boolean(data.expanded);
@@ -970,6 +1080,8 @@ var AudioEditor = (() => {
         setText('sl-cut-label', labelOf('audio_editor_cut', 'Cut'));
         setText('sl-silence-label', labelOf('audio_editor_find_silence', 'Find silence'));
         setAttr('sl-action-silence-settings', 'aria-label', labelOf('audio_editor_silence_params', 'Silence search settings'));
+        setAttr('sl-action-speed', 'data-tooltip', labelOf('audio_editor_speed', 'Playback speed'));
+        setAttr('sl-speed-menu', 'aria-label', labelOf('audio_editor_speed', 'Playback speed'));
         setAttr('sl-action-undo', 'aria-label', labelOf('audio_editor_undo', 'Undo'));
         setText('sl-action-accept-silence', labelOf('audio_editor_apply', 'Apply'));
         setText('sl-action-reject-silence', labelOf('audio_editor_dismiss', 'Dismiss'));
@@ -1126,6 +1238,7 @@ var AudioEditor = (() => {
     function close() {
         hideMessage();
         hideTooltip();
+        closeSpeedMenu(false);
         resetFitCache();
         hasHostBounds = false;
         hostGeneration = 0;
@@ -1461,6 +1574,60 @@ var AudioEditor = (() => {
 
         bind('sl-action-silence-settings', 'click', showSilenceSettings);
 
+        bind('sl-action-speed', 'click', () => {
+            const menu = document.getElementById('sl-speed-menu');
+            if (menu && !menu.hidden) closeSpeedMenu(false);
+            else openSpeedMenu();
+        });
+
+        const speedBackdrop = document.getElementById('sl-speed-backdrop');
+        if (speedBackdrop) {
+            const absorbPointer = e => {
+                e.stopPropagation();
+            };
+            speedBackdrop.addEventListener('pointerdown', absorbPointer);
+            speedBackdrop.addEventListener('pointerup', absorbPointer);
+            speedBackdrop.addEventListener('click', e => {
+                e.stopPropagation();
+                e.preventDefault();
+                closeSpeedMenu(true);
+            });
+        }
+
+        const speedMenuEl = document.getElementById('sl-speed-menu');
+        if (speedMenuEl) {
+            speedMenuEl.addEventListener('click', e => {
+                const option = e.target.closest('[data-speed]');
+                if (!option) return;
+                e.stopPropagation();
+                selectSpeed(parseFloat(option.dataset.speed));
+            });
+            speedMenuEl.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const options = [...speedMenuEl.querySelectorAll('[data-speed]')];
+                    if (!options.length) return;
+                    const idx = options.indexOf(document.activeElement);
+                    const nextIdx = e.key === 'ArrowDown'
+                        ? (idx + 1) % options.length
+                        : (idx - 1 + options.length) % options.length;
+                    options[nextIdx].focus();
+                }
+            });
+        }
+
+        if (editor) {
+            editor.addEventListener('keydown', e => {
+                if (e.key !== 'Escape') return;
+                const menu = document.getElementById('sl-speed-menu');
+                if (menu && !menu.hidden) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeSpeedMenu(true);
+                }
+            });
+        }
+
         bind('sl-action-undo', 'click', () => {
             if (!editable() || undo.length === 0 || ['exporting', 'opening'].includes(state.phase)) return;
             const old = undo.pop();
@@ -1496,6 +1663,7 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-expand', 'click', () => {
+            closeSpeedMenu(false);
             state.expanded = !state.expanded;
             state.collapsed = false;
             applyHostBoundsClasses();
@@ -1505,6 +1673,7 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-collapse', 'click', () => {
+            closeSpeedMenu(false);
             state.collapsed = true;
             send('collapse', { collapsed: true });
             render();
@@ -1559,6 +1728,7 @@ var AudioEditor = (() => {
         if (editorContent) {
             editorContent.addEventListener('scroll', () => {
                 hideTooltip();
+                closeSpeedMenu(false);
                 updateScrollbar();
             });
             if (typeof ResizeObserver === 'function') {
@@ -1627,7 +1797,7 @@ var AudioEditor = (() => {
             };
 
             editor.addEventListener('pointerdown', e => {
-                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon') : null;
+                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon, [data-tooltip]') : null;
                 hideTooltip();
                 suppressClickButton = null;
                 cancelHold();
@@ -1665,7 +1835,7 @@ var AudioEditor = (() => {
                 }
             });
             editor.addEventListener('click', e => {
-                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon') : null;
+                const btn = e.target && e.target.closest ? e.target.closest('.sl-icon, [data-tooltip]') : null;
                 if (suppressClickButton && btn === suppressClickButton) {
                     suppressClickButton = null;
                     e.preventDefault();
@@ -1673,7 +1843,7 @@ var AudioEditor = (() => {
                 }
             }, true);
             editor.addEventListener('contextmenu', e => {
-                if (e.target && e.target.closest && e.target.closest('.sl-icon')) e.preventDefault();
+                if (e.target && e.target.closest && e.target.closest('.sl-icon, [data-tooltip]')) e.preventDefault();
             });
         }
 
@@ -1698,6 +1868,7 @@ var AudioEditor = (() => {
 
     initListeners();
     window.addEventListener('resize', () => {
+        closeSpeedMenu(false);
         gestureRevision++;
         if (awaitingHostResize) {
             const matchesHost = !hasHostBounds ||

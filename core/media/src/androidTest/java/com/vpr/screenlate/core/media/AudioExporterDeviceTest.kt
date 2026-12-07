@@ -68,6 +68,32 @@ class AudioExporterDeviceTest {
     }
 
     @Test
+    fun decodedSpeedClipsScaleDurationAndPreserveTone() {
+        val sourceFrames = rate * 2 // 2 seconds @ 48 kHz
+        val source = ByteArray(sourceFrames * 2)
+        val frequency = 220
+        for (frame in 0 until sourceFrames) {
+            val value = (sin(2 * PI * frequency * frame / rate) * 10000).toInt()
+            source[frame * 2] = value.toByte()
+            source[frame * 2 + 1] = (value shr 8).toByte()
+        }
+        val edit = AudioEdit(AudioRange(0, sourceFrames.toLong()))
+        for ((speed, expectedFrames) in listOf(0.5f to rate * 4, 2.0f to rate)) {
+            val file = File.createTempFile("codec-speed-", ".opus", context.cacheDir)
+            try {
+                ByteArrayInputStream(source).use {
+                    AudioExporter.exportOpus(it, edit, rate, file, speed = speed)
+                }
+                val decoded = decode(file)
+                assertThat(abs(decoded.size - expectedFrames)).isAtMost(rate / 10)
+                assertThat(amplitude(decoded, expectedFrames / 4, 4800, frequency)).isGreaterThan(0.15)
+            } finally {
+                file.delete()
+            }
+        }
+    }
+
+    @Test
     fun failedContainerConstructionDoesNotExhaustCodecResources() {
         val output = File.createTempFile("codec-retry-", ".opus", context.cacheDir)
         val edit = AudioEdit(AudioRange(0, 4800))

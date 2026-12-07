@@ -570,6 +570,92 @@
     display: none !important;
 }
 
+.sl-speed-btn #sl-speed-label {
+    min-width: 5ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.sl-speed-chevron {
+    flex: 0 0 auto;
+    opacity: 0.78;
+}
+
+.sl-speed-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 14;
+    background: transparent;
+}
+
+.sl-speed-menu {
+    position: absolute;
+    z-index: 15;
+    min-width: 96px;
+    max-width: calc(100% - 12px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 4px 0;
+    border-radius: 10px;
+    background: var(--menu-bg, var(--bg));
+    color: var(--fg);
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28);
+}
+
+.sl-speed-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 36px;
+    padding: 6px 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sl-editor[dir="rtl"] .sl-speed-option {
+    text-align: right;
+}
+
+.sl-speed-option > * + * {
+    margin-left: 10px;
+}
+
+.sl-editor[dir="rtl"] .sl-speed-option > * + * {
+    margin-left: 0;
+    margin-right: 10px;
+}
+
+.sl-speed-option[aria-selected="true"] {
+    background: var(--chip-bg);
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sl-speed-option:active {
+    background: var(--chip-bg);
+}
+
+.sl-speed-check {
+    width: 14px;
+    height: 14px;
+    flex: 0 0 auto;
+    visibility: hidden;
+}
+
+.sl-speed-option[aria-selected="true"] .sl-speed-check {
+    visibility: visible;
+}
+
 .sl-editor-pill[hidden] {
     display: none !important;
 }
@@ -780,6 +866,7 @@
     .sl-edit-tools > * { margin: 4px 0 0 4px; }
     .sl-edit-tools .sl-icon { width: 32px; height: 32px; min-height: 32px; padding: 4px; }
     .sl-edit-tools .sl-button { min-height: 32px; padding: 4px 7px; font-size: 11.5px; }
+    .sl-speed-option { min-height: 32px; padding: 5px 10px; font-size: 12px; }
     .sl-editor .sl-segments button { padding: 4px 6px; font-size: 11px; }
     .sl-editor-footer { padding: 1px 8px 6px 4px; }
     .sl-editor-footer > * { margin: 4px 0 0 4px; }

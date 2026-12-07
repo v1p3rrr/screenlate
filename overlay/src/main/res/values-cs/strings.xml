@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">Zkusit znovu</string>
     <string name="anki_sentence_fields_preserved">Pole se zvukem věty zůstala beze změny, včetně jejich textu.</string>
     <string name="overlay_recording_start_failed">Nahrávání zvuku věty se nepodařilo spustit. Zkuste to znovu.</string>
+    <string name="audio_editor_speed">Rychlost přehrávání</string>
 </resources>

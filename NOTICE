@@ -99,6 +99,11 @@ Libraries from Maven repositories (AndroidX with CameraX, Kotlin, Hilt, OkHttp, 
 with their licenses in the app under About → Open-source libraries; the list is generated at build time by
 AboutLibraries (https://github.com/mikepenz/AboutLibraries), Apache License 2.0.
 
+Sonic (https://github.com/waywardgeek/sonic) / AndroidX Media3 Sonic, Apache License 2.0,
+Copyright (C) 2010 Bill Cox, Copyright (C) 2017 The Android Open Source Project.
+  The pitch-preserving mono PCM16 time-stretching algorithm in core/media/.../SonicTimeStretcher.kt
+  follows Sonic's AMDF pitch-period overlap-add implementation.
+
 Third-party data
 ----------------
 

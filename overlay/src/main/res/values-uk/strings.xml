@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">Повторити</string>
     <string name="anki_sentence_fields_preserved">Поля з аудіозаписом репліки, включно з текстом у них, залишено без змін.</string>
     <string name="overlay_recording_start_failed">Не вдалося почати запис аудіо речень. Спробуйте ще раз.</string>
+    <string name="audio_editor_speed">Швидкість відтворення</string>
 </resources>

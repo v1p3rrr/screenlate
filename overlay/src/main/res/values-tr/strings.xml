@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">Yeniden dene</string>
     <string name="anki_sentence_fields_preserved">Cümle sesi içeren alanlar, metinleri dahil değiştirilmeden korundu.</string>
     <string name="overlay_recording_start_failed">Cümle sesi kaydedilmeye başlanamadı. Tekrar deneyin.</string>
+    <string name="audio_editor_speed">Oynatma hızı</string>
 </resources>

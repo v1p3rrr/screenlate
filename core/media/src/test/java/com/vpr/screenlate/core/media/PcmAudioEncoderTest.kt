@@ -166,4 +166,84 @@ class PcmAudioEncoderTest {
         val firstSample = ((out[0].toInt() and 0xFF) or (out[1].toInt() shl 8)).toShort()
         assertThat(firstSample.toInt()).isEqualTo(328 * 8)
     }
+
+    @Test
+    fun slowSpeedExtendsDeadlineAndProducesScaledStretchedOutput() {
+        val sampleRate = 48_000
+        val inputFrames = 48_000L // 1 second -> at 0.5x produces ~2 seconds (~96k frames)
+        val inputBytes = ByteArray(inputFrames.toInt() * 2)
+        for (i in 0 until inputFrames.toInt()) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 220.0 * i / sampleRate) * 6000).toInt()
+            encodePcm16Sample(inputBytes, i * 2, s)
+        }
+        var ended = false
+        var submittedFrames = 0L
+        var lastPts = -1L
+        val encoder = object : PcmEncoder {
+            override fun write(bytes: ByteArray, offset: Int, length: Int, presentationTimeUs: Long, endOfInput: Boolean): Int {
+                assertThat(presentationTimeUs).isGreaterThan(lastPts)
+                lastPts = presentationTimeUs
+                submittedFrames += length / 2
+                ended = endOfInput
+                return length
+            }
+            override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
+            override fun close() = Unit
+        }
+        val quiet = PcmAudioEncoder.encode(
+            ByteArrayInputStream(inputBytes),
+            frames = inputFrames,
+            sampleRate = sampleRate,
+            factory = { encoder },
+            nowMillis = { 0L },
+            speed = 0.5f,
+        )
+        assertThat(quiet).isFalse()
+        assertThat(submittedFrames).isAtLeast(93_000L)
+        assertThat(submittedFrames).isAtMost(99_000L)
+    }
+
+    @Test
+    fun combinedSpeedAndNormalizationScalesAndLimitsPostStretchOutput() {
+        val sampleRate = 48_000
+        val inputFrames = 48_000L
+        val inputBytes = ByteArray(inputFrames.toInt() * 2)
+        for (i in 0 until inputFrames.toInt()) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 220.0 * i / sampleRate) * 2000).toInt()
+            encodePcm16Sample(inputBytes, i * 2, s)
+        }
+        val written = ByteArrayOutputStream()
+        var ended = false
+        val encoder = object : PcmEncoder {
+            override fun write(bytes: ByteArray, offset: Int, length: Int, presentationTimeUs: Long, endOfInput: Boolean): Int {
+                written.write(bytes, offset, length)
+                ended = endOfInput
+                return length
+            }
+            override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
+            override fun close() = Unit
+        }
+        val quiet = PcmAudioEncoder.encode(
+            ByteArrayInputStream(inputBytes),
+            frames = inputFrames,
+            sampleRate = sampleRate,
+            factory = { encoder },
+            nowMillis = { 0L },
+            normalizeGain = 8.0f,
+            speed = 0.5f,
+        )
+        assertThat(quiet).isFalse()
+        val out = written.toByteArray()
+        val outFrames = out.size / 2
+        assertThat(outFrames.toLong()).isAtLeast(93_000L)
+        assertThat(outFrames.toLong()).isAtMost(99_000L)
+        var peak = 0
+        for (i in 0 until outFrames) {
+            val sample = ((out[i * 2].toInt() and 0xFF) or (out[i * 2 + 1].toInt() shl 8)).toShort().toInt()
+            peak = maxOf(peak, kotlin.math.abs(sample))
+        }
+        // Amplitude 2000 * gain 8.0 = ~16000 (well above unnormalized ~2000, safely <= 32767).
+        assertThat(peak).isAtLeast(14_000)
+        assertThat(peak).isAtMost(32_767)
+    }
 }

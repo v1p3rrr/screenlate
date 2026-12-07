@@ -104,6 +104,10 @@
                         <button type="button" class="sl-icon" id="sl-action-undo" aria-label="Undo" aria-disabled="true">
                             <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                         </button>
+                        <button type="button" class="sl-button sl-outlined sl-speed-btn" id="sl-action-speed" aria-haspopup="listbox" aria-expanded="false" aria-label="Playback speed" data-tooltip="Playback speed">
+                            <span id="sl-speed-label">1×</span>
+                            <svg class="sl-speed-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
                     </div>
                     <div id="sl-cuts" class="sl-cuts" aria-label="Excluded intervals"></div>
                     <div id="sl-suggestions" class="sl-suggestions" hidden>
@@ -144,6 +148,8 @@
             </button>
         </div>
         <div id="sl-tooltip" class="sl-tooltip" role="tooltip" hidden></div>
+        <div id="sl-speed-backdrop" class="sl-speed-backdrop" hidden></div>
+        <div id="sl-speed-menu" class="sl-speed-menu" role="listbox" aria-label="Playback speed" hidden></div>
         <div class="sl-toast" hidden></div>
         <footer class="sl-editor-footer">
             <button type="button" class="sl-button sl-text" id="sl-action-cancel">Cancel</button>

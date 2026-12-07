@@ -420,8 +420,12 @@ class SentenceRecorder internal constructor(
         onStopped: (() -> Unit)? = null,
         contextId: AudioContextId? = null,
         normalize: Boolean? = null,
+        speed: Float = PlaybackSpeeds.DEFAULT,
         canStart: () -> Boolean = { true },
     ) {
+        require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $speed"
+        }
         if (!canStart()) return
         val shouldNormalize = resolveNormalize(normalize)
         val request = previewRequest.incrementAndGet()
@@ -476,6 +480,7 @@ class SentenceRecorder internal constructor(
                     ).also { previewPlayer = it; previewSession = session; previewSampleRate = sampleRate }
                     player.play(edit, mode, startFrame,
                         normalize = shouldNormalize,
+                        speed = speed,
                         onProgress = { if (lease.isCurrent) onProgress?.invoke(it) },
                         onComplete = { if (lease.isCurrent) { lease.close(); onComplete?.invoke() } },
                         onError = {
@@ -525,11 +530,12 @@ class SentenceRecorder internal constructor(
         edit: AudioEdit? = null,
         mode: PreviewMode = PreviewMode.RESULT,
         normalize: Boolean? = null,
+        speed: Float? = null,
     ) = previewCommands.withLock {
         val shouldNormalize = resolveNormalize(normalize)
         withContext(Dispatchers.IO) {
             if (previewPlayer?.isPlaying == true && previewLease?.isCurrent != true) return@withContext
-            previewPlayer?.seek(frame, edit, mode, shouldNormalize)
+            previewPlayer?.seek(frame, edit, mode, shouldNormalize, speed)
             Unit
         }
     }
@@ -545,7 +551,11 @@ class SentenceRecorder internal constructor(
         sampleRate: Int? = null,
         contextId: AudioContextId? = null,
         normalize: Boolean? = null,
+        speed: Float = PlaybackSpeeds.DEFAULT,
     ): ExportOutcome? = withContext(Dispatchers.IO) {
+        require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $speed"
+        }
         val caller = currentCoroutineContext()
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return@withContext null
         val effectiveSampleRate = sampleRate ?: sessionSampleRate(contextId)
@@ -562,7 +572,7 @@ class SentenceRecorder internal constructor(
                 } else null
                 val result = lease.openStream().use {
                     AudioExporter.exportOpus(AudioEditInputStream(it, edit), edit, effectiveSampleRate, outputFile,
-                        normalizeGain = normalizeGain, checkActive = { caller.ensureActive() })
+                        normalizeGain = normalizeGain, speed = speed, checkActive = { caller.ensureActive() })
                 }
                 ExportOutcome(result.isQuiet)
             } catch (cancelled: CancellationException) {

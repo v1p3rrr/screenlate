@@ -10,6 +10,7 @@ import com.vpr.screenlate.core.media.AudioContextId
 import com.vpr.screenlate.core.media.AudioEdit
 import com.vpr.screenlate.core.media.AudioRange
 import com.vpr.screenlate.core.media.AudioTimelineView
+import com.vpr.screenlate.core.media.PlaybackSpeeds
 import com.vpr.screenlate.core.media.PreviewMode
 import com.vpr.screenlate.core.media.RecordingSettings
 import com.vpr.screenlate.core.media.RecordingSettingsRepository
@@ -57,6 +58,7 @@ private data class AudioEditorCommand(
     val exclusions: List<List<Long>> = emptyList(),
     val cursor: Long = 0,
     val mode: String = "result",
+    val speed: Float = PlaybackSpeeds.DEFAULT,
     val request: Int = 0,
     val range: List<Long> = emptyList(),
     val buckets: Int = 256,
@@ -130,7 +132,7 @@ class AudioEditorController(
                     ?: sentenceRecorder.initialBounds(timeline, timeline.sampleRate)?.let(::AudioEdit)
                     ?: AudioEdit(source)
                 val exporter = AudioExportPreparation(
-                    encode = { encode(session, it) },
+                    encode = { edit, speed -> encode(session, edit, speed) },
                     prepare = { file ->
                         session.transferFailed = true
                         prepareAudio(file).also { if (it) session.transferFailed = false }
@@ -145,8 +147,8 @@ class AudioEditorController(
                             put("error", context.getString(if (session.transferFailed) R.string.audio_editor_transfer_failed else R.string.audio_editor_export_failed))
                         }
                     }
-                }, opening = true, preview = { preview(session, it) }) { edit ->
-                    exporter.export(edit)
+                }, opening = true, preview = { preview(session, it) }) { edit, speed ->
+                    exporter.export(edit, speed)
                 }
                 session.operation.scope.launch {
                     for (request in session.waveforms) {
@@ -223,6 +225,7 @@ class AudioEditorController(
                     put("audio_editor_collapse", context.getString(R.string.audio_editor_collapse))
                     put("audio_editor_zoom_in", context.getString(R.string.audio_editor_zoom_in))
                     put("audio_editor_zoom_out", context.getString(R.string.audio_editor_zoom_out))
+                    put("audio_editor_speed", context.getString(R.string.audio_editor_speed))
                     put("audio_editor_remove_cut", context.getString(R.string.audio_editor_remove_cut))
                     put("audio_editor_select_cut", context.getString(R.string.audio_editor_select_cut))
                     put("audio_editor_cut_edge_start", context.getString(R.string.audio_editor_cut_edge_start))
@@ -254,6 +257,7 @@ class AudioEditorController(
                     put("selection", ranges(listOf(initial.selection)).first())
                     put("cuts", ranges(initial.exclusions))
                     put("mode", "result")
+                    put("speed", PlaybackSpeeds.DEFAULT.toDouble())
                     put("recording", sentenceRecorder.isRecording(audioContextId))
                     putRetention(timeline)
                     put("term", term)
@@ -400,10 +404,15 @@ class AudioEditorController(
             AudioEdit(AudioRange(command.selection[0], command.selection[1]),
                 command.exclusions.map { AudioRange(it[0], it[1]) })
         }.getOrNull() ?: run { rejectCommand(session); return }
-        if (!operation.accept(command.sequence, command.sourceRevision, edit)) {
+        val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
+        if (!operation.accept(command.sequence, command.sourceRevision, edit, speed)) {
             // Refresh may have published a new source while this command was in flight.
             send(session) {
                 put("phase", operation.phase.name.lowercase())
+                if (command.action in setOf("play", "seek", "edit")) {
+                    put("previewSequence", command.sequence)
+                    put("playing", sentenceRecorder.isPreviewPlaying)
+                }
                 put("timeline", buildJsonObject {
                     put("sourceRevision", operation.sourceRevision)
                     put("sourceStart", operation.source.start)
@@ -422,9 +431,16 @@ class AudioEditorController(
                 session.analysis?.cancel()
                 operation.pause(command.sequence)
             }
+            "speed" -> Unit
             "play", "seek" -> {
-                if (command.action == "play") operation.play(previewMode, command.cursor, command.sequence)
-                else operation.seek(previewMode, command.cursor, command.sequence)
+                if (command.action == "play") {
+                    operation.play(previewMode, command.cursor, command.sequence, speed)
+                } else if (!operation.seek(previewMode, command.cursor, command.sequence, speed)) {
+                    send(session) {
+                        put("previewSequence", command.sequence)
+                        put("playing", false)
+                    }
+                }
             }
             "save" -> {
                 session.analysis?.cancel()
@@ -547,7 +563,7 @@ class AudioEditorController(
         lastConfirmed = null
     }
 
-    private suspend fun encode(session: Session, edit: AudioEdit): File? {
+    private suspend fun encode(session: Session, edit: AudioEdit, speed: Float): File? {
         session.transferFailed = false
         var file: File? = null
         var transferred = false
@@ -556,7 +572,7 @@ class AudioEditorController(
                 sentenceAudioStaging.create().also { file = it }
             }
             withContext(Dispatchers.IO) {
-                val outcome = sentenceRecorder.export(edit, output, sampleRate = session.sampleRate, contextId = session.contextId)
+                val outcome = sentenceRecorder.export(edit, output, sampleRate = session.sampleRate, contextId = session.contextId, speed = speed)
                 if (outcome?.isQuiet == true) withContext(Dispatchers.Main) {
                     if (active === session) Toast.makeText(context, R.string.audio_editor_quiet_warning, Toast.LENGTH_SHORT).show()
                 }
@@ -593,7 +609,7 @@ class AudioEditorController(
                     onError = { failure ->
                         Log.w("AudioEditorController", "Audio preview failed: $failure")
                         failed()
-                    }, contextId = session.contextId, canStart = { request.isCurrent })
+                    }, contextId = session.contextId, speed = request.speed, canStart = { request.isCurrent })
                 message { put("playing", sentenceRecorder.isPreviewPlaying) }
             }
         } catch (cancelled: CancellationException) {

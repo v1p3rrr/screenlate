@@ -20,7 +20,7 @@ class AudioEditorOperationTest {
 
     @Test
     fun `first refinement applies once to an untouched matching source`() = runTest {
-        val operation = AudioEditorOperation(this, source, initial, opening = true) { null }
+        val operation = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
         try {
             assertThat(operation.ready(AudioRange(100, 1500), initial, commandSequence = 1)).isTrue()
             assertThat(operation.sequence).isEqualTo(1)
@@ -34,9 +34,9 @@ class AudioEditorOperationTest {
 
     @Test
     fun `delayed refinement cannot replace playback choice manual edits or a refreshed source`() = runTest {
-        val played = AudioEditorOperation(this, source, initial, opening = true) { null }
-        val edited = AudioEditorOperation(this, source, initial, opening = true) { null }
-        val refreshed = AudioEditorOperation(this, source, initial, opening = true) { null }
+        val played = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
+        val edited = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
+        val refreshed = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
         try {
             for (operation in listOf(played, edited, refreshed)) operation.ready(AudioRange(100, 1500), initial)
             assertThat(played.accept(1, 1, initial)).isTrue()
@@ -60,7 +60,7 @@ class AudioEditorOperationTest {
         val operation = AudioEditorOperation(this, source, initial, preview = {
             requests += it
             if (requests.size == 1) release.await()
-        }) { null }
+        }) { _, _ -> null }
         operation.play(PreviewMode.RESULT, 200, 1)
         runCurrent()
         val edited = AudioEdit(AudioRange(250, 900), listOf(AudioRange(300, 500)))
@@ -86,7 +86,7 @@ class AudioEditorOperationTest {
         val operation = AudioEditorOperation(this, source, initial, preview = {
             requests += it
             if (requests.size == 1) release.await()
-        }) { null }
+        }) { _, _ -> null }
         operation.play(PreviewMode.RESULT, 200, 1)
         runCurrent()
         operation.pause(2)
@@ -102,7 +102,7 @@ class AudioEditorOperationTest {
     @Test
     fun `opening cannot save or accept edits and duplicate Ready cannot replace user edits`() = runTest {
         var exports = 0
-        val operation = AudioEditorOperation(this, source, initial, opening = true) { exports++; null }
+        val operation = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> exports++; null }
         operation.save()
         runCurrent()
         assertThat(exports).isEqualTo(0)
@@ -119,7 +119,7 @@ class AudioEditorOperationTest {
     fun `double save exports once and keeps the operation open until export succeeds`() = runTest {
         val exported = CompletableDeferred<File?>()
         var calls = 0
-        val operation = AudioEditorOperation(this, source, initial) { calls++; exported.await() }
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> calls++; exported.await() }
         operation.save()
         operation.save()
         runCurrent()
@@ -137,11 +137,11 @@ class AudioEditorOperationTest {
     @Test
     fun `cancelled export cannot finish another operation and removes its late output`() = runTest {
         val exported = CompletableDeferred<File?>()
-        val old = AudioEditorOperation(this, source, initial) { withContext(NonCancellable) { exported.await() } }
+        val old = AudioEditorOperation(this, source, initial) { _, _ -> withContext(NonCancellable) { exported.await() } }
         old.save()
         runCurrent()
         old.cancel()
-        val next = AudioEditorOperation(this, source, initial) { error("No save requested") }
+        val next = AudioEditorOperation(this, source, initial) { _, _ -> error("No save requested") }
         val lateFile = File.createTempFile("editor-late", ".opus")
         try {
             exported.complete(lateFile)
@@ -157,7 +157,7 @@ class AudioEditorOperationTest {
     fun `failed export keeps edits and supports an explicit retry`() = runTest {
         var calls = 0
         val file = File.createTempFile("editor-retry", ".opus")
-        val operation = AudioEditorOperation(this, source, initial) { if (++calls == 1) null else file }
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> if (++calls == 1) null else file }
         try {
             val edit = AudioEdit(AudioRange(250, 900), listOf(AudioRange(300, 500)))
             assertThat(operation.accept(1, 0, edit)).isTrue()
@@ -174,7 +174,7 @@ class AudioEditorOperationTest {
 
     @Test
     fun `source revisions reject delayed edits and refresh preserves the accepted selection`() = runTest {
-        val operation = AudioEditorOperation(this, source, initial) { null }
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> null }
         val edit = AudioEdit(AudioRange(250, 850))
         assertThat(operation.accept(1, 0, edit)).isTrue()
         assertThat(operation.append(AudioRange(100, 1_500))).isTrue()
@@ -188,11 +188,54 @@ class AudioEditorOperationTest {
 
     @Test
     fun `invalid or out of source edits never become an implicit without audio result`() = runTest {
-        val operation = AudioEditorOperation(this, source, initial) { null }
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> null }
         assertThat(operation.accept(1, 0, AudioEdit(AudioRange(0, 200)))).isFalse()
         assertThat(operation.result.isCompleted).isFalse()
         assertThat(operation.edit).isEqualTo(initial)
         operation.withoutAudio()
         assertThat(operation.result.await()).isEqualTo(AudioEditorOperation.Result.WithoutAudio)
+    }
+
+    @Test
+    fun `speed changes pass to preview and export while rejecting unsupported values`() = runTest {
+        val exportedSpeeds = mutableListOf<Float>()
+        val previewSpeeds = mutableListOf<Float>()
+        val file = File.createTempFile("editor-speed", ".opus")
+        val operation = AudioEditorOperation(
+            this,
+            source,
+            initial,
+            preview = { if (it.edit != null) previewSpeeds += it.speed },
+        ) { _, speed ->
+            exportedSpeeds += speed
+            file
+        }
+        try {
+            assertThat(operation.accept(1, 0, initial, speed = 3.0f)).isFalse()
+            assertThat(operation.speed).isEqualTo(1.0f)
+            assertThat(operation.accept(1, 0, initial, speed = 1.5f)).isTrue()
+            assertThat(operation.editRevision).isEqualTo(0L)
+            assertThat(operation.speed).isEqualTo(1.5f)
+            operation.play(PreviewMode.RESULT, 200, 2, speed = 2.0f)
+            runCurrent()
+            assertThat(previewSpeeds).containsExactly(2.0f)
+            operation.save()
+            runCurrent()
+            assertThat(exportedSpeeds).containsExactly(2.0f)
+            assertThat(operation.result.await()).isEqualTo(AudioEditorOperation.Result.Audio(file, initial))
+        } finally {
+            file.delete()
+        }
+    }
+
+    @Test
+    fun `seek while paused returns false so controller can notify page that playback ended`() = runTest {
+        val operation = AudioEditorOperation(this, source, initial) { _, _ -> null }
+        assertThat(operation.seek(PreviewMode.RESULT, 250, 1, speed = 1.5f)).isFalse()
+        assertThat(operation.speed).isEqualTo(1.5f)
+        operation.play(PreviewMode.RESULT, 250, 2, speed = 1.5f)
+        assertThat(operation.seek(PreviewMode.RESULT, 300, 3, speed = 2.0f)).isTrue()
+        assertThat(operation.speed).isEqualTo(2.0f)
+        operation.cancel()
     }
 }

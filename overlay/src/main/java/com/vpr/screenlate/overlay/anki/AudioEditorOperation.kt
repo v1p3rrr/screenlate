@@ -2,6 +2,7 @@ package com.vpr.screenlate.overlay.anki
 
 import com.vpr.screenlate.core.media.AudioEdit
 import com.vpr.screenlate.core.media.AudioRange
+import com.vpr.screenlate.core.media.PlaybackSpeeds
 import com.vpr.screenlate.core.media.PreviewMode
 import java.io.File
 import java.util.concurrent.atomic.AtomicLong
@@ -26,7 +27,7 @@ internal class AudioEditorOperation(
     private val onChanged: () -> Unit = {},
     opening: Boolean = false,
     private val preview: suspend (Preview) -> Unit = {},
-    private val export: suspend (AudioEdit) -> File?,
+    private val export: suspend (AudioEdit, Float) -> File?,
 ) {
     enum class Phase { OPENING, EDITING, EXPORTING, FAILED, FINISHED }
 
@@ -41,6 +42,7 @@ internal class AudioEditorOperation(
         val edit: AudioEdit?,
         val mode: PreviewMode,
         val cursor: Long,
+        val speed: Float,
         val sequence: Long,
         private val current: () -> Boolean,
     ) {
@@ -66,27 +68,35 @@ internal class AudioEditorOperation(
         private set
     var edit = initial
         private set
+    var speed = PlaybackSpeeds.DEFAULT
+        private set
 
     init {
         require(contains(initial.selection))
         scope.launch { for (request in previews) if (request.isCurrent) preview(request) }
     }
 
-    fun play(mode: PreviewMode, cursor: Long, sequence: Long) {
+    fun play(mode: PreviewMode, cursor: Long, sequence: Long, speed: Float = this.speed) {
         if (phase != Phase.EDITING && phase != Phase.FAILED) return
+        val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return
+        this.speed = resolvedSpeed
         wantsPlayback = true
-        enqueuePreview(edit, mode, cursor, sequence)
+        enqueuePreview(edit, mode, cursor, resolvedSpeed, sequence)
     }
 
-    fun seek(mode: PreviewMode, cursor: Long, sequence: Long) {
-        if (wantsPlayback) play(mode, cursor, sequence)
+    fun seek(mode: PreviewMode, cursor: Long, sequence: Long, speed: Float = this.speed): Boolean {
+        val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return false
+        this.speed = resolvedSpeed
+        if (!wantsPlayback) return false
+        play(mode, cursor, sequence, resolvedSpeed)
+        return true
     }
 
     fun pause(sequence: Long) {
         if (sequence < this.sequence || phase == Phase.FINISHED) return
         this.sequence = sequence
         wantsPlayback = false
-        enqueuePreview(null, PreviewMode.RESULT, 0, sequence)
+        enqueuePreview(null, PreviewMode.RESULT, 0, speed, sequence)
     }
 
     fun previewFinished(request: Preview): Boolean {
@@ -95,18 +105,25 @@ internal class AudioEditorOperation(
         return true
     }
 
-    private fun enqueuePreview(edit: AudioEdit?, mode: PreviewMode, cursor: Long, sequence: Long) {
+    private fun enqueuePreview(edit: AudioEdit?, mode: PreviewMode, cursor: Long, speed: Float, sequence: Long) {
         val generation = previewGeneration.incrementAndGet()
-        previews.trySend(Preview(edit, mode, cursor, sequence) {
+        previews.trySend(Preview(edit, mode, cursor, speed, sequence) {
             job.isActive && previewGeneration.get() == generation
         })
     }
 
-    fun accept(sequence: Long, sourceRevision: Long, edit: AudioEdit): Boolean {
+    fun accept(
+        sequence: Long,
+        sourceRevision: Long,
+        edit: AudioEdit,
+        speed: Float = this.speed,
+    ): Boolean {
+        val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return false
         if (phase == Phase.FINISHED || phase == Phase.EXPORTING || phase == Phase.OPENING || sequence <= this.sequence ||
             sourceRevision != this.sourceRevision || !contains(edit.selection)
         ) return false
         this.sequence = sequence
+        this.speed = resolvedSpeed
         if (this.edit != edit) {
             this.edit = edit
             editRevision++
@@ -151,6 +168,7 @@ internal class AudioEditorOperation(
     fun save() {
         if (phase == Phase.OPENING || phase == Phase.EXPORTING || phase == Phase.FINISHED || edit.outputFrames <= 0) return
         val confirmed = edit
+        val confirmedSpeed = speed
         pause(sequence)
         phase = Phase.EXPORTING
         onChanged()
@@ -158,7 +176,7 @@ internal class AudioEditorOperation(
             var file: File? = null
             var transferred = false
             try {
-                file = export(confirmed)
+                file = export(confirmed, confirmedSpeed)
                 if (phase == Phase.FINISHED) return@launch
                 if (file == null) {
                     phase = Phase.FAILED

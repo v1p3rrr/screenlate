@@ -211,4 +211,5 @@
     <string name="audio_editor_retry">फिर से कोशिश करें</string>
     <string name="anki_sentence_fields_preserved">वाक्य के ऑडियो वाले फ़ील्ड, उनके टेक्स्ट सहित, बिना बदलाव के रखे गए हैं।</string>
     <string name="overlay_recording_start_failed">वाक्य की ऑडियो रिकॉर्डिंग शुरू नहीं हो सकी। फिर से कोशिश करें।</string>
+    <string name="audio_editor_speed">प्लेबैक गति</string>
 </resources>

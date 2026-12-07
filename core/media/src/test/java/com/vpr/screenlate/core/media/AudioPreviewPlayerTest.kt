@@ -465,4 +465,120 @@ class AudioPreviewPlayerTest {
             history.close()
         }
     }
+
+    @Test
+    fun `result speed scales output length and tracks progress while original keeps 1x`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 48_000, maxBytes = 1_000_000, maxFiles = 100)
+        val totalFrames = 48_000 // 1 s @ 48 kHz
+        val data = ByteArray(totalFrames * 2)
+        for (i in 0 until totalFrames) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 220.0 * i / 48_000.0) * 10_000).toInt().toShort()
+            data[i * 2] = (s.toInt() and 0xFF).toByte()
+            data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
+        }
+        history.append(data)
+        history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), exclusions = listOf(AudioRange(16_000, 24_000)))
+        // Kept frames = 40,000. At 2.0x -> ~20,000 frames; Original at 1.0x -> 48,000 frames.
+        val fastSink = FakeAudioSink()
+        val origSink = FakeAudioSink()
+        var currentSink = fastSink
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = 48_000,
+            sinkFactory = { currentSink },
+        )
+        try {
+            val progressFrames = mutableListOf<Long>()
+            val doneFast = CountDownLatch(1)
+            player.play(
+                edit,
+                mode = PreviewMode.RESULT,
+                speed = 2.0f,
+                onProgress = { progressFrames += it },
+                onComplete = { doneFast.countDown() },
+            )
+            assertTrue(doneFast.await(3, TimeUnit.SECONDS))
+            val fastFrames = fastSink.output.size() / 2
+            assertTrue("Expected ~20k frames at 2.0x, got $fastFrames", fastFrames in 19_000..21_000)
+            assertTrue(progressFrames.isNotEmpty())
+            assertEquals(totalFrames.toLong(), progressFrames.last())
+
+            currentSink = origSink
+            val doneOrig = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.ORIGINAL, speed = 2.0f, onComplete = { doneOrig.countDown() })
+            assertTrue(doneOrig.await(3, TimeUnit.SECONDS))
+            assertEquals(totalFrames, origSink.output.size() / 2)
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
+
+    @Test
+    fun `seek without explicit speed retains speed from preceding seek`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 48_000, maxBytes = 1_000_000, maxFiles = 100)
+        val totalFrames = 48_000
+        val data = ByteArray(totalFrames * 2)
+        for (i in 0 until totalFrames) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 220.0 * i / 48_000.0) * 10_000).toInt().toShort()
+            data[i * 2] = (s.toInt() and 0xFF).toByte()
+            data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
+        }
+        history.append(data)
+        history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()))
+        val sink0Started = CountDownLatch(1)
+        val sink0Release = CountDownLatch(1)
+        val sink1Started = CountDownLatch(1)
+        val sink1Release = CountDownLatch(1)
+        val finalSink = FakeAudioSink()
+        val sinkIndex = AtomicInteger()
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = 48_000,
+            sinkFactory = {
+                when (sinkIndex.getAndIncrement()) {
+                    0 -> object : FakeAudioSink() {
+                        override fun write(buffer: ByteArray, offset: Int, size: Int): Int {
+                            sink0Started.countDown()
+                            sink0Release.await(3, TimeUnit.SECONDS)
+                            return super.write(buffer, offset, size)
+                        }
+                        override fun stop() { super.stop(); sink0Release.countDown() }
+                        override fun close() { super.close(); sink0Release.countDown() }
+                    }
+                    1 -> object : FakeAudioSink() {
+                        override fun write(buffer: ByteArray, offset: Int, size: Int): Int {
+                            sink1Started.countDown()
+                            sink1Release.await(3, TimeUnit.SECONDS)
+                            return super.write(buffer, offset, size)
+                        }
+                        override fun stop() { super.stop(); sink1Release.countDown() }
+                        override fun close() { super.close(); sink1Release.countDown() }
+                    }
+                    else -> finalSink
+                }
+            },
+        )
+        try {
+            val done = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.RESULT, speed = 1.0f, onComplete = { done.countDown() })
+            assertTrue(sink0Started.await(3, TimeUnit.SECONDS))
+            // First seek switches to 2.0x; second seek omits speed and must retain 2.0x rather than 1.0x.
+            player.seek(0L, edit = edit, mode = PreviewMode.RESULT, speed = 2.0f)
+            assertTrue(sink1Started.await(3, TimeUnit.SECONDS))
+            player.seek(24_000L)
+            assertTrue(done.await(3, TimeUnit.SECONDS))
+            val outFrames = finalSink.output.size() / 2
+            assertTrue("Expected ~12k frames from frame 24k at 2.0x, got $outFrames", outFrames in 10_000..14_000)
+        } finally {
+            sink0Release.countDown()
+            sink1Release.countDown()
+            player.close()
+            history.close()
+        }
+    }
 }

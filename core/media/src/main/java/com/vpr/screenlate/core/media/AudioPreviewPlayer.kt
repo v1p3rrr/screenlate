@@ -63,14 +63,18 @@ internal class AudioPreviewPlayer(
         mode: PreviewMode = PreviewMode.RESULT,
         startFrame: Long? = null,
         normalize: Boolean = false,
+        speed: Float = PlaybackSpeeds.DEFAULT,
         onProgress: ((Long) -> Unit)? = null,
         onComplete: (() -> Unit)? = null,
         onError: ((PreviewFailure) -> Unit)? = null,
         canStart: () -> Boolean = { true },
     ) = commands.withLock {
+        require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $speed"
+        }
         if (!canStart()) return@withLock
         val token = generation.incrementAndGet()
-        val request = Request(edit, mode, normalize, onProgress, onComplete, onError, canStart)
+        val request = Request(edit, mode, normalize, speed, onProgress, onComplete, onError, canStart)
         lastRequest = request
         if (!retire()) {
             deliver(token) { if (canStart()) onError?.invoke(PreviewFailure.OUTPUT_BUSY) }
@@ -102,16 +106,29 @@ internal class AudioPreviewPlayer(
         edit: AudioEdit? = null,
         mode: PreviewMode = PreviewMode.RESULT,
         normalize: Boolean? = null,
+        speed: Float? = null,
     ) = commands.withLock {
         val request = lastRequest
         val effectiveEdit = edit ?: request?.edit
         val effectiveMode = if (edit != null) mode else request?.mode ?: mode
         val effectiveNormalize = normalize ?: request?.normalize ?: false
+        val effectiveSpeed = speed ?: request?.speed ?: PlaybackSpeeds.DEFAULT
+        require(effectiveSpeed.isFinite() && effectiveSpeed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
+            "Unsupported playback speed: $effectiveSpeed"
+        }
         val target = effectiveEdit?.let { resolveStart(it, effectiveMode, frame) } ?: frame
         if (isPlaying && effectiveEdit != null) {
-            play(effectiveEdit, effectiveMode, target, effectiveNormalize, request?.progress,
+            play(effectiveEdit, effectiveMode, target, effectiveNormalize, effectiveSpeed, request?.progress,
                 request?.complete, request?.error, request?.canStart ?: { true })
         } else {
+            if (request != null) {
+                lastRequest = request.copy(
+                    edit = effectiveEdit ?: request.edit,
+                    mode = effectiveMode,
+                    normalize = effectiveNormalize,
+                    speed = effectiveSpeed,
+                )
+            }
             generation.incrementAndGet()
             retire()
             position.set(target)
@@ -150,7 +167,9 @@ internal class AudioPreviewPlayer(
         var failure: PreviewFailure? = null
         try {
             val edit = run.request.edit
-            val normalizeGain = if (run.request.mode == PreviewMode.RESULT && run.request.normalize) {
+            val isOriginal = run.request.mode == PreviewMode.ORIGINAL
+            val effectiveSpeed = if (isOriginal) PlaybackSpeeds.DEFAULT else run.request.speed
+            val normalizeGain = if (!isOriginal && run.request.normalize) {
                 analyzeEditGain(run)
             } else null
             val sink = sinkFactory()
@@ -159,21 +178,43 @@ internal class AudioPreviewPlayer(
                 if (run.isCurrent) sink.play()
             }
             if (!run.isCurrent) return
-            val ranges = if (run.request.mode == PreviewMode.ORIGINAL) {
+            val ranges = if (isOriginal) {
                 listOf(AudioRange(run.start, edit.selection.endExclusive))
             } else edit.kept.mapNotNull { it.intersect(AudioRange(run.start, edit.selection.endExclusive)) }
-            val buffer = ByteArray(4096)
+            val resultStart = if (isOriginal) 0L else edit.resultOffset(run.start)
+            val totalInputFrames = ranges.sumOf { it.frames }
+            val stretcher = if (PlaybackSpeeds.isIdentity(effectiveSpeed)) null else SonicTimeStretcher(sampleRate, effectiveSpeed)
+            val checkpoints = if (stretcher != null) mutableListOf(longArrayOf(0L, 0L)) else null
+            val readBuffer = ByteArray(4096)
+            val outBuffer = if (stretcher != null) ByteArray(8192) else readBuffer
             var writtenFrames = 0L
             var lastHead = 0L
             var lastAdvance = nowNanos()
             var lastReport = 0L
+            var checkpointIndex = 0
+
+            fun mapSourceFrame(head: Long): Long {
+                if (isOriginal) return run.start + head
+                val map = checkpoints ?: return edit.sourceFrame(resultStart + head)
+                while (checkpointIndex + 1 < map.size && map[checkpointIndex + 1][0] <= head) {
+                    checkpointIndex++
+                }
+                val startPoint = map[checkpointIndex]
+                val mappedInput = if (checkpointIndex + 1 < map.size) {
+                    val endPoint = map[checkpointIndex + 1]
+                    val outSpan = maxOf(1L, endPoint[0] - startPoint[0])
+                    startPoint[1] + ((head - startPoint[0]) * (endPoint[1] - startPoint[1])) / outSpan
+                } else {
+                    startPoint[1]
+                }
+                return edit.sourceFrame((resultStart + mappedInput).coerceIn(resultStart, edit.outputFrames))
+            }
 
             fun updatePosition() {
                 val head = sink.playedFrames.coerceIn(0, writtenFrames)
                 val now = nowNanos()
                 if (head > lastHead) { lastHead = head; lastAdvance = now }
-                val sourceFrame = if (run.request.mode == PreviewMode.ORIGINAL) run.start + head
-                    else edit.sourceFrame(edit.resultOffset(run.start) + head)
+                val sourceFrame = mapSourceFrame(head)
                 synchronized(state) {
                     if (active === run && run.isCurrent) position.set(sourceFrame)
                 }
@@ -192,25 +233,53 @@ internal class AudioPreviewPlayer(
                 sink.awaitProgress(50)
             }
 
+            fun writeOutputChunk(bytes: ByteArray, count: Int, consumedInputEnd: Long) {
+                if (count <= 0) return
+                if (checkpoints != null) {
+                    val last = checkpoints.last()
+                    val endOut = writtenFrames + count / 2
+                    val clampedIn = consumedInputEnd.coerceIn(last[1], totalInputFrames)
+                    if (endOut > last[0]) checkpoints += longArrayOf(endOut, clampedIn)
+                }
+                if (normalizeGain != null) {
+                    AudioNormalizer.applyPcm16(bytes, 0, count, normalizeGain)
+                }
+                var offset = 0
+                while (offset < count && run.isCurrent) {
+                    val accepted = sink.write(bytes, offset, count - offset)
+                    if (accepted < 0 || accepted > count - offset || accepted % 2 != 0) {
+                        throw PlaybackException(PreviewFailure.OUTPUT_FAILED)
+                    }
+                    if (accepted == 0) {
+                        waitForOutput()
+                    } else {
+                        offset += accepted
+                        writtenFrames += accepted / 2
+                        updatePosition()
+                    }
+                }
+            }
+
             for (range in ranges) {
-                readRange(run, range, buffer) { count ->
-                    if (normalizeGain != null) {
-                        AudioNormalizer.applyPcm16(buffer, 0, count, normalizeGain)
-                    }
-                    var offset = 0
-                    while (offset < count && run.isCurrent) {
-                        val accepted = sink.write(buffer, offset, count - offset)
-                        if (accepted < 0 || accepted > count - offset || accepted % 2 != 0) {
-                            throw PlaybackException(PreviewFailure.OUTPUT_FAILED)
-                        }
-                        if (accepted == 0) {
-                            waitForOutput()
-                        } else {
-                            offset += accepted
-                            writtenFrames += accepted / 2
-                            updatePosition()
+                readRange(run, range, readBuffer) { count ->
+                    if (stretcher == null) {
+                        writeOutputChunk(readBuffer, count, 0L)
+                    } else {
+                        stretcher.queueBytes(readBuffer, 0, count)
+                        while (run.isCurrent) {
+                            val outBytes = stretcher.readBytes(outBuffer, 0, outBuffer.size)
+                            if (outBytes == 0) break
+                            writeOutputChunk(outBuffer, outBytes, stretcher.consumedInputFrames)
                         }
                     }
+                }
+            }
+            if (stretcher != null && run.isCurrent) {
+                stretcher.flush()
+                while (run.isCurrent) {
+                    val outBytes = stretcher.readBytes(outBuffer, 0, outBuffer.size)
+                    if (outBytes == 0) break
+                    writeOutputChunk(outBuffer, outBytes, totalInputFrames)
                 }
             }
             var inputFinished = false
@@ -325,6 +394,7 @@ internal class AudioPreviewPlayer(
 
     private data class Request(
         val edit: AudioEdit, val mode: PreviewMode, val normalize: Boolean,
+        val speed: Float,
         val progress: ((Long) -> Unit)?, val complete: (() -> Unit)?, val error: ((PreviewFailure) -> Unit)?,
         val canStart: () -> Boolean,
     )
