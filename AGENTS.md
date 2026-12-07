@@ -50,6 +50,7 @@ Read linked notes only when relevant to the current task. If the index is absent
 - Privacy: logs never contain recognized text, looked-up words, note contents, or URLs carrying terms (redact them).
 - The owner's Anki data is off limits: never sync, and never add to or change their AnkiWeb collection. The emulator's AnkiDroid is a local collection without an account; the owner's backup is in `testdata/anki-backup/`.
 - `testdata/` holds local test material (OCR screenshots, dictionaries, the Anki backup). It stays out of git; check `.gitignore` before adding a new folder there.
+- `local-notes/` (gitignored) holds owner-only working notes, feasibility memos, and research artifacts that should not be tracked in the repository; non-sensitive technical notes belong in `ai/notes/` or `testdata/local-research/`. Never copy or link contents from `local-notes/` into tracked files or commits.
 - New logic comes with unit tests, including the page scripts (`note.js`, `anki.js`, `popup.js`) once their test setup exists.
 
 ## Architecture rules

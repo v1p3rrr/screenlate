@@ -17,6 +17,9 @@ local.properties
 # Local research reports and source comparisons.
 /testdata/local-research/
 
+# Local notes and private artifacts kept out of git.
+/local-notes/
+
 # Release signing secrets.
 keystore.properties
 *.jks
