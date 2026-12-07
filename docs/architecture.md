@@ -242,6 +242,9 @@ interactive waveform with selection handles, two-stage manual/detected cut draft
 longer than 2 s into interactive seams in Result mode (mapping playhead, overview viewport, handles, and
 segmented detail waveform requests), midpoint-anchored two-finger pinch zoom (superseding active boundary,
 cut-edge, or playhead drags), leading-quiet detection, and timeline refresh while preserving current zoom.
+Trim and cut edge drags keep their starting coordinate map and publish the edit on release. Pinching
+rolls back the in-progress drag and keeps any pending initial refinement. Refresh only appends frames,
+so drafts stay in place and commands in flight can still use their existing source coordinates.
 A bounded amplitude pyramid keeps overview and zoomed detail in source coordinates, extending only for
 newly shown PCM and returning per-segment peaks when seams split the viewport. A conflated viewport mailbox
 and request/source identities discard obsolete detail; PCM stays outside the page bridge. Recording/allowance
