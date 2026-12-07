@@ -246,6 +246,14 @@
     inset: -4px -15px;
 }
 
+#sl-start::after {
+    right: 0;
+}
+
+#sl-end::after {
+    left: 0;
+}
+
 .sl-cut-handles {
     position: absolute;
     top: 0;
@@ -680,6 +688,12 @@
     font-variant-numeric: tabular-nums;
     text-align: left;
     cursor: pointer;
+}
+
+#sl-speed-label,
+.sl-speed-option > span:first-child {
+    direction: ltr;
+    unicode-bidi: isolate;
 }
 
 .sl-editor[dir="rtl"] .sl-speed-option {

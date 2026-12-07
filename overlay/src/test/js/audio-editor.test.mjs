@@ -976,15 +976,20 @@ test('speed change restarts active Result preview, keeps active Original uninter
     assert.equal(AudioEditor.state.playing, true);
     tap(speedBtn);
     tap(menu.querySelector('[data-speed="1.5"]'));
-    assert.equal(sent.at(-1).action, 'seek');
-    assert.equal(sent.at(-1).speed, 1.5);
+    const change = sent.at(-1);
+    assert.equal(change.action, 'speed');
+    assert.equal(change.restartPreview, true);
+    assert.equal(change.speed, 1.5);
     assert.equal(sent.at(-1).mode, 'result');
+    AudioEditor.receive({ operation: 'speed-live', previewSequence: change.sequence, cursor: 12000 });
+    assert.equal(AudioEditor.state.cursor, 12000);
 
-    // Switch to Original while playing -> selecting 0.75 sends 'speed' (not 'seek'), keeping Original at 1x
+    // Original keeps playing at unity speed.
     tap(page.document.getElementById('sl-mode-original'));
     tap(speedBtn);
     tap(menu.querySelector('[data-speed="0.75"]'));
     assert.equal(sent.at(-1).action, 'speed');
+    assert.equal(sent.at(-1).restartPreview, false);
     assert.equal(sent.at(-1).speed, 0.75);
     assert.equal(sent.at(-1).mode, 'original');
     assert.equal(page.document.getElementById('sl-length-label').textContent, '0:13');
@@ -1124,6 +1129,110 @@ function dispatchTouch(el, type, touches) {
     el.dispatchEvent(event);
     return event;
 }
+
+test('trim stays under the pointer when crossing the collapse threshold of a long cut', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const { wave } = mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'stable-trim', sampleRate: 1000, totalFrames: 20000,
+        selection: [1000, 19000], cuts: [[2000, 10000]],
+    });
+    const seam = page.document.querySelector('.sl-cut-seam');
+    const x = parseFloat(seam.style.left) + 22;
+    const handle = page.document.getElementById('sl-start');
+    dispatchPointer(handle, 'pointerdown', parseFloat(handle.style.left) * wave.clientWidth / 100);
+    dispatchPointer(handle, 'pointermove', x);
+    const a = AudioEditor.state.a;
+    assert.ok(a > 8000 && a < 10000);
+    dispatchPointer(handle, 'pointermove', x);
+    assert.equal(AudioEditor.state.a, a);
+    assert.equal(handle.hidden, false);
+    assert.equal(sent.filter(command => command.action === 'edit').length, 0);
+    dispatchPointer(handle, 'pointerup', x);
+    assert.deepEqual(sent.filter(command => command.action === 'edit').map(command => command.selection), [[Math.round(a), 19000]]);
+    AudioEditor.close();
+});
+
+test('dragging a cut edge across another cut does not expand that seam before release', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'stable-cut', sampleRate: 1000, totalFrames: 20000,
+        selection: [1000, 19000], cuts: [[2000, 5000], [7000, 10000]],
+    });
+    tap(page.document.querySelector('[data-select-cut="1"]'));
+    const edge = page.document.querySelector('[data-cut-edge="0"]');
+    const x = parseFloat(page.document.querySelector('.sl-cut-seam').style.left) + 20;
+    dispatchPointer(edge, 'pointerdown', parseFloat(edge.style.left) * 3);
+    dispatchPointer(edge, 'pointermove', x);
+    const moved = AudioEditor.state.cuts[1][0];
+    assert.ok(moved > 2000 && moved < 5000);
+    dispatchPointer(edge, 'pointermove', x);
+    assert.equal(AudioEditor.state.cuts[1][0], moved);
+    assert.ok(page.document.querySelector('.sl-cut-seam'));
+    dispatchPointer(edge, 'pointerup', x);
+    assert.equal(JSON.stringify(AudioEditor.state.cuts), '[[2000,10000]]');
+    AudioEditor.close();
+});
+
+test('a refinement received during a trim drag still applies when a pinch cancels the drag', () => {
+    const { waveWrap } = mockWaveGeometry();
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({ operation: 'cancel-trim', sampleRate: 1000, totalFrames: 20000, selection: [2000, 18000] });
+    AudioEditor.receive({ operation: 'cancel-trim', ready: true, token: 1 });
+    const handle = page.document.getElementById('sl-start');
+    const initialSequence = AudioEditor.state.initialSequence;
+    dispatchPointer(handle, 'pointerdown', 30);
+    dispatchPointer(handle, 'pointermove', 60);
+    assert.ok(AudioEditor.state.a > 3000);
+    AudioEditor.receive({ operation: 'cancel-trim', initialSequence, initialSelection: [3000, 18000] });
+    assert.ok(AudioEditor.state.a > 3000);
+    dispatchTouch(waveWrap, 'touchstart', [{ id: 1, x: 60 }, { id: 2, x: 200 }]);
+    assert.equal(AudioEditor.state.a, 3000);
+    assert.equal(AudioEditor.state.dirty, false);
+    assert.equal(sent.filter(command => command.action === 'edit').length, 0);
+    dispatchTouch(waveWrap, 'touchend', []);
+    AudioEditor.close();
+});
+
+test('refresh extends the source at the current scale and an existing cut does not discard the draft', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'refresh-zoom', sampleRate: 1000, totalFrames: 20000,
+        selection: [1000, 19000], cuts: [[3000, 13000]],
+    });
+    const seam = () => page.document.querySelector('.sl-cut-seam');
+    const seamLeft = parseFloat(seam().style.left);
+    AudioEditor.receive({ operation: 'refresh-zoom', timeline: { sourceRevision: 1, sourceStart: 0, sourceEnd: 30000 } });
+    assert.equal(parseFloat(seam().style.left), seamLeft);
+    AudioEditor.updateCursor(4000);
+    tap(page.document.getElementById('sl-action-cut'));
+    const draft = JSON.stringify(AudioEditor.state.suggestions);
+    const [start, end] = AudioEditor.state.suggestions[0];
+    assert.ok(end <= 3000 || start >= 13000);
+    tap(page.document.querySelector('[data-select-cut="0"]'));
+    assert.equal(JSON.stringify(AudioEditor.state.suggestions), draft);
+    assert.equal(AudioEditor.state.activeSuggestion, -1);
+    AudioEditor.close();
+});
+
+test('applying a draft entirely inside an existing cut creates no undo entry', () => {
+    mockWaveGeometry();
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({
+        operation: 'noop-cut', sampleRate: 1000, totalFrames: 20000,
+        selection: [1000, 19000], cuts: [[3000, 13000]],
+    });
+    tap(page.document.getElementById('sl-action-silence'));
+    AudioEditor.setSilenceProposals(sent.find(command => command.action === 'silence').request, [[4000, 5000]]);
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.equal(AudioEditor.state.suggestions.length, 0);
+    assert.equal(AudioEditor.state.dirty, false);
+    assert.equal(page.document.getElementById('sl-action-undo').getAttribute('aria-disabled'), 'true');
+    AudioEditor.close();
+});
 
 test('zoom and viewport stay fixed across Cut, Find silence, Apply, and offscreen cut selection only pans', () => {
     const sent = [];
@@ -1297,10 +1406,11 @@ test('exclusions over 2s collapse into interactive seams, expand on tap, and map
     assert.equal(AudioEditor.state.mode, 'result');
     assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 1);
 
-    // Tapping the collapsed seam opens activeCut cleanly with Apply bar, then Apply collapses it back.
+    // A real press and release keep the seam button attached until the click.
     const seamEl = page.document.querySelector('#sl-cut-seams .sl-cut-seam');
-    dispatchTouch(waveWrap, 'touchstart', [{ id: 1, x: seamLeftPx + 5 }]);
-    dispatchTouch(waveWrap, 'touchend', []);
+    dispatchPointer(seamEl, 'pointerdown', seamLeftPx + 5);
+    dispatchPointer(seamEl, 'pointerup', seamLeftPx + 5);
+    assert.equal(seamEl.isConnected, true);
     tap(seamEl);
     assert.equal(AudioEditor.state.activeCut, 0);
     assert.equal(page.document.getElementById('sl-suggestions').hidden, false);
@@ -1324,9 +1434,9 @@ test('exclusions over 2s collapse into interactive seams, expand on tap, and map
     assert.equal(AudioEditor.state.width, 20000);
     tap(page.document.getElementById('sl-mode-result'));
     assert.equal(AudioEditor.state.width, 20000);
-    // Tapping collapsed seam expands linearly at 20000 without staying artificially shrunk.
+    // Expanding a seam preserves the previous effective zoom.
     tap(page.document.querySelector('#sl-cut-seams .sl-cut-seam'));
-    assert.equal(AudioEditor.state.width, 20000);
+    assert.ok(Math.abs(AudioEditor.state.width - 10000 * 300 / (300 - 26)) < 1);
     assert.equal(AudioEditor.state.activeCut, 0);
 });
 
@@ -1371,6 +1481,7 @@ test('two-finger pinch anchors frame at midpoint, enforces 1s floor, and cancels
     const startHandle = page.document.getElementById('sl-start');
     const aPx = (initialA - AudioEditor.state.view) / AudioEditor.state.width * 300;
     dispatchPointer(startHandle, 'pointerdown', aPx, 1);
+    const sentBeforeDrag = sent.length;
     dispatchPointer(startHandle, 'pointermove', aPx + 60, 1);
     assert.ok(AudioEditor.state.a > initialA);
 
@@ -1379,6 +1490,7 @@ test('two-finger pinch anchors frame at midpoint, enforces 1s floor, and cancels
     assert.equal(AudioEditor.state.a, initialA);
     assert.equal(AudioEditor.state.dirty, false);
     assert.equal(undoBtn.getAttribute('aria-disabled'), 'true');
+    assert.equal(sent.slice(sentBeforeDrag).some(command => command.action === 'edit'), false);
 
     // Subsequent pointer pinch changes zoom while #sl-start remains rolled back.
     const widthAtCancel = AudioEditor.state.width;
