@@ -246,4 +246,30 @@ class DownloadRoutingTest {
         assertThat(routes[0].url).isEqualTo(entry.downloadUrl)
         assertThat(routes[0].indexUrl).isEqualTo(entry.indexUrl)
     }
+
+    @Test
+    fun `locked route keeps update on original or mirror regardless of preference toggle`() {
+        val entry = mirroredEntry()
+        val lockedOriginal = planDownloadRoutes(
+            entry = entry,
+            fallbackUrl = entry.downloadUrl,
+            fallbackIndexUrl = entry.indexUrl,
+            preference = DownloadSourcePreference.SCREENLATE_FIRST,
+            preferredRoute = DownloadRouteKind.ORIGINAL,
+            lockRoute = true,
+        )
+        assertThat(lockedOriginal.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL)
+        assertThat(lockedOriginal[0].indexUrl).isEqualTo(entry.indexUrl)
+
+        val lockedMirror = planDownloadRoutes(
+            entry = entry,
+            fallbackUrl = entry.mirrorUrl!!,
+            fallbackIndexUrl = entry.mirrorIndexUrl,
+            preference = DownloadSourcePreference.ORIGINAL_FIRST,
+            preferredRoute = DownloadRouteKind.MIRROR,
+            lockRoute = true,
+        )
+        assertThat(lockedMirror.map { it.kind }).containsExactly(DownloadRouteKind.MIRROR)
+        assertThat(lockedMirror[0].indexUrl).isEqualTo(entry.mirrorIndexUrl)
+    }
 }

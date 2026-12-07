@@ -173,6 +173,8 @@ internal object RevisionOrder {
  *   explicit [requiredRevision]).
  * - In [DownloadSourcePreference.SCREENLATE_FIRST]: when [entry] has a mirror, try only the Screenlate mirror route;
  *   otherwise try only the original route.
+ * - When [lockRoute] is true and [preferredRoute] is set (updating an existing dictionary installed from that source),
+ *   keep that route exclusively instead of letting [preference] switch between original and mirror.
  */
 internal fun planDownloadRoutes(
     entry: CatalogEntry?,
@@ -183,6 +185,7 @@ internal fun planDownloadRoutes(
     pinnedSize: Long? = null,
     preferredRoute: DownloadRouteKind? = null,
     requiredRevision: String? = null,
+    lockRoute: Boolean = false,
 ): List<DownloadRoute> {
     val mirrorRoute = entry?.takeIf { it.hasMirror }?.let { mirrorRouteOf(it, requiredRevision) }
     val originFallbackUrl = if (entry != null && (preferredRoute == DownloadRouteKind.MIRROR || fallbackUrl == entry.mirrorUrl)) {
@@ -214,7 +217,7 @@ internal fun planDownloadRoutes(
     )
 
     if (preferredRoute == DownloadRouteKind.MIRROR) {
-        if (preference == DownloadSourcePreference.ORIGINAL_FIRST && entry != null) {
+        if (!lockRoute && preference == DownloadSourcePreference.ORIGINAL_FIRST && entry != null) {
             return listOfNotNull(originalRoute, mirrorRoute)
         }
         if (mirrorRoute != null) return listOf(mirrorRoute)
@@ -232,6 +235,7 @@ internal fun planDownloadRoutes(
     }
 
     if (preferredRoute == DownloadRouteKind.ORIGINAL) {
+        if (lockRoute) return listOf(originalRoute)
         if (preference == DownloadSourcePreference.SCREENLATE_FIRST && mirrorRoute != null) {
             return listOf(mirrorRoute)
         }

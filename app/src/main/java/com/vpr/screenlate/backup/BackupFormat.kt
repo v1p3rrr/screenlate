@@ -16,6 +16,7 @@ import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.ocr.model.OcrModelChoices
 import com.vpr.screenlate.core.translate.TranslationSettingsRepository
+import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryKind
 import com.vpr.screenlate.dictionary.api.registry.dictionaryKey
@@ -301,6 +302,7 @@ data class BackupDictionary(
     val attribution: String? = null,
     val bundled: Boolean = false,
     val importedAt: Long = 0,
+    val installRoute: String? = null,
     val files: Boolean = false,
     val bytes: Long = 0,
 ) {
@@ -329,6 +331,7 @@ data class BackupDictionary(
         attribution = attribution,
         bundled = bundled,
         importedAt = importedAt,
+        installRoute = installRoute?.let { raw -> DownloadRouteKind.entries.firstOrNull { it.name == raw } },
     )
 
     companion object {
@@ -355,6 +358,7 @@ data class BackupDictionary(
             attribution = entity.attribution,
             bundled = entity.bundled,
             importedAt = entity.importedAt,
+            installRoute = entity.installRoute?.name,
             files = files,
             bytes = bytes,
         )

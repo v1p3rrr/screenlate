@@ -102,8 +102,22 @@ internal object RoutedUpdateChecker {
         preference: DownloadSourcePreference,
     ): DictionaryUpdate? {
         if (outdated && entry != null && entry.isPinnedBuild) {
-            return checkPinnedBuild(dictionary, entry, httpClient, preference)
+            return checkPinnedBuild(dictionary, entry)
         }
+        return when (dictionary.installRoute) {
+            DownloadRouteKind.ORIGINAL -> checkOriginal(dictionary, entry, outdated, httpClient)?.update
+            DownloadRouteKind.MIRROR -> if (entry?.hasMirror == true) checkMirror(dictionary, entry, outdated, httpClient)?.update else null
+            null -> checkByPreference(dictionary, entry, outdated, httpClient, preference)
+        }
+    }
+
+    private suspend fun checkByPreference(
+        dictionary: DictionaryEntity,
+        entry: CatalogEntry?,
+        outdated: Boolean,
+        httpClient: OkHttpClient,
+        preference: DownloadSourcePreference,
+    ): DictionaryUpdate? {
         if (preference == DownloadSourcePreference.SCREENLATE_FIRST && entry?.hasMirror == true) {
             return checkMirror(dictionary, entry, outdated, httpClient)?.update
         }
@@ -115,47 +129,8 @@ internal object RoutedUpdateChecker {
         return null
     }
 
-    private suspend fun checkPinnedBuild(
-        dictionary: DictionaryEntity,
-        entry: CatalogEntry,
-        httpClient: OkHttpClient,
-        preference: DownloadSourcePreference,
-    ): DictionaryUpdate? {
-        if (preference == DownloadSourcePreference.SCREENLATE_FIRST && entry.hasMirror) {
-            val mirrorIndexUrl = entry.mirrorIndexUrl
-            if (!mirrorIndexUrl.isNullOrBlank()) {
-                return checkIndex(
-                    dictionary = dictionary,
-                    entry = entry,
-                    route = DownloadRouteKind.MIRROR,
-                    indexUrl = mirrorIndexUrl,
-                    fallbackDownloadUrl = entry.mirrorUrl,
-                    outdated = false,
-                    opaqueAssumedNewer = true,
-                    strictMirrorHost = true,
-                    pinnedSha256 = entry.mirrorSha256,
-                    pinnedSize = entry.mirrorSize.takeIf { it > 0 },
-                    httpClient = httpClient,
-                )?.update
-            }
-            val mirrorUrl = entry.mirrorUrl ?: return null
-            val mirrorRev = entry.mirrorRevision ?: entry.revision!!
-            if (!RevisionOrder.isNewer(dictionary.revision, mirrorRev, opaqueAssumedNewer = true)) return null
-            val mirrorMatchesOrigin = entry.mirrorRevision == null || entry.mirrorRevision == entry.revision
-            val mirrorSha = entry.mirrorSha256 ?: entry.sha256?.takeIf { mirrorMatchesOrigin }
-            val mirrorSize = entry.mirrorSize.takeIf { it > 0 }
-                ?: entry.downloadSize.takeIf { mirrorMatchesOrigin && it > 0 && mirrorSha != null }
-            return DictionaryUpdate(
-                dictionary = dictionary,
-                revision = mirrorRev,
-                downloadUrl = mirrorUrl,
-                entry = entry,
-                route = DownloadRouteKind.MIRROR,
-                expectedSha256 = mirrorSha,
-                expectedSize = mirrorSize,
-            )
-        }
-        return DictionaryUpdate(
+    private fun checkPinnedBuild(dictionary: DictionaryEntity, entry: CatalogEntry): DictionaryUpdate =
+        DictionaryUpdate(
             dictionary = dictionary,
             revision = requireNotNull(entry.revision),
             downloadUrl = entry.downloadUrl,
@@ -164,7 +139,6 @@ internal object RoutedUpdateChecker {
             expectedSha256 = entry.sha256,
             expectedSize = entry.downloadSize.takeIf { it > 0 },
         )
-    }
 
     private suspend fun checkOriginal(
         dictionary: DictionaryEntity,

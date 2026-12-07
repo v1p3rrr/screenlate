@@ -283,7 +283,11 @@ class BackupFormatTest {
 
     @Test
     fun `a backup dictionary becomes the same registry entry`() {
-        val original = entity(7, "JMdict", priority = 4).copy(author = "EDRDG", downloadUrl = "https://example.org/jmdict.zip")
+        val original = entity(7, "JMdict", priority = 4).copy(
+            author = "EDRDG",
+            downloadUrl = "https://example.org/jmdict.zip",
+            installRoute = com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind.MIRROR,
+        )
         val restored = BackupDictionary.of(original, files = true).toEntity(directory = "new")
         assertThat(restored).isEqualTo(original.copy(id = 0, directory = "new"))
     }

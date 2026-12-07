@@ -288,27 +288,25 @@ class DictionaryUpdatesRoutingTest {
     }
 
     @Test
-    fun `pinned catalog entry with mirror respects screenlate-first and avoids stale mirror downgrades`() = runBlocking {
-        val originSha = "a".repeat(64)
-        val mirrorSha = "d".repeat(64)
+    fun `mirrored entries without indexUrl do not trigger unique pinned catalog updates`() = runBlocking {
         val base = CatalogEntry(
-            id = "bkrs-zh-ru",
-            title = "BKRS (zh–ru)",
-            installedTitle = "BKRS",
+            id = "mirrored-dict",
+            title = "Mirrored",
+            installedTitle = "Mirrored",
             kind = DictionaryKind.TERM,
             sourceLanguage = "zh",
             targetLanguage = "ru",
-            downloadUrl = origin.url("/bkrs.zip").toString(),
+            downloadUrl = origin.url("/mirrored.zip").toString(),
             downloadSize = 500L,
-            sha256 = originSha,
+            sha256 = "a".repeat(64),
             revision = "2026-12-07",
-            mirrorUrl = mirror.url("/mirrors/bkrs.zip").toString(),
-            mirrorSha256 = mirrorSha,
+            mirrorUrl = mirror.url("/mirrors/mirrored.zip").toString(),
+            mirrorSha256 = "d".repeat(64),
             mirrorRevision = "2026-12-07",
             mirrorSize = 600L,
         )
         val installedMid = installed("2026-12-05").copy(
-            title = "BKRS",
+            title = "Mirrored",
             kind = DictionaryKind.TERM,
             sourceLanguage = "zh",
             targetLanguage = "ru",
@@ -317,36 +315,101 @@ class DictionaryUpdatesRoutingTest {
             downloadUrl = base.downloadUrl,
         )
 
-        val currentMirror = RoutedUpdateChecker.checkAll(
-            listOf(installedMid),
-            listOf(base),
-            client,
-            DownloadSourcePreference.SCREENLATE_FIRST,
-        )
-        assertThat(currentMirror).hasSize(1)
-        assertThat(currentMirror[0].route).isEqualTo(DownloadRouteKind.MIRROR)
-        assertThat(currentMirror[0].expectedSha256).isEqualTo(mirrorSha)
-        assertThat(currentMirror[0].expectedSize).isEqualTo(600L)
+        assertThat(
+            RoutedUpdateChecker.checkAll(
+                listOf(installedMid),
+                listOf(base),
+                client,
+                DownloadSourcePreference.ORIGINAL_FIRST,
+            ),
+        ).isEmpty()
+        assertThat(
+            RoutedUpdateChecker.checkAll(
+                listOf(installedMid),
+                listOf(base),
+                client,
+                DownloadSourcePreference.SCREENLATE_FIRST,
+            ),
+        ).isEmpty()
+    }
 
-        // A mirror lagging at or behind the installed revision is ignored rather than downgrading.
-        val laggingMirror = RoutedUpdateChecker.checkAll(
-            listOf(installedMid),
-            listOf(base.copy(mirrorRevision = "2026-12-04")),
-            client,
-            DownloadSourcePreference.SCREENLATE_FIRST,
+    @Test
+    fun `dictionary installed from original always checks original regardless of source preference`() = runBlocking {
+        origin.enqueue(
+            MockResponse.Builder().code(200).body(
+                """{"revision":"Jiten 26-12-10","downloadUrl":"${origin.url("/new.zip")}"}""",
+            ).build(),
         )
-        assertThat(laggingMirror).isEmpty()
 
-        // A newer mirror revision without mirrorSha256 never inherits origin's sha256 for a different revision.
-        val unverifiedMirror = RoutedUpdateChecker.checkAll(
-            listOf(installedMid),
-            listOf(base.copy(mirrorRevision = "2026-12-06", mirrorSha256 = null, mirrorSize = 0L)),
+        val updates = RoutedUpdateChecker.checkAll(
+            listOf(installed("Jiten 26-12-06").copy(installRoute = DownloadRouteKind.ORIGINAL)),
+            listOf(entry()),
             client,
             DownloadSourcePreference.SCREENLATE_FIRST,
         )
-        assertThat(unverifiedMirror).hasSize(1)
-        assertThat(unverifiedMirror[0].revision).isEqualTo("2026-12-06")
-        assertThat(unverifiedMirror[0].expectedSha256).isNull()
-        assertThat(unverifiedMirror[0].expectedSize).isNull()
+
+        assertThat(updates).hasSize(1)
+        assertThat(updates[0].route).isEqualTo(DownloadRouteKind.ORIGINAL)
+        assertThat(updates[0].revision).isEqualTo("Jiten 26-12-10")
+        assertThat(mirror.requestCount).isEqualTo(0)
+
+        // Original failure does not fall back to mirror when installed from original.
+        origin.enqueue(MockResponse.Builder().code(503).build())
+        val noFallback = RoutedUpdateChecker.checkAll(
+            listOf(installed("Jiten 26-12-01").copy(installRoute = DownloadRouteKind.ORIGINAL)),
+            listOf(entry()),
+            client,
+            DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(noFallback).isEmpty()
+        assertThat(mirror.requestCount).isEqualTo(0)
+    }
+
+    @Test
+    fun `dictionary installed from mirror stays pinned to mirror regardless of source preference`() = runBlocking {
+        mirror.enqueue(
+            MockResponse.Builder().code(200).body(
+                """{"revision":"Jiten 26-12-06","downloadUrl":"${mirror.url("/mirrors/jiten.zip")}"}""",
+            ).build(),
+        )
+
+        val mirrorUpdate = RoutedUpdateChecker.checkAll(
+            listOf(installed("Jiten 26-12-01").copy(installRoute = DownloadRouteKind.MIRROR)),
+            listOf(entry()),
+            client,
+            DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+
+        assertThat(mirrorUpdate).hasSize(1)
+        assertThat(mirrorUpdate[0].route).isEqualTo(DownloadRouteKind.MIRROR)
+        assertThat(mirrorUpdate[0].expectedSha256).isEqualTo("c".repeat(64))
+        assertThat(origin.requestCount).isEqualTo(0)
+
+        // Mirror still does not downgrade if mirror lags behind installed copy.
+        mirror.enqueue(
+            MockResponse.Builder().code(200).body(
+                """{"revision":"Jiten 26-12-06","downloadUrl":"${mirror.url("/mirrors/jiten.zip")}"}""",
+            ).build(),
+        )
+        val noDowngrade = RoutedUpdateChecker.checkAll(
+            listOf(installed("Jiten 26-12-10").copy(installRoute = DownloadRouteKind.MIRROR)),
+            listOf(entry()),
+            client,
+            DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(noDowngrade).isEmpty()
+        assertThat(origin.requestCount).isEqualTo(0)
+
+        // If the mirror entry disappears from the catalog, a mirror-installed copy does not jump to origin.
+        val withoutMirror = entry().copy(mirrorUrl = null, mirrorIndexUrl = null)
+        assertThat(
+            RoutedUpdateChecker.checkAll(
+                listOf(installed("Jiten 26-12-01").copy(installRoute = DownloadRouteKind.MIRROR)),
+                listOf(withoutMirror),
+                client,
+                DownloadSourcePreference.ORIGINAL_FIRST,
+            ),
+        ).isEmpty()
+        assertThat(origin.requestCount).isEqualTo(0)
     }
 }

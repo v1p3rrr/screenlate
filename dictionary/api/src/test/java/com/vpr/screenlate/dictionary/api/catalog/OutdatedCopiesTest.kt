@@ -90,11 +90,16 @@ class OutdatedCopiesTest {
             downloadUrl = "https://example.org/zh.zip", sha256 = sha, revision = "5",
         )
 
+        val mirrored = entry("mirrored-dict", "Mirrored", indexUrl = null).copy(
+            sha256 = sha, revision = "2026-12-07", mirrorUrl = "https://example.org/mirror.zip",
+        )
+
         assertThat(outdatedCopies(listOf(unverified), listOf(installed("BKRS").copy(revision = "2026-01-01")))).isEmpty()
         assertThat(outdatedCopies(listOf(blankRev), listOf(installed("BKRS").copy(revision = "2026-01-01")))).isEmpty()
         assertThat(outdatedCopies(listOf(wordfreq), listOf(installed("Word frequency").copy(revision = "wordfreq-3.2-2")))).isEmpty()
         assertThat(outdatedCopies(listOf(corpus), listOf(installed("Esperanto corpus").copy(revision = "corpus-old-1")))).isEmpty()
         assertThat(outdatedCopies(listOf(forms), listOf(installed("BÍN is").copy(revision = "2026-01-01")))).isEmpty()
         assertThat(outdatedCopies(listOf(model), listOf(installed("Chinese OCR").copy(revision = "1")))).isEmpty()
+        assertThat(outdatedCopies(listOf(mirrored), listOf(installed("Mirrored").copy(revision = "2026-01-01")))).isEmpty()
     }
 }

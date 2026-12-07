@@ -5,6 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
+import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
 
 /**
  * An imported dictionary as known to the app. The converted data lives in [directory] under the dictionary
@@ -17,6 +18,8 @@ import com.vpr.screenlate.core.common.language.support
  * @property frequencyMode Yomitan `frequencyMode`: `rank-based` or `occurrence-based`.
  * @property indexUrl Yomitan `indexUrl`, used to check for updates.
  * @property bundled whether the dictionary was installed from the APK.
+ * @property installRoute route ([DownloadRouteKind.ORIGINAL] or [DownloadRouteKind.MIRROR]) the archive was downloaded
+ *   from so update checks keep following that source regardless of toggle changes; null for local or legacy installs.
  */
 @Entity(tableName = "dictionaries", indices = [Index(value = ["title"], unique = true)])
 data class DictionaryEntity(
@@ -44,6 +47,7 @@ data class DictionaryEntity(
     val attribution: String?,
     val bundled: Boolean,
     val importedAt: Long,
+    val installRoute: DownloadRouteKind? = null,
 )
 
 /** Whether the dictionary is for words of [language]; one that does not say its language is used for any. */

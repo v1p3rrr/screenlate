@@ -432,6 +432,7 @@ class DictionariesViewModel @Inject constructor(
                 indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
                 replaces = copy.id,
                 entry = entry,
+                route = copy.installRoute,
                 expectedSha256 = entry.sha256.takeIf { pinned },
                 expectedSize = entry.downloadSize.takeIf { pinned && it > 0 && entry.sha256 != null },
                 expectedRevision = entry.revision.takeIf { pinned },

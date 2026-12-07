@@ -11,6 +11,7 @@ import com.vpr.screenlate.dictionary.api.FrequencyOrder
 import com.vpr.screenlate.dictionary.api.FrequencySort
 import com.vpr.screenlate.dictionary.api.LookupOptions
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
+import com.vpr.screenlate.dictionary.api.imports.DownloadRouteKind
 import com.vpr.screenlate.dictionary.api.imports.ReadingIndexBanks
 import com.vpr.screenlate.dictionary.api.imports.TagBanks
 import com.vpr.screenlate.dictionary.api.imports.TranscriptionTagBanks
@@ -86,6 +87,8 @@ class DictionaryRepository @Inject constructor(
 
     suspend fun getAll(): List<DictionaryEntity> = dao.getAll()
 
+    suspend fun get(id: Long): DictionaryEntity? = dao.get(id)
+
     /** Reloads the engine, e.g. after missing files were restored. */
     suspend fun reload() = mutex.withLock { reloadLocked() }
 
@@ -106,6 +109,7 @@ class DictionaryRepository @Inject constructor(
         replaces: Long? = null,
         catalog: List<CatalogEntry> = emptyList(),
         formsOnly: Boolean = false,
+        installRoute: DownloadRouteKind? = null,
         onRegister: suspend () -> Unit = {},
     ): DictionaryEntity {
         val staging = storage.newStagingDirectory()
@@ -196,6 +200,7 @@ class DictionaryRepository @Inject constructor(
                         attribution = metadata.attribution,
                         bundled = bundled || existing?.bundled == true,
                         importedAt = System.currentTimeMillis(),
+                        installRoute = installRoute,
                     )
                     val saved = if (existing == null) {
                         val id = dao.insert(entity)

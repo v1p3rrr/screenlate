@@ -205,6 +205,8 @@ class DictionaryImportWorker @AssistedInject constructor(
                     // Reading the index and connecting take a moment; the task says it is downloading meanwhile.
                     setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD))
                     val entry = inputData.getString(KEY_ENTRY_ID)?.let { id -> catalogEntries.firstOrNull { it.id == id } }
+                    val replaces = inputData.getLong(KEY_REPLACE_ID, -1L).takeIf { it >= 0 }
+                    val existingRoute = replaces?.let { repository.get(it)?.installRoute }
                     val explicitRoute = inputData.getString(KEY_ROUTE)?.let { raw ->
                         DownloadRouteKind.entries.firstOrNull { it.name == raw }
                     }
@@ -215,8 +217,9 @@ class DictionaryImportWorker @AssistedInject constructor(
                         preference = imports.downloadSource(),
                         pinnedSha256 = inputData.getString(KEY_EXPECTED_SHA256),
                         pinnedSize = inputData.getLong(KEY_EXPECTED_SIZE, -1L).takeIf { it > 0 },
-                        preferredRoute = explicitRoute,
+                        preferredRoute = existingRoute ?: explicitRoute,
                         requiredRevision = inputData.getString(KEY_EXPECTED_REVISION),
+                        lockRoute = existingRoute != null || (replaces != null && explicitRoute != null),
                     )
                     runRoutedDownload(routes, entry, name)
                 }
@@ -527,9 +530,22 @@ class DictionaryImportWorker @AssistedInject constructor(
             client = client,
         ) { file ->
             if (built != null) {
-                buildAndImport(built, file, name, expectedSha256 ?: built.sha256, expectedSize ?: built.downloadSize.takeIf { it > 0 })
+                buildAndImport(
+                    entry = built,
+                    source = file,
+                    name = name,
+                    expectedSha256 = expectedSha256 ?: built.sha256,
+                    expectedSize = expectedSize ?: built.downloadSize.takeIf { it > 0 },
+                    installRoute = route.kind,
+                )
             } else {
-                importDownloaded(file, formsOnly = entry?.build == BUILD_FORMS, expectedSha256 = expectedSha256, expectedSize = expectedSize)
+                importDownloaded(
+                    archive = file,
+                    formsOnly = entry?.build == BUILD_FORMS,
+                    expectedSha256 = expectedSha256,
+                    expectedSize = expectedSize,
+                    installRoute = route.kind,
+                )
             }
         }
     }
@@ -639,10 +655,11 @@ class DictionaryImportWorker @AssistedInject constructor(
         formsOnly: Boolean,
         expectedSha256: String?,
         expectedSize: Long? = null,
+        installRoute: DownloadRouteKind? = null,
     ): String {
         requireDownloadLengthAndChecksum(archive, expectedSize, expectedSha256)
         val replaces = inputData.getLong(KEY_REPLACE_ID, -1).takeIf { it >= 0 }
-        return importArchive(archive, replaces = replaces, formsOnly = formsOnly).title
+        return importArchive(archive, replaces = replaces, formsOnly = formsOnly, installRoute = installRoute).title
     }
 
     /**
@@ -655,6 +672,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         name: String,
         expectedSha256: String? = entry.sha256,
         expectedSize: Long? = null,
+        installRoute: DownloadRouteKind? = null,
     ): String {
         requireDownloadLengthAndChecksum(source, expectedSize, requireNotNull(expectedSha256))
         setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_CONVERT))
@@ -670,7 +688,7 @@ class DictionaryImportWorker @AssistedInject constructor(
             currentCoroutineContext().ensureActive()
             setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT))
             val replaces = inputData.getLong(KEY_REPLACE_ID, -1).takeIf { it >= 0 }
-            val dictionary = importArchive(archive, replaces = replaces)
+            val dictionary = importArchive(archive, replaces = replaces, installRoute = installRoute)
             if (dictionary.kind == DictionaryKind.FREQUENCY) {
                 Language.withDictionaries(entry.sourceLanguage).forEach { repository.preferSortDictionary(it, dictionary.id) }
             }
@@ -684,9 +702,15 @@ class DictionaryImportWorker @AssistedInject constructor(
      * [DictionaryRepository.import] whose notification has no Cancel while the dictionary is registered: a cancel then
      * comes too late, and the dictionary would be installed anyway. The task's next import shows Cancel again.
      */
-    private suspend fun importArchive(archive: File, isBundled: Boolean = false, replaces: Long? = null, formsOnly: Boolean = false): DictionaryEntity {
+    private suspend fun importArchive(
+        archive: File,
+        isBundled: Boolean = false,
+        replaces: Long? = null,
+        formsOnly: Boolean = false,
+        installRoute: DownloadRouteKind? = null,
+    ): DictionaryEntity {
         if (cancelHidden) updateNotification(cancellable = true)
-        return repository.import(archive, isBundled, replaces, catalogEntries, formsOnly, onRegister = { updateNotification(cancellable = false) })
+        return repository.import(archive, isBundled, replaces, catalogEntries, formsOnly, installRoute, onRegister = { updateNotification(cancellable = false) })
     }
 
     private suspend fun updateNotification(cancellable: Boolean) {

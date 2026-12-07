@@ -255,9 +255,9 @@ data class CatalogEntry(
         build == BUILD_FORMS && entry.build != BUILD_FORMS && entry.kind == kind && indexUrl != null &&
             entry.indexUrl == indexUrl
 
-    /** Whether this entry points to a checksum-verified archive whose updates are published in the catalog itself. */
+    /** Whether this entry points to a checksum-verified unique archive without an upstream `indexUrl` or mirror. */
     internal val isPinnedBuild: Boolean
-        get() = !isModel && build == null && indexUrl == null && !sha256.isNullOrBlank() && !revision.isNullOrBlank()
+        get() = !isModel && build == null && indexUrl == null && !hasMirror && !sha256.isNullOrBlank() && !revision.isNullOrBlank()
 
     /**
      * The copy among [copies] (copies of this entry) to replace with this entry's current build: an old one that cannot
