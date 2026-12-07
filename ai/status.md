@@ -1,5 +1,15 @@
 # Status
 
+## Pinned catalog updates, `installRoute` tracking, open Vietnamese dictionaries & BKRS rebuild (`codex/download-hosting-archive`, 2026-12-07)
+
+- **Catalog-driven updates & per-dictionary `installRoute` (`dictionary:api`, `app`):**
+  - Added optional `CatalogEntry.revision` + `CatalogEntry.isPinnedBuild` (`!hasMirror && (!resolveLatest || usesStaticHuggingFaceCatalogUrl)`), `DictionaryCatalog.fetch` locking (`fetchMutex` + `cacheLock` + `.tmp` write), and `RoutedUpdateChecker.checkPinnedBuild` comparing installed revisions against catalog revisions.
+  - Added `DictionaryEntity.installRoute: DownloadRouteKind?` (Room DB `version = 2`, `MIGRATION_1_2`, `2.json`), `BackupFormat` round-trip, `DownloadRouting` `lockRoute` / `planRoutesForTask`, and `RoutedUpdateChecker` per-install route pinning so original-installed dictionaries check updates from original and mirror-installed/unique pinned dictionaries check against the catalog/mirror; verified via unit tests and two-axis code review.
+- **Open Vietnamese dictionaries (`dictionaries-v2.json`, `NOTICE`, `CatalogFileTest.kt`):**
+  - Added 4 open Vietnamese dictionaries from `thu-tram/viet-yomitan`: `vnedict-vi-en`, `vntk-vi-vi` (MIT), `fvdp-vi-en`, `fvdp-vi-vi` (GFDL 1.2).
+- **BKRS (`zh → ru`) structured-content rebuild & HF upload (`scripts/bkrs/`, `dictionaries-v2.json`, `ai/notes/hosting-files.md`):**
+  - Rebuilt `bkrs-zh-ru.zip` with `structured-content` formatting and ReDoS-safe linear regexes (`2026-12-01-dabkrs_261201`, `70,140,129` B, SHA-256 `d9cf67cbfac3852cd040abb642da8c8821494964f3764d7e408a3278d47df2eb`), uploaded to `vprlol/screenlate-dictionaries` (`eadc184531450ea47369f3c99137e30e8063f8cb`), verified anonymous HTTP 200, SHA-256, and HTTP 206 `Range` resume, and pinned `bkrs-zh-ru` in `dictionaries-v2.json` with `"revision": "2026-12-01-dabkrs_261201"`.
+
 ## BKRS Chinese–Russian dictionary & streaming ReadingIndex (`codex/download-hosting-archive`, 2026-12-07)
 
 - **BKRS (`zh → ru`) converter & catalog entry (`scripts/bkrs/`, `dictionaries-v2.json`, `NOTICE`):**

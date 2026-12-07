@@ -9707,9 +9707,10 @@
       "homepage": "https://bkrs.info/",
       "recommended": true,
       "id": "bkrs-zh-ru",
-      "downloadUrl": "https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/03a8708f58e6986769944066cfc64f434c5ee23c/dictionaries/bkrs/bkrs-zh-ru.zip?download=true",
-      "downloadSize": 64032475,
-      "sha256": "0d705668d97961dc6033bd17a32ab4997d45f942897699ef02dd401883862744"
+      "downloadUrl": "https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/eadc184531450ea47369f3c99137e30e8063f8cb/dictionaries/bkrs/bkrs-zh-ru.zip?download=true",
+      "downloadSize": 70140129,
+      "sha256": "d9cf67cbfac3852cd040abb642da8c8821494964f3764d7e408a3278d47df2eb",
+      "revision": "2026-12-01-dabkrs_261201"
     },
     {
       "id": "wiktionary-ja-en",
