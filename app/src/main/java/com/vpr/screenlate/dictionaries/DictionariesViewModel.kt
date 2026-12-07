@@ -201,6 +201,8 @@ data class DictionariesState(
     val withoutFiles: Set<Long> = emptySet(),
     /** Subset of [withoutFiles] that can be reinstalled from the app bundle or downloaded again from the catalog. */
     val repairableIds: Set<Long> = emptySet(),
+    /** Subset of [withoutFiles] whose repair archive lives inside the app bundle (works offline). */
+    val bundledRepairableIds: Set<Long> = emptySet(),
     /** Bytes on disk by dictionary id, for the dictionaries in [others]; empty until measured. */
     val sizes: Map<Long, Long> = emptyMap(),
     /** The recognition models in [others], by language code. */
@@ -296,7 +298,13 @@ class DictionariesViewModel @Inject constructor(
                     leftoverCards(turnedOn, catalog.local(), models, Locale.getDefault()),
                 )
             }
-            .onStart { emit(cache.last?.let { FileChecks(it.remoteCss, it.withoutFiles, it.repairableIds, it.sizes, it.otherModels) } ?: FileChecks()) },
+            .onStart {
+                emit(
+                    cache.last?.let {
+                        FileChecks(it.remoteCss, it.withoutFiles, it.bundledRepairableIds, it.sizes, it.otherModels)
+                    } ?: FileChecks(),
+                )
+            },
     ) { dictionaries, env, entries, (sortIds, profileState, shown), checks ->
         val items = catalogItems(entries, dictionaries, env.tasks)
         val shownDictionaries = dictionaries.filter { it.isReadBy(shown) }
@@ -323,6 +331,7 @@ class DictionariesViewModel @Inject constructor(
                 val dictionary = dictionaries.firstOrNull { it.id == id }
                 dictionary != null && (id in checks.bundledRepairable || entries.any { it.matches(dictionary) })
             },
+            bundledRepairableIds = checks.bundledRepairable,
             sizes = checks.sizes,
             otherModels = checks.models,
             profiles = profileState,
@@ -496,26 +505,34 @@ class DictionariesViewModel @Inject constructor(
     fun checkIntegrity() {
         integrityCheck.value = IntegrityCheckState.Checking
         viewModelScope.launch {
-            val summary = dictionaryRepair.verifyIntegrity()
-            val entries = try {
-                catalog.entries().first()
+            try {
+                val summary = dictionaryRepair.verifyIntegrity()
+                val entries = try {
+                    catalog.entries().first()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    catalog.local()
+                }
+                val damaged = summary.damaged.map { dictionary ->
+                    DamagedDictionary(
+                        dictionary = dictionary,
+                        catalogEntry = entries.firstOrNull { it.matches(dictionary) },
+                        bundledAvailable = dictionaryRepair.isRepairableFromBundle(dictionary),
+                    )
+                }
+                integrityCheck.value = IntegrityCheckState.Done(
+                    verifiedCount = summary.verifiedCount,
+                    legacyBaselinedCount = summary.legacyBaselinedCount,
+                    damaged = damaged,
+                )
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                catalog.local()
+            } catch (e: Exception) {
+                Log.w(TAG, "Checking dictionary integrity failed", e)
+                integrityCheck.value = null
+                copyError.value = e.message ?: e.javaClass.simpleName
             }
-            val damaged = summary.damaged.map { dictionary ->
-                DamagedDictionary(
-                    dictionary = dictionary,
-                    catalogEntry = entries.firstOrNull { it.matches(dictionary) },
-                    bundledAvailable = dictionaryRepair.isRepairableFromBundle(dictionary),
-                )
-            }
-            integrityCheck.value = IntegrityCheckState.Done(
-                verifiedCount = summary.verifiedCount,
-                legacyBaselinedCount = summary.legacyBaselinedCount,
-                damaged = damaged,
-            )
         }
     }
 
@@ -527,7 +544,9 @@ class DictionariesViewModel @Inject constructor(
         viewModelScope.launch {
             if (dictionaryRepair.isRepairableFromBundle(dictionary)) {
                 dictionaryRepair.repairBundled(listOf(dictionary))
+                removeFromIntegrityCard(setOf(dictionary.id))
             } else {
+                if (appSettings.offlineMode.first()) return@launch
                 val entries = try {
                     catalog.entries().first()
                 } catch (e: CancellationException) {
@@ -543,15 +562,16 @@ class DictionariesViewModel @Inject constructor(
                     replaces = dictionary.id,
                     entry = entry,
                 )
+                removeFromIntegrityCard(setOf(dictionary.id))
             }
-            removeFromIntegrityCard(setOf(dictionary.id))
         }
     }
 
     fun repairAll(items: List<DamagedDictionary>) {
-        val autoRepairable = items.filter { it.bundledAvailable || it.catalogEntry != null }
-        if (autoRepairable.isEmpty()) return
         viewModelScope.launch {
+            val offline = appSettings.offlineMode.first()
+            val autoRepairable = items.filter { canRepairDictionary(it.bundledAvailable, it.catalogEntry != null, offline) }
+            if (autoRepairable.isEmpty()) return@launch
             val bundledTargets = autoRepairable.filter { it.bundledAvailable }.map { it.dictionary }
             if (bundledTargets.isNotEmpty()) dictionaryRepair.repairBundled(bundledTargets)
             autoRepairable.filterNot { it.bundledAvailable }.forEach { item ->
@@ -580,6 +600,7 @@ class DictionariesViewModel @Inject constructor(
                 try {
                     if (dictionary.bundled) bundled.markDeleted(dictionary.title)
                     repository.delete(dictionary.id)
+                    removeFromIntegrityCard(setOf(dictionary.id))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -732,3 +753,7 @@ private fun groupCatalog(items: List<CatalogItem>, active: Language): List<Catal
             CatalogGroup(source, terms + others)
         }
 }
+
+/** Whether repairing a damaged dictionary can run under the active [offlineMode] setting. */
+internal fun canRepairDictionary(bundledAvailable: Boolean, hasCatalogEntry: Boolean, offlineMode: Boolean): Boolean =
+    bundledAvailable || (!offlineMode && hasCatalogEntry)

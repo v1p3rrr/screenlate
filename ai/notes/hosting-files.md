@@ -115,7 +115,7 @@ Sources are PaddlePaddle's ONNX repositories on Hugging Face at the commits `pad
 ## Open
 
 - Where. Options in the plans: GitHub release `ocr-models-1` for converted Paddle models, and Hugging Face dataset `vprlol/screenlate-dictionaries` (selected and active since `25fc84e8a93726a7077e4f34ce51f91d84c590be`) for approved conversions and 15 upstream mirrors; regional storage stays deferred.
-- Approval. Published: the twelve archives on `ocr-models-1`, plus all 28 converted dictionaries and 15 upstream mirrors on `vprlol/screenlate-dictionaries` (`49d010131a6184e9f3d18de57c85918c94909258`).
+- Approval. Published: the twelve archives on `ocr-models-1`, plus all 28 converted dictionaries and 15 upstream mirrors on `vprlol/screenlate-dictionaries` (`9a686447db65df1c1ce689374a731e3064aa3296`).
 - When. All twelve planned Paddle archives, all 28 converted dictionaries, and the 15 non-GitHub/non-HF upstream mirrors are uploaded and wired into `dictionaries-v2.json`; offline word-audio packs remain open.
 - Settled 2026-10-29: `ocr-models-1` is a regular release that is never marked latest (GitHub, and the languages plan's
   changelog of 2026-10-19); the waiting Paddle models go into it (group 4b, question 9); `docs/development.md` and the

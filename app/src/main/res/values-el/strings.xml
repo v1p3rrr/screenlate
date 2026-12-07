@@ -199,7 +199,7 @@
     <string name="dictionaries_outdated_copy">Υπάρχει παλαιότερη εγκατεστημένη έκδοση (%1$s)· η ενημέρωση θα την αντικαταστήσει.</string>
     <string name="dictionaries_check_integrity">Έλεγχος ακεραιότητας</string>
     <string name="dictionaries_checking_integrity">Έλεγχος ακεραιότητας λεξικών…</string>
-    <string name="dictionaries_integrity_ok">Και τα %1$d λεξικά πέρασαν τον έλεγχο.</string>
+    <string name="dictionaries_integrity_ok">Όλα τα λεξικά πέρασαν τον έλεγχο (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Επαληθεύτηκαν με SHA-256: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Επαληθεύτηκαν δομικά (αποθηκεύτηκαν κατακερματισμοί): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Κατεστραμμένα ή ελλιπή αρχεία (%1$d):</string>

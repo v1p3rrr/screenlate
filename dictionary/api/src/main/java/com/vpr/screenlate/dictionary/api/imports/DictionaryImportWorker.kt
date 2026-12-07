@@ -19,6 +19,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
@@ -480,6 +481,9 @@ class DictionaryImportWorker @AssistedInject constructor(
     }
 
     private suspend fun executeRoute(route: DownloadRoute, entry: CatalogEntry?, name: String): String {
+        if (!route.url.startsWith(ASSET_URL_PREFIX) && imports.isOfflineNow()) {
+            throw OfflineModeException()
+        }
         val indexUrl = route.indexUrl
         val resolved = indexUrl?.let { resolveRemoteIndex(it, route.strictMirrorHost) }
         if (indexUrl != null && resolved == null && route.kind == DownloadRouteKind.MIRROR && entry?.mirrorIndexUrl != null) {
@@ -573,11 +577,8 @@ class DictionaryImportWorker @AssistedInject constructor(
                     }
                 }
                 break
-            } catch (e: ResumableDownload.FinalStatusException) {
-                throw e
-            } catch (e: RouteViolationException) {
-                throw e
             } catch (e: IOException) {
+                if (isFatalDownloadError(e)) throw e
                 val failure = failedRead(
                     // Stopped by WorkManager meanwhile, e.g. for the lost network: it runs the task again.
                     ensureActive = { currentCoroutineContext().ensureActive() },
@@ -948,6 +949,12 @@ internal fun requireDownloadChecksum(file: File, expectedSha256: String?) {
         throw IOException("The downloaded file does not match its checksum")
     }
 }
+
+/** Whether [error] must abort a resumable download rather than waiting/retrying as a transient loss. */
+internal fun isFatalDownloadError(error: IOException): Boolean =
+    error is ResumableDownload.FinalStatusException ||
+        error is RouteViolationException ||
+        error is OfflineModeException
 
 /** Verifies optional expected byte [expectedSize] and SHA-256 [expectedSha256] before import or activation. */
 internal fun requireDownloadLengthAndChecksum(file: File, expectedSize: Long?, expectedSha256: String?) {

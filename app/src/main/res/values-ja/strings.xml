@@ -205,7 +205,7 @@
     <string name="dictionaries_outdated_copy">古いバージョン（%1$s）がインストール済みです。更新すると置き換えられます。</string>
     <string name="dictionaries_check_integrity">整合性を確認</string>
     <string name="dictionaries_checking_integrity">辞書の整合性を確認中…</string>
-    <string name="dictionaries_integrity_ok">%1$d 個すべての辞書が検証に合格しました。</string>
+    <string name="dictionaries_integrity_ok">すべての辞書が検証に合格しました（%1$d）。</string>
     <string name="dictionaries_integrity_sha_count">SHA-256 で検証済み：%1$d</string>
     <string name="dictionaries_integrity_legacy_count">構造を検証済み（ハッシュを保存）：%1$d</string>
     <string name="dictionaries_integrity_damaged_title">破損または不足しているファイル（%1$d）：</string>

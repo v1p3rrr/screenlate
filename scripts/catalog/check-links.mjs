@@ -71,13 +71,14 @@ function delay(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-async function fetchWithRetry(url, init, { fetchImpl = fetch, timeoutMs = 20_000, maxRetries = 3 } = {}) {
+async function fetchWithRetry(url, init, { fetchImpl = fetch, timeoutMs = 20_000, maxRetries = 3, readBody = null } = {}) {
   let attempt = 0;
   while (true) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
+    let response;
     try {
-      const response = await fetchImpl(url, {
+      response = await fetchImpl(url, {
         ...init,
         redirect: 'follow',
         signal: controller.signal,
@@ -90,8 +91,12 @@ async function fetchWithRetry(url, init, { fetchImpl = fetch, timeoutMs = 20_000
         await delay(waitMs);
         continue;
       }
+      if (readBody) {
+        return await readBody(response);
+      }
       return response;
     } catch (error) {
+      await response?.body?.cancel?.().catch(() => {});
       if (attempt < maxRetries) {
         attempt++;
         await delay(1000 * attempt);
@@ -111,27 +116,37 @@ export async function checkEndpoint(target, options = {}) {
 
   try {
     if (shouldHash) {
-      const response = await fetchWithRetry(target.url, { method: 'GET' }, { fetchImpl, timeoutMs: Math.max(timeoutMs, 120_000), maxRetries });
-      if (!response.ok) {
-        await response.body?.cancel?.().catch(() => {});
-        return { ...target, ok: false, status: response.status, error: `HTTP ${response.status}` };
-      }
-      const hasher = createHash('sha256');
-      if (response.body) {
-        for await (const chunk of response.body) hasher.update(chunk);
-      } else {
-        hasher.update(Buffer.from(await response.arrayBuffer()));
-      }
-      const actual = hasher.digest('hex');
-      if (actual !== target.expectedSha256) {
-        return {
-          ...target,
-          ok: false,
-          status: response.status,
-          error: `SHA-256 mismatch (expected ${target.expectedSha256}, got ${actual})`,
-        };
-      }
-      return { ...target, ok: true, status: response.status, sha256Verified: true };
+      return await fetchWithRetry(
+        target.url,
+        { method: 'GET' },
+        {
+          fetchImpl,
+          timeoutMs: Math.max(timeoutMs, 120_000),
+          maxRetries,
+          readBody: async (response) => {
+            if (!response.ok) {
+              await response.body?.cancel?.().catch(() => {});
+              return { ...target, ok: false, status: response.status, error: `HTTP ${response.status}` };
+            }
+            const hasher = createHash('sha256');
+            if (response.body) {
+              for await (const chunk of response.body) hasher.update(chunk);
+            } else {
+              hasher.update(Buffer.from(await response.arrayBuffer()));
+            }
+            const actual = hasher.digest('hex');
+            if (actual !== target.expectedSha256) {
+              return {
+                ...target,
+                ok: false,
+                status: response.status,
+                error: `SHA-256 mismatch (expected ${target.expectedSha256}, got ${actual})`,
+              };
+            }
+            return { ...target, ok: true, status: response.status, sha256Verified: true };
+          },
+        },
+      );
     }
 
     const head = await fetchWithRetry(target.url, { method: 'HEAD' }, { fetchImpl, timeoutMs, maxRetries });
@@ -177,7 +192,7 @@ export async function runLinkCheck(targets, options = {}) {
   };
 }
 
-function parseArgs(argv) {
+export function parseArgs(argv) {
   const opts = { verifySha256: false, onlyOriginals: false, onlyMirrors: false, dictionariesOnly: false, concurrency: 6 };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
@@ -185,13 +200,32 @@ function parseArgs(argv) {
     else if (arg === '--only-originals') opts.onlyOriginals = true;
     else if (arg === '--only-mirrors') opts.onlyMirrors = true;
     else if (arg === '--dictionaries-only') opts.dictionariesOnly = true;
-    else if (arg === '--concurrency' && argv[i + 1]) opts.concurrency = Math.max(1, Number(argv[++i]) || 6);
+    else if (arg === '--concurrency') {
+      const next = argv[++i];
+      const parsed = Number(next);
+      if (!next || !Number.isInteger(parsed) || parsed < 1) {
+        throw new Error(`Invalid --concurrency value: ${next ?? '(missing)'}`);
+      }
+      opts.concurrency = parsed;
+    } else {
+      throw new Error(`Unknown option: ${arg}`);
+    }
+  }
+  if (opts.onlyOriginals && opts.onlyMirrors) {
+    throw new Error('--only-originals and --only-mirrors cannot be used together');
   }
   return opts;
 }
 
 async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+  let opts;
+  try {
+    opts = parseArgs(process.argv.slice(2));
+  } catch (error) {
+    console.error(error.message);
+    process.exitCode = 2;
+    return;
+  }
   const [dictRaw, fontsRaw] = await Promise.all([
     readFile(DICTIONARIES_CATALOG, 'utf8'),
     readFile(FONTS_CATALOG, 'utf8'),

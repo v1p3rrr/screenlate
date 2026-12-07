@@ -1,6 +1,7 @@
 package com.vpr.screenlate.dictionary.api.imports
 
 import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
@@ -611,5 +612,13 @@ class DictionaryImportsTest {
         assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_ROUTE)
         assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SHA256)
         assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SIZE)
+    }
+
+    @Test
+    fun `offline mode and permanent download errors abort without entering retry loop`() {
+        assertThat(isFatalDownloadError(OfflineModeException())).isTrue()
+        assertThat(isFatalDownloadError(RouteViolationException("off mirror"))).isTrue()
+        assertThat(isFatalDownloadError(ResumableDownload.FinalStatusException(404))).isTrue()
+        assertThat(isFatalDownloadError(IOException("transient reset"))).isFalse()
     }
 }

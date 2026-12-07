@@ -1,5 +1,17 @@
 # Status
 
+## Pass 3 review fixes (`codex/download-hosting-archive`, 2026-12-07)
+
+- **Critical & Major fixes:**
+  - `DictionaryRepository.import` now tracks applied DB mutations and restores Room state (plus `reloadLocked()` under `NonCancellable`) before deleting `adopted` when post-update steps fail; `verifyIntegrity()` is serialized via a dedicated `integrityMutex`, checks `ensureActive()`, skips entries modified/deleted mid-scan, uses `update { it + 1 }`, and triggers `reloadLocked()` on both newly damaged and newly recovered active dictionaries; `DictionaryIntegrityFiles.writeBaseline` attempts atomic `tmp.renameTo(target)` before falling back to deleting `target`.
+  - `DictionaryImportWorker` catches `OfflineModeException` (`isFatalDownloadError`) before entering the `IOException` retry/offline wait loop and fails fast before starting non-`asset:///` routes in Forced Offline Mode; `DictionariesViewModel` / `DictionariesScreen` distinguish `bundledRepairableIds`, keep bundled repairs active while disabling catalog-only `Repair` / `Download again` buttons in Forced Offline Mode (`canRepairDictionary`), handle exceptions cleanly in `checkIntegrity()`, remove deleted damaged dictionaries from `IntegrityCheckCard`, and wrap card action buttons in `FlowRow`.
+  - `jni_bridge.cpp` (`verify_directory` + `MappedFileGuard` RAII) and `HoshidictsEngine.isComplete` validate `hash.table` (`capacity > 0`, exact size), `bloom.filter` (`num_bits >= 64`, power of two, exact size), symmetric `media.bin`/`media.idx` presence and `media.idx` count header (`count * 8`), and non-empty `dict.zstd` (`ZSTD_getDictID_fromDDict(zdict) != 0`).
+  - `scripts/catalog/check-links.mjs` keeps the `AbortController` timeout and retry loop wrapped around full streaming body reads for `--verify-sha256` and rejects invalid/conflicting CLI flags (`parseArgs`); `planDownloadRoutes` restores `entry.downloadUrl` / `entry.indexUrl` whenever `preferredRoute == DownloadRouteKind.MIRROR` and preference switches to `ORIGINAL_FIRST`; updated `dictionaries_integrity_ok` across locales and Hebrew (`values-iw`) strings; synced `ai/notes/hosting-files.md`.
+- **Verification:**
+  - `./gradlew assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease` -> `BUILD SUCCESSFUL` (`2,340` JUnit tests across `306` suites: `2,335` passed, `5` pre-existing skipped, `0` failed, `0` errors).
+  - `Screenlate_API30_glide`: `:dictionary:engine-hoshidicts:connectedDebugAndroidTest` (`LanguageLookupTest#missingOrDamagedEngineFilesFailStructuralVerification` `1/1` pass).
+  - `node --test scripts/catalog/generate.test.mjs scripts/catalog/check-links.test.mjs` (`14/14`), `npm --prefix scripts/page-tests test` (`201/201`), `python -m unittest discover -s scripts/mueller` (`4/4`).
+
 ## Home audio warning (Stage 6) & brief popup failure feedback (`codex/download-hosting-archive`, 2026-12-07)
 
 - **Audio failure state machine (`core:common`, `core:anki`, `app`):**

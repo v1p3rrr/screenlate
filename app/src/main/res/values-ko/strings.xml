@@ -205,7 +205,7 @@
     <string name="dictionaries_outdated_copy">이전 버전(%1$s)이 설치되어 있습니다. 업데이트 시 대체됩니다.</string>
     <string name="dictionaries_check_integrity">무결성 검사</string>
     <string name="dictionaries_checking_integrity">사전 무결성 검사 중…</string>
-    <string name="dictionaries_integrity_ok">%1$d개 사전이 모두 검증을 통과했습니다.</string>
+    <string name="dictionaries_integrity_ok">모든 사전이 검증을 통과했습니다 (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">SHA-256으로 검증됨: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">구조 검증됨(해시 저장됨): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">손상되었거나 누락된 파일(%1$d):</string>

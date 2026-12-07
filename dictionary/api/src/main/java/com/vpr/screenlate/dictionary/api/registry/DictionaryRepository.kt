@@ -23,6 +23,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -52,6 +54,7 @@ class DictionaryRepository @Inject constructor(
     private val languageDetector: DictionaryLanguageDetector,
 ) {
     private val mutex = Mutex()
+    private val integrityMutex = Mutex()
     private var loadedLanguage: Language? = null
     private var sortDictionary: DictionaryEntity? = null
     private var sortAggregateId: Long? = null
@@ -153,10 +156,17 @@ class DictionaryRepository @Inject constructor(
             return mutex.withLock {
                 val existing = replaced(replaces, metadata.title, kind, bundled)
                 val adopted = storage.adopt(imported.directory)
+                var collided: DictionaryEntity? = null
+                var collidedDeleted = false
+                var updatedExisting = false
+                var insertedEntity: DictionaryEntity? = null
                 try {
                     // An update may take the title of another installed dictionary, which it then replaces as well.
-                    val collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
-                    collided?.let { dao.delete(it) }
+                    collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
+                    if (collided != null) {
+                        dao.delete(collided)
+                        collidedDeleted = true
+                    }
                     val entity = DictionaryEntity(
                         id = existing?.id ?: 0,
                         title = metadata.title,
@@ -185,9 +195,11 @@ class DictionaryRepository @Inject constructor(
                         importedAt = System.currentTimeMillis(),
                     )
                     val saved = if (existing == null) {
-                        entity.copy(id = dao.insert(entity))
+                        val id = dao.insert(entity)
+                        entity.copy(id = id).also { insertedEntity = it }
                     } else {
                         dao.update(entity)
+                        updatedExisting = true
                         entity
                     }
                     reloadLocked()
@@ -201,6 +213,21 @@ class DictionaryRepository @Inject constructor(
                     )
                     saved
                 } catch (t: Throwable) {
+                    val inserted = insertedEntity
+                    val restoredCollided = if (collidedDeleted) collided else null
+                    withContext(NonCancellable) {
+                        runCatching {
+                            when {
+                                inserted != null -> dao.delete(inserted)
+                                updatedExisting && existing != null -> dao.update(existing)
+                            }
+                            if (restoredCollided != null) {
+                                dao.insert(restoredCollided)
+                            }
+                        }.onFailure { Log.w(TAG, "Restoring registry state after failed import failed", it) }
+                        runCatching { reloadLocked() }
+                            .onFailure { Log.w(TAG, "Reloading registry after failed import failed", it) }
+                    }
                     File(storage.root, adopted).deleteRecursively()
                     throw t
                 }
@@ -482,22 +509,38 @@ class DictionaryRepository @Inject constructor(
      * detected damaged dictionaries are isolated from the active engine session.
      */
     suspend fun verifyIntegrity(): IntegrityScanSummary = withContext(Dispatchers.IO) {
-        var verified = 0
-        var legacyBaselined = 0
-        val damaged = mutableListOf<DictionaryEntity>()
-        for (dictionary in dao.getAll()) {
-            val directory = storage.directoryOf(dictionary)
-            when (storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }) {
-                DictionaryIntegrityStatus.VERIFIED -> verified++
-                DictionaryIntegrityStatus.LEGACY_BASELINED -> legacyBaselined++
-                DictionaryIntegrityStatus.DAMAGED -> damaged += dictionary
+        integrityMutex.withLock {
+            var verified = 0
+            var legacyBaselined = 0
+            val damaged = mutableListOf<DictionaryEntity>()
+            var activeIntactStateChanged = false
+            for (dictionary in dao.getAll()) {
+                currentCoroutineContext().ensureActive()
+                val directory = storage.directoryOf(dictionary)
+                val wasFailed = storage.hasFailedMarker(directory)
+                val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
+                if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
+                when (status) {
+                    DictionaryIntegrityStatus.VERIFIED -> {
+                        verified++
+                        if (wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                    }
+                    DictionaryIntegrityStatus.LEGACY_BASELINED -> {
+                        legacyBaselined++
+                        if (wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                    }
+                    DictionaryIntegrityStatus.DAMAGED -> {
+                        damaged += dictionary
+                        if (!wasFailed && dictionary.enabled) activeIntactStateChanged = true
+                    }
+                }
             }
+            mutableIntegrityChanges.update { it + 1 }
+            if (activeIntactStateChanged) {
+                mutex.withLock { reloadLocked() }
+            }
+            IntegrityScanSummary(verified, legacyBaselined, damaged)
         }
-        mutableIntegrityChanges.value++
-        if (damaged.any { it.enabled }) {
-            mutex.withLock { reloadLocked() }
-        }
-        IntegrityScanSummary(verified, legacyBaselined, damaged)
     }
 
     private fun isIntactQuick(dictionary: DictionaryEntity): Boolean =

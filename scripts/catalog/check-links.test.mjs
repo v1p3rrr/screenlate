@@ -2,12 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import http from 'node:http';
 import { after, before, test } from 'node:test';
-import { collectCatalogTargets, runLinkCheck } from './check-links.mjs';
+import { collectCatalogTargets, parseArgs, runLinkCheck } from './check-links.mjs';
 
 let server;
 let baseUrl;
 const payload = Buffer.from('screenlate-catalog-archive-bytes');
 const payloadSha256 = createHash('sha256').update(payload).digest('hex');
+let streamAttempts = 0;
 
 before(async () => {
   server = http.createServer((req, res) => {
@@ -34,6 +35,18 @@ before(async () => {
     if (req.url === '/verified') {
       res.writeHead(200);
       res.end(req.method === 'HEAD' ? undefined : payload);
+      return;
+    }
+    if (req.url === '/flaky-stream') {
+      streamAttempts++;
+      if (streamAttempts === 1) {
+        res.writeHead(200, { 'Content-Length': String(payload.length) });
+        res.write(payload.subarray(0, 6));
+        res.destroy(new Error('reset'));
+        return;
+      }
+      res.writeHead(200, { 'Content-Length': String(payload.length) });
+      res.end(payload);
       return;
     }
     res.writeHead(404);
@@ -92,7 +105,8 @@ test('collectCatalogTargets deduplicates URLs, skips assets and respects filters
   ]);
 });
 
-test('runLinkCheck passes HEAD 200, Range 206 fallback and flags 404 or SHA-256 mismatch', async () => {
+test('runLinkCheck passes HEAD 200, Range 206 fallback, mid-stream retry, and flags 404 or SHA-256 mismatch', async () => {
+  streamAttempts = 0;
   const report = await runLinkCheck([
     { url: `${baseUrl}/ok-head`, kind: 'original', refs: ['ok'], expectedSha256: null },
     { url: `${baseUrl}/no-head`, kind: 'original', refs: ['fallback'], expectedSha256: null },
@@ -107,8 +121,17 @@ test('runLinkCheck passes HEAD 200, Range 206 fallback and flags 404 or SHA-256 
   const hashPass = await runLinkCheck([
     { url: `${baseUrl}/verified`, kind: 'mirror', refs: ['ok-hash'], expectedSha256: payloadSha256 },
     { url: `${baseUrl}/verified`, kind: 'mirror', refs: ['bad-hash'], expectedSha256: '0'.repeat(64) },
-  ], { verifySha256: true, maxRetries: 0 });
-  assert.equal(hashPass.passed.length, 1);
+    { url: `${baseUrl}/flaky-stream`, kind: 'mirror', refs: ['retry-stream'], expectedSha256: payloadSha256 },
+  ], { verifySha256: true, maxRetries: 1 });
+  assert.equal(hashPass.passed.length, 2);
+  assert.equal(hashPass.passed[1].sha256Verified, true);
+  assert.equal(streamAttempts, 2);
   assert.equal(hashPass.failed.length, 1);
   assert.match(hashPass.failed[0].error, /SHA-256 mismatch/);
+});
+
+test('parseArgs rejects unknown flags, conflicting route filters, and invalid concurrency', () => {
+  assert.throws(() => parseArgs(['--bogus']), /Unknown option/);
+  assert.throws(() => parseArgs(['--only-originals', '--only-mirrors']), /cannot be used together/);
+  assert.throws(() => parseArgs(['--concurrency', '0']), /Invalid --concurrency/);
 });

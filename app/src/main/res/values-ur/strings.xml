@@ -199,7 +199,7 @@
     <string name="dictionaries_outdated_copy">پرانا ورژن (%1$s) انسٹال ہے؛ اپ ڈیٹ کرنے سے اس کی جگہ نیا ورژن آ جائے گا۔</string>
     <string name="dictionaries_check_integrity">سالمیت کی جانچ کریں</string>
     <string name="dictionaries_checking_integrity">لغات کی سالمیت کی جانچ ہو رہی ہے…</string>
-    <string name="dictionaries_integrity_ok">تمام %1$d لغات جانچ میں کامیاب رہیں۔</string>
+    <string name="dictionaries_integrity_ok">تمام لغات جانچ میں کامیاب رہیں (%1$d)۔</string>
     <string name="dictionaries_integrity_sha_count">SHA-256 سے تصدیق شدہ: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">ساختی طور پر تصدیق شدہ (ہیش محفوظ کیے گئے): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">خراب یا غائب فائلیں (%1$d):</string>

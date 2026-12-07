@@ -97,10 +97,12 @@ internal object DictionaryIntegrityFiles {
         val tmp = File(directory, INTEGRITY_TEMP)
         val target = File(directory, INTEGRITY_MANIFEST)
         tmp.writeText(json.encodeToString(manifest))
-        if (target.exists()) target.delete()
         if (!tmp.renameTo(target)) {
-            target.writeText(tmp.readText())
-            tmp.delete()
+            if (target.exists()) target.delete()
+            if (!tmp.renameTo(target)) {
+                target.writeText(tmp.readText())
+                tmp.delete()
+            }
         }
         clearFailed(directory)
         return manifest

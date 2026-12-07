@@ -205,7 +205,7 @@
     <string name="dictionaries_outdated_copy">已安装旧版本（%1$s），更新将替换该版本。</string>
     <string name="dictionaries_check_integrity">检查完整性</string>
     <string name="dictionaries_checking_integrity">正在检查词典完整性…</string>
-    <string name="dictionaries_integrity_ok">全部 %1$d 本词典已通过验证。</string>
+    <string name="dictionaries_integrity_ok">全部词典已通过验证（%1$d）。</string>
     <string name="dictionaries_integrity_sha_count">已通过 SHA-256 验证：%1$d</string>
     <string name="dictionaries_integrity_legacy_count">已通过结构验证（已保存哈希）：%1$d</string>
     <string name="dictionaries_integrity_damaged_title">文件损坏或缺失（%1$d）：</string>

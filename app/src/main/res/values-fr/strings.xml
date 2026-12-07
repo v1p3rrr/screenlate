@@ -209,7 +209,7 @@
     <string name="dictionaries_outdated_copy">Une version antérieure est installée (%1$s) ; la mise à jour la remplacera.</string>
     <string name="dictionaries_check_integrity">Vérifier l’intégrité</string>
     <string name="dictionaries_checking_integrity">Vérification de l’intégrité des dictionnaires…</string>
-    <string name="dictionaries_integrity_ok">Les %1$d dictionnaires ont réussi la vérification.</string>
+    <string name="dictionaries_integrity_ok">Tous les dictionnaires ont réussi la vérification (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Vérifiés par SHA-256 : %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Vérifiés structurellement (empreintes enregistrées) : %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Fichiers endommagés ou manquants (%1$d) :</string>

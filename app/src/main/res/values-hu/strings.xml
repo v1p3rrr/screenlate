@@ -199,7 +199,7 @@
     <string name="dictionaries_outdated_copy">Régebbi verzió van telepítve (%1$s); a frissítés lecseréli a telepített verziót.</string>
     <string name="dictionaries_check_integrity">Épség ellenőrzése</string>
     <string name="dictionaries_checking_integrity">Szótárak épségének ellenőrzése…</string>
-    <string name="dictionaries_integrity_ok">Mind a(z) %1$d szótár átment az ellenőrzésen.</string>
+    <string name="dictionaries_integrity_ok">Minden szótár átment az ellenőrzésen (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">SHA-256 alapján ellenőrizve: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Szerkezetileg ellenőrizve (kivonatok mentve): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Sérült vagy hiányzó fájlok (%1$d):</string>

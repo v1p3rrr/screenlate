@@ -13,6 +13,8 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdint>
+#include <cstring>
 #include <exception>
 #include <filesystem>
 #include <fstream>
@@ -340,6 +342,14 @@ ImportResult import_forms_only(const screenlate_language::ArchiveSplit& split, c
   return result;
 }
 
+struct MappedFileGuard {
+  memory::mapped_file file;
+  explicit MappedFileGuard(memory::mapped_file f) : file(std::move(f)) {}
+  MappedFileGuard(const MappedFileGuard&) = delete;
+  MappedFileGuard& operator=(const MappedFileGuard&) = delete;
+  ~MappedFileGuard() { memory::unmap(file); }
+};
+
 bool verify_directory(const std::filesystem::path& path) {
   std::ifstream index_file(path / "index.json", std::ios::binary);
   if (!index_file) return false;
@@ -364,38 +374,65 @@ bool verify_directory(const std::filesystem::path& path) {
       return false;
     }
   }
-  memory::mapped_file hash_file = memory::map_rd(path / "hash.table");
-  if (!hash_file) return false;
-  hash::linear table;
-  const bool table_ok = table.load(hash_file.data, hash_file.size);
-  memory::unmap(hash_file);
-  if (!table_ok) return false;
+  {
+    MappedFileGuard hash_file(memory::map_rd(path / "hash.table"));
+    if (!hash_file.file || hash_file.file.size < sizeof(uint32_t)) return false;
+    uint32_t capacity = 0;
+    std::memcpy(&capacity, hash_file.file.data, sizeof(capacity));
+    if (capacity == 0 ||
+        static_cast<uint64_t>(hash_file.file.size - sizeof(uint32_t)) != static_cast<uint64_t>(capacity) * 16ULL) {
+      return false;
+    }
+    hash::linear table;
+    if (!table.load(hash_file.file.data, hash_file.file.size)) return false;
+  }
+  {
+    MappedFileGuard bloom_file(memory::map_rd(path / "bloom.filter"));
+    if (!bloom_file.file || bloom_file.file.size < 2 * sizeof(uint64_t)) return false;
+    uint64_t num_bits = 0;
+    std::memcpy(&num_bits, bloom_file.file.data, sizeof(num_bits));
+    if (num_bits < 64 || (num_bits & (num_bits - 1)) != 0 ||
+        static_cast<uint64_t>(bloom_file.file.size - 2 * sizeof(uint64_t)) != num_bits / 8) {
+      return false;
+    }
+    hash::bloom bloom;
+    if (!bloom.load(bloom_file.file.data, bloom_file.file.size)) return false;
+  }
+  {
+    MappedFileGuard blobs_file(memory::map_rd(path / "blobs.bin"));
+    if (!blobs_file.file || blobs_file.file.size == 0) return false;
+  }
 
-  memory::mapped_file bloom_file = memory::map_rd(path / "bloom.filter");
-  if (!bloom_file) return false;
-  hash::bloom bloom;
-  const bool bloom_ok = bloom.load(bloom_file.data, bloom_file.size);
-  memory::unmap(bloom_file);
-  if (!bloom_ok) return false;
-
-  memory::mapped_file blobs_file = memory::map_rd(path / "blobs.bin");
-  const bool blobs_ok = static_cast<bool>(blobs_file) && blobs_file.size > 0;
-  memory::unmap(blobs_file);
-  if (!blobs_ok) return false;
-
-  if (std::filesystem::exists(path / "media.bin")) {
-    memory::mapped_file media_idx = memory::map_rd(path / "media.idx");
-    const bool idx_ok = static_cast<bool>(media_idx) && media_idx.size > 0;
-    memory::unmap(media_idx);
-    if (!idx_ok) return false;
+  const auto media_bin_path = path / "media.bin";
+  const auto media_idx_path = path / "media.idx";
+  const bool has_media_bin = std::filesystem::exists(media_bin_path);
+  const bool has_media_idx = std::filesystem::exists(media_idx_path);
+  if (has_media_bin != has_media_idx) return false;
+  if (has_media_bin) {
+    if (!std::filesystem::is_regular_file(media_bin_path) || !std::filesystem::is_regular_file(media_idx_path)) {
+      return false;
+    }
+    MappedFileGuard media_bin(memory::map_rd(media_bin_path));
+    if (!media_bin.file || media_bin.file.size == 0) return false;
+    MappedFileGuard media_idx(memory::map_rd(media_idx_path));
+    if (!media_idx.file || media_idx.file.size < sizeof(uint32_t)) return false;
+    uint32_t media_count = 0;
+    std::memcpy(&media_count, media_idx.file.data, sizeof(media_count));
+    if (static_cast<uint64_t>(media_idx.file.size - sizeof(uint32_t)) !=
+        static_cast<uint64_t>(media_count) * sizeof(uint64_t)) {
+      return false;
+    }
   }
   if (version >= 4) {
     std::ifstream dict_file(path / "dict.zstd", std::ios::binary);
     if (!dict_file) return false;
     const std::string blob(std::istreambuf_iterator<char>(dict_file), {});
+    if (blob.empty()) return false;
     ZSTD_DDict* zdict = ZSTD_createDDict(blob.data(), blob.size());
     if (zdict == nullptr) return false;
+    const unsigned dict_id = ZSTD_getDictID_fromDDict(zdict);
     ZSTD_freeDDict(zdict);
+    if (dict_id == 0) return false;
   }
   try {
     screenlate_language::FormOfTable::open(path / kFormOfTable);

@@ -197,7 +197,7 @@
     <string name="dictionaries_outdated_copy">มีเวอร์ชันเก่ากว่าติดตั้งอยู่ (%1$s) การอัปเดตจะแทนที่เวอร์ชันเดิม</string>
     <string name="dictionaries_check_integrity">ตรวจสอบความสมบูรณ์</string>
     <string name="dictionaries_checking_integrity">กำลังตรวจสอบความสมบูรณ์ของพจนานุกรม…</string>
-    <string name="dictionaries_integrity_ok">พจนานุกรมทั้งหมด %1$d รายการผ่านการตรวจสอบแล้ว</string>
+    <string name="dictionaries_integrity_ok">พจนานุกรมทั้งหมดผ่านการตรวจสอบแล้ว (%1$d)</string>
     <string name="dictionaries_integrity_sha_count">ตรวจสอบด้วย SHA-256 แล้ว: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">ตรวจสอบโครงสร้างแล้ว (บันทึกแฮชแล้ว): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">ไฟล์เสียหายหรือขาดหาย (%1$d):</string>

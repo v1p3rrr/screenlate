@@ -162,6 +162,76 @@ class DictionaryIntegrityTest {
         assertThat(repository.missingFiles()).isEmpty()
     }
 
+    @Test
+    fun `failed reload during replacement restores registry entity and directory`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs5.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val existing = repository.import(fakeArchive("WorkingDict", blobsContent = "v1"))
+        val collided = repository.import(fakeArchive("CollisionTarget", blobsContent = "collided"))
+        val oldDir = storage.directoryOf(existing)
+        repository.withLookup(Language.ENGLISH) { }
+
+        engine.failNextLoad = true
+        assertThrows(IllegalStateException::class.java) {
+            runBlocking { repository.import(fakeArchive("CollisionTarget", blobsContent = "v2"), replaces = existing.id) }
+        }
+
+        assertThat(dao.get(existing.id)?.directory).isEqualTo(existing.directory)
+        assertThat(dao.get(existing.id)?.title).isEqualTo(existing.title)
+        assertThat(dao.get(collided.id)?.directory).isEqualTo(collided.directory)
+        assertThat(oldDir.isDirectory).isTrue()
+        assertThat(storage.directoryOf(collided).isDirectory).isTrue()
+        assertThat(storage.root.listFiles().orEmpty().filter { it.isDirectory && it.name != ".staging" }.map { it.name })
+            .containsExactly(existing.directory, collided.directory)
+        assertThat(repository.missingFiles()).isEmpty()
+    }
+
+    @Test
+    fun `verifyIntegrity reloads recovered dictionaries and skips entries removed mid-scan`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs6.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val dictA = repository.import(fakeArchive("DictA"))
+        val dictB = repository.import(fakeArchive("DictB"))
+        repository.hasTermDictionaries(Language.ENGLISH)
+        File(storage.directoryOf(dictA), "blobs.bin").writeText("tamper")
+        assertThat(repository.verifyIntegrity().damaged.map { it.id }).containsExactly(dictA.id)
+
+        // Restoring DictA's bytes and running verifyIntegrity clears the marker and reloads DictA into the engine.
+        File(storage.directoryOf(dictA), "blobs.bin").writeText("payload")
+        val initialGen = repository.generation
+        val recovered = repository.verifyIntegrity()
+        assertThat(recovered.damaged).isEmpty()
+        assertThat(repository.generation).isGreaterThan(initialGen)
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("DictA", "DictB")
+
+        // If a dictionary is deleted mid-scan before verification completes, it is skipped rather than flagged damaged.
+        engine.onVerify = { dir ->
+            if (dir == storage.directoryOf(dictB)) {
+                runBlocking { dao.delete(dictB) }
+                false
+            } else {
+                true
+            }
+        }
+        val midDeleteScan = repository.verifyIntegrity()
+        assertThat(midDeleteScan.damaged).isEmpty()
+        assertThat(dao.getAll().map { it.id }).containsExactly(dictA.id)
+    }
+
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {
         val zip = File(base, "$title.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
@@ -192,6 +262,8 @@ class DictionaryIntegrityTest {
 
     private inner class FakeEngine : DictionaryEngine {
         var failVerifyOnNextImport = false
+        var failNextLoad = false
+        var onVerify: ((File) -> Boolean)? = null
         var loaded: DictionarySet = DictionarySet()
 
         override suspend fun import(archive: File, outputDir: File, formsOnly: Boolean): ImportedDictionary {
@@ -218,10 +290,15 @@ class DictionaryIntegrityTest {
                 failVerifyOnNextImport = false
                 return false
             }
+            onVerify?.let { return it(directory) && isComplete(directory) }
             return isComplete(directory)
         }
 
         override suspend fun load(dictionaries: DictionarySet) {
+            if (failNextLoad) {
+                failNextLoad = false
+                error("Simulated load failure")
+            }
             loaded = dictionaries
         }
 
@@ -243,7 +320,8 @@ class DictionaryIntegrityTest {
         override suspend fun maxPriority(): Int = items.values.maxOfOrNull { it.priority } ?: -1
 
         override suspend fun insert(dictionary: DictionaryEntity): Long {
-            val id = nextId++
+            val id = if (dictionary.id != 0L) dictionary.id else nextId++
+            if (id >= nextId) nextId = id + 1
             items[id] = dictionary.copy(id = id)
             publish()
             return id

@@ -134,11 +134,57 @@ class LanguageLookupTest {
 
         val hashTable = File(dir, "hash.table")
         val originalHash = hashTable.readBytes()
+        hashTable.writeBytes(byteArrayOf(1))
+        assertThat(engine.verifyStructure(dir)).isFalse()
+
+        hashTable.writeBytes(ByteArray(4))
+        assertThat(engine.verifyStructure(dir)).isFalse()
+
         hashTable.writeBytes(originalHash.copyOf(4))
         assertThat(engine.verifyStructure(dir)).isFalse()
 
         hashTable.writeBytes(originalHash)
         assertThat(engine.verifyStructure(dir)).isTrue()
+
+        val bloom = File(dir, "bloom.filter")
+        val originalBloom = bloom.readBytes()
+        bloom.writeBytes(ByteArray(16))
+        assertThat(engine.verifyStructure(dir)).isFalse()
+        bloom.writeBytes(originalBloom)
+        assertThat(engine.verifyStructure(dir)).isTrue()
+
+        // Orphan media.idx without media.bin fails; 0-byte media.bin or truncated media.idx also fails.
+        val mediaIdx = File(dir, "media.idx")
+        val mediaBin = File(dir, "media.bin")
+        mediaIdx.writeBytes(ByteArray(4))
+        assertThat(engine.isComplete(dir)).isFalse()
+        assertThat(engine.verifyStructure(dir)).isFalse()
+
+        mediaBin.writeBytes(ByteArray(0))
+        assertThat(engine.isComplete(dir)).isFalse()
+        assertThat(engine.verifyStructure(dir)).isFalse()
+
+        mediaBin.writeBytes(byteArrayOf(1, 2, 3))
+        mediaIdx.writeBytes(byteArrayOf(1, 0, 0, 0))
+        assertThat(engine.verifyStructure(dir)).isFalse()
+        mediaIdx.delete()
+        mediaBin.delete()
+        assertThat(engine.verifyStructure(dir)).isTrue()
+
+        // Version 4 dictionaries reject empty or raw/corrupt dict.zstd (dictID == 0).
+        val v3Marker = File(dir, ".hoshidicts_3")
+        val v4Marker = File(dir, ".hoshidicts_4")
+        v3Marker.delete()
+        v4Marker.writeBytes(ByteArray(0))
+        val zstd = File(dir, "dict.zstd")
+        zstd.writeBytes(ByteArray(0))
+        assertThat(engine.isComplete(dir)).isFalse()
+        assertThat(engine.verifyStructure(dir)).isFalse()
+        zstd.writeBytes("not-a-zstd-dictionary".toByteArray())
+        assertThat(engine.verifyStructure(dir)).isFalse()
+        zstd.delete()
+        v4Marker.delete()
+        v3Marker.writeBytes(ByteArray(0))
 
         File(dir, "blobs.bin").delete()
         assertThat(engine.isComplete(dir)).isFalse()

@@ -207,7 +207,7 @@
     <string name="dictionaries_outdated_copy">Eine ältere Version ist installiert (%1$s); beim Aktualisieren wird sie ersetzt.</string>
     <string name="dictionaries_check_integrity">Integrität prüfen</string>
     <string name="dictionaries_checking_integrity">Wörterbuchintegrität wird geprüft…</string>
-    <string name="dictionaries_integrity_ok">Alle %1$d Wörterbücher haben die Prüfung bestanden.</string>
+    <string name="dictionaries_integrity_ok">Alle Wörterbücher haben die Prüfung bestanden (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Mit SHA-256 geprüft: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Strukturell geprüft (Prüfsummen gespeichert): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Beschädigte oder fehlende Dateien (%1$d):</string>

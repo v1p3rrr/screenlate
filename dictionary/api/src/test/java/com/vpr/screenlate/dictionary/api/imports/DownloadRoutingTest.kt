@@ -231,4 +231,19 @@ class DownloadRoutingTest {
         assertThat(routes[1].expectedSha256).isEqualTo(jiten.mirrorSha256)
         assertThat(routes[1].expectedSize).isEqualTo(jiten.mirrorSize)
     }
+
+    @Test
+    fun `resumed mirror task with newer resolved mirror urls restores original urls on toggle`() {
+        val entry = mirroredEntry()
+        val routes = planDownloadRoutes(
+            entry = entry,
+            fallbackUrl = "https://cdn-lfs-us-1.hf.co/repos/newer-jiten.zip",
+            fallbackIndexUrl = "https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve/other/jiten-index.json",
+            preference = DownloadSourcePreference.ORIGINAL_FIRST,
+            preferredRoute = DownloadRouteKind.MIRROR,
+        )
+        assertThat(routes.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL, DownloadRouteKind.MIRROR).inOrder()
+        assertThat(routes[0].url).isEqualTo(entry.downloadUrl)
+        assertThat(routes[0].indexUrl).isEqualTo(entry.indexUrl)
+    }
 }

@@ -245,6 +245,7 @@ fun DictionariesScreen(
                 integrityState?.let { check ->
                     IntegrityCheckCard(
                         state = check,
+                        offlineMode = state.offlineMode,
                         onRepair = { dictionary ->
                             askNotifications()
                             viewModel.repairDictionary(dictionary)
@@ -308,6 +309,7 @@ fun DictionariesScreen(
                         links = state.links[dictionary.id],
                         remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
                         damaged = dictionary.id in state.withoutFiles,
+                        repairEnabled = dictionary.id in state.bundledRepairableIds || !state.offlineMode,
                         onRepair = if (dictionary.id in state.repairableIds) {
                             {
                                 askNotifications()
@@ -587,6 +589,7 @@ private fun DictionaryCard(
     links: DictionaryLinks?,
     remoteHosts: List<String> = emptyList(),
     damaged: Boolean = false,
+    repairEnabled: Boolean = true,
     onRepair: (() -> Unit)? = null,
     sort: SortChoice? = null,
 ) {
@@ -633,7 +636,7 @@ private fun DictionaryCard(
                         color = MaterialTheme.colorScheme.error,
                     )
                     if (onRepair != null) {
-                        OutlinedButton(onClick = onRepair, modifier = Modifier.padding(top = 4.dp)) {
+                        OutlinedButton(onClick = onRepair, enabled = repairEnabled, modifier = Modifier.padding(top = 4.dp)) {
                             Text(stringResource(R.string.dictionaries_repair))
                         }
                     } else {
@@ -799,6 +802,7 @@ private fun UpdatesCard(check: UpdateCheck, turnedOn: List<String>, onUpdate: (L
 @Composable
 private fun IntegrityCheckCard(
     state: IntegrityCheckState,
+    offlineMode: Boolean,
     onRepair: (DictionaryEntity) -> Unit,
     onRepairAll: (List<DamagedDictionary>) -> Unit,
     onDismiss: () -> Unit,
@@ -847,7 +851,10 @@ private fun IntegrityCheckCard(
                                 }
                             }
                             if (item.bundledAvailable || item.catalogEntry != null) {
-                                TextButton(onClick = { onRepair(item.dictionary) }) {
+                                TextButton(
+                                    onClick = { onRepair(item.dictionary) },
+                                    enabled = canRepairDictionary(item.bundledAvailable, item.catalogEntry != null, offlineMode),
+                                ) {
                                     Text(
                                         stringResource(
                                             if (item.bundledAvailable) R.string.dictionaries_repair else R.string.problems_download_again,
@@ -857,8 +864,10 @@ private fun IntegrityCheckCard(
                             }
                         }
                     }
-                    val repairable = state.damaged.filter { it.bundledAvailable || it.catalogEntry != null }
-                    Row(
+                    val repairable = state.damaged.filter {
+                        canRepairDictionary(it.bundledAvailable, it.catalogEntry != null, offlineMode)
+                    }
+                    FlowRow(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {

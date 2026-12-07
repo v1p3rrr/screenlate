@@ -185,8 +185,16 @@ internal fun planDownloadRoutes(
     requiredRevision: String? = null,
 ): List<DownloadRoute> {
     val mirrorRoute = entry?.takeIf { it.hasMirror }?.let { mirrorRouteOf(it, requiredRevision) }
-    val originFallbackUrl = if (entry != null && fallbackUrl == entry.mirrorUrl) entry.downloadUrl else fallbackUrl
-    val originFallbackIndex = if (entry != null && fallbackIndexUrl == entry.mirrorIndexUrl) entry.indexUrl else fallbackIndexUrl
+    val originFallbackUrl = if (entry != null && (preferredRoute == DownloadRouteKind.MIRROR || fallbackUrl == entry.mirrorUrl)) {
+        entry.downloadUrl
+    } else {
+        fallbackUrl
+    }
+    val originFallbackIndex = if (entry != null && (preferredRoute == DownloadRouteKind.MIRROR || fallbackIndexUrl == entry.mirrorIndexUrl)) {
+        entry.indexUrl
+    } else {
+        fallbackIndexUrl
+    }
     val effectiveIndex = originFallbackIndex
         ?: entry?.indexUrl?.takeIf { entry.resolveLatest && originFallbackUrl == entry.downloadUrl }
     val pinnedOriginal = effectiveIndex == null && entry != null && originFallbackUrl == entry.downloadUrl

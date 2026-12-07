@@ -199,7 +199,7 @@
     <string name="dictionaries_outdated_copy">पुराना संस्करण इंस्टॉल है (%1$s); अपडेट करने पर यह बदल जाएगा।</string>
     <string name="dictionaries_check_integrity">अखंडता जांचें</string>
     <string name="dictionaries_checking_integrity">शब्दकोश अखंडता जांची जा रही है…</string>
-    <string name="dictionaries_integrity_ok">सभी %1$d शब्दकोश सत्यापन में सफल रहे।</string>
+    <string name="dictionaries_integrity_ok">सभी शब्दकोश सत्यापन में सफल रहे (%1$d)।</string>
     <string name="dictionaries_integrity_sha_count">SHA-256 से सत्यापित: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">संरचनात्मक रूप से सत्यापित (हैश सहेजे गए): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">क्षतिग्रस्त या गुम फ़ाइलें (%1$d):</string>

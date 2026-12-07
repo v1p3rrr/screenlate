@@ -197,7 +197,7 @@
     <string name="dictionaries_outdated_copy">Versi lama terpasang (%1$s); pembaruan akan menggantikannya.</string>
     <string name="dictionaries_check_integrity">Periksa integritas</string>
     <string name="dictionaries_checking_integrity">Memeriksa integritas kamus…</string>
-    <string name="dictionaries_integrity_ok">Semua %1$d kamus lolos verifikasi.</string>
+    <string name="dictionaries_integrity_ok">Semua kamus lolos verifikasi (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Diverifikasi dengan SHA-256: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Diverifikasi secara struktural (hash disimpan): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">File rusak atau hilang (%1$d):</string>

@@ -205,7 +205,7 @@
     <string name="dictionaries_outdated_copy">Đã cài phiên bản cũ hơn (%1$s); cập nhật sẽ thay thế bản này.</string>
     <string name="dictionaries_check_integrity">Kiểm tra tính toàn vẹn</string>
     <string name="dictionaries_checking_integrity">Đang kiểm tra tính toàn vẹn của từ điển…</string>
-    <string name="dictionaries_integrity_ok">Tất cả %1$d từ điển đã đạt kiểm tra.</string>
+    <string name="dictionaries_integrity_ok">Tất cả từ điển đã đạt kiểm tra (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Đã xác minh bằng SHA-256: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Đã xác minh cấu trúc (đã lưu mã băm): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Tệp bị hỏng hoặc thiếu (%1$d):</string>

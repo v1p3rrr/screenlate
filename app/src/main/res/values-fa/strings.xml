@@ -202,7 +202,7 @@
     <string name="dictionaries_outdated_copy">نسخه قدیمی‌تری نصب شده است (%1$s)؛ به‌روزرسانی جایگزین آن می‌شود.</string>
     <string name="dictionaries_check_integrity">بررسی یکپارچگی</string>
     <string name="dictionaries_checking_integrity">در حال بررسی یکپارچگی واژه‌نامه‌ها…</string>
-    <string name="dictionaries_integrity_ok">همه %1$d واژه‌نامه از بررسی گذشتند.</string>
+    <string name="dictionaries_integrity_ok">همه واژه‌نامه‌ها از بررسی گذشتند (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">تأییدشده با SHA-256: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">تأیید ساختاری (هش‌ها ذخیره شد): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">فایل‌های آسیب‌دیده یا مفقود (%1$d):</string>

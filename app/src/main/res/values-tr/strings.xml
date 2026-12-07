@@ -207,7 +207,7 @@
     <string name="dictionaries_outdated_copy">Eski sürüm yüklü (%1$s); güncelleme mevcut sürümün yerini alır.</string>
     <string name="dictionaries_check_integrity">Bütünlüğü denetle</string>
     <string name="dictionaries_checking_integrity">Sözlük bütünlüğü denetleniyor…</string>
-    <string name="dictionaries_integrity_ok">%1$d sözlüğün tümü doğrulamayı geçti.</string>
+    <string name="dictionaries_integrity_ok">Tüm sözlükler doğrulamayı geçti (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">SHA-256 ile doğrulanan: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Yapısal olarak doğrulanan (karma değerleri kaydedildi): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Hasarlı veya eksik dosyalar (%1$d):</string>

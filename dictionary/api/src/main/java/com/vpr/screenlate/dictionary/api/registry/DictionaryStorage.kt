@@ -49,6 +49,8 @@ class DictionaryStorage internal constructor(
         DictionaryIntegrityFiles.writeBaseline(directory)
     }
 
+    fun hasFailedMarker(directory: File): Boolean = DictionaryIntegrityFiles.hasFailedMarker(directory)
+
     fun verifyIntegrity(dictionary: DictionaryEntity, verifyStructure: () -> Boolean): DictionaryIntegrityStatus =
         DictionaryIntegrityFiles.verifyFull(directoryOf(dictionary), verifyStructure)
 

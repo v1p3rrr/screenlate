@@ -201,7 +201,7 @@
     <string name="dictionaries_outdated_copy">Este instalată o versiune mai veche (%1$s); actualizarea o va înlocui.</string>
     <string name="dictionaries_check_integrity">Verifică integritatea</string>
     <string name="dictionaries_checking_integrity">Se verifică integritatea dicționarelor…</string>
-    <string name="dictionaries_integrity_ok">Toate cele %1$d dicționare au trecut verificarea.</string>
+    <string name="dictionaries_integrity_ok">Toate dicționarele au trecut verificarea (%1$d).</string>
     <string name="dictionaries_integrity_sha_count">Verificate prin SHA-256: %1$d</string>
     <string name="dictionaries_integrity_legacy_count">Verificate structural (hash-uri salvate): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Fișiere deteriorate sau lipsă (%1$d):</string>

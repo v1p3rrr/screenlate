@@ -213,7 +213,12 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
         }
         val required = if (version >= 4) REQUIRED_ENGINE_FILES + DICT_ZSTD else REQUIRED_ENGINE_FILES
         if (required.any { name -> File(directory, name).let { !it.isFile || it.length() <= 0L } }) return false
-        if (File(directory, MEDIA_BIN).exists() && File(directory, MEDIA_IDX).let { !it.isFile || it.length() <= 0L }) return false
+        val mediaBin = File(directory, MEDIA_BIN)
+        val mediaIdx = File(directory, MEDIA_IDX)
+        val hasMediaBin = mediaBin.exists()
+        val hasMediaIdx = mediaIdx.exists()
+        if (hasMediaBin != hasMediaIdx) return false
+        if (hasMediaBin && (!mediaBin.isFile || mediaBin.length() <= 0L || !mediaIdx.isFile || mediaIdx.length() < 4L)) return false
         return FormOfTableFile.isComplete(formOfFile) && isHeadwordListComplete(headwordsFile)
     }
 

@@ -83,4 +83,13 @@ class UpdateCheckTest {
         assertThat(remaining.damaged).containsExactly(personalItem)
         assertNull(remaining.without(setOf(2L)))
     }
+
+    @Test
+    fun `offline mode allows bundled repair while disabling catalog repair`() {
+        assertThat(canRepairDictionary(bundledAvailable = true, hasCatalogEntry = false, offlineMode = true)).isTrue()
+        assertThat(canRepairDictionary(bundledAvailable = true, hasCatalogEntry = true, offlineMode = true)).isTrue()
+        assertThat(canRepairDictionary(bundledAvailable = false, hasCatalogEntry = true, offlineMode = true)).isFalse()
+        assertThat(canRepairDictionary(bundledAvailable = false, hasCatalogEntry = true, offlineMode = false)).isTrue()
+        assertThat(canRepairDictionary(bundledAvailable = false, hasCatalogEntry = false, offlineMode = false)).isFalse()
+    }
 }
