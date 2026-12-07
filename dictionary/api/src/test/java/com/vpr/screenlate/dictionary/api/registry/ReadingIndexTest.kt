@@ -101,4 +101,30 @@ class ReadingIndexTest {
         assertThat(index.size).isEqualTo(1_000)
         assertThat(index.find("key42")).containsExactly("词42", "词1042", "词2042", "词3042", "词4042")
     }
+
+    @Test
+    fun `writing an empty builder creates a readable zero-entry index`() {
+        val index = written(ReadingIndex.Builder())
+        assertThat(index.size).isEqualTo(0)
+        assertThat(index.find("x")).isEmpty()
+    }
+
+    @Test
+    fun `calling write twice on a builder throws IllegalStateException`() {
+        val builder = ReadingIndex.Builder().apply { add("好", "hao") }
+        val file = File(folder.root, "once.bin")
+        builder.write(file)
+        assertThrows(IllegalStateException::class.java) { builder.write(file) }
+    }
+
+    @Test
+    fun `write failure leaves no temporary files behind`() {
+        val targetDir = folder.newFolder("non-empty-dir").apply {
+            File(this, "keep.txt").writeText("keep")
+        }
+        val builder = ReadingIndex.Builder().apply { add("好", "hao") }
+        assertThrows(IOException::class.java) { builder.write(targetDir) }
+        val leftovers = folder.root.listFiles().orEmpty().filter { it.name.endsWith(".tmp") }
+        assertThat(leftovers).isEmpty()
+    }
 }

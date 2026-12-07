@@ -250,10 +250,20 @@ class DictionaryImports constructor(
         !isOffline() && withTimeoutOrNull(timeoutMs) { online.first { it } } != null
 
     /**
-     * Installs bundled dictionaries that are not installed yet; returns the task's id. Cheap when there is nothing to
-     * do or the install is paused ([BundledDictionaries.pauseUntilUpdate]).
+     * Installs bundled dictionaries that are not installed yet; returns the task's id (or an already-queued/running
+     * bundled task's id). Cheap when there is nothing to do or the install is paused ([BundledDictionaries.pauseUntilUpdate]).
      */
-    suspend fun installBundled(): UUID = enqueue(workDataOf(KEY_SOURCE to SOURCE_BUNDLED), name = "")
+    suspend fun installBundled(): UUID = queue {
+        val cancelled = preferences.data.first()[CANCELLED].orEmpty()
+        val active = workManager.getWorkInfosByTagFlow(TAG).first().firstOrNull { work ->
+            work.tagValue(SOURCE_TAG_PREFIX) == SOURCE_BUNDLED &&
+                !work.state.isFinished &&
+                work.state != WorkInfo.State.CANCELLED &&
+                work.id.toString() !in cancelled
+        }
+        active?.id?.also { Log.i(LOG_TAG, "Task $it ($SOURCE_BUNDLED) is queued already") }
+            ?: add(workDataOf(KEY_SOURCE to SOURCE_BUNDLED), name = "")
+    }
 
     /** Returns once the task [id] has finished, failed or been cancelled or removed. */
     suspend fun awaitFinished(id: UUID) {

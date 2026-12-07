@@ -248,6 +248,7 @@ fun DictionariesScreen(
                     IntegrityCheckCard(
                         state = check,
                         offlineMode = state.offlineMode,
+                        repairingIds = state.repairingIds,
                         onRepair = { dictionary ->
                             askNotifications()
                             viewModel.repairDictionary(dictionary)
@@ -311,7 +312,11 @@ fun DictionariesScreen(
                         links = state.links[dictionary.id],
                         remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
                         damaged = dictionary.id in state.withoutFiles,
-                        repairEnabled = dictionary.id in state.bundledRepairableIds || !state.offlineMode,
+                        repairEnabled = dictionary.id !in state.repairingIds && canRepairDictionary(
+                            dictionary.id in state.bundledRepairableIds,
+                            dictionary.id in state.repairableIds,
+                            state.offlineMode,
+                        ),
                         repairLabel = if (dictionary.id in state.bundledRepairableIds) {
                             R.string.dictionaries_repair
                         } else {
@@ -811,6 +816,7 @@ private fun UpdatesCard(check: UpdateCheck, turnedOn: List<String>, onUpdate: (L
 private fun IntegrityCheckCard(
     state: IntegrityCheckState,
     offlineMode: Boolean,
+    repairingIds: Set<Long>,
     onRepair: (DictionaryEntity) -> Unit,
     onRepairAll: (List<DamagedDictionary>) -> Unit,
     onDismiss: () -> Unit,
@@ -867,7 +873,8 @@ private fun IntegrityCheckCard(
                             if (item.bundledAvailable || item.catalogEntry != null) {
                                 TextButton(
                                     onClick = { onRepair(item.dictionary) },
-                                    enabled = canRepairDictionary(item.bundledAvailable, item.catalogEntry != null, offlineMode),
+                                    enabled = item.dictionary.id !in repairingIds &&
+                                        canRepairDictionary(item.bundledAvailable, item.catalogEntry != null, offlineMode),
                                 ) {
                                     Text(
                                         stringResource(
@@ -879,7 +886,8 @@ private fun IntegrityCheckCard(
                         }
                     }
                     val repairable = state.damaged.filter {
-                        canRepairDictionary(it.bundledAvailable, it.catalogEntry != null, offlineMode)
+                        it.dictionary.id !in repairingIds &&
+                            canRepairDictionary(it.bundledAvailable, it.catalogEntry != null, offlineMode)
                     }
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),

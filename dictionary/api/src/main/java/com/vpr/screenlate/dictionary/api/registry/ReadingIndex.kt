@@ -54,11 +54,12 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
         return bytes.decodeToString().split(SEPARATOR)
     }
 
-    /** Collects the words of an archive's term rows, one row at a time. */
+    /** Collects the words of an archive's term rows, one row at a time; [write] is single-use. */
     class Builder {
         private val characterCounts = HashMap<String, Int>()
         private val entries = ArrayList<Entry>()
         private var previous: String? = null
+        private var written = false
 
         val isEmpty: Boolean get() = entries.isEmpty()
 
@@ -82,6 +83,8 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
         }
 
         fun write(file: File) {
+            check(!written) { "ReadingIndex.Builder.write can only be called once" }
+            written = true
             val weights = HashMap<String, Int>()
             for (entry in entries) {
                 entry.weight = weights.getOrPut(entry.expression) {
@@ -102,9 +105,12 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
             val hashes = ArrayList<Long>()
             val ends = ArrayList<Int>()
             val parent = file.absoluteFile.parentFile?.apply { mkdirs() }
-            val blobFile = File.createTempFile("reading-blob-", ".tmp", parent)
-            var blobSize = 0
+            var blobFile: File? = null
+            var outFile: File? = null
+            var blobSize = 0L
             try {
+                blobFile = File.createTempFile("reading-blob-", ".tmp", parent)
+                outFile = File.createTempFile("reading-index-", ".tmp", parent)
                 BufferedOutputStream(blobFile.outputStream()).use { blob ->
                     var index = 0
                     val words = LinkedHashSet<String>()
@@ -113,14 +119,22 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
                         words.clear()
                         while (index < entries.size && entries[index].hash == hash) words.add(entries[index++].expression)
                         val bytes = words.joinToString(SEPARATOR).encodeToByteArray()
+                        if (blobSize + bytes.size > Int.MAX_VALUE) {
+                            throw IOException("Reading index exceeds 2 GiB format limit")
+                        }
                         blob.write(bytes)
                         blobSize += bytes.size
                         hashes.add(hash)
-                        ends.add(blobSize)
+                        ends.add(blobSize.toInt())
                     }
                 }
                 entries.clear()
-                DataOutputStream(BufferedOutputStream(file.outputStream())).use { out ->
+                val totalSize = HEADER_BYTES +
+                    hashes.size.toLong() * Long.SIZE_BYTES +
+                    (hashes.size + 1L) * Int.SIZE_BYTES +
+                    blobSize
+                if (totalSize > Int.MAX_VALUE) throw IOException("Reading index exceeds 2 GiB format limit")
+                DataOutputStream(BufferedOutputStream(outFile.outputStream())).use { out ->
                     out.writeInt(MAGIC)
                     out.writeInt(hashes.size)
                     hashes.forEach(out::writeLong)
@@ -128,8 +142,13 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
                     ends.forEach(out::writeInt)
                     BufferedInputStream(blobFile.inputStream()).use { it.copyTo(out) }
                 }
+                if (!outFile.renameTo(file)) {
+                    if (file.exists() && !file.delete()) throw IOException("Cannot replace ${file.name}")
+                    if (!outFile.renameTo(file)) throw IOException("Cannot move ${outFile.name} to ${file.name}")
+                }
             } finally {
-                blobFile.delete()
+                blobFile?.delete()
+                outFile?.delete()
             }
         }
 

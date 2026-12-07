@@ -20,6 +20,7 @@ import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
 import com.vpr.screenlate.dictionary.api.imports.BundledDictionaries
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker
 import com.vpr.screenlate.dictionary.api.imports.DictionaryRepair
 import com.vpr.screenlate.dictionary.api.imports.DictionaryReset
 import com.vpr.screenlate.dictionary.api.imports.ImportTask
@@ -203,6 +204,8 @@ data class DictionariesState(
     val repairableIds: Set<Long> = emptySet(),
     /** Subset of [withoutFiles] whose repair archive lives inside the app bundle (works offline). */
     val bundledRepairableIds: Set<Long> = emptySet(),
+    /** Subset of [withoutFiles] that already have an active bundled or catalog repair import queued/running. */
+    val repairingIds: Set<Long> = emptySet(),
     /** Bytes on disk by dictionary id, for the dictionaries in [others]; empty until measured. */
     val sizes: Map<Long, Long> = emptyMap(),
     /** The recognition models in [others], by language code. */
@@ -308,6 +311,7 @@ class DictionariesViewModel @Inject constructor(
     ) { dictionaries, env, entries, (sortIds, profileState, shown), checks ->
         val items = catalogItems(entries, dictionaries, env.tasks)
         val shownDictionaries = dictionaries.filter { it.isReadBy(shown) }
+        val damagedDictionaries = checks.withoutFiles.mapNotNull { id -> dictionaries.firstOrNull { it.id == id } }
         DictionariesState(
             all = dictionaries,
             installed = DictionaryKind.entries.mapNotNull { kind ->
@@ -332,6 +336,7 @@ class DictionariesViewModel @Inject constructor(
                 dictionary != null && (id in checks.bundledRepairable || entries.any { it.matches(dictionary) })
             },
             bundledRepairableIds = checks.bundledRepairable,
+            repairingIds = repairingDictionaryIds(damagedDictionaries, checks.bundledRepairable, entries, env.tasks),
             sizes = checks.sizes,
             otherModels = checks.models,
             profiles = profileState,
@@ -757,3 +762,24 @@ private fun groupCatalog(items: List<CatalogItem>, active: Language): List<Catal
 /** Whether repairing a damaged dictionary can run under the active [offlineMode] setting. */
 internal fun canRepairDictionary(bundledAvailable: Boolean, hasCatalogEntry: Boolean, offlineMode: Boolean): Boolean =
     bundledAvailable || (!offlineMode && hasCatalogEntry)
+
+/** Damaged dictionaries whose repair (bundled install or catalog download) already has an active import task. */
+internal fun repairingDictionaryIds(
+    damaged: List<DictionaryEntity>,
+    bundledRepairableIds: Set<Long>,
+    entries: List<CatalogEntry>,
+    tasks: List<ImportTask>,
+): Set<Long> {
+    if (damaged.isEmpty() || tasks.isEmpty()) return emptySet()
+    val active = tasks.filterNot { it.finished }
+    if (active.isEmpty()) return emptySet()
+    val bundledInFlight = active.any { it.source == DictionaryImportWorker.SOURCE_BUNDLED }
+    return damaged.mapNotNullTo(hashSetOf()) { dictionary ->
+        val inFlight = (dictionary.id in bundledRepairableIds && bundledInFlight) ||
+            active.any { task ->
+                task.name == dictionary.title ||
+                    (task.catalogEntry != null && entries.any { it.id == task.catalogEntry && it.matches(dictionary) })
+            }
+        dictionary.id.takeIf { inFlight }
+    }
+}

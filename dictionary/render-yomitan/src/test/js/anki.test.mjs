@@ -214,3 +214,63 @@ test('structured content data attributes are named as yomitan names them', () =>
     // A key the dataset cannot take is skipped.
     assert.deepEqual(attributes({ 'foo-bar': '1' }), []);
 });
+
+test('glossaryPlain inserts br between structured-content block elements', () => {
+    const bkrsLike = {
+        type: 'structured-content',
+        content: {
+            tag: 'div',
+            data: { bkrs: 'entry' },
+            content: [
+                { tag: 'div', data: { bkrs: 'sec' }, content: [{ tag: 'span', data: { bkrs: 'sec-num' }, content: 'I' }, ' прил.'] },
+                {
+                    tag: 'div',
+                    data: { bkrs: 'sense' },
+                    content: [
+                        { tag: 'span', data: { bkrs: 'num' }, content: '1)' },
+                        ' ',
+                        { tag: 'span', data: { bkrs: 'pin' }, content: 'hǎo' },
+                        ' ',
+                        { tag: 'span', data: { content: 'glossary' }, content: 'хороший' },
+                    ],
+                },
+                {
+                    tag: 'div',
+                    data: { bkrs: 'sub' },
+                    content: [{ tag: 'span', data: { bkrs: 'sub-num' }, content: 'а)' }, ' ', { tag: 'span', data: { content: 'glossary' }, content: 'подзначение' }],
+                },
+                {
+                    tag: 'div',
+                    data: { bkrs: 'ex' },
+                    content: [{ tag: 'span', data: { bkrs: 'ex-zh' }, content: '好朋友' }, ' ', { tag: 'span', data: { bkrs: 'ex-tr' }, content: 'хороший друг' }],
+                },
+                { tag: 'div', data: { bkrs: 'line' }, content: ['см. ', { tag: 'a', data: { bkrs: 'ref' }, href: '?query=%E5%A5%BD%E5%A5%BD', content: '好好' }] },
+            ],
+        },
+    };
+    assert.equal(
+        anki.glossaryPlain([bkrsLike], 'BKRS zh-ru'),
+        'I прил.<br>1) hǎo хороший<br>а) подзначение<br>好朋友 хороший друг<br>см. 好好',
+    );
+});
+
+test('glossaryHtml keeps data-sc-bkrs on ref links without gloss-sc-a class', () => {
+    const entry = {
+        type: 'structured-content',
+        content: {
+            tag: 'div',
+            data: { bkrs: 'entry' },
+            content: [{ tag: 'div', data: { bkrs: 'line' }, content: ['см. ', { tag: 'a', data: { bkrs: 'ref' }, href: '?query=a', content: '好好' }] }],
+        },
+    };
+    const html = anki.glossaryHtml([entry], 'BKRS zh-ru', {});
+    assert.match(html, /<a[^>]*data-sc-bkrs="ref"[^>]*>好好<\/a>/);
+    assert.doesNotMatch(html, /class="gloss-sc-a"/);
+
+    const doc = window.document;
+    const root = doc.createElement('div');
+    root.className = 'yomitan-glossary';
+    root.innerHTML = html;
+    assert.ok(root.querySelector('a[data-sc-bkrs="ref"]'));
+    assert.match(anki.glossaryCss('a[data-sc-bkrs="ref"] { color: var(--accent, #7c6cc4); }'), /\.yomitan-glossary a\[data-sc-bkrs="ref"\]/);
+});

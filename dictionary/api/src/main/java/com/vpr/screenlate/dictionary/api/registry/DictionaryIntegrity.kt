@@ -101,7 +101,12 @@ internal object DictionaryIntegrityFiles {
             if (!tmp.renameTo(target)) {
                 if (target.exists()) target.delete()
                 if (!tmp.renameTo(target)) {
-                    target.writeText(tmp.readText())
+                    try {
+                        target.writeText(tmp.readText())
+                    } catch (t: Throwable) {
+                        runCatching { target.delete() }
+                        throw t
+                    }
                     tmp.delete()
                 }
             }
@@ -138,13 +143,13 @@ internal object DictionaryIntegrityFiles {
                 markFailed(directory)
                 DictionaryIntegrityStatus.DAMAGED
             }
-            ManifestRead.Missing -> runCatching { writeBaseline(directory) }.fold(
-                onSuccess = { DictionaryIntegrityStatus.LEGACY_BASELINED },
-                onFailure = {
-                    clearFailed(directory)
-                    DictionaryIntegrityStatus.VERIFIED
-                },
-            )
+            ManifestRead.Missing -> try {
+                writeBaseline(directory)
+                DictionaryIntegrityStatus.LEGACY_BASELINED
+            } catch (_: Exception) {
+                clearFailed(directory)
+                DictionaryIntegrityStatus.VERIFIED
+            }
             is ManifestRead.Present -> {
                 val valid = read.manifest.files.all { (path, recorded) ->
                     val target = resolveSafe(directory, path) ?: return@all false

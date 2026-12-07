@@ -55,10 +55,10 @@ class DictionaryRepository @Inject constructor(
 ) {
     private val mutex = Mutex()
     private val integrityMutex = Mutex()
+    private class LoadedState(val language: Language, val ids: Set<Long>)
+
     @Volatile
-    private var loadedLanguage: Language? = null
-    @Volatile
-    private var loadedIds: Set<Long> = emptySet()
+    private var loadedState: LoadedState? = null
     private var sortDictionary: DictionaryEntity? = null
     private var sortAggregateId: Long? = null
     private var frequencyModes: Map<String, String> = emptyMap()
@@ -393,7 +393,7 @@ class DictionaryRepository @Inject constructor(
     }
 
     private suspend fun prepareLookupLocked(language: Language): PreparedLookup {
-        if (loadedLanguage != language) load(language)
+        if (loadedState?.language != language) load(language)
         val aggregate = FrequencySort.titleForId(sortAggregateId)
         val sort = sortDictionary
         return PreparedLookup(
@@ -456,7 +456,7 @@ class DictionaryRepository @Inject constructor(
 
     private suspend fun reloadLocked() {
         changes.incrementAndGet()
-        loadedLanguage?.let { load(it) }
+        loadedState?.language?.let { load(it) }
     }
 
     /** Tag descriptions of the enabled dictionaries that have any, for the popup. */
@@ -520,8 +520,9 @@ class DictionaryRepository @Inject constructor(
             for (dictionary in dao.getAll()) {
                 currentCoroutineContext().ensureActive()
                 val directory = storage.directoryOf(dictionary)
-                val activeLang = loadedLanguage
-                val wasLoaded = if (activeLang != null) dictionary.id in loadedIds else isIntactQuick(dictionary)
+                val loaded = loadedState
+                val activeLang = loaded?.language
+                val wasLoaded = if (loaded != null) dictionary.id in loaded.ids else isIntactQuick(dictionary)
                 val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
                 if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
                 val nowLoaded = when (status) {
@@ -591,8 +592,7 @@ class DictionaryRepository @Inject constructor(
         frequencyModes = frequencies.mapNotNull { entity -> entity.frequencyMode?.let { entity.title to it } }.toMap()
         termOrder = terms.map { it.title }
         fallbackTitles = fallback.mapTo(HashSet()) { it.title }
-        loadedIds = (enabled + fallback).mapTo(HashSet()) { it.id }
-        loadedLanguage = language
+        loadedState = LoadedState(language, (enabled + fallback).mapTo(HashSet()) { it.id })
         changes.incrementAndGet()
     }
 

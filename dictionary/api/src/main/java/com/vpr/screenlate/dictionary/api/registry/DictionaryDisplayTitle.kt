@@ -90,6 +90,7 @@ private fun expandBaseTitle(base: String): String? {
 private fun englishLanguage(rawCode: String): String? {
     val code = rawCode.lowercase(Locale.ROOT)
     if (code == "sh") return "Serbo-Croatian"
+    if (code == "simple") return "Simple English"
     if (Language.of(code) != null) return languageName(code, Locale.ENGLISH)
     if (code !in ISO_LANGUAGES) return null
     val resolved = languageName(code, Locale.ENGLISH)
@@ -101,10 +102,10 @@ private val ISO_LANGUAGES = Locale.getISOLanguages().toHashSet()
 private val REVISION_SUFFIX = Regex("""^(.*?)\s+\[[^\]]+]$""")
 private val PAIR_SUFFIX_REGEX = Regex("""^([a-z]{2,3})-([a-z]{2,3})$""", RegexOption.IGNORE_CASE)
 
-private val WIKTIONARY_GLOSS_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})-([a-z]{2,3})-gloss$""")
+private val WIKTIONARY_GLOSS_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})-([a-z]{2,3}|simple)-gloss$""")
 private val WIKTIONARY_IPA_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})-ipa$""")
 private val WIKTIONARY_FORMS_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})(?:-[a-z]{2,3})?\s+\(forms\)$""")
-private val WIKTIONARY_PAIR_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})-([a-z]{2,3})$""")
+private val WIKTIONARY_PAIR_REGEX = Regex("""^(?:wty|kty)-([a-z]{2,3})-([a-z]{2,3}|simple)$""")
 
 private val KRDICT_REGEX = Regex("""^KRDICT ([A-Z]{2,3})$""")
 private val WORDFREQ_REGEX = Regex("""^wordfreq (?:([a-z]{2,3})|\(([a-z]{2,3})\))$""")
@@ -112,6 +113,7 @@ private val BIN_FORMS_REGEX = Regex("""^BÍN ([a-z]{2,3}) \(forms\)$""")
 private val BIN_REGEX = Regex("""^BÍN ([a-z]{2,3})$""")
 
 private val BILINGUAL_PREFIX_EXPANSIONS = listOf(
+    "BKRS " to "Big Chinese–Russian Dictionary",
     "MonWN " to "Mongolian WordNet",
     "OpenRussian " to "OpenRussian",
     "PanLex " to "PanLex",

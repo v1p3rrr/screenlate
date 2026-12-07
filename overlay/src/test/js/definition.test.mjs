@@ -192,3 +192,43 @@ test('a regional language tag takes the rules of its language', () => {
 test('meanings of several glossaries are numbered together', () => {
     assert.equal(meanings(glossary(['to eat']), glossary(['to live on'])), '1. to eat\n2. to live on');
 });
+
+test('BKRS structured content copies meanings, clean all html/text, and raw html attributes', () => {
+    const bkrsEntry = sc({
+        tag: 'div',
+        data: { bkrs: 'entry' },
+        content: [
+            { tag: 'div', data: { bkrs: 'sec' }, content: [{ tag: 'span', data: { bkrs: 'sec-num' }, content: 'I' }, ' прил.'] },
+            {
+                tag: 'div',
+                data: { bkrs: 'sense' },
+                content: [
+                    { tag: 'span', data: { bkrs: 'num' }, content: '1)' },
+                    ' ',
+                    { tag: 'span', data: { bkrs: 'pin' }, content: 'hǎo' },
+                    ' ',
+                    { tag: 'span', data: { content: 'glossary' }, content: 'хороший; приятный' },
+                ],
+            },
+            {
+                tag: 'div',
+                data: { bkrs: 'ex' },
+                content: [{ tag: 'span', data: { bkrs: 'ex-zh' }, content: '好朋友' }, ' ', { tag: 'span', data: { bkrs: 'ex-tr' }, content: 'хороший друг' }],
+            },
+            {
+                tag: 'div',
+                data: { bkrs: 'sub' },
+                content: [{ tag: 'span', data: { bkrs: 'sub-num' }, content: 'а)' }, ' ', { tag: 'span', data: { content: 'glossary' }, content: 'подзначение' }],
+            },
+            { tag: 'div', data: { bkrs: 'line' }, content: ['см. ', { tag: 'a', data: { bkrs: 'ref' }, href: '?query=好好', content: '好好' }] },
+        ],
+    });
+    const entry = glossary([bkrsEntry], '', 'BKRS zh-ru');
+    assert.equal(meaningsIn('zh', entry), '1. хороший; приятный\n2. подзначение');
+    const all = DefinitionCopy.copy([entry], 'all', 'zh');
+    assert.equal(all.text, 'I прил.\n1) hǎo хороший; приятный\n好朋友 хороший друг\nа) подзначение\nсм. 好好');
+    assert.match(all.html, /<br>/);
+    assert.doesNotMatch(all.html, /\?query=/);
+    const raw = DefinitionCopy.copy([entry], 'html', 'zh');
+    assert.match(raw.text, /data-sc-bkrs="ref"/);
+});

@@ -420,21 +420,57 @@ window.YomitanAnki = (() => {
         return container.innerHTML;
     }
 
+    const BLOCK_PLAIN_TAGS = new Set([
+        'DIV', 'P', 'LI', 'TR', 'DETAILS', 'SUMMARY', 'BLOCKQUOTE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6',
+    ]);
+
+    function plainNodeText(node, out) {
+        if (!node) return;
+        if (node.nodeType === 3) {
+            out.push(node.nodeValue || '');
+            return;
+        }
+        if (node.nodeType !== 1) return;
+        const tag = node.tagName;
+        if (tag === 'BR') {
+            out.push('\n');
+            return;
+        }
+        const display = node.style && node.style.display ? String(node.style.display).trim().toLowerCase() : '';
+        const isBlock = BLOCK_PLAIN_TAGS.has(tag) && display.indexOf('inline') !== 0 && display !== 'contents';
+        if (isBlock) out.push('\n');
+        for (const child of node.childNodes) {
+            plainNodeText(child, out);
+        }
+        if (tag === 'TD' || tag === 'TH') out.push(' ');
+        if (isBlock) out.push('\n');
+    }
+
     /** Plain text of a glossary for `{glossary-plain}`: line breaks become `<br>`, markup is dropped. */
     function glossaryPlain(content, dictionary) {
         const items = Array.isArray(content) ? content : [content];
         const lines = [];
         for (const item of items) {
             if (typeof item === 'string') {
-                lines.push(escapeHtml(item));
+                lines.push(escapeHtml(item).replace(/\r?\n/g, '<br>'));
             } else if (item && item.type === 'text') {
-                lines.push(escapeHtml(item.text || ''));
+                lines.push(escapeHtml(item.text || '').replace(/\r?\n/g, '<br>'));
             } else if (item && item.type === 'structured-content') {
                 const container = document.createElement('div');
                 YomitanRender.renderGlossary(container, [item], dictionary, { exporting: true });
                 for (const rt of container.querySelectorAll('rt')) rt.textContent = `[${rt.textContent}]`;
-                const text = container.innerText || container.textContent || '';
-                lines.push(escapeHtml(text.replace(/\n+/g, '\n').trim()).replace(/\n/g, '<br>'));
+                const out = [];
+                for (const child of container.childNodes) {
+                    plainNodeText(child, out);
+                }
+                const text = out
+                    .join('')
+                    .replace(/\r?\n/g, '\n')
+                    .split('\n')
+                    .map(line => line.trim())
+                    .filter(Boolean)
+                    .join('\n');
+                if (text) lines.push(escapeHtml(text).replace(/\n/g, '<br>'));
             }
         }
         return lines.join('<br>');

@@ -325,9 +325,18 @@ class DictionaryIntegrityTest {
             runBlocking { repository.import(File(base, "BadFresh.zip")) }
         }
         assertThat(dao.getAll()).isEmpty()
+        assertThat(File(storage.root, ".staging").listFiles().orEmpty()).isEmpty()
 
-        // Valid install -> same-size tamper -> verifyIntegrity isolates it -> single-step replacement restores clean state.
+        // Valid install -> failed corrupt replacement leaves existing Room entry untouched -> same-size tamper -> single-step repair.
         val original = repository.import(fakeArchive("RepairDict", blobsContent = "clean-v1"))
+        val badReplace = File(base, "BadReplace.zip").apply { writeText("corrupt") }
+        engine.failImportArchivePaths += badReplace.absolutePath
+        assertThrows(DictionaryImportException::class.java) {
+            runBlocking { repository.import(badReplace, replaces = original.id) }
+        }
+        assertThat(dao.getAll()).containsExactly(original)
+        assertThat(File(storage.root, ".staging").listFiles().orEmpty()).isEmpty()
+
         val brokenDir = storage.directoryOf(original)
         assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("RepairDict")
 

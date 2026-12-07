@@ -20,6 +20,8 @@ class DictionaryDisplayTitleTest {
             .isEqualTo("Wiktionary: Serbo-Croatian–English (wty-sh-en)")
         assertThat(formatDictionaryDisplayTitle("wty-yue-en"))
             .isEqualTo("Wiktionary: Cantonese–English (wty-yue-en)")
+        assertThat(formatDictionaryDisplayTitle("wty-en-simple"))
+            .isEqualTo("Wiktionary: English–Simple English (wty-en-simple)")
     }
 
     @Test
@@ -52,6 +54,8 @@ class DictionaryDisplayTitleTest {
             .isEqualTo("Database of Modern Icelandic Inflections: Icelandic (BÍN is)")
         assertThat(formatDictionaryDisplayTitle("BÍN is (forms)"))
             .isEqualTo("Database of Modern Icelandic Inflections, word forms: Icelandic (BÍN is (forms))")
+        assertThat(formatDictionaryDisplayTitle("BKRS zh-ru"))
+            .isEqualTo("Big Chinese–Russian Dictionary: Chinese–Russian (BKRS zh-ru)")
     }
 
     @Test
