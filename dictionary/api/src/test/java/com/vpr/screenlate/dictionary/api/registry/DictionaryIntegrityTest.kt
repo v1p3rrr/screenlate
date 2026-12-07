@@ -308,6 +308,48 @@ class DictionaryIntegrityTest {
         assertThat(loadCalls).isEqualTo(loadsBeforeRestore + 1)
     }
 
+    @Test
+    fun `full single-step repair cycle replaces damaged dictionary, cleans old copy, reloads engine, and rejects corrupt fresh archives`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_full_cycle.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        // Fresh corrupt archive fails before registering anything in Room or dictionary storage.
+        engine.failImportArchivePaths += File(base, "BadFresh.zip").apply { writeText("not a zip") }.absolutePath
+        assertThrows(DictionaryImportException::class.java) {
+            runBlocking { repository.import(File(base, "BadFresh.zip")) }
+        }
+        assertThat(dao.getAll()).isEmpty()
+
+        // Valid install -> same-size tamper -> verifyIntegrity isolates it -> single-step replacement restores clean state.
+        val original = repository.import(fakeArchive("RepairDict", blobsContent = "clean-v1"))
+        val brokenDir = storage.directoryOf(original)
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("RepairDict")
+
+        File(brokenDir, "blobs.bin").writeBytes("Xlean-v1".encodeToByteArray())
+        val damagedScan = repository.verifyIntegrity()
+        assertThat(damagedScan.damaged.map { it.id }).containsExactly(original.id)
+        assertThat(repository.missingFiles().map { it.id }).containsExactly(original.id)
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).isEmpty()
+
+        val repaired = repository.import(fakeArchive("RepairDict", blobsContent = "clean-v2"), replaces = original.id)
+        val repairedDir = storage.directoryOf(repaired)
+        assertThat(repaired.id).isEqualTo(original.id)
+        assertThat(brokenDir.exists()).isFalse()
+        assertThat(repairedDir.exists()).isTrue()
+        assertThat(DictionaryIntegrityFiles.hasFailedMarker(repairedDir)).isFalse()
+        assertThat(repository.missingFiles()).isEmpty()
+        val postRepairScan = repository.verifyIntegrity()
+        assertThat(postRepairScan.verifiedCount).isEqualTo(1)
+        assertThat(postRepairScan.damaged).isEmpty()
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("RepairDict")
+    }
+
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {
         val zip = File(base, "$title.zip")
         ZipOutputStream(zip.outputStream()).use { out ->
@@ -339,10 +381,14 @@ class DictionaryIntegrityTest {
     private inner class FakeEngine : DictionaryEngine {
         var failVerifyOnNextImport = false
         var failNextLoad = false
+        val failImportArchivePaths = mutableSetOf<String>()
         var onVerify: ((File) -> Boolean)? = null
         var loaded: DictionarySet = DictionarySet()
 
         override suspend fun import(archive: File, outputDir: File, formsOnly: Boolean): ImportedDictionary {
+            if (archive.absolutePath in failImportArchivePaths) {
+                throw DictionaryImportException("Corrupt archive")
+            }
             val (title, blobsContent) = archivePayloads.getValue(archive.absolutePath)
             val dir = File(outputDir, title).apply {
                 mkdirs()

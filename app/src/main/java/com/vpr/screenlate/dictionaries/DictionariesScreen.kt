@@ -312,6 +312,11 @@ fun DictionariesScreen(
                         remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
                         damaged = dictionary.id in state.withoutFiles,
                         repairEnabled = dictionary.id in state.bundledRepairableIds || !state.offlineMode,
+                        repairLabel = if (dictionary.id in state.bundledRepairableIds) {
+                            R.string.dictionaries_repair
+                        } else {
+                            R.string.problems_download_again
+                        },
                         onRepair = if (dictionary.id in state.repairableIds) {
                             {
                                 askNotifications()
@@ -592,6 +597,7 @@ private fun DictionaryCard(
     remoteHosts: List<String> = emptyList(),
     damaged: Boolean = false,
     repairEnabled: Boolean = true,
+    repairLabel: Int = R.string.dictionaries_repair,
     onRepair: (() -> Unit)? = null,
     sort: SortChoice? = null,
 ) {
@@ -639,7 +645,7 @@ private fun DictionaryCard(
                     )
                     if (onRepair != null) {
                         OutlinedButton(onClick = onRepair, enabled = repairEnabled, modifier = Modifier.padding(top = 4.dp)) {
-                            Text(stringResource(R.string.dictionaries_repair))
+                            Text(stringResource(repairLabel))
                         }
                     } else {
                         Hint(stringResource(R.string.problems_import_again))
