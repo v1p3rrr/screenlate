@@ -1,6 +1,7 @@
 {
   "sizes": {
     "aozora-jukugo": {"download": 1048576, "installed": 16687104},
+    "bkrs-zh-ru": {"download": 64032475, "installed": 246255616},
     "cc-cedict": {"download": 7727314, "installed": 34222080},
     "cc-cedict-hanzi": {"download": 4352554, "installed": 22745088},
     "corpus-eo": {"download": 19106073, "installed": 12312576},

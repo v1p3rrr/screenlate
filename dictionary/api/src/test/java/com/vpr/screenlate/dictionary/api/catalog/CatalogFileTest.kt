@@ -863,9 +863,11 @@ class CatalogFileTest {
             "mueller7-en-ru",
             "openrussian-zaliznyak-ru",
             "monier-williams-sa-en",
+            "bkrs-zh-ru",
         )
         assertThat(hosted.filter { it.recommended }.map { it.id }).containsExactly(
             "openrussian-ru-en", "openrussian-ru-de", "monwn-mn-en", "panlex-ky-en", "panlex-ky-ru", "bin-is-forms",
+            "bkrs-zh-ru",
         )
         assertThat(catalog.mandatory(Language.ICELANDIC)).containsExactly(CatalogCategory.MAIN, CatalogCategory.FORMS)
         val mirrored = catalog.entries.filter { it.hasMirror }

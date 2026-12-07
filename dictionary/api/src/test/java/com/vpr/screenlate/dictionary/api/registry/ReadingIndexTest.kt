@@ -87,4 +87,18 @@ class ReadingIndexTest {
         val short = folder.newFile().apply { writeBytes(ByteArray(3)) }
         assertThrows(IOException::class.java) { ReadingIndex.read(short) }
     }
+
+    @Test
+    fun `streaming write cleans up temp files and preserves many reading buckets`() {
+        val builder = ReadingIndex.Builder()
+        repeat(5_000) { i ->
+            builder.add("词$i", "key${i % 1000}")
+        }
+        val file = File(folder.root, "large_reading_index.bin")
+        builder.write(file)
+        assertThat(folder.root.list()?.toList()).containsExactly("large_reading_index.bin")
+        val index = ReadingIndex.read(file)
+        assertThat(index.size).isEqualTo(1_000)
+        assertThat(index.find("key42")).containsExactly("词42", "词1042", "词2042", "词3042", "词4042")
+    }
 }

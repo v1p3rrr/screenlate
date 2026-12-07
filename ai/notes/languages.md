@@ -223,7 +223,7 @@ Risky (no license stated, non-commercial, unclear or copyrighted):
 | vi | VNEDICT, Free Vietnamese Dictionary Project, stardict-vi, vntk dictionary, Chữ Nôm | licenses not checked yet; MediaFire uploads |
 | ar | kaihouguide's language→Arabic set | self-ripped |
 | many | Lingoes Vicon dictionaries | ripped from Lingoes |
-| zh–ru | БКРС (bkrs.info) | crowd-sourced, called free by third parties; no license text found |
+| zh–ru | БКРС (bkrs.info) | crowd-sourced, called free by third parties; no license text found (later added 2026-12-07 via `scripts/bkrs/bkrs_yomitan.py` as `bkrs-zh-ru` marked `nonCommercial: true` per owner decision) |
 | many | Leipzig frequency lists (leipzig-to-yomitan) | downloads said to be CC BY, but the terms also say CC BY-NC and no commercial use without consent. Read again for group 4e (Wayback copy of 2025-11-12): CC BY-NC for the site's data and services, CC BY for "the text corpora offered for download"; the Kazakh and Kyrgyz frequency lists are built from those downloads (owner, 2026-10-19) |
 | kk ky (many) | PanLex (`cointegrated/panlex-meanings` mirror of the 2024-03-01 dump) | CC0 for the 2024-03-01 dump we use: PanLex's license page said CC0 for its snapshots until at least May 2025 and says CC BY-NC-SA 4.0 since (rechecked 2026-10-22, see "PanLex license history"); stay on that dump. `scripts/panlex/panlex_yomitan.py` converts kk and ky into en and ru (group 4e) |
 

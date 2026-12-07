@@ -1,5 +1,14 @@
 # Status
 
+## BKRS Chinese–Russian dictionary & streaming ReadingIndex (`codex/download-hosting-archive`, 2026-12-07)
+
+- **BKRS (`zh → ru`) converter & catalog entry (`scripts/bkrs/`, `dictionaries-v2.json`, `NOTICE`):**
+  - Added `scripts/bkrs/bkrs_yomitan.py` + `test_bkrs_yomitan.py` (`4/4` pass) merging curated Simplified (`BKRS-Simpl_yomichan.zip`, 872,413 entries with examples) and Traditional addon (`BKRS-Trad-Addon_yomichan.zip`, 650,507 entries) builds from `bkrs.info` (`dabkrs_261201`) via `etsune/bkrs2yomi` into deterministic `bkrs-zh-ru.zip` (1,522,861 deduplicated entries, `64,032,475` B, SHA-256 `0d705668d97961dc6033bd17a32ab4997d45f942897699ef02dd401883862744`), stripping residual DSL tags, underscore reading placeholders, and dangling punctuation while adding author and non-commercial attribution metadata.
+  - Published `dictionaries/bkrs/bkrs-zh-ru.zip` + sidecar `NOTICE.txt` and updated `README.md`, `NOTICE.md`, and `SHA256SUMS.txt` on Hugging Face (`vprlol/screenlate-dictionaries` commit `03a8708f58e6986769944066cfc64f434c5ee23c`), verified anonymous HTTP 200 download and SHA-256.
+  - Wired `bkrs-zh-ru` (`MAIN`, `zh → ru`, `recommended: true`, `nonCommercial: true`, `"Non-commercial use (I. M. Oshanin, bkrs.info)"`, measured `installedSize: 246,255,616` B) into `dictionaries-v2.json`, `installed-sizes.json`, `CatalogFileTest.kt`, `NOTICE`, `ai/notes/hosting-files.md`, `ai/notes/languages.md`, and `ai/notes/store-publishing.md`.
+- **Streaming `ReadingIndex` write fix (`dictionary:api`):**
+  - Importing `bkrs-zh-ru.zip` (1.52M entries) on the emulator caught an `OutOfMemoryError` in `ReadingIndex.Builder.write` caused by doubling a contiguous `ByteArrayOutputStream` alongside duplicate entry lists. Changed `ReadingIndex.Builder.write` to sort in place and stream blob bytes through a temporary file (`reading-blob-*.tmp`) with zero heap buffer growth, verified with `ReadingIndexTest` and a full APK re-import + typed pinyin search (`tushuguan` → `图书馆`) + Simplified/Traditional/multi-reading lookups on `Screenlate_API30_glide`.
+
 ## Pass 3 review fixes (`codex/download-hosting-archive`, 2026-12-07)
 
 - **Critical & Major fixes:**

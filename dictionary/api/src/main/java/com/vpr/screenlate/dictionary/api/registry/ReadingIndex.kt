@@ -1,7 +1,7 @@
 package com.vpr.screenlate.dictionary.api.registry
 
+import java.io.BufferedInputStream
 import java.io.BufferedOutputStream
-import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
@@ -90,7 +90,9 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
                     rarest
                 }
             }
-            val sorted = entries.sortedWith { a, b ->
+            characterCounts.clear()
+            weights.clear()
+            entries.sortWith { a, b ->
                 when {
                     a.hash != b.hash -> a.hash.compareTo(b.hash)
                     a.weight != b.weight -> b.weight.compareTo(a.weight)
@@ -99,23 +101,35 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
             }
             val hashes = ArrayList<Long>()
             val ends = ArrayList<Int>()
-            val blob = ByteArrayOutputStream()
-            var index = 0
-            while (index < sorted.size) {
-                val hash = sorted[index].hash
-                val words = LinkedHashSet<String>()
-                while (index < sorted.size && sorted[index].hash == hash) words.add(sorted[index++].expression)
-                blob.write(words.joinToString(SEPARATOR).encodeToByteArray())
-                hashes.add(hash)
-                ends.add(blob.size())
-            }
-            DataOutputStream(BufferedOutputStream(file.outputStream())).use { out ->
-                out.writeInt(MAGIC)
-                out.writeInt(hashes.size)
-                hashes.forEach(out::writeLong)
-                out.writeInt(0)
-                ends.forEach(out::writeInt)
-                blob.writeTo(out)
+            val parent = file.absoluteFile.parentFile?.apply { mkdirs() }
+            val blobFile = File.createTempFile("reading-blob-", ".tmp", parent)
+            var blobSize = 0
+            try {
+                BufferedOutputStream(blobFile.outputStream()).use { blob ->
+                    var index = 0
+                    val words = LinkedHashSet<String>()
+                    while (index < entries.size) {
+                        val hash = entries[index].hash
+                        words.clear()
+                        while (index < entries.size && entries[index].hash == hash) words.add(entries[index++].expression)
+                        val bytes = words.joinToString(SEPARATOR).encodeToByteArray()
+                        blob.write(bytes)
+                        blobSize += bytes.size
+                        hashes.add(hash)
+                        ends.add(blobSize)
+                    }
+                }
+                entries.clear()
+                DataOutputStream(BufferedOutputStream(file.outputStream())).use { out ->
+                    out.writeInt(MAGIC)
+                    out.writeInt(hashes.size)
+                    hashes.forEach(out::writeLong)
+                    out.writeInt(0)
+                    ends.forEach(out::writeInt)
+                    BufferedInputStream(blobFile.inputStream()).use { it.copyTo(out) }
+                }
+            } finally {
+                blobFile.delete()
             }
         }
 
