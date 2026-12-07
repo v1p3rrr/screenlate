@@ -124,7 +124,10 @@ Dictionaries offered for download are not part of the APK; each one carries its 
 attribution, shown in the app under Dictionaries. Optional Cantonese dictionaries from Words.hk
 (https://words.hk/), converted by Marv (https://github.com/MarvNC/wordshk-yomitan), are under the
 words.hk Non-Commercial Open Data License 1.0 (https://words.hk/base/hoifong/); they are not bundled
-with the application. A mirror of Jiten Global frequency list (https://jiten.moe/, CC BY-SA 4.0) is also offered
+with the application. Optional Vietnamese dictionaries from thu-tram/viet-yomitan
+(https://github.com/thu-tram/viet-yomitan) are also offered for download from third-party GitHub hosting:
+VNEDICT by Paul Denisowski (CC BY 3.0), Từ điển Tiếng Việt thông dụng from vntk (MIT), and the Free Vietnamese
+Dictionary Project dictionaries by Hồ Ngọc Đức (GPL). A mirror of Jiten Global frequency list (https://jiten.moe/, CC BY-SA 4.0) is also offered
 for download as an optional mirror source. Other hosted dictionary conversions offered for download are credited in each dictionary's
 index and companion NOTICE/LICENSE files (including ESPDIC [CC BY 3.0], FreeDict/WikDict [CC BY-SA 3.0 /
 CC BY-SA 4.0 / GPL-2.0-or-later / GPL-3.0-or-later], OpenRussian [CC BY-SA 4.0], MonWN [CC BY-SA 4.0 + WordNet 3.0],

@@ -917,4 +917,27 @@ class CatalogFileTest {
         assertThat(zaliznyak.matches(null, "Zaliznyak (gramdict)")).isTrue()
         assertThat(zaliznyak.matches(null, "OpenRussian Zaliznyak")).isTrue()
     }
+
+    @Test
+    fun `third-party Vietnamese entries match internal titles and stay unticked`() {
+        val entries = catalog!!.entries
+        val expected = mapOf(
+            "vnedict-vi-en" to "VNEDICT",
+            "vntk-vi-vi" to "Từ điển Việt",
+            "fvdp-vi-en" to "Việt Anh",
+            "fvdp-vi-vi" to "Việt Việt",
+        )
+        for ((id, installedTitle) in expected) {
+            val entry = entries.single { it.id == id }
+            assertThat(entry.sourceLanguage).isEqualTo("vi")
+            assertThat(entry.recommended).isFalse()
+            assertThat(entry.resolveLatest).isFalse()
+            assertThat(entry.matches(null, installedTitle)).isTrue()
+            for (locale in locales) {
+                val tag = Locale.forLanguageTag(locale)
+                assertThat(entry.displayTitle(tag)).isNotEmpty()
+                assertThat(entry.description(tag)).isNotEmpty()
+            }
+        }
+    }
 }
