@@ -167,6 +167,7 @@ test('commands include current cuts for playback and delayed native results cann
     page.window.ScreenlateBridge = { onAudioEditorCommand: json => commands.push(JSON.parse(json)) };
     AudioEditor.open({ operation: 'b', sourceRevision: 3, totalFrames: 480000, selection: [100000, 300000] });
     tap(page.document.getElementById('sl-action-cut'));
+    tap(page.document.getElementById('sl-action-accept-silence'));
     tap(page.document.getElementById('sl-action-play'));
     const play = commands.find(c => c.action === 'play');
     assert.equal(play.operation, 'b');
@@ -258,7 +259,7 @@ test('mode toggling switches between result and original', () => {
     assert.equal(AudioEditor.state.mode, 'result');
 });
 
-test('cutting creates new exclusion interval and undo restores previous state', () => {
+test('cutting creates adjustable draft and apply commits exclusion interval with undo restore', () => {
     AudioEditor.open({
         sampleRate: 48000,
         totalFrames: 480000,
@@ -266,9 +267,16 @@ test('cutting creates new exclusion interval and undo restores previous state', 
     });
 
     assert.equal(AudioEditor.state.cuts.length, 0);
+    assert.equal(AudioEditor.state.suggestions.length, 0);
     assert.equal(AudioEditor.state.dirty, false);
 
     tap(page.document.getElementById('sl-action-cut'));
+    assert.equal(AudioEditor.state.suggestions.length, 1);
+    assert.equal(AudioEditor.state.cuts.length, 0);
+    assert.equal(AudioEditor.state.dirty, false);
+
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.equal(AudioEditor.state.suggestions.length, 0);
     assert.equal(AudioEditor.state.cuts.length, 1);
     assert.equal(AudioEditor.state.dirty, true);
 
@@ -285,6 +293,7 @@ test('removing cut chip removes that cut and marks dirty', () => {
     });
 
     tap(page.document.getElementById('sl-action-cut'));
+    tap(page.document.getElementById('sl-action-accept-silence'));
     assert.equal(AudioEditor.state.cuts.length, 1);
 
     const removeBtn = page.document.querySelector('[data-remove-cut="0"]');
@@ -340,6 +349,7 @@ test('a manual edit rejects its pending silence response and preserves the cuts'
     const request = commands.find(c => c.action === 'silence').request;
 
     tap(page.document.getElementById('sl-action-cut'));
+    tap(page.document.getElementById('sl-action-accept-silence'));
     const manualCuts = AudioEditor.state.cuts.map(c => c.slice());
     AudioEditor.receive({ operation: 'stale-edit', request, proposals: [[150000, 200000]] });
 
@@ -390,7 +400,8 @@ test('clean cancel immediately cancels; dirty cancel prompts confirmation', () =
         totalFrames: 480000,
         selection: [100000, 200000],
     });
-    tap(page.document.getElementById('sl-action-cut')); // Make dirty
+    tap(page.document.getElementById('sl-action-cut')); // Draft then Apply to make dirty
+    tap(page.document.getElementById('sl-action-accept-silence'));
 
     tap(page.document.getElementById('sl-action-cancel'));
     const dialogLayer = page.document.getElementById('sl-dialog-layer');
@@ -1084,3 +1095,411 @@ test('speed menu supports keyboard navigation, RTL right-edge positioning, and p
         AudioEditor.close();
     }
 });
+
+function mockWaveGeometry(width = 300, height = 112) {
+    const wave = page.document.getElementById('sl-wave');
+    const waveWrap = page.document.querySelector('.sl-wave-wrap');
+    const overview = page.document.getElementById('sl-overview');
+    const rect = () => ({ left: 0, top: 0, right: width, bottom: height, width, height });
+    wave.getBoundingClientRect = rect;
+    waveWrap.getBoundingClientRect = rect;
+    overview.getBoundingClientRect = () => ({ left: 0, top: 0, right: width, bottom: 32, width, height: 32 });
+    Object.defineProperty(wave, 'clientWidth', { configurable: true, value: width });
+    Object.defineProperty(waveWrap, 'clientWidth', { configurable: true, value: width });
+    Object.defineProperty(overview, 'clientWidth', { configurable: true, value: width });
+    return { wave, waveWrap, overview };
+}
+
+function dispatchPointer(el, type, x, id = 1, y = 40) {
+    const event = new page.window.Event(type, { bubbles: true, cancelable: true });
+    Object.assign(event, { clientX: x, clientY: y, pointerId: id });
+    el.dispatchEvent(event);
+    return event;
+}
+
+function dispatchTouch(el, type, touches) {
+    const event = new page.window.Event(type, { bubbles: true, cancelable: true });
+    const list = touches.map(t => ({ identifier: t.id, clientX: t.x, clientY: t.y ?? 40 }));
+    Object.assign(event, { touches: list, changedTouches: list });
+    el.dispatchEvent(event);
+    return event;
+}
+
+test('zoom and viewport stay fixed across Cut, Find silence, Apply, and offscreen cut selection only pans', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    mockWaveGeometry(300, 112);
+    AudioEditor.open({ operation: 'zoom-stay', sampleRate: 1000, totalFrames: 20000, selection: [2000, 18000] });
+    AudioEditor.receive({ operation: 'zoom-stay', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    const widthBefore = AudioEditor.state.width;
+    const viewBefore = AudioEditor.state.view;
+    assert.ok(widthBefore < 10000);
+
+    tap(page.document.getElementById('sl-action-cut'));
+    assert.equal(AudioEditor.state.width, widthBefore);
+    assert.equal(AudioEditor.state.view, viewBefore);
+    assert.equal(AudioEditor.state.suggestions.length, 1);
+    const [draftStart, draftEnd] = AudioEditor.state.suggestions[0];
+    assert.ok(draftStart >= viewBefore && draftEnd <= viewBefore + widthBefore);
+
+    tap(page.document.getElementById('sl-action-reject-silence'));
+    assert.equal(AudioEditor.state.suggestions.length, 0);
+    assert.equal(AudioEditor.state.width, widthBefore);
+
+    tap(page.document.getElementById('sl-action-silence'));
+    const silenceCmd = sent.filter(c => c.action === 'silence').at(-1);
+    AudioEditor.setSilenceProposals(silenceCmd.request, [[3000, 4000], [15000, 16000]]);
+    assert.equal(AudioEditor.state.width, widthBefore);
+    assert.equal(AudioEditor.state.view, viewBefore);
+
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.equal(AudioEditor.state.width, widthBefore);
+    assert.equal(AudioEditor.state.cuts.length, 2);
+
+    // Selecting an offscreen cut scrolls viewport without changing zoom.
+    const secondChip = page.document.querySelector('[data-select-cut="1"]');
+    assert.ok(secondChip);
+    tap(secondChip);
+    assert.equal(AudioEditor.state.width, widthBefore);
+    assert.ok(15000 >= AudioEditor.state.view && 16000 <= AudioEditor.state.view + AudioEditor.state.width);
+
+    // Tapping an already visible cut chip keeps view fixed.
+    const viewSelectedSecond = AudioEditor.state.view;
+    tap(page.document.querySelector('[data-select-cut="1"]'));
+    assert.equal(AudioEditor.state.width, widthBefore);
+    assert.equal(AudioEditor.state.view, viewSelectedSecond);
+});
+
+test('cuts merge across gaps smaller than 0.1s on Apply and drag release while keeping larger and outside cuts separate', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    mockWaveGeometry(300, 112);
+    AudioEditor.open({
+        operation: 'merge-gap',
+        sampleRate: 1000,
+        totalFrames: 20000,
+        selection: [1000, 18000],
+        cuts: [[2000, 4000], [18050, 19000]],
+    });
+    AudioEditor.receive({ operation: 'merge-gap', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+
+    // Apply suggestion leaving 99ms gap (< 0.1s = 100 frames) merges inside [a, b].
+    const plainCuts = () => Array.from(AudioEditor.state.cuts, c => [c[0], c[1]]);
+    tap(page.document.getElementById('sl-action-silence'));
+    let req = sent.filter(c => c.action === 'silence').at(-1).request;
+    AudioEditor.setSilenceProposals(req, [[4099, 6000]]);
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.deepEqual(plainCuts(), [[2000, 6000], [18050, 19000]]);
+
+    // Undo splits cleanly back to pre-Apply state.
+    tap(page.document.getElementById('sl-action-undo'));
+    assert.deepEqual(plainCuts(), [[2000, 4000], [18050, 19000]]);
+
+    // Re-apply and add a cut 100ms away (= 0.1s): kept separate.
+    tap(page.document.getElementById('sl-action-silence'));
+    req = sent.filter(c => c.action === 'silence').at(-1).request;
+    AudioEditor.setSilenceProposals(req, [[4099, 6000]]);
+    tap(page.document.getElementById('sl-action-accept-silence'));
+
+    tap(page.document.getElementById('sl-action-silence'));
+    req = sent.filter(c => c.action === 'silence').at(-1).request;
+    AudioEditor.setSilenceProposals(req, [[6100, 8000]]);
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.deepEqual(plainCuts(), [[2000, 6000], [6100, 8000], [18050, 19000]]);
+
+    // Zoom in and select cut 1 ([6100, 8000]), then drag its start edge slightly left (< 0.1s gap -> merges on release).
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.querySelector('[data-select-cut="1"]'));
+    const leftEdge = page.document.querySelector('#sl-cut-handles .sl-cut-edge');
+    assert.ok(leftEdge);
+    const xStart = parseFloat(leftEdge.style.left) / 100 * 300;
+    const xTarget = xStart - 2;
+    dispatchPointer(leftEdge, 'pointerdown', xStart, 1);
+    dispatchPointer(leftEdge, 'pointermove', xTarget, 1);
+    dispatchPointer(leftEdge, 'pointerup', xTarget, 1);
+    assert.equal(AudioEditor.state.cuts.length, 2);
+    assert.deepEqual(plainCuts(), [[2000, 8000], [18050, 19000]]);
+});
+
+test('exclusions over 2s collapse into interactive seams, expand on tap, and map playhead and segments accurately', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const { wave, waveWrap } = mockWaveGeometry(300, 112);
+    AudioEditor.open({
+        operation: 'seam-ui',
+        sampleRate: 1000,
+        totalFrames: 20000,
+        selection: [1000, 19000],
+        cuts: [[4000, 10000], [13000, 15000]],
+    });
+    AudioEditor.receive({ operation: 'seam-ui', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+    await new Promise(r => setTimeout(r, 30));
+
+    // Only > 2s cut [4000, 10000] collapses; <= 2s cut [13000, 15000] remains linear.
+    const seams = page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam');
+    assert.equal(seams.length, 1);
+    assert.equal(seams[0].dataset.editCut, '0');
+
+    // Collapsed waveform request includes active sub-segments skipping [4000, 10000].
+    const waveCmd = sent.filter(c => c.action === 'waveform').at(-1);
+    assert.ok(waveCmd);
+    assert.ok(Array.isArray(waveCmd.segments) && waveCmd.segments.length >= 2);
+    for (const seg of waveCmd.segments) {
+        assert.ok(!(seg[0] >= 4000 && seg[1] <= 10000), 'collapsed cut omitted from active segments');
+    }
+    AudioEditor.receive({
+        operation: 'seam-ui',
+        waveform: {
+            request: waveCmd.request,
+            sourceRevision: 0,
+            range: waveCmd.range,
+            peaks: [],
+            segments: [
+                { range: waveCmd.segments[0], peaks: [0.2, 0.9] },
+                { range: waveCmd.segments[1], peaks: [0.4, 0.8] },
+            ],
+        },
+    });
+    assert.ok(AudioEditor.state.detailSummary !== null);
+    assert.ok(Array.isArray(AudioEditor.state.detailSummary.segments) && AudioEditor.state.detailSummary.segments.length === 2);
+    assert.ok(wave.querySelectorAll('rect, line, path').length > 0);
+    // Overview viewport and right-time reflect compressed active span.
+    const overviewVpResult = page.document.querySelector('#sl-overview-viewport');
+    assert.ok(overviewVpResult);
+    const rightTimeResult = page.document.getElementById('sl-right-time').textContent;
+    assert.ok(rightTimeResult.startsWith('+'));
+
+    // Playhead positions accurately to left vs right of seam.
+    const playhead = page.document.getElementById('sl-playhead');
+    AudioEditor.updateCursor(2500);
+    const leftPlayheadPx = Number(playhead.value);
+    AudioEditor.updateCursor(11500);
+    const rightPlayheadPx = Number(playhead.value);
+    const seamLeftPx = parseFloat(seams[0].style.left);
+    assert.ok(leftPlayheadPx < seamLeftPx);
+    assert.ok(rightPlayheadPx > seamLeftPx + 20);
+
+    // Clicking waveform right of seam seeks into post-seam frame (> 10000).
+    dispatchPointer(wave, 'pointerdown', seamLeftPx + 45, 1);
+    dispatchPointer(wave, 'pointerup', seamLeftPx + 45, 1);
+    assert.ok(AudioEditor.state.cursor > 10000);
+
+    // Switching to Original linearizes and removes seams, switching back restores seam.
+    tap(page.document.getElementById('sl-mode-original'));
+    assert.equal(AudioEditor.state.mode, 'original');
+    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 0);
+    tap(page.document.getElementById('sl-mode-result'));
+    assert.equal(AudioEditor.state.mode, 'result');
+    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 1);
+
+    // Tapping the collapsed seam opens activeCut cleanly with Apply bar, then Apply collapses it back.
+    const seamEl = page.document.querySelector('#sl-cut-seams .sl-cut-seam');
+    dispatchTouch(waveWrap, 'touchstart', [{ id: 1, x: seamLeftPx + 5 }]);
+    dispatchTouch(waveWrap, 'touchend', []);
+    tap(seamEl);
+    assert.equal(AudioEditor.state.activeCut, 0);
+    assert.equal(page.document.getElementById('sl-suggestions').hidden, false);
+    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 0);
+
+    tap(page.document.getElementById('sl-action-accept-silence'));
+    assert.equal(AudioEditor.state.activeCut, -1);
+    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 1);
+
+    // Switching Result <-> Original anchors midpoint/cursor and restores full zoomed-out span without shrinking width.
+    AudioEditor.open({
+        operation: 'seam-fullspan',
+        sampleRate: 1000,
+        totalFrames: 20000,
+        selection: [1000, 19000],
+        cuts: [[3000, 13000]],
+    });
+    AudioEditor.receive({ operation: 'seam-fullspan', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+    assert.equal(AudioEditor.state.width, 20000);
+    tap(page.document.getElementById('sl-mode-original'));
+    assert.equal(AudioEditor.state.width, 20000);
+    tap(page.document.getElementById('sl-mode-result'));
+    assert.equal(AudioEditor.state.width, 20000);
+    // Tapping collapsed seam expands linearly at 20000 without staying artificially shrunk.
+    tap(page.document.querySelector('#sl-cut-seams .sl-cut-seam'));
+    assert.equal(AudioEditor.state.width, 20000);
+    assert.equal(AudioEditor.state.activeCut, 0);
+});
+
+test('two-finger pinch anchors frame at midpoint, enforces 1s floor, and cancels active handle drag without dirtying', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const { waveWrap } = mockWaveGeometry(300, 112);
+    AudioEditor.open({ operation: 'pinch-ux', sampleRate: 1000, totalFrames: 20000, selection: [2000, 18000] });
+    AudioEditor.receive({ operation: 'pinch-ux', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+
+    const viewBefore = AudioEditor.state.view;
+    const widthBefore = AudioEditor.state.width;
+    const midRatio = 0.5; // 150px / 300px
+    const anchorFrame = viewBefore + widthBefore * midRatio;
+
+    // 1) Touch pinch: spread 100..200 -> 50..250 doubles scale -> width halves around midpoint.
+    const startEv = dispatchTouch(waveWrap, 'touchstart', [{ id: 1, x: 100 }, { id: 2, x: 200 }]);
+    assert.equal(startEv.defaultPrevented, true);
+    assert.equal(waveWrap.style.touchAction, 'none');
+    const moveEv = dispatchTouch(waveWrap, 'touchmove', [{ id: 1, x: 50 }, { id: 2, x: 250 }]);
+    assert.equal(moveEv.defaultPrevented, true);
+    assert.ok(Math.abs(AudioEditor.state.width - widthBefore / 2) <= 2);
+    const frameAtMidAfter = AudioEditor.state.view + AudioEditor.state.width * midRatio;
+    assert.ok(Math.abs(frameAtMidAfter - anchorFrame) <= 2);
+
+    // Spread hugely: clamps at 1s floor (1000 frames).
+    dispatchTouch(waveWrap, 'touchmove', [{ id: 1, x: -5000 }, { id: 2, x: 5300 }]);
+    assert.equal(AudioEditor.state.width, 1000);
+    dispatchTouch(waveWrap, 'touchend', []);
+    assert.notEqual(waveWrap.style.touchAction, 'none');
+
+    // Zoom out before boundary-drag + pinch cancellation check so pinch-in/-out can change width.
+    tap(page.document.getElementById('sl-action-zoom-out'));
+    tap(page.document.getElementById('sl-action-zoom-out'));
+
+    // 2) Active #sl-start boundary drag is cancelled cleanly when a 2nd finger lands.
+    const initialA = AudioEditor.state.a;
+    const undoBtn = page.document.getElementById('sl-action-undo');
+    assert.equal(undoBtn.getAttribute('aria-disabled'), 'true');
+    assert.equal(AudioEditor.state.dirty, false);
+
+    const startHandle = page.document.getElementById('sl-start');
+    const aPx = (initialA - AudioEditor.state.view) / AudioEditor.state.width * 300;
+    dispatchPointer(startHandle, 'pointerdown', aPx, 1);
+    dispatchPointer(startHandle, 'pointermove', aPx + 60, 1);
+    assert.ok(AudioEditor.state.a > initialA);
+
+    // 2nd finger lands on waveWrap -> drag rolls back immediately without undo or dirty state.
+    dispatchPointer(waveWrap, 'pointerdown', 240, 2);
+    assert.equal(AudioEditor.state.a, initialA);
+    assert.equal(AudioEditor.state.dirty, false);
+    assert.equal(undoBtn.getAttribute('aria-disabled'), 'true');
+
+    // Subsequent pointer pinch changes zoom while #sl-start remains rolled back.
+    const widthAtCancel = AudioEditor.state.width;
+    dispatchPointer(waveWrap, 'pointermove', aPx + 90, 1);
+    dispatchPointer(waveWrap, 'pointermove', 170, 2);
+    assert.notEqual(AudioEditor.state.width, widthAtCancel);
+    assert.equal(AudioEditor.state.a, initialA);
+    dispatchPointer(waveWrap, 'pointerup', aPx + 90, 1);
+    dispatchPointer(waveWrap, 'pointerup', 170, 2);
+
+    // 3) Active suggestion draft edge drag is also cancelled cleanly when a 2nd finger touches down.
+    tap(page.document.getElementById('sl-action-cut'));
+    const draftBefore = [...AudioEditor.state.suggestions[0]];
+    const draftLeftEdge = page.document.querySelector('#sl-cut-handles .sl-cut-edge');
+    const edgePx = parseFloat(draftLeftEdge.style.left) / 100 * 300;
+    dispatchPointer(draftLeftEdge, 'pointerdown', edgePx, 3);
+    dispatchPointer(draftLeftEdge, 'pointermove', edgePx - 25, 3);
+    assert.notEqual(AudioEditor.state.suggestions[0][0], draftBefore[0]);
+    dispatchTouch(waveWrap, 'touchstart', [{ id: 3, x: edgePx - 25 }, { id: 4, x: 250 }]);
+    assert.equal(AudioEditor.state.suggestions[0][0], draftBefore[0]);
+    dispatchTouch(waveWrap, 'touchend', []);
+
+    // 4) Active #sl-playhead drag during playback rolls back AND sends seek back to cursorBefore on 2nd finger.
+    tap(page.document.getElementById('sl-action-reject-silence'));
+    AudioEditor.updateCursor(AudioEditor.state.a + 100);
+    tap(page.document.getElementById('sl-action-play'));
+    assert.equal(AudioEditor.state.playing, true);
+    const cursorBefore = AudioEditor.state.cursor;
+    const playhead = page.document.getElementById('sl-playhead');
+    const curPx = Number(playhead.value);
+    const seeksBefore = sent.filter(c => c.action === 'seek').length;
+    dispatchPointer(playhead, 'pointerdown', curPx, 5);
+    playhead.value = String(curPx + 45);
+    playhead.dispatchEvent(new page.window.Event('input', { bubbles: true }));
+    assert.ok(AudioEditor.state.cursor > cursorBefore);
+    dispatchTouch(waveWrap, 'touchstart', [{ id: 5, x: curPx + 45 }, { id: 6, x: 260 }]);
+    assert.equal(AudioEditor.state.cursor, cursorBefore);
+    const seekAfterPinch = sent.filter(c => c.action === 'seek').at(-1);
+    assert.ok(sent.filter(c => c.action === 'seek').length > seeksBefore + 1);
+    assert.equal(seekAfterPinch.cursor, Math.round(cursorBefore));
+    dispatchTouch(waveWrap, 'touchend', []);
+
+    // 5) Fingers starting closer than 24px (e.g. 12px apart) do not jump zoom outward on touchmove.
+    const widthStable = AudioEditor.state.width;
+    dispatchPointer(waveWrap, 'pointerdown', 140, 7);
+    dispatchTouch(waveWrap, 'touchstart', [{ id: 7, x: 140 }, { id: 8, x: 152 }]);
+    dispatchTouch(waveWrap, 'touchmove', [{ id: 7, x: 140 }, { id: 8, x: 152 }]);
+    assert.equal(AudioEditor.state.width, widthStable);
+    dispatchTouch(waveWrap, 'touchend', []);
+
+    // 6) Stale touch IDs cleared on touchend keep 1-finger tap-to-seek working cleanly.
+    const wave = page.document.getElementById('sl-wave');
+    const cursorPreSeek = AudioEditor.state.cursor;
+    dispatchPointer(wave, 'pointerdown', 240, 9);
+    dispatchPointer(wave, 'pointerup', 240, 9);
+    assert.notEqual(AudioEditor.state.cursor, cursorPreSeek);
+});
+
+test('fractional left-edge cut drag preserves activeCut, mixed drafts show cut label, and >32 seams fall back safely', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const { wave, waveWrap } = mockWaveGeometry(300, 112);
+
+    // 1) Fractional left-edge drag where Math.round(c[0]) > c[0] keeps activeCut & activeSuggestion selected.
+    AudioEditor.open({
+        operation: 'frac-cut',
+        sampleRate: 1000,
+        totalFrames: 20000,
+        selection: [1000, 19000],
+        cuts: [[5000, 6500]],
+    });
+    AudioEditor.receive({ operation: 'frac-cut', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
+    tap(page.document.querySelector('[data-select-cut="0"]'));
+    const leftEdge = page.document.querySelector('#sl-cut-handles .sl-cut-edge');
+    // Force fractional pointer position landing at ~xxxx.7 (Math.round(c[0]) > c[0]).
+    dispatchPointer(leftEdge, 'pointerdown', 75, 1);
+    dispatchPointer(leftEdge, 'pointermove', 71.2, 1);
+    dispatchPointer(leftEdge, 'pointerup', 71.2, 1);
+    assert.equal(AudioEditor.state.activeCut, 0);
+
+    // 2) Cut + Dismiss preserves initialSequence; mixing Find silence + Cut shows Cut ranges label.
+    const seqBeforeCut = AudioEditor.state.initialSequence;
+    tap(page.document.getElementById('sl-action-cut'));
+    assert.equal(AudioEditor.state.initialSequence, seqBeforeCut);
+    assert.ok(page.document.getElementById('sl-suggestion-label').textContent.includes('Cut ranges'));
+    tap(page.document.getElementById('sl-action-reject-silence'));
+    assert.equal(AudioEditor.state.initialSequence, seqBeforeCut);
+
+    tap(page.document.getElementById('sl-action-silence'));
+    const sReq = sent.filter(c => c.action === 'silence').at(-1).request;
+    AudioEditor.setSilenceProposals(sReq, [[2000, 2600]]);
+    assert.ok(page.document.getElementById('sl-suggestion-label').textContent.includes('Found'));
+    tap(page.document.getElementById('sl-action-cut'));
+    assert.ok(page.document.getElementById('sl-suggestion-label').textContent.includes('Cut ranges'));
+
+    // Dragging an off-seam press off waveWrap cancels cleanly on window pointercancel without breaking 1-finger tap-to-seek.
+    const cursorBeforeCancel = AudioEditor.state.cursor;
+    dispatchPointer(wave, 'pointerdown', 100, 11);
+    dispatchPointer(page.window, 'pointercancel', 100, 11);
+    dispatchPointer(wave, 'pointerdown', 210, 12);
+    dispatchPointer(wave, 'pointerup', 210, 12);
+    assert.notEqual(AudioEditor.state.cursor, cursorBeforeCancel);
+
+    // 3) > 32 active segments (> 31 collapsed seams) falls back cleanly to omitting `segments` in waveform command.
+    const manyCuts = [];
+    for (let i = 0; i < 33; i++) {
+        const s = 1000 + i * 3000;
+        manyCuts.push([s, s + 2500]);
+    }
+    sent.length = 0;
+    AudioEditor.open({
+        operation: 'many-seams',
+        sampleRate: 1000,
+        totalFrames: 105000,
+        selection: [500, 104500],
+        cuts: manyCuts,
+    });
+    AudioEditor.receive({ operation: 'many-seams', ready: true, token: 1, totalFrames: 105000, sourceStart: 0, sourceEnd: 105000 });
+    await new Promise(r => setTimeout(r, 30));
+    const manyWaveCmd = sent.filter(c => c.action === 'waveform').at(-1);
+    assert.ok(manyWaveCmd);
+    assert.equal(manyWaveCmd.segments, undefined);
+});
+

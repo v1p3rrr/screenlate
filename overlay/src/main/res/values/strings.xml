@@ -222,4 +222,5 @@
     <string name="anki_sentence_fields_preserved">Fields with sentence audio were kept unchanged, including their text.</string>
     <string name="overlay_recording_start_failed">Could not start recording sentence audio. Try again.</string>
     <string name="audio_editor_speed">Playback speed</string>
+    <string name="audio_editor_cut_draft">Cut ranges: %1$d</string>
 </resources>

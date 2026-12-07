@@ -213,4 +213,5 @@
     <string name="anki_sentence_fields_preserved">Поля с аудиозаписью реплики, включая текст в них, оставлены без изменений.</string>
     <string name="overlay_recording_start_failed">Не удалось начать запись аудио предложений. Попробуйте ещё раз.</string>
     <string name="audio_editor_speed">Скорость воспроизведения</string>
+    <string name="audio_editor_cut_draft">Фрагменты для выреза: %1$d</string>
 </resources>

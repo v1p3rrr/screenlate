@@ -212,4 +212,5 @@
     <string name="anki_sentence_fields_preserved">שדות עם שמע של משפט נשמרו ללא שינוי, כולל הטקסט שלהם.</string>
     <string name="overlay_recording_start_failed">לא ניתן להתחיל בהקלטת האודיו של המשפט. אפשר לנסות שוב.</string>
     <string name="audio_editor_speed">מהירות השמעה</string>
+    <string name="audio_editor_cut_draft">מקטעי חיתוך: %1$d</string>
 </resources>

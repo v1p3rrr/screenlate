@@ -17,11 +17,13 @@ import com.vpr.screenlate.core.media.RecordingSettingsRepository
 import com.vpr.screenlate.core.media.RetentionStage
 import com.vpr.screenlate.core.media.RetentionEnd
 import com.vpr.screenlate.core.media.SentenceRecorder
+import com.vpr.screenlate.core.media.WaveformSummary
 import com.vpr.screenlate.overlay.R
 import com.vpr.screenlate.overlay.popup.PopupController
 import com.vpr.screenlate.overlay.web.LookupPage
 import java.io.File
 import java.util.UUID
+import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -35,6 +37,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -48,8 +51,74 @@ sealed interface AudioEditorResult {
     data object Cancelled : AudioEditorResult
 }
 
+private const val MAX_WAVEFORM_SEGMENTS = 32
+private const val MIN_SEGMENT_BUCKETS = 4
+
+/**
+ * Validates and converts raw `[start, end]` frame pairs from an editor waveform request into
+ * non-empty [AudioRange] entries within [source], returning `null` if any entry is invalid or over limit.
+ */
+internal fun parseWaveformSegments(
+    raw: List<List<Long>>,
+    source: AudioRange,
+    maxSegments: Int = MAX_WAVEFORM_SEGMENTS,
+): List<AudioRange>? {
+    if (raw.size > maxSegments) return null
+    if (raw.isEmpty()) return emptyList()
+    return raw.map { row ->
+        if (row.size != 2) return null
+        val seg = runCatching { AudioRange(row[0], row[1]) }.getOrNull() ?: return null
+        if (seg.frames <= 0 || source.intersect(seg) != seg) return null
+        seg
+    }
+}
+
+/** Allocates proportional detail bucket counts (at least [MIN_SEGMENT_BUCKETS] each) across [segments]. */
+internal fun allocateSegmentBuckets(segments: List<AudioRange>, totalBuckets: Int): List<Pair<AudioRange, Int>> {
+    if (segments.isEmpty()) return emptyList()
+    val safeTotalBuckets = totalBuckets.coerceAtLeast(MIN_SEGMENT_BUCKETS)
+    val totalFrames = segments.sumOf { it.frames }.coerceAtLeast(1L)
+    return segments.map { seg ->
+        val segBuckets = ((seg.frames.toDouble() / totalFrames) * safeTotalBuckets)
+            .roundToInt()
+            .coerceIn(MIN_SEGMENT_BUCKETS, safeTotalBuckets)
+        seg to segBuckets
+    }
+}
+
+private fun AudioRange.toJsonArray() = buildJsonArray {
+    add(JsonPrimitive(start))
+    add(JsonPrimitive(endExclusive))
+}
+
+/** Builds the `waveform` JSON object sent to the editor page for single-span or segmented detail requests. */
+internal fun buildWaveformJson(
+    request: Int,
+    sourceRevision: Long,
+    range: AudioRange,
+    peaks: FloatArray = FloatArray(0),
+    segmentSummaries: List<Pair<AudioRange, WaveformSummary>> = emptyList(),
+    overview: WaveformSummary? = null,
+): JsonObject = buildJsonObject {
+    put("request", request)
+    put("sourceRevision", sourceRevision)
+    put("range", range.toJsonArray())
+    put("peaks", buildJsonArray { peaks.forEach { add(JsonPrimitive(it)) } })
+    if (segmentSummaries.isNotEmpty()) {
+        put("segments", buildJsonArray {
+            segmentSummaries.forEach { (seg, segSummary) ->
+                add(buildJsonObject {
+                    put("range", seg.toJsonArray())
+                    put("peaks", buildJsonArray { segSummary.peaks.forEach { add(JsonPrimitive(it)) } })
+                })
+            }
+        })
+    }
+    overview?.let { put("overview", buildJsonArray { it.peaks.forEach { add(JsonPrimitive(it)) } }) }
+}
+
 @Serializable
-private data class AudioEditorCommand(
+internal data class AudioEditorCommand(
     val operation: String,
     val sequence: Long,
     val sourceRevision: Long,
@@ -61,6 +130,7 @@ private data class AudioEditorCommand(
     val speed: Float = PlaybackSpeeds.DEFAULT,
     val request: Int = 0,
     val range: List<Long> = emptyList(),
+    val segments: List<List<Long>> = emptyList(),
     val buckets: Int = 256,
     val minPauseSeconds: Float = 1.5f,
     val edgeMarginMillis: Int = 150,
@@ -156,17 +226,51 @@ class AudioEditorController(
                         if (request.request != session.waveformRequest || request.sourceRevision != operation.sourceRevision) continue
                         val range = AudioRange(request.range[0], request.range[1])
                         val sourceRevision = operation.sourceRevision
-                        val summary = sentenceRecorder.waveformSummary(range, request.buckets, audioContextId)
                         val overview = sentenceRecorder.waveformSummary(operation.source, 200, audioContextId)
-                        if (active === session && request.request == session.waveformRequest &&
-                            operation.sourceRevision == sourceRevision && summary != null) send(session) {
-                            put("waveform", buildJsonObject {
-                                put("request", request.request)
-                                put("sourceRevision", sourceRevision)
-                                put("range", ranges(listOf(range)).first())
-                                put("peaks", buildJsonArray { summary.peaks.forEach { add(JsonPrimitive(it)) } })
-                                overview?.let { put("overview", buildJsonArray { it.peaks.forEach { add(JsonPrimitive(it)) } }) }
-                            })
+                        val segments = parseWaveformSegments(request.segments, operation.source) ?: emptyList()
+                        if (segments.isNotEmpty()) {
+                            val segmentSummaries = mutableListOf<Pair<AudioRange, com.vpr.screenlate.core.media.WaveformSummary>>()
+                            var superseded = false
+                            for ((seg, segBuckets) in allocateSegmentBuckets(segments, request.buckets)) {
+                                if (active !== session || request.request != session.waveformRequest ||
+                                    operation.sourceRevision != sourceRevision
+                                ) {
+                                    superseded = true
+                                    break
+                                }
+                                val segSummary = sentenceRecorder.waveformSummary(seg, segBuckets, audioContextId)
+                                if (segSummary != null) segmentSummaries += seg to segSummary
+                            }
+                            if (!superseded && active === session && request.request == session.waveformRequest &&
+                                operation.sourceRevision == sourceRevision && segmentSummaries.isNotEmpty()
+                            ) send(session) {
+                                put(
+                                    "waveform",
+                                    buildWaveformJson(
+                                        request = request.request,
+                                        sourceRevision = sourceRevision,
+                                        range = range,
+                                        segmentSummaries = segmentSummaries,
+                                        overview = overview,
+                                    ),
+                                )
+                            }
+                        } else {
+                            val summary = sentenceRecorder.waveformSummary(range, request.buckets, audioContextId)
+                            if (active === session && request.request == session.waveformRequest &&
+                                operation.sourceRevision == sourceRevision && summary != null
+                            ) send(session) {
+                                put(
+                                    "waveform",
+                                    buildWaveformJson(
+                                        request = request.request,
+                                        sourceRevision = sourceRevision,
+                                        range = range,
+                                        peaks = summary.peaks,
+                                        overview = overview,
+                                    ),
+                                )
+                            }
                         }
                     }
                 }
@@ -186,6 +290,7 @@ class AudioEditorController(
                     put("audio_editor_no_new_toast", context.getString(R.string.audio_editor_no_new_toast))
                     put("audio_editor_new_sound", context.getString(R.string.audio_editor_new_sound))
                     put("audio_editor_found_pauses", context.getString(R.string.audio_editor_found_pauses))
+                    put("audio_editor_cut_draft", context.getString(R.string.audio_editor_cut_draft))
                     put("audio_editor_no_silence", context.getString(R.string.audio_editor_no_silence))
                     put("audio_editor_compact", context.getString(R.string.audio_editor_compact))
                     put("audio_editor_expand", context.getString(R.string.audio_editor_expand))
@@ -366,6 +471,7 @@ class AudioEditorController(
                     command.range.size != 2 || command.buckets !in 1..512) return
                 val range = runCatching { AudioRange(command.range[0], command.range[1]) }.getOrNull() ?: return
                 if (range.frames <= 0 || operation.source.intersect(range) != range) return
+                parseWaveformSegments(command.segments, operation.source) ?: return
                 session.waveformRequest = command.request
                 session.waveforms.trySend(command)
                 return
@@ -635,6 +741,6 @@ class AudioEditorController(
     }
 
     private fun ranges(rows: List<AudioRange>) = buildJsonArray {
-        rows.forEach { range -> add(buildJsonArray { add(JsonPrimitive(range.start)); add(JsonPrimitive(range.endExclusive)) }) }
+        rows.forEach { add(it.toJsonArray()) }
     }
 }

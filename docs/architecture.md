@@ -237,11 +237,16 @@ successful note creation or update. `NoteTarget` snapshots effective export sett
 preparation starts and checks them again before mutation; preparation cancels on relevant settings changes.
 
 The overlay editor (`audio-editor.js`, `audio-editor.css`, coordinated by `AudioEditorController`) presents an
-interactive waveform with selection handles, manual cuts, leading-quiet detection and timeline refresh.
+interactive waveform with selection handles, two-stage manual/detected cut drafts (auto-merging gaps under
+0.1 s inside the selection on Apply or handle release), piecewise-linear collapsing of committed exclusions
+longer than 2 s into interactive seams in Result mode (mapping playhead, overview viewport, handles, and
+segmented detail waveform requests), midpoint-anchored two-finger pinch zoom (superseding active boundary,
+cut-edge, or playhead drags), leading-quiet detection, and timeline refresh while preserving current zoom.
 A bounded amplitude pyramid keeps overview and zoomed detail in source coordinates, extending only for
-newly shown PCM. A conflated viewport mailbox and request/source identities discard obsolete detail;
-PCM stays outside the page bridge. Recording/allowance metadata updates independently of shown bounds
-and edits. Missing waveform data uses a placeholder while manual selection and playback remain usable.
+newly shown PCM and returning per-segment peaks when seams split the viewport. A conflated viewport mailbox
+and request/source identities discard obsolete detail; PCM stays outside the page bridge. Recording/allowance
+metadata updates independently of shown bounds and edits. Missing waveform data uses a placeholder while manual
+selection and playback remain usable.
 `AudioPreviewPlayer` gives each playback run its own cancellation and output lifetime. Seek retires old
 output before replacement; a stuck run prevents another output from opening. Cursor position follows played
 frames, and normal completion drains real source frames before releasing the sink. Progress is coalesced

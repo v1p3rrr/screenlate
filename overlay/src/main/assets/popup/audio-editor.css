@@ -248,8 +248,60 @@
 
 .sl-cut-handles {
     position: absolute;
-    inset: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
     pointer-events: none;
+    z-index: 3;
+}
+
+.sl-cut-seams {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.sl-cut-seam {
+    position: absolute;
+    top: 2px;
+    bottom: 19px;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-left: 1.5px dashed #b33b4a;
+    border-right: 1.5px dashed #b33b4a;
+    background: rgba(179, 59, 74, 0.16);
+    color: #b33b4a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: auto;
+    touch-action: pan-y;
+    cursor: pointer;
+}
+
+:root[data-theme="dark"] .sl-cut-seam {
+    border-left-color: #ffb0b9;
+    border-right-color: #ffb0b9;
+    background: rgba(255, 176, 185, 0.18);
+    color: #ffb0b9;
+}
+
+:root[data-theme="eink"] .sl-cut-seam {
+    border-left-color: #000000;
+    border-right-color: #000000;
+    background: #e0e0e0;
+    color: #000000;
+}
+
+.sl-cut-edge.sl-suggestion-edge {
+    outline: 1.5px dashed #ffffff;
+    outline-offset: -2px;
 }
 
 .sl-cut-edge {
@@ -452,6 +504,14 @@
 :root[data-theme="dark"] .sl-cut-chip {
     background: rgba(255, 176, 185, 0.18);
     color: #ffb0b9;
+}
+
+.sl-cut-chip.sl-active-cut {
+    box-shadow: inset 0 0 0 1.5px #b33b4a;
+}
+
+:root[data-theme="dark"] .sl-cut-chip.sl-active-cut {
+    box-shadow: inset 0 0 0 1.5px #ffb0b9;
 }
 
 .sl-cut-chip button {

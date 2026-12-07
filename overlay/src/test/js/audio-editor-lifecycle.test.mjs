@@ -103,6 +103,7 @@ test('native Back ignores stale editors and confirms only actual edits in the cu
     assert.equal(page.document.getElementById('sl-dialog-layer').hidden, true);
     editor.open({ operation: 'edited', totalFrames: 480000, selection: [100000, 300000] });
     page.document.getElementById('sl-action-cut').click();
+    page.document.getElementById('sl-action-accept-silence').click();
     const before = commands.length;
     editor.requestCancel('edited');
     assert.equal(commands.length, before);
@@ -132,6 +133,7 @@ test('Back dismisses modal dialogs without cancelling the note and only cancels 
     assert.equal(commands.some(c => c.action === 'cancel'), false);
 
     page.document.getElementById('sl-action-cut').click();
+    page.document.getElementById('sl-action-accept-silence').click();
     editor.requestCancel('modal-back');
     assert.equal(page.document.getElementById('sl-dialog-layer').hidden, false);
     editor.requestCancel('modal-back');
