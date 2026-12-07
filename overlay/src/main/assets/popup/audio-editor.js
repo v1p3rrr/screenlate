@@ -73,6 +73,8 @@ var AudioEditor = (() => {
     let silenceRequestCount = 0;
     let suggestionOrigin = 'silence';
     let lastSentEdit = null;
+    let activeHandleDrag = null;
+    let seamMarkup = '';
     let gestureRevision = 0;
     let waveformRequest = 0;
     let waveformKey = '';
@@ -258,6 +260,8 @@ var AudioEditor = (() => {
         return out;
     }
     function buildTimelineMap(widthPx = waveWidthPx(), widthOverride = null) {
+        // Moving a trim or cut edge must not change the frame mapped to the pointer.
+        if (activeHandleDrag && activeHandleDrag.map) return activeHandleDrag.map;
         const w = Math.max(1, widthPx || 340);
         const start = state.sourceStart !== undefined ? state.sourceStart : 0;
         const end = state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames;
@@ -390,9 +394,10 @@ var AudioEditor = (() => {
         if (state.phase === 'opening' && !openingAllowed.includes(action)) return false;
         if (state.phase === 'exporting' && !exportingAllowed.includes(action)) return false;
         const needsEdit = ['edit', 'play', 'seek', 'save', 'silence', 'refresh', 'silenceSettings', 'speed'].includes(action);
+        const committed = (activeHandleDrag && activeHandleDrag.snapshot) || state;
         const edit = needsEdit ? {
-            selection: [Math.round(state.a), Math.round(state.b)],
-            exclusions: normalizedCuts().map(c => c.map(Math.round)),
+            selection: [Math.round(committed.a), Math.round(committed.b)],
+            exclusions: normalizedCuts(committed.a, committed.b, committed.cuts).map(c => c.map(Math.round)),
             cursor: Math.round(state.cursor), mode: state.mode, speed: state.speed,
         } : {};
         const seq = presentationActions.includes(action) ? state.sequence : ++state.sequence;
@@ -404,7 +409,9 @@ var AudioEditor = (() => {
             showMessage(labelOf('audio_editor_export_failed', 'Could not export the recording. Adjust the selection or cuts and try again.'), true);
             return false;
         }
-        if (['play', 'seek', 'pause', 'edit', 'save'].includes(action)) state.previewSequence = seq;
+        if (['play', 'seek', 'pause', 'edit', 'save'].includes(action) || (action === 'speed' && payload.restartPreview)) {
+            state.previewSequence = seq;
+        }
         if (['ready', 'edit', 'play', 'seek', 'pause', 'save', 'silence', 'refresh', 'silenceSettings', 'speed'].includes(action)) state.initialSequence = seq;
         ScreenlateBridge.onAudioEditorCommand(packet);
         return true;
@@ -415,11 +422,19 @@ var AudioEditor = (() => {
         if (data.closed) { close(); return; }
         if (data.sequence !== undefined && data.sequence < state.sequence) return;
         if (data.initialSequence !== undefined && (data.initialSequence !== state.initialSequence || state.suggestions.length > 0)) return;
+        if (data.initialSelection && activeHandleDrag && activeHandleDrag.snapshot) {
+            activeHandleDrag.initialUpdate = data;
+            return;
+        }
         if (data.phase !== undefined) {
             if (data.phase === 'exporting' && state.phase !== 'exporting') {
                 hideMessage();
             }
             state.phase = data.phase;
+        }
+        if (data.speedSequence === state.sequence && data.speed !== undefined) {
+            state.speed = resolveSpeed(data.speed);
+            if (!data.timeline) render();
         }
         if (data.initialSelection) {
             state.a = data.initialSelection[0]; state.b = data.initialSelection[1];
@@ -529,7 +544,6 @@ var AudioEditor = (() => {
             activeCut: state.activeCut,
             activeSuggestion: state.activeSuggestion,
             suggestionOrigin,
-            initialSequence: state.initialSequence,
         };
     }
 
@@ -610,8 +624,8 @@ var AudioEditor = (() => {
         state.dirty = aChanged || bChanged || cutsChanged;
     }
 
-    function normalizedCuts(a = state.a, b = state.b) {
-        const rows = state.cuts
+    function normalizedCuts(a = state.a, b = state.b, cuts = state.cuts) {
+        const rows = cuts
             .map(c => [Math.max(a, c[0]), Math.min(b, c[1])])
             .filter(c => c[1] > c[0])
             .sort((x, y) => x[0] - y[0]);
@@ -833,9 +847,8 @@ var AudioEditor = (() => {
 
         checkDirty();
         const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts().map(c => c.map(Math.round))]);
-        if (editKey !== lastSentEdit && editable()) {
-            lastSentEdit = editKey;
-            send('edit');
+        if (editKey !== lastSentEdit && editable() && !(activeHandleDrag && activeHandleDrag.snapshot)) {
+            if (send('edit')) lastSentEdit = editKey;
         }
         const preMap = buildTimelineMap();
         state.width = boundedLinearWidth(state.width || preMap.span, preMap);
@@ -963,7 +976,11 @@ var AudioEditor = (() => {
                     `</button>`
                 );
             }
-            seamsContainer.innerHTML = seamHtml.join('');
+            const markup = seamHtml.join('');
+            if (markup !== seamMarkup) {
+                seamsContainer.innerHTML = markup;
+                seamMarkup = markup;
+            }
         }
 
         // Cut / draft handles
@@ -1004,7 +1021,7 @@ var AudioEditor = (() => {
             cutsContainer.innerHTML = state.cuts.map((c, i) => {
                 const selectLabel = escapeHtml(labelOf('audio_editor_select_cut', 'Edit cut %1$d').replace('%1$d', String(i + 1)));
                 const removeLabel = escapeHtml(labelOf('audio_editor_remove_cut', 'Restore excluded section'));
-                const activeClass = i === state.activeCut && state.suggestions.length === 0 ? ' sl-active-cut' : '';
+                const activeClass = i === state.activeCut && state.activeSuggestion < 0 ? ' sl-active-cut' : '';
                 return `<span class="sl-cut-chip${activeClass}">` +
                     `<button type="button" data-select-cut="${i}" aria-label="${selectLabel}">${relativeTime(c[0])} — ${relativeTime(c[1])}</button>` +
                     `<button type="button" data-remove-cut="${i}" aria-label="${removeLabel}">×</button>` +
@@ -1066,12 +1083,14 @@ var AudioEditor = (() => {
     }
 
     function focusCut(i) {
-        state.suggestions = [];
         state.activeSuggestion = -1;
-        suggestionOrigin = 'silence';
+        const previousMap = buildTimelineMap();
         state.activeCut = i;
         const c = state.cuts[i];
         if (!c) return;
+        if (state.width >= previousMap.span - 0.5 && buildTimelineMap().maxWidth > previousMap.effWidth) {
+            state.width = boundedLinearWidth(previousMap.effWidth);
+        }
         focusIntervalPreservingZoom(c[0], c[1]);
     }
 
@@ -1091,7 +1110,7 @@ var AudioEditor = (() => {
         if (Math.abs(resolved - state.speed) < 0.001) return;
         const previous = state.speed;
         state.speed = resolved;
-        const sent = (state.playing && state.mode === 'result') ? send('seek') : send('speed');
+        const sent = send('speed', { restartPreview: state.playing && state.mode === 'result' });
         if (!sent) {
             state.speed = previous;
             return;
@@ -1406,9 +1425,13 @@ var AudioEditor = (() => {
     }
 
     function updateTimeline(data) {
+        const previousMap = buildTimelineMap();
         state.totalFrames = data.totalFrames !== undefined ? data.totalFrames : state.totalFrames;
         state.sourceStart = data.sourceStart !== undefined ? data.sourceStart : state.sourceStart;
         state.sourceEnd = data.sourceEnd !== undefined ? data.sourceEnd : state.sourceEnd;
+        if (state.sourceEnd > previousMap.end && state.width >= previousMap.span - 0.5) {
+            state.width = boundedLinearWidth(previousMap.effWidth, previousMap);
+        }
         state.newFrames = data.newFrames !== undefined ? data.newFrames : state.newFrames;
         if (data.limit !== undefined) state.limit = Boolean(data.limit);
         if (data.reason !== undefined) state.reason = data.reason;
@@ -1647,7 +1670,6 @@ var AudioEditor = (() => {
         const points = new Map();
         const MIN_PINCH_DIST_PX = 24;
         let wrapRevision = gestureRevision;
-        let activeHandleDrag = null;
         let pinchState = null;
         let waveGesture = null;
         let sawTouchPinch = false;
@@ -1685,7 +1707,6 @@ var AudioEditor = (() => {
             if (!snap) return;
             state.a = snap.a;
             state.b = snap.b;
-            state.initialSequence = snap.initialSequence;
             if (includeCutsAndDrafts) {
                 state.cuts = snap.cuts.map(c => c.slice());
                 state.suggestions = snap.suggestions.map(s => s.slice());
@@ -1715,6 +1736,7 @@ var AudioEditor = (() => {
                 try { d.el.releasePointerCapture(d.pointerId); } catch (_) {}
             }
             checkDirty();
+            if (d.initialUpdate) receive(d.initialUpdate);
         }
 
         function startPinch(p0, p1, source) {
@@ -1739,6 +1761,7 @@ var AudioEditor = (() => {
                 anchorFrame,
                 revision: gestureRevision,
             };
+            render();
         }
 
         function updatePinch(p0, p1) {
@@ -1800,8 +1823,9 @@ var AudioEditor = (() => {
                     if (!sawTouchPinch) {
                         const pts = [...wrapPointers.values()];
                         startPinch(pts[0], pts[1], 'pointer');
+                    } else {
+                        render();
                     }
-                    render();
                 }
             }, true);
 
@@ -1879,13 +1903,13 @@ var AudioEditor = (() => {
                 if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
                 e.stopPropagation();
                 const snap = captureEditSnapshot();
-                state.initialSequence = -1;
                 activeHandleDrag = {
                     kind: 'boundary',
                     key,
                     el,
                     pointerId: e.pointerId,
                     snapshot: snap,
+                    map: buildTimelineMap(),
                     revision: gestureRevision,
                 };
                 if (typeof el.setPointerCapture === 'function') {
@@ -1911,12 +1935,13 @@ var AudioEditor = (() => {
                     if (snapshotEditChanged(d.snapshot)) {
                         invalidateSilence();
                         pushUndoSnapshot(d.snapshot);
-                    } else {
-                        state.initialSequence = d.snapshot.initialSequence;
+                    } else if (d.initialUpdate) {
+                        receive(d.initialUpdate);
                     }
                     render();
                 } else if (d.snapshot) {
                     restoreHandleSnapshot(d.snapshot, false);
+                    if (d.initialUpdate) receive(d.initialUpdate);
                     render();
                 }
             };
@@ -1947,7 +1972,6 @@ var AudioEditor = (() => {
                 if (!edgeEl || !list[targetIndex]) return;
                 e.stopPropagation();
                 const snap = captureEditSnapshot();
-                state.initialSequence = -1;
                 activeHandleDrag = {
                     kind: 'cutEdge',
                     target: targetKind,
@@ -1956,6 +1980,7 @@ var AudioEditor = (() => {
                     el: edgeEl,
                     pointerId: e.pointerId,
                     snapshot: snap,
+                    map: buildTimelineMap(),
                     revision: gestureRevision,
                 };
                 if (typeof edgeEl.setPointerCapture === 'function') {
@@ -1989,20 +2014,21 @@ var AudioEditor = (() => {
                         state.suggestions = mergeSuggestionList(state.suggestions);
                         state.activeSuggestion = state.suggestions.findIndex(s => s[0] <= anchor && anchor <= s[1]);
                         if (state.activeSuggestion < 0 && state.suggestions.length) state.activeSuggestion = 0;
-                        if (!snapshotEditChanged(d.snapshot)) state.initialSequence = d.snapshot.initialSequence;
+                        if (d.initialUpdate) receive(d.initialUpdate);
                         render();
                     } else {
                         state.cuts = mergeAndNormalizeCuts(state.cuts);
                         state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
                         if (snapshotEditChanged(d.snapshot)) {
                             pushUndoSnapshot(d.snapshot);
-                        } else {
-                            state.initialSequence = d.snapshot.initialSequence;
+                        } else if (d.initialUpdate) {
+                            receive(d.initialUpdate);
                         }
                         render();
                     }
                 } else if (d.snapshot) {
                     restoreHandleSnapshot(d.snapshot, true);
+                    if (d.initialUpdate) receive(d.initialUpdate);
                     render();
                 }
             };
@@ -2064,7 +2090,8 @@ var AudioEditor = (() => {
                 const g = waveGesture;
                 points.delete(e.pointerId);
                 if (!points.size) waveGesture = null;
-                if (g && g.revision === gestureRevision && state.isOpen && !g.moved && !g.onSeam && !pinchState && !wasPinchedThisGesture) {
+                if (g && g.onSeam) return;
+                if (g && g.revision === gestureRevision && state.isOpen && !g.moved && !pinchState && !wasPinchedThisGesture) {
                     const frac = pointerFraction(e, waveSvg);
                     if (frac !== null) {
                         const map = buildTimelineMap();
@@ -2263,7 +2290,6 @@ var AudioEditor = (() => {
         bind('sl-action-cut', 'click', () => {
             closeSpeedMenu(false);
             silenceRequestCount++;
-            state.activeCut = -1;
             const map0 = buildTimelineMap();
             const viewWx0 = viewWorldX(map0);
             let visStart = state.view;
@@ -2285,12 +2311,22 @@ var AudioEditor = (() => {
             let s1 = Math.min(intB, Math.ceil(availEnd));
             if (s1 <= s0) { s0 = intA; s1 = intB; }
             if (s1 <= s0) return;
+            const anchor = (state.cursor >= s0 && state.cursor <= s1) ? state.cursor : (s0 + s1) / 2;
+            // Start the draft on visible kept audio so its handles are usable beside a collapsed seam.
+            const kept = [];
+            let start = s0;
+            for (const [cutStart, cutEnd] of normalizedCuts(s0, s1)) {
+                if (cutStart > start) kept.push([start, cutStart]);
+                start = cutEnd;
+            }
+            if (start < s1) kept.push([start, s1]);
+            if (kept.length) {
+                const distance = ([a, b]) => Math.abs(clamp(anchor, a, b) - anchor);
+                [s0, s1] = kept.reduce((nearest, range) => distance(range) < distance(nearest) ? range : nearest);
+            }
             const spanAvail = s1 - s0;
             const minDraft = Math.min(spanAvail, Math.max(1, Math.round(0.2 * state.sampleRate)));
             const draftFrames = clamp(Math.round(0.2 * Math.min(state.width, spanAvail)), minDraft, spanAvail);
-            const anchor = (state.cursor >= s0 && state.cursor <= s1)
-                ? state.cursor
-                : (s0 + spanAvail / 2);
             const cutStart = clamp(Math.round(anchor - draftFrames * 0.25), s0, s1 - draftFrames);
             const cutEnd = Math.min(s1, cutStart + draftFrames);
             if (cutEnd <= cutStart) return;
@@ -2397,10 +2433,14 @@ var AudioEditor = (() => {
 
         bind('sl-action-accept-silence', 'click', () => {
             if (state.suggestions.length) {
-                const accepted = state.suggestions.map(c => c.slice());
-                remember();
-                state.cuts = mergeAndNormalizeCuts([...state.cuts, ...accepted]);
-                state.activeCut = -1;
+                const before = captureEditSnapshot();
+                state.cuts = mergeAndNormalizeCuts([...state.cuts, ...state.suggestions]);
+                invalidateSilence();
+                if (snapshotEditChanged(before)) {
+                    state.initialSequence = -1;
+                    state.activeCut = -1;
+                    pushUndoSnapshot(before);
+                }
                 render();
             } else if (state.activeCut >= 0) {
                 state.activeCut = -1;

@@ -229,6 +229,24 @@ class AudioEditorOperationTest {
     }
 
     @Test
+    fun `speed changes from before a refresh restart the current result with the same edit`() = runTest {
+        val requests = mutableListOf<AudioEditorOperation.Preview>()
+        val operation = AudioEditorOperation(this, source, initial, preview = { requests += it }) { _, _ -> null }
+        operation.play(PreviewMode.RESULT, 200, 1)
+        runCurrent()
+        assertThat(operation.append(AudioRange(100, 1_500))).isTrue()
+        assertThat(operation.accept(2, 0, initial, speed = 2.0f, allowPreviousSourceRevision = true)).isTrue()
+        assertThat(operation.seek(PreviewMode.RESULT, 250, 2)).isTrue()
+        runCurrent()
+        assertThat(requests.map { it.speed }).containsExactly(1.0f, 2.0f).inOrder()
+        assertThat(requests.last().edit).isEqualTo(initial)
+        assertThat(requests.last().cursor).isEqualTo(250L)
+        assertThat(requests.last().sequence).isEqualTo(2L)
+        assertThat(operation.editRevision).isEqualTo(0L)
+        operation.cancel()
+    }
+
+    @Test
     fun `seek while paused returns false so controller can notify page that playback ended`() = runTest {
         val operation = AudioEditorOperation(this, source, initial) { _, _ -> null }
         assertThat(operation.seek(PreviewMode.RESULT, 250, 1, speed = 1.5f)).isFalse()

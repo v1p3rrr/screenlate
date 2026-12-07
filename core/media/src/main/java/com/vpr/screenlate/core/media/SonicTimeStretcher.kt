@@ -1,3 +1,10 @@
+/*
+ * Copyright (C) 2017 The Android Open Source Project
+ * Copyright (C) 2010 Bill Cox, Sonic Library
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Adapted for streaming mono PCM16 preview and export in Screenlate.
+ */
 package com.vpr.screenlate.core.media
 
 import kotlin.math.abs

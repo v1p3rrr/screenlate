@@ -114,6 +114,10 @@ A cold build takes ~3.5 minutes, incremental builds much less. Configuration cac
   `D:/Android/Sdk/emulator/qemu/windows-x86_64/qemu-system-x86_64-headless.exe` with `-no-window` as well.
   Without those library paths the direct executable exits with 0xc0000135 (missing DLL). Use Start-Process with
   -WindowStyle Hidden and redirected stdout/stderr. Both API 30 AVDs are x86 (with ARMv7 translation), not x86_64.
+- API 30 startup verified on 2026-12-08: launch the SDK `emulator.exe -avd Screenlate_API30_x86 -no-window -no-audio
+  -gpu swiftshader_indirect -no-snapshot -crash-report-mode never` as a hidden background process with logs redirected.
+  The SDK launcher loads its own DLL paths. Check `adb devices -l`, the AVD name, and `sys.boot_completed` before testing.
+  Run outside the restricted sandbox if it cannot discover the registered AVD or launch its backend.
 - The original Pixel_10_Pro data overlay is genuinely corrupt: direct startup reports `qcow2: Image is corrupt;
   cannot be opened read/write`. SDK qemu-img 2.12 `check` and `check -r all` fail with `Not enough space` despite
   sufficient host disk space; conversion reports an unaligned L2 offset in L1 index 0. Do not repeatedly boot it,

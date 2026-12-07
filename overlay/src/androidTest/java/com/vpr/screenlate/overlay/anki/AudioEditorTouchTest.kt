@@ -427,7 +427,7 @@ class AudioEditorTouchTest {
             delay(80)
             tap("#sl-action-silence")
             withTimeout(2000) { while (lastSilenceRequest == 0) delay(20) }
-            js("AudioEditor.setSilenceProposals($lastSilenceRequest, [[1020000, 1188000]]); true")
+            js("AudioEditor.setSilenceProposals($lastSilenceRequest, [[$initialA, 1188000]]); true")
             until("AudioEditor.state.suggestions.length === 1")
             js("document.getElementById('sl-action-accept-silence').scrollIntoView({block:'nearest'}); true")
             delay(80)

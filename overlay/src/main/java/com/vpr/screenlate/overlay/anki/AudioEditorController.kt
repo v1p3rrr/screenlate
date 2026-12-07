@@ -128,6 +128,7 @@ internal data class AudioEditorCommand(
     val cursor: Long = 0,
     val mode: String = "result",
     val speed: Float = PlaybackSpeeds.DEFAULT,
+    val restartPreview: Boolean = false,
     val request: Int = 0,
     val range: List<Long> = emptyList(),
     val segments: List<List<Long>> = emptyList(),
@@ -511,11 +512,20 @@ class AudioEditorController(
                 command.exclusions.map { AudioRange(it[0], it[1]) })
         }.getOrNull() ?: run { rejectCommand(session); return }
         val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
-        if (!operation.accept(command.sequence, command.sourceRevision, edit, speed)) {
+        val restartForSpeed = command.action == "speed" && command.restartPreview && command.mode == "result"
+        if (!operation.accept(
+                command.sequence, command.sourceRevision, edit, speed,
+                allowPreviousSourceRevision = command.action == "speed",
+            )
+        ) {
             // Refresh may have published a new source while this command was in flight.
             send(session) {
                 put("phase", operation.phase.name.lowercase())
-                if (command.action in setOf("play", "seek", "edit")) {
+                if (command.action == "speed") {
+                    put("speedSequence", command.sequence)
+                    put("speed", operation.speed)
+                }
+                if (command.action in setOf("play", "seek", "edit") || restartForSpeed) {
                     put("previewSequence", command.sequence)
                     put("playing", sentenceRecorder.isPreviewPlaying)
                 }
@@ -537,11 +547,12 @@ class AudioEditorController(
                 session.analysis?.cancel()
                 operation.pause(command.sequence)
             }
-            "speed" -> Unit
-            "play", "seek" -> {
+            "play", "seek", "speed" -> {
                 if (command.action == "play") {
                     operation.play(previewMode, command.cursor, command.sequence, speed)
-                } else if (!operation.seek(previewMode, command.cursor, command.sequence, speed)) {
+                } else if ((command.action == "seek" || restartForSpeed) &&
+                    !operation.seek(previewMode, command.cursor, command.sequence, speed)
+                ) {
                     send(session) {
                         put("previewSequence", command.sequence)
                         put("playing", false)
