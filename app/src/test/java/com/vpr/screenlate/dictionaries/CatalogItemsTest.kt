@@ -81,4 +81,27 @@ class CatalogItemsTest {
         assertNull(ringProgress(task("A", ImportTask.State.DOWNLOADING)))
         assertNull(ringProgress(task("A", ImportTask.State.IMPORTING)))
     }
+
+    @Test
+    fun `a pinned catalog entry with a newer revision marks the installed copy outdated`() {
+        val bkrs = entry("BKRS (zh–ru)").copy(
+            installedTitle = "BKRS",
+            sourceLanguage = "zh",
+            sha256 = "a".repeat(64),
+            revision = "2026-12-07",
+        )
+        val old = dictionary("BKRS").copy(sourceLanguage = "zh", revision = "2026-05-01")
+        val outdatedItem = catalogItems(listOf(bkrs), listOf(old), emptyList()).single()
+
+        assertFalse(outdatedItem.installed)
+        assertEquals(old, outdatedItem.outdated)
+
+        val replacing = task("BKRS", ImportTask.State.DOWNLOADING)
+        assertEquals(replacing, catalogItems(listOf(bkrs), listOf(old), listOf(replacing)).single().task)
+
+        val current = dictionary("BKRS").copy(sourceLanguage = "zh", revision = "2026-12-07")
+        val currentItem = catalogItems(listOf(bkrs), listOf(current), emptyList()).single()
+        assertTrue(currentItem.installed)
+        assertNull(currentItem.outdated)
+    }
 }

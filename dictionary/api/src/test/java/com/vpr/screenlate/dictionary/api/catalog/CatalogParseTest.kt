@@ -154,4 +154,20 @@ class CatalogParseTest {
         assertThat(localeKey(Locale.forLanguageTag("zh-CN"))).isEqualTo("zh")
         assertThat(localeKey(Locale.forLanguageTag("pt-BR"))).isEqualTo("pt")
     }
+
+    @Test
+    fun `pinned dictionary revision parses when present and defaults to null`() {
+        val catalog = DictionaryCatalog.parse(
+            """{"format": 2, "dictionaries": [
+                {"id": "bkrs", "title": "BKRS", "installedTitle": "BKRS", "kind": "TERM",
+                 "sourceLanguage": "zh", "targetLanguage": "ru", "sha256": "${"a".repeat(64)}",
+                 "revision": "2026-12-07", "downloadUrl": "https://example.org/bkrs.zip", "downloadSize": 1000},
+                {"id": "other", "title": "Other", "installedTitle": "Other", "kind": "TERM",
+                 "sourceLanguage": "zh", "targetLanguage": "ru", "sha256": "${"b".repeat(64)}",
+                 "downloadUrl": "https://example.org/other.zip", "downloadSize": 1000}
+            ]}""",
+        )!!
+        assertThat(catalog.entries[0].revision).isEqualTo("2026-12-07")
+        assertThat(catalog.entries[1].revision).isNull()
+    }
 }

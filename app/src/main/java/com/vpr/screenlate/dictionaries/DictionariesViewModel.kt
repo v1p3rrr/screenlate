@@ -425,12 +425,16 @@ class DictionariesViewModel @Inject constructor(
     /** Replaces [copy], an old build of [entry], with the current build in its place. */
     fun replace(entry: CatalogEntry, copy: DictionaryEntity) {
         viewModelScope.launch {
+            val pinned = entry.indexUrl == null
             imports.download(
                 entry.downloadUrl,
                 copy.title,
                 indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
                 replaces = copy.id,
                 entry = entry,
+                expectedSha256 = entry.sha256.takeIf { pinned },
+                expectedSize = entry.downloadSize.takeIf { pinned && it > 0 && entry.sha256 != null },
+                expectedRevision = entry.revision.takeIf { pinned },
             )
         }
     }
@@ -479,9 +483,10 @@ class DictionariesViewModel @Inject constructor(
         updateCheck.value = UpdateCheck(null)
         viewModelScope.launch {
             updateCheck.value = coroutineScope {
-                val dictionaries = async { dictionaryUpdates.check() }
-                // The fetched catalog when the network allows, else the last one.
-                val models = async { modelUpdates(catalog.entries().last(), store.models.value) }
+                // Fetch once so dictionary and model checks evaluate the same catalog revision.
+                val entries = catalog.entries().last()
+                val dictionaries = async { dictionaryUpdates.check(entries) }
+                val models = async { modelUpdates(entries, store.models.value) }
                 UpdateCheck(dictionaries.await(), models.await())
             }
         }

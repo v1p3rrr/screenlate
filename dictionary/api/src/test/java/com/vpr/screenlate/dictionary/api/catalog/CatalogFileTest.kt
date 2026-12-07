@@ -42,6 +42,7 @@ class CatalogFileTest {
             assertThat(entry.description.keys).containsAtLeastElementsIn(locales)
             assertThat(entry.license).isNotEmpty()
             assertThat(entry.downloadSize).isGreaterThan(0L)
+            if (entry.revision != null) assertThat(entry.revision.trim()).isNotEmpty()
             // A model is found in the model store by its id, not among installed dictionaries by title.
             if (entry.isModel) {
                 assertThat(entry.targetLanguage).isNull()

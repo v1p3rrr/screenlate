@@ -225,4 +225,128 @@ class DictionaryUpdatesRoutingTest {
         assertThat(updates[0].expectedSha256).isNull()
         assertThat(updates[0].expectedSize).isNull()
     }
+
+    @Test
+    fun `pinned catalog entry without indexUrl checks against catalog revision without network probes`() = runBlocking {
+        val sha = "b".repeat(64)
+        val bkrs = CatalogEntry(
+            id = "bkrs-zh-ru",
+            title = "BKRS (zh–ru)",
+            installedTitle = "BKRS",
+            kind = DictionaryKind.TERM,
+            sourceLanguage = "zh",
+            targetLanguage = "ru",
+            downloadUrl = origin.url("/bkrs.zip").toString(),
+            downloadSize = 68_788_355L,
+            sha256 = sha,
+            revision = "2026-12-07",
+        )
+        val installedOld = installed("2026-05-01").copy(
+            title = "BKRS",
+            kind = DictionaryKind.TERM,
+            sourceLanguage = "zh",
+            targetLanguage = "ru",
+            isUpdatable = false,
+            indexUrl = null,
+            downloadUrl = bkrs.downloadUrl,
+        )
+
+        val updates = RoutedUpdateChecker.checkAll(
+            listOf(installedOld),
+            listOf(bkrs),
+            client,
+            DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(updates).hasSize(1)
+        assertThat(updates[0].route).isEqualTo(DownloadRouteKind.ORIGINAL)
+        assertThat(updates[0].revision).isEqualTo("2026-12-07")
+        assertThat(updates[0].indexUrl).isNull()
+        assertThat(updates[0].expectedSha256).isEqualTo(sha)
+        assertThat(updates[0].expectedSize).isEqualTo(68_788_355L)
+        assertThat(origin.requestCount).isEqualTo(0)
+        assertThat(mirror.requestCount).isEqualTo(0)
+
+        // Matching Screenlate-first still falls back to origin when the pinned entry has no mirror.
+        val screenlateUpdates = RoutedUpdateChecker.checkAll(
+            listOf(installedOld),
+            listOf(bkrs),
+            client,
+            DownloadSourcePreference.SCREENLATE_FIRST,
+        )
+        assertThat(screenlateUpdates).hasSize(1)
+        assertThat(screenlateUpdates[0].route).isEqualTo(DownloadRouteKind.ORIGINAL)
+
+        // Equal or newer local revision does not offer an update or downgrade.
+        assertThat(
+            RoutedUpdateChecker.checkAll(
+                listOf(installedOld.copy(revision = "2026-12-07"), installedOld.copy(id = 2L, revision = "2026-12-20")),
+                listOf(bkrs),
+                client,
+                DownloadSourcePreference.ORIGINAL_FIRST,
+            ),
+        ).isEmpty()
+    }
+
+    @Test
+    fun `pinned catalog entry with mirror respects screenlate-first and avoids stale mirror downgrades`() = runBlocking {
+        val originSha = "a".repeat(64)
+        val mirrorSha = "d".repeat(64)
+        val base = CatalogEntry(
+            id = "bkrs-zh-ru",
+            title = "BKRS (zh–ru)",
+            installedTitle = "BKRS",
+            kind = DictionaryKind.TERM,
+            sourceLanguage = "zh",
+            targetLanguage = "ru",
+            downloadUrl = origin.url("/bkrs.zip").toString(),
+            downloadSize = 500L,
+            sha256 = originSha,
+            revision = "2026-12-07",
+            mirrorUrl = mirror.url("/mirrors/bkrs.zip").toString(),
+            mirrorSha256 = mirrorSha,
+            mirrorRevision = "2026-12-07",
+            mirrorSize = 600L,
+        )
+        val installedMid = installed("2026-12-05").copy(
+            title = "BKRS",
+            kind = DictionaryKind.TERM,
+            sourceLanguage = "zh",
+            targetLanguage = "ru",
+            isUpdatable = false,
+            indexUrl = null,
+            downloadUrl = base.downloadUrl,
+        )
+
+        val currentMirror = RoutedUpdateChecker.checkAll(
+            listOf(installedMid),
+            listOf(base),
+            client,
+            DownloadSourcePreference.SCREENLATE_FIRST,
+        )
+        assertThat(currentMirror).hasSize(1)
+        assertThat(currentMirror[0].route).isEqualTo(DownloadRouteKind.MIRROR)
+        assertThat(currentMirror[0].expectedSha256).isEqualTo(mirrorSha)
+        assertThat(currentMirror[0].expectedSize).isEqualTo(600L)
+
+        // A mirror lagging at or behind the installed revision is ignored rather than downgrading.
+        val laggingMirror = RoutedUpdateChecker.checkAll(
+            listOf(installedMid),
+            listOf(base.copy(mirrorRevision = "2026-12-04")),
+            client,
+            DownloadSourcePreference.SCREENLATE_FIRST,
+        )
+        assertThat(laggingMirror).isEmpty()
+
+        // A newer mirror revision without mirrorSha256 never inherits origin's sha256 for a different revision.
+        val unverifiedMirror = RoutedUpdateChecker.checkAll(
+            listOf(installedMid),
+            listOf(base.copy(mirrorRevision = "2026-12-06", mirrorSha256 = null, mirrorSize = 0L)),
+            client,
+            DownloadSourcePreference.SCREENLATE_FIRST,
+        )
+        assertThat(unverifiedMirror).hasSize(1)
+        assertThat(unverifiedMirror[0].revision).isEqualTo("2026-12-06")
+        assertThat(unverifiedMirror[0].expectedSha256).isNull()
+        assertThat(unverifiedMirror[0].expectedSize).isNull()
+    }
 }

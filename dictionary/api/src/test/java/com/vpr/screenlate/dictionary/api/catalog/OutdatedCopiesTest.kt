@@ -46,4 +46,55 @@ class OutdatedCopiesTest {
         assertThat(jmdict.matches(null, "JMdict (Russian)")).isFalse()
         assertThat(jmdict.matches(null, "JMdictExtra")).isFalse()
     }
+
+    @Test
+    fun `pinned catalog entry without indexUrl marks only older non-updatable copies outdated`() {
+        val pinned = entry("bkrs-zh-ru", "BKRS", indexUrl = null).copy(
+            sourceLanguage = "zh",
+            targetLanguage = "ru",
+            downloadSize = 68_788_355L,
+            sha256 = "a".repeat(64),
+            revision = "2026-12-07",
+        )
+        val old = installed("BKRS").copy(sourceLanguage = "zh", revision = "2026-05-01")
+        val opaque = installed("BKRS").copy(sourceLanguage = "zh", revision = "v1")
+        val current = installed("BKRS").copy(sourceLanguage = "zh", revision = "2026-12-07")
+        val newer = installed("BKRS").copy(sourceLanguage = "zh", revision = "2026-12-20")
+        val selfUpdating = installed("BKRS", indexUrl = "https://example.org/bkrs.json").copy(sourceLanguage = "zh", revision = "2026-05-01")
+
+        assertThat(outdatedCopies(listOf(pinned), listOf(old))).containsExactly(old, pinned)
+        assertThat(outdatedCopies(listOf(pinned), listOf(opaque))).containsExactly(opaque, pinned)
+        assertThat(outdatedCopies(listOf(pinned), listOf(current))).isEmpty()
+        assertThat(outdatedCopies(listOf(pinned), listOf(newer))).isEmpty()
+        assertThat(outdatedCopies(listOf(pinned), listOf(old, current))).isEmpty()
+        assertThat(outdatedCopies(listOf(pinned), listOf(selfUpdating))).isEmpty()
+    }
+
+    @Test
+    fun `built entries, models, and unverified entries never act as pinned outdated replacements`() {
+        val sha = "b".repeat(64)
+        val unverified = entry("bkrs-zh-ru", "BKRS", indexUrl = null).copy(sha256 = null, revision = "2026-12-07")
+        val blankRev = entry("bkrs-zh-ru", "BKRS", indexUrl = null).copy(sha256 = sha, revision = "  ")
+        val wordfreq = entry("ru-freq", "Word frequency", indexUrl = null).copy(
+            kind = DictionaryKind.FREQUENCY, build = BUILD_WORDFREQ, sha256 = sha, version = "3.2", revision = "wordfreq-3.2-3",
+        )
+        val corpus = entry("eo-corpus", "Esperanto corpus", indexUrl = null).copy(
+            kind = DictionaryKind.FREQUENCY, build = BUILD_CORPUS_COUNTS, sha256 = sha, version = "abc", revision = "corpus-abc-1",
+        )
+        val forms = entry("is-forms", "BÍN is", indexUrl = null).copy(
+            build = BUILD_FORMS, sha256 = sha, revision = "2026-12-07",
+        )
+        val model = CatalogEntry(
+            id = "zh-ocr", title = "Chinese OCR", declaredCategory = CatalogCategory.OCR_MODEL,
+            sourceLanguage = "zh", model = "zh-rec", engine = "paddle", version = "5",
+            downloadUrl = "https://example.org/zh.zip", sha256 = sha, revision = "5",
+        )
+
+        assertThat(outdatedCopies(listOf(unverified), listOf(installed("BKRS").copy(revision = "2026-01-01")))).isEmpty()
+        assertThat(outdatedCopies(listOf(blankRev), listOf(installed("BKRS").copy(revision = "2026-01-01")))).isEmpty()
+        assertThat(outdatedCopies(listOf(wordfreq), listOf(installed("Word frequency").copy(revision = "wordfreq-3.2-2")))).isEmpty()
+        assertThat(outdatedCopies(listOf(corpus), listOf(installed("Esperanto corpus").copy(revision = "corpus-old-1")))).isEmpty()
+        assertThat(outdatedCopies(listOf(forms), listOf(installed("BÍN is").copy(revision = "2026-01-01")))).isEmpty()
+        assertThat(outdatedCopies(listOf(model), listOf(installed("Chinese OCR").copy(revision = "1")))).isEmpty()
+    }
 }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -38,7 +39,9 @@ data class DictionaryUpdate(
     val expectedSize: Long? = null,
 )
 
-/** Checks installed dictionaries for updates the way Yomitan does: the index file's revision differs. */
+/**
+ * Checks installed dictionaries for updates via their `indexUrl` or pinned catalog revisions.
+ */
 @Singleton
 class DictionaryUpdates @Inject constructor(
     private val repository: DictionaryRepository,
@@ -47,14 +50,14 @@ class DictionaryUpdates @Inject constructor(
     private val appSettings: AppSettingsRepository,
 ) {
     /**
-     * Updates for every updatable dictionary and the current builds for old copies the catalog knows
-     * ([outdatedCopies]); dictionaries whose index cannot be read are skipped.
+     * Updates for every updatable dictionary and outdated copies the catalog knows ([outdatedCopies]), fetching the
+     * latest catalog first unless [entries] is already supplied; entries whose index cannot be read are skipped.
      */
-    suspend fun check(): List<DictionaryUpdate> {
+    suspend fun check(entries: List<CatalogEntry>? = null): List<DictionaryUpdate> {
         if (appSettings.offlineMode.first()) return emptyList()
         val preference = appSettings.downloadSource.first()
         val dictionaries = repository.getAll()
-        val catalogEntries = withContext(Dispatchers.IO) { catalog.local() }
+        val catalogEntries = entries ?: withContext(Dispatchers.IO) { catalog.entries().last() }
         return RoutedUpdateChecker.checkAll(dictionaries, catalogEntries, httpClient, preference)
     }
 
@@ -98,6 +101,9 @@ internal object RoutedUpdateChecker {
         httpClient: OkHttpClient,
         preference: DownloadSourcePreference,
     ): DictionaryUpdate? {
+        if (outdated && entry != null && entry.isPinnedBuild) {
+            return checkPinnedBuild(dictionary, entry, httpClient, preference)
+        }
         if (preference == DownloadSourcePreference.SCREENLATE_FIRST && entry?.hasMirror == true) {
             return checkMirror(dictionary, entry, outdated, httpClient)?.update
         }
@@ -107,6 +113,57 @@ internal object RoutedUpdateChecker {
             return checkMirror(dictionary, entry, outdated, httpClient)?.update
         }
         return null
+    }
+
+    private suspend fun checkPinnedBuild(
+        dictionary: DictionaryEntity,
+        entry: CatalogEntry,
+        httpClient: OkHttpClient,
+        preference: DownloadSourcePreference,
+    ): DictionaryUpdate? {
+        if (preference == DownloadSourcePreference.SCREENLATE_FIRST && entry.hasMirror) {
+            val mirrorIndexUrl = entry.mirrorIndexUrl
+            if (!mirrorIndexUrl.isNullOrBlank()) {
+                return checkIndex(
+                    dictionary = dictionary,
+                    entry = entry,
+                    route = DownloadRouteKind.MIRROR,
+                    indexUrl = mirrorIndexUrl,
+                    fallbackDownloadUrl = entry.mirrorUrl,
+                    outdated = false,
+                    opaqueAssumedNewer = true,
+                    strictMirrorHost = true,
+                    pinnedSha256 = entry.mirrorSha256,
+                    pinnedSize = entry.mirrorSize.takeIf { it > 0 },
+                    httpClient = httpClient,
+                )?.update
+            }
+            val mirrorUrl = entry.mirrorUrl ?: return null
+            val mirrorRev = entry.mirrorRevision ?: entry.revision!!
+            if (!RevisionOrder.isNewer(dictionary.revision, mirrorRev, opaqueAssumedNewer = true)) return null
+            val mirrorMatchesOrigin = entry.mirrorRevision == null || entry.mirrorRevision == entry.revision
+            val mirrorSha = entry.mirrorSha256 ?: entry.sha256?.takeIf { mirrorMatchesOrigin }
+            val mirrorSize = entry.mirrorSize.takeIf { it > 0 }
+                ?: entry.downloadSize.takeIf { mirrorMatchesOrigin && it > 0 && mirrorSha != null }
+            return DictionaryUpdate(
+                dictionary = dictionary,
+                revision = mirrorRev,
+                downloadUrl = mirrorUrl,
+                entry = entry,
+                route = DownloadRouteKind.MIRROR,
+                expectedSha256 = mirrorSha,
+                expectedSize = mirrorSize,
+            )
+        }
+        return DictionaryUpdate(
+            dictionary = dictionary,
+            revision = requireNotNull(entry.revision),
+            downloadUrl = entry.downloadUrl,
+            entry = entry,
+            route = DownloadRouteKind.ORIGINAL,
+            expectedSha256 = entry.sha256,
+            expectedSize = entry.downloadSize.takeIf { it > 0 },
+        )
     }
 
     private suspend fun checkOriginal(

@@ -6,15 +6,19 @@ import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.languageName
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.dictionary.api.imports.RevisionOrder
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryKind
 import com.vpr.screenlate.dictionary.api.registry.isFormsOnly
 import com.vpr.screenlate.dictionary.api.registry.updatesItself
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -98,6 +102,8 @@ enum class CatalogCategory {
  *   [BUILD_CORPUS_COUNTS] for a corpus' word counts ([com.vpr.screenlate.dictionary.api.imports.CorpusCountsDictionary]);
  *   [BUILD_FORMS] imports only the inflected forms of the downloaded dictionary, the same file another entry installs
  *   whole.
+ * @property revision installed `index.json` revision of a pinned archive without [indexUrl]; an installed copy with
+ *   an older revision is offered this catalog build.
  */
 @Serializable
 data class CatalogEntry(
@@ -135,6 +141,7 @@ data class CatalogEntry(
     val mirrorSha256: String? = null,
     val mirrorRevision: String? = null,
     val mirrorSize: Long = 0,
+    val revision: String? = null,
 ) {
     val category: CatalogCategory get() = declaredCategory ?: kind?.let(CatalogCategory::of) ?: CatalogCategory.MAIN
 
@@ -248,12 +255,23 @@ data class CatalogEntry(
         build == BUILD_FORMS && entry.build != BUILD_FORMS && entry.kind == kind && indexUrl != null &&
             entry.indexUrl == indexUrl
 
+    /** Whether this entry points to a checksum-verified archive whose updates are published in the catalog itself. */
+    internal val isPinnedBuild: Boolean
+        get() = !isModel && build == null && indexUrl == null && !sha256.isNullOrBlank() && !revision.isNullOrBlank()
+
     /**
      * The copy among [copies] (copies of this entry) to replace with this entry's current build: an old one that cannot
-     * update itself, as long as no copy can and this entry has an update address to take the current build from.
+     * update itself, as long as no copy can and either this entry has an update address to take the current build from
+     * or every copy is older than this entry's pinned [revision].
      */
-    fun outdatedCopy(copies: List<DictionaryEntity>): DictionaryEntity? =
-        copies.takeIf { indexUrl != null && it.none(DictionaryEntity::updatesItself) }?.firstOrNull()
+    fun outdatedCopy(copies: List<DictionaryEntity>): DictionaryEntity? {
+        if (copies.isEmpty() || copies.any(DictionaryEntity::updatesItself)) return null
+        if (indexUrl != null) return copies.first()
+        val targetRevision = revision?.takeIf { isPinnedBuild } ?: return null
+        return copies.takeIf { list ->
+            list.all { RevisionOrder.isNewer(it.revision, targetRevision, opaqueAssumedNewer = true) }
+        }?.first()
+    }
 }
 
 private const val MIB = 1024L * 1024L
@@ -361,19 +379,27 @@ private data class CatalogDocument(
  * versions fetch.
  */
 @Singleton
-class DictionaryCatalog constructor(
+class DictionaryCatalog internal constructor(
     @ApplicationContext private val context: Context,
     private val httpClient: OkHttpClient,
     private val isOffline: () -> Boolean = { false },
+    private val remoteUrl: String = REMOTE_URL,
 ) {
+    constructor(
+        @ApplicationContext context: Context,
+        httpClient: OkHttpClient,
+        isOffline: () -> Boolean = { false },
+    ) : this(context, httpClient, isOffline, REMOTE_URL)
+
     @Inject
     constructor(
         @ApplicationContext context: Context,
         httpClient: OkHttpClient,
         appSettings: AppSettingsRepository,
-    ) : this(context, httpClient, isOffline = { appSettings.cachedOfflineMode == true })
+    ) : this(context, httpClient, isOffline = { appSettings.cachedOfflineMode == true }, REMOTE_URL)
 
     private val cacheFile = File(context.filesDir, "catalog-v2.json")
+    private val fetchMutex = Mutex()
 
     private val measuredSizes: Map<String, MeasuredSize> by lazy {
         runCatching { context.assets.open(SIZES_ASSET).use { parseSizes(it.readBytes().decodeToString()) } }
@@ -385,7 +411,7 @@ class DictionaryCatalog constructor(
     fun catalog(): Flow<Catalog> = flow {
         val local = withContext(Dispatchers.IO) { localCatalog() }
         emit(local)
-        val remote = withContext(Dispatchers.IO) { fetch() }
+        val remote = fetch()
         if (remote != null && remote != local) emit(remote)
     }
 
@@ -409,18 +435,45 @@ class DictionaryCatalog constructor(
     private fun cached(): Catalog? =
         runCatching { if (cacheFile.exists()) parse(cacheFile.readText(), measuredSizes) else null }.getOrNull()
 
-    private fun fetch(): Catalog? {
+    private suspend fun fetch(): Catalog? {
         if (isOffline()) return null
-        return runCatching {
-            httpClient.newCall(Request.Builder().url(REMOTE_URL).build()).execute().use { response ->
-                if (!response.isSuccessful) return null
-                val text = response.body.string()
-                parse(text, measuredSizes)?.also {
-                    cacheFile.writeText(text)
-                    File(context.filesDir, FORMAT_1_CACHE).delete()
+        return fetchMutex.withLock {
+            withContext(Dispatchers.IO) {
+                try {
+                    httpClient.newCall(Request.Builder().url(remoteUrl).build()).execute().use { response ->
+                        if (!response.isSuccessful) return@withContext null
+                        val text = response.body.string()
+                        val catalog = parse(text, measuredSizes) ?: return@withContext null
+                        writeCacheFile(text)
+                        parsed = cacheFile.lastModified() to catalog
+                        File(context.filesDir, FORMAT_1_CACHE).delete()
+                        catalog
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.i(TAG, "Catalog fetch failed: ${e.message}")
+                    null
                 }
             }
-        }.onFailure { Log.i(TAG, "Catalog fetch failed: ${it.message}") }.getOrNull()
+        }
+    }
+
+    private fun writeCacheFile(text: String) {
+        val parent = cacheFile.parentFile ?: context.filesDir
+        parent.mkdirs()
+        val temp = File(parent, "${cacheFile.name}.tmp")
+        try {
+            temp.writeText(text)
+            if (!temp.renameTo(cacheFile)) {
+                cacheFile.delete()
+                if (!temp.renameTo(cacheFile)) {
+                    cacheFile.writeText(text)
+                }
+            }
+        } finally {
+            temp.delete()
+        }
     }
 
     internal companion object {
