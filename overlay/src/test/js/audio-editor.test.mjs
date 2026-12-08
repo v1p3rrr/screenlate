@@ -1337,10 +1337,22 @@ test('cuts merge across gaps smaller than 0.1s on Apply and drag release while k
     assert.deepEqual(plainCuts(), [[2000, 8000], [18050, 19000]]);
 });
 
-test('exclusions over 2s collapse into interactive seams, expand on tap, and map playhead and segments accurately', async () => {
+test('short cuts at either trim boundary collapse alongside interior cuts', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'boundary-seams', sampleRate: 1000, totalFrames: 20000,
+        selection: [1000, 19000], cuts: [[0, 2500], [4500, 4650], [17500, 20000]],
+    });
+    const seams = [...page.document.querySelectorAll('.sl-cut-seam')];
+    assert.deepEqual(seams.map(seam => seam.dataset.editCut), ['0', '1', '2']);
+    assert.ok(parseFloat(seams[1].style.width) < 150 / 20000 * 300);
+    AudioEditor.close();
+});
+
+test('all exclusions collapse into interactive seams, expand on tap, and map playhead and segments accurately', async () => {
     const sent = [];
     page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
-    const { wave, waveWrap } = mockWaveGeometry(300, 112);
+    const { wave } = mockWaveGeometry(300, 112);
     AudioEditor.open({
         operation: 'seam-ui',
         sampleRate: 1000,
@@ -1351,17 +1363,17 @@ test('exclusions over 2s collapse into interactive seams, expand on tap, and map
     AudioEditor.receive({ operation: 'seam-ui', ready: true, token: 1, totalFrames: 20000, sourceStart: 0, sourceEnd: 20000 });
     await new Promise(r => setTimeout(r, 30));
 
-    // Only > 2s cut [4000, 10000] collapses; <= 2s cut [13000, 15000] remains linear.
-    const seams = page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam');
-    assert.equal(seams.length, 1);
-    assert.equal(seams[0].dataset.editCut, '0');
+    const getSeams = () => [...page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam')];
+    const seams = getSeams();
+    assert.deepEqual(seams.map(seam => seam.dataset.editCut), ['0', '1']);
+    assert.ok(parseFloat(seams[1].style.width) < parseFloat(seams[0].style.width));
 
     // Collapsed waveform request includes active sub-segments skipping [4000, 10000].
     const waveCmd = sent.filter(c => c.action === 'waveform').at(-1);
     assert.ok(waveCmd);
     assert.ok(Array.isArray(waveCmd.segments) && waveCmd.segments.length >= 2);
     for (const seg of waveCmd.segments) {
-        assert.ok(!(seg[0] >= 4000 && seg[1] <= 10000), 'collapsed cut omitted from active segments');
+        assert.ok([[4000, 10000], [13000, 15000]].every(([start, end]) => seg[1] <= start || seg[0] >= end));
     }
     AudioEditor.receive({
         operation: 'seam-ui',
@@ -1406,7 +1418,7 @@ test('exclusions over 2s collapse into interactive seams, expand on tap, and map
     assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 0);
     tap(page.document.getElementById('sl-mode-result'));
     assert.equal(AudioEditor.state.mode, 'result');
-    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 1);
+    assert.deepEqual(getSeams().map(seam => seam.dataset.editCut), ['0', '1']);
 
     // A real press and release keep the seam button attached until the click.
     const seamEl = page.document.querySelector('#sl-cut-seams .sl-cut-seam');
@@ -1416,11 +1428,11 @@ test('exclusions over 2s collapse into interactive seams, expand on tap, and map
     tap(seamEl);
     assert.equal(AudioEditor.state.activeCut, 0);
     assert.equal(page.document.getElementById('sl-suggestions').hidden, false);
-    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 0);
+    assert.deepEqual(getSeams().map(seam => seam.dataset.editCut), ['1']);
 
     tap(page.document.getElementById('sl-action-accept-silence'));
     assert.equal(AudioEditor.state.activeCut, -1);
-    assert.equal(page.document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length, 1);
+    assert.deepEqual(getSeams().map(seam => seam.dataset.editCut), ['0', '1']);
 
     // Switching Result <-> Original anchors midpoint/cursor and restores full zoomed-out span without shrinking width.
     AudioEditor.open({

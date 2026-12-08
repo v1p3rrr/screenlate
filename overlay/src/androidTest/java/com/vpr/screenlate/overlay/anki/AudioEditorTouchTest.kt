@@ -58,6 +58,7 @@ class AudioEditorTouchTest {
             PopupController(context, windows, callbacks)
         }
         val commands = java.util.concurrent.CopyOnWriteArrayList<String>()
+        val speedRestarts = java.util.concurrent.CopyOnWriteArrayList<Boolean>()
         var fitCount = 0
         suspend fun js(script: String): String = withContext(Dispatchers.Main) {
             withTimeout(5000) {
@@ -128,6 +129,7 @@ class AudioEditorTouchTest {
                     override fun onAudioEditorCommand(payload: String) {
                         val obj = JSONObject(payload)
                         val action = obj.getString("action")
+                        if (action == "speed") speedRestarts += obj.getBoolean("restartPreview")
                         commands += action
                         if (action == "silence") lastSilenceRequest = obj.optInt("request", 0)
                         if (action == "fit") {
@@ -224,7 +226,7 @@ class AudioEditorTouchTest {
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
-            // Speed dropdown opens within editor bounds, selects 1.5x while playing (seek), then 1x when paused (speed)
+            // Changing the speed restarts an active Result preview and leaves a paused preview stopped.
             js("document.getElementById('sl-action-speed').scrollIntoView({block:'nearest'}); true")
             delay(100)
             tap("sl-action-speed")
@@ -244,7 +246,8 @@ class AudioEditorTouchTest {
                 while (commands.drop(commandsBefore15).none { it !in setOf("fit", "waveform") }) delay(20)
             }
             assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:03\"")
-            assertThat(commands.drop(commandsBefore15).last { it !in setOf("fit", "waveform") }).isEqualTo("seek")
+            assertThat(commands.drop(commandsBefore15).last { it !in setOf("fit", "waveform") }).isEqualTo("speed")
+            assertThat(speedRestarts).containsExactly(true)
             tap("sl-action-play")
             until("!AudioEditor.state.playing")
             assertThat(commands.last { it !in setOf("fit", "waveform") }).isEqualTo("pause")
@@ -261,6 +264,7 @@ class AudioEditorTouchTest {
             }
             assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:05\"")
             assertThat(commands.drop(commandsBefore1).last { it !in setOf("fit", "waveform") }).isEqualTo("speed")
+            assertThat(speedRestarts).containsExactly(true, false).inOrder()
             // Even on a 360dp portrait phone, all 4 base Russian edit tools stay in one row without wrapping Undo; landscape keeps all 5 in one row
             withContext(Dispatchers.Main) {
                 popup.relayout(Box(0f, 0f, 360f * landscapeDensity, 740f * landscapeDensity), 420f * landscapeDensity)
