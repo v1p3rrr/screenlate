@@ -31,6 +31,7 @@ espressoCore = "3.7.0"
 aboutlibraries = "15.2.0"
 
 [libraries]
+android-desugar-nio = { module = "com.android.tools:desugar_jdk_libs_nio", version = "2.1.5" }
 commons-compress = { module = "org.apache.commons:commons-compress", version = "1.28.0" }
 xz-java = { module = "org.tukaani:xz", version = "1.12" }
 aboutlibraries-compose-m3 = { group = "com.mikepenz", name = "aboutlibraries-compose-m3", version.ref = "aboutlibraries" }

@@ -143,7 +143,8 @@ class OfflineAudioDeviceTest {
                     zip.closeEntry()
                 }
             }
-            val plainZip = file.readBytes()
+            val supplied = InstrumentationRegistry.getArguments().getString("forvoDescriptorZip")
+            val plainZip = supplied?.let { File(it).readBytes() } ?: file.readBytes()
             file.writeBytes(asZip64(plainZip))
             val registry = OfflineAudioCollections(File(root, "installed"), File(root, "cache"))
             registry.install("Forvo", Language.KOREAN, null, UUID.randomUUID()) { target ->
@@ -158,15 +159,23 @@ class OfflineAudioDeviceTest {
             assertTrue(registry.matches(0, source, word, "", Language.JAPANESE).isEmpty())
             val before = registry.installed.value.single().collection
             val abbreviated = plainZip.copyOf(plainZip.size - 22)
-            val failure = runCatching {
-                registry.install("Broken ZIP", Language.KOREAN, before.id, UUID.randomUUID()) { target ->
-                    abbreviated.inputStream().use {
-                        OfflineAudioImport.write(it, abbreviated.size.toLong(), Language.KOREAN, target) { _, _ -> }
+            val badCentral = plainZip.copyOf()
+            val directory = ByteBuffer.wrap(badCentral).order(ByteOrder.LITTLE_ENDIAN)
+            val first = directory.getInt(badCentral.size - 6)
+            val second = first + 46 + directory.getShort(first + 28) +
+                directory.getShort(first + 30) + directory.getShort(first + 32)
+            directory.putInt(second, 0)
+            for (broken in listOf(abbreviated, badCentral)) {
+                val failure = runCatching {
+                    registry.install("Broken ZIP", Language.KOREAN, before.id, UUID.randomUUID()) { target ->
+                        broken.inputStream().use {
+                            OfflineAudioImport.write(it, broken.size.toLong(), Language.KOREAN, target) { _, _ -> }
+                        }
                     }
                 }
+                assertTrue(failure.exceptionOrNull() is IOException)
+                assertEquals(before, registry.installed.value.single().collection)
             }
-            assertTrue(failure.exceptionOrNull() is IOException)
-            assertEquals(before, registry.installed.value.single().collection)
         }
     }
 

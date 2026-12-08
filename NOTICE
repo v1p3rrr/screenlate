@@ -219,3 +219,6 @@ https://commons.apache.org/proper/commons-compress/
 
 XZ for Java (BSD Zero Clause License), Copyright The XZ for Java authors and contributors.
 https://tukaani.org/xz/java.html
+
+Android Java library desugaring (NIO) provides Java library APIs on older Android versions.
+https://github.com/google/desugar_jdk_libs

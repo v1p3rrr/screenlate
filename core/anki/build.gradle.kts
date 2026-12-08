@@ -1,3 +1,4 @@
+import com.vpr.screenlate.buildlogic.enableNioDesugaring
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
 plugins {
     alias(libs.plugins.screenlate.android.library)
@@ -22,3 +23,5 @@ dependencies {
 }
 
 disableAnkiDroidLintChecks()
+
+enableNioDesugaring()

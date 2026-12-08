@@ -38,3 +38,9 @@ fun Project.allowReleaseDiagnosticsFromProperty() {
 
 fun VersionCatalog.library(alias: String): Provider<MinimalExternalModuleDependency> =
     findLibrary(alias).orElseThrow { IllegalArgumentException("Unknown library alias: $alias") }
+
+/** Backports the NIO types used by the archive reader on Android 7. */
+fun Project.enableNioDesugaring() {
+    extensions.getByType<CommonExtension>().compileOptions.isCoreLibraryDesugaringEnabled = true
+    dependencies.add("coreLibraryDesugaring", libs.library("android-desugar-nio"))
+}

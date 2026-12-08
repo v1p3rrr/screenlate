@@ -6,6 +6,8 @@
 - The full supplied Japanese TAR.XZ passed on API 30 without Wi-Fi or mobile data. Installation took 915,777 ms, the database used 2,110,173,184 bytes, and cold/warm lookup took 42/6 ms. Added private import of per-language Forvo ZIPs and a link to the upstream instructions.
 - Hugging Face hosts the published Shtooka Russian and French packs (5,189 and 14,605 recordings, CC BY 2.0 France). Anonymous complete downloads, SHA-256, HTTP Range and notices passed. The bundled audio catalog pins both immutable revisions. [Hosting inventory](notes/hosting-files.md)
 
+- The final archive check on API 24 passed with an independently exported Android database, ZIP/ZIP64, and TAR fixtures. The Forvo reader checks every central entry and verifies each clip CRC. NIO desugaring provides the older-runtime compatibility required by the TAR library.
+
 ## Pinned catalog updates, `installRoute` tracking, open Vietnamese dictionaries & BKRS rebuild (`codex/download-hosting-archive`, 2026-12-07)
 
 - **Catalog-driven updates & per-dictionary `installRoute` (`dictionary:api`, `app`):**

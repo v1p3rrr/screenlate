@@ -1,0 +1,187 @@
+package com.vpr.screenlate.core.anki.audio
+
+import java.io.File
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.zip.CRC32
+import java.util.zip.DataFormatException
+import java.util.zip.Inflater
+
+/** Reads ZIP metadata and audio by offset, without loading a directory or extracting member files. */
+internal fun readForvoZip(
+    archive: File,
+    checkActive: () -> Unit,
+    addClip: (String, ByteArray) -> Unit,
+): Unit = RandomAccessFile(archive, "r").use { file ->
+    val directory = zipDirectory(file)
+    val end = directory.offset + directory.size
+    var nextEntry = directory.offset
+    var expanded = 0L
+    repeat(directory.count.toInt()) {
+        checkActive()
+        if (nextEntry > end - 46) invalidArchive()
+        val entry = file.readLittleEndian(nextEntry, 46)
+        if (entry.getInt(0) != 0x02014b50 || entry.unsignedShort(34) != 0) invalidArchive()
+        val nameLength = entry.unsignedShort(28)
+        val extraLength = entry.unsignedShort(30)
+        val commentLength = entry.unsignedShort(32)
+        nextEntry += 46L + nameLength + extraLength + commentLength
+        if (nextEntry > end) invalidArchive()
+        val name = ByteArray(nameLength).also(file::readFully)
+        val extra = ByteBuffer.allocate(extraLength).order(ByteOrder.LITTLE_ENDIAN).also { file.readFully(it.array()) }
+        val payload = entry.payload(extra)
+        if (payload.offset !in 0..directory.offset - 30) invalidArchive()
+        val path = forvoZipPath(name.decodeToString(throwOnInvalidSequence = true)) ?: return@repeat
+        if (payload.size !in 1..MAX_CLIP_BYTES || payload.compressed !in 1..MAX_CLIP_BYTES + 65_536) invalidArchive()
+        expanded += payload.size
+        if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
+        val local = file.readLittleEndian(payload.offset, 30)
+        val flags = entry.unsignedShort(8)
+        val method = entry.unsignedShort(10)
+        if (local.getInt(0) != 0x04034b50 || local.unsignedShort(6) != flags || flags and 1 != 0 ||
+            local.unsignedShort(8) != method || local.unsignedShort(26) != nameLength
+        ) invalidArchive()
+        val dataOffset = payload.offset + 30L + nameLength + local.unsignedShort(28)
+        if (dataOffset > directory.offset - payload.compressed) invalidArchive()
+        if (!ByteArray(nameLength).also(file::readFully).contentEquals(name)) invalidArchive()
+        file.seek(dataOffset)
+        val compressed = ByteArray(payload.compressed.toInt()).also(file::readFully)
+        val data = when (method) {
+            0 -> compressed
+            8 -> inflate(compressed, payload.size.toInt())
+            else -> invalidArchive()
+        }
+        if (data.size.toLong() != payload.size || CRC32().apply { update(data) }.value != entry.unsignedInt(16)) invalidArchive()
+        addClip(path, data)
+    }
+    if (nextEntry != end) {
+        if (nextEntry > end - 6) invalidArchive()
+        val signature = file.readLittleEndian(nextEntry, 6)
+        if (signature.getInt(0) != 0x05054b50 || nextEntry + 6 + signature.unsignedShort(4) != end) invalidArchive()
+    }
+}
+
+private data class EntryPayload(val size: Long, val compressed: Long, val offset: Long)
+
+private fun ByteBuffer.payload(extra: ByteBuffer): EntryPayload {
+    val size = unsignedInt(24)
+    val compressed = unsignedInt(20)
+    val offset = unsignedInt(42)
+    if (size != 0xffffffffL && compressed != 0xffffffffL && offset != 0xffffffffL) {
+        return EntryPayload(size, compressed, offset)
+    }
+    while (extra.remaining() >= 4) {
+        val tag = extra.short.toInt() and 0xffff
+        val length = extra.short.toInt() and 0xffff
+        if (length > extra.remaining()) invalidArchive()
+        if (tag == 1) {
+            extra.limit(extra.position() + length)
+            fun value(original: Long): Long {
+                if (original != 0xffffffffL) return original
+                if (extra.remaining() < 8) invalidArchive()
+                return extra.long
+            }
+            return EntryPayload(value(size), value(compressed), value(offset))
+        }
+        extra.position(extra.position() + length)
+    }
+    invalidArchive()
+}
+
+private fun inflate(compressed: ByteArray, expected: Int): ByteArray {
+    val inflater = Inflater(true)
+    try {
+        inflater.setInput(compressed)
+        val data = ByteArray(expected)
+        var written = 0
+        while (written < data.size) {
+            val count = inflater.inflate(data, written, data.size - written)
+            if (count == 0) invalidArchive()
+            written += count
+        }
+        if (!inflater.finished() && inflater.inflate(ByteArray(1)) != 0) invalidArchive()
+        if (!inflater.finished() || inflater.remaining != 0) invalidArchive()
+        return data
+    } catch (e: DataFormatException) {
+        throw InvalidOfflineAudioException(e)
+    } finally {
+        inflater.end()
+    }
+}
+
+/** Reads the end records without allocating or indexing the whole central directory. */
+private fun zipDirectory(file: RandomAccessFile): ZipDirectory {
+    val length = file.length()
+    val tailSize = minOf(length, 65_557).toInt()
+    val tail = file.readLittleEndian(length - tailSize, tailSize)
+    val end = (tailSize - 22 downTo 0).firstOrNull {
+        tail.getInt(it) == 0x06054b50 && it + 22 + tail.unsignedShort(it + 20) == tailSize
+    } ?: invalidArchive()
+    if (tail.unsignedShort(end + 4) != 0 || tail.unsignedShort(end + 6) != 0) invalidArchive()
+    val endOffset = length - tailSize + end
+    val directory = zip64Directory(file, endOffset) ?: ZipDirectory(
+        tail.unsignedShort(end + 8).toLong(),
+        tail.unsignedShort(end + 10).toLong(),
+        tail.getInt(end + 12).toLong() and 0xffffffffL,
+        tail.getInt(end + 16).toLong() and 0xffffffffL,
+        endOffset,
+    )
+    with(directory) {
+        if (count != countOnDisk || count !in 1..MAX_ENTRIES ||
+            offset !in 0..boundary || size !in (46 * count)..(boundary - offset)
+        ) invalidArchive()
+    }
+    return directory
+}
+
+private fun zip64Directory(file: RandomAccessFile, endOffset: Long): ZipDirectory? {
+    if (endOffset < 20) return null
+    val locator = file.readLittleEndian(endOffset - 20, 20)
+    if (locator.getInt(0) != 0x07064b50) return null
+    if (locator.getInt(4) != 0 || locator.getInt(16) != 1) invalidArchive()
+    val offset = locator.getLong(8)
+    if (offset !in 0..endOffset - 76) invalidArchive()
+    val end = file.readLittleEndian(offset, 56)
+    if (end.getInt(0) != 0x06064b50 || end.getLong(4) !in 44..(endOffset - 32 - offset) ||
+        end.getInt(16) != 0 || end.getInt(20) != 0
+    ) invalidArchive()
+    return ZipDirectory(end.getLong(24), end.getLong(32), end.getLong(40), end.getLong(48), offset)
+}
+
+private fun RandomAccessFile.readLittleEndian(offset: Long, length: Int): ByteBuffer {
+    seek(offset)
+    val bytes = ByteArray(length)
+    readFully(bytes)
+    return ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+}
+
+private fun ByteBuffer.unsignedShort(offset: Int): Int = getShort(offset).toInt() and 0xffff
+
+private data class ZipDirectory(
+    val countOnDisk: Long,
+    val count: Long,
+    val size: Long,
+    val offset: Long,
+    val boundary: Long,
+)
+
+private fun forvoZipPath(name: String): String? {
+    val path = name.replace('\\', '/').removePrefix("./")
+    if (path.length > 512) return null
+    val parts = path.split('/')
+    if (parts.size < 2 || parts.any { it.isEmpty() || it.startsWith('.') || it == "__MACOSX" }) return null
+    val extension = parts.last().substringAfterLast('.', "").lowercase()
+    if (extension !in FORVO_EXTENSIONS) return null
+    return parts.joinToString("/")
+}
+
+
+private fun ByteBuffer.unsignedInt(offset: Int): Long = getInt(offset).toLong() and 0xffffffffL
+
+private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
+
+private val FORVO_EXTENSIONS = setOf("opus", "ogg", "oga", "mp3", "wav", "flac", "m4a")
+private const val MAX_CLIP_BYTES = 1_048_576L
+private const val MAX_EXPANDED_BYTES = 20L * 1024 * 1024 * 1024
+private const val MAX_ENTRIES = 2_000_000L

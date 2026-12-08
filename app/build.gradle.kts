@@ -1,3 +1,4 @@
+import com.vpr.screenlate.buildlogic.enableNioDesugaring
 import com.vpr.screenlate.buildlogic.CopyAssetTask
 import com.vpr.screenlate.buildlogic.allowReleaseDiagnosticsFromProperty
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
@@ -129,3 +130,5 @@ dependencies {
 }
 
 disableAnkiDroidLintChecks()
+
+enableNioDesugaring()
