@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Sentence audio guide</string>
+    <string name="sentence_guide_setup_action">Set up Anki field</string>
+    <string name="sentence_guide_skip">Skip</string>
+    <string name="sentence_guide_done">Done</string>
+    <string name="sentence_guide_missing_field">Add {sentence-audio} to a field template for this language in Anki settings.</string>
+    <string name="anki_screenshot_missing_marker">Add {screenshot} to a field template to attach pictures.</string>
+    <string name="sentence_guide_setup_title">Set up a field in Anki</string>
+    <string name="sentence_guide_setup_body">In Screenlate’s Anki settings, select the language, deck and note type. Add {sentence-audio} to a field template. If the note type has no suitable field, create one in AnkiDroid and refresh the field list in Screenlate. For an optional picture, set up {screenshot}.</string>
+    <string name="sentence_guide_record_title">Start recording</string>
+    <string name="sentence_guide_record_body">Before looking up a word, hold the bubble and choose Start recording sentences, or use the switch under Audio. Allow the Android permissions. The dot on the bubble shows that capture is running. Recording uses eligible playback from the device.</string>
+    <string name="sentence_guide_lookup_title">Look up a word and tap Add</string>
+    <string name="sentence_guide_lookup_body">Pull the bubble over the subtitles and select a word. Tap Add to open the editor. If the editor is off by default, hold Add and choose audio. If you also choose a picture, crop it first. Video auto-pause is available in Audio settings.</string>
+    <string name="sentence_guide_refresh_title">Record the rest of the sentence</string>
+    <string name="sentence_guide_refresh_body">If the video paused mid-sentence, keep the editor and recording open. Tap Play in the source app and let the speaker finish. Tap Refresh to show the new sound on the waveform, then drag the right handle to include it.</string>
+    <string name="sentence_guide_cut_title">Cut the pause</string>
+    <string name="sentence_guide_cut_body">Use Find silence to suggest a cut, or use Cut to mark it yourself. Adjust the dashed handles and tap Apply. Play across the join to check that both parts of the sentence are intact. Use Undo to restore a cut.</string>
+    <string name="sentence_guide_save_title">Listen and save</string>
+    <string name="sentence_guide_save_body">Trim the start and end, then listen to Result. Switch to Original to hear the unedited recording. Tap Add to attach your clip to the Anki note, or select Without audio.</string>
+    <string name="sentence_guide_controls_title">More editor controls</string>
+    <string name="sentence_guide_controls_body">Pinch to zoom, drag the waveform to pan, and tap to seek. Expand or collapse the editor to reach the player. The speed control changes both Result preview and the saved clip.</string>
+    <string name="sentence_guide_recovery_title">Stop recording and recover audio</string>
+    <string name="sentence_guide_recovery_body">Stop in the bubble menu or Audio. If the current scan still has audio, open it through Add. After restarting capture, scan again for new audio. Some apps block capture. If the editor runs out of recording time, edit the available sound. If saving the sound fails, choose Retry.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

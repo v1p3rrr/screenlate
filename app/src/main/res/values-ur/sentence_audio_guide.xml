@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">جملے کی ریکارڈنگ کا رہنما</string>
+    <string name="sentence_guide_setup_action">Anki فیلڈ سیٹ کریں</string>
+    <string name="sentence_guide_skip">چھوڑیں</string>
+    <string name="sentence_guide_done">مکمل</string>
+    <string name="sentence_guide_missing_field">Anki کی ترتیبات میں اس زبان کے فیلڈ ٹیمپلیٹ میں {sentence-audio} شامل کریں۔</string>
+    <string name="anki_screenshot_missing_marker">تصویر منسلک کرنے کے لیے فیلڈ ٹیمپلیٹ میں {screenshot} شامل کریں۔</string>
+    <string name="sentence_guide_setup_title">Anki فیلڈ سیٹ کریں</string>
+    <string name="sentence_guide_setup_body">Screenlate میں زبان، ڈیک اور نوٹ کی قسم منتخب کریں۔ کسی فیلڈ کے ٹیمپلیٹ میں {sentence-audio} شامل کریں۔ اگر مناسب فیلڈ نہیں ہے تو اسے AnkiDroid میں بنا کر فہرست تازہ کریں۔ تصویر کے لیے {screenshot} استعمال کریں۔</string>
+    <string name="sentence_guide_record_title">ریکارڈنگ شروع کریں</string>
+    <string name="sentence_guide_record_body">لفظ تلاش کرنے سے پہلے ببل کو دبا کر رکھیں اور ریکارڈنگ شروع کریں، یا آڈیو کی ترتیبات میں سوئچ استعمال کریں۔ Android کی اجازت دیں۔ ببل پر نقطہ ریکارڈنگ جاری ہونے کی نشانی ہے۔</string>
+    <string name="sentence_guide_lookup_title">لفظ تلاش کریں</string>
+    <string name="sentence_guide_lookup_body">ببل کو سب ٹائٹل پر کھینچیں اور شامل کرنے کا بٹن دبائیں۔ اگر ایڈیٹر خود نہیں کھلتا تو بٹن دبا کر آڈیو منتخب کریں۔ تصویر بھی منتخب ہو تو پہلے اسے تراشیں۔ آڈیو کی ترتیبات میں ویڈیو خود روکنے کا اختیار ہے۔</string>
+    <string name="sentence_guide_refresh_title">باقی جملہ ریکارڈ کریں</string>
+    <string name="sentence_guide_refresh_body">ایڈیٹر کھلا اور ریکارڈنگ جاری رکھیں۔ ویڈیو چلائیں، جملہ ختم ہونے پر تازہ کریں اور نئی آواز شامل کرنے کے لیے دائیں دستہ کھینچیں۔</string>
+    <string name="sentence_guide_cut_title">وقفہ کاٹیں</string>
+    <string name="sentence_guide_cut_body">خاموشی تلاش کریں یا حصے کو دستی طور پر نشان زد کریں۔ نقطہ دار دستے ایڈجسٹ کریں اور کٹ نافذ کریں۔ جوڑ کو سنیں اور ضرورت ہو تو کٹ واپس لیں۔</string>
+    <string name="sentence_guide_save_title">سنیں اور محفوظ کریں</string>
+    <string name="sentence_guide_save_body">آغاز اور اختتام تراشیں۔ نتیجہ سنیں اور اصل سے موازنہ کریں۔ کلپ Anki نوٹ میں شامل کریں یا آڈیو کے بغیر محفوظ کریں۔</string>
+    <string name="sentence_guide_controls_title">ترمیم کے دیگر اوزار</string>
+    <string name="sentence_guide_controls_body">دو انگلیوں سے زوم کریں، موج کو کھینچیں اور مقام تبدیل کرنے کے لیے ٹیپ کریں۔ پلیئر تک پہنچنے کے لیے ایڈیٹر سمیٹیں۔ رفتار نتیجے کی پیش منظر سماعت اور محفوظ کلپ دونوں پر لاگو ہوتی ہے۔</string>
+    <string name="sentence_guide_recovery_title">ریکارڈنگ بند کرنا اور خرابی دور کرنا</string>
+    <string name="sentence_guide_recovery_body">ببل مینو یا آڈیو سے بند کریں۔ موجودہ اسکین کی بچی آواز شامل کرنے کے بٹن سے کھولیں۔ ریکارڈنگ دوبارہ شروع کرنے کے بعد نیا اسکین کریں۔ کچھ ایپس ریکارڈنگ روک دیتی ہیں۔ وقت ختم ہو تو دستیاب حصہ ایڈٹ کریں۔ محفوظ کرنے میں ناکامی پر دوبارہ کوشش کریں۔</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

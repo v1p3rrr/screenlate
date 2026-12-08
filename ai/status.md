@@ -1,5 +1,12 @@
 # Status
 
+## Sentence audio guide and Anki field checks (2026-12-08)
+
+- Implemented the [animated sentence audio guide](plans/2026-12-08-sentence-audio-guide.md) on `codex/sentence-audio-recording`. It opens once after a successful start from Audio or the bubble, and can be reopened from Audio and Hidden features. Eight pages cover setup, capture, Add, video continuation, Refresh, cutting, saving and recovery in 27 locales.
+- Recording start requires the active Anki setup for the initiating language. Setup links open Anki for that language. Running capture can be stopped after a language switch. The popup and Anki settings now gate screenshot actions and defaults on the active template marker.
+- Debug assembly and lint pass, along with 1,123 JVM tests across the four affected modules and all 280 popup page tests. The guide resources have matching keys and format arguments in all 27 locales.
+- The dedicated guide activity opened on an isolated Android 10 x86_64 emulator at 320 dp. The first page, navigation and Skip fit the viewport. The host ran out of memory during the subsequent UI pass, so automatic opening through successful capture, full pager navigation and recording into Anki remain device acceptance items. See REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
+
 ## Two-stage cuts, zoom preservation, > 2 s seam collapsing & pinch (`codex/sentence-audio-recording`, 2026-12-08)
 
 - Implemented owner-requested audio-editor waveform and cutting UX refinements (`overlay`, all 27 locales, `docs/usage.md`, `docs/architecture.md`, `ai/test-model.md`, and the `2026-11-19` plan changelog):

@@ -115,8 +115,20 @@ class AnkiNotes @Inject constructor(
      * Checks the configured deck, note type and fields against AnkiDroid. Asks AnkiDroid every time, so it is meant
      * for occasional checks (screen resume, popup opening), not for every note.
      */
-    suspend fun status(language: Language): AnkiStatus {
+    suspend fun status(language: Language): AnkiStatus = status(settings(language))
+
+    suspend fun sentenceAudioStartStatus(language: Language): AnkiStatus {
         val settings = settings(language)
+        if (!settings.usesMarker(FieldTemplate.SENTENCE_AUDIO)) return AnkiStatus.NotConfigured
+        val status = status(settings)
+        return if (status == AnkiStatus.Ready && this.settings(language).effective() != settings.effective()) {
+            AnkiStatus.NotConfigured
+        } else {
+            status
+        }
+    }
+
+    private suspend fun status(settings: AnkiSettings): AnkiStatus {
         val modelId = settings.modelId
         if (!settings.configured || modelId == null) return AnkiStatus.NotConfigured
         when (anki.availability()) {

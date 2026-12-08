@@ -49,6 +49,17 @@ class RecordingSettingsRepository @Inject constructor(
         dataStore.edit { it[RECORDING_ENABLED] = enabled }
     }
 
+    suspend fun claimFirstRecordingGuide(): Boolean {
+        var first = false
+        dataStore.edit {
+            if (it[FIRST_RECORDING_GUIDE] != true) {
+                it[FIRST_RECORDING_GUIDE] = true
+                first = true
+            }
+        }
+        return first
+    }
+
     suspend fun setDefaultEditor(defaultEditor: Boolean) {
         dataStore.edit { it[DEFAULT_EDITOR] = defaultEditor }
     }
@@ -88,6 +99,7 @@ class RecordingSettingsRepository @Inject constructor(
         private fun isValidLimit(value: Long): Boolean = value in 30_000L..600_000L && value % 30_000L == 0L
 
         val RECORDING_ENABLED = booleanPreferencesKey(RECORDING_ENABLED_KEY)
+        private val FIRST_RECORDING_GUIDE = booleanPreferencesKey("onboarding_sentence_audio_seen")
         val DEFAULT_EDITOR = booleanPreferencesKey("sentence_audio_default_editor")
         val NORMALIZE_AUDIO = booleanPreferencesKey("sentence_audio_normalize")
         val HISTORY_MILLIS = longPreferencesKey("sentence_audio_history_millis")

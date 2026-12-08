@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">বাক্য রেকর্ডিং নির্দেশিকা</string>
+    <string name="sentence_guide_setup_action">Anki ফিল্ড সেট করুন</string>
+    <string name="sentence_guide_skip">এড়িয়ে যান</string>
+    <string name="sentence_guide_done">সম্পন্ন</string>
+    <string name="sentence_guide_missing_field">Anki সেটিংসে এই ভাষার ফিল্ড টেমপ্লেটে {sentence-audio} যোগ করুন।</string>
+    <string name="anki_screenshot_missing_marker">ছবি সংযুক্ত করতে ফিল্ড টেমপ্লেটে {screenshot} যোগ করুন।</string>
+    <string name="sentence_guide_setup_title">Anki ফিল্ড সেট করুন</string>
+    <string name="sentence_guide_setup_body">Screenlate-এ ভাষা, ডেক ও নোটের ধরন বেছে নিয়ে একটি ফিল্ড টেমপ্লেটে {sentence-audio} যোগ করুন। উপযুক্ত ফিল্ড না থাকলে AnkiDroid-এ তৈরি করে তালিকা রিফ্রেশ করুন। ছবির জন্য {screenshot} ব্যবহার করুন।</string>
+    <string name="sentence_guide_record_title">রেকর্ডিং শুরু করুন</string>
+    <string name="sentence_guide_record_body">শব্দ খোঁজার আগে বাবল চেপে ধরে রেকর্ডিং চালু করুন, অথবা অডিও সেটিংসের সুইচ ব্যবহার করুন। Android-এর অনুমতি দিন। বাবলের বিন্দু রেকর্ডিং চলছে বলে জানায়।</string>
+    <string name="sentence_guide_lookup_title">শব্দ খুঁজুন</string>
+    <string name="sentence_guide_lookup_body">বাবল সাবটাইটেলের ওপর টেনে নিয়ে যোগ করার বোতাম চাপুন। সম্পাদক নিজে থেকে না খুললে বোতাম চেপে ধরে অডিও বেছে নিন। ছবি বেছে নিলে আগে সেটি ক্রপ করুন। অডিও সেটিংসে ভিডিও স্বয়ংক্রিয়ভাবে থামানোর বিকল্প আছে।</string>
+    <string name="sentence_guide_refresh_title">বাক্যের বাকি অংশ রেকর্ড করুন</string>
+    <string name="sentence_guide_refresh_body">সম্পাদক খোলা রাখুন ও রেকর্ডিং চালু রাখুন। ভিডিও চালিয়ে বাক্য শেষ হওয়ার পর রিফ্রেশ চাপুন। নতুন শব্দ অন্তর্ভুক্ত করতে ডান হাতল টানুন।</string>
+    <string name="sentence_guide_cut_title">বিরতি কেটে ফেলুন</string>
+    <string name="sentence_guide_cut_body">নীরবতা খুঁজুন বা নিজে কাটার অংশ চিহ্নিত করুন। ভাঙা রেখার হাতল সরিয়ে কাট প্রয়োগ করুন। জোড়টি শুনুন ও প্রয়োজনে কাট বাতিল করুন।</string>
+    <string name="sentence_guide_save_title">শুনে সংরক্ষণ করুন</string>
+    <string name="sentence_guide_save_body">শুরু ও শেষ ছেঁটে ফলাফল শুনুন এবং মূল রেকর্ডিংয়ের সঙ্গে তুলনা করুন। ক্লিপটি Anki নোটে যোগ করুন অথবা অডিও ছাড়া সংরক্ষণ করুন।</string>
+    <string name="sentence_guide_controls_title">অন্য সম্পাদনা সরঞ্জাম</string>
+    <string name="sentence_guide_controls_body">দুই আঙুলে জুম করুন, তরঙ্গ টেনে সরান এবং অবস্থান বদলাতে ট্যাপ করুন। প্লেয়ারে পৌঁছাতে সম্পাদক ছোট করুন। গতি ফলাফলের প্রিভিউ ও সংরক্ষিত ক্লিপে প্রযোজ্য।</string>
+    <string name="sentence_guide_recovery_title">রেকর্ডিং থামানো ও সমস্যার সমাধান</string>
+    <string name="sentence_guide_recovery_body">বাবল মেনু বা অডিও সেটিংস থেকে থামান। বর্তমান স্ক্যানের শব্দ থাকলে যোগ করার বোতাম দিয়ে খুলুন। পুনরায় রেকর্ডিং শুরু করলে আবার স্ক্যান করুন। কিছু অ্যাপ রেকর্ডিং আটকে দেয়। সময় শেষ হলে থাকা অংশ সম্পাদনা করুন। সংরক্ষণ ব্যর্থ হলে আবার চেষ্টা করুন।</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

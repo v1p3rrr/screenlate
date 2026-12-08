@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Przewodnik po nagrywaniu zdań</string>
+    <string name="sentence_guide_setup_action">Skonfiguruj pole Anki</string>
+    <string name="sentence_guide_skip">Pomiń</string>
+    <string name="sentence_guide_done">Gotowe</string>
+    <string name="sentence_guide_missing_field">Dodaj {sentence-audio} do szablonu pola dla tego języka w ustawieniach Anki.</string>
+    <string name="anki_screenshot_missing_marker">Dodaj {screenshot} do szablonu pola, aby dołączać obrazy.</string>
+    <string name="sentence_guide_setup_title">Skonfiguruj pole w Anki</string>
+    <string name="sentence_guide_setup_body">W Screenlate wybierz język, talię i typ notatki. Dodaj {sentence-audio} do szablonu pola. Jeśli potrzebujesz nowego pola, utwórz je w AnkiDroid i odśwież listę. Opcjonalny obraz wymaga {screenshot}.</string>
+    <string name="sentence_guide_record_title">Rozpocznij nagrywanie</string>
+    <string name="sentence_guide_record_body">Przed wyszukiwaniem przytrzymaj dymek i uruchom nagrywanie albo użyj przełącznika w ustawieniach dźwięku. Udziel zgód Androida. Kropka oznacza trwające nagrywanie.</string>
+    <string name="sentence_guide_lookup_title">Sprawdź słowo</string>
+    <string name="sentence_guide_lookup_body">Przeciągnij dymek na napisy i naciśnij Dodaj. Jeśli edytor nie otwiera się domyślnie, przytrzymaj Dodaj i wybierz dźwięk. Zaznaczony obraz przytnij najpierw. Automatyczna pauza jest dostępna w ustawieniach dźwięku.</string>
+    <string name="sentence_guide_refresh_title">Nagraj resztę zdania</string>
+    <string name="sentence_guide_refresh_body">Zostaw otwarty edytor i włączone nagrywanie. Wznów film, poczekaj na koniec zdania i naciśnij Odśwież. Przeciągnij prawy uchwyt, aby objąć nowy fragment.</string>
+    <string name="sentence_guide_cut_title">Wytnij pauzę</string>
+    <string name="sentence_guide_cut_body">Wyszukaj ciszę lub zaznacz cięcie ręcznie. Ustaw przerywane uchwyty i zastosuj cięcie. Odsłuchaj połączenie. W razie potrzeby cofnij cięcie.</string>
+    <string name="sentence_guide_save_title">Odsłuchaj i zapisz</string>
+    <string name="sentence_guide_save_body">Przytnij początek i koniec, odsłuchaj wynik i porównaj go z oryginałem. Dodaj fragment do notatki Anki lub zapisz ją bez dźwięku.</string>
+    <string name="sentence_guide_controls_title">Inne narzędzia</string>
+    <string name="sentence_guide_controls_body">Zmień powiększenie dwoma palcami, przeciągnij przebieg i dotknij, aby przewinąć. Zwiń edytor, by użyć odtwarzacza. Prędkość dotyczy podglądu wyniku i zapisanego pliku.</string>
+    <string name="sentence_guide_recovery_title">Zatrzymanie i problemy</string>
+    <string name="sentence_guide_recovery_body">Zatrzymaj nagrywanie w menu dymka lub ustawieniach dźwięku. Zachowany fragment skanu otworzysz przez Dodaj. Po ponownym uruchomieniu wykonaj nowy skan. Niektóre aplikacje blokują nagrywanie. Po upływie czasu edytuj dostępny fragment. W razie błędu ponów zapis.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

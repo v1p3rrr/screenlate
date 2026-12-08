@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">文音声の録音ガイド</string>
+    <string name="sentence_guide_setup_action">Ankiのフィールドを設定</string>
+    <string name="sentence_guide_skip">スキップ</string>
+    <string name="sentence_guide_done">完了</string>
+    <string name="sentence_guide_missing_field">Anki設定で、この言語のフィールドテンプレートに{sentence-audio}を追加してください。</string>
+    <string name="anki_screenshot_missing_marker">画像を添付するには、フィールドテンプレートに{screenshot}を追加してください。</string>
+    <string name="sentence_guide_setup_title">Ankiのフィールドを設定する</string>
+    <string name="sentence_guide_setup_body">ScreenlateのAnki設定で言語、デッキ、ノートタイプを選び、フィールドテンプレートに{sentence-audio}を追加します。必要なフィールドがなければAnkiDroidで作成し、フィールド一覧を更新します。画像には{screenshot}を使います。</string>
+    <string name="sentence_guide_record_title">録音を開始する</string>
+    <string name="sentence_guide_record_body">単語を調べる前にバブルを長押しして録音を開始するか、音声設定で有効にします。Androidの許可を与えます。バブルの点は録音中の印です。</string>
+    <string name="sentence_guide_lookup_title">単語を調べる</string>
+    <string name="sentence_guide_lookup_body">バブルを字幕まで引き出し、単語の追加ボタンを押します。エディターが自動で開かない場合は追加を長押しして録音音声を選びます。画像も選んだ場合は先に切り抜きます。動画の自動一時停止は音声設定にあります。</string>
+    <string name="sentence_guide_refresh_title">文の残りを録音する</string>
+    <string name="sentence_guide_refresh_body">エディターを開いたまま動画を再生し、文が終わったら更新を押します。波形の右側に新しい音声が現れます。右のハンドルを動かして選択範囲に入れます。</string>
+    <string name="sentence_guide_cut_title">間の無音をカットする</string>
+    <string name="sentence_guide_cut_body">無音を検索するか、手動でカット範囲を指定します。破線のハンドルを調整して適用します。つなぎ目を再生し、必要なら元に戻します。</string>
+    <string name="sentence_guide_save_title">試聴して保存する</string>
+    <string name="sentence_guide_save_body">音声の前後を整え、編集結果と元の録音を聴き比べます。クリップをAnkiノートに追加するか、音声なしで保存します。</string>
+    <string name="sentence_guide_controls_title">ほかの編集操作</string>
+    <string name="sentence_guide_controls_body">ピンチで拡大し、波形をドラッグして移動し、タップして再生位置を変えます。エディターを縮めるとプレーヤーを操作できます。速度は結果の試聴と保存音声の両方に適用されます。</string>
+    <string name="sentence_guide_recovery_title">録音の停止とトラブル対応</string>
+    <string name="sentence_guide_recovery_body">バブルのメニューまたは音声設定で停止します。現在のスキャンに音声が残っていれば追加から開けます。録音の再開後は新しくスキャンします。録音を許可しないアプリもあります。録音時間が切れたら残っている範囲を編集し、保存に失敗したら再試行します。</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

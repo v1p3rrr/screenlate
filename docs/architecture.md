@@ -168,6 +168,8 @@ The page builds the dictionary markers of an entry (glossary HTML with scoped CS
 
 ## Sentence audio recording
 
+Start requests carry the language of the initiating Audio page or bubble, and use the same Anki target and provider checks in the overlay. Capture stays global after it has started. The recording settings repository stores a first-guide flag independently of live capture, and a separate transient activity can put the guide over the initiating task and return to it. Manual links reuse the same guide content in app navigation. Popup picture choices and labels use the screenshot marker of the active note target, with a final attachment check at note preparation.
+
 On Android 10+ (API 29+), `core:media` captures eligible internal playback through `AudioRecord` and
 `AudioPlaybackCaptureConfiguration`, excluding Screenlate's UID. A capture worker feeds a bounded
 `PcmBlockQueue`; one session worker serializes commands, timeline transitions, PCM publication and retention

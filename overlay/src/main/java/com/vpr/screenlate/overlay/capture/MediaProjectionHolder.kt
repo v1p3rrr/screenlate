@@ -30,7 +30,11 @@ internal object MediaProjectionHolder {
 
     var onSystemStopped: (() -> Unit)? = null
 
-    suspend fun getOrCreate(context: Context, isRecording: Boolean = false): MediaProjection? = withContext(Dispatchers.Main.immediate) {
+    suspend fun getOrCreate(
+        context: Context,
+        isRecording: Boolean = false,
+        canUseProjection: suspend () -> Boolean = { true },
+    ): MediaProjection? = withContext(Dispatchers.Main.immediate) {
         mutex.withLock {
             val currentGeneration = generation
             val app = context.applicationContext
@@ -55,6 +59,7 @@ internal object MediaProjectionHolder {
                 } ?: return@withLock null
             } else null
             if (generation != currentGeneration) return@withLock null
+            if (!canUseProjection() || generation != currentGeneration) return@withLock null
 
             // A permission-only result is not a projection token. Reuse only the still-live session.
             if (existing != null) {

@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.languages.LanguageCard
 import com.vpr.screenlate.settings.SectionResetButton
 import com.vpr.screenlate.settings.SettingsSection
@@ -26,7 +27,8 @@ import com.vpr.screenlate.ui.components.formContent
 @Composable
 fun AudioSettingsScreen(
     onBack: () -> Unit,
-    onOpenAnkiSettings: (() -> Unit)? = null,
+    onOpenAnkiSettings: (Language) -> Unit,
+    onOpenGuide: () -> Unit,
     viewModel: AudioSettingsViewModel = hiltViewModel(),
 ) {
     val profiles by viewModel.shown.profiles.collectAsStateWithLifecycle()
@@ -57,7 +59,7 @@ fun AudioSettingsScreen(
                     viewModel.show(language)
                 }, hint = stringResource(R.string.audio_languages_hint))
             }
-            SentenceRecordingCard(viewModel, onOpenAnkiSettings)
+            SentenceRecordingCard(viewModel, shown, { onOpenAnkiSettings(shown) }, onOpenGuide)
             overlay?.let { stored ->
                 VideoAutoPauseCard(
                     settings = stored,

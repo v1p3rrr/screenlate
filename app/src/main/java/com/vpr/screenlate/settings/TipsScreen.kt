@@ -39,6 +39,7 @@ enum class TipTarget(@param:StringRes val labelRes: Int) {
     BACKGROUND(R.string.background_title),
     ANKI(R.string.anki_title),
     AUDIO(R.string.audio_title),
+    SENTENCE_AUDIO_GUIDE(R.string.sentence_guide_title),
 }
 
 sealed interface TipVisual {
@@ -172,7 +173,7 @@ object TipsCatalog {
                             titleRes = R.string.tips_more_sentence_audio_title,
                             bodyRes = R.string.tips_more_sentence_audio_body,
                             visual = TipVisual.Icon(R.drawable.ic_volume_up),
-                            target = TipTarget.AUDIO,
+                            target = TipTarget.SENTENCE_AUDIO_GUIDE,
                         ),
                     )
                 }
@@ -223,6 +224,7 @@ fun TipsScreen(
     onOpenBackground: () -> Unit = {},
     onOpenAnki: () -> Unit = {},
     onOpenAudio: () -> Unit = {},
+    onOpenSentenceAudioGuide: () -> Unit = {},
 ) {
     val sections = TipsCatalog.sections()
     SettingsScaffold(stringResource(R.string.tips_title), onBack) { padding ->
@@ -249,6 +251,7 @@ fun TipsScreen(
                                     TipTarget.BACKGROUND -> onOpenBackground()
                                     TipTarget.ANKI -> onOpenAnki()
                                     TipTarget.AUDIO -> onOpenAudio()
+                                    TipTarget.SENTENCE_AUDIO_GUIDE -> onOpenSentenceAudioGuide()
                                 }
                             },
                         )

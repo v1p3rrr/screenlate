@@ -2,11 +2,23 @@ package com.vpr.screenlate.core.media
 
 import androidx.datastore.preferences.core.edit
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class RecordingSettingsRepositoryTest {
+    @Test
+    fun firstGuideIsClaimedOnceAcrossStartsAndRepositoryInstances() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+        val claims = List(3) { async { repository.claimFirstRecordingGuide() } }.awaitAll()
+        assertThat(claims.count { it }).isEqualTo(1)
+        repository.setRecordingEnabled(false)
+        assertThat(RecordingSettingsRepository(dataStore).claimFirstRecordingGuide()).isFalse()
+    }
+
 
     @Test
     fun defaultSettings() = runTest {

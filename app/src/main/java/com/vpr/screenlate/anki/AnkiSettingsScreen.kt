@@ -294,11 +294,15 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
         }
     }
     SectionCard(title = stringResource(R.string.anki_adding)) {
+        val hasScreenshot = settings.usesMarker("screenshot")
         SwitchRow(
             label = stringResource(R.string.anki_screenshot_by_default),
             checked = settings.screenshotByDefault,
             onChange = viewModel::setScreenshotByDefault,
-            hint = stringResource(R.string.anki_screenshot_by_default_hint),
+            hint = stringResource(
+                if (hasScreenshot) R.string.anki_screenshot_by_default_hint else R.string.anki_screenshot_missing_marker,
+            ),
+            enabled = hasScreenshot,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val defaultAudioEditor by viewModel.defaultAudioEditor.collectAsStateWithLifecycle()

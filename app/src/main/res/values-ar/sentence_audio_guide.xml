@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">دليل تسجيل الجمل</string>
+    <string name="sentence_guide_setup_action">إعداد حقل Anki</string>
+    <string name="sentence_guide_skip">تخطٍّ</string>
+    <string name="sentence_guide_done">تم</string>
+    <string name="sentence_guide_missing_field">أضف {sentence-audio} إلى قالب حقل لهذه اللغة في إعدادات Anki.</string>
+    <string name="anki_screenshot_missing_marker">أضف {screenshot} إلى قالب حقل لإرفاق الصور.</string>
+    <string name="sentence_guide_setup_title">إعداد حقل في Anki</string>
+    <string name="sentence_guide_setup_body">اختر اللغة والرزمة ونوع الملاحظة في Screenlate، ثم أضف {sentence-audio} إلى قالب حقل. إذا لم تجد حقلًا مناسبًا، أنشئه في AnkiDroid وحدّث قائمة الحقول. استخدم {screenshot} لإرفاق صورة اختيارية.</string>
+    <string name="sentence_guide_record_title">بدء التسجيل</string>
+    <string name="sentence_guide_record_body">قبل البحث عن كلمة، اضغط مطولًا على الفقاعة وابدأ التسجيل، أو فعّله في إعدادات الصوت. امنح أذونات Android. تشير النقطة إلى أن التسجيل جارٍ.</string>
+    <string name="sentence_guide_lookup_title">البحث عن كلمة</string>
+    <string name="sentence_guide_lookup_body">اسحب الفقاعة إلى الترجمة واضغط «إضافة» عند الكلمة. إذا لم يُفتح المحرر تلقائيًا، اضغط مطولًا على «إضافة» واختر الصوت. اقتصص الصورة أولًا إذا اخترتها. يمكن تفعيل الإيقاف التلقائي للفيديو من إعدادات الصوت.</string>
+    <string name="sentence_guide_refresh_title">تسجيل بقية الجملة</string>
+    <string name="sentence_guide_refresh_body">اترك المحرر مفتوحًا والتسجيل جاريًا. استأنف الفيديو وانتظر نهاية الجملة ثم اضغط «تحديث». اسحب المقبض الأيمن ليشمل الصوت الجديد.</string>
+    <string name="sentence_guide_cut_title">قص فترة التوقف</string>
+    <string name="sentence_guide_cut_body">ابحث عن الصمت أو حدد الجزء المراد قصه يدويًا. اضبط المقابض المتقطعة وطبّق القص. استمع إلى موضع الوصل وتراجع عن القص عند الحاجة.</string>
+    <string name="sentence_guide_save_title">الاستماع والحفظ</string>
+    <string name="sentence_guide_save_body">اضبط البداية والنهاية، ثم استمع إلى النتيجة وقارنها بالأصل. أرفق المقطع بملاحظة Anki أو احفظها دون صوت.</string>
+    <string name="sentence_guide_controls_title">أدوات التحرير الأخرى</string>
+    <string name="sentence_guide_controls_body">قرّب بإصبعين واسحب الموجة للتنقل واضغط لتغيير الموضع. اطوِ المحرر للوصول إلى المشغّل. تؤثر السرعة في معاينة النتيجة والمقطع المحفوظ.</string>
+    <string name="sentence_guide_recovery_title">إيقاف التسجيل ومعالجة المشكلات</string>
+    <string name="sentence_guide_recovery_body">أوقف التسجيل من قائمة الفقاعة أو إعدادات الصوت. افتح الصوت المتبقي من المسح الحالي عبر «إضافة». امسح مجددًا بعد إعادة تشغيل التسجيل. تمنع بعض التطبيقات التسجيل. عند نفاد الوقت، حرّر الجزء المتاح. أعد المحاولة إذا تعذّر الحفظ.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

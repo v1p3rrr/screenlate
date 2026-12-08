@@ -40,6 +40,7 @@ import androidx.navigation.toRoute
 import com.vpr.screenlate.R
 import com.vpr.screenlate.anki.AnkiSettingsScreen
 import com.vpr.screenlate.audio.AudioSettingsScreen
+import com.vpr.screenlate.audio.SentenceAudioGuideScreen
 import com.vpr.screenlate.background.BackgroundTipViewModel
 import com.vpr.screenlate.background.BackgroundWorkScreen
 import com.vpr.screenlate.background.rememberBackgroundTipBadge
@@ -95,6 +96,9 @@ private data class AnkiRoute(val language: String? = null)
 /** @property language the code of the language the page opens on, as `AudioSettingsViewModel` reads it. */
 @Serializable
 private data class AudioRoute(val language: String? = null)
+
+@Serializable
+private object SentenceAudioGuideRoute
 
 @Serializable
 private object BubbleRoute
@@ -365,6 +369,7 @@ fun ScreenlateNavHost(
                     onOpenBackground = { go(BackgroundRoute) },
                     onOpenAnki = { go(AnkiRoute()) },
                     onOpenAudio = { go(AudioRoute()) },
+                    onOpenSentenceAudioGuide = { go(SentenceAudioGuideRoute) },
                 )
             }
             composable<LibrariesRoute> { LibrariesScreen(onBack = back) }
@@ -389,7 +394,14 @@ fun ScreenlateNavHost(
                 CameraSettingsScreen(onBack = back, onOpenEngines = { go(RecognitionRoute()) })
             }
             composable<AnkiRoute> { AnkiSettingsScreen(onBack = back) }
-            composable<AudioRoute> { AudioSettingsScreen(onBack = back, onOpenAnkiSettings = { go(AnkiRoute()) }) }
+            composable<AudioRoute> {
+                AudioSettingsScreen(
+                    onBack = back,
+                    onOpenAnkiSettings = { language -> go(AnkiRoute(language.code)) },
+                    onOpenGuide = { go(SentenceAudioGuideRoute) },
+                )
+            }
+            composable<SentenceAudioGuideRoute> { SentenceAudioGuideScreen(onClose = back) }
             composable<DictionariesRoute> {
                 DictionariesScreen(
                     onBack = back,

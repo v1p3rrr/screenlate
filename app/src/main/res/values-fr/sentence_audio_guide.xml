@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Guide d’enregistrement des phrases</string>
+    <string name="sentence_guide_setup_action">Configurer le champ Anki</string>
+    <string name="sentence_guide_skip">Passer</string>
+    <string name="sentence_guide_done">Terminer</string>
+    <string name="sentence_guide_missing_field">Ajoutez {sentence-audio} au modèle d’un champ pour cette langue dans les réglages Anki.</string>
+    <string name="anki_screenshot_missing_marker">Ajoutez {screenshot} au modèle d’un champ pour joindre des images.</string>
+    <string name="sentence_guide_setup_title">Configurer un champ Anki</string>
+    <string name="sentence_guide_setup_body">Dans Screenlate, choisissez la langue, le paquet et le type de note, puis ajoutez {sentence-audio} au modèle d’un champ. Si besoin, créez un champ dans AnkiDroid et actualisez la liste. Pour une image, utilisez {screenshot}.</string>
+    <string name="sentence_guide_record_title">Lancer l’enregistrement</string>
+    <string name="sentence_guide_record_body">Avant la recherche, appuyez longuement sur la bulle et lancez l’enregistrement, ou utilisez le bouton dans Audio. Accordez les autorisations Android. Le point indique que la capture est active.</string>
+    <string name="sentence_guide_lookup_title">Rechercher un mot</string>
+    <string name="sentence_guide_lookup_body">Tirez la bulle sur les sous-titres, puis touchez Ajouter. Si l’éditeur ne s’ouvre pas par défaut, appuyez longtemps sur Ajouter et choisissez l’audio. Recadrez d’abord l’image éventuelle. La pause automatique se règle dans Audio.</string>
+    <string name="sentence_guide_refresh_title">Enregistrer la fin de la phrase</string>
+    <string name="sentence_guide_refresh_body">Laissez l’éditeur et l’enregistrement actifs. Relancez la vidéo, attendez la fin de la phrase et touchez Actualiser. Étendez la sélection vers la droite pour inclure le nouveau son.</string>
+    <string name="sentence_guide_cut_title">Couper la pause</string>
+    <string name="sentence_guide_cut_body">Cherchez le silence ou tracez une coupe manuelle. Ajustez les poignées en pointillés et appliquez la coupe. Écoutez le raccord et annulez la coupe si besoin.</string>
+    <string name="sentence_guide_save_title">Écouter et enregistrer</string>
+    <string name="sentence_guide_save_body">Ajustez le début et la fin. Écoutez le résultat et comparez avec l’original. Ajoutez le clip à la note Anki ou enregistrez-la sans audio.</string>
+    <string name="sentence_guide_controls_title">Autres commandes</string>
+    <string name="sentence_guide_controls_body">Pincez pour zoomer, faites glisser la forme d’onde et touchez pour vous déplacer. Réduisez l’éditeur pour accéder au lecteur. La vitesse s’applique à l’aperçu du résultat et au fichier exporté.</string>
+    <string name="sentence_guide_recovery_title">Arrêter et dépanner</string>
+    <string name="sentence_guide_recovery_body">Arrêtez dans le menu de la bulle ou dans Audio. Ouvrez le son conservé du scan via Ajouter. Après un redémarrage, effectuez un nouveau scan. Certaines applications bloquent la capture. Si le temps est écoulé, montez le son disponible. Réessayez en cas d’échec de l’enregistrement du fichier.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

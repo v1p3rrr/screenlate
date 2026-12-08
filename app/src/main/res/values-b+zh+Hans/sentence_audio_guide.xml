@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">句子录音指南</string>
+    <string name="sentence_guide_setup_action">设置 Anki 字段</string>
+    <string name="sentence_guide_skip">跳过</string>
+    <string name="sentence_guide_done">完成</string>
+    <string name="sentence_guide_missing_field">请在 Anki 设置中为当前语言的字段模板添加 {sentence-audio}。</string>
+    <string name="anki_screenshot_missing_marker">在字段模板中添加 {screenshot} 即可附加图片。</string>
+    <string name="sentence_guide_setup_title">设置 Anki 字段</string>
+    <string name="sentence_guide_setup_body">在 Screenlate 中选择语言、牌组和笔记类型，在字段模板中添加 {sentence-audio}。如果没有合适的字段，先在 AnkiDroid 中新建，再刷新字段列表。附加图片可使用 {screenshot}。</string>
+    <string name="sentence_guide_record_title">开始录音</string>
+    <string name="sentence_guide_record_body">查词前长按悬浮球并开始句子录音，也可在音频设置中开启。授予 Android 所需权限。悬浮球上的圆点表示正在录音。</string>
+    <string name="sentence_guide_lookup_title">查找单词</string>
+    <string name="sentence_guide_lookup_body">将悬浮球拉到字幕上，选词后点按添加。如果默认不打开编辑器，长按添加并选择音频。若同时选择图片，先裁剪图片。可在音频设置中启用视频自动暂停。</string>
+    <string name="sentence_guide_refresh_title">录完句子</string>
+    <string name="sentence_guide_refresh_body">保持录音和编辑器开启，继续播放视频。等整句播完后点按刷新。新录音出现在波形右侧，拖动右侧手柄将它纳入选区。</string>
+    <string name="sentence_guide_cut_title">剪去停顿</string>
+    <string name="sentence_guide_cut_body">查找静音，或手动标记要剪掉的部分。调整虚线手柄并应用。试听拼接处，必要时撤销。</string>
+    <string name="sentence_guide_save_title">试听并保存</string>
+    <string name="sentence_guide_save_body">修剪头尾，试听结果并与原始录音比较。将音频片段附加到 Anki 笔记，也可以不带音频保存。</string>
+    <string name="sentence_guide_controls_title">其他编辑操作</string>
+    <string name="sentence_guide_controls_body">双指捏合缩放，拖动波形滚动，点按定位。收起编辑器可操作播放器。速度设置同时影响结果试听和保存的片段。</string>
+    <string name="sentence_guide_recovery_title">停止录音与故障处理</string>
+    <string name="sentence_guide_recovery_body">在悬浮球菜单或音频设置中停止。当前扫描仍有音频时，可通过添加打开。重启录音后请重新扫描。有些应用禁止录制。若录音时间用完，可编辑已有片段。若保存失败，请重试。</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

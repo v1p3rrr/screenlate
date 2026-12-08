@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">راهنمای ضبط جمله</string>
+    <string name="sentence_guide_setup_action">تنظیم فیلد Anki</string>
+    <string name="sentence_guide_skip">رد کردن</string>
+    <string name="sentence_guide_done">انجام شد</string>
+    <string name="sentence_guide_missing_field">در تنظیمات Anki، ‏{sentence-audio} را به الگوی یک فیلد برای این زبان اضافه کنید.</string>
+    <string name="anki_screenshot_missing_marker">برای پیوست تصویر، ‏{screenshot} را به الگوی یک فیلد اضافه کنید.</string>
+    <string name="sentence_guide_setup_title">تنظیم فیلد در Anki</string>
+    <string name="sentence_guide_setup_body">در Screenlate زبان، دسته و نوع یادداشت را انتخاب کنید. ‏{sentence-audio} را به الگوی یک فیلد اضافه کنید. اگر فیلد مناسبی نیست، آن را در AnkiDroid بسازید و فهرست را تازه کنید. برای تصویر از {screenshot} استفاده کنید.</string>
+    <string name="sentence_guide_record_title">شروع ضبط</string>
+    <string name="sentence_guide_record_body">پیش از جست‌وجوی واژه، حباب را نگه دارید و ضبط را شروع کنید یا از کلید تنظیمات صدا استفاده کنید. مجوزهای Android را بدهید. نقطه روی حباب یعنی ضبط در جریان است.</string>
+    <string name="sentence_guide_lookup_title">جست‌وجوی واژه</string>
+    <string name="sentence_guide_lookup_body">حباب را روی زیرنویس بکشید و «افزودن» را بزنید. اگر ویرایشگر خودکار باز نمی‌شود، «افزودن» را نگه دارید و صدا را انتخاب کنید. اگر تصویر هم انتخاب شده، اول آن را برش دهید. توقف خودکار در تنظیمات صداست.</string>
+    <string name="sentence_guide_refresh_title">ضبط ادامهٔ جمله</string>
+    <string name="sentence_guide_refresh_body">ویرایشگر را باز و ضبط را روشن نگه دارید. ویدیو را پخش کنید، تا پایان جمله صبر کنید و «تازه‌سازی» را بزنید. دستگیرهٔ راست را بکشید تا صدای تازه در محدوده قرار گیرد.</string>
+    <string name="sentence_guide_cut_title">بریدن مکث</string>
+    <string name="sentence_guide_cut_body">سکوت را پیدا کنید یا بخش موردنظر را دستی علامت بزنید. دستگیره‌های خط‌چین را تنظیم کنید و برش را اعمال کنید. محل اتصال را گوش کنید و در صورت نیاز برش را برگردانید.</string>
+    <string name="sentence_guide_save_title">گوش دادن و ذخیره</string>
+    <string name="sentence_guide_save_body">ابتدا و انتها را تنظیم کنید و نتیجه را با صدای اصلی مقایسه کنید. قطعه را به یادداشت Anki اضافه کنید یا بدون صدا ذخیره کنید.</string>
+    <string name="sentence_guide_controls_title">ابزارهای دیگر</string>
+    <string name="sentence_guide_controls_body">با دو انگشت بزرگ‌نمایی کنید، موج را بکشید یا برای جابه‌جایی روی آن بزنید. برای دسترسی به پخش‌کننده ویرایشگر را جمع کنید. سرعت بر پیش‌نمایش نتیجه و فایل ذخیره‌شده اثر دارد.</string>
+    <string name="sentence_guide_recovery_title">توقف ضبط و رفع مشکل</string>
+    <string name="sentence_guide_recovery_body">در منوی حباب یا تنظیمات صدا ضبط را متوقف کنید. صدای باقی‌ماندهٔ اسکن فعلی را از «افزودن» باز کنید. پس از شروع دوباره ضبط، اسکن تازه انجام دهید. بعضی برنامه‌ها ضبط را مسدود می‌کنند. پس از پایان زمان، بخش موجود را ویرایش کنید. اگر ذخیره ناموفق بود، دوباره تلاش کنید.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

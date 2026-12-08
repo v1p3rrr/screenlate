@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Průvodce nahráváním vět</string>
+    <string name="sentence_guide_setup_action">Nastavit pole Anki</string>
+    <string name="sentence_guide_skip">Přeskočit</string>
+    <string name="sentence_guide_done">Hotovo</string>
+    <string name="sentence_guide_missing_field">V nastavení Anki přidejte {sentence-audio} do šablony pole pro tento jazyk.</string>
+    <string name="anki_screenshot_missing_marker">Pro připojení obrázků přidejte do šablony pole {screenshot}.</string>
+    <string name="sentence_guide_setup_title">Nastavte pole v Anki</string>
+    <string name="sentence_guide_setup_body">V Screenlate vyberte jazyk, balíček a typ poznámky. Do šablony pole přidejte {sentence-audio}. Pokud pole chybí, vytvořte ho v AnkiDroidu a obnovte seznam polí. Pro obrázek použijte {screenshot}.</string>
+    <string name="sentence_guide_record_title">Spusťte nahrávání</string>
+    <string name="sentence_guide_record_body">Před hledáním slova podržte bublinu a spusťte nahrávání nebo použijte přepínač v nastavení zvuku. Udělte oprávnění Androidu. Tečka ukazuje, že probíhá nahrávání.</string>
+    <string name="sentence_guide_lookup_title">Vyhledejte slovo</string>
+    <string name="sentence_guide_lookup_body">Přetáhněte bublinu na titulky a klepněte na Přidat. Pokud se editor normálně neotvírá, Přidat podržte a vyberte zvuk. Nejprve ořízněte volitelný obrázek. Nastavení zvuku obsahuje automatické pozastavení videa.</string>
+    <string name="sentence_guide_refresh_title">Nahrajte zbytek věty</string>
+    <string name="sentence_guide_refresh_body">Nahrávejte dál s otevřeným editorem. Pusťte video, počkejte na konec věty a klepněte na Obnovit. Pravým úchytem rozšiřte výběr o nový zvuk.</string>
+    <string name="sentence_guide_cut_title">Vystřihněte pauzu</string>
+    <string name="sentence_guide_cut_body">Vyhledejte ticho nebo označte střih ručně. Upravte přerušované úchyty a potvrďte střih. Poslechněte si spoj a případně střih vraťte.</string>
+    <string name="sentence_guide_save_title">Poslechněte si a uložte výsledek</string>
+    <string name="sentence_guide_save_body">Ořízněte začátek i konec, poslechněte výsledek a porovnejte jej s originálem. Přidejte úryvek k poznámce v Anki nebo ji uložte bez zvuku.</string>
+    <string name="sentence_guide_controls_title">Další ovládání</string>
+    <string name="sentence_guide_controls_body">Přibližujte dvěma prsty, táhněte průběh a klepnutím změňte polohu. Sbalte editor, abyste mohli ovládat přehrávač. Rychlost platí pro náhled výsledku i uložený úryvek.</string>
+    <string name="sentence_guide_recovery_title">Zastavení a řešení potíží</string>
+    <string name="sentence_guide_recovery_body">Nahrávání zastavte v nabídce bubliny nebo v nastavení zvuku. Zachovaný zvuk ze skenu otevřete přes Přidat. Po opětovném spuštění skenujte znovu. Některé aplikace snímání blokují. Po vypršení času upravte dostupný zvuk. Při chybě zkuste uložit znovu.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

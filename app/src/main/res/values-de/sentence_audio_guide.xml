@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Anleitung zur Satzaufnahme</string>
+    <string name="sentence_guide_setup_action">Anki-Feld einrichten</string>
+    <string name="sentence_guide_skip">Überspringen</string>
+    <string name="sentence_guide_done">Fertig</string>
+    <string name="sentence_guide_missing_field">Füge {sentence-audio} in den Anki-Einstellungen zu einer Feldvorlage dieser Sprache hinzu.</string>
+    <string name="anki_screenshot_missing_marker">Füge {screenshot} zu einer Feldvorlage hinzu, um Bilder anzuhängen.</string>
+    <string name="sentence_guide_setup_title">Anki-Feld einrichten</string>
+    <string name="sentence_guide_setup_body">Wähle in Screenlate Sprache, Stapel und Notiztyp. Füge {sentence-audio} in eine Feldvorlage ein. Fehlt ein Feld, erstelle es in AnkiDroid und aktualisiere die Feldliste. Für ein Bild verwende {screenshot}.</string>
+    <string name="sentence_guide_record_title">Aufnahme starten</string>
+    <string name="sentence_guide_record_body">Halte vor der Suche die Blase gedrückt und starte die Satzaufnahme oder aktiviere sie unter Audio. Erteile Android die Freigabe. Der Punkt zeigt die laufende Aufnahme an.</string>
+    <string name="sentence_guide_lookup_title">Wort nachschlagen</string>
+    <string name="sentence_guide_lookup_body">Ziehe die Blase über die Untertitel und tippe beim Wort auf Hinzufügen. Ist der Editor standardmäßig aus, halte Hinzufügen gedrückt und wähle Audio. Schneide das optionale Bild zuerst zu. Die automatische Videopause steht unter Audio.</string>
+    <string name="sentence_guide_refresh_title">Satz zu Ende aufnehmen</string>
+    <string name="sentence_guide_refresh_body">Lass Aufnahme und Editor geöffnet. Setze das Video fort, warte das Satzende ab und tippe auf Aktualisieren. Ziehe den rechten Griff über den neuen Ton.</string>
+    <string name="sentence_guide_cut_title">Pause herausschneiden</string>
+    <string name="sentence_guide_cut_body">Wähle Stille suchen oder markiere den Schnitt von Hand. Prüfe die gestrichelten Griffe und wende den Schnitt an. Höre die Verbindung ab und mache den Schnitt bei Bedarf rückgängig.</string>
+    <string name="sentence_guide_save_title">Anhören und speichern</string>
+    <string name="sentence_guide_save_body">Kürze Anfang und Ende und höre das Ergebnis an. Im Original hörst du die Aufnahme vor der Bearbeitung. Füge den Ausschnitt der Anki-Notiz hinzu oder speichere ohne Audio.</string>
+    <string name="sentence_guide_controls_title">Weitere Werkzeuge</string>
+    <string name="sentence_guide_controls_body">Zoome mit zwei Fingern, verschiebe die Wellenform und tippe zum Springen. Klappe den Editor ein, um den Player zu erreichen. Die Geschwindigkeit gilt für Vorschau und Export.</string>
+    <string name="sentence_guide_recovery_title">Aufnahme beenden und Fehler beheben</string>
+    <string name="sentence_guide_recovery_body">Stoppe im Blasenmenü oder unter Audio. Verfügbaren Ton des Scans erreichst du über Hinzufügen. Scanne nach einem Neustart der Aufnahme erneut. Manche Apps blockieren die Aufnahme. Nach Ablauf der Zeit bleibt der vorhandene Ton. Versuche das Speichern bei einem Fehler erneut.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">句子錄音指南</string>
+    <string name="sentence_guide_setup_action">設定 Anki 欄位</string>
+    <string name="sentence_guide_skip">略過</string>
+    <string name="sentence_guide_done">完成</string>
+    <string name="sentence_guide_missing_field">請在 Anki 設定中為目前語言的欄位範本加入 {sentence-audio}。</string>
+    <string name="anki_screenshot_missing_marker">在欄位範本中加入 {screenshot} 即可附加圖片。</string>
+    <string name="sentence_guide_setup_title">設定 Anki 欄位</string>
+    <string name="sentence_guide_setup_body">在 Screenlate 選擇語言、牌組和筆記類型，再把 {sentence-audio} 加入欄位範本。如果沒有合適的欄位，先在 AnkiDroid 建立，然後重新整理欄位清單。附加圖片可用 {screenshot}。</string>
+    <string name="sentence_guide_record_title">開始錄音</string>
+    <string name="sentence_guide_record_body">查詞前長按懸浮球並開始句子錄音，也可在音訊設定中開啟。授予 Android 所需權限。懸浮球上的圓點表示正在錄音。</string>
+    <string name="sentence_guide_lookup_title">查找單字</string>
+    <string name="sentence_guide_lookup_body">將懸浮球拉到字幕上，選字後點選新增。如果預設不開啟編輯器，長按新增並選擇音訊。有選取圖片時，先裁剪圖片。影片自動暫停可在音訊設定開啟。</string>
+    <string name="sentence_guide_refresh_title">錄完句子</string>
+    <string name="sentence_guide_refresh_body">保持錄音和編輯器開啟，繼續播放影片。句子播完後點選重新整理。新的聲音會出現在波形右側，拖曳右側控點將它納入選取範圍。</string>
+    <string name="sentence_guide_cut_title">剪去停頓</string>
+    <string name="sentence_guide_cut_body">尋找靜音，或手動標記要剪除的區間。調整虛線控點後套用。試聽接合處，必要時復原剪輯。</string>
+    <string name="sentence_guide_save_title">試聽後儲存</string>
+    <string name="sentence_guide_save_body">修剪開頭和結尾，試聽結果並與原始錄音比較。將片段附加到 Anki 筆記，或儲存不含音訊的筆記。</string>
+    <string name="sentence_guide_controls_title">其他編輯操作</string>
+    <string name="sentence_guide_controls_body">以雙指縮放，拖曳波形來移動，點一下可定位。收合編輯器即可操作播放器。速度會套用到結果試聽和儲存的片段。</string>
+    <string name="sentence_guide_recovery_title">停止錄音與疑難排解</string>
+    <string name="sentence_guide_recovery_body">在懸浮球選單或音訊設定中停止。若目前掃描仍有音訊，可透過新增開啟。重新啟動錄音後請再掃描。有些應用程式禁止錄音。時間用完時，可編輯已有片段。儲存失敗時請重試。</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

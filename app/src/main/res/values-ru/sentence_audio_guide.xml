@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Гайд по записи реплик</string>
+    <string name="sentence_guide_setup_action">Настроить поле Anki</string>
+    <string name="sentence_guide_skip">Пропустить</string>
+    <string name="sentence_guide_done">Готово</string>
+    <string name="sentence_guide_missing_field">Добавьте {sentence-audio} в шаблон поля для этого языка в настройках Anki.</string>
+    <string name="anki_screenshot_missing_marker">Добавьте {screenshot} в шаблон поля, чтобы прикреплять картинки.</string>
+    <string name="sentence_guide_setup_title">Настройте поле Anki</string>
+    <string name="sentence_guide_setup_body">В настройках Anki в Screenlate выберите язык, колоду и тип записи. Добавьте {sentence-audio} в шаблон поля. Если подходящего поля нет, создайте его в AnkiDroid и обновите список полей в Screenlate. Для картинки можно настроить {screenshot}.</string>
+    <string name="sentence_guide_record_title">Включите запись</string>
+    <string name="sentence_guide_record_body">До поиска слова удержите бабл и выберите «Запись реплик» или включите запись в настройках «Аудио». Разрешите захват в Android. Точка на бабле показывает, что запись идёт. Записывается звук с устройства, если приложение разрешает его захват.</string>
+    <string name="sentence_guide_lookup_title">Выберите слово и нажмите «Добавить»</string>
+    <string name="sentence_guide_lookup_body">Вытяните бабл на субтитры и выберите слово. Нажмите «Добавить», чтобы открыть редактор. Если редактор по умолчанию выключен, удержите кнопку и выберите звук. Если выбрана и картинка, сначала обрежьте её. Автопауза видео включается в настройках «Аудио».</string>
+    <string name="sentence_guide_refresh_title">Дозапишите конец реплики</string>
+    <string name="sentence_guide_refresh_body">Если видео остановилось посреди фразы, оставьте редактор открытым и продолжите воспроизведение. Когда фраза прозвучит целиком, нажмите «Обновить». Новый звук появится справа. Передвиньте правую границу выделения, чтобы включить его в запись для карточки.</string>
+    <string name="sentence_guide_cut_title">Вырежьте паузу</string>
+    <string name="sentence_guide_cut_body">Нажмите «Найти тишину» или отметьте паузу вручную кнопкой «Вырезать». Проверьте границы выреза, передвиньте пунктирные ручки и нажмите «Применить». Прослушайте стык двух частей фразы. Если вырез оказался лишним, отмените его.</string>
+    <string name="sentence_guide_save_title">Прослушайте и сохраните</string>
+    <string name="sentence_guide_save_body">Подрежьте начало и конец, затем прослушайте «Результат». В режиме «Оригинал» можно сравнить с исходной записью. Нажмите «Добавить», чтобы прикрепить фрагмент к заметке Anki. Если звук не нужен, выберите «Без звука».</string>
+    <string name="sentence_guide_controls_title">Другие возможности редактора</string>
+    <string name="sentence_guide_controls_body">Сводите и разводите пальцы для изменения масштаба. Перетаскивайте звуковую дорожку для прокрутки и нажимайте на неё для перемотки. Разверните или сверните редактор, чтобы добраться до плеера. Скорость меняется и при прослушивании результата, и в сохранённой записи.</string>
+    <string name="sentence_guide_recovery_title">Остановка и проблемы с записью</string>
+    <string name="sentence_guide_recovery_body">Остановите запись в меню бабла или в «Аудио». Если у текущего скана сохранился звук, откройте его через «Добавить». После повторного запуска записи сделайте новый скан. Некоторые приложения запрещают захват. Если время дозаписи истекло, отредактируйте доступный фрагмент. Если звук не удалось сохранить, нажмите «Повторить».</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

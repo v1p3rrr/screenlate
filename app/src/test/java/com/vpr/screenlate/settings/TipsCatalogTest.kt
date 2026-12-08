@@ -80,6 +80,7 @@ class TipsCatalogTest {
             TipTarget.BACKGROUND,
             TipTarget.ANKI,
             TipTarget.AUDIO,
+            TipTarget.SENTENCE_AUDIO_GUIDE,
         )
     }
 
