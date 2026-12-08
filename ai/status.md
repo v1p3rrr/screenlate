@@ -2,6 +2,9 @@
 
 ## Offline word audio (2026-12-08)
 
+- Registered the offline audio worker with the app Hilt compiler and show a failure when WorkManager returns no error detail. An Android 11 regression test failed before the factory registration and passed after it. The Audio settings download installed the full 44.43 MB Shtooka Russian pack on the emulator.
+- Enabled NIO desugaring in the overlay test APK. The failing AAR metadata check and overlay test APK assembly passed locally.
+
 - Work is scoped to the offline word audio stage in the download and hosting plan. The owner confirmed direct Japanese TAR.XZ import, Android export compatibility, a reorderable source, a per-language local-only switch and a link to the upstream full archive. Host only standalone collections with confirmed redistribution terms and substantial coverage.
 - The full supplied Japanese TAR.XZ passed on API 30 without Wi-Fi or mobile data. Installation took 915,777 ms, the database used 2,110,173,184 bytes, and cold/warm lookup took 42/6 ms. Added private import of per-language Forvo ZIPs and a link to the upstream instructions.
 - Hugging Face hosts the published Shtooka Russian and French packs (5,189 and 14,605 recordings, CC BY 2.0 France). Anonymous complete downloads, SHA-256, HTTP Range and notices passed. The bundled audio catalog pins both immutable revisions. [Hosting inventory](notes/hosting-files.md)

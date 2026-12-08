@@ -423,7 +423,7 @@ Columns: ID, the check (action → expected), category, coverage, the date of th
 | AUD48 | Import the Japanese TAR.XZ via Settings > Audio. Remove or move the picked input. Play the first local recording without network, then pick an alternative and export it to the local Anki test collection. | N | I OfflineAudioDeviceTest, M | |
 | AUD49 | Import a per-language Forvo ZIP and an Android audio export. Confirm a different language and an incorrect reading cannot select an unrelated recording. Try an invalid and a cancelled replacement and verify the prior pack after relaunch. Check missing-file recovery. | N | I OfflineAudioDeviceTest, M | |
 | AUD50 | Move Offline collections below another source. Turn on Offline collections only and check that other sources do not run and system speech remains a fallback. Turn the switch off and check the previous order. | N | U AudioSettingsTest, M | |
-| AUD51 | Install a catalog pack, interrupt and resume a transfer, play it offline and perform a manual update check. Verify the previously installed revision survives a broken or cancelled update. | N | U ResumableDownloadTest, M | |
+| AUD51 | Install a catalog pack, interrupt and resume a transfer, play it offline and perform a manual update check. Verify the previously installed revision survives a broken or cancelled update. | N | U ResumableDownloadTest, I OfflineAudioWorkerTest, M | |
 
 ### REC: sentence audio recording
 

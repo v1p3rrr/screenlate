@@ -1,5 +1,6 @@
 import com.vpr.screenlate.buildlogic.allowReleaseDiagnosticsFromProperty
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
+import com.vpr.screenlate.buildlogic.enableNioDesugaring
 plugins {
     alias(libs.plugins.screenlate.android.library)
     alias(libs.plugins.screenlate.hilt)
@@ -11,6 +12,7 @@ android {
 }
 
 allowReleaseDiagnosticsFromProperty()
+enableNioDesugaring()
 
 dependencies {
     implementation(project(":core:common"))

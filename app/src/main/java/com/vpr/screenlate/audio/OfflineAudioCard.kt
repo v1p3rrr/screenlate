@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.work.WorkInfo
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
 import com.vpr.screenlate.core.common.Language
@@ -162,6 +163,9 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
             error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
             error != null -> R.string.audio_pack_invalid
+            current?.state == WorkInfo.State.FAILED ->
+                if (OfflineAudioWorker.DOWNLOAD_TAG in current?.tags.orEmpty()) R.string.audio_pack_download_error
+                else R.string.audio_pack_invalid
             else -> null
         }
         if (!busy && message != null) Text(stringResource(message), color = MaterialTheme.colorScheme.error)
