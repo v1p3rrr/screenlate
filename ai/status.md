@@ -1,11 +1,17 @@
 # Status
 
+## Sentence audio guide Dev build (2026-12-08)
+
+- Built `testdata/local-research/builds/screenlate-dev-21947ed7-min.apk` from `21947ed7`. R8-minified, ARM64-only, debug-signed, diagnostics enabled, package `com.vpr.screenlate.debug`, version `1.2.0-21947ed7-min`, 34,197,011 bytes. Mapping: `screenlate-dev-21947ed7-min.mapping.prt`.
+- Verified the app and guide activity metadata, ZIP alignment, and the same signer as the previous Dev build. APK SHA-256 `717fabf3594f8cf55129664ade356c126cfd8f50ab70f004d2b107fc9f1435a0`.
+- Standard release vital lint and all 637 Anki and overlay JVM tests passed on the build source.
+
 ## Sentence audio guide and Anki field checks (2026-12-08)
 
 - Implemented the [animated sentence audio guide](plans/2026-12-08-sentence-audio-guide.md) on `codex/sentence-audio-recording`. It opens once after a successful start from Audio or the bubble, and can be reopened from Audio and Hidden features. Eight pages cover setup, capture, Add, video continuation, Refresh, cutting, saving and recovery in 27 locales.
 - Recording start requires the active Anki setup for the initiating language. Setup links open Anki for that language. Running capture can be stopped after a language switch. The popup and Anki settings now gate screenshot actions and defaults on the active template marker.
 - Debug assembly and lint pass, along with 1,123 JVM tests across the four affected modules and all 280 popup page tests. The guide resources have matching keys and format arguments in all 27 locales.
-- The dedicated guide activity opened on an isolated Android 10 x86_64 emulator at 320 dp. The first page, navigation and Skip fit the viewport. The host ran out of memory during the subsequent UI pass, so automatic opening through successful capture, full pager navigation and recording into Anki remain device acceptance items. See REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
+- Verified all eight pages and swipe and button navigation on an isolated Android 10 x86_64 emulator at 320 dp. The guide opened from Audio and Tips & gestures. Done and the standalone activity's Skip returned to Audio. With no configured Anki field, the recording switch was disabled and the setup link opened Anki. Automatic opening through successful capture and the paused-video note export remain device acceptance items. See REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
 
 ## Two-stage cuts, zoom preservation, > 2 s seam collapsing & pinch (`codex/sentence-audio-recording`, 2026-12-08)
 
