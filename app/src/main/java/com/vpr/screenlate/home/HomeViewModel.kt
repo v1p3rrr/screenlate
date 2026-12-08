@@ -306,7 +306,7 @@ class HomeViewModel @Inject constructor(
                 )
             }
             val order = listOf(languages.active) + (languages.turnedOn - languages.active)
-            found += audioFailureCards(audio.recentFailures(), order.map { it to audioSettings.current(it).sources }, languages.several)
+            found += audioFailureCards(audio.recentFailures(), order.map { it to audioSettings.current(it).wordSources() }, languages.several)
             checkWebViewVersion(context)?.let {
                 found += HomeProblem.OutdatedWebView(it)
             }

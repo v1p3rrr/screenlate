@@ -47,18 +47,21 @@ class OfflineAudioWork @Inject constructor(
         jobs.firstOrNull { !it.state.isFinished } ?: jobs.firstOrNull()
     }
 
-    init {
-        scope.launch { runCatching { collections.refresh() } }
-        scope.launch { runCatching { catalog.loadBundled() } }
-    }
 
     private val grantObserver by lazy {
         scope.launch {
             work.collect {
                 lock.withLock {
-                    val active = manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).get()
-                        .filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
                     val recorded = grants.all.mapNotNull { (id, value) -> (value as? String)?.let { id to it } }.toMap()
+                    if (recorded.isEmpty()) return@withLock
+                    val active = try {
+                        manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).get()
+                            .filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        return@withLock
+                    }
                     val inUse = recorded.filterKeys { it in active }.values.toSet()
                     val finished = recorded.filterKeys { it !in active }
                     finished.values.toSet().filterNot { it in inUse }.forEach { uri ->
@@ -70,6 +73,12 @@ class OfflineAudioWork @Inject constructor(
                 }
             }
         }
+    }
+
+    init {
+        observeGrants()
+        scope.launch { runCatching { collections.refresh() } }
+        scope.launch { runCatching { catalog.loadBundled() } }
     }
 
     fun observeGrants() { grantObserver }

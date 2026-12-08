@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Офлайн-аудіо</string>
+    <string name="audio_pack_only">Лише офлайн-колекції</string>
+    <string name="audio_pack_only_hint">Відтворює встановлені записи. Якщо запису немає, слово озвучує система.</string>
+    <string name="audio_pack_import">Імпортувати колекцію</string>
+    <string name="audio_pack_replace">Імпортувати заміну</string>
+    <string name="audio_pack_imported">Імпортовано з файлу · %1$s</string>
+    <string name="audio_pack_missing">Колекція недоступна. Імпортуйте заміну.</string>
+    <string name="audio_pack_importing">Імпорт офлайн-аудіо…</string>
+    <string name="audio_pack_validating">Перевірка аудіоколекції…</string>
+    <string name="audio_pack_progress">%1$s із %2$s</string>
+    <string name="audio_pack_file_error">Не вдалося відкрити файл. Виберіть його ще раз.</string>
+    <string name="audio_pack_wrong_language">Архів містить японські записи. Виберіть японську мову в налаштуваннях аудіо й повторіть імпорт.</string>
+    <string name="audio_pack_storage_error">Звільніть місце й повторіть спробу. Для заміни потрібне місце для обох версій.</string>
+    <string name="audio_pack_invalid">Не вдалося імпортувати колекцію. Перевірте формат або завантажте файл знову.</string>
+    <string name="audio_pack_formats_ja">Виберіть японський TAR.XZ, ZIP Forvo або базу Android (android.db).</string>
+    <string name="audio_pack_formats">Виберіть ZIP Forvo або аудіобазу Android (android.db) для цієї мови.</string>
+    <string name="audio_pack_instructions">Де завантажити архіви</string>
+    <string name="audio_pack_remove_title">Видалити аудіоколекцію?</string>
+    <string name="audio_pack_downloading">Завантаження офлайн-аудіо…</string>
+    <string name="audio_pack_downloaded">Завантажено · %1$s</string>
+    <string name="audio_pack_missing_download">Колекція недоступна. Завантажте її знову.</string>
+    <string name="audio_pack_credits">Ліцензії та автори</string>
+    <string name="audio_pack_check_done">Перевірку оновлень завершено.</string>
+    <string name="audio_pack_check_error">Не вдалося перевірити оновлення. Повторіть спробу з підключенням до інтернету.</string>
+    <string name="audio_pack_download_error">Не вдалося завантажити колекцію. Повторіть спробу.</string>
+    <string name="audio_pack_remove_error">Не вдалося видалити аудіоколекцію.</string>
+</resources>

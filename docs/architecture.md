@@ -168,7 +168,7 @@ The page builds the dictionary markers of an entry (glossary HTML with scoped CS
 
 ### Offline word audio
 
-Audio collections live in private persistent storage. A foreground worker imports a system-picker document or downloads a catalog revision with the shared resumable transfer. A TAR.XZ import feeds recorded clips and source indexes directly into one staged SQLite database. An Android audio export is copied and opened read-only. Catalog downloads additionally verify size and SHA-256. A validated file is promoted by an atomic registry replacement. A cancelled or failed install preserves the active version.
+Audio collections live in private persistent storage. A foreground worker imports a system-picker document or downloads a catalog revision with the shared resumable transfer. A TAR.XZ import feeds recorded clips and source indexes directly into one staged SQLite database. A ZIP import checks the complete archive and indexes recordings by speaker and word. An Android audio export is copied and opened read-only. Catalog downloads additionally verify size and SHA-256. A validated file is promoted by an atomic registry replacement. A cancelled or failed install preserves the active version.
 
 Audio settings combine the language's source order with installed collections. Lookup joins an indexed term to recordings by source and filename, queries metadata before reading a size-bounded selected clip, and passes the materialized cache file to the existing player and Anki export. A damaged installation can be replaced without affecting other collections.
 

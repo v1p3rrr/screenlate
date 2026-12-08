@@ -9,6 +9,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.provider.OpenableColumns
+import android.system.ErrnoException
+import android.system.OsConstants
 import androidx.core.app.NotificationCompat
 import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
@@ -34,6 +36,7 @@ import java.io.FileNotFoundException
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 
 @HiltWorker
@@ -59,7 +62,7 @@ class OfflineAudioWorker @AssistedInject constructor(
             } else {
                 val pack = inputData.getString(PACK)?.let { Json.decodeFromString<CatalogAudioPack>(it) }
                     ?: return@withContext failure(DOWNLOAD_ERROR)
-                if (!pack.valid() || pack.language != language || settings.cachedOfflineMode == true) {
+                if (!pack.valid() || pack.language != language || settings.offlineMode.first()) {
                     return@withContext failure(DOWNLOAD_ERROR)
                 }
                 download(pack)
@@ -71,8 +74,15 @@ class OfflineAudioWorker @AssistedInject constructor(
             failure(WRONG_LANGUAGE)
         } catch (_: OfflineAudioSpaceException) {
             failure(NO_SPACE)
-        } catch (_: FileNotFoundException) {
-            failure(FILE_MISSING)
+        } catch (e: IOException) {
+            val storageFull = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<ErrnoException>()
+                .any { it.errno == OsConstants.ENOSPC || it.errno == OsConstants.EDQUOT }
+            failure(when {
+                storageFull -> NO_SPACE
+                e is FileNotFoundException -> FILE_MISSING
+                uri == null -> DOWNLOAD_ERROR
+                else -> INVALID
+            })
         } catch (_: SecurityException) {
             failure(FILE_MISSING)
         } catch (_: Exception) {

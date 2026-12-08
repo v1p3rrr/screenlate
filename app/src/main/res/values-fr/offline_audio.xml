@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Audio hors ligne</string>
+    <string name="audio_pack_only">Collections hors ligne uniquement</string>
+    <string name="audio_pack_only_hint">Utilise les enregistrements installés. Si un enregistrement manque, la voix du système prend le relais.</string>
+    <string name="audio_pack_import">Importer une collection</string>
+    <string name="audio_pack_replace">Importer un remplacement</string>
+    <string name="audio_pack_imported">Importée depuis un fichier · %1$s</string>
+    <string name="audio_pack_missing">Collection indisponible. Importez un remplacement.</string>
+    <string name="audio_pack_importing">Importation de l’audio hors ligne…</string>
+    <string name="audio_pack_validating">Vérification de la collection audio…</string>
+    <string name="audio_pack_progress">%1$s sur %2$s</string>
+    <string name="audio_pack_file_error">Impossible d’ouvrir le fichier. Sélectionnez-le de nouveau.</string>
+    <string name="audio_pack_wrong_language">Cette archive contient des enregistrements japonais. Sélectionnez le japonais dans les paramètres audio, puis réessayez.</string>
+    <string name="audio_pack_storage_error">Libérez de l’espace et réessayez. Le remplacement nécessite de la place pour les deux versions.</string>
+    <string name="audio_pack_invalid">Impossible d’importer la collection. Vérifiez le format ou téléchargez de nouveau le fichier.</string>
+    <string name="audio_pack_formats_ja">Choisissez une archive japonaise TAR.XZ, un ZIP Forvo ou une base Android (android.db).</string>
+    <string name="audio_pack_formats">Choisissez un ZIP Forvo ou une base audio Android (android.db) pour cette langue.</string>
+    <string name="audio_pack_instructions">Où télécharger les archives</string>
+    <string name="audio_pack_remove_title">Supprimer la collection audio ?</string>
+    <string name="audio_pack_downloading">Téléchargement de l’audio hors ligne…</string>
+    <string name="audio_pack_downloaded">Téléchargée · %1$s</string>
+    <string name="audio_pack_missing_download">Collection indisponible. Téléchargez-la de nouveau.</string>
+    <string name="audio_pack_credits">Licences et crédits</string>
+    <string name="audio_pack_check_done">Vérification des mises à jour terminée.</string>
+    <string name="audio_pack_check_error">Impossible de vérifier les mises à jour. Réessayez avec une connexion Internet.</string>
+    <string name="audio_pack_download_error">Impossible de télécharger la collection. Réessayez.</string>
+    <string name="audio_pack_remove_error">Impossible de supprimer la collection audio.</string>
+</resources>

@@ -71,10 +71,10 @@ Keep a verified private copy of the files Screenlate depends on, publish approve
 
 | Topic | Decision |
 |---|---|
-| Input files | Import the original Japanese Local Audio TAR.XZ directly. Support Android exports for the language selected in Audio settings. |
+| Input files | Import the original Japanese Local Audio TAR.XZ directly. Support language-specific Forvo ZIPs and Android exports for the language selected in Audio settings. |
 | Source order | The first installed collection adds a reorderable source at the top. Keep the alternative source recordings available in the clip menu. |
 | Local-only switch | Store it per language. Use the installed collections first, with system speech as fallback. Restore the configured order when the switch is off. |
-| Placement | Put collection management below the source list. Offer the upstream download instructions for the full Japanese archive. |
+| Placement | Put collection management below the source list. Offer the upstream download instructions for the full Japanese archive and the per-language Forvo ZIPs. |
 | Catalog | Host substantial collections with verified redistribution rights on Hugging Face. Offer install and manual update in the language's Audio settings. A fuller compatible external collection can have an upstream guide. |
 
 ### Import compatibility and package format
@@ -165,3 +165,7 @@ Keep a verified private copy of the files Screenlate depends on, publish approve
 - 2026-12-08. The owner confirmed a per-language audio catalog for complete and useful redistributable collections hosted on Hugging Face. Offer an upstream download guide when it has a fuller compatible archive. A collection fully mirrored by Screenlate needs no duplicate download guide.
 
 - 2026-12-08. First standards and specification reviews confirmed a document permission cleanup race, an API 24 notification crash, a missing popup audio action after restart, stale network selections in local-only mode, an unhandled registry removal error, misleading fallback messages, and revision mismatches in catalog repair and attribution. Added fixes and regression coverage before the follow-up review.
+
+- 2026-12-08. The second standards and specification reviews confirmed closure of the previous findings. Follow-up fixes bound recursive TAR metadata, validate that an audio sample can be read before replacing a pack, and await the persisted Forced Offline Mode preference before catalog and download requests. Storage exhaustion in the copy path now reports a disk space error. The full Japanese archive passed on API 30 without network.
+
+- 2026-12-08. The owner additionally confirmed direct import of the upstream per-language Forvo ZIPs and a link to their download instructions. ZIPs keep the language selected in Audio settings and are handled as private file imports.

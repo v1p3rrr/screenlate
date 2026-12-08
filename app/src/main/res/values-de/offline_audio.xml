@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Offline-Audio</string>
+    <string name="audio_pack_only">Nur Offline-Sammlungen</string>
+    <string name="audio_pack_only_hint">Spielt installierte Aufnahmen ab. Fehlt eine Aufnahme, liest die Systemstimme vor.</string>
+    <string name="audio_pack_import">Sammlung importieren</string>
+    <string name="audio_pack_replace">Ersatz importieren</string>
+    <string name="audio_pack_imported">Aus Datei importiert · %1$s</string>
+    <string name="audio_pack_missing">Sammlung nicht verfügbar. Importiere einen Ersatz.</string>
+    <string name="audio_pack_importing">Offline-Audio wird importiert…</string>
+    <string name="audio_pack_validating">Audiosammlung wird geprüft…</string>
+    <string name="audio_pack_progress">%1$s von %2$s</string>
+    <string name="audio_pack_file_error">Datei konnte nicht geöffnet werden. Wähle sie erneut aus.</string>
+    <string name="audio_pack_wrong_language">Dieses Archiv enthält japanische Aufnahmen. Wähle Japanisch in den Audioeinstellungen und importiere erneut.</string>
+    <string name="audio_pack_storage_error">Gib Speicherplatz frei und versuche es erneut. Beim Ersetzen brauchen beide Versionen Platz.</string>
+    <string name="audio_pack_invalid">Import fehlgeschlagen. Prüfe das Dateiformat oder lade die Datei erneut herunter.</string>
+    <string name="audio_pack_formats_ja">Wähle ein japanisches TAR.XZ, ein Forvo-ZIP oder eine Android-Datenbank (android.db).</string>
+    <string name="audio_pack_formats">Wähle für diese Sprache ein Forvo-ZIP oder eine Android-Audiodatenbank (android.db).</string>
+    <string name="audio_pack_instructions">Download-Anleitung für Archive</string>
+    <string name="audio_pack_remove_title">Audiosammlung entfernen?</string>
+    <string name="audio_pack_downloading">Offline-Audio wird heruntergeladen…</string>
+    <string name="audio_pack_downloaded">Heruntergeladen · %1$s</string>
+    <string name="audio_pack_missing_download">Sammlung nicht verfügbar. Lade sie erneut herunter.</string>
+    <string name="audio_pack_credits">Lizenzen und Mitwirkende</string>
+    <string name="audio_pack_check_done">Updateprüfung abgeschlossen.</string>
+    <string name="audio_pack_check_error">Updates konnten nicht geprüft werden. Versuche es mit Internetverbindung erneut.</string>
+    <string name="audio_pack_download_error">Download fehlgeschlagen. Versuche es erneut.</string>
+    <string name="audio_pack_remove_error">Audiosammlung konnte nicht entfernt werden.</string>
+</resources>

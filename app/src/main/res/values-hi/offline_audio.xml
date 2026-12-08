@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">ऑफ़लाइन ऑडियो</string>
+    <string name="audio_pack_only">सिर्फ़ ऑफ़लाइन संग्रह</string>
+    <string name="audio_pack_only_hint">इंस्टॉल की गई रिकॉर्डिंग चलाता है। रिकॉर्डिंग न मिलने पर सिस्टम की आवाज़ शब्द पढ़ती है।</string>
+    <string name="audio_pack_import">संग्रह इंपोर्ट करें</string>
+    <string name="audio_pack_replace">बदली हुई फ़ाइल इंपोर्ट करें</string>
+    <string name="audio_pack_imported">फ़ाइल से इंपोर्ट किया गया · %1$s</string>
+    <string name="audio_pack_missing">संग्रह उपलब्ध नहीं है। उसकी जगह दूसरी फ़ाइल इंपोर्ट करें।</string>
+    <string name="audio_pack_importing">ऑफ़लाइन ऑडियो इंपोर्ट हो रहा है…</string>
+    <string name="audio_pack_validating">ऑडियो संग्रह की जाँच हो रही है…</string>
+    <string name="audio_pack_progress">%2$s में से %1$s</string>
+    <string name="audio_pack_file_error">फ़ाइल नहीं खुल सकी। उसे दोबारा चुनें।</string>
+    <string name="audio_pack_wrong_language">इस आर्काइव में जापानी रिकॉर्डिंग हैं। ऑडियो सेटिंग में जापानी चुनें और दोबारा इंपोर्ट करें।</string>
+    <string name="audio_pack_storage_error">स्टोरेज खाली करें और फिर कोशिश करें। बदलते समय दोनों संस्करणों के लिए जगह चाहिए।</string>
+    <string name="audio_pack_invalid">संग्रह इंपोर्ट नहीं हो सका। फ़ाइल का फ़ॉर्मैट जाँचें या उसे फिर से डाउनलोड करें।</string>
+    <string name="audio_pack_formats_ja">जापानी TAR.XZ, Forvo ZIP या Android डेटाबेस (android.db) चुनें।</string>
+    <string name="audio_pack_formats">इस भाषा का Forvo ZIP या Android ऑडियो डेटाबेस (android.db) चुनें।</string>
+    <string name="audio_pack_instructions">आर्काइव डाउनलोड करने के निर्देश</string>
+    <string name="audio_pack_remove_title">ऑडियो संग्रह हटाएँ?</string>
+    <string name="audio_pack_downloading">ऑफ़लाइन ऑडियो डाउनलोड हो रहा है…</string>
+    <string name="audio_pack_downloaded">डाउनलोड किया गया · %1$s</string>
+    <string name="audio_pack_missing_download">संग्रह उपलब्ध नहीं है। फिर से डाउनलोड करें।</string>
+    <string name="audio_pack_credits">लाइसेंस और श्रेय</string>
+    <string name="audio_pack_check_done">अपडेट की जाँच पूरी हुई।</string>
+    <string name="audio_pack_check_error">अपडेट की जाँच नहीं हो सकी। इंटरनेट से जुड़कर फिर कोशिश करें।</string>
+    <string name="audio_pack_download_error">संग्रह डाउनलोड नहीं हो सका। फिर कोशिश करें।</string>
+    <string name="audio_pack_remove_error">ऑडियो संग्रह हटाया नहीं जा सका।</string>
+</resources>

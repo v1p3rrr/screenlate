@@ -14,6 +14,8 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
+import java.util.zip.CRC32
+import java.util.zip.ZipFile
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -21,6 +23,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.DecodeSequenceMode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeToSequence
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
 import org.tukaani.xz.XZInputStream
 
@@ -47,12 +50,19 @@ object OfflineAudioImport {
             read += count
         }
         buffered.reset()
-        val archive = read >= 6 && header.copyOf(6).contentEquals(XZ_MAGIC)
+        val tarXz = read >= 6 && header.copyOf(6).contentEquals(XZ_MAGIC)
+        val zip = read >= 4 && header.copyOf(4).contentEquals(ZIP_MAGIC)
         val sqlite = read == 16 && header.decodeToString() == "SQLite format 3\u0000"
-        if (!archive && !sqlite) throw InvalidOfflineAudioException()
-        if (archive && language != Language.JAPANESE) throw OfflineAudioLanguageException()
+        if (!tarXz && !zip && !sqlite) throw InvalidOfflineAudioException()
+        if (tarXz && language != Language.JAPANESE) throw OfflineAudioLanguageException()
 
-        val estimate = size?.takeIf { it in 1..MAX_INPUT_BYTES }?.let { if (archive) it + it / 3 else it }
+        val estimate = size?.takeIf { it in 1..MAX_INPUT_BYTES }?.let {
+            when {
+                zip -> it * 2
+                tarXz -> it + it / 3
+                else -> it
+            }
+        }
         if (size != null && size > MAX_INPUT_BYTES) throw InvalidOfflineAudioException()
         if (estimate != null && target.parentFile!!.usableSpace < estimate) throw OfflineAudioSpaceException()
         var publishedAt = -REPORT_BYTES
@@ -66,10 +76,10 @@ object OfflineAudioImport {
             }
         }
         try {
-            if (archive) {
-                convertArchive(stream, target, job::ensureActive)
-            } else {
-                FileOutputStream(target).use { stream.copyTo(it, 128 * 1024) }
+            when {
+                tarXz -> convertArchive(stream, target, job::ensureActive)
+                zip -> convertZip(stream, target, job::ensureActive)
+                else -> FileOutputStream(target).use { stream.copyTo(it, 128 * 1024) }
             }
         } catch (_: SQLiteFullException) {
             throw OfflineAudioSpaceException()
@@ -84,7 +94,7 @@ object OfflineAudioImport {
                     override fun onRead(total: Long) = checkActive()
                 }
                 AudioTarInput(expanded).use { tar ->
-                    JapaneseAudioArchive(target).use { writer ->
+                    LocalAudioArchive(target).use { writer ->
                         val indexes = mutableSetOf<String>()
                         var count = 0
                         while (true) {
@@ -94,12 +104,12 @@ object OfflineAudioImport {
                             if (!entry.isFile || entry.isLink || entry.isSymbolicLink) continue
                             val path = entry.name.removePrefix("./").removePrefix("user_files/")
                             if (path.length > 512 || path.split('/').any { it == ".." || it.isEmpty() }) continue
-                            val index = path in JapaneseAudioArchive.indexPaths
+                            val index = path in LocalAudioArchive.indexPaths
                             if (index) {
                                 if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(path)) invalidArchive()
                                 writer.index(path, AudioIndexInput(tar), checkActive)
                             } else if (entry.size in 1..MAX_CLIP_BYTES) {
-                                val media = JapaneseAudioArchive.media(path) ?: continue
+                                val media = LocalAudioArchive.media(path) ?: continue
                                 val data = tar.readBytes()
                                 if (data.size.toLong() != entry.size) invalidArchive()
                                 writer.clip(media.first, media.second, data)
@@ -124,6 +134,56 @@ object OfflineAudioImport {
         }
     }
 
+    private fun convertZip(input: InputStream, target: File, checkActive: () -> Unit) {
+        // ZipFile checks the central directory so a partial file cannot replace an installed collection.
+        val archive = File(target.path + ".zip")
+        try {
+            FileOutputStream(archive).use { input.copyTo(it, 128 * 1024) }
+            ZipFile(archive).use { zip ->
+                if (zip.size() > MAX_ENTRIES) invalidArchive()
+                LocalAudioArchive(target).use { writer ->
+                    val entries = zip.entries()
+                    var expanded = 0L
+                    while (entries.hasMoreElements()) {
+                        checkActive()
+                        val entry = entries.nextElement()
+                        if (entry.isDirectory) continue
+                        val path = forvoZipPath(entry.name) ?: continue
+                        if (entry.size !in 1..MAX_CLIP_BYTES) invalidArchive()
+                        expanded += entry.size
+                        if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
+                        val data = zip.getInputStream(entry).use { bytes ->
+                            object : LimitedAudioInput(bytes, entry.size) {
+                                override fun onRead(total: Long) = checkActive()
+                            }.readBytes()
+                        }
+                        val crc = CRC32().apply { update(data) }.value
+                        if (entry.size != data.size.toLong() || entry.crc != crc) invalidArchive()
+                        writer.clip("forvo", path, data)
+                    }
+                    checkActive()
+                    writer.finish(withJapaneseIndexes = false)
+                }
+            }
+        } catch (e: IllegalArgumentException) {
+            throw InvalidOfflineAudioException(e)
+        } finally {
+            archive.delete()
+        }
+    }
+
+    private fun forvoZipPath(name: String): String? {
+        val path = name.replace('\\', '/').removePrefix("./")
+        if (path.length > 512) return null
+        val parts = path.split('/')
+        if (parts.size < 2 || parts.any { it.isEmpty() || it.startsWith('.') || it == "__MACOSX" }) return null
+        val extension = parts.last().substringAfterLast('.', "").lowercase()
+        if (extension !in FORVO_EXTENSIONS) return null
+        return parts.joinToString("/")
+    }
+
+    private val FORVO_EXTENSIONS = setOf("opus", "ogg", "oga", "mp3", "wav", "flac", "m4a")
+    private val ZIP_MAGIC = byteArrayOf(0x50, 0x4b, 3, 4)
     private val XZ_MAGIC = byteArrayOf(0xfd.toByte(), 0x37, 0x7a, 0x58, 0x5a, 0)
     private const val REPORT_BYTES = 2L * 1024 * 1024
     private const val MAX_INPUT_BYTES = 16L * 1024 * 1024 * 1024
@@ -157,10 +217,24 @@ private abstract class LimitedAudioInput(input: InputStream, private val limit: 
 }
 
 private class AudioTarInput(input: InputStream) : TarArchiveInputStream(input, "UTF-8") {
+    private var headerDepth = 0
+
+    override fun getNextEntry(): TarArchiveEntry? {
+        headerDepth++
+        try {
+            if (headerDepth > 16) invalidArchive()
+            return super.getNextEntry()
+        } finally {
+            headerDepth--
+        }
+    }
+
     override fun readRecord(): ByteArray? {
         val record = super.readRecord() ?: return null
         // Commons Compress reads GNU long names and PAX records before the next ordinary entry becomes visible.
-        if (record[156].toInt().toChar() in "LKxg") {
+        val type = record[156].toInt().toChar()
+        if (type == 'S') invalidArchive()
+        if (type in "LKxg") {
             val size = String(record, 124, 12, Charsets.US_ASCII).trim(' ', '\u0000').toLongOrNull(8)
             if (size == null || size !in 0..65_536) invalidArchive()
         }
@@ -206,8 +280,8 @@ private class AudioIndexInput(input: InputStream) : FilterInputStream(input) {
 
 private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
 
-/** Purely local conversion of the Japanese collection's four source layouts. */
-private class JapaneseAudioArchive(file: File) : AutoCloseable {
+/** SQLite writer for the Japanese collection's indexes and individual Forvo recordings. */
+private class LocalAudioArchive(file: File) : AutoCloseable {
     private val db = SQLiteDatabase.openOrCreateDatabase(file, null)
     private val insertClip: SQLiteStatement
     private val insertEntry: SQLiteStatement
@@ -379,8 +453,15 @@ private class JapaneseAudioArchive(file: File) : AutoCloseable {
         insertEntry.executeInsert()
     }
 
-    fun finish() {
+    fun finish(withJapaneseIndexes: Boolean = true) {
         if (clips == 0) invalidArchive()
+        db.execSQL("CREATE INDEX terms ON entries(expression, reading)")
+        db.execSQL("CREATE UNIQUE INDEX media ON android(file, source)")
+        if (withJapaneseIndexes) finishJapaneseIndexes()
+        db.setTransactionSuccessful()
+    }
+
+    private fun finishJapaneseIndexes() {
         db.execSQL(
             """
             UPDATE entries SET reading = (SELECT reading FROM media_info
@@ -390,8 +471,6 @@ private class JapaneseAudioArchive(file: File) : AutoCloseable {
             WHERE source IN ('jpod', 'shinmeikai8')
             """.trimIndent(),
         )
-        db.execSQL("CREATE INDEX terms ON entries(expression, reading)")
-        db.execSQL("CREATE INDEX media ON android(file, source)")
         db.execSQL("CREATE INDEX alias_group ON aliases(group_id)")
         // INSERT ... SELECT reads the original entries as one snapshot; aliases cannot propagate to another group.
         db.execSQL(
@@ -408,7 +487,6 @@ private class JapaneseAudioArchive(file: File) : AutoCloseable {
               )
             """.trimIndent(),
         )
-        db.setTransactionSuccessful()
     }
 
     override fun close() {

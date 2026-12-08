@@ -76,6 +76,8 @@ Sources are PaddlePaddle's ONNX repositories on Hugging Face at the commits `pad
 |---|---|---|---|---|---|---|
 | Word audio packs from Wiktionary recordings, one per language | Wiktionary's recordings on Wikimedia Commons; license unknown (not in the sources) | unknown; request 52 puts word audio on the phone at several GB, more with more languages | None | An offline audio source downloaded in the app, beside the collection a user imports (Local Audio's export for phones) | Not built; not approved | Languages plan, row "Audio collections" (request 52); Backlog item "Word audio on the phone" |
 | Word audio packs from Lingua Libre, one per language | Lingua Libre recordings; license unknown (not in the sources) | unknown | None | As above | Not built; not approved | As above |
+| Shtooka Russian word audio, revision 1 | Shtooka rus-balm-voc. CC BY 2.0 France | 44,433,408 B | dfa34fe6bf0c891dbdb619c0b35c078e79e693a7b6b4e6b627f53edaf12871fe | 5,189 recordings with per-recording attribution | Published and anonymously verified with SHA-256 and HTTP Range | [Hugging Face data revision](https://huggingface.co/datasets/vprlol/screenlate-dictionaries/tree/ce6ef684a936a23a172c122c08ff1dbb2a16cea7/audio) |
+| Shtooka French word audio, revision 1 | Shtooka fra-balm-voc. CC BY 2.0 France | 129,708,032 B | e7504d0deb382c4458ffcfc16656b2afc3f07e1184d3d14963d8bef3862c81ea | 14,605 recordings with per-recording attribution | Published and anonymously verified with SHA-256 and HTTP Range | [Hugging Face data revision](https://huggingface.co/datasets/vprlol/screenlate-dictionaries/tree/03a16987ebbcb9f1b4334f6b1b0f72a78b2367e6/audio) |
 
 ## Other
 

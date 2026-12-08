@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">離線音訊</string>
+    <string name="audio_pack_only">只使用離線錄音庫</string>
+    <string name="audio_pack_only_hint">播放已安裝的錄音。沒有錄音時使用系統語音朗讀。</string>
+    <string name="audio_pack_import">匯入錄音庫</string>
+    <string name="audio_pack_replace">匯入替換檔案</string>
+    <string name="audio_pack_imported">已從檔案匯入 · %1$s</string>
+    <string name="audio_pack_missing">錄音庫無法使用。請匯入替換檔案。</string>
+    <string name="audio_pack_importing">正在匯入離線音訊…</string>
+    <string name="audio_pack_validating">正在檢查錄音庫…</string>
+    <string name="audio_pack_progress">%1$s / %2$s</string>
+    <string name="audio_pack_file_error">無法開啟檔案。請重新選取。</string>
+    <string name="audio_pack_wrong_language">此壓縮檔包含日文錄音。請在音訊設定中選擇日文，再重新匯入。</string>
+    <string name="audio_pack_storage_error">請釋出儲存空間後再試。替換時需要同時存放兩個版本。</string>
+    <string name="audio_pack_invalid">無法匯入錄音庫。請檢查檔案格式或重新下載。</string>
+    <string name="audio_pack_formats_ja">請選取日文 TAR.XZ、Forvo ZIP 或 Android 資料庫（android.db）。</string>
+    <string name="audio_pack_formats">請選取此語言的 Forvo ZIP 或 Android 音訊資料庫（android.db）。</string>
+    <string name="audio_pack_instructions">壓縮檔下載說明</string>
+    <string name="audio_pack_remove_title">移除錄音庫？</string>
+    <string name="audio_pack_downloading">正在下載離線音訊…</string>
+    <string name="audio_pack_downloaded">已下載 · %1$s</string>
+    <string name="audio_pack_missing_download">錄音庫無法使用。請重新下載。</string>
+    <string name="audio_pack_credits">授權與致謝</string>
+    <string name="audio_pack_check_done">已完成更新檢查。</string>
+    <string name="audio_pack_check_error">無法檢查更新。請連線後再試。</string>
+    <string name="audio_pack_download_error">無法下載錄音庫。請再試一次。</string>
+    <string name="audio_pack_remove_error">無法移除錄音庫。</string>
+</resources>

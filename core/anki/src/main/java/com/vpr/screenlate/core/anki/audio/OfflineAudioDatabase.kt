@@ -2,10 +2,14 @@ package com.vpr.screenlate.core.anki.audio
 
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
+import android.media.MediaExtractor
+import android.media.MediaFormat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import java.io.File
+import java.io.FileInputStream
 import java.io.IOException
+import java.nio.ByteBuffer
 
 /** An indexed Local Audio Android export, also used as the payload of hosted collections. */
 internal class OfflineAudioDatabase(file: File) : AutoCloseable {
@@ -17,7 +21,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
 
     data class Match(val rowId: Long, val source: String, val label: String, val rank: Int)
 
-    fun validate() {
+    fun validate(probe: (ByteArray) -> Boolean) {
         requireTable("entries", setOf("id", "expression", "reading", "file", "source", "speaker", "display"))
         requireTable("android", setOf("id", "file", "source", "data"))
         requireIndex("entries", listOf("expression"))
@@ -25,15 +29,18 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         database.rawQuery("PRAGMA quick_check(1)", null).use {
             if (!it.moveToFirst() || it.getString(0) != "ok") invalid()
         }
-        database.rawQuery(
+        val ids = database.rawQuery(
             """
-            SELECT 1 FROM entries AS e CROSS JOIN android AS a
+            SELECT DISTINCT a.id FROM entries AS e CROSS JOIN android AS a
             ON a.file = e.file AND a.source = e.source
             WHERE typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
-            LIMIT 1
+            LIMIT $VALIDATION_CLIPS
             """.trimIndent(),
             null,
-        ).use { if (!it.moveToFirst()) invalid() }
+        ).use { cursor ->
+            buildList { while (cursor.moveToNext()) add(cursor.getLong(0)) }
+        }
+        if (ids.none { id -> bytes(id)?.let(probe) == true }) invalid()
     }
 
     fun validateRelease(language: Language, revision: Long) {
@@ -133,6 +140,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
 
     private companion object {
         const val MAX_RESULTS = 32
+        const val VALIDATION_CLIPS = 32
         // Keep a selected recording, including the row overhead, within a legacy Android CursorWindow.
         const val MAX_CLIP_BYTES = 1_048_576
     }
@@ -140,13 +148,36 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
 
 internal class InvalidOfflineAudioException(cause: Throwable? = null) : IOException("Invalid offline audio pack", cause)
 
-internal fun validateOfflineAudio(file: File, language: Language, release: OfflineAudioRelease?) {
+internal fun validateOfflineAudio(
+    file: File,
+    language: Language,
+    release: OfflineAudioRelease?,
+    probe: (ByteArray) -> Boolean,
+) {
     try {
         OfflineAudioDatabase(file).use { database ->
-            database.validate()
+            database.validate(probe)
             release?.let { database.validateRelease(language, it.revision) }
         }
     } catch (e: SQLiteException) {
         throw InvalidOfflineAudioException(e)
+    }
+}
+
+internal fun playableAudioFile(file: File): Boolean {
+    val extractor = MediaExtractor()
+    try {
+        FileInputStream(file).use { extractor.setDataSource(it.fd) }
+        val track = (0 until extractor.trackCount).firstOrNull {
+            extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
+        } ?: return false
+        extractor.selectTrack(track)
+        return extractor.readSampleData(ByteBuffer.allocateDirect(file.length().toInt()), 0) > 0
+    } catch (_: IOException) {
+        return false
+    } catch (_: RuntimeException) {
+        return false
+    } finally {
+        extractor.release()
     }
 }

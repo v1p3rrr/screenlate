@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">آف لائن آڈیو</string>
+    <string name="audio_pack_only">صرف آف لائن مجموعے</string>
+    <string name="audio_pack_only_hint">انسٹال شدہ ریکارڈنگ استعمال ہوتی ہیں۔ ریکارڈنگ نہ ہو تو سسٹم لفظ پڑھتا ہے۔</string>
+    <string name="audio_pack_import">مجموعہ درآمد کریں</string>
+    <string name="audio_pack_replace">متبادل فائل درآمد کریں</string>
+    <string name="audio_pack_imported">فائل سے درآمد کیا گیا · %1$s</string>
+    <string name="audio_pack_missing">مجموعہ دستیاب نہیں۔ متبادل فائل درآمد کریں۔</string>
+    <string name="audio_pack_importing">آف لائن آڈیو درآمد ہو رہا ہے…</string>
+    <string name="audio_pack_validating">آڈیو مجموعے کی جانچ ہو رہی ہے…</string>
+    <string name="audio_pack_progress">%2$s میں سے %1$s</string>
+    <string name="audio_pack_file_error">فائل نہیں کھل سکی۔ اسے دوبارہ منتخب کریں۔</string>
+    <string name="audio_pack_wrong_language">اس آرکائیو میں جاپانی ریکارڈنگ ہیں۔ آڈیو ترتیبات میں جاپانی منتخب کر کے دوبارہ درآمد کریں۔</string>
+    <string name="audio_pack_storage_error">جگہ خالی کر کے دوبارہ کوشش کریں۔ متبادل کے لیے دونوں نسخوں کی جگہ چاہیے۔</string>
+    <string name="audio_pack_invalid">مجموعہ درآمد نہیں ہو سکا۔ فائل کی ساخت دیکھیں یا اسے دوبارہ ڈاؤن لوڈ کریں۔</string>
+    <string name="audio_pack_formats_ja">جاپانی TAR.XZ، Forvo ZIP یا Android ڈیٹابیس (android.db) منتخب کریں۔</string>
+    <string name="audio_pack_formats">اس زبان کے لیے Forvo ZIP یا Android آڈیو ڈیٹابیس (android.db) منتخب کریں۔</string>
+    <string name="audio_pack_instructions">آرکائیو ڈاؤن لوڈ کرنے کی ہدایات</string>
+    <string name="audio_pack_remove_title">آڈیو مجموعہ ہٹا دیں؟</string>
+    <string name="audio_pack_downloading">آف لائن آڈیو ڈاؤن لوڈ ہو رہا ہے…</string>
+    <string name="audio_pack_downloaded">ڈاؤن لوڈ کیا گیا · %1$s</string>
+    <string name="audio_pack_missing_download">مجموعہ دستیاب نہیں۔ دوبارہ ڈاؤن لوڈ کریں۔</string>
+    <string name="audio_pack_credits">لائسنس اور کریڈٹ</string>
+    <string name="audio_pack_check_done">اپ ڈیٹس کی جانچ مکمل ہو گئی۔</string>
+    <string name="audio_pack_check_error">اپ ڈیٹس کی جانچ نہیں ہو سکی۔ انٹرنیٹ سے جڑ کر دوبارہ کوشش کریں۔</string>
+    <string name="audio_pack_download_error">مجموعہ ڈاؤن لوڈ نہیں ہو سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="audio_pack_remove_error">آڈیو مجموعہ نہیں ہٹایا جا سکا۔</string>
+</resources>

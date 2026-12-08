@@ -111,16 +111,25 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
             val generation = operationId.toString()
             val stage = File(root, "$generation.partial")
             val file = databaseFile(generation)
+            val probe = File(root, "$generation.probe")
+            val job = currentCoroutineContext()
             try {
                 build(stage)
-                currentCoroutineContext().ensureActive()
-                validateOfflineAudio(stage, language, release)
-                currentCoroutineContext().ensureActive()
+                job.ensureActive()
+                validateOfflineAudio(stage, language, release) { data ->
+                    job.ensureActive()
+                    if (offlineAudioExtension(data) == null) {
+                        false
+                    } else {
+                        probe.writeBytes(data)
+                        playableAudioFile(probe)
+                    }
+                }
+                job.ensureActive()
                 FileOutputStream(stage, true).use { it.fd.sync() }
                 val collection = OfflineAudioCollection(
                     id, name.take(120), language, stage.length(), generation, release,
                 )
-                val job = currentCoroutineContext()
                 synchronized(lock) {
                     job.ensureActive()
                     rename(stage, file)
@@ -132,6 +141,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
                     prior?.let { databaseFile(it.generation).delete() }
                 }
             } finally {
+                probe.delete()
                 stage.delete()
                 File(root, "$generation.partial-journal").delete()
                 synchronized(lock) {
@@ -191,6 +201,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
             val partial = File.createTempFile("clip-", ".partial", cache)
             try {
                 partial.writeBytes(data)
+                if (!playableAudioFile(partial)) return null
                 rename(partial, file)
             } finally {
                 partial.delete()

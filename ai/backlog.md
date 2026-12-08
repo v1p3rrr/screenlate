@@ -38,6 +38,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.1.2. Offline Word Audio Collections / Packs on Device
 * **Primary authority:** [2026-10-10-languages-implementation.md (Request 52)](plans/2026-10-10-languages-implementation.md#L474), [hosting-files.md](notes/hosting-files.md#L70-L76), [status.md](status.md#L2912).
 * **Concept:** Complete offline word pronunciation without requiring network requests or robotic system Text-to-Speech (TTS).
+* **Implementation (2026-12-08, codex/offline-word-audio):** Direct Japanese TAR.XZ and per-language Forvo ZIP imports, Android export import, per-language source ordering and local-only mode, and two pinned downloadable collections. Additional published languages depend on licensing and coverage. [Plan](plans/2026-12-05-download-hosting-and-offline-audio.md#4-offline-word-audio)
 * **Architecture:**
   - Enable downloading and importing offline pronunciation packs (Wiktionary Commons / Lingua Libre recordings, several gigabytes per language pack).
   - Import a user-selected file by copying it to app-private storage. The installed collection has no dependency on a shared folder.

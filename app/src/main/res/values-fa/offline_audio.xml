@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">صدای آفلاین</string>
+    <string name="audio_pack_only">فقط مجموعه‌های آفلاین</string>
+    <string name="audio_pack_only_hint">از ضبط‌های نصب‌شده استفاده می‌کند. اگر ضبطی پیدا نشود، صدای سیستم واژه را می‌خواند.</string>
+    <string name="audio_pack_import">وارد کردن مجموعه</string>
+    <string name="audio_pack_replace">وارد کردن فایل جایگزین</string>
+    <string name="audio_pack_imported">واردشده از فایل · %1$s</string>
+    <string name="audio_pack_missing">مجموعه در دسترس نیست. فایل جایگزین را وارد کنید.</string>
+    <string name="audio_pack_importing">در حال وارد کردن صدای آفلاین…</string>
+    <string name="audio_pack_validating">در حال بررسی مجموعهٔ صوتی…</string>
+    <string name="audio_pack_progress">%1$s از %2$s</string>
+    <string name="audio_pack_file_error">فایل باز نشد. دوباره آن را انتخاب کنید.</string>
+    <string name="audio_pack_wrong_language">این بایگانی شامل ضبط‌های ژاپنی است. در تنظیمات صدا زبان ژاپنی را انتخاب و دوباره وارد کنید.</string>
+    <string name="audio_pack_storage_error">فضا آزاد کنید و دوباره تلاش کنید. برای جایگزینی باید برای هر دو نسخه فضا باشد.</string>
+    <string name="audio_pack_invalid">مجموعه وارد نشد. قالب فایل را بررسی کنید یا آن را دوباره بارگیری کنید.</string>
+    <string name="audio_pack_formats_ja">بایگانی ژاپنی TAR.XZ، فایل ZIP فورْوو یا پایگاه دادهٔ Android ‏(android.db) را انتخاب کنید.</string>
+    <string name="audio_pack_formats">برای این زبان، ZIP فورْوو یا پایگاه دادهٔ صوتی Android ‏(android.db) را انتخاب کنید.</string>
+    <string name="audio_pack_instructions">راهنمای بارگیری بایگانی‌ها</string>
+    <string name="audio_pack_remove_title">مجموعهٔ صوتی حذف شود؟</string>
+    <string name="audio_pack_downloading">در حال بارگیری صدای آفلاین…</string>
+    <string name="audio_pack_downloaded">بارگیری‌شده · %1$s</string>
+    <string name="audio_pack_missing_download">مجموعه در دسترس نیست. دوباره آن را بارگیری کنید.</string>
+    <string name="audio_pack_credits">مجوزها و پدیدآورندگان</string>
+    <string name="audio_pack_check_done">بررسی به‌روزرسانی‌ها پایان یافت.</string>
+    <string name="audio_pack_check_error">بررسی به‌روزرسانی‌ها انجام نشد. پس از اتصال به اینترنت دوباره تلاش کنید.</string>
+    <string name="audio_pack_download_error">مجموعه بارگیری نشد. دوباره تلاش کنید.</string>
+    <string name="audio_pack_remove_error">مجموعهٔ صوتی حذف نشد.</string>
+</resources>

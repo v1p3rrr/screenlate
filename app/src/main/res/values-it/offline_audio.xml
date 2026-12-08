@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Audio offline</string>
+    <string name="audio_pack_only">Solo raccolte offline</string>
+    <string name="audio_pack_only_hint">Usa le registrazioni installate. Se ne manca una, ricorre alla voce di sistema.</string>
+    <string name="audio_pack_import">Importa raccolta</string>
+    <string name="audio_pack_replace">Importa sostituzione</string>
+    <string name="audio_pack_imported">Importata da file · %1$s</string>
+    <string name="audio_pack_missing">Raccolta non disponibile. Importa una sostituzione.</string>
+    <string name="audio_pack_importing">Importazione audio offline…</string>
+    <string name="audio_pack_validating">Verifica della raccolta audio…</string>
+    <string name="audio_pack_progress">%1$s di %2$s</string>
+    <string name="audio_pack_file_error">Impossibile aprire il file. Selezionalo di nuovo.</string>
+    <string name="audio_pack_wrong_language">Questo archivio contiene audio giapponese. Seleziona il giapponese nelle impostazioni audio e riprova.</string>
+    <string name="audio_pack_storage_error">Libera spazio e riprova. Per una sostituzione serve spazio per entrambe le versioni.</string>
+    <string name="audio_pack_invalid">Impossibile importare la raccolta. Verifica il formato o scarica nuovamente il file.</string>
+    <string name="audio_pack_formats_ja">Scegli un TAR.XZ giapponese, uno ZIP Forvo o una banca dati Android (android.db).</string>
+    <string name="audio_pack_formats">Scegli uno ZIP Forvo o una banca dati audio Android (android.db) per questa lingua.</string>
+    <string name="audio_pack_instructions">Dove scaricare gli archivi</string>
+    <string name="audio_pack_remove_title">Rimuovere la raccolta audio?</string>
+    <string name="audio_pack_downloading">Download dell’audio offline…</string>
+    <string name="audio_pack_downloaded">Scaricata · %1$s</string>
+    <string name="audio_pack_missing_download">Raccolta non disponibile. Scaricala di nuovo.</string>
+    <string name="audio_pack_credits">Licenze e crediti</string>
+    <string name="audio_pack_check_done">Verifica degli aggiornamenti completata.</string>
+    <string name="audio_pack_check_error">Impossibile verificare gli aggiornamenti. Riprova quando sei online.</string>
+    <string name="audio_pack_download_error">Impossibile scaricare la raccolta. Riprova.</string>
+    <string name="audio_pack_remove_error">Impossibile rimuovere la raccolta audio.</string>
+</resources>

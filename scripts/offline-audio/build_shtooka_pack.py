@@ -6,6 +6,7 @@ import sqlite3
 import struct
 import tarfile
 import unicodedata
+from contextlib import closing
 from pathlib import Path
 
 import numpy as np
@@ -75,15 +76,12 @@ def encode(audio):
 
 
 def build(archive, output, collection, revision):
-    language, tag, authors, sample = COLLECTIONS[collection]
+    language, tag, authors, _ = COLLECTIONS[collection]
     source_url = f"{SOURCE}fr/audiocollections.fr.html#{collection}"
-    download_url = f"{SOURCE}archives/{collection}_flac.tar.xz"
-    license_url = f"{SOURCE}detailled/{collection}/readme.txt"
-    terms = set()
     recordings = 0
     stage = output.with_suffix(".building.db")
     stage.unlink(missing_ok=True)
-    with sqlite3.connect(stage) as db, tarfile.open(archive, "r|xz") as tar:
+    with closing(sqlite3.connect(stage)) as db, db, tarfile.open(archive, "r|xz") as tar:
         db.executescript("""
             CREATE TABLE entries(id INTEGER PRIMARY KEY, expression TEXT NOT NULL, reading TEXT, source TEXT NOT NULL,
                 speaker TEXT, display TEXT, file TEXT NOT NULL);
@@ -105,7 +103,6 @@ def build(archive, output, collection, revision):
             if not term or metadata.get("SWAC_LANG") != tag or metadata.get("LICENSE") != "Creative Commons BY":
                 raise ValueError(f"Missing term, language or confirmed license in {member.name}")
             recordings += 1
-            terms.add(term)
             clip_id = f"{recordings:06}.opus"
             speaker = metadata.get("SWAC_SPEAK_NAME", "").strip()
             db.execute("INSERT INTO android(file, source, data) VALUES (?, 'Shtooka', ?)", (clip_id, encode(raw)))
@@ -126,6 +123,22 @@ def build(archive, output, collection, revision):
             CREATE INDEX terms ON entries(expression, reading);
             CREATE UNIQUE INDEX media ON android(file, source);
         """)
+    verify_and_publish(stage, output, collection)
+
+
+def verify_and_publish(stage, output, collection):
+    language, _, authors, sample = COLLECTIONS[collection]
+    source_url = f"{SOURCE}fr/audiocollections.fr.html#{collection}"
+    download_url = f"{SOURCE}archives/{collection}_flac.tar.xz"
+    license_url = f"{SOURCE}detailled/{collection}/readme.txt"
+    with closing(sqlite3.connect(stage)) as db:
+        if db.execute("PRAGMA quick_check").fetchone() != ("ok",):
+            raise ValueError("Invalid collection database")
+        recordings = db.execute("SELECT COUNT(*) FROM android").fetchone()[0]
+        if recordings != db.execute("SELECT COUNT(*) FROM attribution WHERE license = ?", (LICENSE,)).fetchone()[0]:
+            raise ValueError("Incomplete recording attribution")
+        terms = {term for (term,) in db.execute("SELECT DISTINCT title FROM attribution")}
+        lookup = {term.lower() for term in terms}
     stage.replace(output)
     Path(f"{output}.NOTICE.txt").write_text(
         f"Shtooka Project - {collection}\n\nAuthors: {authors}\nSource: {source_url}\n"
@@ -134,10 +147,9 @@ def build(archive, output, collection, revision):
         "The pack's attribution table identifies the work and rights for each recording.\n",
         encoding="utf-8",
     )
-    covered = sum(word in {term.lower() for term in terms} for word in sample)
+    covered = sum(word in lookup for word in sample)
     print(f"{recordings} recordings, {len(terms)} distinct terms, {covered}/{len(sample)} sample terms, "
           f"{output.stat().st_size} bytes", flush=True)
-
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)

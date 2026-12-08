@@ -3,7 +3,8 @@
 ## Offline word audio (2026-12-08)
 
 - Work is scoped to the offline word audio stage in the download and hosting plan. The owner confirmed direct Japanese TAR.XZ import, Android export compatibility, a reorderable source, a per-language local-only switch and a link to the upstream full archive. Host only standalone collections with confirmed redistribution terms and substantial coverage.
-- The Japanese Lingua Libre metadata audit found 5,556 eligible recordings covering 5,370 distinct expressions and 22 of 24 sample terms. Import verification, review and publication evidence are tracked with this branch.
+- The full supplied Japanese TAR.XZ passed on API 30 without Wi-Fi or mobile data. Installation took 915,777 ms, the database used 2,110,173,184 bytes, and cold/warm lookup took 42/6 ms. Added private import of per-language Forvo ZIPs and a link to the upstream instructions.
+- Hugging Face hosts the published Shtooka Russian and French packs (5,189 and 14,605 recordings, CC BY 2.0 France). Anonymous complete downloads, SHA-256, HTTP Range and notices passed. The bundled audio catalog pins both immutable revisions. [Hosting inventory](notes/hosting-files.md)
 
 ## Pinned catalog updates, `installRoute` tracking, open Vietnamese dictionaries & BKRS rebuild (`codex/download-hosting-archive`, 2026-12-07)
 

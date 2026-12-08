@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Âm thanh ngoại tuyến</string>
+    <string name="audio_pack_only">Chỉ dùng bộ âm thanh ngoại tuyến</string>
+    <string name="audio_pack_only_hint">Dùng bản thu đã cài đặt. Khi thiếu bản thu, thiết bị dùng giọng hệ thống.</string>
+    <string name="audio_pack_import">Nhập bộ âm thanh</string>
+    <string name="audio_pack_replace">Nhập tệp thay thế</string>
+    <string name="audio_pack_imported">Đã nhập từ tệp · %1$s</string>
+    <string name="audio_pack_missing">Không thể dùng bộ âm thanh này. Hãy nhập tệp thay thế.</string>
+    <string name="audio_pack_importing">Đang nhập âm thanh ngoại tuyến…</string>
+    <string name="audio_pack_validating">Đang kiểm tra bộ âm thanh…</string>
+    <string name="audio_pack_progress">%1$s trên %2$s</string>
+    <string name="audio_pack_file_error">Không mở được tệp. Hãy chọn lại.</string>
+    <string name="audio_pack_wrong_language">Tệp nén này chứa bản thu tiếng Nhật. Hãy chọn tiếng Nhật trong cài đặt âm thanh rồi nhập lại.</string>
+    <string name="audio_pack_storage_error">Hãy giải phóng dung lượng rồi thử lại. Cần đủ chỗ cho cả hai phiên bản khi thay thế.</string>
+    <string name="audio_pack_invalid">Không nhập được bộ âm thanh. Hãy kiểm tra định dạng hoặc tải lại tệp.</string>
+    <string name="audio_pack_formats_ja">Chọn TAR.XZ tiếng Nhật, ZIP Forvo hoặc cơ sở dữ liệu Android (android.db).</string>
+    <string name="audio_pack_formats">Chọn ZIP Forvo hoặc cơ sở dữ liệu âm thanh Android (android.db) cho ngôn ngữ này.</string>
+    <string name="audio_pack_instructions">Hướng dẫn tải tệp nén</string>
+    <string name="audio_pack_remove_title">Xóa bộ âm thanh?</string>
+    <string name="audio_pack_downloading">Đang tải âm thanh ngoại tuyến…</string>
+    <string name="audio_pack_downloaded">Đã tải xuống · %1$s</string>
+    <string name="audio_pack_missing_download">Không thể dùng bộ âm thanh này. Hãy tải lại.</string>
+    <string name="audio_pack_credits">Giấy phép và tác giả</string>
+    <string name="audio_pack_check_done">Đã kiểm tra bản cập nhật.</string>
+    <string name="audio_pack_check_error">Không kiểm tra được bản cập nhật. Hãy thử lại khi có kết nối mạng.</string>
+    <string name="audio_pack_download_error">Không tải được bộ âm thanh. Hãy thử lại.</string>
+    <string name="audio_pack_remove_error">Không xóa được bộ âm thanh.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Zvuk offline</string>
+    <string name="audio_pack_only">Pouze offline sbírky</string>
+    <string name="audio_pack_only_hint">Použije nainstalované nahrávky. Pokud nahrávka chybí, použije systémový hlas.</string>
+    <string name="audio_pack_import">Importovat sbírku</string>
+    <string name="audio_pack_replace">Importovat náhradu</string>
+    <string name="audio_pack_imported">Importováno ze souboru · %1$s</string>
+    <string name="audio_pack_missing">Sbírka není dostupná. Importujte náhradu.</string>
+    <string name="audio_pack_importing">Importuje se zvuk pro použití offline…</string>
+    <string name="audio_pack_validating">Kontroluje se sbírka nahrávek…</string>
+    <string name="audio_pack_progress">%1$s z %2$s</string>
+    <string name="audio_pack_file_error">Soubor se nepodařilo otevřít. Vyberte jej znovu.</string>
+    <string name="audio_pack_wrong_language">Tento archiv obsahuje japonské nahrávky. V nastavení zvuku vyberte japonštinu a import zopakujte.</string>
+    <string name="audio_pack_storage_error">Uvolněte místo a zkuste to znovu. K nahrazení je potřeba místo pro obě verze.</string>
+    <string name="audio_pack_invalid">Sbírku se nepodařilo importovat. Zkontrolujte formát nebo stáhněte soubor znovu.</string>
+    <string name="audio_pack_formats_ja">Vyberte japonský archiv TAR.XZ, ZIP Forvo nebo databázi Android (android.db).</string>
+    <string name="audio_pack_formats">Vyberte ZIP Forvo nebo databázi nahrávek pro Android (android.db) v tomto jazyce.</string>
+    <string name="audio_pack_instructions">Kde stáhnout archivy</string>
+    <string name="audio_pack_remove_title">Odstranit sbírku nahrávek?</string>
+    <string name="audio_pack_downloading">Stahuje se zvuk pro použití offline…</string>
+    <string name="audio_pack_downloaded">Staženo · %1$s</string>
+    <string name="audio_pack_missing_download">Sbírka není dostupná. Stáhněte ji znovu.</string>
+    <string name="audio_pack_credits">Licence a autoři</string>
+    <string name="audio_pack_check_done">Kontrola aktualizací dokončena.</string>
+    <string name="audio_pack_check_error">Aktualizace se nepodařilo zkontrolovat. Zkuste to znovu s připojením k internetu.</string>
+    <string name="audio_pack_download_error">Sbírku se nepodařilo stáhnout. Zkuste to znovu.</string>
+    <string name="audio_pack_remove_error">Sbírku nahrávek se nepodařilo odstranit.</string>
+</resources>

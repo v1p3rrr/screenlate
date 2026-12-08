@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Ήχος εκτός σύνδεσης</string>
+    <string name="audio_pack_only">Μόνο συλλογές εκτός σύνδεσης</string>
+    <string name="audio_pack_only_hint">Χρησιμοποιεί τις εγκατεστημένες ηχογραφήσεις. Όταν δεν υπάρχει ηχογράφηση, χρησιμοποιεί τη φωνή του συστήματος.</string>
+    <string name="audio_pack_import">Εισαγωγή συλλογής</string>
+    <string name="audio_pack_replace">Εισαγωγή αντικατάστασης</string>
+    <string name="audio_pack_imported">Εισαγωγή από αρχείο · %1$s</string>
+    <string name="audio_pack_missing">Η συλλογή δεν είναι διαθέσιμη. Εισαγάγετε μια αντικατάσταση.</string>
+    <string name="audio_pack_importing">Εισαγωγή ήχου εκτός σύνδεσης…</string>
+    <string name="audio_pack_validating">Έλεγχος συλλογής ήχου…</string>
+    <string name="audio_pack_progress">%1$s από %2$s</string>
+    <string name="audio_pack_file_error">Δεν ήταν δυνατό το άνοιγμα του αρχείου. Επιλέξτε το ξανά.</string>
+    <string name="audio_pack_wrong_language">Το αρχείο περιέχει ιαπωνικές ηχογραφήσεις. Επιλέξτε ιαπωνικά στις ρυθμίσεις ήχου και επαναλάβετε την εισαγωγή.</string>
+    <string name="audio_pack_storage_error">Ελευθερώστε χώρο και δοκιμάστε ξανά. Για την αντικατάσταση χρειάζεται χώρος για τις δύο εκδόσεις.</string>
+    <string name="audio_pack_invalid">Αποτυχία εισαγωγής συλλογής. Ελέγξτε τη μορφή ή κατεβάστε ξανά το αρχείο.</string>
+    <string name="audio_pack_formats_ja">Επιλέξτε ιαπωνικό TAR.XZ, ZIP Forvo ή βάση Android (android.db).</string>
+    <string name="audio_pack_formats">Επιλέξτε ZIP Forvo ή βάση ήχου Android (android.db) για αυτή τη γλώσσα.</string>
+    <string name="audio_pack_instructions">Οδηγίες λήψης αρχείων</string>
+    <string name="audio_pack_remove_title">Να αφαιρεθεί η συλλογή ήχου;</string>
+    <string name="audio_pack_downloading">Λήψη ήχου εκτός σύνδεσης…</string>
+    <string name="audio_pack_downloaded">Λήφθηκε · %1$s</string>
+    <string name="audio_pack_missing_download">Η συλλογή δεν είναι διαθέσιμη. Κατεβάστε τη ξανά.</string>
+    <string name="audio_pack_credits">Άδειες και συντελεστές</string>
+    <string name="audio_pack_check_done">Ο έλεγχος ενημερώσεων ολοκληρώθηκε.</string>
+    <string name="audio_pack_check_error">Δεν ήταν δυνατός ο έλεγχος ενημερώσεων. Δοκιμάστε ξανά όταν συνδεθείτε στο διαδίκτυο.</string>
+    <string name="audio_pack_download_error">Αποτυχία λήψης συλλογής. Δοκιμάστε ξανά.</string>
+    <string name="audio_pack_remove_error">Δεν ήταν δυνατή η αφαίρεση της συλλογής ήχου.</string>
+</resources>

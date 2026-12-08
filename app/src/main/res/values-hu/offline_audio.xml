@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Offline hang</string>
+    <string name="audio_pack_only">Csak offline gyűjtemények</string>
+    <string name="audio_pack_only_hint">A telepített felvételeket használja. Ha nincs felvétel, a rendszerhang mondja ki a szót.</string>
+    <string name="audio_pack_import">Gyűjtemény importálása</string>
+    <string name="audio_pack_replace">Cserefájl importálása</string>
+    <string name="audio_pack_imported">Fájlból importálva · %1$s</string>
+    <string name="audio_pack_missing">A gyűjtemény nem érhető el. Importálj cserefájlt.</string>
+    <string name="audio_pack_importing">Offline hang importálása…</string>
+    <string name="audio_pack_validating">Hanggyűjtemény ellenőrzése…</string>
+    <string name="audio_pack_progress">%1$s / %2$s</string>
+    <string name="audio_pack_file_error">A fájl nem nyitható meg. Válaszd ki újra.</string>
+    <string name="audio_pack_wrong_language">Az archívum japán felvételeket tartalmaz. Válaszd a japánt a hangbeállításokban, majd próbáld újra.</string>
+    <string name="audio_pack_storage_error">Szabadíts fel tárhelyet, és próbáld újra. A cseréhez mindkét verziónak el kell férnie.</string>
+    <string name="audio_pack_invalid">A gyűjtemény nem importálható. Ellenőrizd a formátumot, vagy töltsd le újra a fájlt.</string>
+    <string name="audio_pack_formats_ja">Válassz japán TAR.XZ archívumot, Forvo ZIP-et vagy Android-adatbázist (android.db).</string>
+    <string name="audio_pack_formats">Válassz ehhez a nyelvhez Forvo ZIP-et vagy Android-hangadatbázist (android.db).</string>
+    <string name="audio_pack_instructions">Az archívumok letöltése</string>
+    <string name="audio_pack_remove_title">Eltávolítod a hanggyűjteményt?</string>
+    <string name="audio_pack_downloading">Offline hang letöltése…</string>
+    <string name="audio_pack_downloaded">Letöltve · %1$s</string>
+    <string name="audio_pack_missing_download">A gyűjtemény nem érhető el. Töltsd le újra.</string>
+    <string name="audio_pack_credits">Licencek és közreműködők</string>
+    <string name="audio_pack_check_done">A frissítések ellenőrzése befejeződött.</string>
+    <string name="audio_pack_check_error">A frissítések nem ellenőrizhetők. Próbáld újra internetkapcsolattal.</string>
+    <string name="audio_pack_download_error">A gyűjtemény nem tölthető le. Próbáld újra.</string>
+    <string name="audio_pack_remove_error">A hanggyűjtemény nem távolítható el.</string>
+</resources>

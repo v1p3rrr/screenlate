@@ -12,6 +12,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -73,7 +74,7 @@ class OfflineAudioCatalog @Inject constructor(
 
     suspend fun update() = withContext(Dispatchers.IO) {
         loadBundled()
-        if (settings.cachedOfflineMode == true) throw IOException("Offline mode")
+        if (settings.offlineMode.first()) throw IOException("Offline mode")
         val request = Request.Builder().url("${CatalogAudioPack.HOST}/main/audio/catalog.json").build()
         val remote = httpClient.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("Audio catalog unavailable")

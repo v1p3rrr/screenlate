@@ -1,1 +1,22 @@
-[]
+[
+  {
+    "id": "shtooka-ru",
+    "name": "Shtooka Russian",
+    "language": "RUSSIAN",
+    "revision": 1,
+    "bytes": 44433408,
+    "sha256": "dfa34fe6bf0c891dbdb619c0b35c078e79e693a7b6b4e6b627f53edaf12871fe",
+    "file": "shtooka-ru-r1.db",
+    "commit": "ce6ef684a936a23a172c122c08ff1dbb2a16cea7"
+  },
+  {
+    "id": "shtooka-fr",
+    "name": "Shtooka French",
+    "language": "FRENCH",
+    "revision": 1,
+    "bytes": 129708032,
+    "sha256": "e7504d0deb382c4458ffcfc16656b2afc3f07e1184d3d14963d8bef3862c81ea",
+    "file": "shtooka-fr-r1.db",
+    "commit": "03a16987ebbcb9f1b4334f6b1b0f72a78b2367e6"
+  }
+]

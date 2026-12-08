@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">เสียงออฟไลน์</string>
+    <string name="audio_pack_only">ใช้เฉพาะชุดเสียงออฟไลน์</string>
+    <string name="audio_pack_only_hint">ใช้เสียงที่ติดตั้งไว้ หากไม่มีเสียงบันทึก ระบบจะอ่านคำให้ฟัง</string>
+    <string name="audio_pack_import">นำเข้าชุดเสียง</string>
+    <string name="audio_pack_replace">นำเข้าไฟล์ทดแทน</string>
+    <string name="audio_pack_imported">นำเข้าจากไฟล์ · %1$s</string>
+    <string name="audio_pack_missing">ไม่สามารถใช้ชุดเสียงนี้ได้ ให้นำเข้าไฟล์ทดแทน</string>
+    <string name="audio_pack_importing">กำลังนำเข้าเสียงออฟไลน์…</string>
+    <string name="audio_pack_validating">กำลังตรวจสอบชุดเสียง…</string>
+    <string name="audio_pack_progress">%1$s จาก %2$s</string>
+    <string name="audio_pack_file_error">เปิดไฟล์ไม่ได้ โปรดเลือกอีกครั้ง</string>
+    <string name="audio_pack_wrong_language">ไฟล์บีบอัดนี้มีเสียงภาษาญี่ปุ่น เลือกภาษาญี่ปุ่นในการตั้งค่าเสียงแล้วนำเข้าใหม่</string>
+    <string name="audio_pack_storage_error">เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง การเปลี่ยนชุดเสียงต้องมีพื้นที่สำหรับทั้งสองเวอร์ชัน</string>
+    <string name="audio_pack_invalid">นำเข้าชุดเสียงไม่ได้ ตรวจสอบรูปแบบไฟล์หรือดาวน์โหลดไฟล์ใหม่</string>
+    <string name="audio_pack_formats_ja">เลือก TAR.XZ ภาษาญี่ปุ่น, ZIP ของ Forvo หรือฐานข้อมูล Android (android.db)</string>
+    <string name="audio_pack_formats">เลือก ZIP ของ Forvo หรือฐานข้อมูลเสียง Android (android.db) สำหรับภาษานี้</string>
+    <string name="audio_pack_instructions">วิธีดาวน์โหลดไฟล์บีบอัด</string>
+    <string name="audio_pack_remove_title">นำชุดเสียงออกไหม</string>
+    <string name="audio_pack_downloading">กำลังดาวน์โหลดเสียงออฟไลน์…</string>
+    <string name="audio_pack_downloaded">ดาวน์โหลดแล้ว · %1$s</string>
+    <string name="audio_pack_missing_download">ไม่สามารถใช้ชุดเสียงนี้ได้ ให้ดาวน์โหลดอีกครั้ง</string>
+    <string name="audio_pack_credits">ใบอนุญาตและเครดิต</string>
+    <string name="audio_pack_check_done">ตรวจสอบการอัปเดตเสร็จแล้ว</string>
+    <string name="audio_pack_check_error">ตรวจสอบการอัปเดตไม่ได้ โปรดลองอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ต</string>
+    <string name="audio_pack_download_error">ดาวน์โหลดชุดเสียงไม่ได้ โปรดลองอีกครั้ง</string>
+    <string name="audio_pack_remove_error">นำชุดเสียงออกไม่ได้</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Audio offline</string>
+    <string name="audio_pack_only">Doar colecțiile offline</string>
+    <string name="audio_pack_only_hint">Folosește înregistrările instalate. Când nu există o înregistrare, folosește vocea sistemului.</string>
+    <string name="audio_pack_import">Importă o colecție</string>
+    <string name="audio_pack_replace">Importă un înlocuitor</string>
+    <string name="audio_pack_imported">Importată din fișier · %1$s</string>
+    <string name="audio_pack_missing">Colecția nu este disponibilă. Importă un înlocuitor.</string>
+    <string name="audio_pack_importing">Se importă audio offline…</string>
+    <string name="audio_pack_validating">Se verifică colecția audio…</string>
+    <string name="audio_pack_progress">%1$s din %2$s</string>
+    <string name="audio_pack_file_error">Fișierul nu a putut fi deschis. Selectează-l din nou.</string>
+    <string name="audio_pack_wrong_language">Arhiva conține înregistrări în japoneză. Selectează japoneza în setările audio și repetă importul.</string>
+    <string name="audio_pack_storage_error">Eliberează spațiu și încearcă din nou. Înlocuirea necesită spațiu pentru ambele versiuni.</string>
+    <string name="audio_pack_invalid">Colecția nu a putut fi importată. Verifică formatul sau descarcă fișierul din nou.</string>
+    <string name="audio_pack_formats_ja">Alege o arhivă japoneză TAR.XZ, un ZIP Forvo sau o bază Android (android.db).</string>
+    <string name="audio_pack_formats">Alege un ZIP Forvo sau o bază audio Android (android.db) pentru această limbă.</string>
+    <string name="audio_pack_instructions">Unde găsești arhivele</string>
+    <string name="audio_pack_remove_title">Ștergi colecția audio?</string>
+    <string name="audio_pack_downloading">Se descarcă audio offline…</string>
+    <string name="audio_pack_downloaded">Descărcată · %1$s</string>
+    <string name="audio_pack_missing_download">Colecția nu este disponibilă. Descarc-o din nou.</string>
+    <string name="audio_pack_credits">Licențe și autori</string>
+    <string name="audio_pack_check_done">Verificarea actualizărilor s-a încheiat.</string>
+    <string name="audio_pack_check_error">Actualizările nu au putut fi verificate. Încearcă din nou când ai conexiune la internet.</string>
+    <string name="audio_pack_download_error">Colecția nu a putut fi descărcată. Încearcă din nou.</string>
+    <string name="audio_pack_remove_error">Colecția audio nu a putut fi ștearsă.</string>
+</resources>

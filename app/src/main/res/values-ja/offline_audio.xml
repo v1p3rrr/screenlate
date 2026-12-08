@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">オフライン音声</string>
+    <string name="audio_pack_only">オフラインコレクションのみ</string>
+    <string name="audio_pack_only_hint">インストール済みの録音を使います。録音がない場合はシステム音声で読み上げます。</string>
+    <string name="audio_pack_import">コレクションをインポート</string>
+    <string name="audio_pack_replace">差し替えファイルをインポート</string>
+    <string name="audio_pack_imported">ファイルからインポート済み · %1$s</string>
+    <string name="audio_pack_missing">コレクションを利用できません。差し替えファイルをインポートしてください。</string>
+    <string name="audio_pack_importing">オフライン音声をインポート中…</string>
+    <string name="audio_pack_validating">音声コレクションを確認中…</string>
+    <string name="audio_pack_progress">%1$s / %2$s</string>
+    <string name="audio_pack_file_error">ファイルを開けませんでした。もう一度選択してください。</string>
+    <string name="audio_pack_wrong_language">このアーカイブには日本語の録音が含まれます。音声設定で日本語を選んでから再度インポートしてください。</string>
+    <string name="audio_pack_storage_error">空き容量を増やしてから再試行してください。差し替えには両方のバージョンを保存できる容量が必要です。</string>
+    <string name="audio_pack_invalid">コレクションをインポートできませんでした。形式を確認するか、ファイルを再ダウンロードしてください。</string>
+    <string name="audio_pack_formats_ja">日本語の TAR.XZ、Forvo ZIP、または Android データベース (android.db) を選択してください。</string>
+    <string name="audio_pack_formats">この言語の Forvo ZIP または Android 音声データベース (android.db) を選択してください。</string>
+    <string name="audio_pack_instructions">アーカイブのダウンロード手順</string>
+    <string name="audio_pack_remove_title">音声コレクションを削除しますか？</string>
+    <string name="audio_pack_downloading">オフライン音声をダウンロード中…</string>
+    <string name="audio_pack_downloaded">ダウンロード済み · %1$s</string>
+    <string name="audio_pack_missing_download">コレクションを利用できません。もう一度ダウンロードしてください。</string>
+    <string name="audio_pack_credits">ライセンスとクレジット</string>
+    <string name="audio_pack_check_done">更新の確認が完了しました。</string>
+    <string name="audio_pack_check_error">更新を確認できませんでした。インターネットに接続して再試行してください。</string>
+    <string name="audio_pack_download_error">コレクションをダウンロードできませんでした。再試行してください。</string>
+    <string name="audio_pack_remove_error">音声コレクションを削除できませんでした。</string>
+</resources>

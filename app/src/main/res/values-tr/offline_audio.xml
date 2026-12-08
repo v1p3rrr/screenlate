@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Çevrimdışı ses</string>
+    <string name="audio_pack_only">Yalnızca çevrimdışı koleksiyonlar</string>
+    <string name="audio_pack_only_hint">Yüklü kayıtları kullanır. Kayıt yoksa sistem sesi sözcüğü okur.</string>
+    <string name="audio_pack_import">Koleksiyonu içe aktar</string>
+    <string name="audio_pack_replace">Yerine yeni dosya aktar</string>
+    <string name="audio_pack_imported">Dosyadan aktarıldı · %1$s</string>
+    <string name="audio_pack_missing">Koleksiyon kullanılamıyor. Yerine yeni bir dosya aktarın.</string>
+    <string name="audio_pack_importing">Çevrimdışı ses içe aktarılıyor…</string>
+    <string name="audio_pack_validating">Ses koleksiyonu denetleniyor…</string>
+    <string name="audio_pack_progress">%1$s / %2$s</string>
+    <string name="audio_pack_file_error">Dosya açılamadı. Yeniden seçin.</string>
+    <string name="audio_pack_wrong_language">Bu arşiv Japonca kayıtlar içeriyor. Ses ayarlarından Japoncayı seçip yeniden içe aktarın.</string>
+    <string name="audio_pack_storage_error">Yer açıp yeniden deneyin. Değiştirme sırasında iki sürüm için de alan gerekir.</string>
+    <string name="audio_pack_invalid">Koleksiyon içe aktarılamadı. Dosya biçimini kontrol edin veya dosyayı yeniden indirin.</string>
+    <string name="audio_pack_formats_ja">Japonca TAR.XZ, Forvo ZIP veya Android veritabanı (android.db) seçin.</string>
+    <string name="audio_pack_formats">Bu dil için bir Forvo ZIP veya Android ses veritabanı (android.db) seçin.</string>
+    <string name="audio_pack_instructions">Arşivleri indirme kılavuzu</string>
+    <string name="audio_pack_remove_title">Ses koleksiyonu kaldırılsın mı?</string>
+    <string name="audio_pack_downloading">Çevrimdışı ses indiriliyor…</string>
+    <string name="audio_pack_downloaded">İndirildi · %1$s</string>
+    <string name="audio_pack_missing_download">Koleksiyon kullanılamıyor. Yeniden indirin.</string>
+    <string name="audio_pack_credits">Lisanslar ve katkıda bulunanlar</string>
+    <string name="audio_pack_check_done">Güncelleme denetimi tamamlandı.</string>
+    <string name="audio_pack_check_error">Güncellemeler denetlenemedi. İnternete bağlanıp yeniden deneyin.</string>
+    <string name="audio_pack_download_error">Koleksiyon indirilemedi. Yeniden deneyin.</string>
+    <string name="audio_pack_remove_error">Ses koleksiyonu kaldırılamadı.</string>
+</resources>

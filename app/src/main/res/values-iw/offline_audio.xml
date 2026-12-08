@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">שמע לא מקוון</string>
+    <string name="audio_pack_only">אוספים לא מקוונים בלבד</string>
+    <string name="audio_pack_only_hint">משתמש בהקלטות שהותקנו. כשאין הקלטה, קול המערכת מקריא את המילה.</string>
+    <string name="audio_pack_import">ייבוא אוסף</string>
+    <string name="audio_pack_replace">ייבוא קובץ חלופי</string>
+    <string name="audio_pack_imported">יובא מקובץ · %1$s</string>
+    <string name="audio_pack_missing">האוסף אינו זמין. יש לייבא קובץ חלופי.</string>
+    <string name="audio_pack_importing">שמע לא מקוון מיובא…</string>
+    <string name="audio_pack_validating">אוסף השמע נבדק…</string>
+    <string name="audio_pack_progress">%1$s מתוך %2$s</string>
+    <string name="audio_pack_file_error">לא ניתן לפתוח את הקובץ. יש לבחור בו שוב.</string>
+    <string name="audio_pack_wrong_language">ארכיון זה מכיל הקלטות ביפנית. יש לבחור ביפנית בהגדרות השמע ולייבא שוב.</string>
+    <string name="audio_pack_storage_error">יש לפנות מקום ולנסות שוב. החלפה דורשת מקום לשתי הגרסאות.</string>
+    <string name="audio_pack_invalid">לא ניתן לייבא את האוסף. יש לבדוק את פורמט הקובץ או להוריד אותו שוב.</string>
+    <string name="audio_pack_formats_ja">יש לבחור בארכיון TAR.XZ יפני, בקובץ ZIP של Forvo או במסד נתונים של Android ‏(android.db).</string>
+    <string name="audio_pack_formats">יש לבחור בקובץ ZIP של Forvo או במסד נתוני שמע של Android ‏(android.db) לשפה זו.</string>
+    <string name="audio_pack_instructions">הוראות להורדת ארכיונים</string>
+    <string name="audio_pack_remove_title">להסיר את אוסף השמע?</string>
+    <string name="audio_pack_downloading">שמע לא מקוון יורד…</string>
+    <string name="audio_pack_downloaded">הורד · %1$s</string>
+    <string name="audio_pack_missing_download">האוסף אינו זמין. יש להוריד אותו שוב.</string>
+    <string name="audio_pack_credits">רישיונות וקרדיטים</string>
+    <string name="audio_pack_check_done">בדיקת העדכונים הסתיימה.</string>
+    <string name="audio_pack_check_error">לא ניתן לבדוק עדכונים. יש לנסות שוב כשיש חיבור לאינטרנט.</string>
+    <string name="audio_pack_download_error">לא ניתן להוריד את האוסף. יש לנסות שוב.</string>
+    <string name="audio_pack_remove_error">לא ניתן להסיר את אוסף השמע.</string>
+</resources>

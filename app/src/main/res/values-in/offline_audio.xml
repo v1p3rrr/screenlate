@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Audio luring</string>
+    <string name="audio_pack_only">Hanya koleksi luring</string>
+    <string name="audio_pack_only_hint">Menggunakan rekaman yang terpasang. Jika tidak ada rekaman, suara sistem akan membacakan kata.</string>
+    <string name="audio_pack_import">Impor koleksi</string>
+    <string name="audio_pack_replace">Impor berkas pengganti</string>
+    <string name="audio_pack_imported">Diimpor dari berkas · %1$s</string>
+    <string name="audio_pack_missing">Koleksi tidak tersedia. Impor berkas pengganti.</string>
+    <string name="audio_pack_importing">Mengimpor audio luring…</string>
+    <string name="audio_pack_validating">Memeriksa koleksi audio…</string>
+    <string name="audio_pack_progress">%1$s dari %2$s</string>
+    <string name="audio_pack_file_error">Berkas tidak dapat dibuka. Pilih kembali.</string>
+    <string name="audio_pack_wrong_language">Arsip ini berisi rekaman bahasa Jepang. Pilih bahasa Jepang di pengaturan audio, lalu impor ulang.</string>
+    <string name="audio_pack_storage_error">Kosongkan ruang penyimpanan dan coba lagi. Penggantian memerlukan ruang untuk kedua versi.</string>
+    <string name="audio_pack_invalid">Koleksi tidak dapat diimpor. Periksa format berkas atau unduh ulang.</string>
+    <string name="audio_pack_formats_ja">Pilih TAR.XZ bahasa Jepang, ZIP Forvo, atau basis data Android (android.db).</string>
+    <string name="audio_pack_formats">Pilih ZIP Forvo atau basis data audio Android (android.db) untuk bahasa ini.</string>
+    <string name="audio_pack_instructions">Petunjuk mengunduh arsip</string>
+    <string name="audio_pack_remove_title">Hapus koleksi audio?</string>
+    <string name="audio_pack_downloading">Mengunduh audio luring…</string>
+    <string name="audio_pack_downloaded">Diunduh · %1$s</string>
+    <string name="audio_pack_missing_download">Koleksi tidak tersedia. Unduh kembali.</string>
+    <string name="audio_pack_credits">Lisensi dan kontributor</string>
+    <string name="audio_pack_check_done">Pemeriksaan pembaruan selesai.</string>
+    <string name="audio_pack_check_error">Tidak dapat memeriksa pembaruan. Coba lagi saat terhubung ke internet.</string>
+    <string name="audio_pack_download_error">Koleksi tidak dapat diunduh. Coba lagi.</string>
+    <string name="audio_pack_remove_error">Koleksi audio tidak dapat dihapus.</string>
+</resources>

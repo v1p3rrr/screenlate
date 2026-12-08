@@ -89,7 +89,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                         TextButton(enabled = !busy && !offline, onClick = {
                             viewModel.downloadOfflineAudio(entry, pack.id)
                         }) {
-                            Text(stringResource(if (installed.available) R.string.audio_pack_update else R.string.audio_pack_redownload))
+                            Text(stringResource(if (installed.available) R.string.dictionaries_update else R.string.problems_download_again))
                         }
                     }
                     if (currentRelease != null) {
@@ -108,7 +108,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             Hint(Formatter.formatFileSize(context, entry.bytes))
             FlowRow {
                 OutlinedButton(enabled = !busy && !offline, onClick = { viewModel.downloadOfflineAudio(entry, null) }) {
-                    Text(stringResource(R.string.audio_pack_download))
+                    Text(stringResource(R.string.dictionaries_download))
                 }
                 TextButton(onClick = { openUrl(context, entry.creditsUrl) }) {
                     Text(stringResource(R.string.audio_pack_credits))
@@ -117,10 +117,10 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
         }
         if (languagePacks.any { it.collection.catalogId != null }) {
             TextButton(enabled = !busy && !offline && check != AudioCatalogCheck.CHECKING, onClick = viewModel::checkAudioCatalog) {
-                Text(stringResource(R.string.audio_pack_check_updates))
+                Text(stringResource(R.string.dictionaries_check_updates))
             }
             val status = when (check) {
-                AudioCatalogCheck.CHECKING -> R.string.audio_pack_checking
+                AudioCatalogCheck.CHECKING -> R.string.dictionaries_checking_updates
                 AudioCatalogCheck.FAILED -> R.string.audio_pack_check_error
                 AudioCatalogCheck.DONE -> R.string.audio_pack_check_done
                 AudioCatalogCheck.IDLE -> null
@@ -172,10 +172,8 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             picker.launch(arrayOf("*/*"))
         }) { Text(stringResource(R.string.audio_pack_import)) }
         Hint(stringResource(if (language == Language.JAPANESE) R.string.audio_pack_formats_ja else R.string.audio_pack_formats))
-        if (language == Language.JAPANESE) {
-            TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
-                Text(stringResource(R.string.audio_pack_instructions))
-            }
+        TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
+            Text(stringResource(R.string.audio_pack_instructions))
         }
     }
 

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">অফলাইন অডিও</string>
+    <string name="audio_pack_only">শুধু অফলাইন সংগ্রহ</string>
+    <string name="audio_pack_only_hint">ইনস্টল করা রেকর্ডিং ব্যবহার করে। রেকর্ডিং না থাকলে সিস্টেম শব্দটি পড়ে শোনায়।</string>
+    <string name="audio_pack_import">সংগ্রহ আমদানি করুন</string>
+    <string name="audio_pack_replace">বিকল্প ফাইল আমদানি করুন</string>
+    <string name="audio_pack_imported">ফাইল থেকে আমদানি করা হয়েছে · %1$s</string>
+    <string name="audio_pack_missing">সংগ্রহটি পাওয়া যাচ্ছে না। একটি বিকল্প ফাইল আমদানি করুন।</string>
+    <string name="audio_pack_importing">অফলাইন অডিও আমদানি হচ্ছে…</string>
+    <string name="audio_pack_validating">অডিও সংগ্রহ যাচাই করা হচ্ছে…</string>
+    <string name="audio_pack_progress">%2$s এর মধ্যে %1$s</string>
+    <string name="audio_pack_file_error">ফাইলটি খোলা যায়নি। আবার নির্বাচন করুন।</string>
+    <string name="audio_pack_wrong_language">এই আর্কাইভে জাপানি রেকর্ডিং আছে। অডিও সেটিংসে জাপানি বেছে নিয়ে আবার আমদানি করুন।</string>
+    <string name="audio_pack_storage_error">স্টোরেজে জায়গা খালি করে আবার চেষ্টা করুন। প্রতিস্থাপনের জন্য দুই সংস্করণের জায়গা প্রয়োজন।</string>
+    <string name="audio_pack_invalid">সংগ্রহটি আমদানি করা যায়নি। ফাইলের ধরন যাচাই করুন বা আবার ডাউনলোড করুন।</string>
+    <string name="audio_pack_formats_ja">জাপানি TAR.XZ, Forvo ZIP বা Android ডেটাবেস (android.db) বেছে নিন।</string>
+    <string name="audio_pack_formats">এই ভাষার Forvo ZIP বা Android অডিও ডেটাবেস (android.db) বেছে নিন।</string>
+    <string name="audio_pack_instructions">আর্কাইভ ডাউনলোডের নির্দেশনা</string>
+    <string name="audio_pack_remove_title">অডিও সংগ্রহ সরাবেন?</string>
+    <string name="audio_pack_downloading">অফলাইন অডিও ডাউনলোড হচ্ছে…</string>
+    <string name="audio_pack_downloaded">ডাউনলোড করা হয়েছে · %1$s</string>
+    <string name="audio_pack_missing_download">সংগ্রহটি পাওয়া যাচ্ছে না। আবার ডাউনলোড করুন।</string>
+    <string name="audio_pack_credits">লাইসেন্স ও কৃতিত্ব</string>
+    <string name="audio_pack_check_done">আপডেট যাচাই সম্পন্ন হয়েছে।</string>
+    <string name="audio_pack_check_error">আপডেট যাচাই করা যায়নি। ইন্টারনেট সংযোগ পেলে আবার চেষ্টা করুন।</string>
+    <string name="audio_pack_download_error">সংগ্রহটি ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="audio_pack_remove_error">অডিও সংগ্রহ সরানো যায়নি।</string>
+</resources>
