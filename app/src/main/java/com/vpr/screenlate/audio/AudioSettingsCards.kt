@@ -92,12 +92,14 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
             onClick = { editing = null to AudioSource(AudioSettings.defaultSources(language).firstOrNull()?.type ?: AudioSourceType.URL) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.audio_add_source), textAlign = TextAlign.Center) }
-        val isDefaultSources = audio.sources == AudioSettings.defaultSources(language)
+        val isDefaultSources = audio.sources == AudioSettings.defaultSources(language) ||
+            audio.sources == listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + AudioSettings.defaultSources(language)
         TextButton(
             onClick = { confirmingReset = true },
             enabled = !isDefaultSources,
         ) { Text(stringResource(R.string.audio_reset_sources)) }
     }
+    OfflineAudioCard(language, audio.offlineCollectionsOnly, viewModel)
     val regions = AudioRegion.ordered(audio.regions, language.support.audioRegions)
     if (regions.isNotEmpty() && regionsUsed(audio.sources, transcriptions)) {
         SectionCard(title = stringResource(R.string.audio_regions)) {
@@ -162,7 +164,7 @@ private fun SourceRow(
         Column(
             modifier = Modifier
                 .weight(1f)
-                .clickable(onClick = onEdit),
+                .clickable(enabled = source.type != AudioSourceType.OFFLINE_COLLECTION, onClick = onEdit),
         ) {
             Text("${index + 1}. ${stringResource(source.type.label)}", style = MaterialTheme.typography.bodyLarge)
             if (source.type.hasUrl) {
@@ -182,7 +184,9 @@ private fun SourceRow(
         WithTooltip(stringResource(R.string.action_move_down)) {
             TextButton(onClick = { onMove(1) }, enabled = !isLast) { Text("↓") }
         }
-        TooltipIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), onClick = onDelete)
+        if (source.type != AudioSourceType.OFFLINE_COLLECTION) {
+            TooltipIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), onClick = onDelete)
+        }
     }
 }
 
@@ -319,7 +323,7 @@ private fun SourceDialog(
                         Text(stringResource(type.label), textAlign = TextAlign.Center)
                     }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        AudioSourceType.entries.filter { it.covers(language) }.forEach { option ->
+                        AudioSourceType.entries.filter { it != AudioSourceType.OFFLINE_COLLECTION && it.covers(language) }.forEach { option ->
                             DropdownMenuItem(
                                 text = { Text(stringResource(option.label)) },
                                 onClick = {

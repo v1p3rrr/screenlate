@@ -1,5 +1,6 @@
 package com.vpr.screenlate.audio
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -23,6 +24,7 @@ import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.languages.ShownLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +56,8 @@ internal fun testWordAfter(word: String, previous: Language, language: Language)
     if (word.isBlank() || word == previous.support.audioTestWord) language.support.audioTestWord else word
 
 /** A played test clip: which candidate, and whether it turned out to have no audio. */
+enum class AudioCatalogCheck { IDLE, CHECKING, DONE, FAILED }
+
 data class PlayState(val candidateId: String? = null, val sourceIndex: Int = -1, val missing: Boolean = false)
 
 /** Audio settings of the language the Audio page shows: its sources, and the auto play and volume all languages share. */
@@ -65,12 +69,46 @@ class AudioSettingsViewModel @Inject constructor(
     private val player: AudioPlayer,
     private val lookup: DictionaryLookup,
     private val appSettings: AppSettingsRepository,
+    val offlineAudio: OfflineAudioWork,
     dictionaries: DictionaryRepository,
     profiles: LanguageProfiles,
     savedState: SavedStateHandle,
 ) : ViewModel() {
     val offlineMode: StateFlow<Boolean> =
         appSettings.offlineMode.stateIn(viewModelScope, SharingStarted.Eagerly, appSettings.cachedOfflineMode ?: false)
+
+    val offlineAudioJob = offlineAudio.current.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    val audioCatalogCheck = MutableStateFlow(AudioCatalogCheck.IDLE)
+
+    fun checkAudioCatalog() {
+        if (audioCatalogCheck.value == AudioCatalogCheck.CHECKING) return
+        audioCatalogCheck.value = AudioCatalogCheck.CHECKING
+        viewModelScope.launch {
+            audioCatalogCheck.value = try {
+                offlineAudio.catalog.update()
+                AudioCatalogCheck.DONE
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                AudioCatalogCheck.FAILED
+            }
+        }
+    }
+
+    fun downloadOfflineAudio(pack: CatalogAudioPack, replaces: String?) {
+        viewModelScope.launch { offlineAudio.download(pack, replaces) }
+    }
+
+    fun setOfflineCollectionsOnly(enabled: Boolean) = update { it.copy(offlineCollectionsOnly = enabled) }
+
+    fun importOfflineAudio(uri: Uri, language: Language, replaces: String?) {
+        viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
+    }
+
+    fun removeOfflineAudio(id: String) {
+        viewModelScope.launch { offlineAudio.remove(id) }
+    }
 
     val shown = ShownLanguage(profiles, viewModelScope)
 
@@ -156,12 +194,15 @@ class AudioSettingsViewModel @Inject constructor(
 
     fun resetSources() {
         val language = shown.language.value
-        update { it.copy(sources = AudioSettings.defaultSources(language)) }
+        update { it.copy(
+            sources = it.sources.filter { source -> source.type == AudioSourceType.OFFLINE_COLLECTION } +
+                AudioSettings.defaultSources(language),
+        ) }
     }
 
     /** Asks every configured source for the test word. */
     fun testAll() {
-        val sources = settings.value?.sources.orEmpty()
+        val sources = settings.value?.wordSources().orEmpty()
         val language = shown.language.value
         testJob?.cancel()
         tests.value = sources.map { SourceTest(it) }

@@ -1,5 +1,10 @@
 # Status
 
+## Offline word audio (2026-12-08)
+
+- Work is scoped to the offline word audio stage in the download and hosting plan. The owner confirmed direct Japanese TAR.XZ import, Android export compatibility, a reorderable source, a per-language local-only switch and a link to the upstream full archive. Host only standalone collections with confirmed redistribution terms and substantial coverage.
+- The Japanese Lingua Libre metadata audit found 5,556 eligible recordings covering 5,370 distinct expressions and 22 of 24 sample terms. Import verification, review and publication evidence are tracked with this branch.
+
 ## Pinned catalog updates, `installRoute` tracking, open Vietnamese dictionaries & BKRS rebuild (`codex/download-hosting-archive`, 2026-12-07)
 
 - **Catalog-driven updates & per-dictionary `installRoute` (`dictionary:api`, `app`):**

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="audio_pack_title">Offline audio</string>
+    <string name="audio_pack_only">Offline collections only</string>
+    <string name="audio_pack_only_hint">Use installed recordings and fall back to system speech.</string>
+    <string name="audio_pack_import">Import collection</string>
+    <string name="audio_pack_replace">Import replacement</string>
+    <string name="audio_pack_imported">Imported from file · %1$s</string>
+    <string name="audio_pack_missing">Collection unavailable. Import a replacement.</string>
+    <string name="audio_pack_importing">Importing offline audio…</string>
+    <string name="audio_pack_validating">Checking audio collection…</string>
+    <string name="audio_pack_progress">%1$s of %2$s</string>
+    <string name="audio_pack_file_error">Could not open the file. Select it again.</string>
+    <string name="audio_pack_wrong_language">This archive contains Japanese audio. Switch Audio settings to Japanese and import again.</string>
+    <string name="audio_pack_storage_error">Free up storage and try again. A replacement needs space alongside the installed collection.</string>
+    <string name="audio_pack_invalid">Could not import this collection. Check the file format and try downloading it again.</string>
+    <string name="audio_pack_formats_ja">Files supported: the original Japanese TAR.XZ archive or an Android database (android.db).</string>
+    <string name="audio_pack_formats">Files supported: an Android audio database (android.db) for the selected language.</string>
+    <string name="audio_pack_instructions">Japanese archive download instructions</string>
+    <string name="audio_pack_remove_title">Remove audio collection?</string>
+    <string name="audio_pack_download">Download</string>
+    <string name="audio_pack_downloading">Downloading offline audio…</string>
+    <string name="audio_pack_downloaded">Downloaded · %1$s</string>
+    <string name="audio_pack_missing_download">Collection unavailable. Download it again.</string>
+    <string name="audio_pack_update">Update</string>
+    <string name="audio_pack_redownload">Download again</string>
+    <string name="audio_pack_credits">Licenses and credits</string>
+    <string name="audio_pack_check_updates">Check for collection updates</string>
+    <string name="audio_pack_checking">Checking for updates…</string>
+    <string name="audio_pack_check_done">Update check complete.</string>
+    <string name="audio_pack_check_error">Could not check for updates. Try again when online.</string>
+    <string name="audio_pack_download_error">Could not download the collection. Try again.</string>
+</resources>

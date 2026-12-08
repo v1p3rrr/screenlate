@@ -11,6 +11,7 @@ import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
+import java.io.IOException
 import java.io.InterruptedIOException
 import java.net.URLEncoder
 import java.net.UnknownHostException
@@ -48,7 +49,7 @@ import okhttp3.Request
 import okhttp3.Response
 
 /** A downloaded pronunciation. */
-data class AudioClip(val file: File, val url: String, val extension: String)
+data class AudioClip(val file: File, val url: String, val extension: String, val offlineGeneration: String? = null)
 
 /**
  * A pronunciation a source offers, not downloaded yet. [id] is stable for the same sources and term.
@@ -68,6 +69,7 @@ data class AudioCandidate(
     val name: String,
     val language: Language,
     val rank: Int = 0,
+    val offline: OfflineAudioReference? = null,
 ) {
     val isSpeech: Boolean get() = source.type == AudioSourceType.TEXT_TO_SPEECH
 }
@@ -117,6 +119,7 @@ class AudioFinder internal constructor(
     private val sourceTimeoutMs: Long = SOURCE_TIMEOUT_MS,
     private val clock: () -> Long = System::currentTimeMillis,
     private val isOffline: () -> Boolean = { false },
+    private val offlineCollections: OfflineAudioCollections? = null,
 ) {
     @Inject
     constructor(
@@ -124,11 +127,13 @@ class AudioFinder internal constructor(
         httpClient: OkHttpClient,
         settings: AudioSettingsRepository,
         appSettings: AppSettingsRepository,
+        offlineCollections: OfflineAudioCollections,
     ) : this(
         File(context.cacheDir, "audio"),
         httpClient,
         settings,
         isOffline = { appSettings.cachedOfflineMode == true },
+        offlineCollections = offlineCollections,
     )
 
     /**
@@ -142,11 +147,14 @@ class AudioFinder internal constructor(
     private val json = Json { ignoreUnknownKeys = true }
 
     private fun isLocal(source: AudioSource): Boolean =
-        source.type.hasUrl && LocalNetwork.isLoopbackUrl(source.url)
+        source.type == AudioSourceType.OFFLINE_COLLECTION ||
+            (source.type.hasUrl && LocalNetwork.isLoopbackUrl(source.url))
 
     /** The first clip of the sources in priority order, for notes; text-to-speech is skipped. */
-    suspend fun find(term: String, reading: String, language: Language): AudioClip? =
-        find(term, reading, language, settings.current(language).sources)
+    suspend fun find(term: String, reading: String, language: Language): AudioClip? {
+        offlineCollections?.refresh()
+        return find(term, reading, language, settings.current(language).wordSources())
+    }
 
     /** The first clip of [sources] in priority order, for notes; text-to-speech is skipped. */
     suspend fun find(
@@ -162,16 +170,27 @@ class AudioFinder internal constructor(
         language: Language,
         sources: List<AudioSource>,
     ): Pair<AudioClip?, AudioLookupFailure?> = withContext(Dispatchers.IO) {
+        offlineCollections?.refresh()
         val profile = settings.current(language)
+        val requested = if (profile.offlineCollectionsOnly) profile.wordSources() else sources
+        val offline = isOffline()
+        val generations = offlineCollections?.generations(language).orEmpty()
         val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
         // Other sources may have the clip, or no longer have it.
-        val key = ClipKey(sources, regions, language, term, reading)
+        val key = ClipKey(requested, regions, language, term, reading, generations, offline)
         synchronized(clipCache) {
             val kept = clipCache[key]
-            if (kept != null && kept.fresh()) return@withContext kept.value to null
+            if (kept != null && kept.fresh() && kept.value?.file?.isFile != false) return@withContext kept.value to null
             clipCache.remove(key)
         }
-        if (isOffline()) {
+        val effectiveSources = if (offline) requested.filter(::isLocal) else requested
+        val candidates = effectiveSources.withIndex().filter { it.value.type != AudioSourceType.TEXT_TO_SPEECH }
+        val leadingLocal = candidates.firstOrNull()?.takeIf { it.value.type == AudioSourceType.OFFLINE_COLLECTION }
+        if (leadingLocal != null) {
+            val result = firstClip(leadingLocal.index, leadingLocal.value, term, reading, language, regions).getOrNull()
+            if (result != null) return@withContext result.clip to null
+        }
+        if (offline && !profile.offlineCollectionsOnly) {
             cachedClip(term, reading, language)?.let { return@withContext it to null }
         }
         var failed = false
@@ -179,10 +198,9 @@ class AudioFinder internal constructor(
         var firstFailure: AudioLookupFailure? = null
         val started = clock()
         var position = 0
-        val effectiveSources = if (isOffline()) sources.filter(::isLocal) else sources
-        val asked = effectiveSources.withIndex().filter { it.value.type != AudioSourceType.TEXT_TO_SPEECH }
+        val asked = if (leadingLocal == null) candidates else candidates.drop(1)
         if (asked.isEmpty()) {
-            val offlineFailure = if (isOffline() && sources.any { it.type != AudioSourceType.TEXT_TO_SPEECH }) {
+            val offlineFailure = if (offline && requested.any { !isLocal(it) && it.type != AudioSourceType.TEXT_TO_SPEECH }) {
                 AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""))
             } else {
                 null
@@ -240,15 +258,12 @@ class AudioFinder internal constructor(
      * endpoints, else falls back to text-to-speech.
      */
     suspend fun resolvePronunciation(term: String, reading: String, language: Language): PronunciationLookup {
-        val sources = settings.current(language).sources
+        offlineCollections?.refresh()
+        val sources = settings.current(language).wordSources()
         val speech = Pronunciation.Speech.of(term, reading, language)
         if (sources.firstOrNull()?.type == AudioSourceType.TEXT_TO_SPEECH) return PronunciationLookup(speech)
         if (isOffline()) {
-            cachedClip(term, reading, language)?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
-            val localSources = sources.filter(::isLocal)
-            if (localSources.isNotEmpty()) {
-                findWithFailure(term, reading, language, localSources).first?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
-            }
+            findWithFailure(term, reading, language, sources).first?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
             return PronunciationLookup(speech)
         }
         val (clip, failure) = findWithFailure(term, reading, language, sources)
@@ -261,13 +276,24 @@ class AudioFinder internal constructor(
     suspend fun pronunciation(term: String, reading: String, language: Language): Pronunciation? =
         resolvePronunciation(term, reading, language).pronunciation
 
+    fun collectionVersions(language: Language): List<String> =
+        offlineCollections?.installed?.value.orEmpty()
+            .filter { it.available && it.collection.language == language }.map { it.collection.generation }
+
+    suspend fun canReuse(clip: AudioClip, language: Language): Boolean {
+        if (!clip.file.isFile) return false
+        val generation = clip.offlineGeneration ?: return !settings.current(language).offlineCollectionsOnly
+        return withContext(Dispatchers.IO) { generation in offlineCollections?.generations(language).orEmpty() }
+    }
+
     private fun termKey(term: String, reading: String): String =
         sha256("$term\n$reading".toByteArray()).take(16)
 
     private fun cachedClip(term: String, reading: String, language: Language): AudioClip? {
         synchronized(clipCache) {
             val entry = clipCache.entries.firstOrNull { (key, kept) ->
-                key.term == term && key.reading == reading && key.language == language && kept.fresh() && kept.value != null
+                key.term == term && key.reading == reading && key.language == language && kept.fresh() &&
+                    kept.value?.file?.isFile == true && kept.value.offlineGeneration == null
             }
             if (entry?.value?.value != null) return entry.value.value
         }
@@ -296,10 +322,11 @@ class AudioFinder internal constructor(
         language: Language,
         sources: List<AudioSource>? = null,
     ): CandidateLookup = withContext(Dispatchers.IO) {
+        offlineCollections?.refresh()
         val profile = settings.current(language)
-        val requested = sources ?: profile.sources
+        val requested = if (profile.offlineCollectionsOnly) profile.wordSources() else sources ?: profile.sources
         if (isOffline()) {
-            val cached = cachedClip(term, reading, language)
+            val cached = if (profile.offlineCollectionsOnly) null else cachedClip(term, reading, language)
             val asked = requested.withIndex()
             val result = mutableListOf<AudioCandidate>()
             if (cached != null) {
@@ -330,6 +357,9 @@ class AudioFinder internal constructor(
                     }
                 }
                 result.addAll(localClips.sortedBy { it.rank })
+                if (requested.firstOrNull()?.type == AudioSourceType.OFFLINE_COLLECTION && cached != null) {
+                    result.add(result.removeAt(0))
+                }
             }
             for ((index, source) in asked) {
                 if (source.type == AudioSourceType.TEXT_TO_SPEECH) {
@@ -391,6 +421,7 @@ class AudioFinder internal constructor(
     suspend fun downloadClip(candidate: AudioCandidate, term: String, reading: String): ClipDownload {
         if (candidate.isSpeech) return ClipDownload(null, null)
         return withContext(Dispatchers.IO) {
+            candidate.offline?.let { return@withContext ClipDownload(materializeOffline(it)) }
             val result = attempt(candidate.source, candidate.language) {
                 downloadChecked(candidate, term, reading, Deadline())
             }.onSuccess {
@@ -525,6 +556,8 @@ class AudioFinder internal constructor(
             found.mapIndexed { n, it -> AudioCandidate("$index:$n", index, source, it.url, it.name, language, it.rank) }
         val marks = language.support.recordingMarks
         return when (source.type) {
+            AudioSourceType.OFFLINE_COLLECTION ->
+                offlineCollections?.matches(index, source, term, reading, language).orEmpty()
             AudioSourceType.JAPANESE_POD_101 -> {
                 val kana = reading.ifEmpty { term }
                 val url = buildString {
@@ -615,7 +648,8 @@ class AudioFinder internal constructor(
     }
 
     private suspend fun downloadChecked(candidate: AudioCandidate, term: String, reading: String, deadline: Deadline): AudioClip? =
-        download(candidate.url, term, reading, deadline, listIsError = candidate.source.type == AudioSourceType.URL)
+        if (candidate.offline != null) materializeOffline(candidate.offline)
+        else download(candidate.url, term, reading, deadline, listIsError = candidate.source.type == AudioSourceType.URL)
             ?.takeUnless {
                 candidate.source.type == AudioSourceType.JAPANESE_POD_101 && sha256(it.file) == JPOD_PLACEHOLDER_SHA256
             }
@@ -625,6 +659,12 @@ class AudioFinder internal constructor(
      * rate-limit (429), and network errors, and when [listIsError] for a Yomitan source list, which a URL source
      * mistaken for a "Custom URL (JSON)" one gets. A clip downloaded in the last [CACHE_MS] is not downloaded again.
      */
+    private fun materializeOffline(reference: OfflineAudioReference): AudioClip? = try {
+        offlineCollections?.materialize(reference)
+    } catch (_: IOException) {
+        null
+    }
+
     private suspend fun download(url: String, term: String, reading: String, deadline: Deadline, listIsError: Boolean): AudioClip? {
         val key = "$term\n$reading\n$url"
         downloads[key]?.let { kept -> if (kept.fresh() && kept.value.file.exists()) return kept.value }
@@ -738,6 +778,8 @@ class AudioFinder internal constructor(
         val language: Language,
         val term: String,
         val reading: String,
+        val generations: List<String> = emptyList(),
+        val offline: Boolean = false,
     )
 
     /** Tracked error state for a source and language pair. */

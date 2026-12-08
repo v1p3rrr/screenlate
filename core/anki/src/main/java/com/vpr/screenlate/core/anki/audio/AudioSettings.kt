@@ -12,6 +12,7 @@ import com.vpr.screenlate.core.common.settings.preferenceKey
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -51,6 +52,9 @@ enum class AudioSourceType(val hasUrl: Boolean = false, val languages: Set<Langu
 
     /** A URL template that returns Yomitan's `audioSourceList` JSON. */
     CUSTOM_JSON(hasUrl = true),
+
+    /** Recordings from language-matched collections installed on this device. */
+    OFFLINE_COLLECTION,
     ;
 
     fun covers(language: Language): Boolean = languages == null || language in languages
@@ -82,7 +86,14 @@ data class AudioSettings(
     val autoPlay: Boolean = false,
     val volume: Int = 100,
     val regions: List<String> = emptyList(),
+    val offlineCollectionsOnly: Boolean = false,
 ) {
+    fun wordSources(): List<AudioSource> = if (offlineCollectionsOnly) {
+        listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION), AudioSource(AudioSourceType.TEXT_TO_SPEECH))
+    } else {
+        sources
+    }
+
     companion object {
         fun defaultSources(language: Language): List<AudioSource> = language.support.defaultAudioSources
             .mapNotNull { name -> AudioSourceType.entries.firstOrNull { it.name == name } }
@@ -95,16 +106,28 @@ data class AudioSettings(
  * its sources under its own key, while [AudioSettings.autoPlay] and [AudioSettings.volume] stay under Japanese's.
  */
 @Singleton
-class AudioSettingsRepository @Inject constructor(private val dataStore: DataStore<Preferences>) {
+class AudioSettingsRepository private constructor(
+    private val dataStore: DataStore<Preferences>,
+    private val installed: Flow<List<InstalledOfflineAudio>>,
+    private val installedNow: () -> List<InstalledOfflineAudio>,
+) {
+    @Inject
+    constructor(dataStore: DataStore<Preferences>, collections: OfflineAudioCollections) :
+        this(dataStore, collections.installed, { collections.installed.value })
+
+    internal constructor(dataStore: DataStore<Preferences>) :
+        this(dataStore, kotlinx.coroutines.flow.flowOf(emptyList()), { emptyList() })
+
     private val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
     }
 
-    fun settings(language: Language): Flow<AudioSettings> = dataStore.data.map { read(it, language) }
+    fun settings(language: Language): Flow<AudioSettings> =
+        combine(dataStore.data, installed) { prefs, packs -> read(prefs, language).withCollections(language, packs) }
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
-    fun cachedSettings(language: Language): AudioSettings? = dataStore.cached { read(it, language) }
+    fun cachedSettings(language: Language): AudioSettings? = dataStore.cached { read(it, language).withCollections(language, installedNow()) }
 
     suspend fun current(language: Language): AudioSettings = settings(language).first()
 
@@ -114,7 +137,7 @@ class AudioSettingsRepository @Inject constructor(private val dataStore: DataSto
     /** Reads and writes in one step, so quick successive changes do not overwrite each other. */
     suspend fun update(language: Language, transform: (AudioSettings) -> AudioSettings) {
         dataStore.edit { prefs ->
-            val updated = transform(read(prefs, language))
+            val updated = transform(read(prefs, language).withCollections(language, installedNow()))
             if (language == Language.JAPANESE) {
                 prefs[KEY] = json.encodeToString(updated)
                 prefs[CHOSEN] = true
@@ -124,7 +147,7 @@ class AudioSettingsRepository @Inject constructor(private val dataStore: DataSto
                     prefs[KEY] = json.encodeToString(shared.copy(autoPlay = updated.autoPlay, volume = updated.volume))
                 }
                 prefs[stringPreferencesKey(language.preferenceKey(KEY.name))] =
-                    json.encodeToString(AudioSettings(sources = updated.sources, regions = updated.regions))
+                    json.encodeToString(updated.copy(autoPlay = false, volume = 100))
             }
         }
     }
@@ -135,6 +158,16 @@ class AudioSettingsRepository @Inject constructor(private val dataStore: DataSto
             val stored = prefs[KEY]?.let(::decode) ?: return@edit
             val defaults = AudioSettings()
             prefs[KEY] = json.encodeToString(stored.copy(autoPlay = defaults.autoPlay, volume = defaults.volume))
+        }
+    }
+
+    private fun AudioSettings.withCollections(language: Language, packs: List<InstalledOfflineAudio>): AudioSettings {
+        val installed = packs.any { it.collection.language == language }
+        val hasSource = sources.any { it.type == AudioSourceType.OFFLINE_COLLECTION }
+        return when {
+            installed && !hasSource -> copy(sources = listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + sources)
+            !installed && hasSource -> copy(sources = sources.filterNot { it.type == AudioSourceType.OFFLINE_COLLECTION })
+            else -> this
         }
     }
 

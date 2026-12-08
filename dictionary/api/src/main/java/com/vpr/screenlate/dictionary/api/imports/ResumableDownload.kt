@@ -15,7 +15,7 @@ import java.io.IOException
  * instead of being spliced; a server without either starts over too. The sidecar also records a finished download, so
  * a run started again after the app died during the import does not download the file again.
  */
-internal class ResumableDownload(private val client: OkHttpClient) {
+class ResumableDownload(private val client: OkHttpClient) {
     /** An HTTP status that another attempt would not change: 4xx except 408 (timeout) and 429 (too many requests). */
     class FinalStatusException(val code: Int) : IOException("HTTP $code")
 

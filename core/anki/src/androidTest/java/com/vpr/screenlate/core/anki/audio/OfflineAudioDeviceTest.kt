@@ -1,0 +1,192 @@
+package com.vpr.screenlate.core.anki.audio
+
+import android.database.sqlite.SQLiteDatabase
+import android.media.MediaExtractor
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.vpr.screenlate.core.common.Language
+import java.io.File
+import java.io.IOException
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.UUID
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
+import org.apache.commons.compress.archivers.tar.TarArchiveEntry
+import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.tukaani.xz.LZMA2Options
+import org.tukaani.xz.XZOutputStream
+
+@RunWith(AndroidJUnit4::class)
+class OfflineAudioDeviceTest {
+    @Test
+    fun archiveMakesPlayableClipsAndKeepsTheirSourcesAndReadings() = runBlocking {
+        inTestDirectory { root ->
+            val input = File(root, "origin.tar.xz")
+            makeArchive(input)
+            val registry = OfflineAudioCollections(File(root, "installed"), File(root, "cache"))
+            registry.install("Test pack", Language.JAPANESE, null, UUID.randomUUID()) { target ->
+                input.inputStream().use { OfflineAudioImport.write(it, input.length(), Language.JAPANESE, target) { _, _ -> } }
+            }
+            assertTrue(input.delete())
+            val source = AudioSource(AudioSourceType.OFFLINE_COLLECTION)
+            val matches = registry.matches(0, source, "読む", "よむ", Language.JAPANESE)
+            assertEquals(2, matches.size)
+            assertTrue(matches[0].name.startsWith("Shinmeikai"))
+            assertTrue(matches[1].name.contains("Forvo"))
+            val clip = requireNotNull(registry.materialize(requireNotNull(matches.first().offline)))
+            assertEquals("wav", clip.extension)
+            val media = MediaExtractor()
+            try {
+                media.setDataSource(clip.file.path)
+                assertEquals(1, media.trackCount)
+            } finally {
+                media.release()
+            }
+            assertEquals(1, registry.matches(0, source, "読む", "よま", Language.JAPANESE).size)
+            assertTrue(registry.matches(0, source, "読む", "よむ", Language.ENGLISH).isEmpty())
+            assertTrue(registry.matches(0, source, "absent", "", Language.JAPANESE).isEmpty())
+        }
+    }
+
+    @Test
+    fun invalidOrCancelledReplacementKeepsPriorCopyAfterRestart() = runBlocking {
+        inTestDirectory { root ->
+            val directory = File(root, "installed")
+            val cache = File(root, "cache")
+            val source = AudioSource(AudioSourceType.OFFLINE_COLLECTION)
+            val registry = OfflineAudioCollections(directory, cache)
+            val db = File(root, "android.db")
+            makeDatabase(db)
+            val operation = UUID.randomUUID()
+            registry.install("Original", Language.ENGLISH, null, operation) { db.copyTo(it) }
+            registry.install("Retry", Language.ENGLISH, null, operation) { error("Already committed") }
+            val pack = registry.installed.value.single().collection
+            val original = registry.matches(0, source, "read", "reed", Language.ENGLISH).single()
+            assertNotNull(registry.materialize(requireNotNull(original.offline)))
+            val invalid = runCatching {
+                registry.install("Damaged", Language.ENGLISH, pack.id, UUID.randomUUID()) { it.writeText("invalid") }
+            }
+            assertTrue(invalid.exceptionOrNull() is IOException)
+            val cancelled = runCatching {
+                registry.install("Cancelled", Language.ENGLISH, pack.id, UUID.randomUUID()) {
+                    db.copyTo(it)
+                    throw CancellationException()
+                }
+            }
+            assertTrue(cancelled.exceptionOrNull() is CancellationException)
+            val reopened = OfflineAudioCollections(directory, cache)
+            reopened.refresh()
+            assertEquals("Original", reopened.installed.value.single().collection.name)
+            assertEquals(1, reopened.matches(0, source, "read", "reed", Language.ENGLISH).size)
+            assertTrue(File(directory, "${pack.generation}.db").delete())
+            reopened.refresh()
+            assertFalse(reopened.installed.value.single().available)
+            assertTrue(reopened.matches(0, source, "read", "reed", Language.ENGLISH).isEmpty())
+        }
+    }
+
+    @Test
+    fun productionArchive() = runBlocking {
+        val path = InstrumentationRegistry.getArguments().getString("offlineAudioArchive")
+        assumeTrue("Full archive is a local acceptance input", path != null)
+        inTestDirectory { root ->
+            val input = File(requireNotNull(path))
+            val registry = OfflineAudioCollections(File(root, "installed"), File(root, "cache"))
+            val beginning = System.nanoTime()
+            registry.install("Production pack", Language.JAPANESE, null, UUID.randomUUID()) { target ->
+                input.inputStream().use { OfflineAudioImport.write(it, input.length(), Language.JAPANESE, target) { _, _ -> } }
+            }
+            val source = AudioSource(AudioSourceType.OFFLINE_COLLECTION)
+            val imported = registry.installed.value.single().collection
+            val importedMs = (System.nanoTime() - beginning) / 1_000_000
+            val first = System.nanoTime()
+            val found = registry.matches(0, source, "読む", "よむ", Language.JAPANESE)
+            val coldMs = (System.nanoTime() - first) / 1_000_000
+            val warm = System.nanoTime()
+            registry.matches(0, source, "読む", "よむ", Language.JAPANESE)
+            val warmMs = (System.nanoTime() - warm) / 1_000_000
+            assertTrue(found.size >= 3)
+            assertTrue(found.any { it.name.startsWith("JapanesePod101") })
+            assertTrue(found.any { it.name.startsWith("NHK") })
+            assertTrue(found.any { it.name.startsWith("Shinmeikai") })
+            val clip = requireNotNull(registry.materialize(requireNotNull(found.first().offline)))
+            val media = MediaExtractor()
+            try {
+                media.setDataSource(clip.file.path)
+                assertTrue(media.trackCount > 0)
+            } finally {
+                media.release()
+            }
+            println("Offline audio: ${imported.bytes} bytes, import ${importedMs} ms, lookup ${coldMs}/${warmMs} ms")
+        }
+    }
+
+    private suspend fun inTestDirectory(block: suspend (File) -> Unit) {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(context.cacheDir, "offline-audio-test-${UUID.randomUUID()}").apply { mkdirs() }
+        try {
+            block(root)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    private fun makeArchive(file: File) {
+        XZOutputStream(file.outputStream(), LZMA2Options()).use { xz ->
+            TarArchiveOutputStream(xz, "UTF-8").use { tar ->
+                val inputs = mapOf(
+                    "forvo_files/voice/読む.wav" to wave(),
+                    "shinmeikai8_files/media/shared.wav" to wave(),
+                    "shinmeikai8_files/index.json" to
+                        """{"headwords":{"読む":["shared.wav","missing.wav"]},"files":{"shared.wav":{"kana_reading":"ヨム","pitch_number":"1"}}}"""
+                            .toByteArray(),
+                )
+                for ((path, bytes) in inputs) {
+                    tar.putArchiveEntry(TarArchiveEntry("user_files/$path").apply { size = bytes.size.toLong() })
+                    tar.write(bytes)
+                    tar.closeArchiveEntry()
+                }
+            }
+        }
+    }
+
+    private fun makeDatabase(file: File) {
+        SQLiteDatabase.openOrCreateDatabase(file, null).use { db ->
+            db.execSQL("CREATE TABLE entries(id INTEGER PRIMARY KEY, expression TEXT, reading TEXT, file TEXT, source TEXT, speaker TEXT, display TEXT)")
+            db.execSQL("CREATE INDEX terms ON entries(expression, reading)")
+            db.execSQL("CREATE TABLE android(id INTEGER PRIMARY KEY, file TEXT, source TEXT, data BLOB)")
+            db.execSQL("CREATE INDEX media ON android(file, source)")
+            db.execSQL("INSERT INTO entries VALUES (1, 'read', 'reed', 'same', 'source-a', null, null)")
+            db.execSQL("INSERT INTO entries VALUES (2, 'read', 'red', 'same', 'source-b', null, null)")
+            db.execSQL("INSERT INTO entries VALUES (3, 'read', 'reed', 'missing', 'source-b', null, null)")
+            db.execSQL("INSERT INTO android VALUES (1, 'same', 'source-a', ?)", arrayOf(wave()))
+            db.execSQL("INSERT INTO android VALUES (2, 'same', 'source-b', ?)", arrayOf(wave()))
+        }
+    }
+
+    private fun wave(): ByteArray {
+        val pcm = 1600
+        return ByteBuffer.allocate(44 + pcm).order(ByteOrder.LITTLE_ENDIAN).apply {
+            put("RIFF".toByteArray())
+            putInt(36 + pcm)
+            put("WAVEfmt ".toByteArray())
+            putInt(16)
+            putShort(1)
+            putShort(1)
+            putInt(8000)
+            putInt(16000)
+            putShort(2)
+            putShort(16)
+            put("data".toByteArray())
+            putInt(pcm)
+        }.array()
+    }
+}

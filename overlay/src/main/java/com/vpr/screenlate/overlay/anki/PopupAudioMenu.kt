@@ -21,7 +21,7 @@ internal class PopupAudioMenu(
     )
     data class Choice(val term: Pair<String, String>, val candidate: AudioCandidate)
 
-    private data class Entry(val expression: String, val reading: String, val language: Language)
+    private data class Entry(val expression: String, val reading: String, val language: Language, val audioState: Any?)
     private data class Offer(val request: Int, val entry: Entry, val clips: Clips)
 
     private var view: Int? = null
@@ -29,13 +29,13 @@ internal class PopupAudioMenu(
     private var job: Job? = null
     private var offer: Offer? = null
 
-    fun open(view: Int, request: Int, expression: String, reading: String, language: Language) {
+    fun open(view: Int, request: Int, expression: String, reading: String, language: Language, audioState: Any? = null) {
         if (this.view != view) {
             clear()
             this.view = view
         }
         job?.cancel()
-        val entry = Entry(expression, reading, language)
+        val entry = Entry(expression, reading, language, audioState)
         val cached = cache[entry]
         if (cached != null) {
             present(request, entry, cached)

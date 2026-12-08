@@ -63,3 +63,7 @@ replay_pid*.log
 
 # Python bytecode
 __pycache__/
+
+# Local pronunciation collections used for import and playback checks.
+/testdata/audio/
+/testdata/local-yomichan-audio-collection-*.tar.xz

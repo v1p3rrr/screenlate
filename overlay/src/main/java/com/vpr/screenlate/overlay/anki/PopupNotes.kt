@@ -433,7 +433,12 @@ class PopupNotes(
                     ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                 resolveGlossaryMedia(data.media, values, used, noteLanguage)
                 screenshot = picture?.let { saveScreenshot(it) }
-                val clip = if ("audio" in used) chosenClips[noteTerm] ?: audio.find(noteTerm.first, noteTerm.second, noteLanguage) else null
+                val clip = if ("audio" in used) {
+                    chosenClips[noteTerm]?.takeIf { audio.canReuse(it, noteLanguage) }
+                        ?: audio.find(noteTerm.first, noteTerm.second, noteLanguage)
+                } else {
+                    null
+                }
                 val result = notes.add(noteLanguage, NoteRequest(values, screenshot, clip), force)
                 // The kind of result only: messages and fields may carry the note's text.
                 Log.i(
@@ -494,12 +499,15 @@ class PopupNotes(
 
     override fun onNoteWaiting() = toast(context.getString(R.string.overlay_note_wait))
 
-    override fun onAudioMenu(view: Int, request: Int, expression: String, reading: String) =
-        audioMenu.open(view, request, expression, reading, language())
+    override fun onAudioMenu(view: Int, request: Int, expression: String, reading: String) {
+        val language = language()
+        val settings = audioSettings.cachedSettings(language)?.wordSources()
+        audioMenu.open(view, request, expression, reading, language, settings to audio.collectionVersions(language))
+    }
 
     private suspend fun loadAudioMenu(expression: String, reading: String, language: Language): PopupAudioMenu.Clips {
-        val sources = audioSettings.current(language).sources
-        val (candidates, failure) = audio.findCandidates(expression, reading, language, sources)
+        val sources = audioSettings.current(language).wordSources()
+        val (candidates, failure) = audio.findCandidates(expression, reading, language)
         val items = buildJsonArray {
             for (candidate in candidates) {
                 add(buildJsonObject {
@@ -533,8 +541,10 @@ class PopupNotes(
 
     /** Plays the clip chosen for this term in the menu, or the first one the sources have. */
     private fun play(expression: String, reading: String) = audioPlayback.request(expression to reading) {
-        chosenClips[expression to reading]?.let { PronunciationLookup(Pronunciation.Clip(it)) }
-            ?: audio.resolvePronunciation(expression, reading, language())
+        val language = language()
+        chosenClips[expression to reading]?.takeIf { audio.canReuse(it, language) }?.let {
+            PronunciationLookup(Pronunciation.Clip(it))
+        } ?: audio.resolvePronunciation(expression, reading, language)
     }
 
     private fun setAudioFailure(failure: PopupAudioPlayback.Failure?) {
@@ -697,7 +707,7 @@ class PopupNotes(
     }
 
     private fun sourceLabel(candidate: AudioCandidate, sourceCount: Int): String {
-        val name = context.getString(candidate.source.type.label)
+        val name = candidate.offline?.collectionName ?: context.getString(candidate.source.type.label)
         return if (sourceCount > 1) "${candidate.sourceIndex + 1}. $name" else name
     }
 

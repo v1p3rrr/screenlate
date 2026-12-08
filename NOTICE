@@ -211,3 +211,11 @@ Except as contained in this notice, the name of a copyright holder shall
 not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
+
+Offline audio archive format handling
+-------------------------------------
+Apache Commons Compress (Apache License 2.0), Copyright The Apache Software Foundation.
+https://commons.apache.org/proper/commons-compress/
+
+XZ for Java (BSD Zero Clause License), Copyright The XZ for Java authors and contributors.
+https://tukaani.org/xz/java.html

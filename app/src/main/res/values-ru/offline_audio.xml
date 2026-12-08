@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="audio_pack_title">Офлайн-аудио</string>
+    <string name="audio_pack_only">Только офлайн-коллекции</string>
+    <string name="audio_pack_only_hint">Если записи в коллекциях нет, слово озвучит система.</string>
+    <string name="audio_pack_import">Импортировать коллекцию</string>
+    <string name="audio_pack_replace">Импортировать замену</string>
+    <string name="audio_pack_imported">Из файла · %1$s</string>
+    <string name="audio_pack_missing">Коллекция недоступна. Импортируйте её заново.</string>
+    <string name="audio_pack_importing">Импорт офлайн-аудио…</string>
+    <string name="audio_pack_validating">Проверка аудиоколлекции…</string>
+    <string name="audio_pack_progress">%1$s из %2$s</string>
+    <string name="audio_pack_file_error">Не удалось открыть файл. Выберите его заново.</string>
+    <string name="audio_pack_wrong_language">В архиве японское аудио. Выберите японский язык в настройках аудио и повторите импорт.</string>
+    <string name="audio_pack_storage_error">Освободите место и повторите попытку. При замене нужно место для обеих версий коллекции.</string>
+    <string name="audio_pack_invalid">Не удалось импортировать коллекцию. Проверьте формат файла или скачайте его заново.</string>
+    <string name="audio_pack_formats_ja">Поддерживаются исходный японский архив TAR.XZ и база для Android (android.db).</string>
+    <string name="audio_pack_formats">Выберите аудиобазу Android (android.db) для этого языка.</string>
+    <string name="audio_pack_instructions">Где скачать японский архив</string>
+    <string name="audio_pack_remove_title">Удалить аудиоколлекцию?</string>
+    <string name="audio_pack_download">Скачать</string>
+    <string name="audio_pack_downloading">Загрузка офлайн-аудио…</string>
+    <string name="audio_pack_downloaded">Скачано · %1$s</string>
+    <string name="audio_pack_missing_download">Коллекция недоступна. Скачайте её заново.</string>
+    <string name="audio_pack_update">Обновить</string>
+    <string name="audio_pack_redownload">Скачать заново</string>
+    <string name="audio_pack_credits">Лицензии и авторы</string>
+    <string name="audio_pack_check_updates">Проверить обновления коллекций</string>
+    <string name="audio_pack_checking">Проверка обновлений…</string>
+    <string name="audio_pack_check_done">Проверка обновлений завершена.</string>
+    <string name="audio_pack_check_error">Не удалось проверить обновления. Повторите попытку, когда появится интернет.</string>
+    <string name="audio_pack_download_error">Не удалось скачать коллекцию. Повторите попытку.</string>
+</resources>

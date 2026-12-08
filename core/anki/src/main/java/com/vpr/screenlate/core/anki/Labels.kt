@@ -15,6 +15,7 @@ val AudioSourceType.label: Int
         AudioSourceType.TEXT_TO_SPEECH -> R.string.audio_source_tts
         AudioSourceType.URL -> R.string.audio_source_url
         AudioSourceType.CUSTOM_JSON -> R.string.audio_source_json
+        AudioSourceType.OFFLINE_COLLECTION -> R.string.audio_source_offline_collection
     }
 
 @get:StringRes

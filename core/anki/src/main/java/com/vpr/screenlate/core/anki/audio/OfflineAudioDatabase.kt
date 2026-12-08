@@ -1,0 +1,138 @@
+package com.vpr.screenlate.core.anki.audio
+
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteException
+import com.vpr.screenlate.core.common.Language
+import java.io.File
+import java.io.IOException
+
+/** An indexed Local Audio Android export, also used as the payload of hosted collections. */
+internal class OfflineAudioDatabase(file: File) : AutoCloseable {
+    private val database = SQLiteDatabase.openDatabase(
+        file.path,
+        null,
+        SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+    )
+
+    data class Match(val rowId: Long, val source: String, val label: String, val rank: Int)
+
+    fun validate() {
+        requireTable("entries", setOf("id", "expression", "reading", "file", "source", "speaker", "display"))
+        requireTable("android", setOf("id", "file", "source", "data"))
+        requireIndex("entries", listOf("expression"))
+        requireIndex("android", listOf("file", "source"))
+        database.rawQuery("PRAGMA quick_check(1)", null).use {
+            if (!it.moveToFirst() || it.getString(0) != "ok") invalid()
+        }
+        database.rawQuery(
+            """
+            SELECT 1 FROM entries AS e CROSS JOIN android AS a
+            ON a.file = e.file AND a.source = e.source
+            WHERE typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
+            LIMIT 1
+            """.trimIndent(),
+            null,
+        ).use { if (!it.moveToFirst()) invalid() }
+    }
+
+    private fun requireTable(table: String, requiredColumns: Set<String>) {
+        database.rawQuery("SELECT sql FROM sqlite_master WHERE name = ? AND type = 'table'", arrayOf(table)).use {
+            if (!it.moveToFirst() || !it.getString(0).startsWith("CREATE TABLE ", ignoreCase = true)) invalid()
+        }
+        val columns = database.rawQuery("PRAGMA table_info($table)", null).use { cursor ->
+            buildSet {
+                while (cursor.moveToNext()) {
+                    val name = cursor.getString(1)
+                    if (name == "id" && (cursor.getInt(5) != 1 || !cursor.getString(2).equals("integer", true))) {
+                        invalid()
+                    }
+                    add(name)
+                }
+            }
+        }
+        if (!columns.containsAll(requiredColumns)) invalid()
+    }
+
+    private fun requireIndex(table: String, prefix: List<String>) {
+        val indexes = database.rawQuery("PRAGMA index_list($table)", null).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    if (cursor.getInt(4) == 0) add(cursor.getString(1))
+                }
+            }
+        }
+        if (indexes.none { index ->
+                val quoted = index.replace("'", "''")
+                val columns = database.rawQuery("PRAGMA index_info('$quoted')", null).use { cursor ->
+                    buildList { while (cursor.moveToNext()) add(cursor.getString(2)) }
+                }
+                columns.take(prefix.size) == prefix
+            }
+        ) invalid()
+    }
+
+    fun matches(term: String, reading: String, language: Language): List<Match> {
+        val exact = if (reading.isEmpty()) {
+            select("1", arrayOf(term), rank = 0, MAX_RESULTS)
+        } else {
+            val variants = if (language == Language.JAPANESE) {
+                listOf(reading, hiraganaKey(reading), katakanaKey(reading)).distinct()
+            } else {
+                listOf(reading)
+            }
+            val placeholders = variants.joinToString { "?" }
+            select("e.reading IN ($placeholders)", (listOf(term) + variants).toTypedArray(), rank = 0, MAX_RESULTS)
+        }
+        if (reading.isEmpty() || exact.size == MAX_RESULTS) return exact
+        val fallback = select(
+            "e.reading IS NULL OR e.reading = ''",
+            arrayOf(term),
+            rank = 1,
+            limit = MAX_RESULTS - exact.size,
+        )
+        return (exact + fallback).distinctBy { it.rowId }
+    }
+
+    private fun select(condition: String, args: Array<String>, rank: Int, limit: Int): List<Match> =
+        database.rawQuery(
+            """
+            SELECT a.id, substr(e.source, 1, 120), substr(coalesce(nullif(e.speaker, ''), e.display, ''), 1, 120)
+            FROM entries AS e CROSS JOIN android AS a ON a.file = e.file AND a.source = e.source
+            WHERE e.expression = ? AND ($condition)
+              AND typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
+            GROUP BY a.id ORDER BY min(e.id), a.id LIMIT $limit
+            """.trimIndent(),
+            args,
+        ).use { cursor ->
+            buildList {
+                while (cursor.moveToNext()) {
+                    add(Match(cursor.getLong(0), cursor.getString(1), cursor.getString(2), rank))
+                }
+            }
+        }
+
+    fun bytes(rowId: Long): ByteArray? = database.rawQuery(
+        "SELECT data FROM android WHERE id = ? AND typeof(data) = 'blob' AND length(data) BETWEEN 1 AND $MAX_CLIP_BYTES",
+        arrayOf(rowId.toString()),
+    ).use { if (it.moveToFirst()) it.getBlob(0) else null }
+
+    override fun close() = database.close()
+
+    private fun invalid(): Nothing = throw InvalidOfflineAudioException()
+
+    private companion object {
+        const val MAX_RESULTS = 32
+        // Keep a selected recording, including the row overhead, within a legacy Android CursorWindow.
+        const val MAX_CLIP_BYTES = 1_048_576
+    }
+}
+
+internal class InvalidOfflineAudioException(cause: Throwable? = null) : IOException("Invalid offline audio pack", cause)
+
+internal fun validateOfflineAudio(file: File) {
+    try {
+        OfflineAudioDatabase(file).use(OfflineAudioDatabase::validate)
+    } catch (e: SQLiteException) {
+        throw InvalidOfflineAudioException(e)
+    }
+}

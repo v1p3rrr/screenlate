@@ -1,0 +1,186 @@
+package com.vpr.screenlate.audio
+
+import android.text.format.Formatter
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vpr.screenlate.R
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
+import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.settings.openUrl
+import com.vpr.screenlate.ui.components.ConfirmDelete
+import com.vpr.screenlate.ui.components.Hint
+import com.vpr.screenlate.ui.components.SectionCard
+import com.vpr.screenlate.ui.components.SwitchRow
+
+@Composable
+internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, viewModel: AudioSettingsViewModel) {
+    val context = LocalContext.current
+    val current by viewModel.offlineAudioJob.collectAsStateWithLifecycle()
+    val collections by viewModel.offlineAudio.installed.collectAsStateWithLifecycle()
+    val catalog by viewModel.offlineAudio.catalog.packs.collectAsStateWithLifecycle()
+    val check by viewModel.audioCatalogCheck.collectAsStateWithLifecycle()
+    val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
+    val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
+    val busy = current?.state?.isFinished == false
+    var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
+    var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
+    var removing by remember { mutableStateOf<OfflineAudioCollection?>(null) }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val pickedLanguage = Language.of(pickerLanguage)
+        if (uri != null && pickedLanguage != null) {
+            viewModel.importOfflineAudio(uri, pickedLanguage, replaceId)
+        }
+        pickerLanguage = null
+        replaceId = null
+    }
+
+    SectionCard(title = stringResource(R.string.audio_pack_title)) {
+        SwitchRow(stringResource(R.string.audio_pack_only), onlyCollections, viewModel::setOfflineCollectionsOnly)
+        Hint(stringResource(R.string.audio_pack_only_hint))
+        val languagePacks = collections.filter { it.collection.language == language }
+        val catalogPacks = catalog.filter { it.language == language }
+        languagePacks.forEach { installed ->
+            val pack = installed.collection
+            Text(pack.name, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                stringResource(
+                    if (pack.catalogId == null) R.string.audio_pack_imported else R.string.audio_pack_downloaded,
+                    Formatter.formatFileSize(context, pack.bytes),
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
+            if (!installed.available) {
+                Text(
+                    stringResource(if (pack.catalogId == null) R.string.audio_pack_missing else R.string.audio_pack_missing_download),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            FlowRow {
+                val entry = catalogPacks.firstOrNull { it.id == pack.catalogId }
+                if (pack.catalogId == null) {
+                    TextButton(enabled = !busy, onClick = {
+                        pickerLanguage = pack.language.code
+                        replaceId = pack.id
+                        picker.launch(arrayOf("*/*"))
+                    }) { Text(stringResource(R.string.audio_pack_replace)) }
+                } else if (entry != null) {
+                    val revision = pack.revision ?: 0L
+                    if (entry.revision > revision || (!installed.available && entry.revision == revision)) {
+                        TextButton(enabled = !busy && !offline, onClick = {
+                            viewModel.downloadOfflineAudio(entry, pack.id)
+                        }) {
+                            Text(stringResource(if (installed.available) R.string.audio_pack_update else R.string.audio_pack_redownload))
+                        }
+                    }
+                    TextButton(onClick = { openUrl(context, entry.creditsUrl) }) {
+                        Text(stringResource(R.string.audio_pack_credits))
+                    }
+                }
+                TextButton(enabled = !busy, onClick = { removing = pack }) {
+                    Text(stringResource(R.string.action_delete))
+                }
+            }
+        }
+        catalogPacks.filter { entry -> languagePacks.none { it.collection.catalogId == entry.id } }.forEach { entry ->
+            Text(entry.name, style = MaterialTheme.typography.bodyLarge)
+            Hint(Formatter.formatFileSize(context, entry.bytes))
+            FlowRow {
+                OutlinedButton(enabled = !busy && !offline, onClick = { viewModel.downloadOfflineAudio(entry, null) }) {
+                    Text(stringResource(R.string.audio_pack_download))
+                }
+                TextButton(onClick = { openUrl(context, entry.creditsUrl) }) {
+                    Text(stringResource(R.string.audio_pack_credits))
+                }
+            }
+        }
+        if (languagePacks.any { it.collection.catalogId != null }) {
+            TextButton(enabled = !busy && !offline && check != AudioCatalogCheck.CHECKING, onClick = viewModel::checkAudioCatalog) {
+                Text(stringResource(R.string.audio_pack_check_updates))
+            }
+            val status = when (check) {
+                AudioCatalogCheck.CHECKING -> R.string.audio_pack_checking
+                AudioCatalogCheck.FAILED -> R.string.audio_pack_check_error
+                AudioCatalogCheck.DONE -> R.string.audio_pack_check_done
+                AudioCatalogCheck.IDLE -> null
+            }
+            status?.let { Hint(stringResource(it)) }
+        }
+        if (busy) {
+            current?.let { job ->
+                val copied = job.progress.getLong(OfflineAudioWorker.COPIED, 0)
+                val total = job.progress.getLong(OfflineAudioWorker.TOTAL, 0)
+                val validating = job.progress.getBoolean(OfflineAudioWorker.VALIDATING, false)
+                val label = when {
+                    validating -> R.string.audio_pack_validating
+                    OfflineAudioWorker.DOWNLOAD_TAG in job.tags -> R.string.audio_pack_downloading
+                    else -> R.string.audio_pack_importing
+                }
+                Text(stringResource(label))
+                if (total > 0) {
+                    Text(stringResource(R.string.audio_pack_progress,
+                        Formatter.formatFileSize(context, copied), Formatter.formatFileSize(context, total)))
+                }
+                if (total > 0 && !validating && copied < total) {
+                    LinearProgressIndicator(
+                        progress = { (copied.toDouble() / total).toFloat().coerceIn(0f, 1f) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                } else {
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+                }
+                TextButton(onClick = { viewModel.offlineAudio.cancel(job.id) }) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            }
+        }
+        val error = current?.outputData?.getString(OfflineAudioWorker.ERROR)
+        val message = when {
+            queueError || error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
+            error == OfflineAudioWorker.WRONG_LANGUAGE -> R.string.audio_pack_wrong_language
+            error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
+            error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
+            error != null -> R.string.audio_pack_invalid
+            else -> null
+        }
+        if (!busy && message != null) Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+        OutlinedButton(enabled = !busy, onClick = {
+            pickerLanguage = language.code
+            replaceId = null
+            picker.launch(arrayOf("*/*"))
+        }) { Text(stringResource(R.string.audio_pack_import)) }
+        Hint(stringResource(if (language == Language.JAPANESE) R.string.audio_pack_formats_ja else R.string.audio_pack_formats))
+        if (language == Language.JAPANESE) {
+            TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
+                Text(stringResource(R.string.audio_pack_instructions))
+            }
+        }
+    }
+
+    removing?.let { pack ->
+        ConfirmDelete(
+            title = stringResource(R.string.audio_pack_remove_title),
+            text = pack.name,
+            onDelete = { viewModel.removeOfflineAudio(pack.id) },
+            onDismiss = { removing = null },
+        )
+    }
+}
+
+private const val LOCAL_AUDIO_INSTRUCTIONS = "https://github.com/yomidevs/local-audio-yomichan#steps"
