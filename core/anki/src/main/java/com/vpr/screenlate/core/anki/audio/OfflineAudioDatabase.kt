@@ -10,6 +10,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
+import java.text.Normalizer
 
 /** An indexed Local Audio Android export, also used as the payload of hosted collections. */
 internal class OfflineAudioDatabase(file: File) : AutoCloseable {
@@ -94,33 +95,45 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
     }
 
     fun matches(term: String, reading: String, language: Language): List<Match> {
+        val terms = canonicalForms(term)
         val exact = if (reading.isEmpty()) {
-            select("1", arrayOf(term), rank = 0, MAX_RESULTS)
+            select(terms, "1", emptyList(), rank = 0, MAX_RESULTS)
         } else {
-            val variants = language.support.offlineAudioReadingVariants(reading)
+            val variants = language.support.offlineAudioReadingVariants(reading).flatMap(::canonicalForms).distinct()
             val placeholders = variants.joinToString { "?" }
-            select("e.reading IN ($placeholders)", (listOf(term) + variants).toTypedArray(), rank = 0, MAX_RESULTS)
+            select(terms, "e.reading IN ($placeholders)", variants, rank = 0, MAX_RESULTS)
         }
         if (reading.isEmpty() || exact.size == MAX_RESULTS) return exact
         val fallback = select(
+            terms,
             "e.reading IS NULL OR e.reading = ''",
-            arrayOf(term),
+            emptyList(),
             rank = 1,
             limit = MAX_RESULTS - exact.size,
         )
         return (exact + fallback).distinctBy { it.rowId }
     }
 
-    private fun select(condition: String, args: Array<String>, rank: Int, limit: Int): List<Match> =
+    private fun canonicalForms(text: String): List<String> = listOf(
+        text, Normalizer.normalize(text, Normalizer.Form.NFC), Normalizer.normalize(text, Normalizer.Form.NFD),
+    ).distinct()
+
+    private fun select(
+        terms: List<String>,
+        condition: String,
+        args: List<String>,
+        rank: Int,
+        limit: Int,
+    ): List<Match> =
         database.rawQuery(
             """
             SELECT a.id, substr(e.source, 1, 120), substr(coalesce(nullif(e.speaker, ''), e.display, ''), 1, 120)
             FROM entries AS e CROSS JOIN android AS a ON a.file = e.file AND a.source = e.source
-            WHERE e.expression = ? AND ($condition)
+            WHERE e.expression IN (${terms.joinToString { "?" }}) AND ($condition)
               AND typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
             GROUP BY a.id ORDER BY min(e.id), a.id LIMIT $limit
             """.trimIndent(),
-            args,
+            (terms + args).toTypedArray(),
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {

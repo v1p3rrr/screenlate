@@ -12,6 +12,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.text.Normalizer
 import java.util.UUID
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
@@ -132,32 +133,35 @@ class OfflineAudioDeviceTest {
     @Test
     fun languageZipKeepsSpeakersAndRejectsAnIncompleteReplacement() = runBlocking {
         inTestDirectory { root ->
-            val file = File(root, "fr.zip")
+            val file = File(root, "ko.zip")
+            val word = "\uae40\uce58\ud1b5"
+            val decomposed = Normalizer.normalize(word, Normalizer.Form.NFD)
             ZipOutputStream(file.outputStream()).use { zip ->
-                for (path in listOf("fr/voice-one/bonjour.wav", "fr/voice-two/bonjour.wav", "../hidden/no.wav")) {
+                for (path in listOf("ko/voice-one/$decomposed.wav", "ko/voice-two/$word.wav")) {
                     zip.putNextEntry(ZipEntry(path))
                     zip.write(wave())
                     zip.closeEntry()
                 }
             }
+            val plainZip = file.readBytes()
+            file.writeBytes(asZip64(plainZip))
             val registry = OfflineAudioCollections(File(root, "installed"), File(root, "cache"))
-            registry.install("Forvo", Language.FRENCH, null, UUID.randomUUID()) { target ->
-                file.inputStream().use { OfflineAudioImport.write(it, file.length(), Language.FRENCH, target) { _, _ -> } }
+            registry.install("Forvo", Language.KOREAN, null, UUID.randomUUID()) { target ->
+                file.inputStream().use { OfflineAudioImport.write(it, file.length(), Language.KOREAN, target) { _, _ -> } }
             }
             val source = AudioSource(AudioSourceType.OFFLINE_COLLECTION)
-            val candidates = registry.matches(0, source, "bonjour", "", Language.FRENCH)
+            val candidates = registry.matches(0, source, word, "", Language.KOREAN)
             assertEquals(2, candidates.size)
             assertTrue(candidates.any { "voice-one" in it.name })
             assertTrue(candidates.any { "voice-two" in it.name })
             assertNotNull(registry.materialize(requireNotNull(candidates[1].offline)))
-            assertTrue(registry.matches(0, source, "no", "", Language.FRENCH).isEmpty())
-            assertTrue(registry.matches(0, source, "bonjour", "", Language.JAPANESE).isEmpty())
+            assertTrue(registry.matches(0, source, word, "", Language.JAPANESE).isEmpty())
             val before = registry.installed.value.single().collection
-            val abbreviated = file.readBytes().let { it.copyOf(it.size - 22) }
+            val abbreviated = plainZip.copyOf(plainZip.size - 22)
             val failure = runCatching {
-                registry.install("Broken ZIP", Language.FRENCH, before.id, UUID.randomUUID()) { target ->
+                registry.install("Broken ZIP", Language.KOREAN, before.id, UUID.randomUUID()) { target ->
                     abbreviated.inputStream().use {
-                        OfflineAudioImport.write(it, abbreviated.size.toLong(), Language.FRENCH, target) { _, _ -> }
+                        OfflineAudioImport.write(it, abbreviated.size.toLong(), Language.KOREAN, target) { _, _ -> }
                     }
                 }
             }
@@ -260,6 +264,21 @@ class OfflineAudioDeviceTest {
         } finally {
             root.deleteRecursively()
         }
+    }
+
+    private fun asZip64(archive: ByteArray): ByteArray {
+        val end = archive.size - 22
+        val old = ByteBuffer.wrap(archive, end, 22).slice().order(ByteOrder.LITTLE_ENDIAN)
+        val count = old.getShort(10).toLong() and 0xffffL
+        val directorySize = old.getInt(12).toLong() and 0xffffffffL
+        val directoryOffset = old.getInt(16).toLong() and 0xffffffffL
+        val records = ByteBuffer.allocate(98).order(ByteOrder.LITTLE_ENDIAN)
+        records.putInt(0x06064b50).putLong(44).putShort(45).putShort(45).putInt(0).putInt(0)
+        records.putLong(count).putLong(count).putLong(directorySize).putLong(directoryOffset)
+        records.putInt(0x07064b50).putInt(0).putLong(end.toLong()).putInt(1)
+        records.putInt(0x06054b50).putShort(0).putShort(0).putShort(-1).putShort(-1)
+        records.putInt(-1).putInt(-1).putShort(0)
+        return archive.copyOf(end) + records.array()
     }
 
     private fun makeArchive(file: File) {

@@ -14,8 +14,11 @@ import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
-import java.util.zip.CRC32
-import java.util.zip.ZipFile
+import java.text.Normalizer
+import java.io.RandomAccessFile
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.util.zip.ZipInputStream
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -107,7 +110,7 @@ object OfflineAudioImport {
                             val index = path in LocalAudioArchive.indexPaths
                             if (index) {
                                 if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(path)) invalidArchive()
-                                writer.index(path, AudioIndexInput(tar), checkActive)
+                                writer.index(path, AudioIndexInput(tar, recordLimit = path != "jpod_files/index.json" && path != "shinmeikai8_files/index.json"), checkActive)
                             } else if (entry.size in 1..MAX_CLIP_BYTES) {
                                 val media = LocalAudioArchive.media(path) ?: continue
                                 val data = tar.readBytes()
@@ -135,32 +138,39 @@ object OfflineAudioImport {
     }
 
     private fun convertZip(input: InputStream, target: File, checkActive: () -> Unit) {
-        // ZipFile checks the central directory so a partial file cannot replace an installed collection.
         val archive = File(target.path + ".zip")
         try {
             FileOutputStream(archive).use { input.copyTo(it, 128 * 1024) }
-            ZipFile(archive).use { zip ->
-                if (zip.size() > MAX_ENTRIES) invalidArchive()
+            val expectedCount = zipDirectoryEntryCount(archive)
+            ZipInputStream(archive.inputStream().buffered()).use { zip ->
                 LocalAudioArchive(target).use { writer ->
-                    val entries = zip.entries()
+                    var count = 0
                     var expanded = 0L
-                    while (entries.hasMoreElements()) {
+                    val buffer = ByteArray(8192)
+                    while (true) {
                         checkActive()
-                        val entry = entries.nextElement()
-                        if (entry.isDirectory) continue
-                        val path = forvoZipPath(entry.name) ?: continue
-                        if (entry.size !in 1..MAX_CLIP_BYTES) invalidArchive()
-                        expanded += entry.size
-                        if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
-                        val data = zip.getInputStream(entry).use { bytes ->
-                            object : LimitedAudioInput(bytes, entry.size) {
-                                override fun onRead(total: Long) = checkActive()
-                            }.readBytes()
+                        val entry = zip.nextEntry ?: break
+                        if (++count > expectedCount) invalidArchive()
+                        val path = forvoZipPath(entry.name).takeUnless { entry.isDirectory }
+                        val limit = if (path == null) MAX_SKIPPED_ZIP_ENTRY else MAX_CLIP_BYTES
+                        if (entry.size > limit) invalidArchive()
+                        val bytes = object : LimitedAudioInput(zip, limit) {
+                            override fun onRead(total: Long) = checkActive()
                         }
-                        val crc = CRC32().apply { update(data) }.value
-                        if (entry.size != data.size.toLong() || entry.crc != crc) invalidArchive()
-                        writer.clip("forvo", path, data)
+                        if (path == null) {
+                            while (bytes.read(buffer) != -1) {
+                                // Drain the entry so the stream verifies its checksum.
+                            }
+                        } else {
+                            val data = bytes.readBytes()
+                            if (data.isEmpty()) invalidArchive()
+                            writer.clip("forvo", path, data)
+                        }
+                        // ZipInputStream validates sizes and CRC when each entry reaches its end.
+                        expanded += bytes.readBytes
+                        if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
                     }
+                    if (count != expectedCount) invalidArchive()
                     checkActive()
                     writer.finish(withJapaneseIndexes = false)
                 }
@@ -171,6 +181,64 @@ object OfflineAudioImport {
             archive.delete()
         }
     }
+
+    /** Reads the end records without allocating or indexing the whole central directory. */
+    private fun zipDirectoryEntryCount(archive: File): Int = RandomAccessFile(archive, "r").use { file ->
+        val length = file.length()
+        val tailSize = minOf(length, 65_557).toInt()
+        val tail = file.readLittleEndian(length - tailSize, tailSize)
+        val end = (tailSize - 22 downTo 0).firstOrNull {
+            tail.getInt(it) == 0x06054b50 && it + 22 + tail.unsignedShort(it + 20) == tailSize
+        } ?: invalidArchive()
+        if (tail.unsignedShort(end + 4) != 0 || tail.unsignedShort(end + 6) != 0) invalidArchive()
+        val endOffset = length - tailSize + end
+        val directory = zip64Directory(file, endOffset) ?: ZipDirectory(
+            tail.unsignedShort(end + 8).toLong(),
+            tail.unsignedShort(end + 10).toLong(),
+            tail.getInt(end + 12).toLong() and 0xffffffffL,
+            tail.getInt(end + 16).toLong() and 0xffffffffL,
+            endOffset,
+        )
+        with(directory) {
+            if (count != countOnDisk || count !in 1..MAX_ENTRIES.toLong() ||
+                offset !in 0..boundary || size !in (46 * count)..(boundary - offset)
+            ) invalidArchive()
+            val first = file.readLittleEndian(offset, 4)
+            if (first.getInt(0) != 0x02014b50) invalidArchive()
+            count.toInt()
+        }
+    }
+
+    private fun zip64Directory(file: RandomAccessFile, endOffset: Long): ZipDirectory? {
+        if (endOffset < 20) return null
+        val locator = file.readLittleEndian(endOffset - 20, 20)
+        if (locator.getInt(0) != 0x07064b50) return null
+        if (locator.getInt(4) != 0 || locator.getInt(16) != 1) invalidArchive()
+        val offset = locator.getLong(8)
+        if (offset !in 0..endOffset - 76) invalidArchive()
+        val end = file.readLittleEndian(offset, 56)
+        if (end.getInt(0) != 0x06064b50 || end.getLong(4) !in 44..(endOffset - 32 - offset) ||
+            end.getInt(16) != 0 || end.getInt(20) != 0
+        ) invalidArchive()
+        return ZipDirectory(end.getLong(24), end.getLong(32), end.getLong(40), end.getLong(48), offset)
+    }
+
+    private fun RandomAccessFile.readLittleEndian(offset: Long, length: Int): ByteBuffer {
+        seek(offset)
+        val bytes = ByteArray(length)
+        readFully(bytes)
+        return ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN)
+    }
+
+    private fun ByteBuffer.unsignedShort(offset: Int): Int = getShort(offset).toInt() and 0xffff
+
+    private data class ZipDirectory(
+        val countOnDisk: Long,
+        val count: Long,
+        val size: Long,
+        val offset: Long,
+        val boundary: Long,
+    )
 
     private fun forvoZipPath(name: String): String? {
         val path = name.replace('\\', '/').removePrefix("./")
@@ -190,6 +258,7 @@ object OfflineAudioImport {
     private const val MAX_EXPANDED_BYTES = 20L * 1024 * 1024 * 1024
     private const val MAX_INDEX_BYTES = 128L * 1024 * 1024
     private const val MAX_ENTRIES = 2_000_000
+    private const val MAX_SKIPPED_ZIP_ENTRY = 8L * 1024 * 1024
 }
 
 private const val MAX_CLIP_BYTES = 1_048_576L
@@ -243,8 +312,9 @@ private class AudioTarInput(input: InputStream) : TarArchiveInputStream(input, "
 }
 
 /** Limits individual metadata tokens before JSON readers reserve memory for a string or nested object. */
-private class AudioIndexInput(input: InputStream) : FilterInputStream(input) {
+private class AudioIndexInput(input: InputStream, private val recordLimit: Boolean) : FilterInputStream(input) {
     private var stringLength = 0
+    private var recordBytes = 0
     private var depth = 0
     private var inString = false
     private var escaped = false
@@ -258,6 +328,7 @@ private class AudioIndexInput(input: InputStream) : FilterInputStream(input) {
 
     private fun checkByte(value: Int) {
         val char = value.toChar()
+        if (recordLimit && (depth > 1 || inString) && ++recordBytes > 524_288) invalidArchive()
         if (inString) {
             if (++stringLength > 65_536) invalidArchive()
             when {
@@ -272,7 +343,10 @@ private class AudioIndexInput(input: InputStream) : FilterInputStream(input) {
                     stringLength = 0
                 }
                 '{', '[' -> if (++depth > 64) invalidArchive()
-                '}', ']' -> if (--depth < 0) invalidArchive()
+                '}', ']' -> {
+                    if (--depth < 0) invalidArchive()
+                    if (depth <= 1) recordBytes = 0
+                }
             }
         }
     }
@@ -324,7 +398,8 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
         clips++
         if (source == "forvo") {
             val speaker = path.substringBeforeLast('/', "").substringAfterLast('/')
-            entry(path.substringAfterLast('/').substringBeforeLast('.'), null, source, speaker, null, path)
+            val term = Normalizer.normalize(path.substringAfterLast('/').substringBeforeLast('.'), Normalizer.Form.NFC)
+            entry(term, null, source, speaker, null, path)
         }
     }
 
@@ -456,8 +531,12 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
     fun finish(withJapaneseIndexes: Boolean = true) {
         if (clips == 0) invalidArchive()
         db.execSQL("CREATE INDEX terms ON entries(expression, reading)")
-        db.execSQL("CREATE UNIQUE INDEX media ON android(file, source)")
-        if (withJapaneseIndexes) finishJapaneseIndexes()
+        if (withJapaneseIndexes) {
+            db.execSQL("CREATE INDEX media ON android(file, source)")
+            finishJapaneseIndexes()
+        } else {
+            db.execSQL("CREATE UNIQUE INDEX media ON android(file, source)")
+        }
         db.setTransactionSuccessful()
     }
 

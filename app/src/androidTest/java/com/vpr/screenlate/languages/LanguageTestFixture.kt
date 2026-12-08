@@ -15,6 +15,7 @@ import com.vpr.screenlate.core.anki.ExistingNote
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
@@ -67,6 +68,7 @@ internal class LanguageTestFixture : AutoCloseable {
     val context = object : ContextWrapper(target) {
         override fun getFilesDir(): File = root
         override fun getCacheDir(): File = root
+        override fun getNoBackupFilesDir(): File = root
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     val preferences = PreferenceDataStoreFactory.create(scope = scope) { File(root, "prefs.preferences_pb") }
@@ -93,11 +95,12 @@ internal class LanguageTestFixture : AutoCloseable {
 
     fun search(): SearchViewModel {
         val appSettings = AppSettingsRepository(preferences)
-        val audioSettings = AudioSettingsRepository(preferences)
+        val collections = OfflineAudioCollections(context)
+        val audioSettings = AudioSettingsRepository(preferences, collections)
         val translationSettings = TranslationSettingsRepository(preferences)
         val lookup = DictionaryLookup(repository, engine, LookupSettingsRepository(preferences)) { imports }
         return SearchViewModel(
-            lookup, AnkiDroid(context), AnkiNotes(ReadOnlyAnki(), ankiSettings), AudioFinder(context, client, audioSettings, appSettings),
+            lookup, AnkiDroid(context), AnkiNotes(ReadOnlyAnki(), ankiSettings), AudioFinder(context, client, audioSettings, appSettings, collections),
             audioSettings, AudioPlayer(context, audioSettings),
             SentenceTranslation(SentenceTranslator(context, client, translationSettings), translationSettings, appSettings),
             appSettings, PageAppearance(PopupAppearanceRepository(preferences), PopupFonts(context, client), appSettings, context), profiles,
