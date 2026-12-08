@@ -103,12 +103,15 @@ class AudioSettingsViewModel @Inject constructor(
         .map { it is SentenceRecordingState.Recording }
         .stateIn(viewModelScope, SharingStarted.Eagerly, sentenceRecorder.isRecording)
 
-    val hasSentenceAudioMarker: StateFlow<Boolean> = ankiSettings.hasMarker(FieldTemplate.SENTENCE_AUDIO)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+    val sentenceAudioSetup: StateFlow<Pair<Language, Boolean>?> = shown.language
+        .flatMapLatest { language ->
+            ankiSettings.settings(language).map { language to it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+        }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setRecordingEnabled(enabled: Boolean): Boolean {
         return if (enabled) {
-            SentenceRecordingControl.startRecording()
+            SentenceRecordingControl.startRecording(shown.language.value)
         } else {
             SentenceRecordingControl.stopRecording()
         }

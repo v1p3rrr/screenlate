@@ -1,22 +1,23 @@
 package com.vpr.screenlate.overlay
 
 import androidx.annotation.MainThread
+import com.vpr.screenlate.core.common.Language
 
 /**
  * Global control bridge for sentence audio recording runtime actions.
  * Allows the settings UI and overlay controller to share start/stop execution.
  */
 object SentenceRecordingControl {
-    var startRecordingAction: (() -> Unit)? = null
+    var startRecordingAction: ((Language) -> Unit)? = null
 
     var stopRecordingAction: (() -> Unit)? = null
 
     val isAvailable: Boolean get() = startRecordingAction != null
 
     @MainThread
-    fun startRecording(): Boolean {
+    fun startRecording(language: Language): Boolean {
         val action = startRecordingAction ?: return false
-        action()
+        action(language)
         return true
     }
 

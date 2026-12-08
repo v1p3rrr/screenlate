@@ -29,6 +29,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.media.RecordingLimits
 import com.vpr.screenlate.core.media.RecordingSettings
 import com.vpr.screenlate.ui.components.Hint
@@ -41,7 +42,12 @@ import com.vpr.screenlate.ui.components.TooltipIconButton
  * On earlier Android versions, displays an explanation that the feature requires Android 10+.
  */
 @Composable
-fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings: (() -> Unit)? = null) {
+fun SentenceRecordingCard(
+    viewModel: AudioSettingsViewModel,
+    language: Language,
+    onOpenAnkiSettings: () -> Unit,
+    onOpenGuide: () -> Unit,
+) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
         SectionCard(title = stringResource(R.string.sentence_recording_card_title)) {
             Hint(stringResource(R.string.sentence_recording_unsupported_hint))
@@ -52,13 +58,15 @@ fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings:
     val context = LocalContext.current
     val isRecording by viewModel.isRecording.collectAsStateWithLifecycle()
     val recordingSettings by viewModel.recordingSettingsState.collectAsStateWithLifecycle()
-    val hasSentenceAudioMarker by viewModel.hasSentenceAudioMarker.collectAsStateWithLifecycle()
+    val setup by viewModel.sentenceAudioSetup.collectAsStateWithLifecycle()
+    val hasSentenceAudioMarker = setup?.takeIf { it.first == language }?.second
     var showSilenceDialog by remember { mutableStateOf(false) }
 
     SectionCard(title = stringResource(R.string.sentence_recording_card_title)) {
         SwitchRow(
             label = stringResource(R.string.sentence_recording_toggle),
             checked = isRecording,
+            enabled = isRecording || hasSentenceAudioMarker == true,
             onChange = { enabled ->
                 if (!viewModel.setRecordingEnabled(enabled) && enabled) {
                     Toast.makeText(context, R.string.home_bubble_stopped, Toast.LENGTH_SHORT).show()
@@ -82,19 +90,20 @@ fun SentenceRecordingCard(viewModel: AudioSettingsViewModel, onOpenAnkiSettings:
             hint = stringResource(R.string.sentence_audio_normalize_hint),
         )
 
-        if (!hasSentenceAudioMarker) {
+        if (hasSentenceAudioMarker == false) {
             Hint(
-                text = stringResource(R.string.sentence_recording_missing_marker_hint),
+                text = stringResource(R.string.sentence_guide_missing_field),
                 modifier = Modifier.padding(vertical = 4.dp),
             )
-            if (onOpenAnkiSettings != null) {
-                TextButton(
-                    onClick = onOpenAnkiSettings,
-                    modifier = Modifier.align(Alignment.End),
-                ) {
-                    Text(stringResource(R.string.anki_title))
-                }
+            TextButton(
+                onClick = onOpenAnkiSettings,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(R.string.sentence_guide_setup_action))
             }
+        }
+        TextButton(onClick = onOpenGuide) {
+            Text(stringResource(R.string.sentence_guide_title))
         }
 
         Text(

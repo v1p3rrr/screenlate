@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Panduan rekaman kalimat</string>
+    <string name="sentence_guide_setup_action">Siapkan bidang Anki</string>
+    <string name="sentence_guide_skip">Lewati</string>
+    <string name="sentence_guide_done">Selesai</string>
+    <string name="sentence_guide_missing_field">Tambahkan {sentence-audio} ke templat bidang bahasa ini di pengaturan Anki.</string>
+    <string name="anki_screenshot_missing_marker">Tambahkan {screenshot} ke templat bidang untuk melampirkan gambar.</string>
+    <string name="sentence_guide_setup_title">Siapkan bidang Anki</string>
+    <string name="sentence_guide_setup_body">Di Screenlate, pilih bahasa, dek, dan tipe catatan. Tambahkan {sentence-audio} ke templat bidang. Jika perlu, buat bidang di AnkiDroid dan segarkan daftar. Gunakan {screenshot} untuk gambar opsional.</string>
+    <string name="sentence_guide_record_title">Mulai merekam</string>
+    <string name="sentence_guide_record_body">Sebelum mencari kata, tekan lama gelembung dan mulai merekam, atau gunakan sakelar di Audio. Berikan izin Android. Titik di gelembung menandakan rekaman berjalan.</string>
+    <string name="sentence_guide_lookup_title">Cari kata</string>
+    <string name="sentence_guide_lookup_body">Tarik gelembung ke takarir dan ketuk Tambah. Jika editor tidak terbuka secara bawaan, tekan lama Tambah dan pilih audio. Potong gambar terlebih dahulu jika dipilih. Jeda video otomatis tersedia di pengaturan Audio.</string>
+    <string name="sentence_guide_refresh_title">Rekam sisa kalimat</string>
+    <string name="sentence_guide_refresh_body">Biarkan editor terbuka dan rekaman berjalan. Lanjutkan video, tunggu kalimat selesai, lalu ketuk Segarkan. Geser pegangan kanan untuk menyertakan suara baru.</string>
+    <string name="sentence_guide_cut_title">Potong jeda</string>
+    <string name="sentence_guide_cut_body">Cari bagian hening atau tandai potongan secara manual. Sesuaikan pegangan putus-putus lalu terapkan. Dengarkan sambungan dan urungkan potongan jika perlu.</string>
+    <string name="sentence_guide_save_title">Dengarkan dan simpan</string>
+    <string name="sentence_guide_save_body">Pangkas awal dan akhir, dengarkan hasilnya, lalu bandingkan dengan rekaman asli. Tambahkan klip ke catatan Anki atau simpan tanpa audio.</string>
+    <string name="sentence_guide_controls_title">Kontrol lainnya</string>
+    <string name="sentence_guide_controls_body">Cubit untuk memperbesar, geser bentuk gelombang, dan ketuk untuk berpindah posisi. Ciutkan editor agar bisa mengakses pemutar. Kecepatan berlaku pada pratinjau hasil dan klip tersimpan.</string>
+    <string name="sentence_guide_recovery_title">Hentikan rekaman dan atasi masalah</string>
+    <string name="sentence_guide_recovery_body">Hentikan dari menu gelembung atau Audio. Buka suara yang tersisa dari pemindaian melalui Tambah. Pindai ulang setelah memulai kembali rekaman. Sebagian aplikasi memblokir perekaman. Jika waktu habis, edit audio yang ada. Coba lagi jika gagal menyimpan.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

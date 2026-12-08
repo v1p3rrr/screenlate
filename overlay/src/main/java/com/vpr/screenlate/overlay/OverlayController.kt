@@ -23,12 +23,15 @@ import android.widget.Toast
 import androidx.core.net.toUri
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
+import com.vpr.screenlate.core.anki.AnkiStatus
+import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.overlay.anki.AudioEditorController
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.audio.SentenceAudioStaging
 import com.vpr.screenlate.core.anki.note.Sentence
+import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
@@ -683,18 +686,19 @@ class OverlayController(
         }
     }
 
-    fun startSentenceRecording() {
+    fun startSentenceRecording(language: Language) {
         if (Build.VERSION.SDK_INT < 29 || sentenceRecorder == null) return
         if (sentenceRecorder.isCaptureActive || recordingStartJob?.isActive == true || recordingStopJob?.isActive == true) return
         val previousScan = currentScanAudioContextId
         recordingStartJob = scope.launch {
+            if (!checkSentenceAudioSetup(language)) return@launch
             val captureProtection = sentenceRecorder.prepareCapture() ?: run {
                 Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             try {
                 val projection = try {
-                    MediaProjectionHolder.getOrCreate(service, isRecording = true)
+                    MediaProjectionHolder.getOrCreate(service, isRecording = true) { checkSentenceAudioSetup(language) }
                 } catch (_: CaptureException) {
                     Log.w(TAG, "Could not start playback capture projection")
                     Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
@@ -723,8 +727,26 @@ class OverlayController(
                 }
                 if (currentScanAudioContextId == previousScan) releaseCurrentScanAudioContext(cancelActive = false)
                 recordingSettings?.setRecordingEnabled(sentenceRecorder.isRecording)
+                if (sentenceRecorder.isRecording && recordingSettings?.claimFirstRecordingGuide() == true) {
+                    OverlayIntents.openSentenceAudioGuide(service)
+                }
             } finally { captureProtection.close() }
         }
+    }
+
+    private suspend fun checkSentenceAudioSetup(language: Language): Boolean {
+        val status = anki.notes.sentenceAudioStartStatus(language)
+        if (status == AnkiStatus.Ready) return true
+        if (status is AnkiStatus.Broken) {
+            Toast.makeText(service, status.problem.message, Toast.LENGTH_SHORT).show()
+        }
+        openSentenceAudioSetup(language)
+        return false
+    }
+
+    private fun openSentenceAudioSetup(language: Language) {
+        OverlayIntents.openAnkiSettings(service, language)
+        dock(resumeVideo = false)
     }
 
     private var lookupDeferredByEditor = false
@@ -1108,10 +1130,20 @@ class OverlayController(
             if (all.isNotEmpty()) add(BubbleMenu.Item(service.getString(R.string.overlay_copy_all)) { copyText(all) })
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
+                val recordingLanguage = activeLanguage
+                val hasField = anki.notes.cachedTarget(recordingLanguage)?.settings
+                    ?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
                 if (sentenceRecorder.isRecording) {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_stop), ::stopSentenceRecording))
-                } else {
-                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_start), ::startSentenceRecording))
+                } else if (hasField) {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_start)) {
+                        startSentenceRecording(recordingLanguage)
+                    })
+                }
+                if (!hasField) {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup)) {
+                        openSentenceAudioSetup(recordingLanguage)
+                    })
                 }
             }
         }

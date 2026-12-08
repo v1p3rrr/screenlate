@@ -297,6 +297,7 @@ test('added notes show the open button', () => {
 
 test('duplicate notes with NEW and OVERWRITE behavior show openAdd and openUpdate icons', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ markers: ['screenshot'] });
     Popup.render(state());
     Popup.setNoteStates({ 0: 'duplicate_new', 1: 'duplicate_overwrite' });
     const [first, second] = content.querySelectorAll('.action-add');
@@ -344,7 +345,7 @@ test('duplicate notes with NEW and OVERWRITE behavior show openAdd and openUpdat
 
 test('when screenshotByDefault is true, tap adds with picture and hold adds without picture', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
-    Popup.setNoteConfig({ screenshotByDefault: true });
+    Popup.setNoteConfig({ screenshotByDefault: true, markers: ['screenshot'] });
     Popup.render(state());
     const [first, second] = content.querySelectorAll('.action-add');
 
@@ -402,6 +403,38 @@ test('when screenshotByDefault is true, tap adds with picture and hold adds with
 
     // Clean up config
     Popup.setNoteConfig({ screenshotByDefault: false });
+});
+
+test('a stored screenshot default cannot offer pictures without an active marker', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ screenshotByDefault: true, markers: ['expression'] });
+    Popup.render(state());
+    const [add] = content.querySelectorAll('.action-add');
+    assert.equal(add.getAttribute('aria-label'), 'Add');
+    tap(add);
+    assert.equal(lastBridgeCall()[3], false);
+    Popup.setNoteStates({ 0: null });
+    hold(add);
+    assert.equal(lastBridgeCall()[3], false);
+
+    for (const [status, expected] of [
+        ['duplicate_new', ['Open in AnkiDroid', 'Add']],
+        ['duplicate_overwrite', ['Open in AnkiDroid', 'Update note', 'Add anyway']],
+        ['added', ['Add anyway']],
+    ]) {
+        Popup.setNoteStates({ 0: status });
+        hold(add);
+        const menu = page.document.querySelector('.menu');
+        assert.deepEqual(Array.from(menu.querySelectorAll('.menu-label'), item => item.textContent), expected);
+        menu.querySelector('.menu-item:last-child').click();
+        assert.equal(lastBridgeCall()[3], false);
+    }
+
+    Popup.setNoteConfig({ screenshotByDefault: true, markers: ['screenshot'] });
+    Popup.setNoteStates({ 0: null });
+    assert.equal(add.getAttribute('aria-label'), 'Add with picture');
+    tap(add);
+    assert.equal(lastBridgeCall()[3], true);
 });
 
 test('when sentenceAudioEligible is true, hold menu offers audio options', () => {

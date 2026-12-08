@@ -54,6 +54,11 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L394).
 * **Status:** Active-speech RMS loudness normalization (`AudioNormalizer`, -16 dBFS target, +18 dB boost cap, soft limiter at -1 dBFS ceiling) implemented for both `Result` preview and Opus export, controlled by `sentence_audio_normalize` (**ON by default**) in **Audio → Recording sentences**. Remaining acceptance is physical audibility/loudness verification on device.
 
+#### 1.1.5. Animated Sentence Audio Guide and Anki Field Setup
+
+* **Plan:** [Sentence audio guide and Anki field setup](plans/2026-12-08-sentence-audio-guide.md).
+* **Status:** Implemented on `codex/sentence-audio-recording`. Device acceptance is tracked in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
+
 ---
 
 ### 1.2. Minor & Quality-of-Life Refinements

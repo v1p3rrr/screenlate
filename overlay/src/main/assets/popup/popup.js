@@ -128,6 +128,8 @@ const Popup = (() => {
     /** The drawn entries' language is written right to left (state.rightToLeft). */
     let rightToLeft = false;
     let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false };
+    const screenshotAvailable = () => (noteConfig.markers || []).includes('screenshot');
+    const defaultScreenshot = () => screenshotAvailable() && Boolean(noteConfig.screenshotByDefault);
     let menu = null;
     let menuDismiss = null;
     let noteRequest = 0;
@@ -758,7 +760,7 @@ const Popup = (() => {
             add.addEventListener('click', () => toggleNoteProblem(container));
             container.append(add);
         } else if (actions.anki) {
-            const add = iconButton('add', ICONS.add, labelOf(noteConfig.screenshotByDefault ? 'addNoteScreenshot' : 'addNote'));
+            const add = iconButton('add', ICONS.add, labelOf(defaultScreenshot() ? 'addNoteScreenshot' : 'addNote'));
             add.dataset.index = String(index);
             // Tapping the button clears the WebView text selection before pointerup; capture it on press.
             let pressedSelection = '';
@@ -801,9 +803,13 @@ const Popup = (() => {
             onTapOrHold(add, held => {
                 const state = add.dataset.state;
                 if (state === 'busy') return;
-                const screenshotByDefault = Boolean(noteConfig.screenshotByDefault);
+                const screenshotByDefault = defaultScreenshot();
                 const hasAudio = Boolean(noteConfig.sentenceAudioEligible);
-                const hasPicture = (noteConfig.markers || []).includes('screenshot');
+                const hasPicture = screenshotAvailable();
+                const alternatePicture = (plain, withPicture, withoutPicture) => ({
+                    label: labelOf(hasPicture ? (screenshotByDefault ? withoutPicture : withPicture) : plain),
+                    action: () => addNote(hasPicture && !screenshotByDefault, false),
+                });
                 const attachmentChoices = (plain, picture, audio, both, force) => [
                     { label: labelOf(plain), action: () => addNote(false, force, false) },
                     ...(hasPicture ? [{ label: labelOf(picture), action: () => addNote(true, force, false) }] : []),
@@ -815,7 +821,7 @@ const Popup = (() => {
                     ? attachmentChoices('addAnyway', 'addAnywayWithPicture', 'addAnywayWithAudio', 'addAnywayWithPictureAndAudio', true)
                     : [
                         { label: labelOf('addAnyway'), action: () => addNote(false, true) },
-                        { label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) },
+                        ...(hasPicture ? [{ label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) }] : []),
                     ];
                 if (state === 'added' || state === 'open') {
                     if (!held) {
@@ -831,9 +837,7 @@ const Popup = (() => {
                     } else {
                         const items = [
                             { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
-                            ...(hasAudio ? addChoices() : [screenshotByDefault
-                                ? { label: labelOf('addWithoutPicture'), action: () => addNote(false, false) }
-                                : { label: labelOf('addWithPicture'), action: () => addNote(true, false) }]),
+                            ...(hasAudio ? addChoices() : [alternatePicture('addNote', 'addWithPicture', 'addWithoutPicture')]),
                         ];
                         attachmentMenu(items);
                     }
@@ -846,9 +850,7 @@ const Popup = (() => {
                         const items = [
                             { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
                             ...(hasAudio ? attachmentChoices('updateNote', 'updateWithPicture', 'updateWithAudio', 'updateWithPictureAndAudio', false)
-                                : [screenshotByDefault
-                                ? { label: labelOf('updateWithoutPicture'), action: () => addNote(false, false) }
-                                : { label: labelOf('updateWithPicture'), action: () => addNote(true, false) }]),
+                                : [alternatePicture('updateNote', 'updateWithPicture', 'updateWithoutPicture')]),
                             ...forceChoices(),
                         ];
                         attachmentMenu(items);
@@ -856,7 +858,7 @@ const Popup = (() => {
                     return;
                 }
                 if (!hasAudio) {
-                    addNote(screenshotByDefault ? !held : held, false);
+                    addNote(hasPicture && (screenshotByDefault !== held), false);
                     return;
                 }
                 if (!held) {
@@ -1109,7 +1111,7 @@ const Popup = (() => {
             button.innerHTML = ICONS[kind];
             const labelKey = kind === 'open' ? 'openNote'
                 : kind === 'openUpdate' ? 'updateNote'
-                : (noteConfig.screenshotByDefault ? 'addNoteScreenshot' : 'addNote');
+                : (defaultScreenshot() ? 'addNoteScreenshot' : 'addNote');
             button.setAttribute('aria-label', labelOf(labelKey));
         }
     }
@@ -2033,7 +2035,7 @@ const Popup = (() => {
             const button = buttons[i];
             const icon = button.dataset.icon || 'add';
             if (icon === 'add' || icon === 'openAdd') {
-                button.setAttribute('aria-label', labelOf(noteConfig.screenshotByDefault ? 'addNoteScreenshot' : 'addNote'));
+                button.setAttribute('aria-label', labelOf(defaultScreenshot() ? 'addNoteScreenshot' : 'addNote'));
             }
         }
     }

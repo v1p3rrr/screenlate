@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Hướng dẫn ghi âm câu</string>
+    <string name="sentence_guide_setup_action">Thiết lập trường Anki</string>
+    <string name="sentence_guide_skip">Bỏ qua</string>
+    <string name="sentence_guide_done">Xong</string>
+    <string name="sentence_guide_missing_field">Thêm {sentence-audio} vào mẫu trường của ngôn ngữ này trong cài đặt Anki.</string>
+    <string name="anki_screenshot_missing_marker">Thêm {screenshot} vào mẫu trường để đính kèm ảnh.</string>
+    <string name="sentence_guide_setup_title">Thiết lập trường Anki</string>
+    <string name="sentence_guide_setup_body">Chọn ngôn ngữ, bộ thẻ và kiểu ghi chú trong Screenlate, rồi thêm {sentence-audio} vào mẫu trường. Nếu thiếu trường phù hợp, tạo trong AnkiDroid rồi cập nhật danh sách. Dùng {screenshot} nếu muốn thêm ảnh.</string>
+    <string name="sentence_guide_record_title">Bắt đầu ghi âm</string>
+    <string name="sentence_guide_record_body">Trước khi tra từ, nhấn giữ bong bóng và bật ghi âm hoặc dùng công tắc trong phần Âm thanh. Cho phép các quyền Android. Dấu chấm trên bong bóng báo đang ghi.</string>
+    <string name="sentence_guide_lookup_title">Tra một từ</string>
+    <string name="sentence_guide_lookup_body">Kéo bong bóng đến phụ đề rồi nhấn Thêm. Nếu trình sửa không tự mở, nhấn giữ Thêm và chọn âm thanh. Nếu có chọn ảnh, hãy cắt ảnh trước. Có thể bật tự tạm dừng video trong cài đặt Âm thanh.</string>
+    <string name="sentence_guide_refresh_title">Ghi phần còn lại của câu</string>
+    <string name="sentence_guide_refresh_body">Giữ trình sửa mở và tiếp tục ghi. Phát tiếp video, chờ hết câu rồi nhấn Làm mới. Kéo tay nắm bên phải để lấy cả phần âm thanh mới.</string>
+    <string name="sentence_guide_cut_title">Cắt khoảng dừng</string>
+    <string name="sentence_guide_cut_body">Tìm đoạn im lặng hoặc đánh dấu thủ công. Chỉnh tay nắm nét đứt rồi áp dụng. Nghe lại chỗ nối và hoàn tác nếu cần.</string>
+    <string name="sentence_guide_save_title">Nghe và lưu</string>
+    <string name="sentence_guide_save_body">Cắt bớt đầu và cuối, nghe kết quả rồi so với bản gốc. Thêm đoạn âm vào ghi chú Anki hoặc lưu không kèm âm thanh.</string>
+    <string name="sentence_guide_controls_title">Các điều khiển khác</string>
+    <string name="sentence_guide_controls_body">Chụm để thu phóng, kéo dạng sóng để di chuyển và nhấn để tua. Thu gọn trình sửa để dùng trình phát. Tốc độ áp dụng cả khi nghe kết quả lẫn khi lưu.</string>
+    <string name="sentence_guide_recovery_title">Dừng ghi và xử lý sự cố</string>
+    <string name="sentence_guide_recovery_body">Dừng trong menu bong bóng hoặc phần Âm thanh. Nếu ảnh quét còn âm thanh, mở qua Thêm. Khi bật lại ghi âm, hãy quét lại. Một số ứng dụng chặn ghi. Nếu hết thời gian, sửa phần đã có. Thử lại nếu lưu lỗi.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

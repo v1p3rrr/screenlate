@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">वाक्य रिकॉर्डिंग गाइड</string>
+    <string name="sentence_guide_setup_action">Anki फ़ील्ड सेट करें</string>
+    <string name="sentence_guide_skip">छोड़ें</string>
+    <string name="sentence_guide_done">हो गया</string>
+    <string name="sentence_guide_missing_field">Anki सेटिंग में इस भाषा के किसी फ़ील्ड टेम्पलेट में {sentence-audio} जोड़ें।</string>
+    <string name="anki_screenshot_missing_marker">चित्र संलग्न करने के लिए फ़ील्ड टेम्पलेट में {screenshot} जोड़ें।</string>
+    <string name="sentence_guide_setup_title">Anki फ़ील्ड सेट करें</string>
+    <string name="sentence_guide_setup_body">Screenlate में भाषा, डेक और नोट का प्रकार चुनें। किसी फ़ील्ड टेम्पलेट में {sentence-audio} डालें। सही फ़ील्ड न हो तो उसे AnkiDroid में बनाकर सूची रीफ़्रेश करें। वैकल्पिक चित्र के लिए {screenshot} का उपयोग करें।</string>
+    <string name="sentence_guide_record_title">रिकॉर्डिंग शुरू करें</string>
+    <string name="sentence_guide_record_body">शब्द खोजने से पहले बबल को दबाकर रखें और रिकॉर्डिंग शुरू करें, या ऑडियो सेटिंग का स्विच इस्तेमाल करें। Android की अनुमतियाँ दें। बबल का बिंदु बताता है कि रिकॉर्डिंग चालू है।</string>
+    <string name="sentence_guide_lookup_title">शब्द खोजें</string>
+    <string name="sentence_guide_lookup_body">बबल को उपशीर्षक तक खींचें और जोड़ें दबाएँ। अगर संपादक अपने आप नहीं खुलता है, तो जोड़ें को दबाकर रखें और ऑडियो चुनें। चित्र चुना है तो पहले उसे काटें। ऑडियो सेटिंग में वीडियो अपने आप रोकने का विकल्प है।</string>
+    <string name="sentence_guide_refresh_title">बाकी वाक्य रिकॉर्ड करें</string>
+    <string name="sentence_guide_refresh_body">संपादक खुला और रिकॉर्डिंग चालू रखें। वीडियो चलाएँ, वाक्य पूरा होने दें और रीफ़्रेश दबाएँ। नया ऑडियो शामिल करने के लिए दायाँ हैंडल खींचें।</string>
+    <string name="sentence_guide_cut_title">बीच का विराम काटें</string>
+    <string name="sentence_guide_cut_body">मौन खोजें या कट का हिस्सा खुद चिह्नित करें। बिंदीदार हैंडल ठीक करके कट लागू करें। जोड़ को सुनें और ज़रूरत होने पर कट वापस लें।</string>
+    <string name="sentence_guide_save_title">सुनें और सहेजें</string>
+    <string name="sentence_guide_save_body">शुरुआत और अंत काटें, परिणाम सुनें और मूल से तुलना करें। क्लिप Anki नोट में जोड़ें या नोट को ऑडियो के बिना सहेजें।</string>
+    <string name="sentence_guide_controls_title">संपादन के अन्य विकल्प</string>
+    <string name="sentence_guide_controls_body">दो उँगलियों से ज़ूम करें, तरंग खींचकर आगे-पीछे जाएँ और जगह बदलने के लिए टैप करें। प्लेयर तक पहुँचने के लिए संपादक छोटा करें। गति परिणाम के पूर्वावलोकन और सहेजी गई क्लिप पर लागू होती है।</string>
+    <string name="sentence_guide_recovery_title">रिकॉर्डिंग रोकें और समस्याएँ हल करें</string>
+    <string name="sentence_guide_recovery_body">बबल मेनू या ऑडियो सेटिंग से रिकॉर्डिंग रोकें। मौजूदा स्कैन की बची आवाज़ जोड़ें से खोलें। रिकॉर्डिंग फिर शुरू करने पर नया स्कैन करें। कुछ ऐप रिकॉर्डिंग रोकते हैं। समय खत्म होने पर मौजूद ऑडियो संपादित करें। सहेजने में समस्या हो तो दोबारा कोशिश करें।</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

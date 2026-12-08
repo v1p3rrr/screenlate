@@ -7,6 +7,7 @@ import com.vpr.screenlate.core.common.log.Log
 
 /** How the overlay opens the app, and the extras it puts on those intents. */
 object OverlayIntents {
+    private const val SENTENCE_GUIDE_ACTIVITY = "com.vpr.screenlate.audio.SentenceAudioGuideActivity"
     /** Which screen the app should open; see the `OPEN_*` values. */
     const val EXTRA_OPEN = "open"
 
@@ -32,6 +33,14 @@ object OverlayIntents {
 
     fun openOcrModels(context: Context, language: Language) =
         openScreen(context, OPEN_OCR_MODELS) { putExtra(EXTRA_LANGUAGE, language.code) }
+
+    /** A separate transient task returns to the player or to the Audio settings that started capture. */
+    fun openSentenceAudioGuide(context: Context) {
+        val intent = Intent().setClassName(context.packageName, SENTENCE_GUIDE_ACTIVITY)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { context.startActivity(intent) }
+            .onFailure { Log.w(TAG, "Cannot open the sentence audio guide", it) }
+    }
 
     /**
      * Opens [screen] (one of the `OPEN_*` values) in the app's task, or in a new one. A task started here has the

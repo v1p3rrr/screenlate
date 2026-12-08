@@ -115,6 +115,21 @@ class AnkiNotesTest {
     private val request = NoteRequest(mapOf("expression" to "猫", "glossary" to "cat"))
 
     @Test
+    fun `recording requires a usable marker in the requested language and active note type`() = runBlocking {
+        configure { it.copy(fields = it.fields + ("Sentence" to "{sentence}<br>{sentence-audio}")) }
+        val japanese = settings.current(Language.JAPANESE)
+        settings.update(Language.ENGLISH) {
+            japanese.copy(fields = japanese.fields + ("Sentence" to "{sentence}<br>{audio}"))
+        }
+        assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE)).isEqualTo(AnkiStatus.Ready)
+        assertThat(notes.sentenceAudioStartStatus(Language.ENGLISH)).isEqualTo(AnkiStatus.NotConfigured)
+
+        settings.update(Language.JAPANESE) { it.copy(modelId = Long.MAX_VALUE) }
+        assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE))
+            .isEqualTo(AnkiStatus.Broken(AnkiProblem.MODEL_MISSING))
+    }
+
+    @Test
     fun `omitting sentence audio preserves a mixed field and reports its preservation`() = runBlocking {
         configure { it.copy(duplicateBehavior = DuplicateBehavior.OVERWRITE,
             fields = it.fields + ("Sentence" to "{sentence}<br>{sentence-audio}"),

@@ -67,6 +67,13 @@
         </activity>
 
         <activity
+            android:name=".audio.SentenceAudioGuideActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity="${applicationId}.sentenceGuide"
+            android:theme="@style/Theme.Screenlate.Starting" />
+
+        <activity
             android:name=".search.ProcessTextActivity"
             android:exported="true"
             android:label="@string/process_text_label"

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">문장 녹음 가이드</string>
+    <string name="sentence_guide_setup_action">Anki 필드 설정</string>
+    <string name="sentence_guide_skip">건너뛰기</string>
+    <string name="sentence_guide_done">완료</string>
+    <string name="sentence_guide_missing_field">Anki 설정에서 이 언어의 필드 템플릿에 {sentence-audio}를 추가하세요.</string>
+    <string name="anki_screenshot_missing_marker">이미지를 첨부하려면 필드 템플릿에 {screenshot}을 추가하세요.</string>
+    <string name="sentence_guide_setup_title">Anki 필드 설정하기</string>
+    <string name="sentence_guide_setup_body">Screenlate에서 언어, 덱, 노트 유형을 선택한 후 필드 템플릿에 {sentence-audio}를 추가합니다. 필요한 필드가 없으면 AnkiDroid에서 만든 뒤 필드 목록을 새로 고칩니다. 이미지에는 {screenshot}을 사용합니다.</string>
+    <string name="sentence_guide_record_title">녹음 시작하기</string>
+    <string name="sentence_guide_record_body">단어를 찾기 전에 버블을 길게 눌러 녹음을 시작하거나 오디오 설정의 스위치를 켭니다. Android 권한을 허용합니다. 버블의 점은 녹음 중이라는 표시입니다.</string>
+    <string name="sentence_guide_lookup_title">단어 찾기</string>
+    <string name="sentence_guide_lookup_body">버블을 자막에 끌어다 놓고 단어 옆의 추가를 누릅니다. 편집기가 기본으로 열리지 않으면 추가를 길게 눌러 오디오를 선택합니다. 이미지도 선택했다면 먼저 잘라냅니다. 자동 일시정지는 오디오 설정에 있습니다.</string>
+    <string name="sentence_guide_refresh_title">나머지 문장 녹음하기</string>
+    <string name="sentence_guide_refresh_body">편집기와 녹음을 켠 채로 영상을 재생합니다. 문장이 끝나면 새로 고침을 누르고 오른쪽 핸들을 움직여 새 소리를 포함합니다.</string>
+    <string name="sentence_guide_cut_title">멈춘 구간 잘라내기</string>
+    <string name="sentence_guide_cut_body">무음을 찾거나 자를 구간을 직접 지정합니다. 점선 핸들을 조절하고 적용합니다. 이어진 소리를 듣고 필요하면 실행을 취소합니다.</string>
+    <string name="sentence_guide_save_title">듣고 저장하기</string>
+    <string name="sentence_guide_save_body">앞뒤를 잘라내고 결과와 원본을 비교해 듣습니다. 클립을 Anki 노트에 추가하거나 오디오 없이 저장합니다.</string>
+    <string name="sentence_guide_controls_title">기타 편집 기능</string>
+    <string name="sentence_guide_controls_body">두 손가락으로 확대하고 파형을 밀어 이동하거나 눌러 탐색합니다. 편집기를 접으면 플레이어를 조작하기 쉽습니다. 속도 설정은 결과 재생과 저장 파일에 모두 적용됩니다.</string>
+    <string name="sentence_guide_recovery_title">녹음 중지 및 문제 해결</string>
+    <string name="sentence_guide_recovery_body">버블 메뉴나 오디오에서 녹음을 중지합니다. 현재 스캔에 남은 소리는 추가에서 열 수 있습니다. 녹음을 다시 시작했다면 새로 스캔합니다. 일부 앱은 녹음을 막습니다. 시간이 끝나면 남은 부분을 편집하고 저장에 실패하면 다시 시도합니다.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

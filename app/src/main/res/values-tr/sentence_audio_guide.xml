@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sentence_guide_title">Cümle kaydı kılavuzu</string>
+    <string name="sentence_guide_setup_action">Anki alanını ayarla</string>
+    <string name="sentence_guide_skip">Atla</string>
+    <string name="sentence_guide_done">Bitti</string>
+    <string name="sentence_guide_missing_field">Anki ayarlarında bu dilin bir alan şablonuna {sentence-audio} ekleyin.</string>
+    <string name="anki_screenshot_missing_marker">Görsel eklemek için alan şablonuna {screenshot} ekleyin.</string>
+    <string name="sentence_guide_setup_title">Anki alanını ayarlayın</string>
+    <string name="sentence_guide_setup_body">Screenlate’te dili, desteyi ve not türünü seçin. Alan şablonuna {sentence-audio} ekleyin. Gerekirse AnkiDroid’de alan oluşturup listeyi yenileyin. İsteğe bağlı görsel için {screenshot} kullanın.</string>
+    <string name="sentence_guide_record_title">Kaydı başlatın</string>
+    <string name="sentence_guide_record_body">Sözcük aramadan önce balonu basılı tutup kaydı başlatın ya da Ses ayarındaki anahtarı kullanın. Android izinlerini verin. Nokta, kaydın sürdüğünü gösterir.</string>
+    <string name="sentence_guide_lookup_title">Sözcüğe bakın</string>
+    <string name="sentence_guide_lookup_body">Balonu altyazıya çekin ve Ekle’ye dokunun. Düzenleyici varsayılan olarak kapalıysa Ekle’yi basılı tutup sesi seçin. İsteğe bağlı görseli önce kırpın. Otomatik duraklatma Ses ayarlarındadır.</string>
+    <string name="sentence_guide_refresh_title">Cümlenin kalanını kaydedin</string>
+    <string name="sentence_guide_refresh_body">Düzenleyici açık ve kayıt çalışır durumda kalsın. Videoyu oynatın, cümlenin bitmesini bekleyin ve Yenile’ye dokunun. Yeni sesi dahil etmek için sağ tutamacı sürükleyin.</string>
+    <string name="sentence_guide_cut_title">Duraklamayı kesin</string>
+    <string name="sentence_guide_cut_body">Sessizliği bulun ya da kesimi elle işaretleyin. Kesik çizgili tutamaçları ayarlayıp uygulayın. Birleşme yerini dinleyin ve gerekirse kesimi geri alın.</string>
+    <string name="sentence_guide_save_title">Dinleyin ve kaydedin</string>
+    <string name="sentence_guide_save_body">Başlangıcı ve sonu kırpın. Sonucu dinleyip orijinaliyle karşılaştırın. Parçayı Anki notuna ekleyin veya notu sessiz kaydedin.</string>
+    <string name="sentence_guide_controls_title">Diğer kontroller</string>
+    <string name="sentence_guide_controls_body">İki parmakla yakınlaştırın, sürükleyerek kaydırın ve dokunarak ilerleyin. Oynatıcıya ulaşmak için düzenleyiciyi küçültün. Hız hem sonuç önizlemesi hem kayıt için geçerlidir.</string>
+    <string name="sentence_guide_recovery_title">Kaydı durdurma ve sorunlar</string>
+    <string name="sentence_guide_recovery_body">Balon menüsünden veya Ses ayarlarından durdurun. Taramanın kalan sesi Ekle ile açılır. Kaydı yeniden başlatınca yeni tarama yapın. Bazı uygulamalar kaydı engeller. Süre dolarsa eldeki sesi düzenleyin. Kaydetme hatasında yeniden deneyin.</string>
+    <string name="sentence_guide_page">%1$d / %2$d</string>
+</resources>

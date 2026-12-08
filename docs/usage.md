@@ -403,6 +403,10 @@ Settings → Audio holds auto play and volume, which every language shares, and 
 
 On Android 10+ (API 29+), Screenlate can capture internal device playback from video players, audiobooks, or games and attach trimmed clips to Anki notes via the `{sentence-audio}` field marker. Screenlate's own audio playback (such as pronunciation samples or editor preview) is excluded from capture automatically. On Android 7–9, internal playback capture is unsupported by the platform, and the Audio settings screen shows an informational notice instead.
 
+Set up `{sentence-audio}` in a field template for the selected language before starting recording in Audio or the bubble menu. Both offer a link to that language's Anki settings when the field is missing. Switching languages keeps an active recording running. Screenshot actions are available when the note template uses `{screenshot}`.
+
+The sentence audio guide opens once after the first successful start. Skip or close it to return to the previous screen. Reopen it from Audio or Hidden features. To finish a phrase from a paused video, leave the editor open, resume the video, then use Refresh when the phrase ends. Extend the selection to cover the new sound, cut the recorded pause, and listen to the result before saving.
+
 Recording asks for Android's audio permission and screen-capture consent. Screenshots alone do not need
 audio permission. Refusing audio permission leaves an existing screen-capture session available for screenshots.
 A stopped recording remains available to the current scan if a later attempt to start recording fails or is cancelled.
