@@ -161,6 +161,10 @@ interface LanguageSupport {
      */
     val recordingMarks: String get() = ""
 
+    fun offlineAudioReadingKey(reading: String): String = reading
+
+    fun offlineAudioReadingVariants(reading: String): List<String> = listOf(reading)
+
     /**
      * The spelling Wiktionary's recordings of a word ([term] read as [reading]) are titled by: the word itself, or its
      * pinyin for Chinese (`Zh-péngyou.ogg`).

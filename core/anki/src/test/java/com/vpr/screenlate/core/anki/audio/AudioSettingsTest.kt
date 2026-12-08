@@ -101,6 +101,22 @@ class AudioSettingsTest {
         assertThat(repository.current(Language.ENGLISH).sources).isEmpty()
     }
 
+    @Test
+    fun `local-only playback persists per language and keeps its configured source order`() = runBlocking<Unit> {
+        val store = MemoryDataStore()
+        val repository = AudioSettingsRepository(store)
+        val configured = listOf(AudioSource(AudioSourceType.TEXT_TO_SPEECH), AudioSource(AudioSourceType.WIKTIONARY))
+        repository.update(Language.ENGLISH) { it.copy(sources = configured, offlineCollectionsOnly = true) }
+        val reopened = AudioSettingsRepository(store)
+        val english = reopened.current(Language.ENGLISH)
+        assertThat(english.wordSources().map { it.type })
+            .containsExactly(AudioSourceType.OFFLINE_COLLECTION, AudioSourceType.TEXT_TO_SPEECH).inOrder()
+        assertThat(english.sources).isEqualTo(configured)
+        assertThat(reopened.current(Language.JAPANESE).offlineCollectionsOnly).isFalse()
+        reopened.update(Language.ENGLISH) { it.copy(offlineCollectionsOnly = false) }
+        assertThat(reopened.current(Language.ENGLISH).wordSources()).isEqualTo(configured)
+    }
+
     /** Reads suspend before answering, as a file store's do, so changes that read first would interleave. */
     private class SlowReads(private val store: MemoryDataStore = MemoryDataStore()) : DataStore<Preferences> by store {
         override val data: Flow<Preferences> = store.data.onStart { yield() }

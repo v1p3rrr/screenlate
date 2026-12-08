@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 @Serializable
@@ -31,8 +32,19 @@ data class OfflineAudioCollection internal constructor(
     val language: Language,
     val bytes: Long,
     internal val generation: String,
-    val catalogId: String? = null,
-    val revision: Long? = null,
+    val release: OfflineAudioRelease? = null,
+) {
+    val catalogId: String? get() = release?.id
+    val revision: Long? get() = release?.revision
+}
+
+@Serializable
+data class OfflineAudioRelease(
+    val id: String,
+    val revision: Long,
+    val commit: String,
+    val file: String,
+    val sha256: String,
 )
 
 data class InstalledOfflineAudio(val collection: OfflineAudioCollection, val available: Boolean)
@@ -61,10 +73,13 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     private val _installed = MutableStateFlow<List<InstalledOfflineAudio>>(emptyList())
     val installed = _installed.asStateFlow()
 
+    internal suspend fun ensureLoaded() = withContext(Dispatchers.IO) {
+        synchronized(lock) { loadForLookup() }
+    }
+
     suspend fun refresh() = withContext(Dispatchers.IO) {
         synchronized(lock) {
-            load()
-            publish()
+            if (loadForLookup()) publish()
         }
     }
 
@@ -74,17 +89,17 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
         language: Language,
         replaces: String?,
         operationId: UUID,
-        catalogId: String? = null,
-        revision: Long? = null,
+        release: OfflineAudioRelease? = null,
         build: suspend (File) -> Unit,
     ) = withContext(Dispatchers.IO) {
         writer.withLock {
             synchronized(lock) {
                 load()
                 if (collections.any { it.generation == operationId.toString() }) return@withLock
-                if (catalogId != null && collections.any {
-                        it.catalogId == catalogId && (
-                            (it.revision ?: 0L) > (revision ?: 0L) || (it.revision == revision && usable(it))
+                if (release != null && collections.any { installed ->
+                        installed.catalogId == release.id && (
+                            (installed.revision ?: 0L) > release.revision ||
+                                (installed.revision == release.revision && usable(installed))
                             )
                     }
                 ) return@withLock
@@ -99,11 +114,11 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
             try {
                 build(stage)
                 currentCoroutineContext().ensureActive()
-                validateOfflineAudio(stage)
+                validateOfflineAudio(stage, language, release)
                 currentCoroutineContext().ensureActive()
                 FileOutputStream(stage, true).use { it.fd.sync() }
                 val collection = OfflineAudioCollection(
-                    id, name.take(120), language, stage.length(), generation, catalogId, revision,
+                    id, name.take(120), language, stage.length(), generation, release,
                 )
                 val job = currentCoroutineContext()
                 synchronized(lock) {
@@ -138,13 +153,13 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     }
 
     internal fun generations(language: Language): List<String> = synchronized(lock) {
-        load()
+        if (!loadForLookup()) return emptyList()
         collections.filter { it.language == language && usable(it) }.map { it.generation }
     }
 
     internal fun matches(index: Int, source: AudioSource, term: String, reading: String, language: Language):
         List<AudioCandidate> = synchronized(lock) {
-        load()
+        if (!loadForLookup()) return emptyList()
         val matches = collections.filter { it.language == language && usable(it) }.flatMap { collection ->
             read(collection) { database ->
                 database.matches(term, reading, language).map { collection to it }
@@ -165,7 +180,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     }
 
     internal fun materialize(reference: OfflineAudioReference): AudioClip? = synchronized(lock) {
-        load()
+        if (!loadForLookup()) return null
         val collection = collections.firstOrNull { it.generation == reference.generation } ?: return null
         if (!usable(collection)) return null
         val data = read(collection) { it.bytes(reference.rowId) } ?: return null
@@ -198,6 +213,15 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     private fun usable(collection: OfflineAudioCollection): Boolean {
         val file = databaseFile(collection.generation)
         return collection.generation !in broken && file.isFile && file.length() == collection.bytes
+    }
+
+    private fun loadForLookup(): Boolean = try {
+        load()
+        true
+    } catch (_: IOException) {
+        false
+    } catch (_: SerializationException) {
+        false
     }
 
     private fun load() {

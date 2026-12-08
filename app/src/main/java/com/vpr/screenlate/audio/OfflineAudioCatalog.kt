@@ -1,6 +1,8 @@
 package com.vpr.screenlate.audio
 
 import android.content.Context
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
+import com.vpr.screenlate.core.anki.audio.OfflineAudioRelease
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -30,10 +32,17 @@ data class CatalogAudioPack(
     val archiveUrl get() = "$HOST/$commit/audio/$file"
     val creditsUrl get() = "$HOST/$commit/audio/$file.NOTICE.txt"
 
+    internal val release: OfflineAudioRelease get() = OfflineAudioRelease(id, revision, commit, file, sha256)
+
     internal fun valid(): Boolean = id.matches(SLUG) && revision > 0 && bytes in 1..MAX_PACK_SIZE &&
         commit.matches(COMMIT) && sha256.matches(SHA256) && file.matches(FILE) && name.length in 1..100
 
     internal companion object {
+        fun installed(pack: OfflineAudioCollection): CatalogAudioPack? = pack.release?.let { release ->
+            CatalogAudioPack(release.id, pack.name, pack.language, release.revision, pack.bytes, release.sha256, release.commit, release.file)
+                .takeIf(CatalogAudioPack::valid)
+        }
+
         const val HOST = "https://huggingface.co/datasets/vprlol/screenlate-dictionaries/resolve"
         private const val MAX_PACK_SIZE = 8L * 1024 * 1024 * 1024
         private val SLUG = Regex("[a-z0-9][a-z0-9-]{0,62}")

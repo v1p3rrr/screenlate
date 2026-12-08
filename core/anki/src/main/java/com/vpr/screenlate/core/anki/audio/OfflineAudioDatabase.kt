@@ -3,6 +3,7 @@ package com.vpr.screenlate.core.anki.audio
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteException
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.language.support
 import java.io.File
 import java.io.IOException
 
@@ -33,6 +34,20 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
             """.trimIndent(),
             null,
         ).use { if (!it.moveToFirst()) invalid() }
+    }
+
+    fun validateRelease(language: Language, revision: Long) {
+        requireTable("pack", setOf("language", "revision"))
+        requireTable("attribution", setOf("file", "author", "title", "url", "license", "changes"))
+        database.rawQuery("SELECT language, revision FROM pack LIMIT 2", null).use {
+            if (!it.moveToFirst() || it.getString(0) != language.code || it.getLong(1) != revision || it.moveToNext()) {
+                invalid()
+            }
+        }
+        database.rawQuery(
+            "SELECT 1 FROM android AS a WHERE NOT EXISTS (SELECT 1 FROM attribution AS t WHERE a.file = t.file) LIMIT 1",
+            null,
+        ).use { if (it.moveToFirst()) invalid() }
     }
 
     private fun requireTable(table: String, requiredColumns: Set<String>) {
@@ -75,11 +90,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         val exact = if (reading.isEmpty()) {
             select("1", arrayOf(term), rank = 0, MAX_RESULTS)
         } else {
-            val variants = if (language == Language.JAPANESE) {
-                listOf(reading, hiraganaKey(reading), katakanaKey(reading)).distinct()
-            } else {
-                listOf(reading)
-            }
+            val variants = language.support.offlineAudioReadingVariants(reading)
             val placeholders = variants.joinToString { "?" }
             select("e.reading IN ($placeholders)", (listOf(term) + variants).toTypedArray(), rank = 0, MAX_RESULTS)
         }
@@ -129,9 +140,12 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
 
 internal class InvalidOfflineAudioException(cause: Throwable? = null) : IOException("Invalid offline audio pack", cause)
 
-internal fun validateOfflineAudio(file: File) {
+internal fun validateOfflineAudio(file: File, language: Language, release: OfflineAudioRelease?) {
     try {
-        OfflineAudioDatabase(file).use(OfflineAudioDatabase::validate)
+        OfflineAudioDatabase(file).use { database ->
+            database.validate()
+            release?.let { database.validateRelease(language, it.revision) }
+        }
     } catch (e: SQLiteException) {
         throw InvalidOfflineAudioException(e)
     }

@@ -37,6 +37,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
     val catalog by viewModel.offlineAudio.catalog.packs.collectAsStateWithLifecycle()
     val check by viewModel.audioCatalogCheck.collectAsStateWithLifecycle()
     val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
+    val removeFailed by viewModel.offlineAudioRemoveFailed.collectAsStateWithLifecycle()
     val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
     val busy = current?.state?.isFinished == false
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -73,7 +74,9 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                 )
             }
             FlowRow {
-                val entry = catalogPacks.firstOrNull { it.id == pack.catalogId }
+                val currentRelease = CatalogAudioPack.installed(pack)
+                val entry = catalogPacks.firstOrNull { it.id == pack.catalogId && it.revision > (pack.revision ?: 0L) }
+                    ?: currentRelease
                 if (pack.catalogId == null) {
                     TextButton(enabled = !busy, onClick = {
                         pickerLanguage = pack.language.code
@@ -89,8 +92,10 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                             Text(stringResource(if (installed.available) R.string.audio_pack_update else R.string.audio_pack_redownload))
                         }
                     }
-                    TextButton(onClick = { openUrl(context, entry.creditsUrl) }) {
-                        Text(stringResource(R.string.audio_pack_credits))
+                    if (currentRelease != null) {
+                        TextButton(onClick = { openUrl(context, currentRelease.creditsUrl) }) {
+                            Text(stringResource(R.string.audio_pack_credits))
+                        }
                     }
                 }
                 TextButton(enabled = !busy, onClick = { removing = pack }) {
@@ -160,6 +165,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             else -> null
         }
         if (!busy && message != null) Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+        if (removeFailed) Text(stringResource(R.string.audio_pack_remove_error), color = MaterialTheme.colorScheme.error)
         OutlinedButton(enabled = !busy, onClick = {
             pickerLanguage = language.code
             replaceId = null

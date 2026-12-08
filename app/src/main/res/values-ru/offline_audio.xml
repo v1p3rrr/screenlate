@@ -30,4 +30,5 @@
     <string name="audio_pack_check_done">Проверка обновлений завершена.</string>
     <string name="audio_pack_check_error">Не удалось проверить обновления. Повторите попытку, когда появится интернет.</string>
     <string name="audio_pack_download_error">Не удалось скачать коллекцию. Повторите попытку.</string>
+    <string name="audio_pack_remove_error">Не удалось удалить аудиоколлекцию.</string>
 </resources>

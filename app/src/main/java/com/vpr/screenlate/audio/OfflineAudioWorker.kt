@@ -43,7 +43,10 @@ class OfflineAudioWorker @AssistedInject constructor(
     private val collections: OfflineAudioCollections,
     private val httpClient: OkHttpClient,
     private val settings: AppSettingsRepository,
+    private val work: OfflineAudioWork,
 ) : CoroutineWorker(context, parameters) {
+    init { work.observeGrants() }
+
     override suspend fun getForegroundInfo(): ForegroundInfo = notification()
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
@@ -74,8 +77,6 @@ class OfflineAudioWorker @AssistedInject constructor(
             failure(FILE_MISSING)
         } catch (_: Exception) {
             failure(if (uri == null) DOWNLOAD_ERROR else INVALID)
-        } finally {
-            if (uri != null && !isStopped) releaseAudioImportPermission(context.contentResolver, uri.toString())
         }
     }
 
@@ -104,7 +105,7 @@ class OfflineAudioWorker @AssistedInject constructor(
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Cannot create audio downloads directory")
         val partial = File(dir, "${pack.id}.partial")
         val state = File(dir, "${pack.id}.state")
-        collections.install(pack.name, pack.language, inputData.getString(REPLACES), id, pack.id, pack.revision) { target ->
+        collections.install(pack.name, pack.language, inputData.getString(REPLACES), id, pack.release) { target ->
             if (dir.usableSpace < pack.bytes - partial.length().coerceAtMost(pack.bytes)) throw OfflineAudioSpaceException()
             val progress = Progress()
             ResumableDownload(httpClient).fetch(pack.archiveUrl, partial, state, pack.sha256, pack.sha256, pack.bytes) { done, _ ->
@@ -140,10 +141,12 @@ class OfflineAudioWorker @AssistedInject constructor(
     private fun failure(code: String): Result = Result.failure(workDataOf(ERROR to code))
 
     private fun notification(): ForegroundInfo {
-        val manager = context.getSystemService(NotificationManager::class.java)
-        manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, context.getString(R.string.audio_pack_title), NotificationManager.IMPORTANCE_LOW),
-        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL, context.getString(R.string.audio_pack_title), NotificationManager.IMPORTANCE_LOW),
+            )
+        }
         val notification: Notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
             .setContentTitle(context.getString(

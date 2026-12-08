@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -110,13 +111,14 @@ class AudioSettingsRepository private constructor(
     private val dataStore: DataStore<Preferences>,
     private val installed: Flow<List<InstalledOfflineAudio>>,
     private val installedNow: () -> List<InstalledOfflineAudio>,
+    private val loadCollections: suspend () -> Unit,
 ) {
     @Inject
     constructor(dataStore: DataStore<Preferences>, collections: OfflineAudioCollections) :
-        this(dataStore, collections.installed, { collections.installed.value })
+        this(dataStore, collections.installed, { collections.installed.value }, { collections.ensureLoaded() })
 
     internal constructor(dataStore: DataStore<Preferences>) :
-        this(dataStore, kotlinx.coroutines.flow.flowOf(emptyList()), { emptyList() })
+        this(dataStore, kotlinx.coroutines.flow.flowOf(emptyList()), { emptyList() }, {})
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -125,6 +127,7 @@ class AudioSettingsRepository private constructor(
 
     fun settings(language: Language): Flow<AudioSettings> =
         combine(dataStore.data, installed) { prefs, packs -> read(prefs, language).withCollections(language, packs) }
+            .onStart { loadCollections() }
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     fun cachedSettings(language: Language): AudioSettings? = dataStore.cached { read(it, language).withCollections(language, installedNow()) }

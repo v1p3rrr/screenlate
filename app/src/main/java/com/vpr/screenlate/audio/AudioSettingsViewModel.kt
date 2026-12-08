@@ -100,14 +100,32 @@ class AudioSettingsViewModel @Inject constructor(
         viewModelScope.launch { offlineAudio.download(pack, replaces) }
     }
 
-    fun setOfflineCollectionsOnly(enabled: Boolean) = update { it.copy(offlineCollectionsOnly = enabled) }
+    fun setOfflineCollectionsOnly(enabled: Boolean) {
+        testJob?.cancel()
+        playJob?.cancel()
+        tests.value = emptyList()
+        played.value = PlayState()
+        clearDialogTest()
+        update { it.copy(offlineCollectionsOnly = enabled) }
+    }
 
     fun importOfflineAudio(uri: Uri, language: Language, replaces: String?) {
         viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
     }
 
+    val offlineAudioRemoveFailed = MutableStateFlow(false)
+
     fun removeOfflineAudio(id: String) {
-        viewModelScope.launch { offlineAudio.remove(id) }
+        viewModelScope.launch {
+            offlineAudioRemoveFailed.value = try {
+                offlineAudio.remove(id)
+                false
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                true
+            }
+        }
     }
 
     val shown = ShownLanguage(profiles, viewModelScope)

@@ -71,6 +71,17 @@ object JapaneseSupport : LanguageSupport {
 
     override fun wordStartOffset(before: String, aimed: String): Int = CjkText.latinWordStartOffset(before, aimed)
 
+    override fun offlineAudioReadingKey(reading: String): String = reading.map {
+        if (it in '\u30a1'..'\u30f6' || it in '\u30fd'..'\u30fe') it - 0x60 else it
+    }.joinToString("")
+
+    override fun offlineAudioReadingVariants(reading: String): List<String> {
+        val katakana = reading.map {
+            if (it in '\u3041'..'\u3096' || it in '\u309d'..'\u309e') it + 0x60 else it
+        }.joinToString("")
+        return listOf(reading, offlineAudioReadingKey(reading), katakana).distinct()
+    }
+
     /**
      * Romaji to hiragana with Mozc's input rules, longest rule first. `nn` before a vowel is read as ん + n
      * (konnichiha → こんにちは), and `-` becomes ー only after a letter.

@@ -183,7 +183,7 @@ class PopupNotes(
     suspend fun refreshActions() {
         val status = ankiStatus()
         val ankiReady = status == AnkiStatus.Ready
-        val audioEnabled = audioSettings.current(language()).sources.isNotEmpty()
+        val audioEnabled = audioSettings.current(language()).wordSources().isNotEmpty()
         val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
         page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the

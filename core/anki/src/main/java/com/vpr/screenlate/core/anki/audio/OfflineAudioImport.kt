@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteStatement
 import android.util.JsonReader
 import android.util.JsonToken
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.language.support
 import java.io.BufferedInputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -82,7 +83,7 @@ object OfflineAudioImport {
                 val expanded = object : LimitedAudioInput(xz, MAX_EXPANDED_BYTES) {
                     override fun onRead(total: Long) = checkActive()
                 }
-                TarArchiveInputStream(expanded, "UTF-8").use { tar ->
+                AudioTarInput(expanded).use { tar ->
                     JapaneseAudioArchive(target).use { writer ->
                         val indexes = mutableSetOf<String>()
                         var count = 0
@@ -96,7 +97,7 @@ object OfflineAudioImport {
                             val index = path in JapaneseAudioArchive.indexPaths
                             if (index) {
                                 if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(path)) invalidArchive()
-                                writer.index(path, tar, checkActive)
+                                writer.index(path, AudioIndexInput(tar), checkActive)
                             } else if (entry.size in 1..MAX_CLIP_BYTES) {
                                 val media = JapaneseAudioArchive.media(path) ?: continue
                                 val data = tar.readBytes()
@@ -153,6 +154,54 @@ private abstract class LimitedAudioInput(input: InputStream, private val limit: 
         super.read(bytes, offset, size).also { count(it.toLong()) }
 
     override fun skip(size: Long): Long = super.skip(size).also(::count)
+}
+
+private class AudioTarInput(input: InputStream) : TarArchiveInputStream(input, "UTF-8") {
+    override fun readRecord(): ByteArray? {
+        val record = super.readRecord() ?: return null
+        // Commons Compress reads GNU long names and PAX records before the next ordinary entry becomes visible.
+        if (record[156].toInt().toChar() in "LKxg") {
+            val size = String(record, 124, 12, Charsets.US_ASCII).trim(' ', '\u0000').toLongOrNull(8)
+            if (size == null || size !in 0..65_536) invalidArchive()
+        }
+        return record
+    }
+}
+
+/** Limits individual metadata tokens before JSON readers reserve memory for a string or nested object. */
+private class AudioIndexInput(input: InputStream) : FilterInputStream(input) {
+    private var stringLength = 0
+    private var depth = 0
+    private var inString = false
+    private var escaped = false
+
+    override fun read(): Int = super.read().also { if (it >= 0) checkByte(it) }
+
+    override fun read(bytes: ByteArray, offset: Int, size: Int): Int =
+        super.read(bytes, offset, size).also { count ->
+            for (index in offset until offset + count) checkByte(bytes[index].toInt() and 0xff)
+        }
+
+    private fun checkByte(value: Int) {
+        val char = value.toChar()
+        if (inString) {
+            if (++stringLength > 65_536) invalidArchive()
+            when {
+                escaped -> escaped = false
+                char == '\\' -> escaped = true
+                char == '"' -> inString = false
+            }
+        } else {
+            when (char) {
+                '"' -> {
+                    inString = true
+                    stringLength = 0
+                }
+                '{', '[' -> if (++depth > 64) invalidArchive()
+                '}', ']' -> if (--depth < 0) invalidArchive()
+            }
+        }
+    }
 }
 
 private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
@@ -400,13 +449,7 @@ private fun JsonReader.stringOrNull(): String? = if (peek() == JsonToken.NULL) {
 private fun headwords(words: List<String>, delimiter: Char): List<String> =
     words.flatMap { it.split(delimiter) }.map(String::trim).filter(String::isNotEmpty)
 
-internal fun hiraganaKey(reading: String): String = reading.map {
-    if (it in '\u30a1'..'\u30f6' || it in '\u30fd'..'\u30fe') it - 0x60 else it
-}.joinToString("")
-
-internal fun katakanaKey(reading: String): String = reading.map {
-    if (it in '\u3041'..'\u3096' || it in '\u309d'..'\u309e') it + 0x60 else it
-}.joinToString("")
+private fun hiraganaKey(reading: String): String = Language.JAPANESE.support.offlineAudioReadingKey(reading)
 
 private fun isJapaneseKana(term: String): Boolean =
     term.all { it in '\u3041'..'\u309f' || it in '\u30a1'..'\u30ff' }

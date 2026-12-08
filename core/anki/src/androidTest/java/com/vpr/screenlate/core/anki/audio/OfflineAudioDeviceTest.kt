@@ -2,8 +2,10 @@ package com.vpr.screenlate.core.anki.audio
 
 import android.database.sqlite.SQLiteDatabase
 import android.media.MediaExtractor
+import android.media.MediaPlayer
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.common.Language
 import java.io.File
 import java.io.IOException
@@ -126,6 +128,54 @@ class OfflineAudioDeviceTest {
                 media.release()
             }
             println("Offline audio: ${imported.bytes} bytes, import ${importedMs} ms, lookup ${coldMs}/${warmMs} ms")
+        }
+    }
+
+    @Test
+    fun independentAndroidExportPlaysAndCanBeCopiedToAnkiDroid() = runBlocking {
+        val args = InstrumentationRegistry.getArguments()
+        val path = args.getString("offlineAudioDatabase")
+        assumeTrue("Independent Android export is a local acceptance input", path != null)
+        inTestDirectory { root ->
+            val input = File(requireNotNull(path))
+            val context = InstrumentationRegistry.getInstrumentation().targetContext
+            val cache = File(context.cacheDir, "audio/local/test-${UUID.randomUUID()}")
+            try {
+                val registry = OfflineAudioCollections(File(root, "installed"), cache)
+                registry.install("Upstream export", Language.JAPANESE, null, UUID.randomUUID()) { target ->
+                    input.inputStream().use { OfflineAudioImport.write(it, input.length(), Language.JAPANESE, target) { _, _ -> } }
+                }
+                val source = AudioSource(AudioSourceType.OFFLINE_COLLECTION)
+                val candidates = registry.matches(0, source, "\u8aad\u3080", "\u3088\u3080", Language.JAPANESE)
+                assertTrue(candidates.size > 1)
+                val clip = requireNotNull(registry.materialize(requireNotNull(candidates[1].offline)))
+                val player = MediaPlayer()
+                try {
+                    player.setDataSource(clip.file.path)
+                    player.prepare()
+                    assertTrue(player.duration > 0)
+                    player.start()
+                } finally {
+                    player.release()
+                }
+                if (args.getString("ankiLocalOnly") == "true") {
+                    val anki = AnkiDroid(context)
+                    val markup = requireNotNull(anki.addMedia(clip.file, "screenlate_offline_audio_test", AnkiDroid.MediaKind.AUDIO))
+                    assertTrue(markup.startsWith("[sound:"))
+                    val deck = anki.decks().firstOrNull { "test" in it.name.lowercase() } ?: anki.decks().first()
+                    val model = anki.models().first { anki.fields(it.id).size >= 2 }
+                    val fields = List(anki.fields(model.id).size) {
+                        when (it) {
+                            0 -> "Screenlate offline audio acceptance ${System.currentTimeMillis()}"
+                            1 -> markup
+                            else -> ""
+                        }
+                    }
+                    assertNotNull(anki.addNote(model.id, deck.id, fields, setOf("screenlate-offline-audio-test")))
+                }
+            } finally {
+                cache.deleteRecursively()
+            }
         }
     }
 

@@ -67,6 +67,16 @@ Keep a verified private copy of the files Screenlate depends on, publish approve
 
 ## 4. Offline word audio
 
+### Confirmed scope for this implementation
+
+| Topic | Decision |
+|---|---|
+| Input files | Import the original Japanese Local Audio TAR.XZ directly. Support Android exports for the language selected in Audio settings. |
+| Source order | The first installed collection adds a reorderable source at the top. Keep the alternative source recordings available in the clip menu. |
+| Local-only switch | Store it per language. Use the installed collections first, with system speech as fallback. Restore the configured order when the switch is off. |
+| Placement | Put collection management below the source list. Offer the upstream download instructions for the full Japanese archive. |
+| Catalog | Host substantial collections with verified redistribution rights on Hugging Face. Offer install and manual update in the language's Audio settings. A fuller compatible external collection can have an upstream guide. |
+
 ### Import compatibility and package format
 
 1. Start with the Local Audio Android export in the [format research](../notes/audio-pack-research.md). Use a small open test fixture that includes multiple sources with the same filename, a missing clip, a reading distinction and both Opus and MP3. Exercise an independently generated real export for compatibility. Keep fixture provenance and attribution. Use test data for AnkiDroid work.
@@ -77,7 +87,7 @@ Keep a verified private copy of the files Screenlate depends on, publish approve
 
 1. Add both inputs to audio management. File import uses the system picker and copies input into app-private persistent storage. Downloads reuse the existing resumable transfer behavior where it fits. Show progress and actionable failures and track how much space is needed to install or replace a pack.
 2. Stage each input, validate its type and required data, and then activate the finished version in the pack registry. Leave the current version usable until activation succeeds and any current playback reads finish. On restart, identify uncommitted staging files separately from active installations. A corrupt or missing installed pack should make only that pack unavailable and offer download again or file import, according to its origin.
-3. Integrate with `AudioFinder`, `AudioSettings`, `AudioPlayer` and the existing clip menu and AnkiDroid export. Use the configured language and reading rules. Available offline packs act as a local source before network fallback. Present local results in forced offline mode, normal playback and the clip picker. Materialize only the selected clip when the existing player or AnkiDroid needs a file. Keep installed bytes out of the temporary playback cache.
+3. Integrate with `AudioFinder`, `AudioSettings`, `AudioPlayer` and the existing clip menu and AnkiDroid export. Use the configured language and reading rules. Installed collections act as a single reorderable source. The first install adds it above the existing sources. Explicit order applies after the user moves it. Present local results in forced offline mode, normal playback and the clip picker. Materialize only the selected clip when the existing player or AnkiDroid needs a file. Keep installed bytes out of the temporary playback cache.
 4. Add manual version checks for downloaded packs. Match by stable pack ID and verify the replacement before switching. Mark personal imports as file imports and support explicitly selecting a file to replace one. Preserve the existing installation if the selected replacement is incomplete or invalid.
 
 **Acceptance.** Install a real export from a selected file and an open pack by download. Play each with network access disabled, choose a clip and export it to the emulator's test collection. Move the original picked file after installation and verify playback still works. Check a valid update, cancellation, process death, insufficient storage, bad schema, corrupt clip or package, missing installed file, wrong reading and a term with no local result. Run device checks on API 24 and a current Android environment.
@@ -153,3 +163,5 @@ Keep a verified private copy of the files Screenlate depends on, publish approve
 - 2026-12-08. Publish a first hosted collection only if a broadly useful licensed dataset can be assembled. A tiny coverage sample is test material. Keep the upstream link scoped to Japanese and investigate available pronunciation archives for other languages.
 
 - 2026-12-08. The owner confirmed a per-language audio catalog for complete and useful redistributable collections hosted on Hugging Face. Offer an upstream download guide when it has a fuller compatible archive. A collection fully mirrored by Screenlate needs no duplicate download guide.
+
+- 2026-12-08. First standards and specification reviews confirmed a document permission cleanup race, an API 24 notification crash, a missing popup audio action after restart, stale network selections in local-only mode, an unhandled registry removal error, misleading fallback messages, and revision mismatches in catalog repair and attribution. Added fixes and regression coverage before the follow-up review.

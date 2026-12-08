@@ -15,6 +15,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -49,22 +50,32 @@ class OfflineAudioWork @Inject constructor(
     init {
         scope.launch { runCatching { collections.refresh() } }
         scope.launch { runCatching { catalog.loadBundled() } }
+    }
+
+    private val grantObserver by lazy {
         scope.launch {
-            work.collect { jobs ->
+            work.collect {
                 lock.withLock {
-                    val active = jobs.filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
-                    for ((job, uri) in grants.all) {
-                        if (job !in active && uri is String) {
-                            releaseAudioImportPermission(context.contentResolver, uri)
-                            grants.edit().remove(job).apply()
-                        }
+                    val active = manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).get()
+                        .filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
+                    val recorded = grants.all.mapNotNull { (id, value) -> (value as? String)?.let { id to it } }.toMap()
+                    val inUse = recorded.filterKeys { it in active }.values.toSet()
+                    val finished = recorded.filterKeys { it !in active }
+                    finished.values.toSet().filterNot { it in inUse }.forEach { uri ->
+                        releaseAudioImportPermission(context.contentResolver, uri)
                     }
+                    val edit = grants.edit()
+                    finished.keys.forEach(edit::remove)
+                    edit.apply()
                 }
             }
         }
     }
 
+    fun observeGrants() { grantObserver }
+
     suspend fun enqueue(uri: Uri, language: Language, replaces: String?) = withContext(Dispatchers.IO) {
+        observeGrants()
         lock.withLock {
             _queueError.value = false
             if (manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).get().any { !it.state.isFinished }) {
@@ -77,15 +88,24 @@ class OfflineAudioWork @Inject constructor(
                     OfflineAudioWorker.REPLACES to replaces,
                 ),
             ).build()
+            val resolver = context.contentResolver
+            val uriValue = uri.toString()
+            val alreadyHeld = resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+            val managed = uriValue in grants.all.values
+            var newlyAcquired = false
             try {
-                context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                if (!grants.edit().putString(request.id.toString(), uri.toString()).commit()) {
+                if (!alreadyHeld) {
+                    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    newlyAcquired = true
+                }
+                if ((newlyAcquired || managed) && !grants.edit().putString(request.id.toString(), uriValue).commit()) {
                     throw IllegalStateException("Cannot record audio import")
                 }
                 manager.enqueueUniqueWork(OfflineAudioWorker.WORK, ExistingWorkPolicy.REPLACE, request).result.get()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
                 grants.edit().remove(request.id.toString()).apply()
-                releaseAudioImportPermission(context.contentResolver, uri.toString())
+                if (newlyAcquired) releaseAudioImportPermission(resolver, uriValue)
+                if (e is CancellationException) throw e
                 _queueError.value = true
             }
         }

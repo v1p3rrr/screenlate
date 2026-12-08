@@ -30,4 +30,5 @@
     <string name="audio_pack_check_done">Update check complete.</string>
     <string name="audio_pack_check_error">Could not check for updates. Try again when online.</string>
     <string name="audio_pack_download_error">Could not download the collection. Try again.</string>
+    <string name="audio_pack_remove_error">Could not remove the audio collection.</string>
 </resources>
