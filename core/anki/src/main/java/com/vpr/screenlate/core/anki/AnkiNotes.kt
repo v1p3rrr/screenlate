@@ -94,6 +94,10 @@ class AnkiNotes @Inject constructor(
     fun cachedTarget(language: Language): NoteTarget? = settingsRepository.cachedSettings(language)
         ?.let { NoteTarget(language, it.effective()) }
 
+    /** Checks the stored setup for menus that cannot wait for the AnkiDroid provider. */
+    fun cachedUsesMarker(language: Language, marker: String): Boolean =
+        settingsRepository.cachedSettings(language)?.usesMarker(marker) == true
+
     fun targetChanged(target: NoteTarget): Flow<Boolean> = settingsRepository.settings(target.language)
         .map { it.effective() != target.settings }
 

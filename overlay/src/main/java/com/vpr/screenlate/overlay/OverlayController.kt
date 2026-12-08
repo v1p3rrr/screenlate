@@ -1131,8 +1131,7 @@ class OverlayController(
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
-                val hasField = anki.notes.cachedTarget(recordingLanguage)?.settings
-                    ?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
+                val hasField = anki.notes.cachedUsesMarker(recordingLanguage, FieldTemplate.SENTENCE_AUDIO)
                 if (sentenceRecorder.isRecording) {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_stop), ::stopSentenceRecording))
                 } else if (hasField) {
