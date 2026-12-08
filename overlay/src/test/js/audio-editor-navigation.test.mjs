@@ -175,8 +175,11 @@ test('a second pointer cannot move the first pointer cut edge', () => {
     editor.open({operation:'cut-pointers',sampleRate:1000,totalFrames:10000,selection:[2000,8000],cuts:[[3000,4000]]});
     page.document.querySelector('[data-select-cut="0"]').click();
     const edge=page.document.querySelector('[data-cut-edge="1"]');edge.setPointerCapture=()=>{};
-    pointer(edge,'pointerdown',120,1);pointer(edge,'pointermove',180,2);
+    const edgeX = parseFloat(edge.style.left) * 3;
+    const endX = parseFloat(page.document.getElementById('sl-end').style.left) * 3;
+    const targetX = edgeX + (endX - edgeX) / 4;
+    pointer(edge,'pointerdown',edgeX,1);pointer(edge,'pointermove',180,2);
     assert.deepEqual(Array.from(editor.state.cuts[0]),[3000,4000]);
-    pointer(edge,'pointerup',180,2);pointer(edge,'pointermove',150,1);pointer(edge,'pointerup',150,1);
+    pointer(edge,'pointerup',180,2);pointer(edge,'pointermove',targetX,1);pointer(edge,'pointerup',targetX,1);
     assert.deepEqual(Array.from(editor.state.cuts[0]),[3000,5000]);
 });

@@ -23,8 +23,8 @@ var AudioEditor = (() => {
 
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
     const DEFAULT_SPEED = 1;
-    const SEAM_THRESHOLD_SECONDS = 2;
     const TARGET_SEAM_PX = 26;
+    const SEAM_SCALE = 0.5;
     const MERGE_GAP_SECONDS = 0.1;
 
     const state = {
@@ -248,11 +248,9 @@ var AudioEditor = (() => {
     }
     function getCollapsedCuts() {
         if (!state.isOpen || state.mode === 'original') return [];
-        const minLen = SEAM_THRESHOLD_SECONDS * (state.sampleRate || 48000);
         const active = state.cuts[state.activeCut];
         const out = [];
         for (const row of normalizedCuts()) {
-            if ((row[1] - row[0]) <= minLen) continue;
             // Expand the cut currently selected for adjustment to linear scale.
             if (active && !(row[1] <= active[0] || row[0] >= active[1])) continue;
             out.push({ start: row[0], end: row[1] });
@@ -275,13 +273,18 @@ var AudioEditor = (() => {
                 Math.max(1, Math.floor((w * 0.85) / numSeams))
             )
             : 0;
-        let collapsedTotal = 0;
-        for (const s of collapsed) collapsedTotal += (s.end - s.start);
-        const activeTotal = Math.max(1, span - collapsedTotal);
+        const seamFrames = collapsed.map(s => (s.end - s.start) * SEAM_SCALE).sort((a, b) => b - a);
+        let scalableFrames = span;
+        for (const s of collapsed) scalableFrames -= (s.end - s.start) * (1 - SEAM_SCALE);
+        // Fit the full source. Long seams take a fixed width and shorter seams still scale with zoom.
+        let fixedWidth = 0;
+        for (const frames of seamFrames) {
+            if (frames * (w - fixedWidth) <= seamPx * scalableFrames) break;
+            scalableFrames -= frames;
+            fixedWidth += seamPx;
+        }
         const minLinearWidth = Math.min(state.sampleRate || 48000, span);
-        const maxWidth = (seamPx > 0 && w > numSeams * seamPx)
-            ? (activeTotal * w) / (w - numSeams * seamPx)
-            : span;
+        const maxWidth = (Math.max(1, scalableFrames) * w) / Math.max(1, w - fixedWidth);
         const minWidth = Math.min(state.sampleRate || 48000, maxWidth);
         const rawWidth = widthOverride !== null && widthOverride !== undefined ? widthOverride : state.width;
         const isFullOut = rawWidth === null || rawWidth === undefined || rawWidth >= span - 0.5;
@@ -307,8 +310,9 @@ var AudioEditor = (() => {
                     const ce = Math.min(state.b, c[1]);
                     return ce > cs && !(cb <= cs || ca >= ce);
                 });
-                segments.push({ type: 'seam', cutIndex: cutIdx, start: ca, end: cb, worldStart: worldPos, worldLen: seamPx });
-                worldPos += seamPx;
+                const lenPx = Math.min(seamPx, (cb - ca) * scale * SEAM_SCALE);
+                segments.push({ type: 'seam', cutIndex: cutIdx, start: ca, end: cb, worldStart: worldPos, worldLen: lenPx });
+                worldPos += lenPx;
             }
             cur = cb;
         }
@@ -317,7 +321,7 @@ var AudioEditor = (() => {
             segments.push({ type: 'active', start: cur, end, worldStart: worldPos, worldLen: lenPx });
             worldPos += lenPx;
         }
-        return { w, start, end, span, effWidth, minWidth, maxWidth, minLinearWidth, scale, seamPx, worldTotal: Math.max(1, worldPos), segments };
+        return { w, start, end, span, effWidth, minWidth, maxWidth, minLinearWidth, scale, worldTotal: Math.max(1, worldPos), segments };
     }
     const boundedLinearWidth = (width, map = buildTimelineMap()) => clamp(width, map.minLinearWidth, map.span);
     function frameToWorldX(frame, map) {
@@ -958,7 +962,7 @@ var AudioEditor = (() => {
             playhead.value = clamp(curPx, 0, map.w);
         }
 
-        // Interactive seams for collapsed > 2 s cuts
+        // Interactive seams for collapsed cuts
         const seamsContainer = document.getElementById('sl-cut-seams');
         if (seamsContainer) {
             const seamHtml = [];

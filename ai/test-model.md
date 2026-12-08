@@ -4849,3 +4849,11 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
 - Verification (host after all final code and documentation edits):
   - `npm --prefix scripts/page-tests test`: `269/269` passed (`0` failed/skipped, incl. Android 7 WebView Acorn checks).
   - `./gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease --max-workers=2 --console=plain`: `BUILD SUCCESSFUL` in `4m 25s` (`1416` actionable tasks; root debug JUnit totals: `app` 315, `build-logic/convention` 12, `core:anki` 232, `core:common` 642 [3 skipped], `core:media` 164, `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 388 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 389; total `2,551` passed, `4` skipped, `0` failures/errors).
+
+## Playback speed and cut editor review (2026-12-08)
+
+- Regression coverage includes a speed change issued before an append-only Refresh reaches the page,
+  trim and cut-edge movement across a collapsed seam, a late initial selection received during an aborted
+  trim gesture, real seam press and release, retained zoom on Refresh, and draft selection and no-op Apply.
+- In Result mode, short committed exclusions at both trim boundaries use compact seams alongside longer
+  exclusions. A very short cut keeps a narrower seam at coarse zoom. Original shows the full linear timeline.
