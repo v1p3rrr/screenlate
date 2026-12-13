@@ -1609,8 +1609,8 @@ var AudioEditor = (() => {
         waveformKey = '';
         state.detailSummary = null;
         gestureRevision++;
-        if (resetWaveWrapTracking) resetWaveWrapTracking();
         state.isOpen = false;
+        if (resetWaveWrapTracking) resetWaveWrapTracking();
         updateScrollbar();
         if (editor) editor.hidden = true;
         if (pill) pill.hidden = true;
