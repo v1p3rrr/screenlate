@@ -305,12 +305,16 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
             enabled = hasScreenshot,
         )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val hasSentenceAudio = settings.usesMarker(FieldTemplate.SENTENCE_AUDIO)
             val defaultAudioEditor by viewModel.defaultAudioEditor.collectAsStateWithLifecycle()
             SwitchRow(
                 label = stringResource(R.string.sentence_audio_default_editor),
                 checked = defaultAudioEditor,
                 onChange = viewModel::setDefaultAudioEditor,
-                hint = stringResource(R.string.sentence_audio_default_editor_hint),
+                hint = stringResource(
+                    if (hasSentenceAudio) R.string.sentence_audio_default_editor_hint else R.string.sentence_guide_missing_field,
+                ),
+                enabled = hasSentenceAudio,
             )
         }
         val rememberCropArea by viewModel.rememberCropArea.collectAsStateWithLifecycle()

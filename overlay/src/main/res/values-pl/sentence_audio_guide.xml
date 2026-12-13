@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="overlay_menu_recording_setup">Skonfiguruj pole Anki</string>
+    <string name="overlay_menu_recording_setup">Nagrywanie zdań: ustaw Anki</string>
 </resources>

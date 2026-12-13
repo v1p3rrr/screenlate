@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="overlay_menu_recording_setup">Anki 필드 설정</string>
+    <string name="overlay_menu_recording_setup">문장 녹음: Anki 설정</string>
 </resources>

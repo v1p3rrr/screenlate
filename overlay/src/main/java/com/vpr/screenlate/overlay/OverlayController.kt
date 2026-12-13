@@ -432,6 +432,7 @@ class OverlayController(
             }
         }
         bubbleView.recording = sentenceRecorder?.isRecording == true
+        scope.launch { anki.notes.settings(activeLanguage) }
         scope.launch {
             combine(overlaySettings.settings, appSettings.paletteConfig, wallpaperAccents(service)) { overlay, palette, wallpaperAccent ->
                 val themeSeed = palette.withWallpaperColor(wallpaperAccent).effectiveSeed
@@ -1134,12 +1135,12 @@ class OverlayController(
                 val hasField = anki.notes.cachedUsesMarker(recordingLanguage, FieldTemplate.SENTENCE_AUDIO)
                 if (sentenceRecorder.isRecording) {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_stop), ::stopSentenceRecording))
-                } else if (hasField) {
+                } else if (hasField != false) {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_start)) {
                         startSentenceRecording(recordingLanguage)
                     })
                 }
-                if (!hasField) {
+                if (hasField == false) {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup)) {
                         openSentenceAudioSetup(recordingLanguage)
                     })

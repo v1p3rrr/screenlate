@@ -3,6 +3,7 @@ package com.vpr.screenlate.core.anki
 import com.vpr.screenlate.core.common.Language
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.audio.AudioClip
+import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
@@ -127,6 +128,12 @@ class AnkiNotesTest {
         settings.update(Language.JAPANESE) { it.copy(modelId = Long.MAX_VALUE) }
         assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE))
             .isEqualTo(AnkiStatus.Broken(AnkiProblem.MODEL_MISSING))
+    }
+
+    @Test
+    fun `cachedUsesMarker returns null when no snapshot is available`() = runBlocking {
+        configure { it.copy(fields = it.fields + ("Sentence" to "{sentence}<br>{sentence-audio}")) }
+        assertThat(notes.cachedUsesMarker(Language.JAPANESE, FieldTemplate.SENTENCE_AUDIO)).isNull()
     }
 
     @Test

@@ -76,6 +76,19 @@ fun SentenceRecordingCard(
             info = stringResource(R.string.sentence_recording_info_body),
         )
 
+        if (hasSentenceAudioMarker == false) {
+            Hint(
+                text = stringResource(R.string.sentence_guide_missing_field),
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+            TextButton(
+                onClick = onOpenAnkiSettings,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(R.string.sentence_guide_setup_action))
+            }
+        }
+
         SwitchRow(
             label = stringResource(R.string.sentence_audio_default_editor),
             checked = recordingSettings.defaultEditor,
@@ -90,18 +103,6 @@ fun SentenceRecordingCard(
             hint = stringResource(R.string.sentence_audio_normalize_hint),
         )
 
-        if (hasSentenceAudioMarker == false) {
-            Hint(
-                text = stringResource(R.string.sentence_guide_missing_field),
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
-            TextButton(
-                onClick = onOpenAnkiSettings,
-                modifier = Modifier.align(Alignment.End),
-            ) {
-                Text(stringResource(R.string.sentence_guide_setup_action))
-            }
-        }
         TextButton(onClick = onOpenGuide) {
             Text(stringResource(R.string.sentence_guide_title))
         }
