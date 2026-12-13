@@ -291,6 +291,22 @@ object SettingsIndex {
         ),
         SettingsIndexItem(
             page = SettingsPage.AUDIO,
+            titleRes = R.string.audio_pack_title,
+            summaryRes = R.string.audio_pack_formats,
+            sectionRes = R.string.audio_title,
+            iconRes = R.drawable.ic_volume_up,
+            keywords = listOf("offline", "audio", "pack", "forvo", "shtooka", "local"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.AUDIO,
+            titleRes = R.string.audio_pack_only,
+            summaryRes = R.string.audio_pack_only_hint,
+            sectionRes = R.string.audio_title,
+            iconRes = R.drawable.ic_volume_up,
+            keywords = listOf("offline", "only", "local", "collections"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.AUDIO,
             titleRes = R.string.audio_regions,
             summaryRes = R.string.audio_regions_hint,
             sectionRes = R.string.audio_title,
