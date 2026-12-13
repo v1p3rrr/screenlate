@@ -11,6 +11,7 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.text.Normalizer
+import java.util.Locale
 
 /** An indexed Local Audio Android export, also used as the payload of hosted collections. */
 internal class OfflineAudioDatabase(file: File) : AutoCloseable {
@@ -95,7 +96,8 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
     }
 
     fun matches(term: String, reading: String, language: Language): List<Match> {
-        val terms = canonicalForms(term)
+        val terms = lookupTerms(term, language)
+        if (terms.isEmpty()) return emptyList()
         val exact = if (reading.isEmpty()) {
             select(terms, "1", emptyList(), rank = 0, MAX_RESULTS)
         } else {
@@ -112,6 +114,20 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
             limit = MAX_RESULTS - exact.size,
         )
         return (exact + fallback).distinctBy { it.rowId }
+    }
+
+    private fun lookupTerms(term: String, language: Language): List<String> {
+        val locale = Locale.forLanguageTag(language.code)
+        val marks = language.support.recordingMarks
+        val stripped = if (marks.isEmpty()) {
+            term
+        } else {
+            Normalizer.normalize(term, Normalizer.Form.NFD).filterNot { it in marks }
+        }
+        return listOf(term, term.lowercase(locale), stripped, stripped.lowercase(locale))
+            .filter(String::isNotBlank)
+            .flatMap(::canonicalForms)
+            .distinct()
     }
 
     private fun canonicalForms(text: String): List<String> = listOf(
@@ -159,7 +175,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
     }
 }
 
-internal class InvalidOfflineAudioException(cause: Throwable? = null) : IOException("Invalid offline audio pack", cause)
+class InvalidOfflineAudioException(cause: Throwable? = null) : IOException("Invalid offline audio pack", cause)
 
 internal fun validateOfflineAudio(
     file: File,

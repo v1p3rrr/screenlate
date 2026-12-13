@@ -139,6 +139,7 @@ class AudioSettingsRepository private constructor(
 
     /** Reads and writes in one step, so quick successive changes do not overwrite each other. */
     suspend fun update(language: Language, transform: (AudioSettings) -> AudioSettings) {
+        loadCollections()
         dataStore.edit { prefs ->
             val updated = transform(read(prefs, language).withCollections(language, installedNow()))
             if (language == Language.JAPANESE) {

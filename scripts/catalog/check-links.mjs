@@ -41,7 +41,8 @@ export function collectCatalogTargets(dictionariesDoc, fontsDoc, options = {}) {
       add(item.indexUrl, `${id} (index)`, 'original-index', null);
     }
     if (!onlyOriginals) {
-      add(item.mirrorUrl, `${id} (mirror)`, 'mirror', item.mirrorSha256 ?? null);
+      const mirrorSha = item.mirrorIndexUrl ? null : (item.mirrorSha256 ?? item.sha256 ?? null);
+      add(item.mirrorUrl, `${id} (mirror)`, 'mirror', mirrorSha);
       add(item.mirrorIndexUrl, `${id} (mirror-index)`, 'mirror-index', null);
     }
   }

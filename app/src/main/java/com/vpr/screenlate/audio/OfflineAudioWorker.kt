@@ -20,14 +20,17 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.anki.audio.InvalidOfflineAudioException
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.anki.audio.OfflineAudioImport
 import com.vpr.screenlate.core.anki.audio.OfflineAudioLanguageException
 import com.vpr.screenlate.core.anki.audio.OfflineAudioSpaceException
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.dictionary.api.imports.ResumableDownload
 import java.io.File
+import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import kotlinx.serialization.json.Json
 import dagger.assisted.Assisted
@@ -48,6 +51,8 @@ class OfflineAudioWorker @AssistedInject constructor(
     private val settings: AppSettingsRepository,
     private val work: OfflineAudioWork,
 ) : CoroutineWorker(context, parameters) {
+    private val downloadClient = httpClient.newBuilder().readTimeout(20, TimeUnit.SECONDS).build()
+
     init { work.observeGrants() }
 
     override suspend fun getForegroundInfo(): ForegroundInfo = notification()
@@ -55,8 +60,15 @@ class OfflineAudioWorker @AssistedInject constructor(
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) {
         val language = Language.of(inputData.getString(LANGUAGE)) ?: return@withContext Result.failure()
         val uri = inputData.getString(URI)?.toUri()
+        var downloadPackId: String? = null
         try {
-            setForeground(notification())
+            try {
+                setForeground(notification())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Background starts on Android 12+ may not promote to foreground; keep running as regular work.
+            }
             if (uri != null) {
                 importFile(uri, language)
             } else {
@@ -65,6 +77,7 @@ class OfflineAudioWorker @AssistedInject constructor(
                 if (!pack.valid() || pack.language != language || settings.offlineMode.first()) {
                     return@withContext failure(DOWNLOAD_ERROR)
                 }
+                downloadPackId = pack.id
                 download(pack)
             }
             Result.success()
@@ -74,9 +87,20 @@ class OfflineAudioWorker @AssistedInject constructor(
             failure(WRONG_LANGUAGE)
         } catch (_: OfflineAudioSpaceException) {
             failure(NO_SPACE)
+        } catch (_: InvalidOfflineAudioException) {
+            downloadPackId?.let { deleteDownloadPartial(context, it) }
+            failure(if (uri == null) DOWNLOAD_ERROR else INVALID)
         } catch (e: IOException) {
             val storageFull = generateSequence<Throwable>(e) { it.cause }.filterIsInstance<ErrnoException>()
                 .any { it.errno == OsConstants.ENOSPC || it.errno == OsConstants.EDQUOT }
+            val isOfflineError = generateSequence<Throwable>(e) { it.cause }.any { it is OfflineModeException }
+            val isFinalHttp = generateSequence<Throwable>(e) { it.cause }.any { it is ResumableDownload.FinalStatusException }
+            if (isFinalHttp) downloadPackId?.let { deleteDownloadPartial(context, it) }
+            if (uri == null && !storageFull && !isOfflineError && !isFinalHttp &&
+                e !is FileNotFoundException && runAttemptCount < MAX_DOWNLOAD_RETRIES
+            ) {
+                return@withContext Result.retry()
+            }
             failure(when {
                 storageFull -> NO_SPACE
                 e is FileNotFoundException -> FILE_MISSING
@@ -111,16 +135,23 @@ class OfflineAudioWorker @AssistedInject constructor(
     }
 
     private suspend fun download(pack: CatalogAudioPack) {
-        val dir = File(context.noBackupFilesDir, "audio-downloads")
+        val dir = downloadDir(context)
         if (!dir.isDirectory && !dir.mkdirs()) throw IOException("Cannot create audio downloads directory")
         val partial = File(dir, "${pack.id}.partial")
         val state = File(dir, "${pack.id}.state")
         collections.install(pack.name, pack.language, inputData.getString(REPLACES), id, pack.release) { target ->
-            if (dir.usableSpace < pack.bytes - partial.length().coerceAtMost(pack.bytes)) throw OfflineAudioSpaceException()
+            val reusable = if (partial.isFile && state.isFile &&
+                runCatching { state.readText().contains(pack.sha256, ignoreCase = true) }.getOrDefault(false)
+            ) {
+                partial.length().coerceAtMost(pack.bytes)
+            } else {
+                0L
+            }
+            if (dir.usableSpace < pack.bytes - reusable) throw OfflineAudioSpaceException()
             val progress = Progress()
-            ResumableDownload(httpClient).fetch(pack.archiveUrl, partial, state, pack.sha256, pack.sha256, pack.bytes) { done, _ ->
+            ResumableDownload(downloadClient).fetch(pack.archiveUrl, partial, state, pack.sha256, pack.sha256, pack.bytes) { done, _ ->
                 if (done > pack.bytes) throw IOException("Audio collection exceeded its declared size")
-                if (settings.cachedOfflineMode == true) throw IOException("Offline mode")
+                if (settings.cachedOfflineMode == true) throw OfflineModeException()
                 progress.report(done, pack.bytes)
             }
             progress.validating()
@@ -193,9 +224,25 @@ class OfflineAudioWorker @AssistedInject constructor(
         const val NO_SPACE = "space"
         const val FILE_MISSING = "file"
         const val INVALID = "invalid"
+        private const val LANGUAGE_TAG_PREFIX = "offline-audio-lang:"
+        private const val PACK_TAG_PREFIX = "offline-audio-pack:"
         private const val CHANNEL = "offline-audio"
         private const val NOTIFICATION = 33713
-        private const val PROGRESS_TICK = 8L * 1024 * 1024
+        private const val PROGRESS_TICK = 512L * 1024
+        private const val MAX_DOWNLOAD_RETRIES = 4
+
+        fun languageTag(language: Language): String = "$LANGUAGE_TAG_PREFIX${language.code}"
+        fun packTag(packId: String): String = "$PACK_TAG_PREFIX$packId"
+        fun packIdFromTags(tags: Set<String>): String? =
+            tags.firstOrNull { it.startsWith(PACK_TAG_PREFIX) }?.removePrefix(PACK_TAG_PREFIX)
+
+        internal fun downloadDir(context: Context): File = File(context.noBackupFilesDir, "audio-downloads")
+
+        internal fun deleteDownloadPartial(context: Context, packId: String) {
+            val dir = downloadDir(context)
+            File(dir, "$packId.partial").delete()
+            File(dir, "$packId.state").delete()
+        }
     }
 }
 

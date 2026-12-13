@@ -41,6 +41,8 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
     val removeFailed by viewModel.offlineAudioRemoveFailed.collectAsStateWithLifecycle()
     val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
     val busy = current?.state?.isFinished == false
+    val currentForLanguage = current?.takeIf { OfflineAudioWorker.languageTag(language) in it.tags }
+    val queueErrorForLanguage = queueError?.takeIf { it.language == language }
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
     var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<OfflineAudioCollection?>(null) }
@@ -129,7 +131,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             status?.let { Hint(stringResource(it)) }
         }
         if (busy) {
-            current?.let { job ->
+            currentForLanguage?.let { job ->
                 val copied = job.progress.getLong(OfflineAudioWorker.COPIED, 0)
                 val total = job.progress.getLong(OfflineAudioWorker.TOTAL, 0)
                 val validating = job.progress.getBoolean(OfflineAudioWorker.VALIDATING, false)
@@ -156,15 +158,17 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                 }
             }
         }
-        val error = current?.outputData?.getString(OfflineAudioWorker.ERROR)
+        val error = currentForLanguage?.outputData?.getString(OfflineAudioWorker.ERROR)
         val message = when {
-            queueError || error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
+            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.FILE -> R.string.audio_pack_file_error
+            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.DOWNLOAD -> R.string.audio_pack_download_error
+            error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
+            error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
             error == OfflineAudioWorker.WRONG_LANGUAGE -> R.string.audio_pack_wrong_language
             error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
-            error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
             error != null -> R.string.audio_pack_invalid
-            current?.state == WorkInfo.State.FAILED ->
-                if (OfflineAudioWorker.DOWNLOAD_TAG in current?.tags.orEmpty()) R.string.audio_pack_download_error
+            currentForLanguage?.state == WorkInfo.State.FAILED ->
+                if (OfflineAudioWorker.DOWNLOAD_TAG in currentForLanguage.tags) R.string.audio_pack_download_error
                 else R.string.audio_pack_invalid
             else -> null
         }

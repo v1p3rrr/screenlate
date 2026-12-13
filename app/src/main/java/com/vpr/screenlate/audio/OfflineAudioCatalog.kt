@@ -6,6 +6,7 @@ import com.vpr.screenlate.core.anki.audio.OfflineAudioRelease
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import java.io.File
 import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -60,6 +61,7 @@ class OfflineAudioCatalog @Inject constructor(
     private val settings: AppSettingsRepository,
 ) {
     private val json = Json { ignoreUnknownKeys = true }
+    private val cacheFile = File(context.noBackupFilesDir, "offline-audio-catalog.json")
     private val _packs = MutableStateFlow<List<CatalogAudioPack>>(emptyList())
     val packs = _packs.asStateFlow()
     private var loaded = false
@@ -67,7 +69,13 @@ class OfflineAudioCatalog @Inject constructor(
     suspend fun loadBundled() = withContext(Dispatchers.IO) {
         synchronized(this@OfflineAudioCatalog) {
             if (loaded) return@synchronized
-            _packs.value = context.assets.open("offline-audio-catalog.json").bufferedReader().use { parse(it.readText()) }
+            val bundled = context.assets.open("offline-audio-catalog.json").bufferedReader().use { parse(it.readText()) }
+            val cached = runCatching {
+                if (cacheFile.isFile) parse(cacheFile.readText()) else emptyList()
+            }.getOrDefault(emptyList())
+            val bundledById = bundled.associateBy { it.id }
+            val validCached = cached.filter { it.id !in bundledById || bundledById[it.id]?.language == it.language }
+            _packs.value = merge(bundled, validCached)
             loaded = true
         }
     }
@@ -87,11 +95,21 @@ class OfflineAudioCatalog @Inject constructor(
             if (remote.any { it.id in current && current[it.id]?.language != it.language }) {
                 throw IOException("An audio collection changed language")
             }
-            _packs.value = (_packs.value + remote).groupBy { it.id }.values.map { versions ->
-                versions.maxBy { it.revision }
+            val merged = merge(_packs.value, remote)
+            _packs.value = merged
+            runCatching {
+                val tmp = File(cacheFile.parentFile, "${cacheFile.name}.tmp")
+                tmp.writeText(json.encodeToString(merged))
+                if (!tmp.renameTo(cacheFile)) {
+                    cacheFile.delete()
+                    if (!tmp.renameTo(cacheFile)) tmp.delete()
+                }
             }
         }
     }
+
+    private fun merge(base: List<CatalogAudioPack>, incoming: List<CatalogAudioPack>): List<CatalogAudioPack> =
+        (base + incoming).groupBy { it.id }.values.map { versions -> versions.maxBy { it.revision } }
 
     private fun parse(text: String): List<CatalogAudioPack> {
         val entries = json.decodeFromString<List<CatalogAudioPack>>(text)

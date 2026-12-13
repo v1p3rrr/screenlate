@@ -425,8 +425,6 @@ class AudioFinder internal constructor(
             if (settings.current(candidate.language).offlineCollectionsOnly) return@withContext ClipDownload(null)
             val result = attempt(candidate.source, candidate.language) {
                 downloadChecked(candidate, term, reading, Deadline())
-            }.onSuccess {
-                failures.remove(candidate.source to candidate.language)
             }
             val err = result.exceptionOrNull()
             if (err != null) {
@@ -439,6 +437,7 @@ class AudioFinder internal constructor(
                     AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""), candidate.source.url),
                 )
             }
+            failures.remove(candidate.source to candidate.language)
             ClipDownload(clip, null)
         }
     }

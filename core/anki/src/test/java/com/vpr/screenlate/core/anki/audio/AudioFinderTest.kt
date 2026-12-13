@@ -999,4 +999,24 @@ class AudioFinderTest {
         assertThat(offlineFinder.find("魚", "さかな", Language.JAPANESE)).isNull()
         assertThat(offlineFinder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.REFUSED)
     }
+
+    @Test
+    fun `offline downloadClip does not clear an active failure warning`() = runBlocking<Unit> {
+        var offline = false
+        val finder = AudioFinder(folder.newFolder("offline_keep_failure"), client, settings, clock = { now }, isOffline = { offline })
+        val remote = AudioSource(AudioSourceType.CUSTOM_JSON, server.url("/list?term={term}").toString())
+        sources(remote)
+        routes["/list"] = { MockResponse.Builder().code(503).build() }
+
+        assertThat(finder.find("猫", "ねこ", Language.JAPANESE)).isNull()
+        assertThat(finder.find("犬", "いぬ", Language.JAPANESE)).isNull()
+        assertThat(finder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.HTTP_STATUS)
+
+        offline = true
+        val remoteCandidate = AudioCandidate("0:0", 0, remote, "https://remote.example/clip.mp3", "", Language.JAPANESE)
+        val result = finder.downloadClip(remoteCandidate, "猫", "ねこ")
+        assertThat(result.clip).isNull()
+        assertThat(result.failure?.error?.kind).isEqualTo(AudioError.Kind.OFFLINE_MODE)
+        assertThat(finder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.HTTP_STATUS)
+    }
 }

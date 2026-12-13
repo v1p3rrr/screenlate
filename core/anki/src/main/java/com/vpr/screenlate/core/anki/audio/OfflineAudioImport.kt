@@ -15,6 +15,7 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.text.Normalizer
+import java.util.Locale
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -77,7 +78,7 @@ object OfflineAudioImport {
         try {
             when {
                 tarXz -> convertArchive(stream, target, job::ensureActive)
-                zip -> convertZip(stream, target, job::ensureActive)
+                zip -> convertZip(stream, language, target, job::ensureActive)
                 else -> FileOutputStream(target).use { stream.copyTo(it, 128 * 1024) }
             }
         } catch (_: SQLiteFullException) {
@@ -133,12 +134,12 @@ object OfflineAudioImport {
         }
     }
 
-    private fun convertZip(input: InputStream, target: File, checkActive: () -> Unit) {
+    private fun convertZip(input: InputStream, language: Language, target: File, checkActive: () -> Unit) {
         val archive = File(target.path + ".zip")
         try {
             FileOutputStream(archive).use { input.copyTo(it, 128 * 1024) }
             LocalAudioArchive(target).use { writer ->
-                readForvoZip(archive, checkActive) { path, data -> writer.clip("forvo", path, data) }
+                readForvoZip(archive, checkActive) { path, data -> writer.clip("forvo", path, data, language) }
                 checkActive()
                 writer.finish(withJapaneseIndexes = false)
             }
@@ -286,7 +287,7 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
         }
     }
 
-    fun clip(source: String, path: String, bytes: ByteArray) {
+    fun clip(source: String, path: String, bytes: ByteArray, language: Language = Language.JAPANESE) {
         if (offlineAudioExtension(bytes) == null) return
         insertClip.bindString(1, path)
         insertClip.bindString(2, source)
@@ -296,7 +297,9 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
         if (source == "forvo") {
             val speaker = path.substringBeforeLast('/', "").substringAfterLast('/')
             val term = Normalizer.normalize(path.substringAfterLast('/').substringBeforeLast('.'), Normalizer.Form.NFC)
+            val lowered = term.lowercase(Locale.forLanguageTag(language.code))
             entry(term, null, source, speaker, null, path)
+            if (lowered != term) entry(lowered, null, source, speaker, null, path)
         }
     }
 
