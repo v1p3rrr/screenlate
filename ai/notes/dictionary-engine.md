@@ -70,6 +70,25 @@ Hoshi Reader Android `app/src/main/assets/hoshi-web/popup/popup.js` (GPL-3.0): `
   shared native set between them. Do not call registry mutations from the callback: the mutex is not reentrant.
 - Jitendex titles contain the date (`Jitendex.org [2026-08-11]`), so catalog entries match installed dictionaries by `indexUrl` or a title prefix.
 
+### Installed file integrity and repair (2026-12-05)
+
+`DictionaryRepository.import` stages converted files and registers the new directory, then reloads the engine and
+removes the previous directory. `DictionaryRepair` restores bundled assets from the APK. For other detected missing
+dictionaries, Home offers to download a matching catalog item again or tells the user to import a file. Downloading
+again passes the existing registry ID, so the switch and order survive.
+
+The current repair scan tests for a nonempty directory and calls `HoshidictsEngine.isComplete`, which validates the
+form-of table structure if that file exists. It does not check the required files or verify all bytes of an installed
+dictionary. The native loader may silently skip a broken directory, for example if `index.json` is missing while
+other files remain, so the Home card and native lookup can disagree. Device coverage DIC11 exercises a directory
+moved aside. Further cases should distinguish a missing mandatory file, truncation, corruption at the original size,
+and a failed replacement while the earlier generation remains readable.
+
+`OcrModelStore` already records installed file sizes and SHA-256 values and separates its fast availability scan from
+full verification on an engine failure. Consider a similar manifest and repair signal for dictionaries and offline
+audio. For dictionaries imported before a manifest is available, check the engine format's required files using its
+format version and leave any hash without a prior baseline out of authenticity claims.
+
 ## Import speed: what faster importers do and what applies here
 
 Checked 2026-09-27 after the owner asked about a Yomitan fork with much faster imports. Where Yomitan loses time and what such a fork replaces:

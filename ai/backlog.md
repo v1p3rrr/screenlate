@@ -80,6 +80,20 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L65), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
 * **Status:** Implemented in `ReleaseNotesMarkdown` and `ReleaseNotesView` (`app`) using a dependency-free Compose parser/renderer supporting headings, collapsible category sections (expanded by default), nested lists, inline formatting, safe HTTP(S) links, blockquotes, fenced code blocks, dividers, and light/dark/e-ink themes (`ReleaseNotesMarkdownTest`). Remaining follow-up: manual visual UI check (`UPD10` in [test-model.md](test-model.md)) when updating an earlier build.
 
+#### 1.2.5. Open Last Added Anki Note from Bubble Long-Press Menu
+* **Origin:** User suggestion (2026-12-07).
+* **Concept:** Add an option in the bubble's long-press menu (`BubbleMenu` in `OverlayController`) to quickly open the most recently added AnkiDroid note, even after the scan popup has been closed.
+* **Implementation notes & open questions:**
+  - `AnkiDroid.browseNotes(noteIds)` (`core:anki`) already opens AnkiDroid's card browser filtered to `nid:<id>` via `anki://x-callback-url/browser`, and `PopupNotes` (`overlay`) already receives `AddResult.Added(noteId)` / `AddResult.Updated(noteId)` (currently only tracked per open scan in `openableNotes`).
+  - Needs persistence (e.g. `AnkiSettingsRepository` / DataStore) so the last note ID survives scan dismissal and service restarts, plus deciding visibility when no note has been added yet or the note was later deleted in AnkiDroid (show disabled/fallback vs hide item, and whether `AddResult.Updated` should also update the "last note" pointer).
+
+#### 1.2.6. Colored Pinyin / Jyutping Tones and Japanese Pitch Accents in Anki Export
+* **Origin:** User suggestion (2026-12-07).
+* **Concept:** Export Chinese/Cantonese readings (pinyin/jyutping) and Japanese pitch accents/headwords to Anki fields with HTML colors matching the popup's pronunciation color palette (`popup.css`: `--tone-1-color`..`--tone-5-color`, `--tone-yue-5-color`..`--tone-yue-6-color`, `--pitch-heiban-color`..`--pitch-kifuku-color`).
+* **Implementation notes & open questions:**
+  - **Chinese / Cantonese tones:** `NoteData` (`overlay/src/main/assets/popup/note.js`) already uses `HeadwordReading.segments` (`reading.js` / `reading-zh.js` / `reading-yue.js`), which yields per-syllable `{ text, tone }`, but `rubyPieces()` currently drops `part.tone`. Wrapping each syllable in `<span style="color:...">` (or CSS classes with an optional `<style>` block) can preserve tone colors inside `{furigana}`, `{sentence-furigana}`, and/or `{reading}`.
+  - **Japanese pitch accents:** `YomitanAnki.pronunciation` (`dictionary/render-yomitan/src/main/assets/yomitan-render/anki.js`) currently emits inline styles with `currentColor` for downstep lines/graphs, while `NoteData.pitchCategories` returns only unstyled category text. Needs design on which markers get colored (`{pitch-accents}`, `{pitch-accent-graphs}`, `{pitch-accent-positions}`, and/or dedicated or existing `{expression}`/`{furigana}`/`{reading}` markers), how to keep AnkiDroid dark/light contrast legible (inline colors vs `<style>` + `data-pitch-category`/`data-tone` classes or dedicated markers), and whether coloring should follow the popup's pronunciation-colors setting or a dedicated Anki export toggle, while keeping `{expression}` duplicate checks and Yomitan-compatible note types (`Lapis`, `Senren`, etc.) intact.
+
 ---
 
 ## 2. Verification, Device Testing & Acceptance (Проверки и тестирование)
@@ -119,10 +133,10 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ## 3. Code Reviews & Quality Audits (Код-ревью)
 
-### 3.1. Comprehensive 18-Module Code Review
-* **Primary authority:** [module-map.md](notes/module-map.md), [2026-10-15-full-code-review.md](plans/2026-10-15-full-code-review.md).
+### 3.1. Comprehensive Repo-Wide Code Review (Orchestrated Waves)
+* **Primary authority:** [2026-12-07-orchestrated-code-review.md](plans/2026-12-07-orchestrated-code-review.md), [module-map.md](notes/module-map.md) (supersedes [2026-10-15-full-code-review.md](plans/2026-10-15-full-code-review.md)).
 * **Sentence audio branch audit (2026-12-06):** Reviewed the entire branch, including video auto-pause, through independent standards and specification passes. Physical acceptance remains tracked in §2.1.
-* **Scope:** Systematic, bottom-up code review covering the entire repository across all functional modules (plus `core:photos` and `core:media`, and all 70 language supports), following callers, callees, and non-Gradle integration paths (JS bridge, Room, DataStore, WorkManager, JNI, assets, network). Note: per-feature two-axis reviews were already completed on `codex/sentence-audio-recording` (`de67a6f0`), `exp/video-auto-pause` (`cff5c4a6`), and `languages/group-6` (`83a0ec8a`). Modules for the repo-wide audit:
+* **Scope:** Risk-prioritized 3-wave orchestrated code review (14 units covering all 20 functional modules, `core:ocr-mnn`, `core:photos`, `core:media`, and 70 languages), following callers, callees, and non-Gradle integration paths (JS bridge, Room, DataStore, WorkManager, JNI, assets, network). Recently audited branches (`codex/sentence-audio-recording`, `exp/video-auto-pause`, `languages/group-6`) are audited at their integration seams only; 27-locale translation quality remains deferred to §3.2. Functional modules mapped into the 14 units:
   1. Build, CI and release
   2. Common (`core:common`)
   3. Language support (`core:common:language`)
@@ -150,6 +164,11 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Scope:**
   - Independent review across all 27 interface locales by native speakers/dedicated agents to ensure natural phrasing, accurate grammatical case endings, consistent terminology, and elimination of literal translations.
   - Localization of catalog entries and font descriptions for RTL languages (Arabic, Persian, Hebrew), which currently default to English descriptions.
+
+### 3.3. Functional Edge-Case & Resilience Audit (FMEA)
+* **Primary authority:** [2026-12-07-edge-cases-and-resilience-audit.md](plans/2026-12-07-edge-cases-and-resilience-audit.md).
+* **Scope:** Code-verified, read-only `/swarm` audit across 9 functional user-journey domains (2 waves) stress-tested against 6 failure & UX chaos dimensions (storage/corruption/interrupted writes, network/external services, OS/permissions/third-party apps, user chaos/malformed inputs, cross-feature contention, and long-lived states). Every candidate is verified against live code and deduplicated against `ai/backlog.md` by an independent Skeptic-Realist worker; surviving P0/P1 gaps receive concrete remediation designs from a Solution Architect before owner triage into the backlog.
+* **Status:** Scheduled on owner's command.
 
 ---
 

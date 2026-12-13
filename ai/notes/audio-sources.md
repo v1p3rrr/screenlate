@@ -33,16 +33,27 @@ A Yomitan local-audio style server (`?term={term}&reading={reading}`) answering 
 SMK8 and Forvo clips (opus). It must be a "Custom URL (JSON)" source; as a "Custom URL" source it found nothing, which
 the source test now reports (`AudioError.Kind.SOURCE_LIST`).
 
-## Other languages
+## Home warning for network audio
 
-Audio selection caches include the resolved per-language region order as well as the sources and term. Capture both
-from one settings read and pass the same order to the source requests: re-reading it mid-request can cache a clip
-under another order's key. Changing region priority must affect the next selection, even within the one-minute TTL.
+Opening Home refreshes the warning from `AudioFinder.recentFailures()`. It does not probe the sources. A playback,
+autoplay, clip list, note audio request or settings test can record a timeout, server error or invalid response.
+A successful response with no matching audio is an ordinary miss. DNS resolution failure, forced offline mode and
+cancelled requests do not create an entry.
 
 `AudioFinder` keeps a source's failures per (source, lookup language): a source that several languages use (a custom
 URL, for example) can fail for one language and work for another, and Home lists a failure under the
 language of the lookup that failed. Each `AudioCandidate` carries its lookup language, so a failed clip download is
 noted for that language too.
+
+The map lives in memory for the process lifetime and has no expiry. A successful source query, a successful manual
+test or dismissal clears the relevant warning state. The settings test generally checks source discovery. For a
+direct URL source it also downloads the file. Other candidates may fail later when played.
+
+## Other languages
+
+Audio selection caches include the resolved per-language region order as well as the sources and term. Capture both
+from one settings read and pass the same order to the source requests: re-reading it mid-request can cache a clip
+under another order's key. Changing region priority must affect the next selection, even within the one-minute TTL.
 
 Lingua Libre and Wiktionary results for English, Russian, Korean and Chinese, the Mandarin codes and pinyin file
 names, and the compound matches of the Lingua Libre pattern: `languages.md`, "Audio per language".
