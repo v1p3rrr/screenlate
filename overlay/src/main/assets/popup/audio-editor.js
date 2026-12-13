@@ -1691,6 +1691,7 @@ var AudioEditor = (() => {
 
         function resetAllWaveTracking() {
             clearSuppressClickTimer();
+            cancelHandleDragToPinch();
             wrapRevision = gestureRevision;
             wrapPointers.clear();
             points.clear();

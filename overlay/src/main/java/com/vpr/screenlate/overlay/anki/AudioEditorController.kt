@@ -513,7 +513,7 @@ class AudioEditorController(
         }.getOrNull() ?: run { rejectCommand(session); return }
         val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
         val restartForSpeed = command.action == "speed" && command.restartPreview && command.mode == "result"
-        val usesExistingFrames = command.action in setOf("edit", "play", "seek", "save", "speed")
+        val usesExistingFrames = command.action in setOf("edit", "play", "seek", "save", "speed", "silenceSettings")
         if (!operation.accept(
                 command.sequence, command.sourceRevision, edit, speed,
                 allowPreviousSourceRevision = usesExistingFrames,

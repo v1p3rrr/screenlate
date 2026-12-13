@@ -175,43 +175,53 @@ class SentenceRecorder internal constructor(
                     val sessionCapture = checkNotNull(captureLease)
                     var inputReleased = false
                     var terminal = false
-                    val session = PcmStorageCoordinator(
-                        directory = File(storageDir, UUID.randomUUID().toString()),
-                        limits = limits.get(),
-                        config = PcmCoordinatorConfig(sampleRate = source.sampleRate, storageLedger = storageLedger),
-                        nowMillis = nowMillis,
-                        nowNanos = nowNanos,
-                        retireWhenUnused = true,
-                        currentLimits = limits::get,
-                        onInputReleased = {
-                            inputReleased = true
-                            if (terminal) sessionCapture.close()
-                        },
-                        onStateChanged = { state, failure ->
-                            if (generation.get() == token) {
-                                if (state == PcmCoordinatorState.CLOSED) currentSource = null
-                                _recordingState.value = when (state) {
-                                    PcmCoordinatorState.STARTING -> SentenceRecordingState.Starting
-                                    PcmCoordinatorState.RUNNING -> SentenceRecordingState.Recording(nowMillis())
-                                    PcmCoordinatorState.STOPPING -> SentenceRecordingState.Stopping
-                                    PcmCoordinatorState.STOPPED -> SentenceRecordingState.Stopped(state)
-                                    PcmCoordinatorState.FAILED -> SentenceRecordingState.Failed(checkNotNull(failure))
-                                    else -> _recordingState.value
+                    val session = try {
+                        PcmStorageCoordinator(
+                            directory = File(storageDir, UUID.randomUUID().toString()),
+                            limits = limits.get(),
+                            config = PcmCoordinatorConfig(sampleRate = source.sampleRate, storageLedger = storageLedger),
+                            nowMillis = nowMillis,
+                            nowNanos = nowNanos,
+                            retireWhenUnused = true,
+                            currentLimits = limits::get,
+                            onInputReleased = {
+                                inputReleased = true
+                                if (terminal) sessionCapture.close()
+                            },
+                            onStateChanged = { state, failure ->
+                                if (generation.get() == token) {
+                                    if (state == PcmCoordinatorState.CLOSED) currentSource = null
+                                    _recordingState.value = when (state) {
+                                        PcmCoordinatorState.STARTING -> SentenceRecordingState.Starting
+                                        PcmCoordinatorState.RUNNING -> SentenceRecordingState.Recording(nowMillis())
+                                        PcmCoordinatorState.STOPPING -> SentenceRecordingState.Stopping
+                                        PcmCoordinatorState.STOPPED -> SentenceRecordingState.Stopped(state)
+                                        PcmCoordinatorState.FAILED -> SentenceRecordingState.Failed(checkNotNull(failure))
+                                        else -> _recordingState.value
+                                    }
                                 }
-                            }
-                            if (state == PcmCoordinatorState.STOPPED || state == PcmCoordinatorState.FAILED ||
-                                state == PcmCoordinatorState.CLOSED) {
-                                limitsWatch.cancel()
-                                terminal = true
-                                if (inputReleased || state == PcmCoordinatorState.CLOSED) sessionCapture.close()
-                            }
-                        },
-                    )
+                                if (state == PcmCoordinatorState.STOPPED || state == PcmCoordinatorState.FAILED ||
+                                    state == PcmCoordinatorState.CLOSED) {
+                                    limitsWatch.cancel()
+                                    terminal = true
+                                    if (inputReleased || state == PcmCoordinatorState.CLOSED) sessionCapture.close()
+                                }
+                            },
+                        )
+                    } catch (error: Throwable) {
+                        limitsWatch.cancel()
+                        throw error
+                    }
                     attempt = session
                     captureTransferred = true
                     coordinator = session
                     currentSource = source
-                    val started = session.start(source)
+                    val started = try {
+                        session.start(source)
+                    } catch (error: Throwable) {
+                        limitsWatch.cancel()
+                        throw error
+                    }
                     if (started) {
                         currentCoroutineContext().ensureActive()
                         replaced = true
@@ -220,6 +230,7 @@ class SentenceRecorder internal constructor(
                             if (!hasReaders(old)) old.close()
                         }
                     } else {
+                        limitsWatch.cancel()
                         session.close()
                         coordinator = previous
                         currentSource = null

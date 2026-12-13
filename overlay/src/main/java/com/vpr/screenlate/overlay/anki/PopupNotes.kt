@@ -412,7 +412,7 @@ class PopupNotes(
 
     override fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean?) {
         val request = java.util.UUID.randomUUID().toString()
-        onPrepareNote(request, index, noteData)
+        onPrepareNote(request, index, noteData, currentNoteSourceId?.invoke())
         pendingNote.choose(request, PendingNoteController.Attachments(withScreenshot, force, withAudio))
     }
 

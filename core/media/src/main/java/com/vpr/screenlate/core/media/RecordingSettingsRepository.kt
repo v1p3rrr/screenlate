@@ -60,6 +60,10 @@ class RecordingSettingsRepository @Inject constructor(
         return first
     }
 
+    suspend fun releaseFirstRecordingGuide() {
+        dataStore.edit { it[FIRST_RECORDING_GUIDE] = false }
+    }
+
     suspend fun setDefaultEditor(defaultEditor: Boolean) {
         dataStore.edit { it[DEFAULT_EDITOR] = defaultEditor }
     }

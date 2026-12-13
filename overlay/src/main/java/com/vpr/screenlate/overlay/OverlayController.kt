@@ -728,8 +728,10 @@ class OverlayController(
                 }
                 if (currentScanAudioContextId == previousScan) releaseCurrentScanAudioContext(cancelActive = false)
                 recordingSettings?.setRecordingEnabled(sentenceRecorder.isRecording)
-                if (sentenceRecorder.isRecording && recordingSettings?.claimFirstRecordingGuide() == true) {
-                    OverlayIntents.openSentenceAudioGuide(service)
+                if (sentenceRecorder.isRecording && recordingSettings?.claimFirstRecordingGuide() == true &&
+                    !OverlayIntents.openSentenceAudioGuide(service)
+                ) {
+                    recordingSettings.releaseFirstRecordingGuide()
                 }
             } finally { captureProtection.close() }
         }
