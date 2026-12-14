@@ -10,6 +10,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 
+/** Keeps the current error available for retry until the destination accepts the document. */
+internal inline fun <T> redirectImport(document: T, open: (T) -> Boolean, onAccepted: () -> Unit) {
+    if (open(document)) onAccepted()
+}
+
 @Composable
 internal fun WrongFileNotice(
     @StringRes message: Int,

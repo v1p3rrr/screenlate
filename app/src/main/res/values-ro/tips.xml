@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Export în Anki</string>
     <string name="first_run_intro_anki_body">Opțional, salvează cuvinte cu definiții, propoziții, audio și capturi de ecran direct în AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Import din Yomitan</string>
-    <string name="tips_more_yomitan_body">Importă un profil sau o colecție de dicționare Yomitan din JSON. Importă dicționarele ZIP individuale în Dicționare.</string>
+    <string name="tips_more_yomitan_body">Importă un profil sau o colecție de dicționare Yomitan din JSON. Profilul poate conține ordinea dicționarelor, șabloanele Anki, sursele audio și lungimea scanării. Importă dicționarele ZIP individuale în Dicționare.</string>
     <string name="tips_more_backup_title">Copie de rezervă și restaurare</string>
     <string name="tips_more_backup_body">Salvează sau restaurează setările Screenlate, dicționarele, fonturile și modelele de recunoaștere într-o arhivă ZIP.</string>
 </resources>

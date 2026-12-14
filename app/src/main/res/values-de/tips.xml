@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Anki-Export</string>
     <string name="first_run_intro_anki_body">Speichere Wörter optional samt Definitionen, Sätzen, Audio und Screenshots direkt in AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Aus Yomitan importieren</string>
-    <string name="tips_more_yomitan_body">Importiere ein Yomitan-Profil oder eine Wörterbuchsammlung aus JSON. Einzelne ZIP-Wörterbücher importierst du unter „Wörterbücher“.</string>
+    <string name="tips_more_yomitan_body">Importiere ein Yomitan-Profil oder eine Wörterbuchsammlung aus JSON. Ein Profil kann Wörterbuchreihenfolge, Anki-Vorlagen, Audioquellen und Scanlänge enthalten. Einzelne ZIP-Wörterbücher importierst du unter „Wörterbücher“.</string>
     <string name="tips_more_backup_title">Sicherung und Wiederherstellung</string>
     <string name="tips_more_backup_body">Sichere oder stelle Screenlate-Einstellungen, Wörterbücher, Schriften und Erkennungsmodelle in einem ZIP-Archiv wieder her.</string>
 </resources>

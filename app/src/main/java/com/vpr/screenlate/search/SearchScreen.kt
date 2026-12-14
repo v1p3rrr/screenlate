@@ -123,9 +123,15 @@ fun SearchScreen(
         object {
             lateinit var page: LookupPage
             lateinit var notes: PopupNotes
-            var language: Language? = null
+            var displayed by mutableStateOf<DisplayedSearch?>(null)
+            var nextSourceId = 0L
         }
     }
+    fun isCurrent(page: DisplayedSearch) =
+        page.matches(viewModel.results.value, viewModel.language.value, viewModel.query.value)
+
+    fun currentPage(): DisplayedSearch? = holder.displayed?.takeIf(::isCurrent)
+
     val page = remember {
         LookupPage(
             context,
@@ -133,15 +139,13 @@ fun SearchScreen(
                 override fun onClose() = Unit
 
                 override fun onLookup(query: String, primaryReading: String?, fromTap: Boolean) {
-                    val shown = viewModel.results.value
-                    val selected = holder.language ?: return
-                    if (viewModel.language.value != selected) return
+                    val shown = currentPage() ?: return
                     scope.launch {
-                        val found = viewModel.search(query, selected, primaryReading = primaryReading)
+                        val found = viewModel.search(query, shown.results.language, primaryReading = primaryReading)
                         if (fromTap && found.results.isEmpty() && found.kanji == null) return@launch
-                        val state = state(context, currentTheme, found)
+                        val state = state(context, currentTheme, found, shown.sourceId)
                         // A new search text replaced the page meanwhile; this lookup belonged to the old one.
-                        if (viewModel.results.value !== shown || viewModel.language.value != selected) return@launch
+                        if (currentPage() !== shown) return@launch
                         holder.page.push(state)
                         holder.notes.onResultsShown(found.results)
                     }
@@ -154,15 +158,13 @@ fun SearchScreen(
                 override fun onCopy(text: String, html: String?) = PageState.copy(context, text, html)
 
                 override fun onKanji(character: String) {
-                    val shown = viewModel.results.value
-                    val selected = holder.language ?: return
-                    if (viewModel.language.value != selected) return
+                    val shown = currentPage() ?: return
                     scope.launch {
                         val result = viewModel.kanji(character)
-                        if (viewModel.results.value !== shown || viewModel.language.value != selected) return@launch
+                        if (currentPage() !== shown) return@launch
                         holder.notes.onResultsHidden()
                         holder.page.push(
-                            PageState.kanji(context, currentTheme, result, noKanji, selected),
+                            PageState.kanji(context, currentTheme, result, noKanji, shown.results.language),
                         )
                     }
                 }
@@ -188,18 +190,19 @@ fun SearchScreen(
             player = viewModel.audioPlayer,
             lookup = viewModel.dictionaryLookup,
             language = { viewModel.language.value },
-            isShowing = { page.container.isShown && holder.language == viewModel.language.value },
+            isShowing = { page.container.isShown && currentPage() != null },
             // The search text is the sentence; there is no screenshot.
             noteSource = {
-                val query = viewModel.query.value.trim()
+                val query = currentPage()?.results?.text.orEmpty()
                 NoteSource { NoteContext(Sentence("", query, ""), null) }
             },
             translation = viewModel.translation,
             cropEditor = null,
+            currentNoteSourceId = { currentPage()?.sourceId },
             onAnkiOpened = {},
             // The app's own search keeps its results: auto-hide is for the popup over other apps.
             onNoteAdded = {},
-            onOpenAnkiSettings = { openAnkiSettings(viewModel.language.value) },
+            onOpenAnkiSettings = { currentPage()?.let { openAnkiSettings(it.results.language) } },
         ).also { holder.notes = it }
     }
     DisposableEffect(Unit) {
@@ -217,16 +220,20 @@ fun SearchScreen(
         page.setStyles(Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), viewModel.styles(language)))
     }
     LaunchedEffect(Unit) { viewModel.appearance.collect { page.setAppearance(it) } }
-    LaunchedEffect(language, results) {
-        if (holder.language != language) {
+    LaunchedEffect(language, results, query.trim()) {
+        if (holder.displayed?.results?.language?.let { it != language } == true) {
+            holder.displayed = null
             holder.notes.onClosed()
-            holder.language = null
         }
         val current = results ?: return@LaunchedEffect
-        if (current.language != language) return@LaunchedEffect
-        holder.language = language
+        val next = DisplayedSearch(current, (++holder.nextSourceId).toString())
+        if (!isCurrent(next)) return@LaunchedEffect
+        val rendered = state(context, currentTheme, current, next.sourceId)
+        if (!isCurrent(next)) return@LaunchedEffect
         holder.notes.refreshActions()
-        page.render(state(context, currentTheme, current))
+        if (!isCurrent(next)) return@LaunchedEffect
+        holder.displayed = next
+        page.render(rendered)
         holder.notes.onResultsShown(current.results)
     }
     // A theme change restyles the page and keeps the view shown, e.g. a kanji opened from the results.
@@ -234,9 +241,9 @@ fun SearchScreen(
     LaunchedEffect(theme) {
         if (theme == styledTheme) return@LaunchedEffect
         styledTheme = theme
-        val current = results ?: return@LaunchedEffect
-        val state = state(context, theme, current)
-        if (viewModel.results.value !== current) return@LaunchedEffect
+        val current = currentPage() ?: return@LaunchedEffect
+        val state = state(context, theme, current.results, current.sourceId)
+        if (currentPage() !== current) return@LaunchedEffect
         page.update(state)
     }
 
@@ -289,7 +296,7 @@ fun SearchScreen(
                     factory = { page.container },
                     modifier = Modifier
                         .fillMaxSize()
-                        .alpha(if (query.isBlank() || results?.language != language) 0f else 1f),
+                        .alpha(if (query.isNotBlank() && holder.displayed?.results?.language == language) 1f else 0f),
                 )
                 if (query.isBlank()) EmptySearch()
             }
@@ -367,7 +374,7 @@ private fun EmptySearch() {
 }
 
 /** Large result JSON is prepared away from the thread that handles typing and composition. */
-private suspend fun state(context: android.content.Context, theme: PageTheme, results: SearchResults): String =
+private suspend fun state(context: android.content.Context, theme: PageTheme, results: SearchResults, noteSourceId: String): String =
     withContext(Dispatchers.Default) {
         PageState.build(
             context = context,
@@ -382,5 +389,11 @@ private suspend fun state(context: android.content.Context, theme: PageTheme, re
             },
             kanji = results.kanji,
             language = results.language,
+            noteSourceId = noteSourceId,
         )
     }
+
+internal class DisplayedSearch(val results: SearchResults, val sourceId: String) {
+    fun matches(current: SearchResults?, language: Language, query: String): Boolean =
+        results === current && results.language == language && results.text == query.trim()
+}

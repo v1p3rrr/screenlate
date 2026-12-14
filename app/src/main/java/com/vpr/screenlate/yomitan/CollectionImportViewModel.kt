@@ -44,6 +44,9 @@ sealed interface CollectionState {
     data class Queued(val count: Int) : CollectionState
 }
 
+internal val CollectionState.isImporting: Boolean
+    get() = this is CollectionState.Listed && importing
+
 /** A Yomitan dictionary collection export shown as a checklist; only checked dictionaries are imported. */
 @HiltViewModel
 class CollectionImportViewModel @Inject constructor(
@@ -55,8 +58,8 @@ class CollectionImportViewModel @Inject constructor(
     val state: StateFlow<CollectionState> = mutableState
     private var scanJob: Job? = null
 
-    fun load(uri: Uri) {
-        if ((mutableState.value as? CollectionState.Listed)?.importing == true) return
+    fun load(uri: Uri): Boolean {
+        if (mutableState.value.isImporting) return false
         scanJob?.cancel()
         mutableState.value = CollectionState.Scanning
         scanJob = viewModelScope.launch {
@@ -83,6 +86,7 @@ class CollectionImportViewModel @Inject constructor(
                 },
             )
         }
+        return true
     }
 
     fun toggle(title: String) {

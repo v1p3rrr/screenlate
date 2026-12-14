@@ -94,7 +94,7 @@ class BackupViewModel @Inject constructor(
         )
     }
 
-    fun open(uri: Uri) = manager.open(uri)
+    fun open(uri: Uri): Boolean = manager.open(uri)
 
     fun restore() {
         val loaded = state.value as? BackupState.Loaded ?: return

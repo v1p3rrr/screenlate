@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Export vers Anki</string>
     <string name="first_run_intro_anki_body">Vous pouvez aussi enregistrer des mots avec définitions, phrases, audio et captures directement dans AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Importer depuis Yomitan</string>
-    <string name="tips_more_yomitan_body">Importez un profil ou une collection de dictionnaires Yomitan depuis un fichier JSON. Les ZIP de dictionnaires individuels s’importent dans Dictionnaires.</string>
+    <string name="tips_more_yomitan_body">Importez un profil ou une collection de dictionnaires Yomitan depuis un fichier JSON. Un profil peut inclure l’ordre des dictionnaires, les modèles Anki, les sources audio et la longueur de balayage. Importez les dictionnaires ZIP individuels dans Dictionnaires.</string>
     <string name="tips_more_backup_title">Sauvegarde et restauration</string>
     <string name="tips_more_backup_body">Sauvegardez ou restaurez les paramètres de Screenlate, les dictionnaires, polices et modèles de reconnaissance dans une archive ZIP.</string>
 </resources>

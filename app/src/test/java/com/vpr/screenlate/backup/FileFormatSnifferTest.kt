@@ -3,6 +3,8 @@ package com.vpr.screenlate.backup
 import com.google.common.truth.Truth.assertThat
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
+import java.util.Base64
+import java.util.Random
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import org.junit.Test
@@ -43,14 +45,31 @@ class FileFormatSnifferTest {
     }
 
     @Test
+    fun `finds a dictionary index after a stylesheet within the compressed scan budget`() {
+        val archive = zip(
+            "styles.css" to ".word { font-weight: bold; }\n".repeat(4_000),
+            "index.json" to """{"title":"Test","revision":"1","format":3}""",
+            "term_bank_1.json" to """[["word","word","","",0,["meaning"],0,""]]""",
+        )
+        assertThat(archive.size).isLessThan(512 * 1024)
+        assertThat(sniff(archive)).isEqualTo(DetectedFileKind.DICTIONARY_ARCHIVE)
+    }
+
+    @Test
     fun `rejects empty or unsupported inputs and bounds ZIP entry scanning`() {
         assertThat(FileFormatSniffer.sniff { null }).isEqualTo(DetectedFileKind.UNKNOWN)
         assertThat(sniff(byteArrayOf())).isEqualTo(DetectedFileKind.UNKNOWN)
         assertThat(sniff("unrelated file".toByteArray())).isEqualTo(DetectedFileKind.UNKNOWN)
-        assertThat(sniff(zip("large" to "a".repeat(256 * 1024), "index.json" to "{}")))
-            .isEqualTo(DetectedFileKind.UNKNOWN)
         val leading = List(8) { "file-$it" to "" }.toTypedArray()
         assertThat(sniff(zip(*leading, "index.json" to "{}"))).isEqualTo(DetectedFileKind.UNKNOWN)
+    }
+
+    @Test
+    fun `does not scan beyond the compressed ZIP budget`() {
+        val bytes = ByteArray(600 * 1024).also(Random(19)::nextBytes)
+        val archive = zip("unrelated" to Base64.getEncoder().encodeToString(bytes), "index.json" to "{}")
+        assertThat(archive.size).isGreaterThan(512 * 1024)
+        assertThat(sniff(archive)).isEqualTo(DetectedFileKind.UNKNOWN)
     }
 
     private fun sniff(bytes: ByteArray) = FileFormatSniffer.sniff { bytes.inputStream() }

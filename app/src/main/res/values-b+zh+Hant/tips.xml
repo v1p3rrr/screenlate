@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">匯出至 Anki</string>
     <string name="first_run_intro_anki_body">亦可選擇將詞語連同釋義、例句、音訊與截圖直接儲存至 AnkiDroid。</string>
     <string name="tips_more_yomitan_title">從 Yomitan 匯入</string>
-    <string name="tips_more_yomitan_body">從 JSON 檔案匯入 Yomitan 設定檔或詞典集合。單一 ZIP 詞典請在「詞典」中匯入。</string>
+    <string name="tips_more_yomitan_body">從 JSON 檔案匯入 Yomitan 設定檔或詞典集合。設定檔可包含詞典順序、Anki 範本、音訊來源和掃描長度。單一 ZIP 詞典請在「詞典」中匯入。</string>
     <string name="tips_more_backup_title">備份與還原</string>
     <string name="tips_more_backup_body">將 Screenlate 設定、詞典、字型和辨識模型儲存到一個 ZIP 檔案，或從中還原。</string>
 </resources>

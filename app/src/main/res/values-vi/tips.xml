@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Xuất sang Anki</string>
     <string name="first_run_intro_anki_body">Có thể lưu từ kèm định nghĩa, câu ví dụ, âm thanh và ảnh chụp màn hình trực tiếp vào AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Nhập từ Yomitan</string>
-    <string name="tips_more_yomitan_body">Nhập cấu hình hoặc bộ sưu tập từ điển Yomitan từ tệp JSON. Nhập từng từ điển ZIP trong mục Từ điển.</string>
+    <string name="tips_more_yomitan_body">Nhập cấu hình hoặc bộ sưu tập từ điển Yomitan từ tệp JSON. Cấu hình có thể chứa thứ tự từ điển, mẫu Anki, nguồn âm thanh và độ dài quét. Nhập từng từ điển ZIP trong mục Từ điển.</string>
     <string name="tips_more_backup_title">Sao lưu và khôi phục</string>
     <string name="tips_more_backup_body">Lưu hoặc khôi phục cài đặt Screenlate, từ điển, phông chữ và mô hình nhận dạng bằng một tệp ZIP.</string>
 </resources>

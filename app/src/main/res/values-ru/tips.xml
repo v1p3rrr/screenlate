@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Экспорт в Anki</string>
     <string name="first_run_intro_anki_body">При желании сохраняйте слова с определениями, предложением, озвучкой и скриншотом прямо в AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Импорт из Yomitan</string>
-    <string name="tips_more_yomitan_body">Импортируйте профиль Yomitan или коллекцию словарей из JSON. Отдельные словари в ZIP импортируйте в разделе «Словари».</string>
+    <string name="tips_more_yomitan_body">Импортируйте профиль Yomitan или коллекцию словарей из JSON. В профиле могут быть порядок словарей, шаблоны Anki, источники аудио и длина сканирования. Отдельные ZIP-словари импортируйте в разделе «Словари».</string>
     <string name="tips_more_backup_title">Резервная копия</string>
     <string name="tips_more_backup_body">Сохраняйте и восстанавливайте настройки Screenlate, словари, шрифты и модели распознавания в одном ZIP-архиве.</string>
 </resources>

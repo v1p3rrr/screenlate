@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Anki へのエクスポート</string>
     <string name="first_run_intro_anki_body">必要に応じて、単語を定義・例文・音声・スクリーンショット付きで直接 AnkiDroid に保存できます。</string>
     <string name="tips_more_yomitan_title">Yomitan からインポート</string>
-    <string name="tips_more_yomitan_body">JSON から Yomitan のプロファイルや辞書コレクションを取り込めます。個別の ZIP 辞書は辞書画面で取り込みます。</string>
+    <string name="tips_more_yomitan_body">JSON から Yomitan のプロファイルや辞書コレクションを取り込めます。プロファイルには辞書の順序、Anki テンプレート、音声ソース、スキャン文字数が含まれる場合があります。個別の ZIP 辞書は辞書画面で取り込みます。</string>
     <string name="tips_more_backup_title">バックアップと復元</string>
     <string name="tips_more_backup_body">Screenlate の設定、辞書、フォント、認識モデルを1つの ZIP に保存し、復元できます。</string>
 </resources>

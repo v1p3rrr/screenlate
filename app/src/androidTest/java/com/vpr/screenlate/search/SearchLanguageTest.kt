@@ -53,12 +53,59 @@ class SearchLanguageTest {
             ActivityScenario.launch(ComponentActivity::class.java).use { activity ->
                 activity.onActivity {
                     it.setContent {
-                        ScreenlateTheme { SearchScreen({}, {}, {}, initialQuery = "walk", viewModel = model) }
+                        ScreenlateTheme { SearchScreen({}, {}, {}, viewModel = model) }
                     }
                 }
-                waitForPage("document.querySelector('.entry') !== null && document.querySelector('.action-add') === null")
+                waitForPage("""
+                    (function () {
+                        if (typeof Popup === 'undefined') return false;
+                        if (!window.searchTestTracksRender) {
+                            const render = Popup.render;
+                            Popup.render = function (state, options) {
+                                window.searchTestSourceId = state.noteSourceId;
+                                return render(state, options);
+                            };
+                            window.searchTestTracksRender = true;
+                        }
+                        return true;
+                    }())
+                """.trimIndent())
+                activity.onActivity { model.query.value = "walk" }
+                waitForPage("""
+                    (function () {
+                        if (!window.searchTestSourceId || !document.querySelector('.entry') || document.querySelector('.action-add')) return false;
+                        window.searchTestPreviousSourceId = window.searchTestSourceId;
+                        return true;
+                    }())
+                """.trimIndent())
                 activity.onActivity { model.selectLanguage(Language.ENGLISH) }
-                waitForPage("document.querySelector('.action-add:not(.unavailable)') !== null")
+                waitForPage("""
+                    window.searchTestSourceId !== window.searchTestPreviousSourceId &&
+                    document.querySelector('.action-add:not(.unavailable)') !== null
+                """.trimIndent())
+                waitForPage("""
+                    (function () {
+                        if (!window.searchTestRejected) {
+                            window.searchTestRejected = {};
+                            const cancel = Popup.cancelNotePreparation;
+                            Popup.cancelNotePreparation = function (request) {
+                                window.searchTestRejected[request] = true;
+                                return cancel(request);
+                            };
+                            const note = JSON.stringify({values: {expression: 'walk'}, term: {expression: 'walk'}});
+                            ScreenlateBridge.onPrepareNote('previous-page', 0, note, window.searchTestPreviousSourceId);
+                            ScreenlateBridge.onPrepareNote('current-page', 0, note, window.searchTestSourceId);
+                            return false;
+                        }
+                        return Boolean(window.searchTestRejected['previous-page']) && !window.searchTestRejected['current-page'];
+                    }())
+                """.trimIndent())
+                waitForPage("""
+                    (function () {
+                        ScreenlateBridge.onDismissPreparedNote('current-page');
+                        return Boolean(window.searchTestRejected['current-page']);
+                    }())
+                """.trimIndent())
                 assertEquals(Language.JAPANESE, runBlocking { fixture.profiles.current().active })
                 activity.onActivity { model.selectLanguage(Language.JAPANESE) }
                 waitForPage("document.querySelector('.entry') !== null && document.querySelector('.action-add') === null")

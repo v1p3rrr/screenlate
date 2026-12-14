@@ -65,6 +65,8 @@ import com.vpr.screenlate.yomitan.CollectionState
 import com.vpr.screenlate.yomitan.SettingsImportState
 import com.vpr.screenlate.yomitan.YomitanImportCard
 import com.vpr.screenlate.yomitan.YomitanImportViewModel
+import com.vpr.screenlate.yomitan.isApplying
+import com.vpr.screenlate.yomitan.isImporting
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -189,17 +191,19 @@ fun BackupScreen(
                         if (current is BackupState.Failed && current.reason != BackupFailure.WRITE) {
                             RestoreFailure(
                                 current,
-                                settingsWorking = (yomitanState as? SettingsImportState.Loaded)?.applying == true,
-                                collectionWorking = (collectionState as? CollectionState.Listed)?.importing == true,
+                                settingsWorking = yomitanState.isApplying,
+                                collectionWorking = collectionState.isImporting,
                                 openYomitanSettings = { uri ->
-                                    viewModel.reset()
-                                    yomitan.load(uri)
-                                    pendingAnchor = BackupAnchor.SETTINGS
+                                    redirectImport(uri, yomitan::load) {
+                                        viewModel.reset()
+                                        pendingAnchor = BackupAnchor.SETTINGS
+                                    }
                                 },
                                 openYomitanCollection = { uri ->
-                                    viewModel.reset()
-                                    collection.load(uri)
-                                    pendingAnchor = BackupAnchor.COLLECTION
+                                    redirectImport(uri, collection::load) {
+                                        viewModel.reset()
+                                        pendingAnchor = BackupAnchor.COLLECTION
+                                    }
                                 },
                                 openDictionaries = {
                                     viewModel.reset()
@@ -218,10 +222,8 @@ fun BackupScreen(
             }
             YomitanImportCard(
                 onOpenDictionaries = onOpenDictionaries,
-                onOpenRestore = { uri ->
-                    viewModel.open(uri)
-                    pendingAnchor = BackupAnchor.RESTORE
-                },
+                onOpenRestore = viewModel::open,
+                onJumpToRestore = { pendingAnchor = BackupAnchor.RESTORE },
                 onJumpToSettings = { pendingAnchor = BackupAnchor.SETTINGS },
                 onJumpToCollection = { pendingAnchor = BackupAnchor.COLLECTION },
                 backupWorking = working,

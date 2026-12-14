@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">ส่งออกไปยัง Anki</string>
     <string name="first_run_intro_anki_body">สามารถบันทึกคำพร้อมคำนิยาม ประโยค เสียง และภาพหน้าจอไปยัง AnkiDroid ได้โดยตรง</string>
     <string name="tips_more_yomitan_title">นำเข้าจาก Yomitan</string>
-    <string name="tips_more_yomitan_body">นำเข้าโปรไฟล์หรือชุดพจนานุกรม Yomitan จาก JSON สำหรับพจนานุกรม ZIP แบบแยก ให้นำเข้าในเมนูพจนานุกรม</string>
+    <string name="tips_more_yomitan_body">นำเข้าโปรไฟล์หรือชุดพจนานุกรม Yomitan จาก JSON โปรไฟล์อาจมีลำดับพจนานุกรม แม่แบบ Anki แหล่งเสียง และความยาวการสแกน สำหรับพจนานุกรม ZIP แบบแยก ให้นำเข้าในเมนูพจนานุกรม</string>
     <string name="tips_more_backup_title">สำรองและกู้คืนข้อมูล</string>
     <string name="tips_more_backup_body">สำรองหรือกู้คืนการตั้งค่า Screenlate พจนานุกรม แบบอักษร และโมเดลรู้จำจากไฟล์ ZIP เดียว</string>
 </resources>

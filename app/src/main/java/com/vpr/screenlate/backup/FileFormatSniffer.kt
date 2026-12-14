@@ -45,7 +45,6 @@ object FileFormatSniffer {
 
     /** Leaves [input] positioned at the start, so a valid settings export can be parsed without reopening it. */
     internal fun sniffSettingsHeader(input: BufferedInputStream): DetectedFileKind {
-        input.mark(JSON_BYTES)
         return try {
             val prefix = prefix(input, JSON_BYTES)
             if (isZip(prefix)) DetectedFileKind.DICTIONARY_ARCHIVE
@@ -90,9 +89,8 @@ object FileFormatSniffer {
     }
 
     private fun readZip(zip: ZipInputStream): DetectedFileKind {
-        var skipBudget = MANIFEST_BYTES
-        val scratch = ByteArray(PREFIX_BYTES)
         repeat(8) { index ->
+            // Advancing drains the previous entry without storing it. The input caps compressed bytes.
             val entry = zip.nextEntry ?: return DetectedFileKind.UNKNOWN
             if (index == 0 && entry.name == BackupLayout.MANIFEST) {
                 val bytes = zip.readPrefix(MANIFEST_BYTES + 1)
@@ -103,13 +101,6 @@ object FileFormatSniffer {
             }
             if (!entry.isDirectory && (entry.name == "index.json" || dictionaryBank.matches(entry.name))) {
                 return DetectedFileKind.DICTIONARY_ARCHIVE
-            }
-            // nextEntry automatically drains the previous entry. Bound inflated data as well as compressed input.
-            while (true) {
-                val read = zip.read(scratch, 0, minOf(scratch.size, skipBudget + 1))
-                if (read < 0) break
-                skipBudget -= read
-                if (skipBudget < 0) return DetectedFileKind.UNKNOWN
             }
         }
         return DetectedFileKind.UNKNOWN

@@ -273,11 +273,11 @@ class BackupManager @Inject constructor(
         }
     }
 
-    /** Reads what the backup at [uri] holds, to offer its sections. */
-    fun open(uri: Uri) {
-        if (busy) return
+    /** Starts reading the sections in [uri], or returns false while another backup operation is running. */
+    fun open(uri: Uri): Boolean {
+        if (busy) return false
+        mutableState.value = BackupState.Working(restoring = true, progress = null)
         job = scope.launch {
-            mutableState.value = BackupState.Working(restoring = true, progress = null)
             mutableState.value = runCatching {
                 val head = context.contentResolver.openInputStream(uri)?.use { BackupArchive.readHead(it) } ?: error("No input")
                 val backupFonts = head.fontIndex?.let { index ->
@@ -314,6 +314,7 @@ class BackupManager @Inject constructor(
                 }
             }
         }
+        return true
     }
 
     /**

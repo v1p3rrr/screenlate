@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Anki-exportálás</string>
     <string name="first_run_intro_anki_body">Igény esetén közvetlenül az AnkiDroidba mentheti a szavakat jelentésekkel, mondatokkal, hanggal és képernyőképekkel.</string>
     <string name="tips_more_yomitan_title">Importálás Yomitanból</string>
-    <string name="tips_more_yomitan_body">Importálj Yomitan-profilt vagy szótárgyűjteményt JSON-fájlból. Az egyedi ZIP-szótárakat a Szótárak menüben importáld.</string>
+    <string name="tips_more_yomitan_body">Importálj Yomitan-profilt vagy szótárgyűjteményt JSON-fájlból. A profil tartalmazhatja a szótárak sorrendjét, az Anki-sablonokat, a hangforrásokat és a beolvasás hosszát. Az egyedi ZIP-szótárakat a Szótárak menüben importáld.</string>
     <string name="tips_more_backup_title">Biztonsági mentés és visszaállítás</string>
     <string name="tips_more_backup_body">Mentsd vagy állítsd vissza a Screenlate beállításait, szótárait, betűtípusait és felismerési modelljeit egy ZIP-archívumból.</string>
 </resources>

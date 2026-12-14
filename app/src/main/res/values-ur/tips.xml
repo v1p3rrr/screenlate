@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Anki میں برآمد</string>
     <string name="first_run_intro_anki_body">چاہیں تو الفاظ کو تعریف، جملوں، آڈیو اور اسکرین شاٹس کے ساتھ براہِ راست AnkiDroid میں محفوظ کریں۔</string>
     <string name="tips_more_yomitan_title">Yomitan سے درآمد</string>
-    <string name="tips_more_yomitan_body">JSON سے Yomitan کا پروفائل یا لغات کا مجموعہ درآمد کریں۔ انفرادی ZIP لغات، لغات کے حصے میں درآمد کریں۔</string>
+    <string name="tips_more_yomitan_body">JSON سے Yomitan کا پروفائل یا لغات کا مجموعہ درآمد کریں۔ پروفائل میں لغات کی ترتیب، Anki کے سانچے، آڈیو کے ذرائع اور اسکین کی لمبائی شامل ہو سکتی ہے۔ انفرادی ZIP لغات، لغات کے حصے میں درآمد کریں۔</string>
     <string name="tips_more_backup_title">بیک اپ اور بحالی</string>
     <string name="tips_more_backup_body">Screenlate کی ترتیبات، لغات، فونٹس اور شناختی ماڈل ایک ZIP فائل میں محفوظ یا بحال کریں۔</string>
 </resources>

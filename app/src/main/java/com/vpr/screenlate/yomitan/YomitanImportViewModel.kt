@@ -41,6 +41,9 @@ sealed interface SettingsImportState {
     data class Done(val profile: String, val summary: ImportSummary) : SettingsImportState
 }
 
+internal val SettingsImportState.isApplying: Boolean
+    get() = this is SettingsImportState.Loaded && applying
+
 @HiltViewModel
 class YomitanImportViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
@@ -50,8 +53,8 @@ class YomitanImportViewModel @Inject constructor(
     val state: StateFlow<SettingsImportState> = mutableState
     private var loadJob: Job? = null
 
-    fun load(uri: Uri) {
-        if ((mutableState.value as? SettingsImportState.Loaded)?.applying == true) return
+    fun load(uri: Uri): Boolean {
+        if (mutableState.value.isApplying) return false
         loadJob?.cancel()
         mutableState.value = SettingsImportState.Reading
         loadJob = viewModelScope.launch {
@@ -75,6 +78,7 @@ class YomitanImportViewModel @Inject constructor(
                 SettingsImportState.NotSettings(uri, kind)
             }
         }
+        return true
     }
 
     fun selectProfile(index: Int) = updateLoaded { it.copy(profile = index) }

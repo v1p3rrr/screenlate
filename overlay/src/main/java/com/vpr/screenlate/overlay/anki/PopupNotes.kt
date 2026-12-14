@@ -470,7 +470,7 @@ class PopupNotes(
 
     override fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) {
         if (request.length > 100) return
-        if (currentNoteSourceId != null && noteSourceId != currentNoteSourceId()) {
+        if (currentNoteSourceId != null && (noteSourceId == null || noteSourceId != currentNoteSourceId())) {
             page.cancelNotePreparation(request)
             return
         }

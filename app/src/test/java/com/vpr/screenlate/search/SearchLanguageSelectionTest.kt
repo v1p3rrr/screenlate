@@ -16,4 +16,20 @@ class SearchLanguageSelectionTest {
         assertThat(searchLanguage(state.copy(turnedOn = listOf(Language.JAPANESE)), Language.ENGLISH))
             .isEqualTo(Language.JAPANESE)
     }
+
+    @Test
+    fun `a displayed page accepts note actions only for its current query and language`() {
+        val english = SearchResults("word", Language.ENGLISH, emptyList(), noTermDictionary = null)
+        val japanese = english.copy(language = Language.JAPANESE)
+        val previous = DisplayedSearch(english, "1")
+        val next = DisplayedSearch(japanese, "2")
+
+        assertThat(previous.matches(english, Language.ENGLISH, " word ")).isTrue()
+        assertThat(previous.matches(english, Language.JAPANESE, "word")).isFalse()
+        assertThat(previous.matches(japanese, Language.JAPANESE, "word")).isFalse()
+        assertThat(previous.matches(english, Language.ENGLISH, "other")).isFalse()
+        assertThat(previous.matches(english.copy(), Language.ENGLISH, "word")).isFalse()
+        assertThat(next.matches(japanese, Language.JAPANESE, "word")).isTrue()
+        assertThat(next.sourceId).isNotEqualTo(previous.sourceId)
+    }
 }

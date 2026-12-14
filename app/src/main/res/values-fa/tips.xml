@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">خروجی به Anki</string>
     <string name="first_run_intro_anki_body">در صورت تمایل واژه‌ها را همراه با تعریف، جمله، صدا و نماگرفت مستقیماً در AnkiDroid ذخیره کنید.</string>
     <string name="tips_more_yomitan_title">وارد کردن از Yomitan</string>
-    <string name="tips_more_yomitan_body">نمایه یا مجموعهٔ واژه‌نامه‌های Yomitan را از JSON وارد کنید. واژه‌نامه‌های تکی ZIP را در بخش واژه‌نامه‌ها وارد کنید.</string>
+    <string name="tips_more_yomitan_body">نمایه یا مجموعهٔ واژه‌نامه‌های Yomitan را از JSON وارد کنید. نمایه می‌تواند ترتیب واژه‌نامه‌ها، الگوهای Anki، منابع صوتی و طول اسکن را داشته باشد. واژه‌نامه‌های تکی ZIP را در بخش واژه‌نامه‌ها وارد کنید.</string>
     <string name="tips_more_backup_title">پشتیبان‌گیری و بازیابی</string>
     <string name="tips_more_backup_body">تنظیمات Screenlate، واژه‌نامه‌ها، قلم‌ها و مدل‌های تشخیص را در یک بایگانی ZIP ذخیره یا بازیابی کنید.</string>
 </resources>

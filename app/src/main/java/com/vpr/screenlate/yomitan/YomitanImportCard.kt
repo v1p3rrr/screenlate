@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.backup.DetectedFileKind
 import com.vpr.screenlate.backup.WrongFileNotice
+import com.vpr.screenlate.backup.redirectImport
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
 import com.vpr.screenlate.dictionary.api.registry.formatDictionaryDisplayTitle
@@ -47,7 +48,8 @@ private val JSON_TYPES = arrayOf("application/json", "application/octet-stream",
 @Composable
 internal fun YomitanImportCard(
     onOpenDictionaries: () -> Unit,
-    onOpenRestore: (Uri) -> Unit,
+    onOpenRestore: (Uri) -> Boolean,
+    onJumpToRestore: () -> Unit,
     onJumpToSettings: () -> Unit,
     onJumpToCollection: () -> Unit,
     backupWorking: Boolean,
@@ -74,18 +76,21 @@ internal fun YomitanImportCard(
                     when (current.detectedKind) {
                         DetectedFileKind.SCREENLATE_BACKUP ->
                             WrongFileNotice(R.string.yomitan_wrong_file_backup, R.string.backup_open_in_restore, !backupWorking) {
-                                viewModel.reset()
-                                onOpenRestore(current.uri)
+                                redirectImport(current.uri, onOpenRestore) {
+                                    viewModel.reset()
+                                    onJumpToRestore()
+                                }
                             }
                         DetectedFileKind.YOMITAN_COLLECTION ->
                             WrongFileNotice(
                                 R.string.yomitan_settings_wrong_file_collection,
                                 R.string.yomitan_open_in_dictionaries,
-                                (collectionState as? CollectionState.Listed)?.importing != true,
+                                !collectionState.isImporting,
                             ) {
-                                viewModel.reset()
-                                collection.load(current.uri)
-                                onJumpToCollection()
+                                redirectImport(current.uri, collection::load) {
+                                    viewModel.reset()
+                                    onJumpToCollection()
+                                }
                             }
                         DetectedFileKind.DICTIONARY_ARCHIVE ->
                             WrongFileNotice(R.string.yomitan_settings_wrong_file_dictionary, R.string.home_dictionaries_open) {
@@ -120,18 +125,21 @@ internal fun YomitanImportCard(
                     when (current.detectedKind) {
                         DetectedFileKind.SCREENLATE_BACKUP ->
                             WrongFileNotice(R.string.yomitan_wrong_file_backup, R.string.backup_open_in_restore, !backupWorking) {
-                                collection.reset()
-                                onOpenRestore(current.uri)
+                                redirectImport(current.uri, onOpenRestore) {
+                                    collection.reset()
+                                    onJumpToRestore()
+                                }
                             }
                         DetectedFileKind.YOMITAN_SETTINGS ->
                             WrongFileNotice(
                                 R.string.yomitan_collection_wrong_file_settings,
                                 R.string.yomitan_open_in_settings,
-                                (state as? SettingsImportState.Loaded)?.applying != true,
+                                !state.isApplying,
                             ) {
-                                collection.reset()
-                                viewModel.load(current.uri)
-                                onJumpToSettings()
+                                redirectImport(current.uri, viewModel::load) {
+                                    collection.reset()
+                                    onJumpToSettings()
+                                }
                             }
                         DetectedFileKind.DICTIONARY_ARCHIVE ->
                             WrongFileNotice(R.string.yomitan_collection_wrong_file_dictionary, R.string.home_dictionaries_open) {

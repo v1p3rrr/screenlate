@@ -58,7 +58,7 @@
     <string name="first_run_intro_anki_title">Anki export</string>
     <string name="first_run_intro_anki_body">Optionally save words with definitions, sentences, audio, and screenshots straight to AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Import from Yomitan</string>
-    <string name="tips_more_yomitan_body">Import a Yomitan profile or dictionary collection from a JSON export. Import individual ZIP dictionaries in Dictionaries.</string>
+    <string name="tips_more_yomitan_body">Import a Yomitan profile or dictionary collection from a JSON export. A profile can include dictionary order, Anki templates, audio sources, and scan length. Import individual ZIP dictionaries in Dictionaries.</string>
     <string name="tips_more_backup_title">Backup and restore</string>
     <string name="tips_more_backup_body">Save or restore Screenlate settings, dictionaries, fonts and recognition models in one ZIP archive.</string>
 </resources>
