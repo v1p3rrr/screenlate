@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Revenir à la capture d’origine</string>
     <string name="anki_clipboard_no_image">Aucune image dans le presse-papiers.</string>
     <string name="anki_clipboard_access_denied">Accès au presse-papiers refusé.</string>
+    <string name="audio_editor_fine_tune">Ajustement fin des bornes</string>
+    <string name="audio_editor_nudge_step">Pas</string>
+    <string name="audio_editor_nudge_step_dec">Réduire le pas</string>
+    <string name="audio_editor_nudge_step_inc">Augmenter le pas</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Lecture automatique après ajustement des bornes</string>
+    <string name="audio_editor_target_clip">Extrait</string>
+    <string name="audio_editor_target_cut">Coupe %1$d</string>
+    <string name="audio_editor_target_draft">Brouillon %1$d</string>
+    <string name="audio_editor_select_target">Bornes à ajuster</string>
+    <string name="audio_editor_nudge_start_earlier">Avancer le début</string>
+    <string name="audio_editor_nudge_start_later">Reculer le début</string>
+    <string name="audio_editor_nudge_end_earlier">Avancer la fin</string>
+    <string name="audio_editor_nudge_end_later">Reculer la fin</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Centrer sur la sélection</string>
 </resources>

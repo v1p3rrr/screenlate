@@ -29,6 +29,10 @@ class RecordingSettingsRepository @Inject constructor(
         val silenceMargin = prefs[SILENCE_MARGIN_MILLIS]
             ?.takeIf { it in RecordingSettings.SILENCE_MARGIN_RANGE }
             ?: RecordingSettings.DEFAULT_SILENCE_MARGIN_MILLIS
+        val fineControlsOpen = prefs[FINE_CONTROLS_OPEN] ?: false
+        val nudgeStepMillis = prefs[NUDGE_STEP_MILLIS]
+            ?.takeIf { it in RecordingSettings.NUDGE_STEP_OPTIONS }
+            ?: RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS
         RecordingSettings(
             recordingEnabled = enabled,
             defaultEditor = defaultEditor,
@@ -36,6 +40,8 @@ class RecordingSettingsRepository @Inject constructor(
             limits = validatedLimits,
             minSilenceMillis = minSilence,
             silenceMarginMillis = silenceMargin,
+            fineControlsOpen = fineControlsOpen,
+            nudgeStepMillis = nudgeStepMillis,
         )
     }
 
@@ -95,6 +101,15 @@ class RecordingSettingsRepository @Inject constructor(
         dataStore.edit { it[SILENCE_MARGIN_MILLIS] = millis }
     }
 
+    suspend fun setFineControlsOpen(open: Boolean) {
+        dataStore.edit { it[FINE_CONTROLS_OPEN] = open }
+    }
+
+    suspend fun setNudgeStepMillis(millis: Long) {
+        require(millis in RecordingSettings.NUDGE_STEP_OPTIONS)
+        dataStore.edit { it[NUDGE_STEP_MILLIS] = millis }
+    }
+
     companion object {
         const val RECORDING_ENABLED_KEY = "sentence_recording_enabled"
         private const val DEFAULT_HISTORY_MILLIS = 300_000L
@@ -111,5 +126,7 @@ class RecordingSettingsRepository @Inject constructor(
         val EDITOR_MILLIS = longPreferencesKey("sentence_audio_editor_millis")
         val MIN_SILENCE_MILLIS = longPreferencesKey("sentence_audio_min_silence_millis")
         val SILENCE_MARGIN_MILLIS = longPreferencesKey("sentence_audio_silence_margin_millis")
+        val FINE_CONTROLS_OPEN = booleanPreferencesKey("sentence_audio_fine_controls_open")
+        val NUDGE_STEP_MILLIS = longPreferencesKey("sentence_audio_nudge_step_millis")
     }
 }

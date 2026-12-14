@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Vissza az eredeti képernyőképhez</string>
     <string name="anki_clipboard_no_image">Nincs kép a vágólapon.</string>
     <string name="anki_clipboard_access_denied">A vágólaphoz való hozzáférés megtagadva.</string>
+    <string name="audio_editor_fine_tune">Határok finomhangolása</string>
+    <string name="audio_editor_nudge_step">Lépés</string>
+    <string name="audio_editor_nudge_step_dec">Lépés csökkentése</string>
+    <string name="audio_editor_nudge_step_inc">Lépés növelése</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Automatikus lejátszás a határok igazítása után</string>
+    <string name="audio_editor_target_clip">Részlet</string>
+    <string name="audio_editor_target_cut">Vágás %1$d</string>
+    <string name="audio_editor_target_draft">Piszkozat %1$d</string>
+    <string name="audio_editor_select_target">Igazítandó határok</string>
+    <string name="audio_editor_nudge_start_earlier">Kezdet előrébb tolása</string>
+    <string name="audio_editor_nudge_start_later">Kezdet hátrébb tolása</string>
+    <string name="audio_editor_nudge_end_earlier">Vég előrébb tolása</string>
+    <string name="audio_editor_nudge_end_later">Vég hátrébb tolása</string>
+    <string name="audio_editor_seconds_short">%1$s mp</string>
+    <string name="audio_editor_fit_selection">Fókusz a kijelölésre</string>
 </resources>

@@ -23,6 +23,17 @@ var AudioEditor = (() => {
 
     const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5];
     const DEFAULT_SPEED = 1;
+    const NUDGE_STEPS_MS = [20, 50, 100, 200, 500, 1000];
+    const DEFAULT_NUDGE_STEP_MS = 100;
+    const HOLD_DELAY_MS = 380;
+    const HOLD_REPEAT_MS = 110;
+    const AUTO_PREVIEW_DEBOUNCE_MS = 220;
+    const AUTO_PREVIEW_START_SEC = 3.0;
+    const AUTO_PREVIEW_END_SEC = 1.5;
+    const AUTO_PREVIEW_CUT_BEFORE_SEC = 1.0;
+    const AUTO_PREVIEW_CUT_AFTER_SEC = 1.0;
+    const AUTO_PREVIEW_ORIG_NEAR_SEC = 0.5;
+    const AUTO_PREVIEW_ORIG_FAR_SEC = 1.0;
     const TARGET_SEAM_PX = 26;
     const SEAM_SCALE = 0.5;
     const MERGE_GAP_SECONDS = 0.1;
@@ -49,6 +60,9 @@ var AudioEditor = (() => {
         suggestions: [],
         mode: 'result',
         speed: DEFAULT_SPEED,
+        fineControlsOpen: false,
+        nudgeStepMillis: DEFAULT_NUDGE_STEP_MS,
+        autoPreview: false,
         playing: false,
         expanded: false,
         collapsed: false,
@@ -74,6 +88,9 @@ var AudioEditor = (() => {
     let suggestionOrigin = 'silence';
     let lastSentEdit = null;
     let activeHandleDrag = null;
+    let activeHold = null;
+    let handledHoldClickBtn = null;
+    let autoPreviewTimer = null;
     let seamMarkup = '';
     let gestureRevision = 0;
     let waveformRequest = 0;
@@ -190,6 +207,40 @@ var AudioEditor = (() => {
 
     function formatSpeed(value) {
         return String(resolveSpeed(value)) + '×';
+    }
+
+    function resolveNudgeStep(value) {
+        const n = Number(value);
+        if (!Number.isFinite(n)) return DEFAULT_NUDGE_STEP_MS;
+        return NUDGE_STEPS_MS.includes(n) ? n : DEFAULT_NUDGE_STEP_MS;
+    }
+
+    function precisionDecimals() {
+        return state.nudgeStepMillis < 100 ? 2 : 1;
+    }
+
+    function formatStepValue(ms) {
+        const resolved = resolveNudgeStep(ms);
+        const numStr = resolved === 1000 ? '1' : String(resolved / 1000);
+        return labelOf('audio_editor_seconds_short', '%1$s s').replace('%1$s', numStr);
+    }
+
+    function cancelAutoPreview() {
+        if (autoPreviewTimer !== null) {
+            clearTimeout(autoPreviewTimer);
+            autoPreviewTimer = null;
+        }
+    }
+
+    function cancelActiveHold() {
+        if (!activeHold) return;
+        const hold = activeHold;
+        activeHold = null;
+        if (hold.delayTimer !== null) clearTimeout(hold.delayTimer);
+        if (hold.repeatTimer !== null) clearInterval(hold.repeatTimer);
+        if (hold.el && hold.pointerId !== undefined && typeof hold.el.releasePointerCapture === 'function') {
+            try { hold.el.releasePointerCapture(hold.pointerId); } catch (_) {}
+        }
     }
 
     function showTooltip(button) {
@@ -392,7 +443,7 @@ var AudioEditor = (() => {
 
     function send(action, payload = {}) {
         if (!state.isOpen || (!window.ScreenlateBridge || !window.ScreenlateBridge.onAudioEditorCommand)) return false;
-        const presentationActions = ['expand', 'collapse', 'drag', 'fit'];
+        const presentationActions = ['expand', 'collapse', 'drag', 'fit', 'nudgeSettings'];
         const openingAllowed = ['ready', 'cancel', 'without', 'settings', ...presentationActions];
         const exportingAllowed = ['cancel', 'without', ...presentationActions];
         if (state.phase === 'opening' && !openingAllowed.includes(action)) return false;
@@ -432,6 +483,8 @@ var AudioEditor = (() => {
         }
         if (data.phase !== undefined) {
             if (data.phase === 'exporting' && state.phase !== 'exporting') {
+                cancelActiveHold();
+                cancelAutoPreview();
                 hideMessage();
             }
             state.phase = data.phase;
@@ -507,12 +560,24 @@ var AudioEditor = (() => {
 
     function updateBusy() {
         const busy = ['exporting', 'opening'].includes(state.phase);
-        if (busy) closeSpeedMenu(false);
+        if (busy) {
+            closeSpeedMenu(false);
+            closeTargetMenu(false);
+            cancelActiveHold();
+            cancelAutoPreview();
+        }
         for (const id of ['sl-action-add', 'sl-action-play', 'sl-action-refresh', 'sl-action-cut',
-            'sl-action-silence', 'sl-action-accept-silence', 'sl-action-speed']) {
+            'sl-action-silence', 'sl-action-accept-silence', 'sl-action-speed', 'sl-action-fit-selection',
+            'sl-action-fine-tune', 'sl-nudge-target', 'sl-action-auto-preview',
+            'sl-nudge-start-earlier', 'sl-nudge-start-later', 'sl-nudge-end-earlier', 'sl-nudge-end-later']) {
             const el = document.getElementById(id);
             if (el) el.disabled = busy;
         }
+        const stepIdx = NUDGE_STEPS_MS.indexOf(resolveNudgeStep(state.nudgeStepMillis));
+        const decBtn = document.getElementById('sl-step-dec');
+        const incBtn = document.getElementById('sl-step-inc');
+        if (decBtn) decBtn.disabled = busy || stepIdx <= 0;
+        if (incBtn) incBtn.disabled = busy || stepIdx >= NUDGE_STEPS_MS.length - 1;
         updateUndoButton();
         if (editor) editor.setAttribute('aria-busy', String(busy));
         const save = document.getElementById('sl-action-add');
@@ -531,6 +596,24 @@ var AudioEditor = (() => {
         const diffSeconds = (frame - state.scanFrame) / state.sampleRate;
         const sign = diffSeconds < 0 ? '−' : '+';
         return sign + formatTime(Math.abs(diffSeconds));
+    }
+
+    function formatPreciseTime(seconds, decimals = 1) {
+        const d = decimals === 2 ? 2 : 1;
+        const factor = d === 2 ? 100 : 10;
+        const scaled = Math.max(0, Math.round(seconds * factor));
+        const totalSeconds = Math.floor(scaled / factor);
+        const frac = scaled % factor;
+        const m = Math.floor(totalSeconds / 60);
+        const s = totalSeconds % 60;
+        const fracStr = d === 2 ? (frac < 10 ? '0' : '') + frac : String(frac);
+        return m + ':' + (s < 10 ? '0' : '') + s + '.' + fracStr;
+    }
+
+    function relativePreciseTime(frame, decimals = 1) {
+        const diffSeconds = (frame - state.scanFrame) / state.sampleRate;
+        const sign = diffSeconds < 0 ? '−' : '+';
+        return sign + formatPreciseTime(Math.abs(diffSeconds), decimals);
     }
 
     function invalidateSilence() {
@@ -644,6 +727,128 @@ var AudioEditor = (() => {
             }
         }
         return out;
+    }
+
+    function keptIntervals(a, b, cuts) {
+        const norm = normalizedCuts(a, b, cuts);
+        const kept = [];
+        let pos = a;
+        for (const c of norm) {
+            if (pos < c[0]) kept.push([pos, c[0]]);
+            pos = c[1];
+        }
+        if (pos < b) kept.push([pos, b]);
+        return kept;
+    }
+
+    function keptTotalFrames(kept) {
+        let total = 0;
+        for (const seg of kept) total += (seg[1] - seg[0]);
+        return total;
+    }
+
+    function resultOffsetOf(kept, a, b, frame) {
+        const f = clamp(frame, a, b);
+        let offset = 0;
+        for (const seg of kept) {
+            if (f <= seg[0]) return offset;
+            offset += Math.min(f, seg[1]) - seg[0];
+            if (f < seg[1]) return offset;
+        }
+        return offset;
+    }
+
+    function sourceFrameAt(kept, b, resultOffset) {
+        let remaining = Math.max(0, resultOffset);
+        for (const seg of kept) {
+            const len = seg[1] - seg[0];
+            if (remaining < len) return seg[0] + remaining;
+            remaining -= len;
+        }
+        return b;
+    }
+
+    function computeAutoPreviewWindow(targetKind, edge, targetRange) {
+        const a = Math.round(state.a);
+        const b = Math.round(state.b);
+        if (b <= a) return null;
+        const sr = state.sampleRate || 48000;
+        if (state.mode === 'original') {
+            let start = a;
+            let end = b;
+            if (targetKind === 'clip') {
+                if (edge === 'start') {
+                    start = a;
+                    end = Math.min(b, a + Math.round(AUTO_PREVIEW_START_SEC * sr));
+                } else {
+                    start = Math.max(a, b - Math.round(AUTO_PREVIEW_END_SEC * sr));
+                    end = b;
+                }
+            } else {
+                const c0 = clamp(Math.round(targetRange ? targetRange[0] : a), a, b);
+                const c1 = clamp(Math.round(targetRange ? targetRange[1] : b), c0, b);
+                if (edge === 'start') {
+                    start = Math.max(a, c0 - Math.round(AUTO_PREVIEW_ORIG_FAR_SEC * sr));
+                    end = Math.min(b, c0 + Math.round(AUTO_PREVIEW_ORIG_NEAR_SEC * sr));
+                } else {
+                    start = Math.max(a, c1 - Math.round(AUTO_PREVIEW_ORIG_NEAR_SEC * sr));
+                    end = Math.min(b, c1 + Math.round(AUTO_PREVIEW_ORIG_FAR_SEC * sr));
+                }
+            }
+            if (end <= start) return null;
+            return { cursor: start, previewEnd: end, previewExclusions: null };
+        }
+
+        // Result mode: durations are measured in effective kept audio (skipping cuts).
+        let previewCuts = null;
+        let cutsForMath = state.cuts;
+        if (targetKind === 'suggestion' && targetRange) {
+            previewCuts = normalizedCuts(a, b, [...state.cuts, targetRange]).map(c => [Math.round(c[0]), Math.round(c[1])]);
+            cutsForMath = previewCuts;
+        }
+        const kept = keptIntervals(a, b, cutsForMath);
+        const outputFrames = keptTotalFrames(kept);
+        if (outputFrames <= 0) return null;
+        let start;
+        let end;
+        if (targetKind === 'clip') {
+            if (edge === 'start') {
+                start = sourceFrameAt(kept, b, 0);
+                end = sourceFrameAt(kept, b, Math.min(outputFrames, Math.round(AUTO_PREVIEW_START_SEC * sr)));
+            } else {
+                start = sourceFrameAt(kept, b, Math.max(0, outputFrames - Math.round(AUTO_PREVIEW_END_SEC * sr)));
+                end = b;
+            }
+        } else {
+            const c0 = clamp(Math.round(targetRange ? targetRange[0] : a), a, b);
+            const seam = resultOffsetOf(kept, a, b, c0);
+            start = sourceFrameAt(kept, b, Math.max(0, seam - Math.round(AUTO_PREVIEW_CUT_BEFORE_SEC * sr)));
+            end = sourceFrameAt(kept, b, Math.min(outputFrames, seam + Math.round(AUTO_PREVIEW_CUT_AFTER_SEC * sr)));
+        }
+        const cursor = clamp(Math.round(start), a, b);
+        const previewEnd = clamp(Math.round(end), cursor, b);
+        if (previewEnd <= cursor) return null;
+        return { cursor, previewEnd, previewExclusions: previewCuts };
+    }
+
+    function scheduleAutoPreview(targetKind, edge, targetRange) {
+        cancelAutoPreview();
+        if (!state.autoPreview || !editable()) return;
+        const operation = state.operation;
+        const rangeCopy = targetRange ? [targetRange[0], targetRange[1]] : null;
+        autoPreviewTimer = setTimeout(() => {
+            autoPreviewTimer = null;
+            if (!state.isOpen || state.operation !== operation || !state.autoPreview || !editable()) return;
+            if (activeHandleDrag || activeHold) return;
+            const win = computeAutoPreviewWindow(targetKind, edge, rangeCopy);
+            if (!win) return;
+            state.cursor = win.cursor;
+            state.playing = true;
+            const payload = { previewEnd: win.previewEnd };
+            if (win.previewExclusions !== null) payload.previewExclusions = win.previewExclusions;
+            if (!send('play', payload)) state.playing = false;
+            render();
+        }, AUTO_PREVIEW_DEBOUNCE_MS);
     }
 
     function outputLengthSeconds() {
@@ -852,7 +1057,8 @@ var AudioEditor = (() => {
 
         checkDirty();
         const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts().map(c => c.map(Math.round))]);
-        if (editKey !== lastSentEdit && editable() && !(activeHandleDrag && activeHandleDrag.snapshot)) {
+        const deferEdit = (activeHandleDrag && activeHandleDrag.snapshot) || (activeHold && activeHold.kind === 'nudge');
+        if (editKey !== lastSentEdit && editable() && !deferEdit) {
             if (send('edit')) lastSentEdit = editKey;
         }
         const preMap = buildTimelineMap();
@@ -891,14 +1097,15 @@ var AudioEditor = (() => {
             if (totalEl) totalEl.textContent = formattedTotal;
         }
 
+        const decimals = precisionDecimals();
         const startEl = document.getElementById('sl-start-label');
-        if (startEl) startEl.textContent = relativeTime(state.a);
+        if (startEl) startEl.textContent = relativePreciseTime(state.a, decimals);
 
         const endEl = document.getElementById('sl-end-label');
-        if (endEl) endEl.textContent = relativeTime(state.b);
+        if (endEl) endEl.textContent = relativePreciseTime(state.b, decimals);
 
         const lengthEl = document.getElementById('sl-length-label');
-        if (lengthEl) lengthEl.textContent = formatTime(exportedLengthSeconds());
+        if (lengthEl) lengthEl.textContent = formatPreciseTime(exportedLengthSeconds(), decimals);
 
         const speedBtn = document.getElementById('sl-action-speed');
         const speedLabel = document.getElementById('sl-speed-label');
@@ -1028,11 +1235,13 @@ var AudioEditor = (() => {
                 const removeLabel = escapeHtml(labelOf('audio_editor_remove_cut', 'Restore excluded section'));
                 const activeClass = i === state.activeCut && state.activeSuggestion < 0 ? ' sl-active-cut' : '';
                 return `<span class="sl-cut-chip${activeClass}">` +
-                    `<button type="button" data-select-cut="${i}" aria-label="${selectLabel}">${relativeTime(c[0])} — ${relativeTime(c[1])}</button>` +
+                    `<button type="button" data-select-cut="${i}" aria-label="${selectLabel}">${relativePreciseTime(c[0], decimals)} — ${relativePreciseTime(c[1], decimals)}</button>` +
                     `<button type="button" data-remove-cut="${i}" aria-label="${removeLabel}">×</button>` +
                     `</span>`;
             }).join('');
         }
+
+        renderNudgePanel();
 
         // Suggestions / active cut finish bar
         const suggestionsBox = document.getElementById('sl-suggestions');
@@ -1087,6 +1296,242 @@ var AudioEditor = (() => {
         }
     }
 
+    function activeNudgeTarget() {
+        if (state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
+            return { kind: 'suggestion', index: state.activeSuggestion, range: state.suggestions[state.activeSuggestion] };
+        }
+        if (state.activeCut >= 0 && state.cuts[state.activeCut]) {
+            return { kind: 'cut', index: state.activeCut, range: state.cuts[state.activeCut] };
+        }
+        return { kind: 'clip', index: -1, range: [state.a, state.b] };
+    }
+
+    function nudgeTargetLabel(kind, index) {
+        if (kind === 'cut') {
+            return labelOf('audio_editor_target_cut', 'Cut %1$d').replace('%1$d', String(index + 1));
+        }
+        if (kind === 'suggestion') {
+            return labelOf('audio_editor_target_draft', 'Draft %1$d').replace('%1$d', String(index + 1));
+        }
+        return labelOf('audio_editor_target_clip', 'Clip');
+    }
+
+    function renderNudgePanel() {
+        const toggleBtn = document.getElementById('sl-action-fine-tune');
+        if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(state.fineControlsOpen));
+
+        const panel = document.getElementById('sl-nudge-panel');
+        if (!panel) return;
+        panel.hidden = !state.fineControlsOpen;
+        if (!state.fineControlsOpen) closeTargetMenu(false);
+
+        const target = activeNudgeTarget();
+        const isCutTarget = target.kind !== 'clip';
+        panel.classList.toggle('sl-nudge-cut-target', isCutTarget);
+
+        const hasTargets = state.cuts.length > 0 || state.suggestions.length > 0;
+        const targetBtn = document.getElementById('sl-nudge-target');
+        const targetLabel = document.getElementById('sl-nudge-target-label');
+        const stepCaption = document.getElementById('sl-nudge-step-caption');
+        if (targetBtn) targetBtn.hidden = !hasTargets;
+        if (stepCaption) stepCaption.hidden = hasTargets;
+        if (targetLabel) targetLabel.textContent = nudgeTargetLabel(target.kind, target.index);
+
+        const stepVal = document.getElementById('sl-step-value');
+        if (stepVal) stepVal.textContent = formatStepValue(state.nudgeStepMillis);
+
+        const busy = ['exporting', 'opening'].includes(state.phase);
+        const stepIdx = NUDGE_STEPS_MS.indexOf(resolveNudgeStep(state.nudgeStepMillis));
+        const decBtn = document.getElementById('sl-step-dec');
+        const incBtn = document.getElementById('sl-step-inc');
+        if (decBtn) decBtn.disabled = busy || stepIdx <= 0;
+        if (incBtn) incBtn.disabled = busy || stepIdx >= NUDGE_STEPS_MS.length - 1;
+
+        const autoBtn = document.getElementById('sl-action-auto-preview');
+        if (autoBtn) autoBtn.setAttribute('aria-pressed', String(state.autoPreview));
+    }
+
+    function ensureFrameVisiblePreservingZoom(frame) {
+        const map = buildTimelineMap();
+        const viewWx = viewWorldX(map);
+        const px = frameToX(frame, map, viewWx);
+        const margin = map.w * 0.08;
+        if (px < margin) {
+            state.view = viewForAnchorAt(frame, margin, map);
+        } else if (px > map.w - margin) {
+            state.view = viewForAnchorAt(frame, map.w - margin, map);
+        }
+    }
+
+    function fitActiveTargetToView() {
+        if (!state.isOpen) return;
+        const target = activeNudgeTarget();
+        let tStart = state.a;
+        let tEnd = state.b;
+        if (target.kind !== 'clip' && target.range) {
+            const cs = Math.max(state.a, target.range[0]);
+            const ce = Math.min(state.b, target.range[1]);
+            if (ce > cs) {
+                tStart = cs;
+                tEnd = ce;
+            }
+        }
+        if (tEnd <= tStart) return;
+        const w = waveWidthPx();
+        const baseMap = buildTimelineMap(w);
+        const desiredPx = 0.80 * w;
+        const spanPxFor = effWidth => {
+            const m = buildTimelineMap(w, effWidth);
+            return frameToWorldX(tEnd, m) - frameToWorldX(tStart, m);
+        };
+        let chosenEff;
+        if (spanPxFor(baseMap.minWidth) <= desiredPx) {
+            chosenEff = baseMap.minWidth;
+        } else if (spanPxFor(baseMap.maxWidth) >= desiredPx) {
+            chosenEff = baseMap.maxWidth;
+        } else {
+            let lo = baseMap.minWidth;
+            let hi = baseMap.maxWidth;
+            for (let i = 0; i < 24; i++) {
+                const mid = (lo + hi) / 2;
+                if (spanPxFor(mid) > desiredPx) lo = mid;
+                else hi = mid;
+            }
+            chosenEff = (lo + hi) / 2;
+        }
+        const isFull = chosenEff >= baseMap.maxWidth - 0.5;
+        state.width = isFull ? baseMap.span : clamp(chosenEff, baseMap.minLinearWidth, baseMap.span);
+        const finalMap = buildTimelineMap(w, isFull ? baseMap.span : state.width);
+        const targetCenterWx = (frameToWorldX(tStart, finalMap) + frameToWorldX(tEnd, finalMap)) / 2;
+        const targetViewWx = clamp(targetCenterWx - w / 2, 0, Math.max(0, finalMap.worldTotal - w));
+        state.view = worldXToFrame(targetViewWx, finalMap);
+        render();
+    }
+
+    function closeTargetMenu(restoreFocusToButton = false) {
+        const menu = document.getElementById('sl-target-menu');
+        const backdrop = document.getElementById('sl-target-backdrop');
+        const btn = document.getElementById('sl-nudge-target');
+        if (menu) menu.hidden = true;
+        if (backdrop) backdrop.hidden = true;
+        if (btn) btn.setAttribute('aria-expanded', 'false');
+        if (restoreFocusToButton && btn && btn.isConnected && !btn.disabled && !btn.hidden) btn.focus();
+    }
+
+    function selectNudgeTarget(kind, index) {
+        closeTargetMenu(true);
+        cancelAutoPreview();
+        if (kind === 'clip') {
+            state.activeCut = -1;
+            state.activeSuggestion = -1;
+            render();
+        } else if (kind === 'cut' && state.cuts[index]) {
+            focusCut(index);
+            render();
+        } else if (kind === 'suggestion' && state.suggestions[index]) {
+            state.activeCut = -1;
+            state.activeSuggestion = index;
+            const s = state.suggestions[index];
+            focusIntervalPreservingZoom(s[0], s[1]);
+            render();
+        }
+    }
+
+    function openTargetMenu() {
+        const menu = document.getElementById('sl-target-menu');
+        const backdrop = document.getElementById('sl-target-backdrop');
+        const btn = document.getElementById('sl-nudge-target');
+        if (!editor || !menu || !btn || btn.disabled || btn.hidden || !editable()) return;
+        closeSpeedMenu(false);
+        hideTooltip();
+        const current = activeNudgeTarget();
+        const options = [{ kind: 'clip', index: -1, cut: false }];
+        state.cuts.forEach((_, idx) => options.push({ kind: 'cut', index: idx, cut: true }));
+        state.suggestions.forEach((_, idx) => options.push({ kind: 'suggestion', index: idx, cut: true }));
+        const check = '<svg class="sl-speed-check" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        menu.innerHTML = options.map(opt => {
+            const selected = current.kind === opt.kind && current.index === opt.index;
+            const cutCls = opt.cut ? ' sl-target-option-cut' : '';
+            const label = escapeHtml(nudgeTargetLabel(opt.kind, opt.index));
+            return `<button type="button" class="sl-speed-option${cutCls}" role="option" data-target-kind="${opt.kind}" data-target-index="${opt.index}" aria-selected="${selected}"><span>${label}</span>${check}</button>`;
+        }).join('');
+        menu.style.left = '0px';
+        menu.style.top = '0px';
+        menu.style.maxHeight = '';
+        if (backdrop) backdrop.hidden = false;
+        menu.hidden = false;
+        btn.setAttribute('aria-expanded', 'true');
+
+        const editorRect = editor.getBoundingClientRect();
+        const btnRect = btn.getBoundingClientRect();
+        if (editorRect.width > 0 && editorRect.height > 0) {
+            const spaceAbove = Math.max(0, btnRect.top - editorRect.top - 10);
+            const spaceBelow = Math.max(0, editorRect.bottom - btnRect.bottom - 10);
+            const placeAbove = spaceBelow < 120 && spaceAbove > spaceBelow;
+            const availableVertical = placeAbove ? spaceAbove : spaceBelow;
+            menu.style.maxHeight = Math.max(80, Math.min(260, Math.floor(availableVertical))) + 'px';
+            const menuWidth = menu.offsetWidth || 132;
+            const menuHeight = menu.offsetHeight || 120;
+            const isRtl = editor.dir === 'rtl';
+            const desiredLeft = isRtl
+                ? (btnRect.right - editorRect.left - menuWidth)
+                : (btnRect.left - editorRect.left);
+            const left = clamp(desiredLeft, 6, Math.max(6, editorRect.width - menuWidth - 6));
+            const desiredTop = placeAbove
+                ? (btnRect.top - editorRect.top - menuHeight - 4)
+                : (btnRect.bottom - editorRect.top + 4);
+            const top = clamp(desiredTop, 6, Math.max(6, editorRect.height - menuHeight - 6));
+            menu.style.left = Math.round(left) + 'px';
+            menu.style.top = Math.round(top) + 'px';
+        }
+        const selectedOption = menu.querySelector('[aria-selected="true"]') || menu.querySelector('[data-target-kind]');
+        if (selectedOption) {
+            if (typeof selectedOption.scrollIntoView === 'function') {
+                selectedOption.scrollIntoView({ block: 'nearest' });
+            }
+            selectedOption.focus();
+        }
+    }
+
+    function applyStepDelta(delta) {
+        const idx = NUDGE_STEPS_MS.indexOf(resolveNudgeStep(state.nudgeStepMillis));
+        const nextIdx = clamp(idx + delta, 0, NUDGE_STEPS_MS.length - 1);
+        if (nextIdx === idx) return false;
+        state.nudgeStepMillis = NUDGE_STEPS_MS[nextIdx];
+        render();
+        return true;
+    }
+
+    function applyNudgeStep(edge, dir) {
+        if (!editable()) return null;
+        const target = activeNudgeTarget();
+        const stepFrames = Math.max(1, Math.round((state.nudgeStepMillis / 1000) * (state.sampleRate || 48000)));
+        const delta = dir * stepFrames;
+        if (target.kind === 'clip') {
+            const key = edge === 'start' ? 'a' : 'b';
+            const before = Math.round(state[key]);
+            moveBoundary(key, state[key] + delta);
+            const after = Math.round(state[key]);
+            if (after === before) return null;
+            ensureFrameVisiblePreservingZoom(state[key]);
+            return { targetKind: 'clip', edge, movedFrame: state[key] };
+        }
+        const pair = target.range;
+        if (!pair) return null;
+        if (target.kind === 'cut' && (pair[1] <= state.a || pair[0] >= state.b)) return null;
+        const edgeIdx = edge === 'start' ? 0 : 1;
+        const before = Math.round(pair[edgeIdx]);
+        if (edgeIdx === 0) {
+            pair[0] = clamp(pair[0] + delta, state.a, Math.min(pair[1], state.b) - 1);
+        } else {
+            pair[1] = clamp(pair[1] + delta, Math.max(pair[0], state.a) + 1, state.b);
+        }
+        const after = Math.round(pair[edgeIdx]);
+        if (after === before) return null;
+        ensureFrameVisiblePreservingZoom(pair[edgeIdx]);
+        return { targetKind: target.kind, edge, movedFrame: pair[edgeIdx] };
+    }
+
     function focusCut(i) {
         state.activeSuggestion = -1;
         const previousMap = buildTimelineMap();
@@ -1112,6 +1557,7 @@ var AudioEditor = (() => {
     function selectSpeed(nextSpeed) {
         const resolved = resolveSpeed(nextSpeed);
         closeSpeedMenu(true);
+        cancelAutoPreview();
         if (Math.abs(resolved - state.speed) < 0.001) return;
         const previous = state.speed;
         state.speed = resolved;
@@ -1128,6 +1574,7 @@ var AudioEditor = (() => {
         const backdrop = document.getElementById('sl-speed-backdrop');
         const btn = document.getElementById('sl-action-speed');
         if (!editor || !menu || !btn || btn.disabled || !editable()) return;
+        closeTargetMenu(false);
         hideTooltip();
         menu.innerHTML = SPEEDS.map(s => {
             const selected = Math.abs(s - state.speed) < 0.001;
@@ -1174,6 +1621,9 @@ var AudioEditor = (() => {
 
     function showDialog(title, bodyHtml, buttons, kind = null) {
         closeSpeedMenu(false);
+        closeTargetMenu(false);
+        cancelActiveHold();
+        cancelAutoPreview();
         restoreFocus = document.activeElement;
         activeDialogKind = kind;
         dialogTitle.textContent = title;
@@ -1258,6 +1708,13 @@ var AudioEditor = (() => {
 
     function requestCancel(operation) {
         if (!state.isOpen || state.operation !== operation) return;
+        cancelActiveHold();
+        cancelAutoPreview();
+        const targetMenu = document.getElementById('sl-target-menu');
+        if (targetMenu && !targetMenu.hidden) {
+            closeTargetMenu(true);
+            return;
+        }
         const speedMenu = document.getElementById('sl-speed-menu');
         if (speedMenu && !speedMenu.hidden) {
             closeSpeedMenu(true);
@@ -1284,8 +1741,12 @@ var AudioEditor = (() => {
         hideMessage();
         hideTooltip();
         closeSpeedMenu(false);
+        closeTargetMenu(false);
+        cancelActiveHold();
+        cancelAutoPreview();
         resetFitCache();
         suppressClickButton = null;
+        handledHoldClickBtn = null;
         gestureRevision++;
         if (resetWaveWrapTracking) resetWaveWrapTracking();
         state.isOpen = true;
@@ -1314,6 +1775,9 @@ var AudioEditor = (() => {
         state.view = clamp(state.a - state.sampleRate * 2, state.sourceStart, Math.max(state.sourceStart, state.sourceEnd - state.width));
         state.mode = data.mode || 'result';
         state.speed = resolveSpeed(data.speed !== undefined ? data.speed : DEFAULT_SPEED);
+        state.fineControlsOpen = Boolean(data.fineControlsOpen);
+        state.nudgeStepMillis = resolveNudgeStep(data.nudgeStepMillis !== undefined ? data.nudgeStepMillis : DEFAULT_NUDGE_STEP_MS);
+        state.autoPreview = false;
         state.playing = false;
         state.recording = Boolean(data.recording);
         state.expanded = Boolean(data.expanded);
@@ -1413,6 +1877,25 @@ var AudioEditor = (() => {
         setText('sl-mode-original', labelOf('audio_editor_original', 'Original'));
         setAttr('sl-action-zoom-out', 'aria-label', labelOf('audio_editor_zoom_out', 'Zoom out'));
         setAttr('sl-action-zoom-in', 'aria-label', labelOf('audio_editor_zoom_in', 'Zoom in'));
+        setAttr('sl-action-fit-selection', 'aria-label', labelOf('audio_editor_fit_selection', 'Focus on selection'));
+        setAttr('sl-action-fit-selection', 'data-tooltip', labelOf('audio_editor_fit_selection', 'Focus on selection'));
+        setAttr('sl-action-fine-tune', 'aria-label', labelOf('audio_editor_fine_tune', 'Fine-tune boundaries'));
+        setAttr('sl-action-fine-tune', 'data-tooltip', labelOf('audio_editor_fine_tune', 'Fine-tune boundaries'));
+        setAttr('sl-nudge-target', 'aria-label', labelOf('audio_editor_select_target', 'Boundaries to adjust'));
+        setAttr('sl-target-menu', 'aria-label', labelOf('audio_editor_select_target', 'Boundaries to adjust'));
+        setText('sl-nudge-step-caption', labelOf('audio_editor_nudge_step', 'Step'));
+        setAttr('sl-step-stepper', 'aria-label', labelOf('audio_editor_nudge_step', 'Step'));
+        setAttr('sl-step-dec', 'aria-label', labelOf('audio_editor_nudge_step_dec', 'Decrease step'));
+        setAttr('sl-step-inc', 'aria-label', labelOf('audio_editor_nudge_step_inc', 'Increase step'));
+        setText('sl-auto-preview-label', labelOf('audio_editor_auto_preview', 'Auto'));
+        setAttr('sl-action-auto-preview', 'aria-label', labelOf('audio_editor_auto_preview_tip', 'Auto-play after adjusting boundaries'));
+        setAttr('sl-action-auto-preview', 'data-tooltip', labelOf('audio_editor_auto_preview_tip', 'Auto-play after adjusting boundaries'));
+        setText('sl-nudge-start-name', labelOf('audio_editor_start', 'Start'));
+        setText('sl-nudge-end-name', labelOf('audio_editor_end', 'End'));
+        setAttr('sl-nudge-start-earlier', 'aria-label', labelOf('audio_editor_nudge_start_earlier', 'Move start earlier'));
+        setAttr('sl-nudge-start-later', 'aria-label', labelOf('audio_editor_nudge_start_later', 'Move start later'));
+        setAttr('sl-nudge-end-earlier', 'aria-label', labelOf('audio_editor_nudge_end_earlier', 'Move end earlier'));
+        setAttr('sl-nudge-end-later', 'aria-label', labelOf('audio_editor_nudge_end_later', 'Move end later'));
         setText('sl-cut-label', labelOf('audio_editor_cut', 'Cut'));
         setText('sl-silence-label', labelOf('audio_editor_find_silence', 'Find silence'));
         setAttr('sl-action-silence-settings', 'aria-label', labelOf('audio_editor_silence_params', 'Silence search settings'));
@@ -1538,6 +2021,12 @@ var AudioEditor = (() => {
 
         const editTools = document.querySelector('.sl-edit-tools');
         const suggestions = document.getElementById('sl-suggestions');
+        const nudgePanel = document.getElementById('sl-nudge-panel');
+        const nudgeTop = nudgePanel && !nudgePanel.hidden ? nudgePanel.querySelector('.sl-nudge-top') : null;
+        const nudgeEdges = nudgePanel && !nudgePanel.hidden ? nudgePanel.querySelector('.sl-nudge-edges') : null;
+        const nudgePadX = nudgePanel && !nudgePanel.hidden
+            ? ((parseFloat(getComputedStyle(nudgePanel).paddingLeft) || 0) + (parseFloat(getComputedStyle(nudgePanel).paddingRight) || 0) + 2)
+            : 0;
         const totalWidth = borderX + Math.max(
             rowIntrinsicWidth(head),
             rowIntrinsicWidth(controls),
@@ -1545,6 +2034,8 @@ var AudioEditor = (() => {
             rowIntrinsicWidth(footer),
             editTools ? rowIntrinsicWidth(editTools) + contentPadX : 0,
             suggestions && !suggestions.hidden ? rowIntrinsicWidth(suggestions) + contentPadX : 0,
+            nudgeTop ? rowIntrinsicWidth(nudgeTop) + nudgePadX + contentPadX : 0,
+            nudgeEdges ? rowIntrinsicWidth(nudgeEdges) + nudgePadX + contentPadX : 0,
         );
         if (!(totalWidth > 0 && totalHeight > 0)) return null;
         return { width: Math.ceil(totalWidth) + 4, height: Math.ceil(totalHeight) + 2 };
@@ -1586,6 +2077,9 @@ var AudioEditor = (() => {
         hideMessage();
         hideTooltip();
         closeSpeedMenu(false);
+        closeTargetMenu(false);
+        cancelActiveHold();
+        cancelAutoPreview();
         resetFitCache();
         hasHostBounds = false;
         hostGeneration = 0;
@@ -1975,6 +2469,7 @@ var AudioEditor = (() => {
             el.addEventListener('pointerdown', e => {
                 if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
                 e.stopPropagation();
+                cancelAutoPreview();
                 const snap = captureEditSnapshot();
                 activeHandleDrag = {
                     kind: 'boundary',
@@ -2005,13 +2500,15 @@ var AudioEditor = (() => {
                 activeHandleDrag = null;
                 const committed = e.type === 'pointerup' || e.type === 'lostpointercapture';
                 if (committed && d.revision === gestureRevision && editable()) {
-                    if (snapshotEditChanged(d.snapshot)) {
+                    const changed = snapshotEditChanged(d.snapshot);
+                    if (changed) {
                         invalidateSilence();
                         pushUndoSnapshot(d.snapshot);
                     } else if (d.initialUpdate) {
                         receive(d.initialUpdate);
                     }
                     render();
+                    if (changed) scheduleAutoPreview('clip', key === 'a' ? 'start' : 'end', [state.a, state.b]);
                 } else if (d.snapshot) {
                     restoreHandleSnapshot(d.snapshot, false);
                     if (d.initialUpdate) receive(d.initialUpdate);
@@ -2044,6 +2541,7 @@ var AudioEditor = (() => {
                 const list = hasSuggestion ? state.suggestions : state.cuts;
                 if (!edgeEl || !list[targetIndex]) return;
                 e.stopPropagation();
+                cancelAutoPreview();
                 const snap = captureEditSnapshot();
                 activeHandleDrag = {
                     kind: 'cutEdge',
@@ -2083,21 +2581,33 @@ var AudioEditor = (() => {
                 const committed = e.type === 'pointerup' || e.type === 'lostpointercapture';
                 if (committed && d.revision === gestureRevision && editable() && state[d.target][d.index]) {
                     const anchor = intervalAnchor(state[d.target][d.index]);
+                    const edgeName = d.edge === 0 ? 'start' : 'end';
                     if (d.target === 'suggestions') {
+                        const prevDraft = d.snapshot && d.snapshot.suggestions[d.index];
+                        const curDraft = state.suggestions[d.index];
+                        const draftChanged = Boolean(prevDraft && curDraft &&
+                            (Math.round(prevDraft[0]) !== Math.round(curDraft[0]) || Math.round(prevDraft[1]) !== Math.round(curDraft[1])));
                         state.suggestions = mergeSuggestionList(state.suggestions);
                         state.activeSuggestion = state.suggestions.findIndex(s => s[0] <= anchor && anchor <= s[1]);
                         if (state.activeSuggestion < 0 && state.suggestions.length) state.activeSuggestion = 0;
                         if (d.initialUpdate) receive(d.initialUpdate);
                         render();
+                        if (draftChanged && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
+                            scheduleAutoPreview('suggestion', edgeName, state.suggestions[state.activeSuggestion]);
+                        }
                     } else {
                         state.cuts = mergeAndNormalizeCuts(state.cuts);
                         state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
-                        if (snapshotEditChanged(d.snapshot)) {
+                        const changed = snapshotEditChanged(d.snapshot);
+                        if (changed) {
                             pushUndoSnapshot(d.snapshot);
                         } else if (d.initialUpdate) {
                             receive(d.initialUpdate);
                         }
                         render();
+                        if (changed && state.activeCut >= 0 && state.cuts[state.activeCut]) {
+                            scheduleAutoPreview('cut', edgeName, state.cuts[state.activeCut]);
+                        }
                     }
                 } else if (d.snapshot) {
                     restoreHandleSnapshot(d.snapshot, true);
@@ -2197,6 +2707,7 @@ var AudioEditor = (() => {
                                 return;
                             }
                         }
+                        cancelAutoPreview();
                         state.cursor = tapFrame;
                         send('seek');
                     }
@@ -2279,6 +2790,7 @@ var AudioEditor = (() => {
                 }
                 const px = parseFloat(e.target.value);
                 const map = buildTimelineMap();
+                cancelAutoPreview();
                 state.cursor = clamp(xToFrame(px, map, viewWorldX(map)), map.start, map.end);
                 send('seek');
                 render();
@@ -2303,6 +2815,7 @@ var AudioEditor = (() => {
         }
 
         function switchMode(nextMode) {
+            cancelAutoPreview();
             if (state.mode === nextMode) {
                 render();
                 return;
@@ -2342,6 +2855,7 @@ var AudioEditor = (() => {
 
         // Buttons & controls
         bind('sl-action-play', 'click', () => {
+            cancelAutoPreview();
             state.playing = !state.playing;
             if (state.playing) {
                 if (state.cursor < state.a || state.cursor >= state.b) state.cursor = state.a;
@@ -2356,12 +2870,283 @@ var AudioEditor = (() => {
 
         bind('sl-mode-original', 'click', () => switchMode('original'));
 
+        bind('sl-action-fit-selection', 'click', () => {
+            if (!editable()) return;
+            fitActiveTargetToView();
+        });
+
         bind('sl-action-zoom-in', 'click', () => zoomBy(1 / 1.6));
 
         bind('sl-action-zoom-out', 'click', () => zoomBy(1.6));
 
+        bind('sl-action-fine-tune', 'click', () => {
+            if (!editable()) return;
+            closeSpeedMenu(false);
+            state.fineControlsOpen = !state.fineControlsOpen;
+            if (!state.fineControlsOpen) closeTargetMenu(false);
+            send('nudgeSettings', { fineControlsOpen: state.fineControlsOpen });
+            render();
+            if (state.fineControlsOpen) {
+                const panel = document.getElementById('sl-nudge-panel');
+                if (panel && typeof panel.scrollIntoView === 'function') {
+                    panel.scrollIntoView({ block: 'nearest' });
+                }
+            }
+        });
+
+        bind('sl-action-auto-preview', 'click', () => {
+            if (!editable()) return;
+            state.autoPreview = !state.autoPreview;
+            if (!state.autoPreview) cancelAutoPreview();
+            render();
+        });
+
+        bind('sl-nudge-target', 'click', () => {
+            const menu = document.getElementById('sl-target-menu');
+            if (menu && !menu.hidden) closeTargetMenu(false);
+            else openTargetMenu();
+        });
+
+        const targetBackdrop = document.getElementById('sl-target-backdrop');
+        if (targetBackdrop) {
+            const absorbTargetPointer = e => {
+                e.stopPropagation();
+            };
+            targetBackdrop.addEventListener('pointerdown', absorbTargetPointer);
+            targetBackdrop.addEventListener('pointerup', absorbTargetPointer);
+            targetBackdrop.addEventListener('click', e => {
+                e.stopPropagation();
+                e.preventDefault();
+                closeTargetMenu(true);
+            });
+        }
+
+        const targetMenuEl = document.getElementById('sl-target-menu');
+        if (targetMenuEl) {
+            targetMenuEl.addEventListener('click', e => {
+                const option = e.target.closest('[data-target-kind]');
+                if (!option) return;
+                e.stopPropagation();
+                selectNudgeTarget(option.dataset.targetKind, parseInt(option.dataset.targetIndex, 10));
+            });
+            targetMenuEl.addEventListener('keydown', e => {
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const options = [...targetMenuEl.querySelectorAll('[data-target-kind]')];
+                    if (!options.length) return;
+                    const idx = options.indexOf(document.activeElement);
+                    const nextIdx = e.key === 'ArrowDown'
+                        ? (idx + 1) % options.length
+                        : (idx - 1 + options.length) % options.length;
+                    options[nextIdx].focus();
+                }
+            });
+        }
+
+        function attachStepHold(id, delta) {
+            const btn = document.getElementById(id);
+            if (!btn) return;
+            const persistStep = () => {
+                send('nudgeSettings', { nudgeStepMillis: state.nudgeStepMillis });
+            };
+            btn.addEventListener('pointerdown', e => {
+                if ((e.button !== undefined && e.button !== 0) || btn.disabled || !editable()) return;
+                e.preventDefault();
+                cancelActiveHold();
+                handledHoldClickBtn = btn;
+                let changed = applyStepDelta(delta);
+                if (changed && btn.disabled) {
+                    persistStep();
+                    return;
+                }
+                const hold = {
+                    kind: 'step',
+                    el: btn,
+                    pointerId: e.pointerId,
+                    changed,
+                    delayTimer: null,
+                    repeatTimer: null,
+                };
+                activeHold = hold;
+                if (typeof btn.setPointerCapture === 'function') {
+                    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                hold.delayTimer = setTimeout(() => {
+                    if (activeHold !== hold) return;
+                    hold.delayTimer = null;
+                    hold.repeatTimer = setInterval(() => {
+                        if (activeHold !== hold || !editable()) {
+                            const wasChanged = hold.changed;
+                            cancelActiveHold();
+                            if (wasChanged) persistStep();
+                            return;
+                        }
+                        if (applyStepDelta(delta)) {
+                            hold.changed = true;
+                            if (btn.disabled) {
+                                cancelActiveHold();
+                                persistStep();
+                            }
+                        } else {
+                            const wasChanged = hold.changed;
+                            cancelActiveHold();
+                            if (wasChanged) persistStep();
+                        }
+                    }, HOLD_REPEAT_MS);
+                }, HOLD_DELAY_MS);
+            });
+            const finishStep = e => {
+                if (!activeHold || activeHold.kind !== 'step' || activeHold.el !== btn || activeHold.pointerId !== e.pointerId) return;
+                const changed = activeHold.changed;
+                cancelActiveHold();
+                if (changed) persistStep();
+            };
+            btn.addEventListener('pointerup', finishStep);
+            btn.addEventListener('pointercancel', finishStep);
+            btn.addEventListener('lostpointercapture', finishStep);
+            btn.addEventListener('click', () => {
+                if (handledHoldClickBtn === btn) {
+                    handledHoldClickBtn = null;
+                    return;
+                }
+                if (btn.disabled || !editable()) return;
+                if (applyStepDelta(delta)) persistStep();
+            });
+        }
+
+        attachStepHold('sl-step-dec', -1);
+        attachStepHold('sl-step-inc', 1);
+
+        function commitNudgeGesture(beforeSnapshot, targetKind, edge, moved) {
+            if (!moved) {
+                render();
+                return;
+            }
+            if (targetKind === 'clip') {
+                const changed = snapshotEditChanged(beforeSnapshot);
+                if (changed) {
+                    state.initialSequence = -1;
+                    invalidateSilence();
+                    pushUndoSnapshot(beforeSnapshot);
+                }
+                render();
+                if (changed) scheduleAutoPreview('clip', edge, [state.a, state.b]);
+                return;
+            }
+            if (targetKind === 'cut') {
+                const cur = state.cuts[state.activeCut];
+                const anchor = cur ? intervalAnchor(cur) : state.a;
+                state.cuts = mergeAndNormalizeCuts(state.cuts);
+                state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
+                const changed = snapshotEditChanged(beforeSnapshot);
+                if (changed) {
+                    state.initialSequence = -1;
+                    pushUndoSnapshot(beforeSnapshot);
+                }
+                render();
+                if (changed && state.activeCut >= 0 && state.cuts[state.activeCut]) {
+                    scheduleAutoPreview('cut', edge, state.cuts[state.activeCut]);
+                }
+                return;
+            }
+            const curDraft = state.suggestions[state.activeSuggestion];
+            const anchor = curDraft ? intervalAnchor(curDraft) : state.a;
+            state.suggestions = mergeSuggestionList(state.suggestions);
+            state.activeSuggestion = state.suggestions.findIndex(s => s[0] <= anchor && anchor <= s[1]);
+            if (state.activeSuggestion < 0 && state.suggestions.length) state.activeSuggestion = 0;
+            render();
+            if (state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
+                scheduleAutoPreview('suggestion', edge, state.suggestions[state.activeSuggestion]);
+            }
+        }
+
+        for (const btn of document.querySelectorAll('.sl-nudge-btn')) {
+            const edge = btn.dataset.nudgeEdge;
+            const dir = parseInt(btn.dataset.nudgeDir, 10);
+            btn.addEventListener('pointerdown', e => {
+                if ((e.button !== undefined && e.button !== 0) || btn.disabled || !editable()) return;
+                e.preventDefault();
+                cancelActiveHold();
+                cancelAutoPreview();
+                closeTargetMenu(false);
+                closeSpeedMenu(false);
+                handledHoldClickBtn = btn;
+                const beforeSnapshot = captureEditSnapshot();
+                const target = activeNudgeTarget();
+                const hold = {
+                    kind: 'nudge',
+                    el: btn,
+                    pointerId: e.pointerId,
+                    beforeSnapshot,
+                    targetKind: target.kind,
+                    edge,
+                    moved: false,
+                    delayTimer: null,
+                    repeatTimer: null,
+                };
+                activeHold = hold;
+                if (typeof btn.setPointerCapture === 'function') {
+                    try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+                const runStep = () => {
+                    const res = applyNudgeStep(edge, dir);
+                    if (res) {
+                        if (!hold.moved && state.playing) {
+                            state.playing = false;
+                            send('pause');
+                        }
+                        hold.moved = true;
+                        render();
+                        return true;
+                    }
+                    return false;
+                };
+                runStep();
+                hold.delayTimer = setTimeout(() => {
+                    if (activeHold !== hold) return;
+                    hold.delayTimer = null;
+                    hold.repeatTimer = setInterval(() => {
+                        if (activeHold !== hold || !editable()) {
+                            cancelActiveHold();
+                            return;
+                        }
+                        runStep();
+                    }, HOLD_REPEAT_MS);
+                }, HOLD_DELAY_MS);
+            });
+            const finishNudge = e => {
+                if (!activeHold || activeHold.kind !== 'nudge' || activeHold.el !== btn || activeHold.pointerId !== e.pointerId) return;
+                const hold = activeHold;
+                cancelActiveHold();
+                commitNudgeGesture(hold.beforeSnapshot, hold.targetKind, hold.edge, hold.moved);
+            };
+            btn.addEventListener('pointerup', finishNudge);
+            btn.addEventListener('pointercancel', finishNudge);
+            btn.addEventListener('lostpointercapture', finishNudge);
+            btn.addEventListener('click', () => {
+                if (handledHoldClickBtn === btn) {
+                    handledHoldClickBtn = null;
+                    return;
+                }
+                if (btn.disabled || !editable()) return;
+                cancelAutoPreview();
+                closeTargetMenu(false);
+                closeSpeedMenu(false);
+                const beforeSnapshot = captureEditSnapshot();
+                const target = activeNudgeTarget();
+                const res = applyNudgeStep(edge, dir);
+                if (res && state.playing) {
+                    state.playing = false;
+                    send('pause');
+                }
+                commitNudgeGesture(beforeSnapshot, target.kind, edge, Boolean(res));
+            });
+        }
+
         bind('sl-action-cut', 'click', () => {
             closeSpeedMenu(false);
+            closeTargetMenu(false);
+            cancelAutoPreview();
             silenceRequestCount++;
             const map0 = buildTimelineMap();
             const viewWx0 = viewWorldX(map0);
@@ -2429,6 +3214,7 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-silence', 'click', () => {
+            cancelAutoPreview();
             invalidateSilence();
             render();
             send('silence', { request: silenceRequestCount });
@@ -2481,6 +3267,13 @@ var AudioEditor = (() => {
         if (editor) {
             editor.addEventListener('keydown', e => {
                 if (e.key !== 'Escape') return;
+                const targetMenu = document.getElementById('sl-target-menu');
+                if (targetMenu && !targetMenu.hidden) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    closeTargetMenu(true);
+                    return;
+                }
                 const menu = document.getElementById('sl-speed-menu');
                 if (menu && !menu.hidden) {
                     e.preventDefault();
@@ -2492,6 +3285,7 @@ var AudioEditor = (() => {
 
         bind('sl-action-undo', 'click', () => {
             if (!editable() || undo.length === 0 || ['exporting', 'opening'].includes(state.phase)) return;
+            cancelAutoPreview();
             const old = undo.pop();
             if (old) {
                 invalidateSilence();
@@ -2505,6 +3299,7 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-accept-silence', 'click', () => {
+            cancelAutoPreview();
             if (state.suggestions.length) {
                 const before = captureEditSnapshot();
                 state.cuts = mergeAndNormalizeCuts([...state.cuts, ...state.suggestions]);
@@ -2522,16 +3317,19 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-reject-silence', 'click', () => {
+            cancelAutoPreview();
             invalidateSilence();
             render();
         });
 
         bind('sl-action-refresh', 'click', () => {
+            cancelAutoPreview();
             send('refresh');
         });
 
         bind('sl-action-expand', 'click', () => {
             closeSpeedMenu(false);
+            closeTargetMenu(false);
             state.expanded = !state.expanded;
             state.collapsed = false;
             applyHostBoundsClasses();
@@ -2542,6 +3340,9 @@ var AudioEditor = (() => {
 
         bind('sl-action-collapse', 'click', () => {
             closeSpeedMenu(false);
+            closeTargetMenu(false);
+            cancelActiveHold();
+            cancelAutoPreview();
             state.collapsed = true;
             send('collapse', { collapsed: true });
             render();
@@ -2569,11 +3370,15 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-without', 'click', () => {
+            cancelActiveHold();
+            cancelAutoPreview();
             send('without');
         });
 
         bind('sl-action-add', 'click', () => {
             if (['exporting', 'opening'].includes(state.phase)) return;
+            cancelActiveHold();
+            cancelAutoPreview();
             if (roundedOutputFrames() <= 0) {
                 showMessage(labelOf('audio_editor_empty_output', 'Selected range is empty. Adjust selection or cuts.'), true);
                 return;
@@ -2605,6 +3410,7 @@ var AudioEditor = (() => {
             editorContent.addEventListener('scroll', () => {
                 hideTooltip();
                 closeSpeedMenu(false);
+                closeTargetMenu(false);
                 updateScrollbar();
             });
             if (typeof ResizeObserver === 'function') {
@@ -2678,6 +3484,7 @@ var AudioEditor = (() => {
                 suppressClickButton = null;
                 cancelHold();
                 if (!btn || !btn.getAttribute('aria-label')) return;
+                if (btn.classList.contains('sl-nudge-btn') || btn.classList.contains('sl-step-btn')) return;
                 holdBtn = btn;
                 holdPointer = e.pointerId;
                 holdX = e.clientX || 0;
@@ -2733,6 +3540,7 @@ var AudioEditor = (() => {
             }
             const removeBtn = e.target.closest('[data-remove-cut]');
             if (removeBtn) {
+                cancelAutoPreview();
                 remember();
                 const idx = parseInt(removeBtn.dataset.removeCut, 10);
                 state.cuts.splice(idx, 1);
@@ -2746,6 +3554,7 @@ var AudioEditor = (() => {
     initListeners();
     window.addEventListener('resize', () => {
         closeSpeedMenu(false);
+        closeTargetMenu(false);
         gestureRevision++;
         if (resetWaveWrapTracking) resetWaveWrapTracking();
         if (awaitingHostResize) {

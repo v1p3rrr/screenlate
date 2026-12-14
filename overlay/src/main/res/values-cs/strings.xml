@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Zpět na původní snímek</string>
     <string name="anki_clipboard_no_image">Ve schránce není žádný obrázek.</string>
     <string name="anki_clipboard_access_denied">Přístup ke schránce byl odepřen.</string>
+    <string name="audio_editor_fine_tune">Jemné doladění hranic</string>
+    <string name="audio_editor_nudge_step">Krok</string>
+    <string name="audio_editor_nudge_step_dec">Zmenšit krok</string>
+    <string name="audio_editor_nudge_step_inc">Zvětšit krok</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Automaticky přehrát po úpravě hranic</string>
+    <string name="audio_editor_target_clip">Úsek</string>
+    <string name="audio_editor_target_cut">Výřez %1$d</string>
+    <string name="audio_editor_target_draft">Návrh %1$d</string>
+    <string name="audio_editor_select_target">Upravované hranice</string>
+    <string name="audio_editor_nudge_start_earlier">Posunout začátek dříve</string>
+    <string name="audio_editor_nudge_start_later">Posunout začátek později</string>
+    <string name="audio_editor_nudge_end_earlier">Posunout konec dříve</string>
+    <string name="audio_editor_nudge_end_later">Posunout konec později</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Zaměřit na výběr</string>
 </resources>

@@ -918,7 +918,7 @@ test('speed dropdown lists all options, defaults to 1x, scales duration without 
     const menu = page.document.getElementById('sl-speed-menu');
     assert.equal(speedLabel.textContent, '1×');
     assert.equal(speedBtn.getAttribute('aria-expanded'), 'false');
-    assert.equal(lengthLabel.textContent, '0:10');
+    assert.equal(lengthLabel.textContent, '0:10.0');
 
     tap(speedBtn);
     assert.equal(menu.hidden, false);
@@ -941,7 +941,7 @@ test('speed dropdown lists all options, defaults to 1x, scales duration without 
     tap(menu.querySelector('[data-speed="2"]'));
     assert.equal(menu.hidden, true);
     assert.equal(speedLabel.textContent, '2×');
-    assert.equal(lengthLabel.textContent, '0:05');
+    assert.equal(lengthLabel.textContent, '0:05.0');
     assert.equal(AudioEditor.state.speed, 2);
     assert.equal(AudioEditor.state.dirty, false);
     assert.equal(sent.at(-1).action, 'speed');
@@ -957,7 +957,7 @@ test('speed dropdown lists all options, defaults to 1x, scales duration without 
     AudioEditor.open({ operation: 'speed-test-2', sampleRate: 48000, totalFrames: 960000, selection: [0, 480000] });
     assert.equal(AudioEditor.state.speed, 1);
     assert.equal(page.document.getElementById('sl-speed-label').textContent, '1×');
-    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:10');
+    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:10.0');
     AudioEditor.close();
 });
 
@@ -992,7 +992,7 @@ test('speed change restarts active Result preview, keeps active Original uninter
     assert.equal(sent.at(-1).restartPreview, false);
     assert.equal(sent.at(-1).speed, 0.75);
     assert.equal(sent.at(-1).mode, 'original');
-    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:13');
+    assert.equal(page.document.getElementById('sl-length-label').textContent, '0:13.3');
 
     // Clicking backdrop dismisses speed menu without triggering save/cancel
     tap(speedBtn);

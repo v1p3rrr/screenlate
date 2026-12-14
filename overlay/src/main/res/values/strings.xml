@@ -238,4 +238,20 @@
     <string name="deferred_back_to_original">Back to original screenshot</string>
     <string name="anki_clipboard_no_image">No image in clipboard.</string>
     <string name="anki_clipboard_access_denied">Clipboard access was denied.</string>
+    <string name="audio_editor_fine_tune">Fine-tune boundaries</string>
+    <string name="audio_editor_nudge_step">Step</string>
+    <string name="audio_editor_nudge_step_dec">Decrease step</string>
+    <string name="audio_editor_nudge_step_inc">Increase step</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Auto-play after adjusting boundaries</string>
+    <string name="audio_editor_target_clip">Clip</string>
+    <string name="audio_editor_target_cut">Cut %1$d</string>
+    <string name="audio_editor_target_draft">Draft %1$d</string>
+    <string name="audio_editor_select_target">Boundaries to adjust</string>
+    <string name="audio_editor_nudge_start_earlier">Move start earlier</string>
+    <string name="audio_editor_nudge_start_later">Move start later</string>
+    <string name="audio_editor_nudge_end_earlier">Move end earlier</string>
+    <string name="audio_editor_nudge_end_later">Move end later</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Focus on selection</string>
 </resources>

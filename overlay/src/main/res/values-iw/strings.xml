@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">חזרה לצילום המסך המקורי</string>
     <string name="anki_clipboard_no_image">אין תמונה בלוח ההעתקה.</string>
     <string name="anki_clipboard_access_denied">הגישה ללוח ההעתקה נדחתה.</string>
+    <string name="audio_editor_fine_tune">כוונון עדין של גבולות</string>
+    <string name="audio_editor_nudge_step">צעד</string>
+    <string name="audio_editor_nudge_step_dec">הקטנת צעד</string>
+    <string name="audio_editor_nudge_step_inc">הגדלת צעד</string>
+    <string name="audio_editor_auto_preview">אוטו</string>
+    <string name="audio_editor_auto_preview_tip">ניגון אוטומטי לאחר הזזת גבולות</string>
+    <string name="audio_editor_target_clip">קטע</string>
+    <string name="audio_editor_target_cut">חיתוך %1$d</string>
+    <string name="audio_editor_target_draft">טיוטה %1$d</string>
+    <string name="audio_editor_select_target">גבולות לכוונון</string>
+    <string name="audio_editor_nudge_start_earlier">הזזת התחלה מוקדם יותר</string>
+    <string name="audio_editor_nudge_start_later">הזזת התחלה מאוחר יותר</string>
+    <string name="audio_editor_nudge_end_earlier">הזזת סיום מוקדם יותר</string>
+    <string name="audio_editor_nudge_end_later">הזזת סיום מאוחר יותר</string>
+    <string name="audio_editor_seconds_short">%1$s שנ׳</string>
+    <string name="audio_editor_fit_selection">מיקוד בבחירה</string>
 </resources>

@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Επιστροφή στο αρχικό στιγμιότυπο</string>
     <string name="anki_clipboard_no_image">Δεν υπάρχει εικόνα στο πρόχειρο.</string>
     <string name="anki_clipboard_access_denied">Απορρίφθηκε η πρόσβαση στο πρόχειρο.</string>
+    <string name="audio_editor_fine_tune">Ακριβής ρύθμιση ορίων</string>
+    <string name="audio_editor_nudge_step">Βήμα</string>
+    <string name="audio_editor_nudge_step_dec">Μείωση βήματος</string>
+    <string name="audio_editor_nudge_step_inc">Αύξηση βήματος</string>
+    <string name="audio_editor_auto_preview">Αυτόμ.</string>
+    <string name="audio_editor_auto_preview_tip">Αυτόματη αναπαραγωγή μετά τη ρύθμιση ορίων</string>
+    <string name="audio_editor_target_clip">Απόσπασμα</string>
+    <string name="audio_editor_target_cut">Αποκοπή %1$d</string>
+    <string name="audio_editor_target_draft">Πρόχειρο %1$d</string>
+    <string name="audio_editor_select_target">Όρια προς ρύθμιση</string>
+    <string name="audio_editor_nudge_start_earlier">Μετακίνηση αρχής νωρίτερα</string>
+    <string name="audio_editor_nudge_start_later">Μετακίνηση αρχής αργότερα</string>
+    <string name="audio_editor_nudge_end_earlier">Μετακίνηση τέλους νωρίτερα</string>
+    <string name="audio_editor_nudge_end_later">Μετακίνηση τέλους αργότερα</string>
+    <string name="audio_editor_seconds_short">%1$s δ.</string>
+    <string name="audio_editor_fit_selection">Εστίαση στην επιλογή</string>
 </resources>

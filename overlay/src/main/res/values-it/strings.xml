@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Torna allo screenshot originale</string>
     <string name="anki_clipboard_no_image">Nessuna immagine negli appunti.</string>
     <string name="anki_clipboard_access_denied">Accesso agli appunti negato.</string>
+    <string name="audio_editor_fine_tune">Regolazione fine dei limiti</string>
+    <string name="audio_editor_nudge_step">Passo</string>
+    <string name="audio_editor_nudge_step_dec">Riduci passo</string>
+    <string name="audio_editor_nudge_step_inc">Aumenta passo</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Riproduci automaticamente dopo la regolazione dei limiti</string>
+    <string name="audio_editor_target_clip">Frammento</string>
+    <string name="audio_editor_target_cut">Taglio %1$d</string>
+    <string name="audio_editor_target_draft">Bozza %1$d</string>
+    <string name="audio_editor_select_target">Limiti da regolare</string>
+    <string name="audio_editor_nudge_start_earlier">Anticipa inizio</string>
+    <string name="audio_editor_nudge_start_later">Posticipa inizio</string>
+    <string name="audio_editor_nudge_end_earlier">Anticipa fine</string>
+    <string name="audio_editor_nudge_end_later">Posticipa fine</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Centra sulla selezione</string>
 </resources>

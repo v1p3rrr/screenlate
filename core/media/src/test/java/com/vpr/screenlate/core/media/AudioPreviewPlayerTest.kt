@@ -581,4 +581,91 @@ class AudioPreviewPlayerTest {
             history.close()
         }
     }
+
+    @Test
+    fun `play with endFrame bounds Result and Original snippets and reports progress at endFrame`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 1000, maxBytes = 1_000_000, maxFiles = 100)
+        val data = ByteArray(2000) { ((it / 2) % 127 + 1).toByte() }
+        history.append(data)
+        history.retain(listOf(AudioRange(0, 1000)))
+
+        val edit = AudioEdit(
+            selection = AudioRange(100, 900),
+            exclusions = listOf(AudioRange(300, 500)),
+        )
+        // Result snippet [200, 650) -> kept [200, 300) (100f) + [500, 650) (150f) = 250 frames (500 bytes)
+        val resultSink = FakeAudioSink()
+        val resultProgress = AtomicReference<Long>()
+        val resultDone = CountDownLatch(1)
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = 48_000,
+            sinkFactory = { resultSink },
+        )
+        try {
+            player.play(
+                edit,
+                mode = PreviewMode.RESULT,
+                startFrame = 200L,
+                endFrame = 650L,
+                onProgress = { resultProgress.set(it) },
+                onComplete = { resultDone.countDown() },
+            )
+            assertTrue(resultDone.await(3, TimeUnit.SECONDS))
+            assertEquals(500, resultSink.output.size())
+            assertEquals(650L, resultProgress.get())
+            assertEquals(650L, player.currentFrame)
+
+            // Empty kept snippet inside exclusion completes immediately without starting sink
+            val emptySinkStarts = AtomicInteger()
+            val emptyDone = CountDownLatch(1)
+            val emptyProgress = AtomicReference<Long>()
+            val emptyPlayer = AudioPreviewPlayer(
+                snapshotProvider = { history.snapshot(it) },
+                sampleRate = 48_000,
+                sinkFactory = { emptySinkStarts.incrementAndGet(); FakeAudioSink() },
+            )
+            try {
+                emptyPlayer.play(
+                    edit,
+                    mode = PreviewMode.RESULT,
+                    startFrame = 320L,
+                    endFrame = 480L,
+                    onProgress = { emptyProgress.set(it) },
+                    onComplete = { emptyDone.countDown() },
+                )
+                assertTrue(emptyDone.await(3, TimeUnit.SECONDS))
+                assertEquals(0, emptySinkStarts.get())
+                assertEquals(500L, emptyProgress.get())
+            } finally {
+                emptyPlayer.close()
+            }
+
+            // Original snippet [200, 450) plays continuous 250 frames (500 bytes)
+            val origSink = FakeAudioSink()
+            val origDone = CountDownLatch(1)
+            val origPlayer = AudioPreviewPlayer(
+                snapshotProvider = { history.snapshot(it) },
+                sampleRate = 48_000,
+                sinkFactory = { origSink },
+            )
+            try {
+                origPlayer.play(
+                    edit,
+                    mode = PreviewMode.ORIGINAL,
+                    startFrame = 200L,
+                    endFrame = 450L,
+                    onComplete = { origDone.countDown() },
+                )
+                assertTrue(origDone.await(3, TimeUnit.SECONDS))
+                assertEquals(500, origSink.output.size())
+                assertEquals(450L, origPlayer.currentFrame)
+            } finally {
+                origPlayer.close()
+            }
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
 }

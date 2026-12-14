@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">মূল স্ক্রিনশটে ফিরে যান</string>
     <string name="anki_clipboard_no_image">ক্লিপবোর্ডে কোনো ছবি নেই।</string>
     <string name="anki_clipboard_access_denied">ক্লিপবোর্ডে অ্যাক্সেস প্রত্যাখ্যাত হয়েছে।</string>
+    <string name="audio_editor_fine_tune">সীমা সূক্ষ্ম সমন্বয়</string>
+    <string name="audio_editor_nudge_step">ধাপ</string>
+    <string name="audio_editor_nudge_step_dec">ধাপ কমান</string>
+    <string name="audio_editor_nudge_step_inc">ধাপ বাড়ান</string>
+    <string name="audio_editor_auto_preview">স্বয়ংক্রিয়</string>
+    <string name="audio_editor_auto_preview_tip">সীমা সরানোর পর স্বয়ংক্রিয়ভাবে চালান</string>
+    <string name="audio_editor_target_clip">ক্লিপ</string>
+    <string name="audio_editor_target_cut">কাট %1$d</string>
+    <string name="audio_editor_target_draft">খসড়া %1$d</string>
+    <string name="audio_editor_select_target">সমন্বয়ের জন্য সীমা</string>
+    <string name="audio_editor_nudge_start_earlier">শুরু আগে সরান</string>
+    <string name="audio_editor_nudge_start_later">শুরু পরে সরান</string>
+    <string name="audio_editor_nudge_end_earlier">শেষ আগে সরান</string>
+    <string name="audio_editor_nudge_end_later">শেষ পরে সরান</string>
+    <string name="audio_editor_seconds_short">%1$s সে.</string>
+    <string name="audio_editor_fit_selection">নির্বাচনে ফোকাস করুন</string>
 </resources>

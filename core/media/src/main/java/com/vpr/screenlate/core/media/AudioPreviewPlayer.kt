@@ -68,6 +68,7 @@ internal class AudioPreviewPlayer(
         onComplete: (() -> Unit)? = null,
         onError: ((PreviewFailure) -> Unit)? = null,
         canStart: () -> Boolean = { true },
+        endFrame: Long? = null,
     ) = commands.withLock {
         require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
             "Unsupported playback speed: $speed"
@@ -83,12 +84,18 @@ internal class AudioPreviewPlayer(
         if (!canStart()) return@withLock
         val requested = startFrame ?: currentFrame.takeIf { it < edit.selection.endExclusive } ?: edit.selection.start
         val start = resolveStart(edit, mode, requested)
+        val effectiveEnd = (endFrame ?: edit.selection.endExclusive).coerceIn(start, edit.selection.endExclusive)
         position.set(start)
-        if (start >= edit.selection.endExclusive || (mode == PreviewMode.RESULT && edit.outputFrames == 0L)) {
-            deliver(token) { if (canStart()) { onProgress?.invoke(start); onComplete?.invoke() } }
+        val hasFrames = start < effectiveEnd && (
+            mode == PreviewMode.ORIGINAL ||
+                edit.kept.any { it.intersect(AudioRange(start, effectiveEnd)) != null }
+        )
+        if (!hasFrames) {
+            position.set(effectiveEnd)
+            deliver(token) { if (canStart()) { onProgress?.invoke(effectiveEnd); onComplete?.invoke() } }
             return@withLock
         }
-        val run = Run(token, request, start)
+        val run = Run(token, request, start, effectiveEnd)
         synchronized(state) { active = run; playing.set(true) }
         Thread({ playRun(run) }, "audio-preview-player").apply { isDaemon = true; start() }
     }
@@ -178,11 +185,13 @@ internal class AudioPreviewPlayer(
                 if (run.isCurrent) sink.play()
             }
             if (!run.isCurrent) return
+            val window = AudioRange(run.start, run.end)
             val ranges = if (isOriginal) {
-                listOf(AudioRange(run.start, edit.selection.endExclusive))
-            } else edit.kept.mapNotNull { it.intersect(AudioRange(run.start, edit.selection.endExclusive)) }
+                listOf(window)
+            } else edit.kept.mapNotNull { it.intersect(window) }
             val resultStart = if (isOriginal) 0L else edit.resultOffset(run.start)
             val totalInputFrames = ranges.sumOf { it.frames }
+            val resultEnd = resultStart + totalInputFrames
             val stretcher = if (PlaybackSpeeds.isIdentity(effectiveSpeed)) null else SonicTimeStretcher(sampleRate, effectiveSpeed)
             val checkpoints = if (stretcher != null) mutableListOf(longArrayOf(0L, 0L)) else null
             val readBuffer = ByteArray(4096)
@@ -194,8 +203,8 @@ internal class AudioPreviewPlayer(
             var checkpointIndex = 0
 
             fun mapSourceFrame(head: Long): Long {
-                if (isOriginal) return run.start + head
-                val map = checkpoints ?: return edit.sourceFrame(resultStart + head)
+                if (isOriginal) return (run.start + head).coerceAtMost(run.end)
+                val map = checkpoints ?: return edit.sourceFrame((resultStart + head).coerceAtMost(resultEnd)).coerceAtMost(run.end)
                 while (checkpointIndex + 1 < map.size && map[checkpointIndex + 1][0] <= head) {
                     checkpointIndex++
                 }
@@ -207,7 +216,7 @@ internal class AudioPreviewPlayer(
                 } else {
                     startPoint[1]
                 }
-                return edit.sourceFrame((resultStart + mappedInput).coerceIn(resultStart, edit.outputFrames))
+                return edit.sourceFrame((resultStart + mappedInput).coerceIn(resultStart, resultEnd)).coerceAtMost(run.end)
             }
 
             fun updatePosition() {
@@ -302,7 +311,11 @@ internal class AudioPreviewPlayer(
                 run.sink = null
             }
             synchronized(state) {
-                if (active === run) { active = null; playing.set(false) }
+                if (active === run) {
+                    if (failure == null && run.isCurrent) position.set(run.end)
+                    active = null
+                    playing.set(false)
+                }
             }
             run.done.countDown()
             if (run.isCurrent) {
@@ -310,7 +323,7 @@ internal class AudioPreviewPlayer(
                 deliver(run.token) {
                     if (!run.isCurrent) return@deliver
                     if (result == null) {
-                        run.request.progress?.invoke(run.request.edit.selection.endExclusive)
+                        run.request.progress?.invoke(run.end)
                         run.request.complete?.invoke()
                     } else run.request.error?.invoke(result)
                 }
@@ -399,7 +412,7 @@ internal class AudioPreviewPlayer(
         val canStart: () -> Boolean,
     )
 
-    private class Run(val token: Long, val request: Request, val start: Long) {
+    private class Run(val token: Long, val request: Request, val start: Long, val end: Long) {
         val cancelled = AtomicBoolean(false)
         val isCurrent: Boolean get() = !cancelled.get() && request.canStart()
         val interruptSent = AtomicBoolean(false)

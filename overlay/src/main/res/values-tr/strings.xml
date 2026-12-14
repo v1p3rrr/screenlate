@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">İlk ekran görüntüsüne dön</string>
     <string name="anki_clipboard_no_image">Panoda görsel yok.</string>
     <string name="anki_clipboard_access_denied">Pano erişimi reddedildi.</string>
+    <string name="audio_editor_fine_tune">Sınırları ince ayarla</string>
+    <string name="audio_editor_nudge_step">Adım</string>
+    <string name="audio_editor_nudge_step_dec">Adımı küçült</string>
+    <string name="audio_editor_nudge_step_inc">Adımı büyült</string>
+    <string name="audio_editor_auto_preview">Oto</string>
+    <string name="audio_editor_auto_preview_tip">Sınırları ayarladıktan sonra otomatik oynat</string>
+    <string name="audio_editor_target_clip">Klip</string>
+    <string name="audio_editor_target_cut">Kesim %1$d</string>
+    <string name="audio_editor_target_draft">Taslak %1$d</string>
+    <string name="audio_editor_select_target">Ayarlanacak sınırlar</string>
+    <string name="audio_editor_nudge_start_earlier">Başlangıcı öne al</string>
+    <string name="audio_editor_nudge_start_later">Başlangıcı sona al</string>
+    <string name="audio_editor_nudge_end_earlier">Bitişi öne al</string>
+    <string name="audio_editor_nudge_end_later">Bitişi sona al</string>
+    <string name="audio_editor_seconds_short">%1$s sn</string>
+    <string name="audio_editor_fit_selection">Seçime odaklan</string>
 </resources>

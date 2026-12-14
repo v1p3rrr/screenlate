@@ -45,6 +45,7 @@ internal class AudioEditorOperation(
         val speed: Float,
         val sequence: Long,
         private val current: () -> Boolean,
+        val endFrame: Long? = null,
     ) {
         val isCurrent: Boolean get() = current()
     }
@@ -76,12 +77,19 @@ internal class AudioEditorOperation(
         scope.launch { for (request in previews) if (request.isCurrent) preview(request) }
     }
 
-    fun play(mode: PreviewMode, cursor: Long, sequence: Long, speed: Float = this.speed) {
+    fun play(
+        mode: PreviewMode,
+        cursor: Long,
+        sequence: Long,
+        speed: Float = this.speed,
+        endFrame: Long? = null,
+        previewEdit: AudioEdit = this.edit,
+    ) {
         if (phase != Phase.EDITING && phase != Phase.FAILED) return
         val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return
         this.speed = resolvedSpeed
         wantsPlayback = true
-        enqueuePreview(edit, mode, cursor, resolvedSpeed, sequence)
+        enqueuePreview(previewEdit, mode, cursor, resolvedSpeed, sequence, endFrame)
     }
 
     fun seek(mode: PreviewMode, cursor: Long, sequence: Long, speed: Float = this.speed): Boolean {
@@ -105,11 +113,18 @@ internal class AudioEditorOperation(
         return true
     }
 
-    private fun enqueuePreview(edit: AudioEdit?, mode: PreviewMode, cursor: Long, speed: Float, sequence: Long) {
+    private fun enqueuePreview(
+        edit: AudioEdit?,
+        mode: PreviewMode,
+        cursor: Long,
+        speed: Float,
+        sequence: Long,
+        endFrame: Long? = null,
+    ) {
         val generation = previewGeneration.incrementAndGet()
-        previews.trySend(Preview(edit, mode, cursor, speed, sequence) {
+        previews.trySend(Preview(edit, mode, cursor, speed, sequence, {
             job.isActive && previewGeneration.get() == generation
-        })
+        }, endFrame))
     }
 
     fun accept(

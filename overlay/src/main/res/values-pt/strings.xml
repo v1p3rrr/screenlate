@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Voltar à captura original</string>
     <string name="anki_clipboard_no_image">Nenhuma imagem na área de transferência.</string>
     <string name="anki_clipboard_access_denied">Acesso à área de transferência negado.</string>
+    <string name="audio_editor_fine_tune">Ajuste fino dos limites</string>
+    <string name="audio_editor_nudge_step">Passo</string>
+    <string name="audio_editor_nudge_step_dec">Diminuir passo</string>
+    <string name="audio_editor_nudge_step_inc">Aumentar passo</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Reproduzir automaticamente ao ajustar limites</string>
+    <string name="audio_editor_target_clip">Trecho</string>
+    <string name="audio_editor_target_cut">Corte %1$d</string>
+    <string name="audio_editor_target_draft">Rascunho %1$d</string>
+    <string name="audio_editor_select_target">Limites a ajustar</string>
+    <string name="audio_editor_nudge_start_earlier">Mover início para antes</string>
+    <string name="audio_editor_nudge_start_later">Mover início para depois</string>
+    <string name="audio_editor_nudge_end_earlier">Mover fim para antes</string>
+    <string name="audio_editor_nudge_end_later">Mover fim para depois</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Focar na seleção</string>
 </resources>

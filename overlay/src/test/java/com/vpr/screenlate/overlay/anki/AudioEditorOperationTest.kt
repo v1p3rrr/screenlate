@@ -274,4 +274,45 @@ class AudioEditorOperationTest {
         assertThat(operation.speed).isEqualTo(2.0f)
         operation.cancel()
     }
+
+    @Test
+    fun `bounded draft preview forwards endFrame and transient edit without mutating saved edit`() = runTest {
+        val requests = mutableListOf<AudioEditorOperation.Preview>()
+        val exported = mutableListOf<AudioEdit>()
+        val file = File.createTempFile("editor-transient", ".opus")
+        val operation = AudioEditorOperation(this, source, initial, preview = { requests += it }) { edit, _ ->
+            exported += edit
+            file
+        }
+        try {
+            val draftPreviewEdit = AudioEdit(initial.selection, listOf(AudioRange(260, 320)))
+            operation.play(
+                PreviewMode.RESULT,
+                cursor = 220L,
+                sequence = 1L,
+                endFrame = 360L,
+                previewEdit = draftPreviewEdit,
+            )
+            runCurrent()
+            assertThat(requests).hasSize(1)
+            assertThat(requests.single().edit).isEqualTo(draftPreviewEdit)
+            assertThat(requests.single().endFrame).isEqualTo(360L)
+            assertThat(operation.edit).isEqualTo(initial)
+
+            // Seek clears bounded endFrame and reverts preview edit to committed operation.edit
+            assertThat(operation.seek(PreviewMode.RESULT, 240L, 2L)).isTrue()
+            runCurrent()
+            assertThat(requests).hasSize(2)
+            assertThat(requests.last().edit).isEqualTo(initial)
+            assertThat(requests.last().endFrame).isNull()
+
+            operation.save()
+            runCurrent()
+            assertThat(exported).containsExactly(initial)
+            assertThat(operation.result.await()).isEqualTo(AudioEditorOperation.Result.Audio(file, initial))
+        } finally {
+            operation.cancel()
+            file.delete()
+        }
+    }
 }

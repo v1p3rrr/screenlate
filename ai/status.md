@@ -1,5 +1,17 @@
 # Status
 
+## Sentence audio fine boundary controls, autofocus zoom & contextual auto-preview (`codex/sentence-audio-recording`, 2026-12-15)
+
+- Implemented owner-approved precision editing UX in the sentence audio editor across `core:media`, `overlay`, all 27 `overlay` locales, `docs/usage.md`, `docs/architecture.md`, `ai/test-model.md` (`REC84`–`REC88`), and `ai/plans/2026-11-19-sentence-audio-recording.md`:
+  - **Collapsible fine-tuning card (`.sl-nudge-panel`) & persistence:** Toggled via `#sl-action-fine-tune` grouped cleanly at the end of `.sl-range-summary`; persists `sentence_audio_fine_controls_open` (default `false`) and `sentence_audio_nudge_step_millis` (`20/50/100/200/500/1000 ms`, default `100 ms`) in `RecordingSettingsRepository` via sequence-neutral `nudgeSettings` commands (covered by `BackupSection.AUDIO`, never marks `dirty`).
+  - **Direct boundary nudging & target switcher:** Separate `Start` / `End` arrow pairs (`direction: ltr` invariant) with single-tap and hold-to-repeat (`380 ms` delay / `110 ms` interval, 1 Undo per gesture), 8% edge-margin auto-pan preserving zoom, sub-second timestamps (`Start`/`End`/`To card`/cut chips: 1 decimal for `≥ 0.1 s`, 2 decimals for `< 0.1 s`), and custom overlay-safe `#sl-target-menu` switching across `Clip`, applied cuts, and drafts with accent vs red color coding.
+  - **Autofocus zoom (`#sl-action-fit-selection`):** Placed beside `[🔍−][🔍+]` in `.sl-zoom-controls`; solves piecewise-linear `buildTimelineMap` via 24-step binary search to frame the active target (`Clip` or active `Cut`/`Draft`) to ~80% of waveform width (~12.5% target padding each side) across collapsed seams while respecting the `1 s` min-zoom floor and source bounds without marking `dirty`.
+  - **Contextual auto-preview:** Per-session opt-in toggle (`Auto`, always resets to OFF on `open()`) that triggers after `220 ms` debounce following button nudge release or manual handle drag release when moved. `Result` mode measures effective kept audio skipping cuts (3.0 s from Start, 1.5 s before End, 1.0 s + 1.0 s around applied or transient draft cut splices via `previewExclusions` without mutating committed `operation.edit`); `Original` mode plays linear windows. `AudioPreviewPlayer` supports bounded `endFrame` playback while computing normalization gain over full `edit.kept`.
+- **Verification:**
+  - `npm --prefix scripts/page-tests test`: `289/289` passed (including new `audio-editor-nudge.test.mjs` and Android 7 WebView syntax baseline).
+  - `./gradlew.bat testDebugUnitTest lintDebug :overlay:assembleDebugAndroidTest :core:media:assembleDebugAndroidTest :build-logic:convention:test` and `:app:lintVitalRelease`: `BUILD SUCCESSFUL` (including `TranslationsTest` across all 27 locales, `RecordingSettingsRepositoryTest`, `AudioPreviewPlayerTest`, and `AudioEditorOperationTest`).
+  - API 30 emulator (`Screenlate_API30_x86`): `AudioEditorTouchTest` (`3/3`), `AudioEditorResizeTest` (`1/1`), `AudioEditorDeviceTest` (`4/4`): `OK (8 tests)` (`48.603 s`), with live visual inspection of collapsed/expanded 360 dp, cut target red theme, 320 dp, and compact landscape screenshots; uninstalled `com.vpr.screenlate.overlay.test`.
+
 ## Backup, Search and Languages UX and video auto-pause access (2026-12-15)
 
 - Grouped create and restore under Screenlate backup, clarified the Yomitan pickers, and added bounded format detection with redirects that reuse the selected document. Added backup and Yomitan tips, Anki help entry points, and alphabetical field markers with a separate dictionary marker group.

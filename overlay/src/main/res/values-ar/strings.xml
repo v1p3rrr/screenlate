@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">العودة إلى اللقطة الأصلية</string>
     <string name="anki_clipboard_no_image">لا توجد صورة في الحافظة.</string>
     <string name="anki_clipboard_access_denied">تم رفض الوصول إلى الحافظة.</string>
+    <string name="audio_editor_fine_tune">ضبط دقيق للحدود</string>
+    <string name="audio_editor_nudge_step">الخطوة</string>
+    <string name="audio_editor_nudge_step_dec">تقليل الخطوة</string>
+    <string name="audio_editor_nudge_step_inc">زيادة الخطوة</string>
+    <string name="audio_editor_auto_preview">تلقائي</string>
+    <string name="audio_editor_auto_preview_tip">تشغيل تلقائي بعد تعديل الحدود</string>
+    <string name="audio_editor_target_clip">المقطع</string>
+    <string name="audio_editor_target_cut">قص %1$d</string>
+    <string name="audio_editor_target_draft">مسودة %1$d</string>
+    <string name="audio_editor_select_target">الحدود المطلوب تعديلها</string>
+    <string name="audio_editor_nudge_start_earlier">تقديم البداية</string>
+    <string name="audio_editor_nudge_start_later">تأخير البداية</string>
+    <string name="audio_editor_nudge_end_earlier">تقديم النهاية</string>
+    <string name="audio_editor_nudge_end_later">تأخير النهاية</string>
+    <string name="audio_editor_seconds_short">%1$s ث</string>
+    <string name="audio_editor_fit_selection">التركيز على التحديد</string>
 </resources>

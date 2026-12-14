@@ -245,7 +245,7 @@ class AudioEditorTouchTest {
             withTimeout(2000) {
                 while (commands.drop(commandsBefore15).none { it !in setOf("fit", "waveform") }) delay(20)
             }
-            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:03\"")
+            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:03.3\"")
             assertThat(commands.drop(commandsBefore15).last { it !in setOf("fit", "waveform") }).isEqualTo("speed")
             assertThat(speedRestarts).containsExactly(true)
             tap("sl-action-play")
@@ -262,7 +262,7 @@ class AudioEditorTouchTest {
             withTimeout(2000) {
                 while (commands.drop(commandsBefore1).none { it !in setOf("fit", "waveform") }) delay(20)
             }
-            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:05\"")
+            assertThat(js("document.getElementById('sl-length-label').textContent")).isEqualTo("\"0:05.0\"")
             assertThat(commands.drop(commandsBefore1).last { it !in setOf("fit", "waveform") }).isEqualTo("speed")
             assertThat(speedRestarts).containsExactly(true, false).inOrder()
             // Even on a 360dp portrait phone, all 4 base Russian edit tools stay in one row without wrapping Undo; landscape keeps all 5 in one row
@@ -456,6 +456,162 @@ class AudioEditorTouchTest {
             delay(80)
             tap("#sl-action-accept-silence")
             until("AudioEditor.state.activeCut === -1 && document.querySelectorAll('#sl-cut-seams .sl-cut-seam').length === 1")
+        } finally { withContext(Dispatchers.Main) { popup.release() } }
+    }
+
+    @Test
+    fun fineControlsAutofocusAndTargetMenuRemainUsable() = runBlocking {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        val context = instrument.targetContext
+        val callbacks = object : LookupPage.Callbacks {
+            override fun onClose() = Unit
+            override fun onLookup(query: String, primaryReading: String?) = Unit
+            override fun onOpenUrl(url: String) = Unit
+            override fun onKanji(character: String) = Unit
+            override fun onCopy(text: String, html: String?) = Unit
+            override fun media(dictionary: String, path: String): ByteArray? = null
+        }
+        val popup = withContext(Dispatchers.Main) {
+            val real = context.getSystemService(WindowManager::class.java)
+            val windows = Proxy.newProxyInstance(WindowManager::class.java.classLoader, arrayOf(WindowManager::class.java)) { _, method, args ->
+                if (method.name == "addView") (args[1] as WindowManager.LayoutParams).type =
+                    if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
+                        WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
+                    } else {
+                        @Suppress("DEPRECATION") WindowManager.LayoutParams.TYPE_PHONE
+                    }
+                method.invoke(real, *(args ?: emptyArray()))
+            } as WindowManager
+            PopupController(context, windows, callbacks)
+        }
+        val commands = java.util.concurrent.CopyOnWriteArrayList<JSONObject>()
+        suspend fun js(script: String): String = withContext(Dispatchers.Main) {
+            withTimeout(5000) {
+                var value = popup.page.evaluate(script)
+                while (value == null) { delay(10); value = popup.page.evaluate(script) }
+                value
+            }
+        }
+        suspend fun until(script: String) {
+            try {
+                withTimeout(5000) { while (js(script) != "true") delay(20) }
+            } catch (error: TimeoutCancellationException) {
+                throw AssertionError("Editor condition did not settle: $script", error)
+            }
+        }
+        suspend fun tapSelector(selector: String) {
+            val escaped = JSONObject.quote(selector)
+            val values = JSONArray(JSONArray("[" + js("JSON.stringify((()=>{const el=document.querySelector($escaped);if(el&&el.scrollIntoView)el.scrollIntoView({block:'nearest'});const r=el.getBoundingClientRect();return [r.x+r.width*0.5,r.top+r.height*0.5,innerWidth]})())") + "]").getString(0))
+            val pos = withContext(Dispatchers.Main) {
+                val location = IntArray(2)
+                popup.page.container.getLocationOnScreen(location)
+                val scale = popup.page.container.width.toFloat() / values.getDouble(2).toFloat()
+                location[0] + values.getDouble(0).toFloat() * scale to location[1] + values.getDouble(1).toFloat() * scale
+            }
+            val down = SystemClock.uptimeMillis()
+            val downEv = MotionEvent.obtain(down, down, MotionEvent.ACTION_DOWN, pos.first, pos.second, 0)
+            val upEv = MotionEvent.obtain(down, down + 40, MotionEvent.ACTION_UP, pos.first, pos.second, 0)
+            downEv.source = InputDevice.SOURCE_TOUCHSCREEN
+            upEv.source = InputDevice.SOURCE_TOUCHSCREEN
+            try {
+                check(instrument.uiAutomation.injectInputEvent(downEv, true))
+                delay(40)
+                check(instrument.uiAutomation.injectInputEvent(upEv, true))
+            } finally {
+                downEv.recycle()
+                upEv.recycle()
+            }
+            delay(120)
+        }
+        suspend fun snapshot(name: String) {
+            js("window.__rafDone=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__rafDone=true})); true")
+            until("window.__rafDone===true")
+            delay(250)
+            val bitmap = checkNotNull(instrument.uiAutomation.takeScreenshot())
+            try { File(context.cacheDir, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) } }
+            finally { bitmap.recycle() }
+        }
+        try {
+            withContext(Dispatchers.Main) {
+                val metrics = context.resources.displayMetrics
+                val compactScreenHeight = minOf(metrics.heightPixels.toFloat(), 620 * metrics.density)
+                popup.show(PageState.build(context, PageTheme.DARK, "", 0, emptyList(), "-", language = Language.JAPANESE),
+                    Box(50f,50f,100f,100f), null, Box(0f,0f,metrics.widthPixels.toFloat(),compactScreenHeight), metrics.widthPixels.toFloat())
+                popup.enterAudioEditor()
+                popup.page.audioEditorActions = object : LookupPage.AudioEditorActions {
+                    override fun onAudioEditorCommand(payload: String) {
+                        val obj = JSONObject(payload)
+                        commands += obj
+                        if (obj.getString("action") == "fit") {
+                            val d = context.resources.displayMetrics.density
+                            popup.fitAudioEditor(obj.optLong("generation", 0L), obj.getDouble("width").toFloat() * d, obj.getDouble("height").toFloat() * d)
+                        }
+                    }
+                }
+                popup.page.openAudioEditor("""{"operation":"fine-touch","sampleRate":48000,"totalFrames":2880000,"selection":[960000,1200000],"cuts":[[1032000,1104000]],"overviewSummary":[0.2,0.7,0.3,0.8,0.6,0.2],"labels":{"audio_editor_start":"Начало","audio_editor_end":"Конец","audio_editor_to_card":"В карточку","audio_editor_cut":"Вырезать","audio_editor_find_silence":"Найти тишину","audio_editor_listen":"Слушать","audio_editor_result":"Результат","audio_editor_original":"Исходник","audio_editor_nudge_step":"Шаг","audio_editor_auto_preview":"Авто","audio_editor_target_clip":"Фрагмент","audio_editor_target_cut":"Вырез %1${'$'}d","audio_editor_seconds_short":"%1${'$'}s с","audio_editor_fit_selection":"Фокус на фрагменте"}}""")
+            }
+            until("typeof AudioEditor!=='undefined' && AudioEditor.state.isOpen")
+            withTimeout(5000) { while (!withContext(Dispatchers.Main) { popup.page.container.alpha > 0f }) delay(20) }
+            delay(500)
+
+            // 1) Expand fine-tune card and verify zero horizontal overflow on 360dp compact portrait
+            val density = context.resources.displayMetrics.density
+            withContext(Dispatchers.Main) {
+                popup.relayout(Box(0f, 0f, 360f * density, 740f * density), 420f * density)
+            }
+            until("innerWidth <= 315")
+            delay(200)
+            snapshot("touch-fine-collapsed-360dp.png")
+
+            tapSelector("#sl-action-fine-tune")
+            until("!document.getElementById('sl-nudge-panel').hidden")
+            delay(150)
+            assertThat(js("(()=>{const p=document.getElementById('sl-nudge-panel');return p.scrollWidth <= p.clientWidth + 1})()")).isEqualTo("true")
+            snapshot("touch-fine-clip-360dp.png")
+
+            // 2) Autofocus zoom from fully zoomed out frames clip cleanly
+            js("AudioEditor.state.width = 2880000; AudioEditor.state.view = 0; AudioEditor.updateCursor(960000); true")
+            delay(80)
+            tapSelector("#sl-action-fit-selection")
+            until("AudioEditor.state.width < 480000")
+            assertThat(js("AudioEditor.state.dirty")).isEqualTo("false")
+
+            // 3) Target dropdown opens inside bounds, switches to Cut 1 (red theme), and auto-preview fires on nudge
+            tapSelector("#sl-nudge-target")
+            until("!document.getElementById('sl-target-menu').hidden")
+            assertThat(js("(()=>{const m=document.getElementById('sl-target-menu').getBoundingClientRect();return m.left>=0 && m.right<=innerWidth && m.top>=0 && m.bottom<=innerHeight})()")).isEqualTo("true")
+            snapshot("touch-fine-target-menu.png")
+
+            tapSelector("#sl-target-menu [data-target-kind=\"cut\"][data-target-index=\"0\"]")
+            until("AudioEditor.state.activeCut === 0 && document.getElementById('sl-nudge-panel').classList.contains('sl-nudge-cut-target')")
+            snapshot("touch-fine-cut-360dp.png")
+
+            tapSelector("#sl-action-auto-preview")
+            until("AudioEditor.state.autoPreview === true")
+            val beforePlayCount = commands.count { it.getString("action") == "play" }
+            tapSelector("#sl-nudge-start-earlier")
+            withTimeout(2000) {
+                while (commands.count { it.getString("action") == "play" } <= beforePlayCount) delay(25)
+            }
+            val lastPlay = commands.last { it.getString("action") == "play" }
+            assertThat(lastPlay.has("previewEnd")).isTrue()
+
+            // 4) Compact 320dp portrait & landscape tiny window have zero horizontal clipping
+            withContext(Dispatchers.Main) {
+                popup.relayout(Box(0f, 0f, 320f * density, 640f * density), 360f * density)
+            }
+            until("innerWidth <= 280")
+            delay(150)
+            assertThat(js("(()=>{const p=document.getElementById('sl-nudge-panel');return p.scrollWidth <= p.clientWidth + 1})()")).isEqualTo("true")
+            snapshot("touch-fine-320dp.png")
+
+            withContext(Dispatchers.Main) {
+                popup.relayout(Box(0f, 0f, 800f * density, 360f * density), 420f * density)
+            }
+            until("innerWidth > 320 && innerHeight <= 360")
+            delay(150)
+            assertThat(js("(()=>{const p=document.getElementById('sl-nudge-panel');return p.scrollWidth <= p.clientWidth + 1})()")).isEqualTo("true")
+            snapshot("touch-fine-landscape.png")
         } finally { withContext(Dispatchers.Main) { popup.release() } }
     }
 }

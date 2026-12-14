@@ -229,4 +229,20 @@
     <string name="deferred_back_to_original">Вернуться к исходному скриншоту</string>
     <string name="anki_clipboard_no_image">В буфере обмена нет картинки.</string>
     <string name="anki_clipboard_access_denied">Нет доступа к буферу обмена.</string>
+    <string name="audio_editor_fine_tune">Точная настройка границ</string>
+    <string name="audio_editor_nudge_step">Шаг</string>
+    <string name="audio_editor_nudge_step_dec">Уменьшить шаг</string>
+    <string name="audio_editor_nudge_step_inc">Увеличить шаг</string>
+    <string name="audio_editor_auto_preview">Авто</string>
+    <string name="audio_editor_auto_preview_tip">Автовоспроизведение после сдвига границ</string>
+    <string name="audio_editor_target_clip">Фрагмент</string>
+    <string name="audio_editor_target_cut">Вырез %1$d</string>
+    <string name="audio_editor_target_draft">Черновик %1$d</string>
+    <string name="audio_editor_select_target">Настраиваемые границы</string>
+    <string name="audio_editor_nudge_start_earlier">Сдвинуть начало раньше</string>
+    <string name="audio_editor_nudge_start_later">Сдвинуть начало позже</string>
+    <string name="audio_editor_nudge_end_earlier">Сдвинуть конец раньше</string>
+    <string name="audio_editor_nudge_end_later">Сдвинуть конец позже</string>
+    <string name="audio_editor_seconds_short">%1$s с</string>
+    <string name="audio_editor_fit_selection">Фокус на фрагменте</string>
 </resources>

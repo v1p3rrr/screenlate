@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">원래 스크린샷으로 돌아가기</string>
     <string name="anki_clipboard_no_image">클립보드에 이미지가 없습니다.</string>
     <string name="anki_clipboard_access_denied">클립보드 접근이 거부되었습니다.</string>
+    <string name="audio_editor_fine_tune">구간 미세 조정</string>
+    <string name="audio_editor_nudge_step">단위</string>
+    <string name="audio_editor_nudge_step_dec">단위 줄이기</string>
+    <string name="audio_editor_nudge_step_inc">단위 늘리기</string>
+    <string name="audio_editor_auto_preview">자동</string>
+    <string name="audio_editor_auto_preview_tip">경계 조정 후 자동 재생</string>
+    <string name="audio_editor_target_clip">클립</string>
+    <string name="audio_editor_target_cut">자르기 %1$d</string>
+    <string name="audio_editor_target_draft">초안 %1$d</string>
+    <string name="audio_editor_select_target">조정할 경계</string>
+    <string name="audio_editor_nudge_start_earlier">시작을 앞으로 이동</string>
+    <string name="audio_editor_nudge_start_later">시작을 뒤로 이동</string>
+    <string name="audio_editor_nudge_end_earlier">끝을 앞으로 이동</string>
+    <string name="audio_editor_nudge_end_later">끝을 뒤로 이동</string>
+    <string name="audio_editor_seconds_short">%1$s초</string>
+    <string name="audio_editor_fit_selection">선택 영역에 맞춤</string>
 </resources>

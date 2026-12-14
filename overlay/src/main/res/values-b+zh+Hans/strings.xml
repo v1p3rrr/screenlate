@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">返回原始截图</string>
     <string name="anki_clipboard_no_image">剪贴板中没有图片。</string>
     <string name="anki_clipboard_access_denied">无法访问剪贴板。</string>
+    <string name="audio_editor_fine_tune">微调边界</string>
+    <string name="audio_editor_nudge_step">步长</string>
+    <string name="audio_editor_nudge_step_dec">减小步长</string>
+    <string name="audio_editor_nudge_step_inc">增大步长</string>
+    <string name="audio_editor_auto_preview">自动</string>
+    <string name="audio_editor_auto_preview_tip">调整边界后自动播放</string>
+    <string name="audio_editor_target_clip">片段</string>
+    <string name="audio_editor_target_cut">剪除 %1$d</string>
+    <string name="audio_editor_target_draft">草稿 %1$d</string>
+    <string name="audio_editor_select_target">要调整的边界</string>
+    <string name="audio_editor_nudge_start_earlier">起点前移</string>
+    <string name="audio_editor_nudge_start_later">起点后移</string>
+    <string name="audio_editor_nudge_end_earlier">终点前移</string>
+    <string name="audio_editor_nudge_end_later">终点后移</string>
+    <string name="audio_editor_seconds_short">%1$s 秒</string>
+    <string name="audio_editor_fit_selection">聚焦选区</string>
 </resources>

@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Повернутися до початкового знімка</string>
     <string name="anki_clipboard_no_image">У буфері обміну немає зображення.</string>
     <string name="anki_clipboard_access_denied">Доступ до буфера обміну відхилено.</string>
+    <string name="audio_editor_fine_tune">Точне налаштування меж</string>
+    <string name="audio_editor_nudge_step">Крок</string>
+    <string name="audio_editor_nudge_step_dec">Зменшити крок</string>
+    <string name="audio_editor_nudge_step_inc">Збільшити крок</string>
+    <string name="audio_editor_auto_preview">Авто</string>
+    <string name="audio_editor_auto_preview_tip">Автовідтворення після зсуву меж</string>
+    <string name="audio_editor_target_clip">Фрагмент</string>
+    <string name="audio_editor_target_cut">Виріз %1$d</string>
+    <string name="audio_editor_target_draft">Чернетка %1$d</string>
+    <string name="audio_editor_select_target">Налаштовувані межі</string>
+    <string name="audio_editor_nudge_start_earlier">Зсунути початок раніше</string>
+    <string name="audio_editor_nudge_start_later">Зсунути початок пізніше</string>
+    <string name="audio_editor_nudge_end_earlier">Зсунути кінець раніше</string>
+    <string name="audio_editor_nudge_end_later">Зсунути кінець пізніше</string>
+    <string name="audio_editor_seconds_short">%1$s с</string>
+    <string name="audio_editor_fit_selection">Фокус на фрагменті</string>
 </resources>

@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">กลับไปยังภาพหน้าจอเดิม</string>
     <string name="anki_clipboard_no_image">ไม่มีรูปภาพในคลิปบอร์ด</string>
     <string name="anki_clipboard_access_denied">ถูกปฏิเสธการเข้าถึงคลิปบอร์ด</string>
+    <string name="audio_editor_fine_tune">ปรับขอบเขตอย่างละเอียด</string>
+    <string name="audio_editor_nudge_step">ขั้น</string>
+    <string name="audio_editor_nudge_step_dec">ลดขั้น</string>
+    <string name="audio_editor_nudge_step_inc">เพิ่มขั้น</string>
+    <string name="audio_editor_auto_preview">อัตโนมัติ</string>
+    <string name="audio_editor_auto_preview_tip">เล่นอัตโนมัติหลังปรับขอบเขต</string>
+    <string name="audio_editor_target_clip">คลิป</string>
+    <string name="audio_editor_target_cut">ตัดออก %1$d</string>
+    <string name="audio_editor_target_draft">ร่าง %1$d</string>
+    <string name="audio_editor_select_target">ขอบเขตที่จะปรับ</string>
+    <string name="audio_editor_nudge_start_earlier">เลื่อนจุดเริ่มไปข้างหน้า</string>
+    <string name="audio_editor_nudge_start_later">เลื่อนจุดเริ่มไปข้างหลัง</string>
+    <string name="audio_editor_nudge_end_earlier">เลื่อนจุดสิ้นสุดไปข้างหน้า</string>
+    <string name="audio_editor_nudge_end_later">เลื่อนจุดสิ้นสุดไปข้างหลัง</string>
+    <string name="audio_editor_seconds_short">%1$s วิ</string>
+    <string name="audio_editor_fit_selection">โฟกัสช่วงที่เลือก</string>
 </resources>

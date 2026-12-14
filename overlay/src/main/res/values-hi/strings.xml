@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">मूल स्क्रीनशॉट पर वापस जाएं</string>
     <string name="anki_clipboard_no_image">क्लिपबोर्ड में कोई चित्र नहीं है।</string>
     <string name="anki_clipboard_access_denied">क्लिपबोर्ड एक्सेस अस्वीकार कर दिया गया।</string>
+    <string name="audio_editor_fine_tune">सीमाओं का सूक्ष्म समायोजन</string>
+    <string name="audio_editor_nudge_step">चरण</string>
+    <string name="audio_editor_nudge_step_dec">चरण घटाएँ</string>
+    <string name="audio_editor_nudge_step_inc">चरण बढ़ाएँ</string>
+    <string name="audio_editor_auto_preview">ऑटो</string>
+    <string name="audio_editor_auto_preview_tip">सीमा बदलने पर स्वतः चलाएँ</string>
+    <string name="audio_editor_target_clip">क्लिप</string>
+    <string name="audio_editor_target_cut">कट %1$d</string>
+    <string name="audio_editor_target_draft">ड्राफ्ट %1$d</string>
+    <string name="audio_editor_select_target">समायोजित करने के लिए सीमाएँ</string>
+    <string name="audio_editor_nudge_start_earlier">शुरुआत पहले ले जाएँ</string>
+    <string name="audio_editor_nudge_start_later">शुरुआत बाद में ले जाएँ</string>
+    <string name="audio_editor_nudge_end_earlier">अंत पहले ले जाएँ</string>
+    <string name="audio_editor_nudge_end_later">अंत बाद में ले जाएँ</string>
+    <string name="audio_editor_seconds_short">%1$s से.</string>
+    <string name="audio_editor_fit_selection">चयन पर फ़ोकस करें</string>
 </resources>

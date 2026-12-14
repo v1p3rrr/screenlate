@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Wróć do pierwotnego zrzutu ekranu</string>
     <string name="anki_clipboard_no_image">Brak obrazu w schowku.</string>
     <string name="anki_clipboard_access_denied">Odmówiono dostępu do schowka.</string>
+    <string name="audio_editor_fine_tune">Precyzyjna regulacja granic</string>
+    <string name="audio_editor_nudge_step">Krok</string>
+    <string name="audio_editor_nudge_step_dec">Zmniejsz krok</string>
+    <string name="audio_editor_nudge_step_inc">Zwiększ krok</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Automatyczne odtwarzanie po zmianie granic</string>
+    <string name="audio_editor_target_clip">Fragment</string>
+    <string name="audio_editor_target_cut">Wycięcie %1$d</string>
+    <string name="audio_editor_target_draft">Szkic %1$d</string>
+    <string name="audio_editor_select_target">Granice do regulacji</string>
+    <string name="audio_editor_nudge_start_earlier">Przesuń początek wcześniej</string>
+    <string name="audio_editor_nudge_start_later">Przesuń początek później</string>
+    <string name="audio_editor_nudge_end_earlier">Przesuń koniec wcześniej</string>
+    <string name="audio_editor_nudge_end_later">Przesuń koniec później</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Skup na zaznaczeniu</string>
 </resources>

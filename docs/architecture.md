@@ -239,7 +239,11 @@ successful note creation or update. `NoteTarget` snapshots effective export sett
 preparation starts and checks them again before mutation; preparation cancels on relevant settings changes.
 
 The overlay editor (`audio-editor.js`, `audio-editor.css`, coordinated by `AudioEditorController`) presents an
-interactive waveform with selection handles, two-stage manual/detected cut drafts (auto-merging gaps under
+interactive waveform with selection handles, a collapsible fine-tuning card (persisting panel visibility and
+nudge step via sequence-neutral `nudgeSettings` commands in `RecordingSettingsRepository`, with hold-to-repeat
+boundary nudging, target switching across clip/applied cuts/drafts, viewport auto-pan, sub-second timestamps,
+and per-session contextual auto-preview), one-tap autofocus zoom solving for ~80% target fill across piecewise-linear
+seams, two-stage manual/detected cut drafts (auto-merging gaps under
 0.1 s inside the selection on Apply or handle release), piecewise-linear collapsing of every committed exclusion
 into an interactive seam in Result mode (mapping playhead, overview viewport, handles, and
 segmented detail waveform requests), midpoint-anchored two-finger pinch zoom (superseding active boundary,
@@ -252,8 +256,10 @@ newly shown PCM and returning per-segment peaks when seams split the viewport. A
 and request/source identities discard obsolete detail; PCM stays outside the page bridge. Recording/allowance
 metadata updates independently of shown bounds and edits. Missing waveform data uses a placeholder while manual
 selection and playback remain usable.
-`AudioPreviewPlayer` gives each playback run its own cancellation and output lifetime. Seek retires old
-output before replacement; a stuck run prevents another output from opening. Cursor position follows played
+`AudioPreviewPlayer` gives each playback run its own cancellation, optional bounded `endFrame` window (used for
+contextual auto-preview snippets while preserving full-clip loudness gain analysis and transient draft
+`previewExclusions` without mutating committed `AudioEditorOperation.edit`), and output lifetime. Seek retires old
+output before replacement and clears snippet bounds; a stuck run prevents another output from opening. Cursor position follows played
 frames, and normal completion drains real source frames before releasing the sink. Progress is coalesced
 and callbacks are generation-checked on the Main executor. Once confirmed, `AudioExporter` streams retained
 PCM slices through one Opus encoder into Ogg, which `AnkiNotes` exports for `{sentence-audio}` templates.

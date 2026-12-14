@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Înapoi la captura inițială</string>
     <string name="anki_clipboard_no_image">Nicio imagine în clipboard.</string>
     <string name="anki_clipboard_access_denied">Accesul la clipboard a fost refuzat.</string>
+    <string name="audio_editor_fine_tune">Reglaj fin al limitelor</string>
+    <string name="audio_editor_nudge_step">Pas</string>
+    <string name="audio_editor_nudge_step_dec">Micșorează pasul</string>
+    <string name="audio_editor_nudge_step_inc">Mărește pasul</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Redare automată după ajustarea limitelor</string>
+    <string name="audio_editor_target_clip">Fragment</string>
+    <string name="audio_editor_target_cut">Tăietură %1$d</string>
+    <string name="audio_editor_target_draft">Ciornă %1$d</string>
+    <string name="audio_editor_select_target">Limite de ajustat</string>
+    <string name="audio_editor_nudge_start_earlier">Mută începutul mai devreme</string>
+    <string name="audio_editor_nudge_start_later">Mută începutul mai târziu</string>
+    <string name="audio_editor_nudge_end_earlier">Mută sfârșitul mai devreme</string>
+    <string name="audio_editor_nudge_end_later">Mută sfârșitul mai târziu</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Focalizează pe selecție</string>
 </resources>

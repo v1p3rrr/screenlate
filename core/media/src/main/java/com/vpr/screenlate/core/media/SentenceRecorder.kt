@@ -433,6 +433,7 @@ class SentenceRecorder internal constructor(
         normalize: Boolean? = null,
         speed: Float = PlaybackSpeeds.DEFAULT,
         canStart: () -> Boolean = { true },
+        endFrame: Long? = null,
     ) {
         require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
             "Unsupported playback speed: $speed"
@@ -499,7 +500,7 @@ class SentenceRecorder internal constructor(
                                 if (it != PreviewFailure.OUTPUT_BUSY) lease.close()
                                 onError?.invoke(it)
                             }
-                        }, canStart = { lease.isCurrent && canStart() })
+                        }, canStart = { lease.isCurrent && canStart() }, endFrame = endFrame)
                 }
             }
         } catch (cancelled: CancellationException) {

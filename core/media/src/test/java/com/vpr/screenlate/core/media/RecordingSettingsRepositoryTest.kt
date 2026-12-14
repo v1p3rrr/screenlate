@@ -34,6 +34,8 @@ class RecordingSettingsRepositoryTest {
         assertThat(settings.limits.editorMillis).isEqualTo(120_000L)
         assertThat(settings.minSilenceMillis).isEqualTo(1500L)
         assertThat(settings.silenceMarginMillis).isEqualTo(150L)
+        assertThat(settings.fineControlsOpen).isFalse()
+        assertThat(settings.nudgeStepMillis).isEqualTo(100L)
     }
 
     @Test
@@ -174,5 +176,39 @@ class RecordingSettingsRepositoryTest {
         assertThat(settings.limits.historyMillis).isEqualTo(300_000L)
         assertThat(settings.limits.waitingMillis).isEqualTo(180_000L)
         assertThat(settings.limits.editorMillis).isEqualTo(240_000L)
+    }
+
+    @Test
+    fun updateFineControlsAndNudgeStep() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+
+        repository.setFineControlsOpen(true)
+        repository.setNudgeStepMillis(50L)
+        repository.settings.first().let {
+            assertThat(it.fineControlsOpen).isTrue()
+            assertThat(it.nudgeStepMillis).isEqualTo(50L)
+        }
+
+        repository.setFineControlsOpen(false)
+        repository.setNudgeStepMillis(1000L)
+        repository.settings.first().let {
+            assertThat(it.fineControlsOpen).isFalse()
+            assertThat(it.nudgeStepMillis).isEqualTo(1000L)
+        }
+    }
+
+    @Test
+    fun restoredInvalidNudgeStepUsesDefault() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+        dataStore.edit {
+            it[RecordingSettingsRepository.NUDGE_STEP_MILLIS] = 75L
+            it[RecordingSettingsRepository.FINE_CONTROLS_OPEN] = true
+        }
+
+        val settings = repository.settings.first()
+        assertThat(settings.fineControlsOpen).isTrue()
+        assertThat(settings.nudgeStepMillis).isEqualTo(RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS)
     }
 }

@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">اصل اسکرین شاٹ پر واپس جائیں</string>
     <string name="anki_clipboard_no_image">کلپ بورڈ میں کوئی تصویر نہیں ہے۔</string>
     <string name="anki_clipboard_access_denied">کلپ بورڈ تک رسائی مسترد کر دی گئی۔</string>
+    <string name="audio_editor_fine_tune">حدود کی باریک ترتیب</string>
+    <string name="audio_editor_nudge_step">قدم</string>
+    <string name="audio_editor_nudge_step_dec">قدم کم کریں</string>
+    <string name="audio_editor_nudge_step_inc">قدم بڑھائیں</string>
+    <string name="audio_editor_auto_preview">خودکار</string>
+    <string name="audio_editor_auto_preview_tip">حدود بدلنے کے بعد خودکار چلائیں</string>
+    <string name="audio_editor_target_clip">کلپ</string>
+    <string name="audio_editor_target_cut">کٹاؤ %1$d</string>
+    <string name="audio_editor_target_draft">مسودہ %1$d</string>
+    <string name="audio_editor_select_target">ترتیب دینے کے لیے حدود</string>
+    <string name="audio_editor_nudge_start_earlier">آغاز پہلے کریں</string>
+    <string name="audio_editor_nudge_start_later">آغاز بعد میں کریں</string>
+    <string name="audio_editor_nudge_end_earlier">اختتام پہلے کریں</string>
+    <string name="audio_editor_nudge_end_later">اختتام بعد میں کریں</string>
+    <string name="audio_editor_seconds_short">%1$s سیکنڈ</string>
+    <string name="audio_editor_fit_selection">انتخاب پر توجہ دیں</string>
 </resources>

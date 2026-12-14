@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Quay lại ảnh chụp ban đầu</string>
     <string name="anki_clipboard_no_image">Không có hình ảnh trong bộ nhớ tạm.</string>
     <string name="anki_clipboard_access_denied">Quyền truy cập bộ nhớ tạm bị từ chối.</string>
+    <string name="audio_editor_fine_tune">Tinh chỉnh ranh giới</string>
+    <string name="audio_editor_nudge_step">Bước</string>
+    <string name="audio_editor_nudge_step_dec">Giảm bước</string>
+    <string name="audio_editor_nudge_step_inc">Tăng bước</string>
+    <string name="audio_editor_auto_preview">Tự động</string>
+    <string name="audio_editor_auto_preview_tip">Tự động phát sau khi chỉnh ranh giới</string>
+    <string name="audio_editor_target_clip">Đoạn</string>
+    <string name="audio_editor_target_cut">Đoạn cắt %1$d</string>
+    <string name="audio_editor_target_draft">Nháp %1$d</string>
+    <string name="audio_editor_select_target">Ranh giới cần chỉnh</string>
+    <string name="audio_editor_nudge_start_earlier">Dời đầu sớm hơn</string>
+    <string name="audio_editor_nudge_start_later">Dời đầu muộn hơn</string>
+    <string name="audio_editor_nudge_end_earlier">Dời cuối sớm hơn</string>
+    <string name="audio_editor_nudge_end_later">Dời cuối muộn hơn</string>
+    <string name="audio_editor_seconds_short">%1$s giây</string>
+    <string name="audio_editor_fit_selection">Tập trung vào vùng chọn</string>
 </resources>

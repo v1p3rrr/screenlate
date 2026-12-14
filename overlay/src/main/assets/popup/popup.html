@@ -86,9 +86,46 @@
                     <span id="sl-right-time">+0:34</span>
                 </div>
                 <div class="sl-range-summary">
-                    <span><span id="sl-summary-start">Start</span> <strong id="sl-start-label">−0:08</strong></span>
-                    <span><span id="sl-summary-end">End</span> <strong id="sl-end-label">+0:14</strong></span>
-                    <span class="sl-push"><span id="sl-summary-to-card">To card</span> <strong id="sl-length-label">0:22</strong></span>
+                    <span><span id="sl-summary-start">Start</span> <strong id="sl-start-label">−0:08.0</strong></span>
+                    <span><span id="sl-summary-end">End</span> <strong id="sl-end-label">+0:14.0</strong></span>
+                    <span class="sl-range-tail sl-push">
+                        <span><span id="sl-summary-to-card">To card</span> <strong id="sl-length-label">0:22.0</strong></span>
+                        <button type="button" class="sl-icon sl-fine-toggle" id="sl-action-fine-tune" aria-expanded="false" aria-controls="sl-nudge-panel" aria-label="Fine-tune boundaries" data-tooltip="Fine-tune boundaries">
+                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><line x1="3" y1="17" x2="21" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="17" r="2.4" fill="currentColor"/></svg>
+                        </button>
+                    </span>
+                </div>
+                <div id="sl-nudge-panel" class="sl-nudge-panel" hidden>
+                    <div class="sl-nudge-top">
+                        <button type="button" class="sl-button sl-outlined sl-nudge-target" id="sl-nudge-target" aria-haspopup="listbox" aria-expanded="false" aria-label="Boundaries to adjust" hidden>
+                            <span id="sl-nudge-target-label">Clip</span>
+                            <svg class="sl-speed-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                        </button>
+                        <span id="sl-nudge-step-caption" class="sl-secondary sl-nudge-caption">Step</span>
+                        <div class="sl-step-stepper" id="sl-step-stepper" role="group" aria-label="Step">
+                            <button type="button" class="sl-icon sl-step-btn" id="sl-step-dec" aria-label="Decrease step">−</button>
+                            <span id="sl-step-value" class="sl-step-value">0.1 s</span>
+                            <button type="button" class="sl-icon sl-step-btn" id="sl-step-inc" aria-label="Increase step">+</button>
+                        </div>
+                        <button type="button" class="sl-button sl-outlined sl-auto-btn sl-push" id="sl-action-auto-preview" aria-pressed="false" aria-label="Auto-play after adjusting boundaries" data-tooltip="Auto-play after adjusting boundaries">
+                            <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                            <span id="sl-auto-preview-label">Auto</span>
+                        </button>
+                    </div>
+                    <div class="sl-nudge-edges">
+                        <div class="sl-nudge-edge-group sl-nudge-edge-start">
+                            <span class="sl-edge-badge" aria-hidden="true">❮</span>
+                            <span class="sl-edge-name" id="sl-nudge-start-name">Start</span>
+                            <button type="button" class="sl-icon sl-nudge-btn" id="sl-nudge-start-earlier" data-nudge-edge="start" data-nudge-dir="-1" aria-label="Move start earlier">◀</button>
+                            <button type="button" class="sl-icon sl-nudge-btn" id="sl-nudge-start-later" data-nudge-edge="start" data-nudge-dir="1" aria-label="Move start later">▶</button>
+                        </div>
+                        <div class="sl-nudge-edge-group sl-nudge-edge-end">
+                            <button type="button" class="sl-icon sl-nudge-btn" id="sl-nudge-end-earlier" data-nudge-edge="end" data-nudge-dir="-1" aria-label="Move end earlier">◀</button>
+                            <button type="button" class="sl-icon sl-nudge-btn" id="sl-nudge-end-later" data-nudge-edge="end" data-nudge-dir="1" aria-label="Move end later">▶</button>
+                            <span class="sl-edge-name" id="sl-nudge-end-name">End</span>
+                            <span class="sl-edge-badge" aria-hidden="true">❯</span>
+                        </div>
+                    </div>
                 </div>
                 <div id="sl-tools" class="sl-tools">
                     <div class="sl-edit-tools">
@@ -133,6 +170,9 @@
                 <button type="button" id="sl-mode-original" aria-pressed="false">Original</button>
             </div>
             <div class="sl-zoom-controls sl-push">
+                <button type="button" class="sl-icon" id="sl-action-fit-selection" aria-label="Focus on selection" data-tooltip="Focus on selection">
+                    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9V5a1 1 0 0 1 1-1h4M20 9V5a1 1 0 0 0-1-1h-4M4 15v4a1 1 0 0 0 1 1h4M20 15v4a1 1 0 0 1-1 1h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="8.5" y="9.5" width="7" height="5" rx="1" fill="currentColor"/></svg>
+                </button>
                 <button type="button" class="sl-icon" id="sl-action-zoom-out" aria-label="Zoom out">
                     <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="11" cy="11" r="8" fill="none" stroke="currentColor" stroke-width="2"/><line x1="21" y1="21" x2="16.65" y2="16.65" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="11" x2="14" y2="11" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
@@ -151,6 +191,8 @@
         <div id="sl-tooltip" class="sl-tooltip" role="tooltip" hidden></div>
         <div id="sl-speed-backdrop" class="sl-speed-backdrop" hidden></div>
         <div id="sl-speed-menu" class="sl-speed-menu" role="listbox" aria-label="Playback speed" hidden></div>
+        <div id="sl-target-backdrop" class="sl-speed-backdrop" hidden></div>
+        <div id="sl-target-menu" class="sl-speed-menu sl-target-menu" role="listbox" aria-label="Boundaries to adjust" hidden></div>
         <div class="sl-toast" hidden></div>
         <footer class="sl-editor-footer">
             <button type="button" class="sl-button sl-text" id="sl-action-cancel">Cancel</button>

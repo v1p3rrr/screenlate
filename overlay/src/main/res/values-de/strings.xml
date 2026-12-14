@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">Zurück zum ursprünglichen Screenshot</string>
     <string name="anki_clipboard_no_image">Kein Bild in der Zwischenablage.</string>
     <string name="anki_clipboard_access_denied">Zugriff auf die Zwischenablage verweigert.</string>
+    <string name="audio_editor_fine_tune">Grenzen feinjustieren</string>
+    <string name="audio_editor_nudge_step">Schritt</string>
+    <string name="audio_editor_nudge_step_dec">Schritt verkleinern</string>
+    <string name="audio_editor_nudge_step_inc">Schritt vergrößern</string>
+    <string name="audio_editor_auto_preview">Auto</string>
+    <string name="audio_editor_auto_preview_tip">Nach dem Anpassen automatisch abspielen</string>
+    <string name="audio_editor_target_clip">Ausschnitt</string>
+    <string name="audio_editor_target_cut">Schnitt %1$d</string>
+    <string name="audio_editor_target_draft">Entwurf %1$d</string>
+    <string name="audio_editor_select_target">Anzupassende Grenzen</string>
+    <string name="audio_editor_nudge_start_earlier">Anfang nach vorn verschieben</string>
+    <string name="audio_editor_nudge_start_later">Anfang nach hinten verschieben</string>
+    <string name="audio_editor_nudge_end_earlier">Ende nach vorn verschieben</string>
+    <string name="audio_editor_nudge_end_later">Ende nach hinten verschieben</string>
+    <string name="audio_editor_seconds_short">%1$s s</string>
+    <string name="audio_editor_fit_selection">Auf Auswahl fokussieren</string>
 </resources>

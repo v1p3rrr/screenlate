@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">بازگشت به اسکرین‌شات اولیه</string>
     <string name="anki_clipboard_no_image">تصویری در کلیپ‌بورد وجود ندارد.</string>
     <string name="anki_clipboard_access_denied">دسترسی به کلیپ‌بورد رد شد.</string>
+    <string name="audio_editor_fine_tune">تنظیم دقیق مرزها</string>
+    <string name="audio_editor_nudge_step">گام</string>
+    <string name="audio_editor_nudge_step_dec">کاهش گام</string>
+    <string name="audio_editor_nudge_step_inc">افزایش گام</string>
+    <string name="audio_editor_auto_preview">خودکار</string>
+    <string name="audio_editor_auto_preview_tip">پخش خودکار پس از جابه‌جایی مرزها</string>
+    <string name="audio_editor_target_clip">قطعه</string>
+    <string name="audio_editor_target_cut">برش %1$d</string>
+    <string name="audio_editor_target_draft">پیش‌نویس %1$d</string>
+    <string name="audio_editor_select_target">مرزهای قابل تنظیم</string>
+    <string name="audio_editor_nudge_start_earlier">جلو بردن شروع</string>
+    <string name="audio_editor_nudge_start_later">عقب بردن شروع</string>
+    <string name="audio_editor_nudge_end_earlier">جلو بردن پایان</string>
+    <string name="audio_editor_nudge_end_later">عقب بردن پایان</string>
+    <string name="audio_editor_seconds_short">%1$s ثانیه</string>
+    <string name="audio_editor_fit_selection">تمرکز روی بخش انتخابی</string>
 </resources>

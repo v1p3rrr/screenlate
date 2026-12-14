@@ -142,6 +142,10 @@ internal data class AudioEditorCommand(
     val width: Float = 0f,
     val height: Float = 0f,
     val generation: Long = 0L,
+    val previewEnd: Long? = null,
+    val previewExclusions: List<List<Long>>? = null,
+    val fineControlsOpen: Boolean? = null,
+    val nudgeStepMillis: Long? = null,
 )
 
 /** Android adapter for one owned editor operation; every page command carries its identity and source revision. */
@@ -168,6 +172,7 @@ class AudioEditorController(
         var refresh: Job? = null
         var analysis: Job? = null
         var silenceSettings: Job? = null
+        var nudgeSettings: Job? = null
         var ready: Job? = null
         val waveforms = Channel<AudioEditorCommand>(Channel.CONFLATED)
         var waveformRequest = 0
@@ -344,6 +349,22 @@ class AudioEditorController(
                     put("audio_editor_duplicate_keep_body", context.getString(R.string.audio_editor_duplicate_keep_body))
                     put("audio_editor_duplicate_keep_continue", context.getString(R.string.audio_editor_duplicate_keep_continue))
                     put("audio_editor_duplicate_keep_change_settings", context.getString(R.string.audio_editor_duplicate_keep_change_settings))
+                    put("audio_editor_fine_tune", context.getString(R.string.audio_editor_fine_tune))
+                    put("audio_editor_nudge_step", context.getString(R.string.audio_editor_nudge_step))
+                    put("audio_editor_nudge_step_dec", context.getString(R.string.audio_editor_nudge_step_dec))
+                    put("audio_editor_nudge_step_inc", context.getString(R.string.audio_editor_nudge_step_inc))
+                    put("audio_editor_auto_preview", context.getString(R.string.audio_editor_auto_preview))
+                    put("audio_editor_auto_preview_tip", context.getString(R.string.audio_editor_auto_preview_tip))
+                    put("audio_editor_target_clip", context.getString(R.string.audio_editor_target_clip))
+                    put("audio_editor_target_cut", context.getString(R.string.audio_editor_target_cut))
+                    put("audio_editor_target_draft", context.getString(R.string.audio_editor_target_draft))
+                    put("audio_editor_select_target", context.getString(R.string.audio_editor_select_target))
+                    put("audio_editor_nudge_start_earlier", context.getString(R.string.audio_editor_nudge_start_earlier))
+                    put("audio_editor_nudge_start_later", context.getString(R.string.audio_editor_nudge_start_later))
+                    put("audio_editor_nudge_end_earlier", context.getString(R.string.audio_editor_nudge_end_earlier))
+                    put("audio_editor_nudge_end_later", context.getString(R.string.audio_editor_nudge_end_later))
+                    put("audio_editor_seconds_short", context.getString(R.string.audio_editor_seconds_short))
+                    put("audio_editor_fit_selection", context.getString(R.string.audio_editor_fit_selection))
                 }
 
                 val savedSettings = recordingSettings?.cachedSettingsOrNull ?: recordingSettings?.settings?.first()
@@ -356,6 +377,8 @@ class AudioEditorController(
                     put("sampleRate", session.sampleRate)
                     put("minPauseSeconds", (savedSettings?.minSilenceMillis ?: 1500) / 1000.0)
                     put("edgeMarginMillis", savedSettings?.silenceMarginMillis ?: 150)
+                    put("fineControlsOpen", savedSettings?.fineControlsOpen ?: false)
+                    put("nudgeStepMillis", savedSettings?.nudgeStepMillis ?: RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS)
                     put("totalFrames", source.endExclusive)
                     put("scanFrame", timeline.scanFrame)
                     put("sourceStart", source.start)
@@ -493,6 +516,19 @@ class AudioEditorController(
                 }
                 return
             }
+            "nudgeSettings" -> {
+                val open = command.fineControlsOpen
+                val step = command.nudgeStepMillis?.takeIf { it in RecordingSettings.NUDGE_STEP_OPTIONS }
+                if (open != null || step != null) {
+                    val previousJob = session.nudgeSettings
+                    session.nudgeSettings = operation.scope.launch {
+                        previousJob?.join()
+                        if (open != null) recordingSettings?.setFineControlsOpen(open)
+                        if (step != null) recordingSettings?.setNudgeStepMillis(step)
+                    }
+                }
+                return
+            }
         }
         if (command.action in setOf("cancel", "without", "settings")) {
             when (command.action) {
@@ -512,6 +548,17 @@ class AudioEditorController(
                 command.exclusions.map { AudioRange(it[0], it[1]) })
         }.getOrNull() ?: run { rejectCommand(session); return }
         val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
+        val previewEnd = if (command.action == "play" && command.previewEnd != null) {
+            val end = command.previewEnd
+            if (end !in edit.selection.start..edit.selection.endExclusive) { rejectCommand(session); return }
+            end
+        } else null
+        val previewEdit = if (command.action == "play" && command.previewExclusions != null) {
+            if (command.previewExclusions.any { it.size != 2 }) { rejectCommand(session); return }
+            runCatching {
+                AudioEdit(edit.selection, command.previewExclusions.map { AudioRange(it[0], it[1]) })
+            }.getOrNull() ?: run { rejectCommand(session); return }
+        } else edit
         val restartForSpeed = command.action == "speed" && command.restartPreview && command.mode == "result"
         val usesExistingFrames = command.action in setOf("edit", "play", "seek", "save", "speed", "silenceSettings")
         if (!operation.accept(
@@ -550,7 +597,14 @@ class AudioEditorController(
             }
             "play", "seek", "speed" -> {
                 if (command.action == "play") {
-                    operation.play(previewMode, command.cursor, command.sequence, speed)
+                    operation.play(
+                        previewMode,
+                        command.cursor,
+                        command.sequence,
+                        speed,
+                        endFrame = previewEnd,
+                        previewEdit = previewEdit,
+                    )
                 } else if ((command.action == "seek" || restartForSpeed) &&
                     !operation.seek(previewMode, command.cursor, command.sequence, speed)
                 ) {
@@ -727,7 +781,7 @@ class AudioEditorController(
                     onError = { failure ->
                         Log.w("AudioEditorController", "Audio preview failed: $failure")
                         failed()
-                    }, contextId = session.contextId, speed = request.speed, canStart = { request.isCurrent })
+                    }, contextId = session.contextId, speed = request.speed, canStart = { request.isCurrent }, endFrame = request.endFrame)
                 message { put("playing", sentenceRecorder.isPreviewPlaying) }
             }
         } catch (cancelled: CancellationException) {

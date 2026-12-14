@@ -228,4 +228,20 @@
     <string name="deferred_back_to_original">元のスクリーンショットに戻る</string>
     <string name="anki_clipboard_no_image">クリップボードに画像がありません。</string>
     <string name="anki_clipboard_access_denied">クリップボードへのアクセスが拒否されました。</string>
+    <string name="audio_editor_fine_tune">範囲の微調整</string>
+    <string name="audio_editor_nudge_step">幅</string>
+    <string name="audio_editor_nudge_step_dec">調整幅を小さくする</string>
+    <string name="audio_editor_nudge_step_inc">調整幅を大きくする</string>
+    <string name="audio_editor_auto_preview">自動</string>
+    <string name="audio_editor_auto_preview_tip">範囲の調整後に自動再生</string>
+    <string name="audio_editor_target_clip">区間</string>
+    <string name="audio_editor_target_cut">カット %1$d</string>
+    <string name="audio_editor_target_draft">候補 %1$d</string>
+    <string name="audio_editor_select_target">調整する範囲</string>
+    <string name="audio_editor_nudge_start_earlier">開始位置を前へ移動</string>
+    <string name="audio_editor_nudge_start_later">開始位置を後ろへ移動</string>
+    <string name="audio_editor_nudge_end_earlier">終了位置を前へ移動</string>
+    <string name="audio_editor_nudge_end_later">終了位置を後ろへ移動</string>
+    <string name="audio_editor_seconds_short">%1$s 秒</string>
+    <string name="audio_editor_fit_selection">選択範囲にフォーカス</string>
 </resources>
