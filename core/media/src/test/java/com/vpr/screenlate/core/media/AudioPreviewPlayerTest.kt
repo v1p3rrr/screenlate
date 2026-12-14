@@ -428,8 +428,8 @@ class AudioPreviewPlayerTest {
             data[i * 2] = (s.toInt() and 0xFF).toByte()
             data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
         }
-        history.append(data)
         history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+        history.append(data)
 
         val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), exclusions = listOf(AudioRange(2400, totalFrames.toLong())))
 
@@ -476,8 +476,8 @@ class AudioPreviewPlayerTest {
             data[i * 2] = (s.toInt() and 0xFF).toByte()
             data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
         }
-        history.append(data)
         history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+        history.append(data)
 
         val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), exclusions = listOf(AudioRange(16_000, 24_000)))
         // Kept frames = 40,000. At 2.0x -> ~20,000 frames; Original at 1.0x -> 48,000 frames.
@@ -526,8 +526,8 @@ class AudioPreviewPlayerTest {
             data[i * 2] = (s.toInt() and 0xFF).toByte()
             data[i * 2 + 1] = ((s.toInt() ushr 8) and 0xFF).toByte()
         }
-        history.append(data)
         history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+        history.append(data)
 
         val edit = AudioEdit(AudioRange(0, totalFrames.toLong()))
         val sink0Started = CountDownLatch(1)
@@ -663,6 +663,64 @@ class AudioPreviewPlayerTest {
             } finally {
                 origPlayer.close()
             }
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
+
+    @Test
+    fun `result preview matches spliced export byte for byte with and without normalization`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 48_000, maxBytes = 2_000_000, maxFiles = 100)
+        val rate = 48_000
+        val totalFrames = rate * 2
+        val data = ByteArray(totalFrames * 2)
+        for (i in 0 until rate / 2) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 200.0 * i / rate) * 3000.0).toInt()
+            encodePcm16Sample(data, i * 2, s)
+        }
+        for (i in rate until totalFrames) {
+            val s = (-kotlin.math.sin(2.0 * kotlin.math.PI * 200.0 * i / rate) * 3000.0).toInt()
+            encodePcm16Sample(data, i * 2, s)
+        }
+        history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+        history.append(data)
+
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(rate / 2L, rate.toLong())))
+        val expectedPlan = history.snapshot(edit.selection).use { lease ->
+            AudioSplicePlan.resolve(edit, rate, readSlice = { slice -> lease.readBytes(slice) })
+        }
+        val expectedRaw = history.snapshot(edit.selection).use { lease ->
+            lease.openStream().use { raw -> AudioEditInputStream(raw, edit, expectedPlan).readBytes() }
+        }
+        val expectedGain = AudioNormalizer.analyze(
+            java.io.ByteArrayInputStream(expectedRaw),
+            expectedPlan.outputFrames,
+            rate,
+        )
+        val expectedNormalized = expectedRaw.copyOf().also {
+            AudioNormalizer.applyPcm16(it, 0, it.size, expectedGain)
+        }
+
+        val rawSink = FakeAudioSink()
+        val normSink = FakeAudioSink()
+        var currentSink = rawSink
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = rate,
+            sinkFactory = { currentSink },
+        )
+        try {
+            val doneRaw = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.RESULT, normalize = false, onComplete = { doneRaw.countDown() })
+            assertTrue(doneRaw.await(3, TimeUnit.SECONDS))
+            assertTrue(rawSink.output.toByteArray().contentEquals(expectedRaw))
+
+            currentSink = normSink
+            val doneNorm = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.RESULT, normalize = true, onComplete = { doneNorm.countDown() })
+            assertTrue(doneNorm.await(3, TimeUnit.SECONDS))
+            assertTrue(normSink.output.toByteArray().contentEquals(expectedNormalized))
         } finally {
             player.close()
             history.close()

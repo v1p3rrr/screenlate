@@ -383,9 +383,15 @@ class SentenceRecorder internal constructor(
             snapshot.use { lease ->
                 try {
                     lease.openStream().use {
-                        SilenceDetector.findSilenceCuts(it, range, effectiveSampleRate, minSilenceMillis, edgePaddingMillis) {
-                            caller.ensureActive()
-                        }
+                        SilenceDetector.findSilenceCuts(
+                            stream = it,
+                            range = range,
+                            sampleRate = effectiveSampleRate,
+                            minSilenceMillis = minSilenceMillis,
+                            edgePaddingMillis = edgePaddingMillis,
+                            readSlice = { slice -> lease.readBytes(slice) { caller.ensureActive() } },
+                            checkActive = { caller.ensureActive() },
+                        )
                     }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -409,7 +415,13 @@ class SentenceRecorder internal constructor(
             snapshot.use { lease ->
                 try {
                     val quiet = lease.openStream().use {
-                        SilenceDetector.detectLeadingQuiet(it, initial, sampleRate) { caller.ensureActive() }
+                        SilenceDetector.detectLeadingQuiet(
+                            stream = it,
+                            range = initial,
+                            sampleRate = sampleRate,
+                            readSlice = { slice -> lease.readBytes(slice) { caller.ensureActive() } },
+                            checkActive = { caller.ensureActive() },
+                        )
                     }
                     AudioEdit(InitialSelection.refine(initial, quiet, sampleRate))
                 } catch (cancelled: CancellationException) {
@@ -575,16 +587,34 @@ class SentenceRecorder internal constructor(
         val snapshot = snapshot(edit.selection, contextId) ?: return@withContext null
         snapshot.use { lease ->
             try {
-                val normalizeGain = if (shouldNormalize && edit.outputFrames > 0L) {
+                val splicePlan = AudioSplicePlan.resolve(
+                    edit = edit,
+                    sampleRate = effectiveSampleRate,
+                    readSlice = { slice -> lease.readBytes(slice) { caller.ensureActive() } },
+                    checkActive = { caller.ensureActive() },
+                )
+                val normalizeGain = if (shouldNormalize && splicePlan.outputFrames > 0L) {
                     lease.openStream().use {
-                        AudioNormalizer.analyze(AudioEditInputStream(it, edit), edit.outputFrames, effectiveSampleRate) {
+                        AudioNormalizer.analyze(
+                            AudioEditInputStream(it, edit, splicePlan),
+                            splicePlan.outputFrames,
+                            effectiveSampleRate,
+                        ) {
                             caller.ensureActive()
                         }
                     }
                 } else null
                 val result = lease.openStream().use {
-                    AudioExporter.exportOpus(AudioEditInputStream(it, edit), edit, effectiveSampleRate, outputFile,
-                        normalizeGain = normalizeGain, speed = speed, checkActive = { caller.ensureActive() })
+                    AudioExporter.exportOpus(
+                        stream = AudioEditInputStream(it, edit, splicePlan),
+                        edit = edit,
+                        sampleRate = effectiveSampleRate,
+                        destination = outputFile,
+                        normalizeGain = normalizeGain,
+                        speed = speed,
+                        checkActive = { caller.ensureActive() },
+                        outputFrames = splicePlan.outputFrames,
+                    )
                 }
                 ExportOutcome(result.isQuiet)
             } catch (cancelled: CancellationException) {

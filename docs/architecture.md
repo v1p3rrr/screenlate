@@ -261,8 +261,14 @@ contextual auto-preview snippets while preserving full-clip loudness gain analys
 `previewExclusions` without mutating committed `AudioEditorOperation.edit`), and output lifetime. Seek retires old
 output before replacement and clears snippet bounds; a stuck run prevents another output from opening. Cursor position follows played
 frames, and normal completion drains real source frames before releasing the sink. Progress is coalesced
-and callbacks are generation-checked on the Main executor. Once confirmed, `AudioExporter` streams retained
-PCM slices through one Opus encoder into Ogg, which `AnkiNotes` exports for `{sentence-audio}` templates.
+and callbacks are generation-checked on the Main executor. Both `Result` preview and Anki export share
+`AudioSplicePlan` and `AudioEditInputStream`, applying a 16 ms raised-cosine crossfade with up to 10 ms
+normalized cross-correlation phase alignment at every internal cut seam so preview, loudness normalization,
+and exported Opus audio match bit-for-bit without splice clicks or pause-ramp volume dips (`Original` preview
+remains raw PCM). `SilenceDetector` refines pause edges with 5 ms windows (2 ms hop) via bounded edge-only
+snapshot reads and automatically omits the edge margin for hard digital silence (paused playback) while
+preserving the configured margin for ambient pauses. Once confirmed, `AudioExporter` streams the spliced
+PCM output through one Opus encoder into Ogg, which `AnkiNotes` exports for `{sentence-audio}` templates.
 `PcmAudioEncoder` handles exact PCM filling, partial native input buffers, continuous kept-frame timestamps
 and cooperative cancellation. Progress and overall deadlines are independent; the overall bound scales
 with selected duration. Native construction and finalization attempt every codec/container release.

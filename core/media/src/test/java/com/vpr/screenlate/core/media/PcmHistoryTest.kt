@@ -178,6 +178,19 @@ class PcmHistoryTest {
         assertThrows(IllegalStateException::class.java) { PcmHistory(directory, 4, 1024, 32) }
     }
 
+    @Test fun snapshotSubRangeReadsExactBytesAcrossMultipleChunks() {
+        val history = PcmHistory(temporary.newFolder(), chunkFrames = 4, maxBytes = 1024, maxFiles = 32)
+        history.retain(listOf(AudioRange(0, 20)))
+        history.append(pcm(0, 14))
+        history.snapshot(AudioRange(2, 13)).use { snapshot ->
+            assertThat(snapshot.readBytes(AudioRange(3, 11))).isEqualTo(pcm(3, 11))
+            assertThat(snapshot.readBytes(AudioRange(2, 13))).isEqualTo(pcm(2, 13))
+            assertThrows(IllegalArgumentException::class.java) { snapshot.readBytes(AudioRange(1, 5)) }
+            assertThrows(IllegalArgumentException::class.java) { snapshot.readBytes(AudioRange(10, 14)) }
+        }
+        history.close()
+    }
+
     private fun read(snapshot: PcmHistory.Snapshot): ByteArray = snapshot.openStream().use { it.readBytes() }
 
     private fun pcm(start: Int, end: Int): ByteArray = ByteArray((end - start) * 2).also { output ->

@@ -176,8 +176,11 @@ internal class AudioPreviewPlayer(
             val edit = run.request.edit
             val isOriginal = run.request.mode == PreviewMode.ORIGINAL
             val effectiveSpeed = if (isOriginal) PlaybackSpeeds.DEFAULT else run.request.speed
+            var fullSplicePlan: AudioSplicePlan? = null
             val normalizeGain = if (!isOriginal && run.request.normalize) {
-                analyzeEditGain(run)
+                val (plan, gain) = analyzeEditGain(run)
+                fullSplicePlan = plan
+                gain
             } else null
             val sink = sinkFactory()
             run.sinkLock.withLock {
@@ -186,12 +189,12 @@ internal class AudioPreviewPlayer(
             }
             if (!run.isCurrent) return
             val window = AudioRange(run.start, run.end)
-            val ranges = if (isOriginal) {
-                listOf(window)
-            } else edit.kept.mapNotNull { it.intersect(window) }
-            val resultStart = if (isOriginal) 0L else edit.resultOffset(run.start)
-            val totalInputFrames = ranges.sumOf { it.frames }
-            val resultEnd = resultStart + totalInputFrames
+            val windowEdit = if (isOriginal) null else AudioEdit(window, edit.exclusions)
+            val snapshot = if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+            else (try { snapshotProvider(window) } catch (_: Exception) { null }
+                ?: throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE))
+            var playSplicePlan: AudioSplicePlan? = null
+            var totalInputFrames = window.frames
             val stretcher = if (PlaybackSpeeds.isIdentity(effectiveSpeed)) null else SonicTimeStretcher(sampleRate, effectiveSpeed)
             val checkpoints = if (stretcher != null) mutableListOf(longArrayOf(0L, 0L)) else null
             val readBuffer = ByteArray(4096)
@@ -204,7 +207,8 @@ internal class AudioPreviewPlayer(
 
             fun mapSourceFrame(head: Long): Long {
                 if (isOriginal) return (run.start + head).coerceAtMost(run.end)
-                val map = checkpoints ?: return edit.sourceFrame((resultStart + head).coerceAtMost(resultEnd)).coerceAtMost(run.end)
+                val plan = checkNotNull(playSplicePlan)
+                val map = checkpoints ?: return plan.sourceFrame(head.coerceIn(0L, plan.outputFrames)).coerceAtMost(run.end)
                 while (checkpointIndex + 1 < map.size && map[checkpointIndex + 1][0] <= head) {
                     checkpointIndex++
                 }
@@ -216,7 +220,7 @@ internal class AudioPreviewPlayer(
                 } else {
                     startPoint[1]
                 }
-                return edit.sourceFrame((resultStart + mappedInput).coerceIn(resultStart, resultEnd)).coerceAtMost(run.end)
+                return plan.sourceFrame(mappedInput.coerceIn(0L, plan.outputFrames)).coerceAtMost(run.end)
             }
 
             fun updatePosition() {
@@ -269,17 +273,48 @@ internal class AudioPreviewPlayer(
                 }
             }
 
-            for (range in ranges) {
-                readRange(run, range, readBuffer) { count ->
-                    if (stretcher == null) {
-                        writeOutputChunk(readBuffer, count, 0L)
-                    } else {
-                        stretcher.queueBytes(readBuffer, 0, count)
-                        while (run.isCurrent) {
-                            val outBytes = stretcher.readBytes(outBuffer, 0, outBuffer.size)
-                            if (outBytes == 0) break
-                            writeOutputChunk(outBuffer, outBytes, stretcher.consumedInputFrames)
+            snapshot.use { lease ->
+                if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+                playSplicePlan = if (isOriginal) null else {
+                    val activeEdit = checkNotNull(windowEdit)
+                    fullSplicePlan?.slice(window, sampleRate) ?: AudioSplicePlan.resolve(
+                        edit = activeEdit,
+                        sampleRate = sampleRate,
+                        readSlice = { slice ->
+                            lease.readBytes(slice) {
+                                if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+                            }
+                        },
+                        checkActive = {
+                            if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+                        },
+                    )
+                }
+                totalInputFrames = if (isOriginal) window.frames else checkNotNull(playSplicePlan).outputFrames
+
+                val stream = if (isOriginal) {
+                    lease.openStream()
+                } else {
+                    AudioEditInputStream(lease.openStream(), checkNotNull(windowEdit), checkNotNull(playSplicePlan))
+                }
+                stream.use { input ->
+                    var remaining = totalInputFrames * 2L
+                    while (remaining > 0L && run.isCurrent) {
+                        val count = minOf(readBuffer.size.toLong(), remaining).toInt()
+                        input.readPcm16(readBuffer, count) {
+                            if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
                         }
+                        if (stretcher == null) {
+                            writeOutputChunk(readBuffer, count, 0L)
+                        } else {
+                            stretcher.queueBytes(readBuffer, 0, count)
+                            while (run.isCurrent) {
+                                val outBytes = stretcher.readBytes(outBuffer, 0, outBuffer.size)
+                                if (outBytes == 0) break
+                                writeOutputChunk(outBuffer, outBytes, stretcher.consumedInputFrames)
+                            }
+                        }
+                        remaining -= count
                     }
                 }
             }
@@ -367,37 +402,34 @@ internal class AudioPreviewPlayer(
 
     private data class Progress(val token: Long, val callback: () -> Unit)
 
-    private inline fun readRange(run: Run, range: AudioRange, buffer: ByteArray, onChunk: (Int) -> Unit) {
-        if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-        val snapshot = try { snapshotProvider(range) } catch (_: Exception) { null }
-            ?: throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-        snapshot.use { lease ->
-            if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-            lease.openStream().use { stream ->
-                var remaining = range.frames * 2L
-                while (remaining > 0L && run.isCurrent) {
-                    val count = minOf(buffer.size.toLong(), remaining).toInt()
-                    stream.readPcm16(buffer, count) {
-                        if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
-                    }
-                    onChunk(count)
-                    remaining -= count
-                }
-            }
-        }
-    }
-
-    private fun analyzeEditGain(run: Run): Float {
+    private fun analyzeEditGain(run: Run): Pair<AudioSplicePlan, Float> {
         val edit = run.request.edit
-        if (edit.outputFrames <= 0L) return 1.0f
-        val analyzer = AudioNormalizer.Analyzer(sampleRate, edit.outputFrames)
-        val buffer = ByteArray(8192)
-        for (range in edit.kept) {
-            readRange(run, range, buffer) { count ->
-                analyzer.feedPcm16(buffer, 0, count)
+        if (edit.outputFrames <= 0L) return AudioSplicePlan.none(edit) to 1.0f
+        if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+        val snapshot = try { snapshotProvider(edit.selection) } catch (_: Exception) { null }
+            ?: throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+        return snapshot.use { lease ->
+            if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
+            val checkRun: () -> Unit = {
+                if (!run.isCurrent) throw PlaybackException(PreviewFailure.SOURCE_UNAVAILABLE)
             }
+            val plan = AudioSplicePlan.resolve(
+                edit = edit,
+                sampleRate = sampleRate,
+                readSlice = { slice -> lease.readBytes(slice, checkRun) },
+                checkActive = checkRun,
+            )
+            if (plan.outputFrames <= 0L) return@use plan to 1.0f
+            val gain = lease.openStream().use { raw ->
+                AudioNormalizer.analyze(
+                    AudioEditInputStream(raw, edit, plan),
+                    plan.outputFrames,
+                    sampleRate,
+                    checkRun,
+                )
+            }
+            plan to gain
         }
-        return analyzer.finish()
     }
 
     private fun resolveStart(edit: AudioEdit, mode: PreviewMode, frame: Long): Long {

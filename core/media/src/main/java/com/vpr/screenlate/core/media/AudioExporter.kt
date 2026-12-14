@@ -30,18 +30,19 @@ internal object AudioExporter {
         checkActive: () -> Unit = {},
         minFreeSpaceBytes: Long = 52_428_800L,
         usableSpace: (File) -> Long = { it.usableSpace },
+        outputFrames: Long = edit.outputFrames,
     ): ExportResult {
         require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
             "Unsupported playback speed: $speed"
         }
         val workspaceFrames = if (PlaybackSpeeds.isIdentity(speed)) {
-            edit.outputFrames
+            outputFrames
         } else {
-            maxOf(1L, ceil(edit.outputFrames.toDouble() / speed.toDouble()).toLong() + sampleRate)
+            maxOf(1L, ceil(outputFrames.toDouble() / speed.toDouble()).toLong() + sampleRate)
         }
         val workspace = AudioExportWorkspace(destination, workspaceFrames, minFreeSpaceBytes, usableSpace)
         workspace.preflight()
-        val quiet = PcmAudioEncoder.encode(stream, edit.outputFrames, sampleRate,
+        val quiet = PcmAudioEncoder.encode(stream, outputFrames, sampleRate,
             factory = { createEncoder(destination, sampleRate, bitRate, workspace) },
             nowMillis = SystemClock::elapsedRealtime, normalizeGain = normalizeGain, speed = speed, checkActive = checkActive)
         workspace.finish()

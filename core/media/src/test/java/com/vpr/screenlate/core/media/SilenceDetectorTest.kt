@@ -9,7 +9,7 @@ import kotlin.math.sqrt
 
 class SilenceDetectorTest {
 
-    private val sampleRate = 1000 // 1000 frames per second for easy arithmetic
+    private val sampleRate = 1000 // 1000 frames per second for simple synthetic fixtures
 
     @Test
     fun detectLeadingQuietFindsQuietIntervalWhenLongerThanFiveSeconds() {
@@ -37,6 +37,29 @@ class SilenceDetectorTest {
         // Refined start should be quiet.endExclusive - 150 ms (150 frames)
         assertThat(refined.start).isWithin(50L).of(5850L)
         assertThat(refined.endExclusive).isEqualTo(totalFrames.toLong())
+    }
+
+    @Test
+    fun detectLeadingQuietRefinesOnsetToFinePrecision() {
+        val rate = 48_000
+        // 5.5 s + 46 ms of digital zeros followed by 1.5 s of 220 Hz speech-like tone.
+        // Without fine refinement, coarse 50 ms windows would place onset at 5.500 s (46 ms early).
+        val soundStart = rate * 5500 / 1000 + rate * 46 / 1000
+        val totalFrames = rate * 7
+        val pcm = ByteArray(totalFrames * 2)
+        writeTone(pcm, soundStart, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        val range = AudioRange(0, totalFrames.toLong())
+
+        val quiet = SilenceDetector.detectLeadingQuiet(
+            stream = ByteArrayInputStream(pcm),
+            range = range,
+            sampleRate = rate,
+            readSlice = sliceReader(pcm, baseFrame = 0L),
+        )
+
+        assertThat(quiet).isNotNull()
+        assertThat(quiet!!.start).isEqualTo(0L)
+        assertThat(quiet.endExclusive).isWithin(rate * 2L / 1000L).of(soundStart.toLong())
     }
 
     @Test
@@ -71,30 +94,123 @@ class SilenceDetectorTest {
     }
 
     @Test
-    fun findSilenceCutsIdentifiesQuietIntervalsWithPadding() {
-        // 2s sound + 2s silence + 2s sound
-        // Silence is at 2000..4000 (2.0s duration >= 1.5s min)
+    fun findSilenceCutsUsesZeroMarginForDigitalSilencePause() {
+        // 2s sound + 2s digital zeros (paused video) + 2s sound
+        // Digital silence automatically omits the 150 ms edge margin.
         val totalFrames = 6000
         val pcm = ByteArray(totalFrames * 2)
 
-        // Write sound in 0..2000 and 4000..6000
         writeTone(pcm, 0, 2000)
         writeTone(pcm, 4000, 6000)
 
         val cuts = SilenceDetector.findSilenceCuts(
-            ByteArrayInputStream(pcm),
-            AudioRange(100, 100 + totalFrames.toLong()), // With an offset to check range arithmetic
-            sampleRate,
+            stream = ByteArrayInputStream(pcm),
+            range = AudioRange(100, 100 + totalFrames.toLong()),
+            sampleRate = sampleRate,
             minSilenceMillis = 1500,
             edgePaddingMillis = 150,
+            readSlice = sliceReader(pcm, baseFrame = 100L),
         )
 
         assertThat(cuts.size).isEqualTo(1)
         val cut = cuts[0]
-        // Cut start should be 100 + 2000 + 150 frames = 2250 (within 50 frame window)
-        assertThat(cut.start).isWithin(50L).of(2250L)
-        // Cut end should be 100 + 4000 - 150 frames = 3950 (within 50 frame window)
-        assertThat(cut.endExclusive).isWithin(50L).of(3950L)
+        assertThat(cut.start).isWithin(15L).of(2100L)
+        assertThat(cut.endExclusive).isWithin(15L).of(4100L)
+    }
+
+    @Test
+    fun findSilenceCutsRefinesEdgesToFinePrecisionWhenSoundCrossesCoarseWindow() {
+        val rate = 48_000
+        val totalFrames = rate * 5
+        val pcm = ByteArray(totalFrames * 2)
+        // Sound stops 2 ms into the 1.000..1.050 s coarse window and resumes 48 ms into the 3.000..3.050 s window.
+        val pauseStart = rate * 1002 / 1000
+        val pauseEnd = rate * 3048 / 1000
+        writeTone(pcm, 0, pauseStart, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        writeTone(pcm, pauseEnd, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+
+        val cuts = SilenceDetector.findSilenceCuts(
+            stream = ByteArrayInputStream(pcm),
+            range = AudioRange(0, totalFrames.toLong()),
+            sampleRate = rate,
+            minSilenceMillis = 1500,
+            edgePaddingMillis = 150,
+            readSlice = sliceReader(pcm, baseFrame = 0L),
+        )
+
+        assertThat(cuts).hasSize(1)
+        val toleranceFrames = rate * 2L / 1000L // ±2 ms
+        assertThat(cuts[0].start).isWithin(toleranceFrames).of(pauseStart.toLong())
+        assertThat(cuts[0].endExclusive).isWithin(toleranceFrames).of(pauseEnd.toLong())
+    }
+
+    @Test
+    fun findSilenceCutsDetectsPauseSlightlyAboveMinimumAcrossCoarseBoundaries() {
+        val rate = 48_000
+        val totalFrames = rate * 4
+        val pcm = ByteArray(totalFrames * 2)
+        // Pause is 1530 ms (1005..2535 ms), straddling two 50 ms speech windows so coarse pass sees only 1450 ms.
+        val pauseStart = rate * 1005 / 1000
+        val pauseEnd = rate * 2535 / 1000
+        writeTone(pcm, 0, pauseStart, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        writeTone(pcm, pauseEnd, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+
+        val cuts = SilenceDetector.findSilenceCuts(
+            stream = ByteArrayInputStream(pcm),
+            range = AudioRange(0, totalFrames.toLong()),
+            sampleRate = rate,
+            minSilenceMillis = 1500,
+            edgePaddingMillis = 150,
+            readSlice = sliceReader(pcm, baseFrame = 0L),
+        )
+
+        assertThat(cuts).hasSize(1)
+        val toleranceFrames = rate * 2L / 1000L
+        assertThat(cuts[0].start).isWithin(toleranceFrames).of(pauseStart.toLong())
+        assertThat(cuts[0].endExclusive).isWithin(toleranceFrames).of(pauseEnd.toLong())
+    }
+
+    @Test
+    fun findSilenceCutsHandlesDigitalPauseWithPlayerFadeRamps() {
+        val rate = 48_000
+        val totalFrames = rate * 5
+        val pcm = ByteArray(totalFrames * 2)
+        val fadeFrames = rate * 20 / 1000 // 20 ms AudioFlinger-style fade-out/fade-in
+        val pauseStart = rate * 1500 / 1000
+        val pauseEnd = rate * 3500 / 1000
+
+        writeTone(pcm, 0, pauseStart, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        // Linear fade-out over [pauseStart - fadeFrames, pauseStart)
+        for (i in 0 until fadeFrames) {
+            val frame = pauseStart - fadeFrames + i
+            val scale = (fadeFrames - i).toDouble() / fadeFrames
+            val s = (decodePcm16Sample(pcm, frame * 2) * scale).toInt()
+            encodePcm16Sample(pcm, frame * 2, s)
+        }
+        writeTone(pcm, pauseEnd, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        // Linear fade-in over [pauseEnd, pauseEnd + fadeFrames)
+        for (i in 0 until fadeFrames) {
+            val frame = pauseEnd + i
+            val scale = (i + 1).toDouble() / fadeFrames
+            val s = (decodePcm16Sample(pcm, frame * 2) * scale).toInt()
+            encodePcm16Sample(pcm, frame * 2, s)
+        }
+
+        val cuts = SilenceDetector.findSilenceCuts(
+            stream = ByteArrayInputStream(pcm),
+            range = AudioRange(0, totalFrames.toLong()),
+            sampleRate = rate,
+            minSilenceMillis = 1500,
+            edgePaddingMillis = 150,
+            readSlice = sliceReader(pcm, baseFrame = 0L),
+        )
+
+        assertThat(cuts).hasSize(1)
+        // Cut removes all digital zeros and lands inside the quietest bottom tail of the 20 ms ramps.
+        assertThat(cuts[0].start).isAtLeast((pauseStart - fadeFrames).toLong())
+        assertThat(cuts[0].start).isAtMost(pauseStart.toLong())
+        assertThat(cuts[0].endExclusive).isAtLeast(pauseEnd.toLong())
+        assertThat(cuts[0].endExclusive).isAtMost((pauseEnd + fadeFrames).toLong())
     }
 
     @Test
@@ -170,22 +286,27 @@ class SilenceDetectorTest {
     }
 
     @Test
-    fun findSilenceCutsFindsPauseAboveNonZeroBackground() {
-        val totalFrames = 6000
+    fun findSilenceCutsFindsPauseAboveNonZeroBackgroundWithPreservedPadding() {
+        val rate = 48_000
+        val totalFrames = rate * 6
         val pcm = ByteArray(totalFrames * 2)
-        writeTone(pcm, 0, totalFrames, rms = 0.05)
-        writeTone(pcm, 0, 2000, rms = 0.20)
-        writeTone(pcm, 4000, totalFrames, rms = 0.20)
+        writeTone(pcm, 0, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.05)
+        writeTone(pcm, 0, rate * 2, sampleRate = rate, freqHz = 220.0, rms = 0.20)
+        writeTone(pcm, rate * 4, totalFrames, sampleRate = rate, freqHz = 220.0, rms = 0.20)
 
         val cuts = SilenceDetector.findSilenceCuts(
-            ByteArrayInputStream(pcm),
-            AudioRange(0, totalFrames.toLong()),
-            sampleRate,
+            stream = ByteArrayInputStream(pcm),
+            range = AudioRange(0, totalFrames.toLong()),
+            sampleRate = rate,
+            minSilenceMillis = 1500,
+            edgePaddingMillis = 150,
+            readSlice = sliceReader(pcm, baseFrame = 0L),
         )
 
         assertThat(cuts.size).isEqualTo(1)
-        assertThat(cuts[0].start).isWithin(50L).of(2150L)
-        assertThat(cuts[0].endExclusive).isWithin(50L).of(3850L)
+        val toleranceFrames = rate * 5L / 1000L
+        assertThat(cuts[0].start).isWithin(toleranceFrames).of(rate * 2150L / 1000L)
+        assertThat(cuts[0].endExclusive).isWithin(toleranceFrames).of(rate * 3850L / 1000L)
     }
 
     @Test
@@ -214,16 +335,31 @@ class SilenceDetectorTest {
         }
     }
 
+    private fun sliceReader(pcm: ByteArray, baseFrame: Long): (AudioRange) -> ByteArray {
+        return { slice ->
+            val from = ((slice.start - baseFrame) * 2L).toInt()
+            val to = ((slice.endExclusive - baseFrame) * 2L).toInt()
+            pcm.copyOfRange(from, to)
+        }
+    }
+
     private fun createTonePcm(totalFrames: Int, soundStart: Int, soundEnd: Int): ByteArray {
         val pcm = ByteArray(totalFrames * 2)
         writeTone(pcm, soundStart, soundEnd)
         return pcm
     }
 
-    private fun writeTone(pcm: ByteArray, start: Int, end: Int, rms: Double? = null) {
+    private fun writeTone(
+        pcm: ByteArray,
+        start: Int,
+        end: Int,
+        rms: Double? = null,
+        sampleRate: Int = this.sampleRate,
+        freqHz: Double = 10.0,
+    ) {
         val amplitude = rms?.let { it * 32768 * sqrt(2.0) } ?: 16000.0
         for (i in start until end) {
-            val sample = (sin(2 * PI * 10 * i / sampleRate) * amplitude).toInt()
+            val sample = (sin(2 * PI * freqHz * i / sampleRate) * amplitude).toInt()
             pcm[i * 2] = (sample and 0xFF).toByte()
             pcm[i * 2 + 1] = (sample shr 8).toByte()
         }

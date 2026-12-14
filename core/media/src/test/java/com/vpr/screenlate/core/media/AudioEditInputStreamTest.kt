@@ -77,4 +77,54 @@ class AudioEditInputStreamTest {
         val frames = (0 until 6).map { i -> output[i * 2].toInt() }
         assertThat(frames).containsExactly(10, 13, 14, 15, 18, 19).inOrder()
     }
+
+    @Test
+    fun splicedSingleByteAndOddReadsMatchBulkReadExactly() {
+        val rate = 48_000
+        val totalFrames = rate / 2 // 24,000 frames (500 ms)
+        val raw = ByteArray(totalFrames * 2)
+        for (i in 0 until totalFrames) {
+            val value = if (i < 10_000) 8000 else -8000
+            encodePcm16Sample(raw, i * 2, value)
+        }
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(10_000L, 14_000L)))
+        val plan = AudioSplicePlan.resolve(edit, rate, readSlice = { slice ->
+            raw.copyOfRange((slice.start * 2L).toInt(), (slice.endExclusive * 2L).toInt())
+        })
+        assertThat(plan.seams[0].fadeFrames).isGreaterThan(0)
+
+        val bulk = AudioEditInputStream(ByteArrayInputStream(raw), edit, plan).use { it.readBytes() }
+        assertThat(bulk.size).isEqualTo((plan.outputFrames * 2L).toInt())
+
+        val oddChunk = ByteArray(bulk.size)
+        AudioEditInputStream(ByteArrayInputStream(raw), edit, plan).use { input ->
+            var offset = 0
+            while (offset < oddChunk.size) {
+                val n = input.read(oddChunk, offset, minOf(17, oddChunk.size - offset))
+                assertThat(n).isGreaterThan(0)
+                offset += n
+            }
+            assertThat(input.read()).isEqualTo(-1)
+        }
+        assertThat(oddChunk).isEqualTo(bulk)
+
+        val singleByte = AudioEditInputStream(ByteArrayInputStream(raw), edit, plan).use { input ->
+            generateSequence { input.read().takeIf { it >= 0 }?.toByte() }.toList().toByteArray()
+        }
+        assertThat(singleByte).isEqualTo(bulk)
+    }
+
+    @Test(expected = EOFException::class)
+    fun truncatedSpliceHeadThrowsEofException() {
+        val rate = 48_000
+        val totalFrames = 24_000
+        val raw = ByteArray(totalFrames * 2)
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(10_000L, 14_000L)))
+        val plan = AudioSplicePlan.resolve(edit, rate, readSlice = { slice ->
+            raw.copyOfRange((slice.start * 2L).toInt(), (slice.endExclusive * 2L).toInt())
+        })
+        // Truncate inside the second kept segment's seam head.
+        val truncated = raw.copyOf(14_100 * 2)
+        AudioEditInputStream(ByteArrayInputStream(truncated), edit, plan).use { it.readBytes() }
+    }
 }

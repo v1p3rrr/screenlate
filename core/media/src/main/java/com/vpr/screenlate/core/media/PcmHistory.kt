@@ -184,6 +184,36 @@ internal class PcmHistory(
         }
 
         @Synchronized
+        fun openStream(subRange: AudioRange): InputStream {
+            check(!released)
+            require(subRange.frames > 0 && range.intersect(subRange) == subRange) {
+                "Sub-range $subRange is outside snapshot range $range"
+            }
+            if (subRange == range) return openStream()
+            val subParts = buildList {
+                for (part in parts) {
+                    val partStart = part.chunk.start + part.offset / FRAME_BYTES
+                    val partEnd = partStart + part.bytes / FRAME_BYTES
+                    val overlap = AudioRange(partStart, partEnd).intersect(subRange) ?: continue
+                    val subOffset = part.offset + (overlap.start - partStart) * FRAME_BYTES
+                    add(Part(part.chunk, subOffset, overlap.frames * FRAME_BYTES))
+                }
+            }
+            pin(subParts)
+            return ChunkInput(subParts) { unpin(subParts) }
+        }
+
+        fun readBytes(subRange: AudioRange, checkActive: () -> Unit = {}): ByteArray {
+            val byteCount = Math.multiplyExact(subRange.frames, FRAME_BYTES.toLong())
+            require(byteCount <= Int.MAX_VALUE) { "Slice too large: $byteCount bytes" }
+            val result = ByteArray(byteCount.toInt())
+            openStream(subRange).use { stream ->
+                stream.readPcm16(result, result.size, checkActive)
+            }
+            return result
+        }
+
+        @Synchronized
         override fun close() {
             if (!released) {
                 released = true

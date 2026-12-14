@@ -68,6 +68,41 @@ class AudioExporterDeviceTest {
     }
 
     @Test
+    fun decodedSplicedCutExportPreservesDurationAndSeamlessTone() {
+        val sourceFrames = rate * 3
+        val source = ByteArray(sourceFrames * 2)
+        val cutStart = rate
+        val cutEnd = rate * 2
+        val ramp = rate * 20 / 1000
+        for (frame in 0 until cutStart) {
+            val scale = if (frame >= cutStart - ramp) (cutStart - frame).toDouble() / ramp else 1.0
+            val value = (sin(2 * PI * 220 * frame / rate) * 12_000 * scale).toInt()
+            encodePcm16Sample(source, frame * 2, value)
+        }
+        for (frame in cutEnd until sourceFrames) {
+            val offset = frame - cutEnd
+            val scale = if (offset < ramp) (offset + 1).toDouble() / ramp else 1.0
+            val value = (-sin(2 * PI * 220 * frame / rate) * 12_000 * scale).toInt()
+            encodePcm16Sample(source, frame * 2, value)
+        }
+        val edit = AudioEdit(AudioRange(0, sourceFrames.toLong()), listOf(AudioRange(cutStart.toLong(), cutEnd.toLong())))
+        val plan = AudioSplicePlan.resolve(edit, rate, readSlice = { slice ->
+            source.copyOfRange((slice.start * 2L).toInt(), (slice.endExclusive * 2L).toInt())
+        })
+        val file = File.createTempFile("codec-splice-", ".opus", context.cacheDir)
+        try {
+            AudioEditInputStream(ByteArrayInputStream(source), edit, plan).use {
+                AudioExporter.exportOpus(it, edit, rate, file, outputFrames = plan.outputFrames)
+            }
+            val decoded = decode(file)
+            assertThat(abs(decoded.size - plan.outputFrames.toInt())).isAtMost(960)
+            // Verify 220 Hz tone stays present right across the spliced boundary (~1.0 s mark).
+            assertThat(amplitude(decoded, cutStart - 2400, 4800, 220)).isGreaterThan(0.15)
+            Log.i("AudioExporterDeviceTest", "spliced decoded frames=${decoded.size} expected=${plan.outputFrames} shift=${plan.seams[0].shiftFrames}")
+        } finally { file.delete() }
+    }
+
+    @Test
     fun decodedSpeedClipsScaleDurationAndPreserveTone() {
         val sourceFrames = rate * 2 // 2 seconds @ 48 kHz
         val source = ByteArray(sourceFrames * 2)
