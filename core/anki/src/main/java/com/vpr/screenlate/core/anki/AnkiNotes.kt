@@ -89,6 +89,10 @@ class AnkiNotes @Inject constructor(
 
     suspend fun settings(language: Language): AnkiSettings = settingsRepository.current(language)
 
+    suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
+        settingsRepository.update(language) { it.copy(screenshotByDefault = enabled) }
+    }
+
     suspend fun freezeTarget(language: Language): NoteTarget = NoteTarget(language, settings(language).effective())
 
     fun cachedTarget(language: Language): NoteTarget? = settingsRepository.cachedSettings(language)

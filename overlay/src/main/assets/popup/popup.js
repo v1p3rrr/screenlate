@@ -117,6 +117,9 @@ const Popup = (() => {
         nadeshiko: '<svg viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="12" cy="6" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="17.7" cy="10.1" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="8.5" cy="17" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.3" cy="10.1" r="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
         immersionKit: '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M11 6.5C6.5 6.5 3.5 10 3.5 14.5C3.5 18.5 7 21.5 11.5 21.5C16 21.5 19.5 18.5 19.5 14.5C19.5 10.5 16.5 6.5 11.5 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.5 6.5C11 4.5 11.5 3 13 2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M12.5 5C15.5 4 19 6 20 9.5C20.5 12 18.5 14 16.5 13.5C14.5 13 13 10 12.5 5Z" fill="currentColor"/><circle cx="8" cy="12" r="0.9" fill="currentColor"/><circle cx="7" cy="14" r="0.9" fill="currentColor"/><circle cx="9" cy="14.5" r="0.9" fill="currentColor"/></svg>',
         chevron: '<svg class="dictionary-chevron" viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4.5 6l3.5 4 3.5-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        picture: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 16l-5-5-5 5-2-2-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        waveform: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h1.5M8 8v8M12 5v14M16 8v8M18.5 12H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+        check: '<svg class="add-menu-check" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     };
 
     const history = [];
@@ -781,16 +784,30 @@ const Popup = (() => {
                 if (preparedRequest !== null) ScreenlateBridge.onDismissPreparedNote(preparedRequest);
                 preparedRequest = null;
             };
-            const attachmentMenu = items => {
+            const openAddMenu = (state, hasPicture, hasAudio) => {
                 closeMenu();
                 preparedRequest = prepareNote();
                 const request = preparedRequest;
-                showMenu(add, items.map(item => ({ ...item, action: () => {
+                const commit = (withScreenshot, force, withAudio) => {
                     if (preparedRequest !== request) return;
-                    item.action();
+                    addNote(withScreenshot, force, withAudio);
+                };
+                const openInAnki = () => {
+                    if (preparedRequest !== request) return;
+                    ScreenlateBridge.onOpenNote(index);
                     dismissPrepared();
-                } })), dismissPrepared);
-                menu.dataset.noteRequest = preparedRequest;
+                };
+                showAddMenu(add, {
+                    request,
+                    state,
+                    hasPicture,
+                    hasAudio,
+                    initialPicture: defaultScreenshot(),
+                    initialAudio: Boolean(noteConfig.editorByDefault),
+                    onCommit: commit,
+                    onOpenInAnki: openInAnki,
+                    onDismiss: dismissPrepared,
+                });
             };
             const addNote = (withScreenshot, force, withAudio) => {
                 if (current && current.noteWait) { ScreenlateBridge.onNoteWaiting(); return; }
@@ -806,65 +823,20 @@ const Popup = (() => {
                 const screenshotByDefault = defaultScreenshot();
                 const hasAudio = Boolean(noteConfig.sentenceAudioEligible);
                 const hasPicture = screenshotAvailable();
-                const alternatePicture = (plain, withPicture, withoutPicture) => ({
-                    label: labelOf(hasPicture ? (screenshotByDefault ? withoutPicture : withPicture) : plain),
-                    action: () => addNote(hasPicture && !screenshotByDefault, false),
-                });
-                const attachmentChoices = (plain, picture, audio, both, force) => [
-                    { label: labelOf(plain), action: () => addNote(false, force, false) },
-                    ...(hasPicture ? [{ label: labelOf(picture), action: () => addNote(true, force, false) }] : []),
-                    { label: labelOf(audio), action: () => addNote(false, force, true) },
-                    ...(hasPicture ? [{ label: labelOf(both), action: () => addNote(true, force, true) }] : []),
-                ];
-                const addChoices = () => attachmentChoices('addWithoutAudio', 'addWithPicture', 'addWithAudio', 'addWithPictureAndAudio', false);
-                const forceChoices = () => hasAudio
-                    ? attachmentChoices('addAnyway', 'addAnywayWithPicture', 'addAnywayWithAudio', 'addAnywayWithPictureAndAudio', true)
-                    : [
-                        { label: labelOf('addAnyway'), action: () => addNote(false, true) },
-                        ...(hasPicture ? [{ label: labelOf('addAnywayWithPicture'), action: () => addNote(true, true) }] : []),
-                    ];
                 if (state === 'added' || state === 'open') {
-                    if (!held) {
-                        ScreenlateBridge.onOpenNote(index);
-                    } else {
-                        attachmentMenu(forceChoices());
-                    }
+                    if (!held) ScreenlateBridge.onOpenNote(index);
+                    else openAddMenu(state, hasPicture, hasAudio);
                     return;
                 }
-                if (state === 'duplicate_new') {
-                    if (!held) {
-                        addNote(screenshotByDefault, false);
-                    } else {
-                        const items = [
-                            { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
-                            ...(hasAudio ? addChoices() : [alternatePicture('addNote', 'addWithPicture', 'addWithoutPicture')]),
-                        ];
-                        attachmentMenu(items);
-                    }
+                if (state === 'duplicate_new' || state === 'duplicate_overwrite') {
+                    if (!held) addNote(screenshotByDefault, false);
+                    else openAddMenu(state, hasPicture, hasAudio);
                     return;
                 }
-                if (state === 'duplicate_overwrite') {
-                    if (!held) {
-                        addNote(screenshotByDefault, false);
-                    } else {
-                        const items = [
-                            { label: labelOf('openInAnki'), action: () => ScreenlateBridge.onOpenNote(index) },
-                            ...(hasAudio ? attachmentChoices('updateNote', 'updateWithPicture', 'updateWithAudio', 'updateWithPictureAndAudio', false)
-                                : [alternatePicture('updateNote', 'updateWithPicture', 'updateWithoutPicture')]),
-                            ...forceChoices(),
-                        ];
-                        attachmentMenu(items);
-                    }
-                    return;
-                }
-                if (!hasAudio) {
-                    addNote(hasPicture && (screenshotByDefault !== held), false);
-                    return;
-                }
-                if (!held) {
+                if (!held || (!hasPicture && !hasAudio)) {
                     addNote(screenshotByDefault, false);
                 } else {
-                    attachmentMenu(addChoices());
+                    openAddMenu(state || '', hasPicture, hasAudio);
                 }
             });
             container.append(add);
@@ -899,6 +871,15 @@ const Popup = (() => {
 
     // region Menu
 
+    function positionMenu(anchor) {
+        const rect = anchor.getBoundingClientRect();
+        const height = menu.offsetHeight;
+        const width = menu.offsetWidth;
+        const below = rect.bottom + 4 + height <= window.innerHeight;
+        menu.style.top = `${Math.max(4, below ? rect.bottom + 4 : rect.top - 4 - height)}px`;
+        menu.style.left = `${Math.max(4, Math.min(rect.right - width, window.innerWidth - width - 4))}px`;
+    }
+
     /** A small menu under (or above) [anchor]; items: [{ label, detail?, action?, disabled? }]. */
     function showMenu(anchor, items, onDismiss = null) {
         closeMenu();
@@ -920,12 +901,123 @@ const Popup = (() => {
             menu.append(row);
         }
         document.body.append(menu);
-        const rect = anchor.getBoundingClientRect();
-        const height = menu.offsetHeight;
-        const width = menu.offsetWidth;
-        const below = rect.bottom + 4 + height <= window.innerHeight;
-        menu.style.top = `${Math.max(4, below ? rect.bottom + 4 : rect.top - 4 - height)}px`;
-        menu.style.left = `${Math.max(4, Math.min(rect.right - width, window.innerWidth - width - 4))}px`;
+        positionMenu(anchor);
+    }
+
+    /** Variant C attachment menu for holding ➕: one-off toggle chips, explicit Save as default, and action buttons. */
+    function showAddMenu(anchor, options) {
+        closeMenu();
+        menu = element('div', 'menu add-menu');
+        menu.dataset.noteRequest = options.request;
+        menuDismiss = options.onDismiss;
+
+        let pic = Boolean(options.initialPicture);
+        let audio = Boolean(options.initialAudio);
+        let savedPic = pic;
+        let savedAudio = audio;
+
+        if (options.hasPicture || options.hasAudio) {
+            const header = element('div', 'add-menu-header');
+            const chips = element('div', 'add-menu-chips');
+            const makeChip = (kind, icon, labelText, initial, onToggle) => {
+                const chip = element('button', 'add-menu-chip');
+                chip.type = 'button';
+                chip.dataset.attachment = kind;
+                chip.innerHTML = icon;
+                chip.append(element('span', 'add-menu-chip-label', labelText));
+                const checkWrap = element('span', 'add-menu-chip-check');
+                checkWrap.innerHTML = ICONS.check;
+                chip.append(checkWrap);
+                const sync = active => {
+                    chip.classList.toggle('active', active);
+                    chip.setAttribute('aria-pressed', String(active));
+                };
+                sync(initial);
+                chip.addEventListener('click', event => {
+                    event.stopPropagation();
+                    const next = onToggle();
+                    sync(next);
+                    syncDefaultButton();
+                });
+                return chip;
+            };
+            const saveDefault = element('button', 'add-menu-default', labelOf('saveAsDefault'));
+            saveDefault.type = 'button';
+            const syncDefaultButton = () => {
+                const changed = (options.hasPicture && pic !== savedPic) || (options.hasAudio && audio !== savedAudio);
+                saveDefault.disabled = !changed;
+                saveDefault.classList.toggle('changed', changed);
+            };
+            if (options.hasPicture) {
+                chips.append(makeChip('picture', ICONS.picture, labelOf('attachPicture'), pic, () => {
+                    pic = !pic;
+                    return pic;
+                }));
+            }
+            if (options.hasAudio) {
+                chips.append(makeChip('audio', ICONS.waveform, labelOf('attachAudio'), audio, () => {
+                    audio = !audio;
+                    return audio;
+                }));
+            }
+            saveDefault.addEventListener('click', event => {
+                event.stopPropagation();
+                if (saveDefault.disabled) return;
+                const nextPic = options.hasPicture ? (pic ? 1 : 0) : -1;
+                const nextAudio = options.hasAudio ? (audio ? 1 : 0) : -1;
+                if (options.hasPicture) {
+                    savedPic = pic;
+                    noteConfig.screenshotByDefault = pic;
+                }
+                if (options.hasAudio) {
+                    savedAudio = audio;
+                    noteConfig.editorByDefault = audio;
+                }
+                syncDefaultButton();
+                refreshAddButtonLabels();
+                if (ScreenlateBridge.onSaveNoteDefaults) {
+                    ScreenlateBridge.onSaveNoteDefaults(nextPic, nextAudio);
+                }
+            });
+            syncDefaultButton();
+            header.append(chips, saveDefault);
+            menu.append(header, element('div', 'add-menu-divider'));
+        }
+
+        const commitSelected = force => options.onCommit(
+            options.hasPicture && pic,
+            force,
+            options.hasAudio ? audio : undefined,
+        );
+        const menuActions = [];
+        if (options.state === 'added' || options.state === 'open') {
+            menuActions.push({ label: labelOf('addAnyway'), primary: true, action: () => commitSelected(true) });
+        } else if (options.state === 'duplicate_new') {
+            menuActions.push({ label: labelOf('addNoteAction'), primary: true, action: () => commitSelected(false) });
+            menuActions.push({ label: labelOf('openInAnki'), action: options.onOpenInAnki });
+        } else if (options.state === 'duplicate_overwrite') {
+            menuActions.push({ label: labelOf('updateNoteAction'), primary: true, action: () => commitSelected(false) });
+            menuActions.push({ label: labelOf('addAsNew'), action: () => commitSelected(true) });
+            menuActions.push({ label: labelOf('openInAnki'), action: options.onOpenInAnki });
+        } else {
+            menuActions.push({ label: labelOf('addNoteAction'), primary: true, action: () => commitSelected(false) });
+        }
+
+        const actionsContainer = element('div', 'add-menu-actions');
+        for (const item of menuActions) {
+            const row = element('button', item.primary ? 'menu-item add-menu-primary' : 'menu-item');
+            row.type = 'button';
+            row.append(element('span', 'menu-label', item.label));
+            row.addEventListener('click', event => {
+                event.stopPropagation();
+                closeMenu(true);
+                item.action();
+            });
+            actionsContainer.append(row);
+        }
+        menu.append(actionsContainer);
+        document.body.append(menu);
+        positionMenu(anchor);
     }
 
     function closeMenu(chosen = false) {
@@ -2020,6 +2112,17 @@ const Popup = (() => {
      * which also order transcriptions: { markers: [name], frequencyModes: { dictionary: 'rank-based' |
      * 'occurrence-based' }, regions: [{ id, codes: [code] }] }.
      */
+    function refreshAddButtonLabels() {
+        const buttons = document.querySelectorAll('.action-add');
+        for (let i = 0; i < buttons.length; i++) {
+            const button = buttons[i];
+            const icon = button.dataset.icon || 'add';
+            if (icon === 'add' || icon === 'openAdd') {
+                button.setAttribute('aria-label', labelOf(defaultScreenshot() ? 'addNoteScreenshot' : 'addNote'));
+            }
+        }
+    }
+
     function setNoteConfig(config) {
         const prevSort = (noteConfig && noteConfig.sortFrequencyMode) || '';
         noteConfig = config || { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false };
@@ -2030,14 +2133,7 @@ const Popup = (() => {
             setNoteStates(states);
             return;
         }
-        const buttons = document.querySelectorAll('.action-add');
-        for (let i = 0; i < buttons.length; i++) {
-            const button = buttons[i];
-            const icon = button.dataset.icon || 'add';
-            if (icon === 'add' || icon === 'openAdd') {
-                button.setAttribute('aria-label', labelOf(defaultScreenshot() ? 'addNoteScreenshot' : 'addNote'));
-            }
-        }
+        refreshAddButtonLabels();
     }
 
     /** Values of [markers] for every entry in the current view, for the duplicate check. */

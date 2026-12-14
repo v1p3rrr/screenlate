@@ -975,6 +975,137 @@ button.dictionary-name {
     overflow-wrap: anywhere;
 }
 
+.add-menu {
+    min-width: 196px;
+    padding: 0;
+}
+
+.add-menu-header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 14px 10px;
+}
+
+.add-menu-chips {
+    display: flex;
+    flex-wrap: wrap;
+    margin: -3px;
+}
+
+.add-menu-chip {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    margin: 3px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    border: none;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    background: var(--tag-bg);
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.86em;
+    opacity: 0.78;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.add-menu-chip.active {
+    background: var(--frequency-bg);
+    color: var(--frequency-fg);
+    font-weight: 500;
+    opacity: 1;
+}
+
+:root[data-theme="eink"] .add-menu-chip {
+    border: 1px solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
+    opacity: 1;
+}
+
+:root[data-theme="eink"] .add-menu-chip.active {
+    background: var(--fg);
+    color: var(--bg);
+}
+
+.add-menu-chip > svg {
+    flex: none;
+    width: 15px;
+    height: 15px;
+    margin-inline-end: 6px;
+}
+
+.add-menu-chip-check {
+    display: none;
+    align-items: center;
+    margin-inline-start: 5px;
+}
+
+.add-menu-chip.active .add-menu-chip-check {
+    display: inline-flex;
+}
+
+.add-menu-default {
+    margin-top: 8px;
+    padding: 5px 10px;
+    border: 1px solid var(--divider);
+    border-radius: 6px;
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.8em;
+    text-align: center;
+    cursor: default;
+    opacity: 0.6;
+}
+
+.add-menu-default.changed {
+    border-color: var(--accent);
+    background: transparent;
+    color: var(--accent);
+    font-weight: 500;
+    opacity: 1;
+    cursor: pointer;
+}
+
+.add-menu-default.changed:active {
+    background: var(--chip-bg);
+}
+
+:root[data-theme="eink"] .add-menu-default {
+    border-color: var(--fg);
+    color: var(--fg);
+}
+
+:root[data-theme="eink"] .add-menu-default.changed {
+    border-color: var(--fg);
+    color: var(--fg);
+}
+
+.add-menu-divider {
+    height: 1px;
+    background: var(--divider);
+}
+
+.add-menu-actions {
+    padding: 4px 0;
+}
+
+.add-menu-primary .menu-label {
+    font-weight: var(--bold-weight);
+    color: var(--accent);
+}
+
+:root[data-theme="eink"] .add-menu-primary .menu-label {
+    color: var(--fg);
+}
+
 /* Panel for a tapped inflection or pitch accent */
 
 .info {

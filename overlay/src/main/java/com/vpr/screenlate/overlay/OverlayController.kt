@@ -78,6 +78,12 @@ import com.vpr.screenlate.dictionary.api.model.LookupResult
 import com.vpr.screenlate.dictionary.api.settings.LookupSettings
 import com.vpr.screenlate.overlay.anki.NoteContext
 import com.vpr.screenlate.overlay.anki.NoteSource
+import com.vpr.screenlate.core.common.network.GoogleDomains
+import com.vpr.screenlate.overlay.anki.ClipboardImageResult
+import com.vpr.screenlate.overlay.anki.ImagePickerCoordinator
+import com.vpr.screenlate.overlay.anki.NoteImage
+import com.vpr.screenlate.overlay.anki.NoteImageHost
+import com.vpr.screenlate.overlay.anki.NoteImageSources
 import com.vpr.screenlate.overlay.anki.PhotoNoteImage
 import com.vpr.screenlate.overlay.anki.PopupNotes
 import com.vpr.screenlate.overlay.anki.ScreenNoteImage
@@ -118,6 +124,7 @@ import com.vpr.screenlate.overlay.ui.CropEditor
 import com.vpr.screenlate.overlay.ui.CropFocus
 import com.vpr.screenlate.overlay.ui.DiagnosticsHud
 import com.vpr.screenlate.overlay.ui.FlagCodes
+import com.vpr.screenlate.overlay.ui.FloatingCaptureBar
 import com.vpr.screenlate.overlay.ui.Flags
 import com.vpr.screenlate.overlay.ui.DockPlacement
 import com.vpr.screenlate.overlay.ui.LayerView
@@ -290,6 +297,90 @@ class OverlayController(
         )
     }
 
+    private val floatingCaptureBar = FloatingCaptureBar(service, windowManager)
+    private var deferredCaptureActive = false
+
+    private val noteImageHost = object : NoteImageHost {
+        override fun setDeferredCaptureActive(active: Boolean) {
+            if (deferredCaptureActive == active) return
+            deferredCaptureActive = active
+            if (active) {
+                bubbleMenu.dismiss()
+                layerView.clearAll()
+                bubbleView.showCenterDot = false
+                setBubbleVisible(false)
+                popup.setConcealedForDeferred(true)
+            } else {
+                floatingCaptureBar.dismiss()
+                if (!popup.isAudioEditorActive) {
+                    popup.hide()
+                }
+                popup.setConcealedForDeferred(false)
+                if (shouldShowBubble()) {
+                    setBubbleVisible(!popup.isAudioEditorActive)
+                } else if (attached) {
+                    detachOverlay(stopRecording = !settings.bubbleVisible)
+                }
+            }
+        }
+
+        override fun openImageSearch(word: String, language: Language) {
+            val domain = GoogleDomains.domain(language)
+            val langCode = language.code
+            val hl = if (domain == "www.google.com" && langCode.isNotEmpty() && langCode != "en") {
+                "&hl=${android.net.Uri.encode(langCode)}"
+            } else {
+                ""
+            }
+            val url = "https://$domain/search?q=${android.net.Uri.encode(word)}&tbm=isch$hl"
+            runCatching {
+                service.startActivity(
+                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+            }.onFailure { Log.w(TAG, "Opening Google Images failed", it.redacted()) }
+        }
+
+        override suspend fun awaitFloatingBarAction(word: String, hasOriginal: Boolean): FloatingCaptureBar.Action =
+            floatingCaptureBar.awaitAction(word, hasOriginal, dark = isDarkTheme(), eInk = eInk)
+
+        override suspend fun captureDeferredScreen(): NoteImage? {
+            floatingCaptureBar.concealForCapture()
+            val screen = screenBounds()
+            val centerX = (screen.left + screen.width / 2f).roundToInt()
+            val centerY = (screen.top + screen.height / 2f).roundToInt()
+            return try {
+                val captured = capturer.capture(centerX, centerY, settings.multiWindowCapture) { displayCapture ->
+                    setOverlaysAlpha(0f)
+                    try {
+                        delay(HIDE_FRAME_MS)
+                        displayCapture()
+                    } finally {
+                        setOverlaysAlpha(1f)
+                    }
+                }
+                floatingCaptureBar.dismiss()
+                ScreenNoteImage(SharedScreenshot(captured))
+            } catch (_: CaptureException.SecureWindow) {
+                Toast.makeText(service, R.string.overlay_error_secure, Toast.LENGTH_SHORT).show()
+                null
+            } catch (e: CaptureException) {
+                Log.w(TAG, "Deferred screen capture failed", e.redacted())
+                Toast.makeText(service, R.string.overlay_error_capture, Toast.LENGTH_SHORT).show()
+                null
+            }
+        }
+
+        override suspend fun pickFromGallery(): NoteImage? = ImagePickerCoordinator.pickImage(service)
+
+        override suspend fun readFromClipboard(): ClipboardImageResult =
+            NoteImageSources.readClipboardImage(service, windowManager)
+
+        override fun dismissFloatingBar() {
+            floatingCaptureBar.dismiss()
+        }
+    }
+
     private val popupNotes = PopupNotes(
         context = service,
         scope = scope,
@@ -301,10 +392,11 @@ class OverlayController(
         player = anki.player,
         lookup = lookup,
         language = { language },
-        isShowing = { popup.isShowing && !popup.isAudioEditorActive },
+        isShowing = { popup.isShowing && !popup.isAudioEditorActive && !deferredCaptureActive },
         noteSource = ::noteSource,
         translation = translation,
         cropEditor = CropEditor(service, windowManager),
+        imageHost = noteImageHost,
         cropAreaSettings = anki.cropAreaSettings,
         audioEditor = audioEditorController,
         recordingSettings = recordingSettings,
@@ -512,8 +604,16 @@ class OverlayController(
         val screen = screenBounds()
         val resized = screen != lastScreen
         lastScreen = screen
+        if (deferredCaptureActive) {
+            if (resized) {
+                floatingCaptureBar.reclamp()
+                if (popup.isAudioEditorActive) popup.relayout(usableBounds(), MAX_POPUP_DP * density)
+            }
+            return
+        }
         if (!attached) return
         if (resized && popupNotes.retainsContext) {
+            floatingCaptureBar.reclamp()
             popup.relayout(usableBounds(), MAX_POPUP_DP * density)
             val (cx, cy) = bubbleCenter()
             moveBubbleTo(cx.coerceIn(screen.left + bubbleSize / 2f, screen.right - bubbleSize / 2f),
@@ -549,7 +649,8 @@ class OverlayController(
         )
     }
 
-    private fun shouldShowBubble(): Boolean = settings.bubbleVisible && foregroundPackage !in settings.hiddenPackages
+    private fun shouldShowBubble(): Boolean =
+        settings.bubbleVisible && foregroundPackage !in settings.hiddenPackages
 
     /**
      * The dock glyph follows the switch at once, unless a photo is the source; the scan's language changes with the
@@ -608,10 +709,14 @@ class OverlayController(
         val size = (new.bubbleSizeDp * density).roundToInt()
         if (size != bubbleSize) resizeBubble(size)
         if (show && !attached) attachWindows()
-        if (!show && attached) {
+        if (!show && attached && (!deferredCaptureActive || !new.bubbleVisible)) {
             detachOverlay(stopRecording = !new.bubbleVisible)
         }
         if (!attached) return
+        if (deferredCaptureActive) {
+            setBubbleVisible(false)
+            return
+        }
         if (state == State.DOCKED && (previous.dockSide != new.dockSide || previous.dockPosition != new.dockPosition || !previous.bubbleVisible)) {
             placeDocked()
         }
@@ -1690,6 +1795,7 @@ class OverlayController(
      */
     private fun onLookupSource(source: LookupSource) {
         showGlyph()
+        if (deferredCaptureActive || popupNotes.retainsContext) return
         // Null while docked.
         val open = scanSource ?: return
         when (sourceChange(open, source)) {

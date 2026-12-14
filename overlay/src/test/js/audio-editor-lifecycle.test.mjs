@@ -175,3 +175,39 @@ test('oversized edit metadata stays editable instead of waiting for a dropped na
     page.document.querySelectorAll('#sl-dialog-actions button')[1]?.click();
     assert.equal(commands.at(-1).action, 'cancel');
 });
+
+test('collapsed audio editor pill can be dragged without expanding, and still expands on tap', () => {
+    const page = popupPage();
+    const editor = page.global('AudioEditor');
+    const commands = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: json => commands.push(JSON.parse(json)) };
+    editor.open({ operation: 'pill-drag', totalFrames: 480000, selection: [100000, 300000] });
+    page.document.getElementById('sl-action-collapse').click();
+    commands.length = 0;
+
+    const pill = page.document.getElementById('sl-editor-pill');
+    const pointer = (type, x, y) => {
+        const ev = new page.window.Event(type, { bubbles: true });
+        ev.pointerId = 1;
+        ev.clientX = x;
+        ev.clientY = y;
+        ev.screenX = x;
+        ev.screenY = y;
+        pill.dispatchEvent(ev);
+    };
+
+    pointer('pointerdown', 100, 100);
+    pointer('pointermove', 130, 145);
+    pointer('pointerup', 130, 145);
+    pill.click(); // browser click after drag must be suppressed
+
+    assert.equal(commands.some(c => c.action === 'drag' && c.dx === 30 && c.dy === 45), true);
+    assert.equal(commands.some(c => c.action === 'collapse' && c.collapsed === false), false);
+    assert.equal(editor.state.collapsed, true);
+
+    // Subsequent plain tap expands the pill
+    pill.click();
+    assert.equal(commands.at(-1).action, 'collapse');
+    assert.equal(commands.at(-1).collapsed, false);
+    assert.equal(editor.state.collapsed, false);
+});

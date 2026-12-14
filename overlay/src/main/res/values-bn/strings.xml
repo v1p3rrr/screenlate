@@ -213,4 +213,18 @@
     <string name="overlay_recording_start_failed">বাক্যের অডিও রেকর্ডিং শুরু করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="audio_editor_speed">প্লেব্যাকের গতি</string>
     <string name="audio_editor_cut_draft">কাটার অংশ: %1$d</string>
+    <string name="overlay_add_note_action">যোগ করুন</string>
+    <string name="overlay_update_note_action">নোট আপডেট করুন</string>
+    <string name="overlay_add_as_new">নতুন হিসেবে যোগ করুন</string>
+    <string name="overlay_attach_picture">ছবি</string>
+    <string name="overlay_attach_audio">অডিও</string>
+    <string name="overlay_save_as_default">ডিফল্ট হিসেবে সংরক্ষণ করুন</string>
+    <string name="crop_find_image">ছবি খুঁজুন</string>
+    <string name="crop_another_screen">অন্য স্ক্রিন</string>
+    <string name="crop_gallery">গ্যালারি</string>
+    <string name="crop_clipboard">ক্লিপবোর্ড</string>
+    <string name="deferred_capture_button">ক্যাপচার</string>
+    <string name="deferred_back_to_original">মূল স্ক্রিনশটে ফিরে যান</string>
+    <string name="anki_clipboard_no_image">ক্লিপবোর্ডে কোনো ছবি নেই।</string>
+    <string name="anki_clipboard_access_denied">ক্লিপবোর্ডে অ্যাক্সেস প্রত্যাখ্যাত হয়েছে।</string>
 </resources>

@@ -8,6 +8,12 @@ const labels = {
     copy: 'Copy',
     addNote: 'Add',
     addNoteScreenshot: 'Add with picture',
+    addNoteAction: 'Add',
+    updateNoteAction: 'Update note',
+    addAsNew: 'Add as new',
+    attachPicture: 'Picture',
+    attachAudio: 'Audio',
+    saveAsDefault: 'Save as default',
     openNote: 'Open note',
     openInAnki: 'Open in AnkiDroid',
     openApp: 'Open settings',
@@ -313,13 +319,15 @@ test('duplicate notes with NEW and OVERWRITE behavior show openAdd and openUpdat
     // Reset state after tap to test hold
     Popup.setNoteStates({ 0: 'duplicate_new', 1: 'duplicate_overwrite' });
 
-    // Holding duplicate_new opens menu with Open in AnkiDroid and Add with picture
+    // Holding duplicate_new opens Variant C menu with Picture chip, Save as default, Add, and Open in AnkiDroid
     hold(first);
-    const menu = page.document.querySelector('.menu');
+    const menu = page.document.querySelector('.menu.add-menu');
     assert.ok(menu);
+    assert.deepEqual(Array.from(menu.querySelectorAll('.add-menu-chip-label'), el => el.textContent), ['Picture']);
+    assert.equal(menu.querySelector('.add-menu-default').disabled, true);
     const items = Array.from(menu.querySelectorAll('.menu-label')).map(item => item.textContent);
-    assert.deepEqual(items, ['Open in AnkiDroid', 'Add with picture']);
-    menu.querySelectorAll('.menu-item')[0].click();
+    assert.deepEqual(items, ['Add', 'Open in AnkiDroid']);
+    menu.querySelectorAll('.menu-item')[1].click();
     assert.deepEqual(lastBridgeCall(), ['onOpenNote', 0]);
 
     // duplicate_overwrite shows openUpdate icon
@@ -333,17 +341,17 @@ test('duplicate notes with NEW and OVERWRITE behavior show openAdd and openUpdat
     // Reset state after tap to test hold
     Popup.setNoteStates({ 1: 'duplicate_overwrite' });
 
-    // Holding duplicate_overwrite opens menu with Open in AnkiDroid, Update with picture, Add anyway, Add anyway with picture
+    // Holding duplicate_overwrite opens Variant C menu with Update note, Add as new, Open in AnkiDroid
     hold(second);
-    const updateMenu = page.document.querySelector('.menu');
+    const updateMenu = page.document.querySelector('.menu.add-menu');
     assert.ok(updateMenu);
     const updateItems = Array.from(updateMenu.querySelectorAll('.menu-label')).map(item => item.textContent);
-    assert.deepEqual(updateItems, ['Open in AnkiDroid', 'Update with picture', 'Add anyway', 'Add anyway, with a picture']);
-    updateMenu.querySelectorAll('.menu-item')[0].click();
+    assert.deepEqual(updateItems, ['Update note', 'Add as new', 'Open in AnkiDroid']);
+    updateMenu.querySelectorAll('.menu-item')[2].click();
     assert.deepEqual(lastBridgeCall(), ['onOpenNote', 1]);
 });
 
-test('when screenshotByDefault is true, tap adds with picture and hold adds without picture', () => {
+test('when screenshotByDefault is true, tap adds with picture and hold opens Variant C menu with one-off toggles and Save as default', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
     Popup.setNoteConfig({ screenshotByDefault: true, markers: ['screenshot'] });
     Popup.render(state());
@@ -358,48 +366,57 @@ test('when screenshotByDefault is true, tap adds with picture and hold adds with
     assert.equal(lastBridgeCall()[3], true); // withScreenshot = true
     assert.equal(lastBridgeCall()[4], false); // force = false
 
-    // Fresh note: hold adds without picture
+    // Fresh note: hold opens menu (no silent toggle); toggling Picture chip off adds without picture one-off
     Popup.setNoteStates({ 0: null });
     hold(first);
+    const freshMenu = page.document.querySelector('.menu.add-menu');
+    assert.ok(freshMenu);
+    const picChip = freshMenu.querySelector('[data-attachment="picture"]');
+    const saveBtn = freshMenu.querySelector('.add-menu-default');
+    assert.equal(picChip.getAttribute('aria-pressed'), 'true');
+    assert.equal(saveBtn.disabled, true);
+    picChip.click();
+    assert.equal(picChip.getAttribute('aria-pressed'), 'false');
+    assert.equal(saveBtn.disabled, false);
+    freshMenu.querySelector('.menu-item').click();
     assert.equal(lastBridgeCall()[0], 'onAddNote');
     assert.equal(lastBridgeCall()[1], 0);
     assert.equal(lastBridgeCall()[3], false); // withScreenshot = false
     assert.equal(lastBridgeCall()[4], false); // force = false
 
-    // Duplicate NEW: tap adds with picture, hold opens menu with Add without picture
+    // Duplicate NEW: tap still adds with picture (default was not changed)
     Popup.setNoteStates({ 0: 'duplicate_new' });
     tap(first);
     assert.equal(lastBridgeCall()[0], 'onAddNote');
     assert.equal(lastBridgeCall()[3], true); // withScreenshot = true
 
+    // Duplicate NEW: hold opens menu, toggle off and save as default
     Popup.setNoteStates({ 0: 'duplicate_new' });
     hold(first);
-    const menu = page.document.querySelector('.menu');
+    const menu = page.document.querySelector('.menu.add-menu');
     assert.ok(menu);
-    const items = Array.from(menu.querySelectorAll('.menu-label')).map(item => item.textContent);
-    assert.deepEqual(items, ['Open in AnkiDroid', 'Add without picture']);
-    menu.querySelectorAll('.menu-item')[1].click(); // Add without picture
+    const dupPicChip = menu.querySelector('[data-attachment="picture"]');
+    const dupSave = menu.querySelector('.add-menu-default');
+    dupPicChip.click();
+    dupSave.click();
+    assert.deepEqual(page.calls.find(c => c[0] === 'onSaveNoteDefaults'), ['onSaveNoteDefaults', 0, -1]);
+    assert.equal(dupSave.disabled, true);
+    assert.equal(first.getAttribute('aria-label'), 'Add');
+    menu.querySelectorAll('.menu-item')[0].click(); // Add
     assert.equal(lastBridgeCall()[0], 'onAddNote');
     assert.equal(lastBridgeCall()[3], false); // withScreenshot = false
 
-    // Duplicate OVERWRITE: tap updates with picture, hold opens 4-item menu
-    Popup.setNoteStates({ 1: 'duplicate_overwrite' });
-    tap(second);
-    assert.equal(lastBridgeCall()[0], 'onAddNote');
-    assert.equal(lastBridgeCall()[1], 1);
-    assert.equal(lastBridgeCall()[3], true); // withScreenshot = true
-
+    // Duplicate OVERWRITE: hold opens menu with Update note, Add as new, Open in AnkiDroid
     Popup.setNoteStates({ 1: 'duplicate_overwrite' });
     hold(second);
-    const updateMenu = page.document.querySelector('.menu');
+    const updateMenu = page.document.querySelector('.menu.add-menu');
     assert.ok(updateMenu);
     const updateItems = Array.from(updateMenu.querySelectorAll('.menu-label')).map(item => item.textContent);
-    assert.deepEqual(updateItems, ['Open in AnkiDroid', 'Update without picture', 'Add anyway', 'Add anyway, with a picture']);
-    updateMenu.querySelectorAll('.menu-item')[1].click(); // Update without picture
+    assert.deepEqual(updateItems, ['Update note', 'Add as new', 'Open in AnkiDroid']);
+    updateMenu.querySelectorAll('.menu-item')[1].click(); // Add as new
     assert.equal(lastBridgeCall()[0], 'onAddNote');
-    assert.equal(lastBridgeCall()[1], 1);
-    assert.equal(lastBridgeCall()[3], false); // withScreenshot = false
-    assert.equal(lastBridgeCall()[4], false); // force = false
+    assert.equal(lastBridgeCall()[3], false);
+    assert.equal(lastBridgeCall()[4], true); // force = true
 
     // Clean up config
     Popup.setNoteConfig({ screenshotByDefault: false });
@@ -415,18 +432,21 @@ test('a stored screenshot default cannot offer pictures without an active marker
     assert.equal(lastBridgeCall()[3], false);
     Popup.setNoteStates({ 0: null });
     hold(add);
+    assert.equal(page.document.querySelector('.menu'), null);
     assert.equal(lastBridgeCall()[3], false);
 
     for (const [status, expected] of [
-        ['duplicate_new', ['Open in AnkiDroid', 'Add']],
-        ['duplicate_overwrite', ['Open in AnkiDroid', 'Update note', 'Add anyway']],
+        ['duplicate_new', ['Add', 'Open in AnkiDroid']],
+        ['duplicate_overwrite', ['Update note', 'Add as new', 'Open in AnkiDroid']],
         ['added', ['Add anyway']],
     ]) {
         Popup.setNoteStates({ 0: status });
         hold(add);
-        const menu = page.document.querySelector('.menu');
+        const menu = page.document.querySelector('.menu.add-menu');
+        assert.equal(menu.querySelector('.add-menu-chip'), null);
+        assert.equal(menu.querySelector('.add-menu-default'), null);
         assert.deepEqual(Array.from(menu.querySelectorAll('.menu-label'), item => item.textContent), expected);
-        menu.querySelector('.menu-item:last-child').click();
+        menu.querySelector('.menu-item').click();
         assert.equal(lastBridgeCall()[3], false);
     }
 
@@ -437,25 +457,24 @@ test('a stored screenshot default cannot offer pictures without an active marker
     assert.equal(lastBridgeCall()[3], true);
 });
 
-test('when sentenceAudioEligible is true, hold menu offers audio options', () => {
+test('when sentenceAudioEligible is true, hold menu offers picture and audio chips with independent combinations', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
     Popup.setNoteConfig({ screenshotByDefault: true, editorByDefault: true, sentenceAudioEligible: true, markers: ['screenshot', 'sentence-audio'] });
     Popup.render(state());
     const [first] = content.querySelectorAll('.action-add');
 
-    const expected = new Map([
-        ['Add without audio', [false, false, false]],
-        ['Add with picture', [true, false, false]],
-        ['Add with audio', [false, false, true]],
-        ['Add with picture and audio', [true, false, true]],
-    ]);
-    for (const [label, options] of expected) {
+    for (const [wantPic, wantAudio] of [[false, false], [true, false], [false, true], [true, true]]) {
         Popup.setNoteStates({ 0: null });
         hold(first);
-        const menu = Array.from(page.document.querySelectorAll('.menu-item'));
-        assert.deepEqual(menu.map(item => item.querySelector('.menu-label').textContent), Array.from(expected.keys()));
-        menu.find(item => item.querySelector('.menu-label').textContent === label).click();
-        assert.deepEqual(lastBridgeCall().slice(3), options);
+        const menu = page.document.querySelector('.menu.add-menu');
+        const picChip = menu.querySelector('[data-attachment="picture"]');
+        const audioChip = menu.querySelector('[data-attachment="audio"]');
+        assert.ok(picChip && audioChip);
+        if (!wantPic) picChip.click();
+        if (!wantAudio) audioChip.click();
+        assert.equal(menu.querySelector('.add-menu-default').disabled, wantPic && wantAudio);
+        menu.querySelector('.menu-item').click();
+        assert.deepEqual(lastBridgeCall().slice(3), [wantPic, false, wantAudio]);
     }
 });
 

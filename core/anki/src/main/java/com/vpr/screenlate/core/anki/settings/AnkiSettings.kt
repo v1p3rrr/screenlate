@@ -178,8 +178,23 @@ class AnkiSettingsRepository @Inject constructor(
         coerceInputValues = true
     }
 
-    private fun read(prefs: Preferences, language: Language): AnkiSettings =
-        prefs[key(language)]?.let { runCatching { json.decodeFromString<AnkiSettings>(it) }.getOrNull() } ?: AnkiSettings()
+    private fun read(prefs: Preferences, language: Language): AnkiSettings {
+        val raw = prefs[key(language)]?.let { runCatching { json.decodeFromString<AnkiSettings>(it) }.getOrNull() }
+            ?: return AnkiSettings()
+        return migrateLegacyMarkers(raw)
+    }
+
+    private fun migrateLegacyMarkers(settings: AnkiSettings): AnkiSettings {
+        val migratedFields = settings.fields.mapValues { (_, v) -> FieldTemplate.migrateLegacyClipboardImage(v) }
+        val migratedSaved = settings.savedTemplates.mapValues { (_, tmpl) ->
+            tmpl.copy(fields = tmpl.fields.mapValues { (_, v) -> FieldTemplate.migrateLegacyClipboardImage(v) })
+        }
+        return if (migratedFields == settings.fields && migratedSaved == settings.savedTemplates) {
+            settings
+        } else {
+            settings.copy(fields = migratedFields, savedTemplates = migratedSaved)
+        }
+    }
 
     fun settings(language: Language): Flow<AnkiSettings> = dataStore.data.map { read(it, language) }
 

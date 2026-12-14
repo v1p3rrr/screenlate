@@ -102,6 +102,9 @@ class LookupPage(
         fun onCommitPreparedNote(request: String, withScreenshot: Boolean, force: Boolean, audio: Int)
         fun onDismissPreparedNote(request: String)
 
+        /** Saves default attachment toggles from the ➕ menu (-1 = unchanged, 0 = off, 1 = on). */
+        fun onSaveNoteDefaults(screenshot: Int, audio: Int) {}
+
 
         /** ➕ was tapped while it waits for the scan's final text. */
         fun onNoteWaiting()
@@ -483,6 +486,9 @@ class LookupPage(
 
         @JavascriptInterface
         fun onDismissPreparedNote(request: String) = post { noteActions?.onDismissPreparedNote(request) }
+
+        @JavascriptInterface
+        fun onSaveNoteDefaults(screenshot: Int, audio: Int) = post { noteActions?.onSaveNoteDefaults(screenshot, audio) }
 
         @JavascriptInterface
         fun onAudioEditorCommand(payload: String) = post {

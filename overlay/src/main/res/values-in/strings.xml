@@ -213,4 +213,18 @@
     <string name="overlay_recording_start_failed">Perekaman audio kalimat tidak dapat dimulai. Coba lagi.</string>
     <string name="audio_editor_speed">Kecepatan pemutaran</string>
     <string name="audio_editor_cut_draft">Bagian pemotongan: %1$d</string>
+    <string name="overlay_add_note_action">Tambahkan</string>
+    <string name="overlay_update_note_action">Perbarui catatan</string>
+    <string name="overlay_add_as_new">Tambahkan sebagai baru</string>
+    <string name="overlay_attach_picture">Gambar</string>
+    <string name="overlay_attach_audio">Audio</string>
+    <string name="overlay_save_as_default">Simpan sebagai default</string>
+    <string name="crop_find_image">Cari gambar</string>
+    <string name="crop_another_screen">Layar lain</string>
+    <string name="crop_gallery">Galeri</string>
+    <string name="crop_clipboard">Papan klip</string>
+    <string name="deferred_capture_button">Tangkap</string>
+    <string name="deferred_back_to_original">Kembali ke tangkapan layar awal</string>
+    <string name="anki_clipboard_no_image">Tidak ada gambar di papan klip.</string>
+    <string name="anki_clipboard_access_denied">Akses ke papan klip ditolak.</string>
 </resources>

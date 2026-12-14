@@ -213,4 +213,18 @@
     <string name="overlay_recording_start_failed">Impossible de démarrer l’enregistrement audio de la phrase. Réessayez.</string>
     <string name="audio_editor_speed">Vitesse de lecture</string>
     <string name="audio_editor_cut_draft">Segments à couper : %1$d</string>
+    <string name="overlay_add_note_action">Ajouter</string>
+    <string name="overlay_update_note_action">Mettre à jour la note</string>
+    <string name="overlay_add_as_new">Ajouter comme nouvelle</string>
+    <string name="overlay_attach_picture">Image</string>
+    <string name="overlay_attach_audio">Audio</string>
+    <string name="overlay_save_as_default">Définir par défaut</string>
+    <string name="crop_find_image">Chercher une image</string>
+    <string name="crop_another_screen">Autre écran</string>
+    <string name="crop_gallery">Galerie</string>
+    <string name="crop_clipboard">Presse-papiers</string>
+    <string name="deferred_capture_button">Capturer</string>
+    <string name="deferred_back_to_original">Revenir à la capture d’origine</string>
+    <string name="anki_clipboard_no_image">Aucune image dans le presse-papiers.</string>
+    <string name="anki_clipboard_access_denied">Accès au presse-papiers refusé.</string>
 </resources>

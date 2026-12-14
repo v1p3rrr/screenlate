@@ -76,9 +76,9 @@ class CropEditorTest {
         val picture = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(source, null) }
         button(shown.single(), R.string.crop_add).performClick()
 
-        val result = picture.await()
-        assertThat(result).isNotNull()
-        assertThat(result).isNotSameInstanceAs(screenshot)
+        val result = picture.await() as CropEditor.CropResult.Confirmed
+        assertThat(result.bitmap).isNotSameInstanceAs(screenshot)
+        result.bitmap.recycle()
         assertThat(shown).isEmpty()
     }
 
@@ -88,7 +88,7 @@ class CropEditorTest {
         assertThat(editor.canConfirm).isTrue()
         assertThat(editor.confirm()).isTrue()
         assertThat(editor.confirm()).isFalse()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
         assertThat(shown).isEmpty()
     }
 
@@ -97,10 +97,10 @@ class CropEditorTest {
         val first = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(source, null) }
         val second = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(source, null) }
 
-        assertThat(first.await()).isNull()
+        assertThat(first.await()).isEqualTo(CropEditor.CropResult.Cancelled)
         assertThat(shown).hasSize(1)
         button(shown.single(), R.string.crop_cancel).performClick()
-        assertThat(second.await()).isNull()
+        assertThat(second.await()).isEqualTo(CropEditor.CropResult.Cancelled)
         assertThat(shown).isEmpty()
     }
 
@@ -126,7 +126,7 @@ class CropEditorTest {
         assertThat(shown).isEmpty()
         editor.cancel()
         gate.complete(Unit)
-        assertThat(picture.await()).isNull()
+        assertThat(picture.await()).isEqualTo(CropEditor.CropResult.Cancelled)
         assertThat(shown).isEmpty()
     }
 
@@ -145,7 +145,7 @@ class CropEditorTest {
             editor.edit(photo, Box(2000f, 1500f, 6000f, 4500f))
         }
         button(shown.single(), R.string.crop_add).performClick()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
         assertThat(selection!!.width).isWithin(0.01f).of(4000f)
         assertThat(selection!!.left).isWithin(0.01f).of(2000f)
         assertThat(selection!!.height).isWithin(0.01f).of(3000f)
@@ -171,7 +171,7 @@ class CropEditorTest {
         root.layout(0, 0, 1920, 1080)
         assertThat(shown).containsExactly(root)
         button(root, R.string.crop_add).performClick()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
         assertThat(selection!!.left).isWithin(0.1f).of(2000f)
         assertThat(selection!!.top).isWithin(0.1f).of(1500f)
         assertThat(selection!!.width).isWithin(0.1f).of(4000f)
@@ -193,13 +193,13 @@ class CropEditorTest {
         val whole = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(photo, focus) }
         button(shown.single(), R.string.crop_whole_photo).performClick()
         button(shown.single(), R.string.crop_add).performClick()
-        whole.await()!!.recycle()
+        (whole.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
 
         val frame = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(photo, focus) }
         button(shown.single(), R.string.crop_whole_photo).performClick()
         button(shown.single(), R.string.crop_frame).performClick()
         button(shown.single(), R.string.crop_add).performClick()
-        frame.await()!!.recycle()
+        (frame.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
 
         assertThat(selections).hasSize(2)
         for ((selection, expected) in selections.zip(listOf(photo.bounds, focus))) {
@@ -231,7 +231,7 @@ class CropEditorTest {
         toggle.performClick()
         assertThat(state.value).isTrue()
         button(shown.single(), R.string.crop_add).performClick()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
 
         // Toggling ON did not jump the current frame to remembered; it kept focus and confirmed it.
         val saved = checkNotNull(confirmed)
@@ -269,7 +269,7 @@ class CropEditorTest {
         assertThat(state.value).isFalse()
 
         button(shown.single(), R.string.crop_add).performClick()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
 
         val used = checkNotNull(croppedBox)
         assertThat(used.left).isWithin(0.5f).of(20f)
@@ -300,7 +300,7 @@ class CropEditorTest {
         assertThat(toggle.isChecked).isTrue()
 
         button(shown.single(), R.string.crop_add).performClick()
-        picture.await()!!.recycle()
+        (picture.await() as CropEditor.CropResult.Confirmed).bitmap.recycle()
 
         val saved = checkNotNull(confirmed)
         assertThat(saved.left).isWithin(0.5f).of(focus.left)
@@ -312,7 +312,25 @@ class CropEditorTest {
         val picture = async(start = CoroutineStart.UNDISPATCHED) { editor.edit(source, null, remember = null) }
         assertThat(findSwitch(shown.single())).isNull()
         button(shown.single(), R.string.crop_cancel).performClick()
-        assertThat(picture.await()).isNull()
+        assertThat(picture.await()).isEqualTo(CropEditor.CropResult.Cancelled)
+    }
+
+    @Test
+    fun alternativeSourceButtonsReturnMatchingOutcomes() = runBlocking(Dispatchers.Main) {
+        val cases = listOf(
+            R.string.crop_find_image to CropEditor.CropResult.SwitchToDeferred(openImageSearch = true),
+            R.string.crop_another_screen to CropEditor.CropResult.SwitchToDeferred(openImageSearch = false),
+            R.string.crop_gallery to CropEditor.CropResult.PickFromGallery,
+            R.string.crop_clipboard to CropEditor.CropResult.PasteFromClipboard,
+        )
+        for ((labelRes, expected) in cases) {
+            val result = async(start = CoroutineStart.UNDISPATCHED) {
+                editor.edit(source, null, allowAlternativeSources = true)
+            }
+            button(shown.single(), labelRes).performClick()
+            assertThat(result.await()).isEqualTo(expected)
+            assertThat(shown).isEmpty()
+        }
     }
 
     private fun findSwitch(root: View): Switch? = when (root) {

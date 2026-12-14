@@ -84,6 +84,19 @@ object OverlayWindows {
         height = LayoutParams.MATCH_PARENT
     }
 
+    /** Draggable floating capture bar for deferred note screenshots. */
+    fun floatingBarParams(): LayoutParams = base(
+        LayoutParams.FLAG_NOT_FOCUSABLE or LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_HARDWARE_ACCELERATED,
+    )
+
+    /** Temporary 1×1 focusable probe used on Android 10+ to read clipboard images from an overlay. */
+    fun clipboardProbeParams(): LayoutParams = base(
+        LayoutParams.FLAG_NOT_TOUCH_MODAL or LayoutParams.FLAG_NOT_TOUCHABLE or LayoutParams.FLAG_ALT_FOCUSABLE_IM,
+    ).apply {
+        width = 1
+        height = 1
+    }
+
     private fun base(flags: Int): LayoutParams = LayoutParams(
         LayoutParams.WRAP_CONTENT,
         LayoutParams.WRAP_CONTENT,

@@ -1,5 +1,18 @@
 # Status
 
+## Add menu redesign, deferred/alternative note images, draggable audio pill & marker cleanup (2026-12-14)
+
+- Implemented the approved plan across `overlay`, `core:anki`, `app`, all 27 locales, and `docs/usage.md`:
+  - **Redesigned `➕` long-press menu (Variant C):** Replaced the old silent 2-option hold-to-toggle and multi-row duplicate list in `popup.js`/`popup.css` with one-off toggle chips (`Picture`, `Audio`), an explicit `Save as default` button (muted/disabled until changed; persists per-language `AnkiSettings.screenshotByDefault` and global `RecordingSettings.defaultEditor` via `LookupPage.NoteActions.onSaveNoteDefaults` / `PopupNotes.onSaveNoteDefaults` / `AnkiNotes.setScreenshotByDefault`), and clear action buttons (`Add`, or `Update note` / `Add as new` / `Open in AnkiDroid` / `Add anyway`).
+  - **Alternative image sources & deferred screenshots:** Added `ImagePickerActivity` (transparent trampoline Activity using `ACTION_PICK_IMAGES` / `ACTION_GET_CONTENT` and copying to a private temp file while URI grants are active), `NoteImageSources` (`FileNoteImage` with EXIF orientation + `NOTE_MAX_PIXELS` cropping, and focus-aware Android 10+ `readClipboardImage` with MIME/bounds validation and `SecurityException` handling; clipboard UI hidden on API < 29), `CropEditor.CropResult` + compact single-row alternative source toolbar (`Find image`, `Another screen`, `Gallery`, `Clipboard`) with `RememberControl` restricted to original scan screenshots, and draggable `FloatingCaptureBar` (tap-to-copy word label, `Capture`, quick `Clipboard`/`Gallery`, `✕` menu with `Add without picture` / `Back to original screenshot` / `Cancel note`, conceal-before-capture, and orientation re-clamping), wired through `NoteImageHost` in `PopupNotes` and `OverlayController`.
+  - **Draggable collapsed audio editor pill:** Attached touch-slop pointer dragging to `#sl-editor-pill` in `audio-editor.js` / `audio-editor.css` so dragging moves the pill via `drag` IPC without expanding it.
+  - **Anki marker picker cleanup:** Removed `{url}`, `{url-plain}`, and `{clipboard-image}` from `FieldTemplate.markersFor` (kept in `FieldTemplate.isKnown` via `LEGACY_MARKERS`), stripped `{url}`/`{url-plain}` and mapped `{clipboard-image}` → `{screenshot}` on Yomitan import (`YomitanSettings.kt`), auto-migrated saved `{clipboard-image}` templates in `AnkiSettingsRepository`, and removed the old blind `readClipboardImage` path from `PopupNotes.kt`.
+- **Verification:**
+  - `npm --prefix scripts/page-tests test`: `281/281` passed (including new Variant C menu tests, collapsed pill drag test, and Android 7 WebView syntax baseline).
+  - `./gradlew :core:anki:testDebugUnitTest :overlay:testDebugUnitTest :app:testDebugUnitTest :overlay:lintDebug` and `:app:lintVitalRelease`: `BUILD SUCCESSFUL`.
+  - Live Android 11 emulator (`Screenlate_API30_glide`) visual verification of the redesigned `➕` menu (capsule chips + outlined `Save as default` button), compact 1-row `CropEditor` source toolbar, draggable `FloatingCaptureBar`, and `✕` exit menu.
+  - Multi-round adversarial subagent code review resolved all CRITICAL and HIGH findings.
+
 ## Sentence audio guide Dev build (2026-12-08)
 
 - Built `testdata/local-research/builds/screenlate-dev-21947ed7-min.apk` from `21947ed7`. R8-minified, ARM64-only, debug-signed, diagnostics enabled, package `com.vpr.screenlate.debug`, version `1.2.0-21947ed7-min`, 34,197,011 bytes. Mapping: `screenlate-dev-21947ed7-min.mapping.prt`.

@@ -13,6 +13,7 @@ import android.view.Gravity
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.Switch
 import android.widget.TextView
@@ -22,6 +23,7 @@ import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.overlay.R
 import com.vpr.screenlate.overlay.anki.NoteImage
+import com.vpr.screenlate.overlay.anki.NoteImageSources
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -59,7 +61,21 @@ class CropEditor(private val context: Context, private val windowManager: Window
         val onConfirm: suspend (Box) -> Unit,
     )
 
-    private class Selection(val box: Box, val remember: Boolean)
+    sealed interface CropResult {
+        data class Confirmed(val bitmap: Bitmap) : CropResult
+        data object Cancelled : CropResult
+        data class SwitchToDeferred(val openImageSearch: Boolean) : CropResult
+        data object PickFromGallery : CropResult
+        data object PasteFromClipboard : CropResult
+    }
+
+    private sealed interface SelectOutcome {
+        data class Confirmed(val box: Box, val remember: Boolean) : SelectOutcome
+        data object Cancelled : SelectOutcome
+        data class SwitchToDeferred(val openImageSearch: Boolean) : SelectOutcome
+        data object PickFromGallery : SelectOutcome
+        data object PasteFromClipboard : SelectOutcome
+    }
 
     private var open: Session? = null
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -67,43 +83,57 @@ class CropEditor(private val context: Context, private val windowManager: Window
     private var generation = 0L
 
     /**
-     * Shows the editor and returns the cropped picture, a new bitmap the caller frees, or null if the user cancelled.
-     * A photo is fitted above the controls, a screenshot keeps its place on the screen; the frame is cropped from
-     * [image]'s own pixels either way. [image] must stay open until then. An editor still open for another note closes
-     * as if cancelled.
+     * Shows the editor and returns [CropResult]: a newly cropped bitmap the caller frees, cancellation, or an
+     * alternative image source request. A photo/gallery/clipboard image is fitted above the controls, a screenshot
+     * keeps its place on the screen; the frame is cropped from [image]'s own pixels either way. [image] must stay open
+     * until then. An editor still open for another note closes as if cancelled.
      *
      * @param focus initial frame in [image]'s coordinates; the whole image when null.
-     * @param remember optional synchronized "Remember area" control (used for screen screenshots, null for photos).
+     * @param remember optional synchronized "Remember area" control (used for original screen screenshots only).
+     * @param allowAlternativeSources whether to show Find image / Another screen / Gallery / Clipboard pills.
      */
-    suspend fun edit(image: NoteImage, focus: Box?, remember: RememberControl? = null): Bitmap? {
+    suspend fun edit(
+        image: NoteImage,
+        focus: Box?,
+        remember: RememberControl? = null,
+        allowAlternativeSources: Boolean = false,
+    ): CropResult {
         cancel()
         val request = generation
         val bounds = WindowMetricsCompat.screenBounds(windowManager)
         val preview = image.preview(bounds.width(), bounds.height())
         // A scan can close while the preview is decoded. It must not open an editor afterwards.
-        if (request != generation) return null
-        val selection = select(image, preview, focus, remember) ?: return null
-        val cropped = image.crop(selection.box)
-        if (selection.remember) {
-            try {
-                remember?.onConfirm?.invoke(selection.box)
-            } catch (e: CancellationException) {
-                cropped.recycle()
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Saving screenshot crop area failed", e.redacted())
+        if (request != generation) return CropResult.Cancelled
+        return when (val outcome = select(image, preview, focus, remember, allowAlternativeSources)) {
+            SelectOutcome.Cancelled -> CropResult.Cancelled
+            is SelectOutcome.SwitchToDeferred -> CropResult.SwitchToDeferred(outcome.openImageSearch)
+            SelectOutcome.PickFromGallery -> CropResult.PickFromGallery
+            SelectOutcome.PasteFromClipboard -> CropResult.PasteFromClipboard
+            is SelectOutcome.Confirmed -> {
+                val cropped = image.crop(outcome.box)
+                if (outcome.remember) {
+                    try {
+                        remember?.onConfirm?.invoke(outcome.box)
+                    } catch (e: CancellationException) {
+                        cropped.recycle()
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Saving screenshot crop area failed", e.redacted())
+                    }
+                }
+                CropResult.Confirmed(cropped)
             }
         }
-        return cropped
     }
 
-    /** The frame the user added and whether to remember it, in [image]'s coordinates; null when cancelled. */
+    /** The outcome chosen by the user, or [SelectOutcome.Cancelled] when dismissed. */
     private suspend fun select(
         image: NoteImage,
         preview: Bitmap,
         focus: Box?,
         remember: RememberControl?,
-    ): Selection? = coroutineScope {
+        allowAlternativeSources: Boolean,
+    ): SelectOutcome = coroutineScope {
         var toggleSync: ToggleSync? = null
         try {
             suspendCancellableCoroutine { continuation ->
@@ -140,11 +170,13 @@ class CropEditor(private val context: Context, private val windowManager: Window
                         whole = !whole
                         setText(if (whole) R.string.crop_frame else wholeLabel)
                     })
-                    addView(button(R.string.crop_cancel, primary = false) { session.finish(null) })
+                    addView(button(R.string.crop_cancel, primary = false) { session.finish(SelectOutcome.Cancelled) })
                     addView(button(R.string.crop_add, primary = true) {
                         if (session.isOpen) {
                             val shouldRemember = toggleSync?.value ?: false
-                            placement?.let { session.finish(Selection(it.toSource(cropView.frame.toBox()), shouldRemember)) }
+                            placement?.let {
+                                session.finish(SelectOutcome.Confirmed(it.toSource(cropView.frame.toBox()), shouldRemember))
+                            }
                         }
                     })
                 }
@@ -169,6 +201,9 @@ class CropEditor(private val context: Context, private val windowManager: Window
                         toggleSync = sync
                         sync.start()
                         addView(pill)
+                    }
+                    if (allowAlternativeSources) {
+                        addView(sourcesRow(sessionProvider = { session }))
                     }
                     addView(buttonsRow)
                 }
@@ -210,14 +245,14 @@ class CropEditor(private val context: Context, private val windowManager: Window
                 if (!OverlayWindows.add(windowManager, root, OverlayWindows.editorParams())) {
                     // The service is being unbound: as if the user cancelled.
                     toggleSync?.stop()
-                    continuation.resume(null)
+                    continuation.resume(SelectOutcome.Cancelled)
                     return@suspendCancellableCoroutine
                 }
                 open = session
                 // Cancellation may come from any thread; the window is removed on the main one.
                 continuation.invokeOnCancellation {
-                    if (Looper.myLooper() === Looper.getMainLooper()) session.finish(null)
-                    else mainHandler.post { session.finish(null) }
+                    if (Looper.myLooper() === Looper.getMainLooper()) session.finish(SelectOutcome.Cancelled)
+                    else mainHandler.post { session.finish(SelectOutcome.Cancelled) }
                 }
             }
         } finally {
@@ -228,7 +263,7 @@ class CropEditor(private val context: Context, private val windowManager: Window
     /** Closes the open editor as if the user cancelled, and keeps one whose preview is still decoded from opening. */
     fun cancel() {
         generation++
-        open?.finish(null)
+        open?.finish(SelectOutcome.Cancelled)
     }
 
     val canConfirm: Boolean get() = open?.canConfirm?.invoke() == true
@@ -236,19 +271,98 @@ class CropEditor(private val context: Context, private val windowManager: Window
 
     private inner class Session(
         private val root: View,
-        private val continuation: CancellableContinuation<Selection?>,
+        private val continuation: CancellableContinuation<SelectOutcome>,
         private val onClose: () -> Unit,
         val canConfirm: () -> Boolean,
         val confirm: () -> Boolean,
     ) {
         val isOpen: Boolean get() = open === this
 
-        fun finish(result: Selection?) {
+        fun finish(result: SelectOutcome) {
             if (!isOpen) return
             open = null
             onClose()
-            windowManager.removeView(root)
+            runCatching { windowManager.removeView(root) }
             if (continuation.isActive) continuation.resume(result)
+        }
+    }
+
+    private fun sourcesRow(sessionProvider: () -> Session): View {
+        val density = context.resources.displayMetrics.density
+        val items = buildList {
+            add(Triple(R.drawable.ic_image_search, R.string.crop_find_image) {
+                sessionProvider().finish(SelectOutcome.SwitchToDeferred(openImageSearch = true))
+            })
+            add(Triple(R.drawable.ic_screenshot, R.string.crop_another_screen) {
+                sessionProvider().finish(SelectOutcome.SwitchToDeferred(openImageSearch = false))
+            })
+            add(Triple(R.drawable.ic_gallery, R.string.crop_gallery) {
+                sessionProvider().finish(SelectOutcome.PickFromGallery)
+            })
+            if (NoteImageSources.isClipboardImageSupported) {
+                add(Triple(R.drawable.ic_clipboard, R.string.crop_clipboard) {
+                    sessionProvider().finish(SelectOutcome.PasteFromClipboard)
+                })
+            }
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            val padH = (4 * density).toInt()
+            val padV = (4 * density).toInt()
+            setPadding(padH, padV, padH, padV)
+            background = GradientDrawable().apply {
+                cornerRadius = 16 * density
+                setColor(Color.argb(200, 0x2E, 0x2B, 0x35))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            ).apply {
+                marginStart = (6 * density).toInt()
+                marginEnd = (6 * density).toInt()
+                bottomMargin = (8 * density).toInt()
+            }
+            for ((iconRes, labelRes, onClick) in items) {
+                addView(sourceItem(iconRes, labelRes, onClick))
+            }
+        }
+    }
+
+    private fun sourceItem(iconRes: Int, labelRes: Int, onClick: () -> Unit): View {
+        val density = context.resources.displayMetrics.density
+        val fg = Color.rgb(0xEC, 0xE8, 0xF2)
+        val icon = ImageView(context).apply {
+            setImageResource(iconRes)
+            imageTintList = ColorStateList.valueOf(fg)
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            val size = (18 * density).toInt()
+            layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                bottomMargin = (3 * density).toInt()
+            }
+        }
+        val label = TextView(context).apply {
+            setText(labelRes)
+            textSize = 11f
+            gravity = Gravity.CENTER_HORIZONTAL
+            maxLines = 2
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            setTextColor(fg)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+            )
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            val horizontal = (4 * density).toInt()
+            val vertical = (4 * density).toInt()
+            setPadding(horizontal, vertical, horizontal, vertical)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            addView(icon)
+            addView(label)
+            setOnClickListener { onClick() }
         }
     }
 
@@ -286,17 +400,17 @@ class CropEditor(private val context: Context, private val windowManager: Window
             gravity = Gravity.CENTER_VERTICAL
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             val horizontal = (14 * density).toInt()
-            val vertical = (6 * density).toInt()
+            val vertical = (4 * density).toInt()
             setPadding(horizontal, vertical, horizontal, vertical)
-            minimumHeight = (40 * density).toInt()
+            minimumHeight = (36 * density).toInt()
             background = GradientDrawable().apply {
-                cornerRadius = 20 * density
+                cornerRadius = 18 * density
                 setColor(Color.argb(200, 0x2E, 0x2B, 0x35))
             }
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-            ).apply { bottomMargin = (8 * density).toInt() }
+            ).apply { bottomMargin = (6 * density).toInt() }
             addView(label)
             addView(toggle)
             setOnClickListener { toggle.toggle() }
@@ -318,12 +432,12 @@ class CropEditor(private val context: Context, private val windowManager: Window
         val density = context.resources.displayMetrics.density
         return TextView(context).apply {
             setText(text)
-            textSize = 15f
+            textSize = 14f
             gravity = Gravity.CENTER
             maxLines = 2
             setTextColor(if (primary) Color.WHITE else Color.rgb(0xEC, 0xE8, 0xF2))
-            val horizontal = (18 * density).toInt()
-            val vertical = (10 * density).toInt()
+            val horizontal = (14 * density).toInt()
+            val vertical = (9 * density).toInt()
             setPadding(horizontal, vertical, horizontal, vertical)
             background = GradientDrawable().apply {
                 cornerRadius = 24 * density

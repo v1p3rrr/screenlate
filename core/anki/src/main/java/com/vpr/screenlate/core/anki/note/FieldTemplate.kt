@@ -17,7 +17,6 @@ object FieldTemplate {
     /** Yomitan's standard term markers, in its order. Markers without a source here render empty. */
     val MARKERS = listOf(
         "audio",
-        "clipboard-image",
         "clipboard-text",
         "cloze-body",
         "cloze-prefix",
@@ -52,9 +51,10 @@ object FieldTemplate {
         "sentence-furigana",
         "sentence-furigana-plain",
         "tags",
-        "url",
-        "url-plain",
     )
+
+    /** Yomitan markers hidden from the picker on Android, still recognized so legacy templates render empty. */
+    val LEGACY_MARKERS = setOf("clipboard-image", "url", "url-plain")
 
     /** The sentence's machine translation, when one came; Yomitan has no such marker. */
     const val SENTENCE_TRANSLATION = "sentence-translation"
@@ -100,11 +100,44 @@ object FieldTemplate {
     /** Whether [marker] is one this app fills (possibly with an empty value), as opposed to a typo. */
     fun isKnown(marker: String): Boolean =
         marker in MARKERS ||
+            marker in LEGACY_MARKERS ||
             marker in APP_MARKERS ||
             marker in LANGUAGE_MARKERS ||
             marker.startsWith(SINGLE_GLOSSARY_PREFIX) ||
             marker.startsWith(SINGLE_FREQUENCY_PREFIX) ||
             marker.startsWith(LEGACY_GLOSSARY_PREFIX)
+
+    /**
+     * Normalizes a Yomitan-imported field template for Android: strips `{url}` / `{url-plain}` and maps
+     * `{clipboard-image}` to `{screenshot}` (without duplicating `{screenshot}`).
+     */
+    fun normalizeImportedTemplate(template: String): String {
+        val migrated = migrateLegacyClipboardImage(template)
+        val stripped = MARKER.replace(migrated) { match ->
+            when (match.groupValues[1]) {
+                "url", "url-plain" -> ""
+                else -> match.value
+            }
+        }
+        return if (stripped.isBlank()) "" else stripped
+    }
+
+    /** Replaces legacy `{clipboard-image}` with `{screenshot}`, or strips it when `{screenshot}` is already present. */
+    fun migrateLegacyClipboardImage(template: String): String {
+        if ("{clipboard-image}" !in template) return template
+        var hasScreenshot = "{screenshot}" in template
+        val result = MARKER.replace(template) { match ->
+            if (match.groupValues[1] != "clipboard-image") {
+                match.value
+            } else if (!hasScreenshot) {
+                hasScreenshot = true
+                "{screenshot}"
+            } else {
+                ""
+            }
+        }
+        return if (result.isBlank()) "" else result
+    }
 
     /** Yomitan's getKebabCase: the dictionary part of `single-glossary-*` and `single-frequency-*` markers. */
     fun kebab(title: String): String = title

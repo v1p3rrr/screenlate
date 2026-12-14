@@ -4,7 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.os.Build
 import android.widget.Toast
 import androidx.core.graphics.scale
@@ -49,6 +48,7 @@ import com.vpr.screenlate.overlay.R
 import com.vpr.screenlate.overlay.translate.PopupTranslationSession
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.overlay.ui.CropEditor
+import com.vpr.screenlate.overlay.ui.FloatingCaptureBar
 import com.vpr.screenlate.overlay.web.LookupPage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -129,6 +129,27 @@ fun interface NoteSource {
 }
 
 /**
+ * Host hooks used by [PopupNotes] for deferred screenshots, Google Images search, gallery picker,
+ * and clipboard image reading.
+ */
+interface NoteImageHost {
+    /** Enters or exits deferred capture mode (hides bubble & popup while keeping pending note alive). */
+    fun setDeferredCaptureActive(active: Boolean)
+    /** Opens Google Images for [word] in the browser without docking or cancelling the pending note. */
+    fun openImageSearch(word: String, language: Language)
+    /** Shows the draggable floating capture bar and suspends until the user picks an action. */
+    suspend fun awaitFloatingBarAction(word: String, hasOriginal: Boolean): FloatingCaptureBar.Action
+    /** Captures a fresh screenshot of the current screen, hiding the floating bar briefly. */
+    suspend fun captureDeferredScreen(): NoteImage?
+    /** Opens the system image picker and returns the chosen image, or null if cancelled. */
+    suspend fun pickFromGallery(): NoteImage?
+    /** Reads and validates an image from the system clipboard. */
+    suspend fun readFromClipboard(): ClipboardImageResult
+    /** Dismisses any active floating bar immediately. */
+    fun dismissFloatingBar()
+}
+
+/**
  * The ➕/📖 and 🔊 buttons of a [LookupPage]: duplicate marks, adding notes to AnkiDroid, opening added notes,
  * playing and auto-playing audio, and the clip menu.
  *
@@ -158,6 +179,7 @@ class PopupNotes(
     private val noteSource: () -> NoteSource,
     private val translation: SentenceTranslation,
     private val cropEditor: CropEditor?,
+    private val imageHost: NoteImageHost? = null,
     private val cropAreaSettings: CropAreaRepository? = null,
     private val audioEditor: AudioEditorController? = null,
     private val recordingSettings: RecordingSettingsRepository? = null,
@@ -215,6 +237,7 @@ class PopupNotes(
             audioEditor.cancelActive()
             pendingNote.cancel()
         } else if (pendingNote.retainsContext) {
+            imageHost?.dismissFloatingBar()
             cropEditor?.cancel()
             pendingNote.contextEnded()
         }
@@ -339,6 +362,7 @@ class PopupNotes(
      */
     fun onClosed() {
         pendingNote.contextEnded()
+        imageHost?.dismissFloatingBar()
         cropEditor?.cancel()
         onResultsHidden()
         statusCache.clear()
@@ -427,6 +451,23 @@ class PopupNotes(
 
     override fun onDismissPreparedNote(request: String) { pendingNote.dismiss(request) }
 
+    override fun onSaveNoteDefaults(screenshot: Int, audio: Int) {
+        val noteLanguage = language()
+        scope.launch {
+            if (screenshot in 0..1) notes.setScreenshotByDefault(noteLanguage, screenshot == 1)
+            if (audio in 0..1) recordingSettings?.setDefaultEditor(audio == 1)
+            if (language() != noteLanguage) return@launch
+            val current = lastNoteConfig ?: return@launch
+            val updated = buildJsonObject {
+                current.forEach { (k, v) -> put(k, v) }
+                if (screenshot in 0..1) put("screenshotByDefault", JsonPrimitive(screenshot == 1))
+                if (audio in 0..1) put("editorByDefault", JsonPrimitive(audio == 1))
+            }
+            lastNoteConfig = updated
+            page.setNoteConfig(updated)
+        }
+    }
+
     override fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) {
         if (request.length > 100) return
         if (currentNoteSourceId != null && noteSourceId != currentNoteSourceId()) {
@@ -449,7 +490,9 @@ class PopupNotes(
                 onPreparationRetired()
             }
         }) {
-            var image: NoteImage? = null
+            var originalImage: NoteImage? = null
+            var currentImage: NoteImage? = null
+            var deferredModeEntered = false
             var picture: Bitmap? = null
             var configurationWatch: Job? = null
             var confirmedAudio: AudioEditorResult.WithAudio? = null
@@ -463,6 +506,11 @@ class PopupNotes(
             val createdScreenshots = java.util.Collections.synchronizedList(mutableListOf<File>())
             var clipTask: BackgroundAttachment<AudioClip?>? = null
             var furiganaTask: BackgroundAttachment<Pair<String, String>?>? = null
+            fun replaceCurrentImage(next: NoteImage?) {
+                val old = currentImage
+                if (old != null && old !== originalImage && old !== next) old.close()
+                currentImage = next
+            }
             val state = try {
                 val data = json.decodeFromString<NoteDataDto>(noteData)
                 val noteTerm = data.term.expression to data.term.reading
@@ -482,10 +530,11 @@ class PopupNotes(
                 val effectiveWithAudio = attachments.audio ?: defaultAudio
                 val force = attachments.force
                 val context = if (attachments.screenshot && "screenshot" in used) source.context(true) else frozen
-                image = context.image
-                if (!effectiveWithAudio || FieldTemplate.SENTENCE_AUDIO !in used || context.audioContextId == null) {
+                originalImage = context.image
+                currentImage = originalImage
+                val needsSentenceAudio = effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && context.audioContextId != null
+                if (!needsSentenceAudio) {
                     audioLease?.close()
-                    attachmentsReady()
                 }
                 // Asked now, so it comes while the crop editor is open; the wait counts from when the note is ready.
                 val sentence = context.sentence?.text
@@ -497,33 +546,129 @@ class PopupNotes(
                         async { translation.forNote(sentence, noteLanguage, translationSession.chosenService) }
                     }
                 }
-                // The editor opens first, while the scan it shows is still on the screen.
-                if (attachments.screenshot && context.image != null && cropEditor != null) {
-                    val rememberControl = if (context.image is ScreenNoteImage && cropAreaSettings != null) {
-                        val imageBounds = context.image.bounds
-                        val cropSettings = cropAreaSettings.current()
-                        // The scan may have closed while reading preferences; do not open an editor afterwards.
-                        if (scan != scanNotes.scan) return@prepare
-                        CropEditor.RememberControl(
-                            initial = cropSettings.rememberArea,
-                            remembered = cropSettings.cropFor(imageBounds),
-                            updates = cropAreaSettings.settings.map { it.rememberArea }.distinctUntilChanged(),
-                            onChange = cropAreaSettings::setRememberArea,
-                            onConfirm = { selection -> cropAreaSettings.saveCrop(selection, imageBounds) },
-                        )
-                    } else {
+                fun handleClipboardResult(clipResult: ClipboardImageResult?): NoteImage? = when (clipResult) {
+                    is ClipboardImageResult.Success -> clipResult.image
+                    ClipboardImageResult.NoImage -> {
+                        toast(this@PopupNotes.context.getString(R.string.anki_clipboard_no_image))
                         null
                     }
-                    // Cancelling the editor cancels the note.
-                    picture = cropEditor.edit(context.image, context.focus, rememberControl)
-                        ?: run {
-                            showState(scan, index, noteTerm, "", null)
-                            return@prepare
+                    ClipboardImageResult.AccessDenied -> {
+                        toast(this@PopupNotes.context.getString(R.string.anki_clipboard_access_denied))
+                        null
+                    }
+                    null -> null
+                }
+                // The editor opens first, while the scan it shows is still on the screen.
+                if (attachments.screenshot && "screenshot" in used && cropEditor != null && (originalImage != null || imageHost != null)) {
+                    var showingBar = currentImage == null
+                    var pendingImageSearch = false
+                    while (true) {
+                        if (showingBar) {
+                            val host = imageHost ?: break
+                            if (!deferredModeEntered) {
+                                deferredModeEntered = true
+                                host.setDeferredCaptureActive(true)
+                            }
+                            if (pendingImageSearch) {
+                                pendingImageSearch = false
+                                host.openImageSearch(noteTerm.first, noteLanguage)
+                            }
+                            when (host.awaitFloatingBarAction(noteTerm.first, hasOriginal = originalImage != null)) {
+                                FloatingCaptureBar.Action.Capture -> {
+                                    val shot = host.captureDeferredScreen()
+                                    if (shot != null) {
+                                        replaceCurrentImage(shot)
+                                        showingBar = false
+                                    }
+                                }
+                                FloatingCaptureBar.Action.Clipboard -> {
+                                    handleClipboardResult(host.readFromClipboard())?.let {
+                                        replaceCurrentImage(it)
+                                        showingBar = false
+                                    }
+                                }
+                                FloatingCaptureBar.Action.Gallery -> {
+                                    val picked = host.pickFromGallery()
+                                    if (picked != null) {
+                                        replaceCurrentImage(picked)
+                                        showingBar = false
+                                    }
+                                }
+                                FloatingCaptureBar.Action.BackToOriginal -> {
+                                    if (originalImage != null) {
+                                        replaceCurrentImage(originalImage)
+                                        showingBar = false
+                                    }
+                                }
+                                FloatingCaptureBar.Action.WithoutPicture -> {
+                                    picture = null
+                                    break
+                                }
+                                FloatingCaptureBar.Action.Cancel -> {
+                                    showState(scan, index, noteTerm, "", null)
+                                    return@prepare
+                                }
+                            }
+                        } else {
+                            val activeImage = currentImage ?: break
+                            val isOriginal = activeImage === originalImage
+                            val rememberControl = if (isOriginal && activeImage is ScreenNoteImage && cropAreaSettings != null) {
+                                val imageBounds = activeImage.bounds
+                                val cropSettings = cropAreaSettings.current()
+                                // The scan may have closed while reading preferences; do not open an editor afterwards.
+                                if (!deferredModeEntered && scan != scanNotes.scan) return@prepare
+                                CropEditor.RememberControl(
+                                    initial = cropSettings.rememberArea,
+                                    remembered = cropSettings.cropFor(imageBounds),
+                                    updates = cropAreaSettings.settings.map { it.rememberArea }.distinctUntilChanged(),
+                                    onChange = cropAreaSettings::setRememberArea,
+                                    onConfirm = { selection -> cropAreaSettings.saveCrop(selection, imageBounds) },
+                                )
+                            } else {
+                                null
+                            }
+                            val focus = if (isOriginal) context.focus else null
+                            when (val cropResult = cropEditor.edit(activeImage, focus, rememberControl, allowAlternativeSources = imageHost != null)) {
+                                is CropEditor.CropResult.Confirmed -> {
+                                    picture = cropResult.bitmap
+                                    break
+                                }
+                                CropEditor.CropResult.Cancelled -> {
+                                    showState(scan, index, noteTerm, "", null)
+                                    return@prepare
+                                }
+                                is CropEditor.CropResult.SwitchToDeferred -> {
+                                    pendingImageSearch = cropResult.openImageSearch
+                                    showingBar = true
+                                }
+                                CropEditor.CropResult.PickFromGallery -> {
+                                    val picked = imageHost?.pickFromGallery()
+                                    if (picked != null) replaceCurrentImage(picked)
+                                }
+                                CropEditor.CropResult.PasteFromClipboard -> {
+                                    handleClipboardResult(imageHost?.readFromClipboard())?.let {
+                                        replaceCurrentImage(it)
+                                    }
+                                }
+                            }
                         }
+                    }
+                }
+                if (deferredModeEntered) {
+                    imageHost?.dismissFloatingBar()
+                }
+                if (!needsSentenceAudio) {
+                    attachmentsReady()
+                    if (deferredModeEntered) {
+                        imageHost?.setDeferredCaptureActive(false)
+                        deferredModeEntered = false
+                    }
                 }
                 // The crop is a bitmap of its own.
-                image?.close()
-                image = null
+                if (currentImage !== originalImage) currentImage?.close()
+                currentImage = null
+                originalImage?.close()
+                originalImage = null
                 val values = data.values.toMutableMap()
                 context.sentence?.let { s ->
                     values["sentence"] = escapeHtml(s.text)
@@ -533,7 +678,7 @@ class PopupNotes(
                 }
                 values["document-title"] = escapeHtml(context.documentTitle)
                 // ClipboardManager must be obtained on the main thread (Android 7-8 creates a Handler inside it).
-                val clipboardData = if ("clipboard-text" in used || "clipboard-image" in used) currentClip() else null
+                val clipboardData = if ("clipboard-text" in used) currentClip() else null
                 if ("clipboard-text" in used) {
                     readClipboardText(clipboardData)?.let { values["clipboard-text"] = escapeHtml(it).replace("\n", "<br>") }
                 }
@@ -570,9 +715,6 @@ class PopupNotes(
                             values["sentence-furigana-plain"] = plain
                         }
                         if (!ankiMediaImported) {
-                            if ("clipboard-image" in used) {
-                                readClipboardImage(clipboardData)?.let { values["clipboard-image"] = it }
-                            }
                             if (data.media.isNotEmpty()) {
                                 resolveGlossaryMedia(data.media, values, used, noteLanguage)
                             }
@@ -652,6 +794,11 @@ class PopupNotes(
                 // Once a mutation is attempted, keep its actual result rather than cancelling its acknowledgement.
                 audioLease?.close()
                 attachmentsReady()
+                if (deferredModeEntered) {
+                    imageHost?.dismissFloatingBar()
+                    imageHost?.setDeferredCaptureActive(false)
+                    deferredModeEntered = false
+                }
                 val ready = prepared ?: ensurePreparation().prepare(sentenceAudio)
                 val result = when (ready) {
                     is NotePreparationResult.Ready -> {
@@ -697,7 +844,12 @@ class PopupNotes(
                     screenshotTask?.cancelAndJoin()
                 }
                 (sentenceAudio as? SentenceAudioAttachment.Attached)?.file?.delete()
-                image?.close()
+                if (deferredModeEntered) {
+                    imageHost?.dismissFloatingBar()
+                    imageHost?.setDeferredCaptureActive(false)
+                }
+                if (currentImage !== originalImage) currentImage?.close()
+                originalImage?.close()
                 picture?.recycle()
                 synchronized(createdScreenshots) { createdScreenshots.toList() }.forEach { it.delete() }
                 screenshot?.delete()
@@ -800,6 +952,7 @@ class PopupNotes(
         pendingNote.cancel()
         scanNotes.close()
         audioEditor?.release()
+        imageHost?.dismissFloatingBar()
         cropEditor?.cancel()
         onResultsHidden()
         page.noteActions = null
@@ -844,34 +997,6 @@ class PopupNotes(
             }
             item.coerceToText(context)?.toString()?.trim()?.takeIf { it.isNotEmpty() }
         }.getOrNull()
-    }
-
-    private suspend fun readClipboardImage(clip: ClipData?): String? {
-        if (clip == null || clip.itemCount == 0) return null
-        val bitmap = withContext(Dispatchers.IO) {
-            runCatching {
-                val uri = (0 until clip.itemCount).firstNotNullOfOrNull { i ->
-                    clip.getItemAt(i).uri?.takeIf { context.contentResolver.getType(it)?.startsWith("image/") == true }
-                } ?: return@withContext null
-                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
-                if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return@withContext null
-                var sampleSize = 1
-                while (maxOf(bounds.outWidth, bounds.outHeight) / (sampleSize * 2) >= MAX_CLIPBOARD_IMAGE_SIDE) {
-                    sampleSize *= 2
-                }
-                val decode = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-                context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, decode) }
-            }.getOrNull()
-        } ?: return null
-        var file: File? = null
-        return try {
-            file = saveScreenshot(bitmap)
-            anki.addMedia(file, "screenlate_clip_${System.currentTimeMillis()}", AnkiDroid.MediaKind.IMAGE)
-        } finally {
-            bitmap.recycle()
-            file?.delete()
-        }
     }
 
     /** Copies glossary images into AnkiDroid and replaces their placeholders with the stored file names. */
@@ -997,7 +1122,6 @@ class PopupNotes(
     private companion object {
         const val TAG = "PopupNotes"
         const val DUPLICATE_CHECK_DELAY_MS = 100L
-        const val MAX_CLIPBOARD_IMAGE_SIDE = 1920
         const val ANKI_STATUS_TTL_MS = 5_000L
         const val AUTO_PLAY_DELAY_MS = 500L
         const val SCREENSHOT_QUALITY = 85

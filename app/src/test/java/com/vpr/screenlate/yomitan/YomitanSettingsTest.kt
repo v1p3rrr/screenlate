@@ -120,6 +120,38 @@ class YomitanSettingsTest {
     }
 
     @Test
+    fun `normalizes url and clipboard-image markers on import`() {
+        val raw = """
+            {
+              "options": {
+                "profiles": [{
+                  "options": {
+                    "anki": {
+                      "cardFormats": [{
+                        "type": "term",
+                        "deck": "Mining",
+                        "model": "Senren",
+                        "fields": {
+                          "url": {"value": "{url}"},
+                          "urlPlain": "{url-plain}",
+                          "picture": {"value": "{clipboard-image}"},
+                          "both": {"value": "{screenshot}{clipboard-image}"}
+                        }
+                      }]
+                    }
+                  }
+                }]
+              }
+            }
+        """.trimIndent()
+        val fields = YomitanSettings.parse(raw).profiles.single().anki!!.main!!.fields
+        assertThat(fields["url"]).isEmpty()
+        assertThat(fields["urlPlain"]).isEmpty()
+        assertThat(fields["picture"]).isEqualTo("{screenshot}")
+        assertThat(fields["both"]).isEqualTo("{screenshot}")
+    }
+
+    @Test
     fun `reads term card formats with overwrite modes`() {
         val anki = YomitanSettings.parse(export).profiles[1].anki!!
         val main = anki.main!!

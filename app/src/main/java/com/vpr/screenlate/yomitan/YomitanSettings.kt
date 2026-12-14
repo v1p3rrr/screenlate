@@ -2,6 +2,7 @@ package com.vpr.screenlate.yomitan
 
 import com.vpr.screenlate.core.anki.audio.AudioSource
 import com.vpr.screenlate.core.anki.audio.AudioSourceType
+import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
 import com.vpr.screenlate.core.anki.settings.OverwriteMode
@@ -157,9 +158,9 @@ data class YomitanSettings(val profiles: List<Profile>, val currentProfile: Int)
             val modes = mutableMapOf<String, OverwriteMode>()
             format.obj("fields")?.forEach { (name, value) ->
                 when (value) {
-                    is JsonPrimitive -> fields[name] = value.contentOrNull.orEmpty()
+                    is JsonPrimitive -> fields[name] = FieldTemplate.normalizeImportedTemplate(value.contentOrNull.orEmpty())
                     is JsonObject -> {
-                        fields[name] = value.string("value").orEmpty()
+                        fields[name] = FieldTemplate.normalizeImportedTemplate(value.string("value").orEmpty())
                         overwriteMode(value.string("overwriteMode"))?.let { modes[name] = it }
                     }
                     else -> Unit

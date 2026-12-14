@@ -1669,6 +1669,73 @@ var AudioEditor = (() => {
             editorHead.addEventListener('lostpointercapture', stopDrag);
         }
 
+        const pill = document.getElementById('sl-editor-pill');
+        let suppressPillClick = false;
+        let suppressPillClickTimer = null;
+        if (pill) {
+            let pillDrag = null;
+            const PILL_DRAG_SLOP = 6;
+
+            pill.addEventListener('pointerdown', e => {
+                if (!state.isOpen || !state.collapsed) return;
+                if (suppressPillClickTimer !== null) {
+                    clearTimeout(suppressPillClickTimer);
+                    suppressPillClickTimer = null;
+                }
+                suppressPillClick = false;
+                const startX = typeof e.screenX === 'number' && e.screenX !== 0 ? e.screenX : (e.clientX || 0);
+                const startY = typeof e.screenY === 'number' && e.screenY !== 0 ? e.screenY : (e.clientY || 0);
+                pillDrag = {
+                    pointerId: e.pointerId,
+                    revision: gestureRevision,
+                    startX,
+                    startY,
+                    lastX: startX,
+                    lastY: startY,
+                    moved: false,
+                };
+                if (typeof pill.setPointerCapture === 'function') {
+                    try { pill.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            });
+
+            pill.addEventListener('pointermove', e => {
+                if (!pillDrag || pillDrag.pointerId !== e.pointerId || pillDrag.revision !== gestureRevision || !state.isOpen || !state.collapsed) return;
+                const currentX = typeof e.screenX === 'number' && e.screenX !== 0 ? e.screenX : (e.clientX || 0);
+                const currentY = typeof e.screenY === 'number' && e.screenY !== 0 ? e.screenY : (e.clientY || 0);
+                if (!pillDrag.moved) {
+                    if (Math.hypot(currentX - pillDrag.startX, currentY - pillDrag.startY) < PILL_DRAG_SLOP) return;
+                    pillDrag.moved = true;
+                }
+                const dx = currentX - pillDrag.lastX;
+                const dy = currentY - pillDrag.lastY;
+                pillDrag.lastX = currentX;
+                pillDrag.lastY = currentY;
+                if (dx !== 0 || dy !== 0) send('drag', { dx, dy });
+            });
+
+            const stopPillDrag = e => {
+                if (!pillDrag || pillDrag.pointerId !== e.pointerId) return;
+                const moved = pillDrag.moved;
+                pillDrag = null;
+                if (typeof pill.releasePointerCapture === 'function') {
+                    try { pill.releasePointerCapture(e.pointerId); } catch (_) {}
+                }
+                if (moved) {
+                    suppressPillClick = true;
+                    if (suppressPillClickTimer !== null) clearTimeout(suppressPillClickTimer);
+                    suppressPillClickTimer = setTimeout(() => {
+                        suppressPillClick = false;
+                        suppressPillClickTimer = null;
+                    }, 120);
+                }
+            };
+
+            pill.addEventListener('pointerup', stopPillDrag);
+            pill.addEventListener('pointercancel', stopPillDrag);
+            pill.addEventListener('lostpointercapture', stopPillDrag);
+        }
+
         const waveWrap = document.querySelector('.sl-wave-wrap');
         const waveSvg = document.getElementById('sl-wave');
         const wrapPointers = new Map();
@@ -2481,6 +2548,14 @@ var AudioEditor = (() => {
         });
 
         bind('sl-editor-pill', 'click', () => {
+            if (suppressPillClick) {
+                suppressPillClick = false;
+                if (suppressPillClickTimer !== null) {
+                    clearTimeout(suppressPillClickTimer);
+                    suppressPillClickTimer = null;
+                }
+                return;
+            }
             state.collapsed = false;
             beginHostResizeWait();
             send('collapse', { collapsed: false });

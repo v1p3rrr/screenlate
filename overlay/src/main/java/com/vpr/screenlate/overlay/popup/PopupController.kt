@@ -47,6 +47,7 @@ class PopupController(
     private var catcherActive = false
     private var catcherAttached = false
     private var screenOffRegistered = false
+    private var deferredConcealed = false
 
     /** When true, the sentence audio editor is being interacted with; outside touches pass through to the app below. */
     var isAudioEditorActive: Boolean = false
@@ -75,7 +76,7 @@ class PopupController(
      */
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (visible && hideOnOutsideTap && !isAudioEditorActive) dismissFromOutside()
+            if (visible && hideOnOutsideTap && !isAudioEditorActive && !deferredConcealed) dismissFromOutside()
         }
     }
 
@@ -367,8 +368,26 @@ class PopupController(
         callbacks.onClose()
     }
 
+    /** Temporarily hides the popup window visually during deferred screenshot capture without ending its visible state. */
+    fun setConcealedForDeferred(concealed: Boolean) {
+        if (deferredConcealed == concealed) return
+        deferredConcealed = concealed
+        if (!attached) return
+        if (concealed) {
+            page.container.visibility = View.INVISIBLE
+            params.flags = params.flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            windowManager.updateViewLayout(page.container, params)
+        } else if (visible) {
+            page.container.visibility = View.VISIBLE
+            params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+            windowManager.updateViewLayout(page.container, params)
+        }
+        updateOutsideCatcher()
+    }
+
     fun enterAudioEditor(): Boolean {
         if (powerManager?.isInteractive == false || (attached && !visible)) return false
+        setConcealedForDeferred(false)
         isAudioEditorActive = true
         setFocusable(true)
         val token = ++editorBackGeneration
@@ -509,7 +528,8 @@ class PopupController(
     }
 
     private fun isCatcherActive(): Boolean =
-        !isAudioEditorActive && OutsideTapState.shouldCatch(attached && catcherAttached, visible, concealed, hideOnOutsideTap)
+        !isAudioEditorActive && !deferredConcealed &&
+            OutsideTapState.shouldCatch(attached && catcherAttached, visible, concealed, hideOnOutsideTap)
 
     /** Activates the full-screen outside-tap backdrop only while the popup is visible and the option is enabled. */
     private fun updateOutsideCatcher() {
@@ -540,7 +560,7 @@ class PopupController(
     }
 
     private fun updateScreenOffReceiver() {
-        if (attached && visible && hideOnOutsideTap && !isAudioEditorActive) registerScreenOff() else unregisterScreenOff()
+        if (attached && visible && hideOnOutsideTap && !isAudioEditorActive && !deferredConcealed) registerScreenOff() else unregisterScreenOff()
     }
 
     private fun registerScreenOff() {

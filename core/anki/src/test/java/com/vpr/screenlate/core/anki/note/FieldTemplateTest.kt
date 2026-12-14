@@ -25,6 +25,27 @@ class FieldTemplateTest {
     }
 
     @Test
+    fun hidesLegacyUrlAndClipboardImageMarkersFromPickerWhileRecognizingAndMigratingThem() {
+        for (language in Language.entries) {
+            val offered = FieldTemplate.markersFor(language)
+            assertThat(offered).doesNotContain("url")
+            assertThat(offered).doesNotContain("url-plain")
+            assertThat(offered).doesNotContain("clipboard-image")
+        }
+        assertThat(FieldTemplate.isKnown("url")).isTrue()
+        assertThat(FieldTemplate.isKnown("url-plain")).isTrue()
+        assertThat(FieldTemplate.isKnown("clipboard-image")).isTrue()
+
+        assertThat(FieldTemplate.migrateLegacyClipboardImage("{clipboard-image}")).isEqualTo("{screenshot}")
+        assertThat(FieldTemplate.migrateLegacyClipboardImage("{screenshot}{clipboard-image}")).isEqualTo("{screenshot}")
+        assertThat(FieldTemplate.migrateLegacyClipboardImage("{clipboard-image}{screenshot}")).isEqualTo("{screenshot}")
+        assertThat(FieldTemplate.normalizeImportedTemplate("{url}")).isEmpty()
+        assertThat(FieldTemplate.normalizeImportedTemplate("{url-plain}")).isEmpty()
+        assertThat(FieldTemplate.normalizeImportedTemplate("{sentence} {url}")).isEqualTo("{sentence} ")
+        assertThat(FieldTemplate.normalizeImportedTemplate("{clipboard-image}")).isEqualTo("{screenshot}")
+    }
+
+    @Test
     fun offersFuriganaMarkersOnlyWhereReadingsGoOverOrIntoWords() {
         val offering = Language.entries.filter { FieldTemplate.markersFor(it).containsAll(FieldTemplate.FURIGANA_MARKERS) }
         assertThat(offering).containsExactly(Language.JAPANESE, Language.CHINESE, Language.CANTONESE, Language.RUSSIAN)
