@@ -1,5 +1,6 @@
 package com.vpr.screenlate.home
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -48,13 +49,16 @@ import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
+import com.vpr.screenlate.dictionaries.rememberNotificationsPermission
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
 import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import com.vpr.screenlate.languages.LanguageFlag
 import com.vpr.screenlate.languages.label
+import com.vpr.screenlate.overlay.BubbleKeepAliveService
 import com.vpr.screenlate.overlay.OverlayServiceStatus
 import com.vpr.screenlate.overlay.install.InstallationStatus
+import com.vpr.screenlate.overlay.media.NotificationAccess
 import com.vpr.screenlate.overlay.R as OverlayR
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.LabelWithInfo
@@ -86,17 +90,34 @@ fun HomeScreen(
     var serviceEnabled by remember { mutableStateOf(OverlayServiceStatus.isEnabled(context)) }
     val serviceRunning by OverlayServiceStatus.running.collectAsStateWithLifecycle()
     val bubbleVisible by viewModel.bubbleVisible.collectAsStateWithLifecycle()
+    val videoAutoPauseEnabled by viewModel.videoAutoPauseEnabled.collectAsStateWithLifecycle()
+    val keepAliveEnabled by viewModel.keepAliveEnabled.collectAsStateWithLifecycle()
     val resetGaveUpUntold by viewModel.resetGaveUpUntold.collectAsStateWithLifecycle()
     val languages by viewModel.languages.collectAsStateWithLifecycle()
     val installation by viewModel.installation.collectAsStateWithLifecycle()
     val catalogEntries by viewModel.catalogEntries.collectAsStateWithLifecycle()
     val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
+    var notificationAccessGranted by remember(context) { mutableStateOf(NotificationAccess.isGranted(context)) }
+    val notificationsPermission = rememberNotificationsPermission(
+        onGranted = { if (keepAliveEnabled) BubbleKeepAliveService.repost(context) },
+    )
     val openAccessibilitySettings = rememberOpenAccessibilitySettings()
     LaunchedEffect(Unit) { updates.checkIfDue() }
+    LaunchedEffect(context) {
+        NotificationAccess.changes.collect {
+            notificationAccessGranted = NotificationAccess.isGranted(context)
+        }
+    }
     LifecycleResumeEffect(Unit) {
         serviceEnabled = OverlayServiceStatus.isEnabled(context)
+        notificationAccessGranted = NotificationAccess.isGranted(context)
         viewModel.refresh()
         onPauseOrDispose { }
+    }
+    val displayedProblems = buildList {
+        addAll(problems)
+        if (videoAutoPauseEnabled && !notificationAccessGranted) add(HomeProblem.VideoAutoPausePermission)
+        if (keepAliveEnabled && !notificationsPermission.allowed) add(HomeProblem.KeepAliveNotifications)
     }
 
     Scaffold(
@@ -128,7 +149,17 @@ fun HomeScreen(
                     onClose = viewModel::markResetGaveUpTold,
                 )
             }
-            if (problems.isNotEmpty()) ProblemsCard(problems, viewModel, offlineMode, onOpenDictionaries, onOpenAnki, onOpenAudio)
+            if (displayedProblems.isNotEmpty()) {
+                ProblemsCard(
+                    problems = displayedProblems,
+                    viewModel = viewModel,
+                    offlineMode = offlineMode,
+                    onOpenDictionaries = onOpenDictionaries,
+                    onOpenAnki = onOpenAnki,
+                    onOpenAudio = onOpenAudio,
+                    onRequestNotifications = notificationsPermission.request,
+                )
+            }
 
             LanguagesCard(
                 languages = languages,
@@ -306,7 +337,9 @@ private fun ProblemsCard(
     onOpenDictionaries: () -> Unit,
     onOpenAnki: (Language?) -> Unit,
     onOpenAudio: (Language?) -> Unit,
+    onRequestNotifications: () -> Unit,
 ) {
+    val context = LocalContext.current
     val askNotifications = rememberImportNotificationsAsk()
     val removeError by viewModel.removeError.collectAsStateWithLifecycle()
     SectionCard(title = stringResource(R.string.problems_title)) {
@@ -434,6 +467,42 @@ private fun ProblemsCard(
                                 stringResource(R.string.problems_outdated_webview_text),
                                 style = MaterialTheme.typography.bodyMedium,
                             )
+                        }
+                        HomeProblem.VideoAutoPausePermission -> {
+                            Text(
+                                stringResource(R.string.video_auto_pause_card_title),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                stringResource(R.string.video_pause_notification_missing),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            TextButton(
+                                onClick = {
+                                    if (!NotificationAccess.openSettings(context)) {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.video_pause_permission_unavailable,
+                                            Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            ) {
+                                Text(stringResource(R.string.video_pause_notification_grant))
+                            }
+                        }
+                        HomeProblem.KeepAliveNotifications -> {
+                            Text(
+                                stringResource(R.string.background_keep_alive_title),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                stringResource(R.string.background_keep_alive_notifications_off),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            TextButton(onClick = onRequestNotifications) {
+                                Text(stringResource(R.string.background_keep_alive_notifications_allow))
+                            }
                         }
                     }
                 }

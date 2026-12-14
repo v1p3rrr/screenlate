@@ -151,6 +151,12 @@ sealed interface HomeProblem {
 
     /** An outdated system WebView (Chrome < 80); the popup dictionary needs modern web features. */
     data class OutdatedWebView(val version: String) : HomeProblem
+
+    /** Video auto-pause is enabled, but notification listener access was revoked or never granted. */
+    data object VideoAutoPausePermission : HomeProblem
+
+    /** Keep-alive notification is enabled, but app notifications are blocked or revoked. */
+    data object KeepAliveNotifications : HomeProblem
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -221,6 +227,14 @@ class HomeViewModel @Inject constructor(
     val bubbleVisible: StateFlow<Boolean> = overlaySettings.settings
         .map { it.bubbleVisible }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), overlaySettings.cachedSettings?.bubbleVisible ?: true)
+
+    val videoAutoPauseEnabled: StateFlow<Boolean> = overlaySettings.settings
+        .map { it.videoAutoPause }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), overlaySettings.cachedSettings?.videoAutoPause ?: false)
+
+    val keepAliveEnabled: StateFlow<Boolean> = overlaySettings.settings
+        .map { it.keepAlive }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), overlaySettings.cachedSettings?.keepAlive ?: false)
 
     fun setBubbleVisible(visible: Boolean) {
         viewModelScope.launch { overlaySettings.setBubbleVisible(visible) }
