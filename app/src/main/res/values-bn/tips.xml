@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">এরপর শেখার ভাষা বেছে নিন এবং ক্যাটালগ থেকে অভিধান ডাউনলোড করুন বা Yomitan ফরম্যাটে নিজের অভিধান আমদানি করুন।</string>
     <string name="first_run_intro_anki_title">Anki রপ্তানি</string>
     <string name="first_run_intro_anki_body">চাইলে সংজ্ঞা, বাক্য, অডিও ও স্ক্রিনশটসহ শব্দ সরাসরি AnkiDroid-এ সংরক্ষণ করতে পারেন।</string>
+    <string name="tips_more_yomitan_title">Yomitan থেকে আমদানি</string>
+    <string name="tips_more_yomitan_body">JSON থেকে Yomitan প্রোফাইল বা অভিধান সংগ্রহ আমদানি করুন। আলাদা ZIP অভিধান অভিধান বিভাগে আমদানি করুন।</string>
+    <string name="tips_more_backup_title">ব্যাকআপ ও পুনরুদ্ধার</string>
+    <string name="tips_more_backup_body">Screenlate-এর সেটিংস, অভিধান, ফন্ট ও শনাক্তকরণ মডেল একটি ZIP ফাইলে সংরক্ষণ বা পুনরুদ্ধার করুন।</string>
 </resources>

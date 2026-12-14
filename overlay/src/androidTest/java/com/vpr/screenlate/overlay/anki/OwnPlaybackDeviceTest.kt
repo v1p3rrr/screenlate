@@ -12,6 +12,7 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.audio.AudioClip
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.anki.audio.Pronunciation
 import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
 import com.vpr.screenlate.core.media.AudioEdit
@@ -42,7 +43,7 @@ class OwnPlaybackDeviceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val playback = PlaybackCoordinator()
         val recorder = SentenceRecorder(context, RecordingSettingsRepository(Store()), playback)
-        val pronunciation = AudioPlayer(context, AudioSettingsRepository(Store()), playback)
+        val pronunciation = AudioPlayer(context, AudioSettingsRepository(Store(), OfflineAudioCollections(context)), playback)
         val clip = File(context.cacheDir, "playback-${UUID.randomUUID()}.wav")
         try {
             withContext(Dispatchers.IO) { writeSilence(clip) }

@@ -26,6 +26,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
+import com.vpr.screenlate.anki.AnkiHelpButton
 import com.vpr.screenlate.settings.WelcomeIllustration
 import com.vpr.screenlate.settings.WelcomeIllustrationBox
 import com.vpr.screenlate.ui.theme.AccentDefaults
@@ -114,7 +115,14 @@ fun FirstRunIntroScreen(onContinue: () -> Unit) {
                                 modifier = Modifier.weight(1f),
                                 verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
-                                Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+                                if (item.illustration == WelcomeIllustration.OFFLINE_ANKI) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                                        AnkiHelpButton()
+                                    }
+                                } else {
+                                    Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+                                }
                                 Text(
                                     stringResource(item.bodyRes),
                                     style = MaterialTheme.typography.bodySmall,

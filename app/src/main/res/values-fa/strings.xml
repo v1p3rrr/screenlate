@@ -353,7 +353,7 @@
     <string name="problems_missing_categories">%1$s — ناموجود: %2$s</string>
     <string name="problems_installing">در حال نصب واژه‌نامه‌ها (در صف: %1$d)</string>
     <string name="home_languages_title">زبان‌ها</string>
-    <string name="home_languages_hint">زبان فعال برای اسکن و جستجو. هر زبان واژه‌نامه‌ها و تنظیمات جداگانه دارد.</string>
+    <string name="home_languages_hint">زبان فعال برای اسکن و زبان پیش‌فرض برای جست‌وجو. هر زبان واژه‌نامه‌ها و تنظیمات جداگانه دارد.</string>
     <string name="home_language_turn_off_text">این زبان غیرفعال می‌شود. تنظیمات حفظ شده و در صورت فعال‌سازی مجدد بازیابی می‌شوند.</string>
     <string name="home_language_delete_files">حذف واژه‌نامه‌ها و مدل‌ها (%1$s)</string>
     <string name="home_language_turn_off_confirm">غیرفعال کردن</string>
@@ -799,7 +799,7 @@
     </plurals>
     <string name="backup_write_failed">نوشتن نسخه پشتیبان ناموفق بود. فضای خالی را بررسی کنید یا مسیر دیگری انتخاب کنید.</string>
     <string name="backup_restore">بازیابی</string>
-    <string name="backup_restore_hint">فایل پشتیبان و موارد مورد نظر برای بازیابی را انتخاب کنید.</string>
+    <string name="backup_restore_hint">نسخهٔ پشتیبان ZIP برنامه را انتخاب کنید و موارد بازیابی را مشخص کنید.</string>
     <string name="backup_choose">انتخاب نسخه پشتیبان…</string>
     <string name="backup_restoring">در حال بازیابی…</string>
     <string name="backup_not_backup">فایل پشتیبان معتبری از Screenlate نیست.</string>
@@ -1107,4 +1107,24 @@
     <string name="recognition_multi_window_capture_info">به‌طور پیش‌فرض در اندروید ۱۴+، Screenlate فقط یک پنجرهٔ زیر حباب را ثبت می‌کند تا همپوشانی‌ها چشمک نزنند. در نتیجه وقتی حباب روی پس‌زمینه قرار دارد، پنجره‌های کوچک و PiP ممکن است جا بمانند.\n\nبا روشن بودن این گزینه و شناسایی چند پنجرهٔ برنامه یا PiP، برنامه لایه‌های خود را لحظه‌ای پنهان کرده و کل صفحه را ثبت می‌کند (حدود ۵۰ میلی‌ثانیه کندتر با چشمک خفیف).\n\nنوارهای سیستم، پنل‌های کناری و ابزارک‌ها نادیده گرفته می‌شوند تا برنامه‌های تمام‌صفحه سریع بمانند.</string>
     <string name="sentence_audio_normalize">یکسان‌سازی بلندی صدا</string>
     <string name="sentence_audio_normalize_hint">بلندی گفتار را هنگام پیش‌شنود و ذخیره کلیپ‌های جمله متعادل می‌کند و از بریدگی صدا جلوگیری می‌کند.</string>
+    <string name="backup_screenlate_title">نسخهٔ پشتیبان Screenlate</string>
+    <string name="backup_wrong_file_settings">این فایل خروجی تنظیمات Yomitan است.</string>
+    <string name="backup_wrong_file_collection">این فایل مجموعهٔ واژه‌نامه‌های Yomitan است.</string>
+    <string name="backup_wrong_file_dictionary">این بایگانی یک واژه‌نامه دارد. آن را در بخش واژه‌نامه‌ها وارد کنید.</string>
+    <string name="yomitan_wrong_file_backup">این نسخهٔ پشتیبان Screenlate است. آن را در بخش بازیابی باز کنید.</string>
+    <string name="yomitan_settings_wrong_file_collection">این فایل مجموعهٔ واژه‌نامه‌های Yomitan است.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">این بایگانی یک واژه‌نامه دارد. آن را در بخش واژه‌نامه‌ها وارد کنید.</string>
+    <string name="yomitan_collection_wrong_file_settings">این فایل خروجی تنظیمات Yomitan است.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">این بایگانی یک واژه‌نامه دارد. آن را در بخش واژه‌نامه‌ها وارد کنید.</string>
+    <string name="backup_open_in_restore">باز کردن در بخش بازیابی</string>
+    <string name="backup_open_in_yomitan_settings">باز کردن تنظیمات Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">باز کردن واژه‌نامه‌های Yomitan</string>
+    <string name="yomitan_open_in_settings">باز کردن تنظیمات Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">باز کردن واژه‌نامه‌های Yomitan</string>
+    <string name="anki_help_tooltip">دربارهٔ Anki</string>
+    <string name="anki_help_title">دربارهٔ Anki</string>
+    <string name="anki_help_body">Anki برنامهٔ فلش‌کارت با مرور فاصله‌دار است. Screenlate واژه‌ها، تعریف‌ها، جمله‌ها، صدا و تصویر صفحه را به AnkiDroid می‌فرستد. با AnkiWeb می‌توانید آن را با Anki در دستگاه‌های دیگر همگام کنید. Anki برای رایانه و AnkiDroid برای اندروید رایگان‌اند.</string>
+    <string name="anki_help_downloads">دریافت Anki</string>
+    <string name="search_language">زبان جست‌وجو</string>
+    <string name="search_language_label">زبان جست‌وجو: %1$s</string>
 </resources>

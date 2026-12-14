@@ -9,8 +9,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
@@ -31,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -40,6 +44,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
@@ -72,6 +77,7 @@ import java.util.Locale
 fun LanguagesScreen(
     onBack: () -> Unit,
     onOpenLanguageSetup: (Language) -> Unit,
+    onOpenDictionaries: (Language) -> Unit,
     viewModel: LanguagesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -107,6 +113,7 @@ fun LanguagesScreen(
                     onActivate = { viewModel.setActive(language) },
                     onStar = { viewModel.setStarred(language, it) },
                     onChooseFlag = { choosingFlag = language },
+                    onOpenDictionaries = { onOpenDictionaries(language) },
                     onTurnOff = { viewModel.requestTurnOff(language) },
                     script = state.scripts[language],
                     onScript = { viewModel.setScript(language, it) },
@@ -123,6 +130,7 @@ fun LanguagesScreen(
                         leftover = leftover,
                         flagCountry = profiles::flagCountry,
                         onTurnOn = viewModel::turnOn,
+                        onChooseFlag = { choosingFlag = it },
                         onDeleteAll = { deletingFiles = leftover },
                         onDeleteDictionary = { deletingDictionary = it },
                         onEditLanguages = { editingLanguages = it },
@@ -142,18 +150,18 @@ fun LanguagesScreen(
                     val sections = remember(rest, locale) { LanguageOrder.partition(rest, locale = locale) }
                     if (sections.popular.isNotEmpty() && sections.others.isNotEmpty()) {
                         LanguageSectionHeading(stringResource(R.string.languages_popular))
-                        DisabledLanguagesCard(sections.popular, profiles::flagCountry, viewModel::turnOn)
+                        DisabledLanguagesCard(sections.popular, profiles::flagCountry, viewModel::turnOn) { choosingFlag = it }
                         LanguageSectionHeading(stringResource(R.string.languages_other))
-                        DisabledLanguagesCard(sections.others, profiles::flagCountry, viewModel::turnOn)
+                        DisabledLanguagesCard(sections.others, profiles::flagCountry, viewModel::turnOn) { choosingFlag = it }
                     } else {
-                        DisabledLanguagesCard(sections.all, profiles::flagCountry, viewModel::turnOn)
+                        DisabledLanguagesCard(sections.all, profiles::flagCountry, viewModel::turnOn) { choosingFlag = it }
                     }
                 } else {
                     val matches = remember(rest, restQuery, locale) { LanguageOrder.filter(rest, restQuery, locale) }
                     if (matches.isEmpty()) {
                         Hint(stringResource(R.string.translation_language_none_found))
                     } else {
-                        DisabledLanguagesCard(matches, profiles::flagCountry, viewModel::turnOn)
+                        DisabledLanguagesCard(matches, profiles::flagCountry, viewModel::turnOn) { choosingFlag = it }
                     }
                 }
             }
@@ -218,6 +226,7 @@ private fun DisabledLanguagesCard(
     languages: List<Language>,
     flagCountry: (Language) -> String,
     onTurnOn: (Language) -> Unit,
+    onChooseFlag: (Language) -> Unit,
 ) {
     Card(modifier = Modifier.fillMaxWidth()) {
         languages.forEachIndexed { index, language ->
@@ -226,7 +235,7 @@ private fun DisabledLanguagesCard(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
             ) {
-                LanguageFlag(language, flagCountry(language), size = 32.dp)
+                LanguageFlagControl(language, flagCountry(language)) { onChooseFlag(language) }
                 Text(
                     language.displayName(),
                     style = MaterialTheme.typography.bodyLarge,
@@ -254,6 +263,7 @@ private fun TurnedOnCard(
     onActivate: () -> Unit,
     onStar: (Boolean) -> Unit,
     onChooseFlag: () -> Unit,
+    onOpenDictionaries: () -> Unit,
     onTurnOff: () -> Unit,
     script: LookupSettings?,
     onScript: (String) -> Unit,
@@ -272,8 +282,8 @@ private fun TurnedOnCard(
                     .padding(start = 4.dp, top = 8.dp, bottom = 8.dp),
             ) {
                 RadioButton(selected = active, onClick = null, colors = AccentDefaults.radioButtonColors(), modifier = Modifier.padding(12.dp))
-                LanguageFlag(language, profiles.flagCountry(language), size = 32.dp)
-                Column(modifier = Modifier.padding(start = 12.dp)) {
+                LanguageFlagControl(language, profiles.flagCountry(language), onChooseFlag = onChooseFlag)
+                Column(modifier = Modifier.padding(start = 8.dp)) {
                     Text(language.displayName(), style = MaterialTheme.typography.titleMedium)
                     Text(
                         listOfNotNull(
@@ -285,19 +295,12 @@ private fun TurnedOnCard(
                     )
                 }
             }
+            TooltipIconButton(R.drawable.ic_library_books, stringResource(R.string.home_dictionaries_title), onClick = onOpenDictionaries)
             StarButton(active = active, starred = starred, canStar = profiles.canStar, onStar = onStar)
         }
-        val countries = language.support.flagCountries
-        if (countries.size > 1 || profiles.several) {
+        if (profiles.several) {
             FlowRow(modifier = Modifier.padding(start = 56.dp, end = 8.dp, bottom = 4.dp)) {
-                if (countries.size > 1) {
-                    TextButton(onClick = onChooseFlag) {
-                        Text(stringResource(R.string.languages_flag, Flags.countryName(profiles.flagCountry(language))))
-                    }
-                }
-                if (profiles.several) {
-                    TextButton(onClick = onTurnOff) { Text(stringResource(R.string.home_language_turn_off_confirm)) }
-                }
+                TextButton(onClick = onTurnOff) { Text(stringResource(R.string.home_language_turn_off_confirm)) }
             }
         }
         val tag = script?.script
@@ -322,6 +325,35 @@ private fun TurnedOnCard(
                     hint = stringResource(R.string.lookup_fixed_script_hint),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun LanguageFlagControl(language: Language, country: String, size: Dp = 32.dp, onChooseFlag: () -> Unit) {
+    if (language.support.flagCountries.size <= 1) {
+        LanguageFlag(language, country, size = size)
+        return
+    }
+    val locale = LocalConfiguration.current.locales[0]
+    val label = stringResource(R.string.languages_flag, Flags.countryName(country, locale))
+    WithTooltip(label) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .clickable(role = Role.Button, onClick = onChooseFlag)
+                .semantics { contentDescription = label },
+        ) {
+            LanguageFlag(language, country, size = size)
+            Icon(
+                painterResource(R.drawable.ic_arrow_drop_down),
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -358,6 +390,7 @@ private fun LeftoverCard(
     leftover: LanguageLeftovers,
     flagCountry: (Language) -> String,
     onTurnOn: (Language) -> Unit,
+    onChooseFlag: (Language) -> Unit,
     onDeleteAll: () -> Unit,
     onDeleteDictionary: (DictionaryEntity) -> Unit,
     onEditLanguages: (DictionaryEntity) -> Unit,
@@ -372,7 +405,9 @@ private fun LeftoverCard(
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                leftover.languages.forEach { language -> ChipFlag(language, flagCountry(language), sizeDp = 24) }
+                leftover.languages.forEach { language ->
+                    LanguageFlagControl(language, flagCountry(language), size = 24.dp) { onChooseFlag(language) }
+                }
                 Text(leftoverName(leftover.code), style = MaterialTheme.typography.titleMedium)
             }
             Hint(
@@ -435,6 +470,7 @@ private fun LeftoverCard(
 
 @Composable
 private fun FlagDialog(language: Language, chosen: String, onChoose: (String) -> Unit, onDismiss: () -> Unit) {
+    val locale = LocalConfiguration.current.locales[0]
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.languages_flag_title)) },
@@ -450,7 +486,7 @@ private fun FlagDialog(language: Language, chosen: String, onChoose: (String) ->
                     ) {
                         RadioButton(selected = country == chosen, onClick = null, colors = AccentDefaults.radioButtonColors())
                         LanguageFlag(language, country, size = 28.dp, modifier = Modifier.padding(horizontal = 8.dp))
-                        Text(Flags.countryName(country), style = MaterialTheme.typography.bodyLarge)
+                        Text(Flags.countryName(country, locale), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

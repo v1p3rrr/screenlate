@@ -1,5 +1,13 @@
 # Status
 
+## Backup, Search and Languages UX and video auto-pause access (2026-12-15)
+
+- Grouped create and restore under Screenlate backup, clarified the Yomitan pickers, and added bounded format detection with redirects that reuse the selected document. Added backup and Yomitan tips, Anki help entry points, and alphabetical field markers with a separate dictionary marker group.
+- Search has a session-only language picker and uses its selected language for lookup and settings shortcuts. Languages has per-language Dictionaries shortcuts and inline flag pickers, with 24 additional drawable assets from the pinned circle-flags source. Updated all 27 locales and the usage and device test documents.
+- Video auto-pause refreshes notification-listener access in both settings cards. The warning and recovery button update on revocation and regrant. The controller checks access again before automatic resume. Android's active media sessions API requires notification-listener access for Screenlate to control another app's player.
+- Android 11 emulator evidence covers Screenlate restore to Yomitan settings and collection import to Screenlate restore, the Search language choice surviving tab changes independently of the active language, choosing Canada for English, and the notification access prompt and live warning on revocation and regrant. A foreground fixture player paused and resumed with recording off, kept playing on pull-out without notification access, and paused again after access returned. The revoke-before-resume regression failed on the old controller and passes with the new check.
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest` passed. JVM results total 2,623 passed and four skipped. Updated older recording and playback test fixtures to use the current audio repository and collection constructors.
+
 ## Add menu redesign, deferred/alternative note images, draggable audio pill & marker cleanup (2026-12-14)
 
 - Implemented the approved plan across `overlay`, `core:anki`, `app`, all 27 locales, and `docs/usage.md`:

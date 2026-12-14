@@ -356,7 +356,7 @@
     <string name="problems_missing_categories">%1$s — ناموجود: %2$s</string>
     <string name="problems_installing">لغات انسٹال ہو رہی ہیں (قطار میں: %1$d)</string>
     <string name="home_languages_title">زبانیں</string>
-    <string name="home_languages_hint">اسکین اور تلاش کے لیے فعال زبان۔ ہر زبان کی علیحدہ لغات اور ترتیبات ہوتی ہیں۔</string>
+    <string name="home_languages_hint">اسکین کے لیے فعال زبان اور تلاش کے لیے طے شدہ زبان۔ ہر زبان کی علیحدہ لغات اور ترتیبات ہوتی ہیں۔</string>
     <string name="home_language_turn_off_text">یہ زبان غیر فعال ہو جائے گی۔ ترتیبات محفوظ رہیں گی اور دوبارہ فعال کرنے پر بحال ہو جائیں گی۔</string>
     <string name="home_language_delete_files">لغات اور ماڈلز حذف کریں (%1$s)</string>
     <string name="home_language_turn_off_confirm">غیر فعال کریں</string>
@@ -802,7 +802,7 @@
     </plurals>
     <string name="backup_write_failed">بیک اپ لکھنے میں ناکامی۔ خالی جگہ جانچیں یا کوئی اور مقام منتخب کریں۔</string>
     <string name="backup_restore">بحال کریں</string>
-    <string name="backup_restore_hint">بیک اپ فائل اور بحال کرنے کے لیے آئٹمز منتخب کریں۔</string>
+    <string name="backup_restore_hint">Screenlate کا ZIP بیک اپ چنیں اور منتخب کریں کہ کیا بحال کرنا ہے۔</string>
     <string name="backup_choose">بیک اپ منتخب کریں…</string>
     <string name="backup_restoring">بحالی جاری ہے…</string>
     <string name="backup_not_backup">غلط Screenlate بیک اپ فائل۔</string>
@@ -1098,4 +1098,24 @@
     <string name="recognition_multi_window_capture_info">Android 14+ پر ڈیفالٹ طور پر Screenlate صرف بٹن کے نیچے موجود ایک ونڈو کیپچر کرتا ہے تاکہ اوورلیز جھلملائیں نہیں۔ جب بٹن پس منظر پر ہو تو فلوٹنگ منی ونڈوز یا PiP چھوٹ سکتے ہیں۔\n\nیہ سوئچ آن ہونے اور ایک سے زیادہ ایپ ونڈوز یا PiP ملنے پر Screenlate لمحے بھر کے لیے اوورلیز چھپا کر پوری اسکرین کیپچر کرتا ہے (~50 ملی سیکنڈ سست، ہلکی جھلملاہٹ)۔\n\nسسٹم بارز، سائیڈ ڈاکس اور وجٹس کو نظرانداز کیا جاتا ہے تاکہ فل اسکرین ایپس تیز رہیں۔</string>
     <string name="sentence_audio_normalize">آواز کا توازن</string>
     <string name="sentence_audio_normalize_hint">جملے کے کلپس سنتے اور محفوظ کرتے وقت گفتگو کی آواز کو متوازن رکھتا ہے اور کلپنگ سے بچاتا ہے۔</string>
+    <string name="backup_screenlate_title">Screenlate کا بیک اپ</string>
+    <string name="backup_wrong_file_settings">اس فائل میں Yomitan کی برآمد شدہ ترتیبات ہیں۔</string>
+    <string name="backup_wrong_file_collection">اس فائل میں Yomitan کا لغت مجموعہ ہے۔</string>
+    <string name="backup_wrong_file_dictionary">اس آرکائیو میں ایک لغت ہے۔ اسے لغات کے حصے میں درآمد کریں۔</string>
+    <string name="yomitan_wrong_file_backup">یہ Screenlate کا بیک اپ ہے۔ اسے بحالی کے حصے میں کھولیں۔</string>
+    <string name="yomitan_settings_wrong_file_collection">اس فائل میں Yomitan کا لغت مجموعہ ہے۔</string>
+    <string name="yomitan_settings_wrong_file_dictionary">اس آرکائیو میں ایک لغت ہے۔ اسے لغات کے حصے میں درآمد کریں۔</string>
+    <string name="yomitan_collection_wrong_file_settings">اس فائل میں Yomitan کی برآمد شدہ ترتیبات ہیں۔</string>
+    <string name="yomitan_collection_wrong_file_dictionary">اس آرکائیو میں ایک لغت ہے۔ اسے لغات کے حصے میں درآمد کریں۔</string>
+    <string name="backup_open_in_restore">بحالی کے حصے میں کھولیں</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan کی ترتیبات کھولیں</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan کی لغات کھولیں</string>
+    <string name="yomitan_open_in_settings">Yomitan کی ترتیبات کھولیں</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan کی لغات کھولیں</string>
+    <string name="anki_help_tooltip">Anki کے بارے میں</string>
+    <string name="anki_help_title">Anki کے بارے میں</string>
+    <string name="anki_help_body">Anki وقفوں سے دہرائی کا فلیش کارڈ پروگرام ہے۔ Screenlate الفاظ، تعریفیں، جملے، آڈیو اور اسکرین شاٹس AnkiDroid کو بھیجتا ہے۔ AnkiWeb سے آپ اسے دوسرے آلات پر Anki کے ساتھ ہم وقت کر سکتے ہیں۔ کمپیوٹر کے لیے Anki اور Android کے لیے AnkiDroid مفت ہیں۔</string>
+    <string name="anki_help_downloads">Anki ڈاؤن لوڈ کریں</string>
+    <string name="search_language">تلاش کی زبان</string>
+    <string name="search_language_label">تلاش کی زبان: %1$s</string>
 </resources>

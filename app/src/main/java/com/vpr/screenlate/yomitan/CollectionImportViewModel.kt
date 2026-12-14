@@ -1,8 +1,11 @@
 package com.vpr.screenlate.yomitan
 
+import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.backup.DetectedFileKind
+import com.vpr.screenlate.backup.FileFormatSniffer
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.dictionary.api.imports.CollectionDictionary
@@ -10,11 +13,15 @@ import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.dictionary.api.registry.dictionaryKey
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * @property installed a dictionary with this title, or the same one in another revision, is installed here.
@@ -26,7 +33,7 @@ sealed interface CollectionState {
 
     data object Scanning : CollectionState
 
-    data object NotCollection : CollectionState
+    data class NotCollection(val uri: Uri, val detectedKind: DetectedFileKind) : CollectionState
 
     /** Queuing the import failed, e.g. the file could not be copied. */
     data object Failed : CollectionState
@@ -40,18 +47,29 @@ sealed interface CollectionState {
 /** A Yomitan dictionary collection export shown as a checklist; only checked dictionaries are imported. */
 @HiltViewModel
 class CollectionImportViewModel @Inject constructor(
+    @ApplicationContext private val context: Context,
     private val imports: DictionaryImports,
     private val repository: DictionaryRepository,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow<CollectionState>(CollectionState.Idle)
     val state: StateFlow<CollectionState> = mutableState
+    private var scanJob: Job? = null
 
     fun load(uri: Uri) {
+        if ((mutableState.value as? CollectionState.Listed)?.importing == true) return
+        scanJob?.cancel()
         mutableState.value = CollectionState.Scanning
-        viewModelScope.launch {
-            val listed = runCatching { imports.scanCollection(uri) }.getOrNull()
+        scanJob = viewModelScope.launch {
+            val listed = try {
+                imports.scanCollection(uri)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
             if (listed.isNullOrEmpty()) {
-                mutableState.value = CollectionState.NotCollection
+                val kind = withContext(Dispatchers.IO) { FileFormatSniffer.sniff(context, uri) }
+                mutableState.value = CollectionState.NotCollection(uri, kind)
                 return@launch
             }
             val installed = repository.getAll()
@@ -94,6 +112,7 @@ class CollectionImportViewModel @Inject constructor(
     }
 
     fun reset() {
+        scanJob?.cancel()
         mutableState.value = CollectionState.Idle
     }
 }

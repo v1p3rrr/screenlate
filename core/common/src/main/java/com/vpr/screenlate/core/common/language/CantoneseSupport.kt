@@ -12,7 +12,7 @@ object CantoneseSupport : LanguageSupport {
     override val glyph = "粵"
     override val wordSeparator = ""
     override val ocrScript = OcrScript.CHINESE
-    override val flagCountries = listOf("hk")
+    override val flagCountries = listOf("hk", "mo")
     override val searchResolution = SearchResolution.LETTER
     override val hasCharacterEntries = true
     override val furiganaMarkers = true

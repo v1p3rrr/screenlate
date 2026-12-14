@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">לאחר מכן בחרו שפה ללימוד והורידו מילונים מהקטלוג או ייבאו מילונים משלכם בפורמט Yomitan.</string>
     <string name="first_run_intro_anki_title">ייצוא ל-Anki</string>
     <string name="first_run_intro_anki_body">ניתן לשמור מילים עם הגדרות, משפטים, שמע וצילומי מסך ישירות אל AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">ייבוא מ-Yomitan</string>
+    <string name="tips_more_yomitan_body">ייבאו פרופיל או אוסף מילונים של Yomitan מקובץ JSON. מילוני ZIP בודדים מייבאים במסך המילונים.</string>
+    <string name="tips_more_backup_title">גיבוי ושחזור</string>
+    <string name="tips_more_backup_body">שמרו או שחזרו הגדרות Screenlate, מילונים, גופנים ומודלים לזיהוי בארכיון ZIP אחד.</string>
 </resources>

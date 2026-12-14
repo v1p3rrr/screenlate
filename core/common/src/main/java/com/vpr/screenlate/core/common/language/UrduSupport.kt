@@ -19,7 +19,7 @@ object UrduSupport : SpacedLanguageSupport() {
     override val translationSample = "آج موسم اچھا ہے۔ کیا ہم سیر کے لیے چلیں؟"
     override val audioTestWord = "پانی"
     override val pronunciationSample = "پانی → /pɑː.niː/"
-    override val flagCountries = listOf("pk")
+    override val flagCountries = listOf("pk", "in")
     override val sentenceTerminators = setOf('.', '۔', '!', '?', '؟', '…', '\n')
     override val quotePairs = mapOf('“' to '”', '‘' to '’', '«' to '»', '(' to ')', '[' to ']')
     override val defaultAudioSources = listOf("LINGUA_LIBRE", "WIKTIONARY", "TEXT_TO_SPEECH")

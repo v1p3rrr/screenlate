@@ -22,7 +22,7 @@ object ArabicSupport : SpacedLanguageSupport() {
     override val translationSample = "الطقس جميل اليوم. هل نخرج في نزهة؟"
     override val audioTestWord = "كتاب"
     override val pronunciationSample = "كتاب → /ki.taːb/"
-    override val flagCountries = listOf("sa")
+    override val flagCountries = listOf("sa", "eg", "ma", "ae")
     override val defaultAudioSources = listOf("WIKTIONARY", "LINGUA_LIBRE", "TEXT_TO_SPEECH")
 
     /** Vowelled words with a prefix run long: 18% of them pass 16 characters, 0.2% pass 24. */

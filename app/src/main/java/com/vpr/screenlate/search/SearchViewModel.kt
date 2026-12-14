@@ -11,6 +11,7 @@ import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
+import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.core.common.settings.ThemeMode
 import com.vpr.screenlate.dictionary.api.DictionaryLookup
 import com.vpr.screenlate.dictionary.api.NoTermDictionary
@@ -68,9 +69,18 @@ class SearchViewModel @Inject constructor(
     profiles: LanguageProfiles,
     private val installation: LanguageInstallation,
 ) : ViewModel() {
-    /** The active language; a switch while the screen is open searches again in it. */
-    val language: StateFlow<Language> = profiles.active
-        .stateIn(viewModelScope, SharingStarted.Eagerly, profiles.cachedState?.active ?: Language.JAPANESE)
+    private val overrideLanguage = MutableStateFlow<Language?>(null)
+
+    val profilesState: StateFlow<LanguageProfilesState> = profiles.state
+        .stateIn(viewModelScope, SharingStarted.Eagerly, profiles.cachedState ?: LanguageProfilesState.DEFAULT)
+
+    val language: StateFlow<Language> = combine(profilesState, overrideLanguage, ::searchLanguage)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, profilesState.value.active)
+
+    fun selectLanguage(language: Language) {
+        val state = profilesState.value
+        if (language in state.turnedOn) overrideLanguage.value = language.takeUnless { it == state.active }
+    }
 
     /** Fonts and custom CSS of the result page. */
     val appearance: Flow<JsonObject> = language.flatMapLatest { pageAppearance.json(it) }
@@ -128,3 +138,6 @@ class SearchViewModel @Inject constructor(
         const val SEARCH_DELAY_MS = 150L
     }
 }
+
+internal fun searchLanguage(state: LanguageProfilesState, override: Language?): Language =
+    override?.takeIf { it in state.turnedOn } ?: state.active

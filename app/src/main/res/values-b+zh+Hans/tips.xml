@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">接下来选择要学习的语言，并从词典目录下载词典或导入您自己的 Yomitan 格式词典。</string>
     <string name="first_run_intro_anki_title">导出到 Anki</string>
     <string name="first_run_intro_anki_body">也可按需将词语连同释义、例句、音频和截图直接保存到 AnkiDroid。</string>
+    <string name="tips_more_yomitan_title">从 Yomitan 导入</string>
+    <string name="tips_more_yomitan_body">从 JSON 文件导入 Yomitan 配置或词典集合。单个 ZIP 词典请在「词典」中导入。</string>
+    <string name="tips_more_backup_title">备份与恢复</string>
+    <string name="tips_more_backup_body">将 Screenlate 设置、词典、字体和识别模型保存到一个 ZIP 文件，或从中恢复。</string>
 </resources>

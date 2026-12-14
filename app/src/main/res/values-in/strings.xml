@@ -353,7 +353,7 @@
     <string name="problems_missing_categories">%1$s — belum ada: %2$s</string>
     <string name="problems_installing">Memasang kamus (antrean: %1$d)</string>
     <string name="home_languages_title">Bahasa</string>
-    <string name="home_languages_hint">Bahasa aktif untuk pemindaian dan pencarian. Setiap bahasa memiliki kamus dan pengaturan terpisah.</string>
+    <string name="home_languages_hint">Bahasa aktif untuk pemindaian dan bahasa bawaan untuk pencarian. Setiap bahasa memiliki kamus dan pengaturan terpisah.</string>
     <string name="home_language_turn_off_text">Bahasa ini akan dinonaktifkan. Pengaturan tetap disimpan dan dipulihkan jika diaktifkan lagi.</string>
     <string name="home_language_delete_files">Hapus kamus dan model (%1$s)</string>
     <string name="home_language_turn_off_confirm">Nonaktifkan</string>
@@ -797,7 +797,7 @@
     </plurals>
     <string name="backup_write_failed">Gagal menulis cadangan. Periksa ruang kosong atau pilih lokasi lain.</string>
     <string name="backup_restore">Pulihkan</string>
-    <string name="backup_restore_hint">Pilih berkas cadangan dan item untuk dipulihkan.</string>
+    <string name="backup_restore_hint">Pilih cadangan ZIP Screenlate, lalu pilih isi yang ingin dipulihkan.</string>
     <string name="backup_choose">Pilih cadangan…</string>
     <string name="backup_restoring">Memulihkan…</string>
     <string name="backup_not_backup">Berkas cadangan Screenlate tidak valid.</string>
@@ -1085,4 +1085,24 @@
     <string name="recognition_multi_window_capture_info">Secara default di Android 14+, Screenlate hanya menangkap satu jendela di bawah gelembung agar overlay tidak berkedip. Itu bisa melewatkan jendela mini atau PiP saat gelembung berada di atas latar belakang.\n\nSaat sakelar ini aktif dan terdeteksi beberapa jendela aplikasi atau PiP, Screenlate menyembunyikan overlay sejenak lalu menangkap layar penuh (~50 md lebih lambat, sedikit kedipan).\n\nBilah sistem, dok samping, dan widget diabaikan sehingga aplikasi layar penuh tetap cepat.</string>
     <string name="sentence_audio_normalize">Normalisasi volume</string>
     <string name="sentence_audio_normalize_hint">Menyeimbangkan kenyaringan suara dan mencegah distorsi saat meninjau dan menyimpan klip kalimat.</string>
+    <string name="backup_screenlate_title">Cadangan Screenlate</string>
+    <string name="backup_wrong_file_settings">Ini berkas ekspor setelan Yomitan.</string>
+    <string name="backup_wrong_file_collection">Ini koleksi kamus Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Arsip ini berisi satu kamus. Impor dari menu Kamus.</string>
+    <string name="yomitan_wrong_file_backup">Ini cadangan Screenlate. Buka di bagian Pulihkan.</string>
+    <string name="yomitan_settings_wrong_file_collection">Ini koleksi kamus Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Arsip ini berisi satu kamus. Impor dari menu Kamus.</string>
+    <string name="yomitan_collection_wrong_file_settings">Ini berkas ekspor setelan Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Arsip ini berisi satu kamus. Impor dari menu Kamus.</string>
+    <string name="backup_open_in_restore">Buka di bagian Pulihkan</string>
+    <string name="backup_open_in_yomitan_settings">Buka setelan Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Buka kamus Yomitan</string>
+    <string name="yomitan_open_in_settings">Buka setelan Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Buka kamus Yomitan</string>
+    <string name="anki_help_tooltip">Tentang Anki</string>
+    <string name="anki_help_title">Tentang Anki</string>
+    <string name="anki_help_body">Anki adalah program kartu belajar dengan pengulangan berjarak. Screenlate mengirim kata, definisi, kalimat, audio, dan tangkapan layar ke AnkiDroid. Gunakan AnkiWeb untuk menyinkronkan AnkiDroid dengan Anki di perangkat lain. Anki untuk komputer dan AnkiDroid untuk Android gratis.</string>
+    <string name="anki_help_downloads">Unduh Anki</string>
+    <string name="search_language">Bahasa pencarian</string>
+    <string name="search_language_label">Bahasa pencarian: %1$s</string>
 </resources>

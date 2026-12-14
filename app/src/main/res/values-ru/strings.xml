@@ -376,7 +376,7 @@
     <string name="problems_missing_categories">%1$s — не хватает: %2$s</string>
     <string name="problems_installing">Установка словарей (в очереди: %1$d)</string>
     <string name="home_languages_title">Языки</string>
-    <string name="home_languages_hint">Активный язык для сканов и поиска. У каждого языка отдельные словари и настройки.</string>
+    <string name="home_languages_hint">Язык для сканов и язык поиска по умолчанию. У каждого языка отдельные словари и настройки.</string>
     <string name="home_language_turn_off_text">Язык будет отключён. Настройки сохраняются и восстанавливаются при повторном включении.</string>
     <string name="home_language_delete_files">Удалить словари и модели (%1$s)</string>
     <string name="home_language_turn_off_confirm">Отключить</string>
@@ -836,7 +836,7 @@
     </plurals>
     <string name="backup_write_failed">Не удалось записать резервную копию. Проверьте свободное место или выберите другое расположение.</string>
     <string name="backup_restore">Восстановление</string>
-    <string name="backup_restore_hint">Выберите файл резервной копии и элементы для восстановления.</string>
+    <string name="backup_restore_hint">Выберите ZIP-копию Screenlate, чтобы посмотреть её содержимое и выбрать, что восстановить.</string>
     <string name="backup_choose">Выбрать копию…</string>
     <string name="backup_restoring">Восстановление…</string>
     <string name="backup_not_backup">Некорректный файл резервной копии Screenlate.</string>
@@ -1133,4 +1133,24 @@
     <string name="recognition_multi_window_capture_info">По умолчанию на Android 14+ Screenlate снимает только одно окно под плавающей кнопкой — так оверлеи не моргают, но мини-окна и режим «картинка в картинке» (PiP) могут не попадать в кадр.\n\nКогда переключатель включён и на экране открыто несколько окон приложений или PiP, Screenlate на миг скрывает свои оверлеи и снимает весь экран целиком (на ~50 мс дольше и с лёгким миганием кнопки).\n\nСистемные и боковые панели, а также виджеты игнорируются, поэтому в полноэкранных приложениях сохраняется быстрый захват. Защищённые от скриншотов окна не считываются.</string>
     <string name="sentence_audio_normalize">Нормализация громкости</string>
     <string name="sentence_audio_normalize_hint">Выравнивает громкость речи и предотвращает перегруз при прослушивании и сохранении реплик.</string>
+    <string name="backup_screenlate_title">Резервная копия Screenlate</string>
+    <string name="backup_wrong_file_settings">Это экспорт настроек Yomitan.</string>
+    <string name="backup_wrong_file_collection">Это коллекция словарей Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Это архив одного словаря. Импортируйте его в разделе «Словари».</string>
+    <string name="yomitan_wrong_file_backup">Это резервная копия Screenlate. Откройте её в разделе «Восстановление».</string>
+    <string name="yomitan_settings_wrong_file_collection">Это коллекция словарей Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Это архив одного словаря. Импортируйте его в разделе «Словари».</string>
+    <string name="yomitan_collection_wrong_file_settings">Это экспорт настроек Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Это архив одного словаря. Импортируйте его в разделе «Словари».</string>
+    <string name="backup_open_in_restore">Открыть в восстановлении</string>
+    <string name="backup_open_in_yomitan_settings">Открыть настройки Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Открыть словари Yomitan</string>
+    <string name="yomitan_open_in_settings">Открыть настройки Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Открыть словари Yomitan</string>
+    <string name="anki_help_tooltip">Об Anki</string>
+    <string name="anki_help_title">Об Anki</string>
+    <string name="anki_help_body">Anki — программа для карточек с интервальным повторением. Screenlate передаёт слова, определения, предложения, аудио и скриншоты в AnkiDroid. Через AnkiWeb можно синхронизировать AnkiDroid с Anki на других устройствах. Anki для компьютера и AnkiDroid для Android бесплатны.</string>
+    <string name="anki_help_downloads">Скачать Anki</string>
+    <string name="search_language">Язык поиска</string>
+    <string name="search_language_label">Язык поиска: %1$s</string>
 </resources>

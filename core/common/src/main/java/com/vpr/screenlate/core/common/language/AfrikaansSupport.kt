@@ -18,7 +18,7 @@ object AfrikaansSupport : SpacedLanguageSupport() {
     override val translationSample = "Dit is mooi weer vandag. Sal ons gaan stap?"
     override val audioTestWord = "water"
     override val pronunciationSample = "water → /ˈvɑː.tər/"
-    override val flagCountries = listOf("za")
+    override val flagCountries = listOf("za", "na")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_EXT_FONT_SUBSETS
     override val fontLetters = "áèéêëîïôû"

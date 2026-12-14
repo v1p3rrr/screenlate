@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">Następnie wybierz język nauki i pobierz słowniki z katalogu lub zaimportuj własne w formacie Yomitan.</string>
     <string name="first_run_intro_anki_title">Eksport do Anki</string>
     <string name="first_run_intro_anki_body">Opcjonalnie zapisuj słowa z definicjami, zdaniami, dźwiękiem i zrzutami ekranu prosto do AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">Import z Yomitan</string>
+    <string name="tips_more_yomitan_body">Zaimportuj profil lub kolekcję słowników Yomitan z pliku JSON. Pojedyncze słowniki ZIP importuj w sekcji Słowniki.</string>
+    <string name="tips_more_backup_title">Kopia zapasowa i przywracanie</string>
+    <string name="tips_more_backup_body">Zapisuj i przywracaj ustawienia Screenlate, słowniki, czcionki i modele rozpoznawania w jednym archiwum ZIP.</string>
 </resources>

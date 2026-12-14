@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">आगे सीखने की भाषा चुनें और कैटलॉग से शब्दकोश डाउनलोड करें या Yomitan फ़ॉर्मेट में अपने शब्दकोश आयात करें।</string>
     <string name="first_run_intro_anki_title">Anki निर्यात</string>
     <string name="first_run_intro_anki_body">चाहें तो शब्दों को अर्थ, वाक्य, ऑडियो और स्क्रीनशॉट के साथ सीधे AnkiDroid में सहेजें।</string>
+    <string name="tips_more_yomitan_title">Yomitan से आयात करें</string>
+    <string name="tips_more_yomitan_body">JSON से Yomitan प्रोफ़ाइल या शब्दकोश संग्रह आयात करें। अलग-अलग ZIP शब्दकोशों को शब्दकोश वाले भाग में आयात करें।</string>
+    <string name="tips_more_backup_title">बैकअप और रीस्टोर</string>
+    <string name="tips_more_backup_body">Screenlate की सेटिंग, शब्दकोश, फ़ॉन्ट और पहचान मॉडल एक ZIP फ़ाइल में सहेजें या बहाल करें।</string>
 </resources>

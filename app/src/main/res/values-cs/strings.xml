@@ -362,7 +362,7 @@
     <string name="problems_missing_categories">%1$s — chybí: %2$s</string>
     <string name="problems_installing">Instalace slovníků (ve frontě: %1$d)</string>
     <string name="home_languages_title">Jazyky</string>
-    <string name="home_languages_hint">Aktivní jazyk pro skenování a hledání. Každý jazyk má vlastní slovníky a nastavení.</string>
+    <string name="home_languages_hint">Aktivní jazyk pro skenování a výchozí jazyk pro hledání. Každý jazyk má vlastní slovníky a nastavení.</string>
     <string name="home_language_turn_off_text">Tento jazyk bude vypnut. Nastavení zůstane zachováno a obnoví se při opětovném zapnutí.</string>
     <string name="home_language_delete_files">Smazat slovníky a modely (%1$s)</string>
     <string name="home_language_turn_off_confirm">Vypnout</string>
@@ -812,7 +812,7 @@
     </plurals>
     <string name="backup_write_failed">Zápis zálohy selhal. Zkontrolujte volné místo nebo vyberte jiné umístění.</string>
     <string name="backup_restore">Obnovit</string>
-    <string name="backup_restore_hint">Vyberte soubor zálohy a položky k obnovení.</string>
+    <string name="backup_restore_hint">Vyberte zálohu Screenlate ve formátu ZIP a určete, co obnovit.</string>
     <string name="backup_choose">Vybrat zálohu…</string>
     <string name="backup_restoring">Obnovování…</string>
     <string name="backup_not_backup">Neplatný soubor zálohy Screenlate.</string>
@@ -1124,4 +1124,24 @@
     <string name="recognition_multi_window_capture_info">Ve výchozím nastavení na Androidu 14+ zachytává Screenlate jen jedno okno pod plovoucím tlačítkem, aby překryvy neblikaly. Plovoucí miniokna a PiP tak ale mohou uniknout, když tlačítko leží nad pozadím.\n\nKdyž je tento přepínač zapnutý a je zjištěno více oken aplikací nebo PiP, Screenlate na okamžik skryje překryvy a zachytí celou obrazovku (zhruba o 50 ms pomalejší s lehkým bliknutím).\n\nSystémové lišty, boční panely a widgety jsou ignorovány, takže celoobrazovkové aplikace zůstávají rychlé.</string>
     <string name="sentence_audio_normalize">Normalizace hlasitosti</string>
     <string name="sentence_audio_normalize_hint">Vyrovnává hlasitost řeči a zabraňuje ořezu zvuku při poslechu i ukládání nahrávek vět.</string>
+    <string name="backup_screenlate_title">Záloha Screenlate</string>
+    <string name="backup_wrong_file_settings">Tento soubor obsahuje nastavení exportovaná z Yomitanu.</string>
+    <string name="backup_wrong_file_collection">Tento soubor obsahuje kolekci slovníků Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Tento archiv obsahuje jeden slovník. Importujte ho v části Slovníky.</string>
+    <string name="yomitan_wrong_file_backup">Toto je záloha Screenlate. Otevřete ji v části Obnovení.</string>
+    <string name="yomitan_settings_wrong_file_collection">Tento soubor obsahuje kolekci slovníků Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Tento archiv obsahuje jeden slovník. Importujte ho v části Slovníky.</string>
+    <string name="yomitan_collection_wrong_file_settings">Tento soubor obsahuje nastavení exportovaná z Yomitanu.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Tento archiv obsahuje jeden slovník. Importujte ho v části Slovníky.</string>
+    <string name="backup_open_in_restore">Otevřít v Obnovení</string>
+    <string name="backup_open_in_yomitan_settings">Otevřít nastavení Yomitanu</string>
+    <string name="backup_open_in_yomitan_dictionaries">Otevřít slovníky Yomitanu</string>
+    <string name="yomitan_open_in_settings">Otevřít nastavení Yomitanu</string>
+    <string name="yomitan_open_in_dictionaries">Otevřít slovníky Yomitanu</string>
+    <string name="anki_help_tooltip">O Anki</string>
+    <string name="anki_help_title">O Anki</string>
+    <string name="anki_help_body">Anki je program na kartičky s opakováním v časových odstupech. Screenlate odesílá slova, definice, věty, zvuk a snímky obrazovky do AnkiDroidu. Přes AnkiWeb můžete AnkiDroid synchronizovat s Anki na dalších zařízeních. Anki pro počítače a AnkiDroid pro Android jsou zdarma.</string>
+    <string name="anki_help_downloads">Stáhnout Anki</string>
+    <string name="search_language">Jazyk vyhledávání</string>
+    <string name="search_language_label">Jazyk vyhledávání: %1$s</string>
 </resources>

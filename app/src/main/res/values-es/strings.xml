@@ -367,7 +367,7 @@
     <string name="problems_missing_categories">%1$s — falta: %2$s</string>
     <string name="problems_installing">Instalando diccionarios (en cola: %1$d)</string>
     <string name="home_languages_title">Idiomas</string>
-    <string name="home_languages_hint">Idioma activo para análisis y búsqueda. Cada idioma mantiene diccionarios y ajustes independientes.</string>
+    <string name="home_languages_hint">Idioma activo para el análisis y predeterminado para la búsqueda. Cada idioma mantiene diccionarios y ajustes independientes.</string>
     <string name="home_language_turn_off_text">Este idioma se desactivará. Los ajustes se conservan y se restauran al volver a activarlo.</string>
     <string name="home_language_delete_files">Eliminar diccionarios y modelos (%1$s)</string>
     <string name="home_language_turn_off_confirm">Desactivar</string>
@@ -815,7 +815,7 @@
     </plurals>
     <string name="backup_write_failed">Error al escribir la copia. Comprobar el espacio libre o elegir otro destino.</string>
     <string name="backup_restore">Restaurar</string>
-    <string name="backup_restore_hint">Seleccionar un archivo de copia de seguridad y los elementos para restaurar.</string>
+    <string name="backup_restore_hint">Elige una copia ZIP de Screenlate y selecciona qué restaurar.</string>
     <string name="backup_choose">Elegir copia…</string>
     <string name="backup_restoring">Restaurando…</string>
     <string name="backup_not_backup">Archivo de copia de seguridad de Screenlate no válido.</string>
@@ -1119,4 +1119,24 @@
     <string name="recognition_multi_window_capture_info">De forma predeterminada en Android 14+, Screenlate solo captura la ventana situada bajo la burbuja para evitar parpadeos. Esto puede omitir miniventanas flotantes o PiP cuando la burbuja está sobre el fondo.\n\nCon esta opción activada, si se detectan varias ventanas de apps o PiP, Screenlate oculta brevemente sus capas y captura la pantalla completa (~50 ms más lento, ligero parpadeo).\n\nLas barras del sistema, paneles laterales y widgets se ignoran para mantener la captura rápida en pantalla completa.</string>
     <string name="sentence_audio_normalize">Normalizar volumen</string>
     <string name="sentence_audio_normalize_hint">Equilibra la sonoridad del habla y evita distorsiones al escuchar y guardar clips de frases.</string>
+    <string name="backup_screenlate_title">Copia de Screenlate</string>
+    <string name="backup_wrong_file_settings">Este archivo contiene ajustes exportados de Yomitan.</string>
+    <string name="backup_wrong_file_collection">Este archivo contiene una colección de diccionarios de Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Este archivo contiene un solo diccionario. Impórtalo en Diccionarios.</string>
+    <string name="yomitan_wrong_file_backup">Esta es una copia de Screenlate. Ábrela en Restaurar.</string>
+    <string name="yomitan_settings_wrong_file_collection">Este archivo contiene una colección de diccionarios de Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Este archivo contiene un solo diccionario. Impórtalo en Diccionarios.</string>
+    <string name="yomitan_collection_wrong_file_settings">Este archivo contiene ajustes exportados de Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Este archivo contiene un solo diccionario. Impórtalo en Diccionarios.</string>
+    <string name="backup_open_in_restore">Abrir en Restaurar</string>
+    <string name="backup_open_in_yomitan_settings">Abrir ajustes de Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Abrir diccionarios de Yomitan</string>
+    <string name="yomitan_open_in_settings">Abrir ajustes de Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Abrir diccionarios de Yomitan</string>
+    <string name="anki_help_tooltip">Acerca de Anki</string>
+    <string name="anki_help_title">Acerca de Anki</string>
+    <string name="anki_help_body">Anki es un programa de tarjetas con repetición espaciada. Screenlate envía palabras, definiciones, frases, audio y capturas a AnkiDroid. Puedes sincronizar AnkiDroid con Anki en otros dispositivos mediante AnkiWeb. Anki para ordenador y AnkiDroid para Android son gratuitos.</string>
+    <string name="anki_help_downloads">Descargar Anki</string>
+    <string name="search_language">Idioma de búsqueda</string>
+    <string name="search_language_label">Idioma de búsqueda: %1$s</string>
 </resources>

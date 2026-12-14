@@ -376,7 +376,7 @@
     <string name="problems_missing_categories">%1$s — الناقص: %2$s</string>
     <string name="problems_installing">جارٍ تثبيت القواميس (في الانتظار: %1$d)</string>
     <string name="home_languages_title">اللغات</string>
-    <string name="home_languages_hint">اللغة النشطة للمسح والبحث. تحتفظ كل لغة بقواميسها وإعداداتها المنفصلة.</string>
+    <string name="home_languages_hint">اللغة النشطة للمسح واللغة الافتراضية للبحث. تحتفظ كل لغة بقواميسها وإعداداتها المنفصلة.</string>
     <string name="home_language_turn_off_text">ستُعطَّل هذه اللغة. تُحفظ الإعدادات وتُستعاد عند إعادة تفعيلها.</string>
     <string name="home_language_delete_files">حذف القواميس والنماذج (%1$s)</string>
     <string name="home_language_turn_off_confirm">تعطيل</string>
@@ -830,7 +830,7 @@
     </plurals>
     <string name="backup_write_failed">تعذّرت كتابة النسخة الاحتياطية. تحقق من المساحة المتاحة أو اختر وجهة أخرى.</string>
     <string name="backup_restore">الاستعادة</string>
-    <string name="backup_restore_hint">حدّد ملف نسخة احتياطية والعناصر المراد استعادتها.</string>
+    <string name="backup_restore_hint">اختر نسخة Screenlate احتياطية بتنسيق ZIP وحدد ما تريد استعادته.</string>
     <string name="backup_choose">اختيار نسخة احتياطية…</string>
     <string name="backup_restoring">جارٍ الاستعادة…</string>
     <string name="backup_not_backup">ملف نسخة احتياطية غير صالح من Screenlate.</string>
@@ -1158,4 +1158,24 @@
     <string name="recognition_multi_window_capture_info">افتراضيًا على Android 14+، يلتقط Screenlate النافذة الواحدة أسفل الفقاعة فقط كي لا تومض العناصر العائمة. قد يؤدي ذلك إلى عدم ظهور النوافذ المصغّرة أو صورة داخل صورة عندما تكون الفقاعة فوق الخلفية.\n\nعند تفعيل هذا الخيار واكتشاف عدة نوافذ تطبيقات أو وضع PiP، يُخفي Screenlate عناصره العائمة للحظة ويلتقط الشاشة كاملةً بدلًا من ذلك (أبطأ بنحو 50 مللي ثانية مع وميض خفيف).\n\nتُتجاهل أشرطة النظام والأرصفة الجانبية والأدوات العائمة، لذا تحتفظ التطبيقات بملء الشاشة بالالتقاط السريع لنافذة واحدة.</string>
     <string name="sentence_audio_normalize">تطبيع مستوى الصوت</string>
     <string name="sentence_audio_normalize_hint">يوازن جهارة الكلام ويمنع التشويه عند معاينة مقاطع الجمل وحفظها.</string>
+    <string name="backup_screenlate_title">نسخة Screenlate الاحتياطية</string>
+    <string name="backup_wrong_file_settings">هذا ملف إعدادات مُصدّر من Yomitan.</string>
+    <string name="backup_wrong_file_collection">هذا الملف مجموعة قواميس Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">يحتوي هذا الأرشيف على قاموس واحد. استورده من قسم القواميس.</string>
+    <string name="yomitan_wrong_file_backup">هذه نسخة Screenlate احتياطية. افتحها من قسم الاستعادة.</string>
+    <string name="yomitan_settings_wrong_file_collection">هذا الملف مجموعة قواميس Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">يحتوي هذا الأرشيف على قاموس واحد. استورده من قسم القواميس.</string>
+    <string name="yomitan_collection_wrong_file_settings">هذا ملف إعدادات مُصدّر من Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">يحتوي هذا الأرشيف على قاموس واحد. استورده من قسم القواميس.</string>
+    <string name="backup_open_in_restore">فتح في قسم الاستعادة</string>
+    <string name="backup_open_in_yomitan_settings">فتح إعدادات Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">فتح قواميس Yomitan</string>
+    <string name="yomitan_open_in_settings">فتح إعدادات Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">فتح قواميس Yomitan</string>
+    <string name="anki_help_tooltip">حول Anki</string>
+    <string name="anki_help_title">حول Anki</string>
+    <string name="anki_help_body">Anki برنامج بطاقات تعليمية يعتمد على التكرار المتباعد. يرسل Screenlate الكلمات والتعريفات والجمل والصوت ولقطات الشاشة إلى AnkiDroid. يمكنك مزامنته مع Anki على أجهزة أخرى بواسطة AnkiWeb. Anki للكمبيوتر وAnkiDroid لنظام Android مجانيان.</string>
+    <string name="anki_help_downloads">تنزيل Anki</string>
+    <string name="search_language">لغة البحث</string>
+    <string name="search_language_label">لغة البحث: %1$s</string>
 </resources>

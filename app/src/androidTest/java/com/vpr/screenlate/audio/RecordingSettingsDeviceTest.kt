@@ -11,6 +11,7 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.backup.BackupPreferences
 import com.vpr.screenlate.backup.BackupSection
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.media.AudioSource
@@ -185,7 +186,7 @@ class RecordingSettingsDeviceTest {
                 OverlaySettingsRepository(preferences),
                 PopupAppearanceRepository(preferences),
             ),
-            AudioSettingsRepository(preferences),
+            AudioSettingsRepository(preferences, OfflineAudioCollections(isolatedContext)),
         )
 
         fun close() {

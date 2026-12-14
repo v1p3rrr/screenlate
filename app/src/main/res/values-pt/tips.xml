@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">Em seguida, escolha um idioma para estudar e baixe dicionários do catálogo ou importe os seus no formato Yomitan.</string>
     <string name="first_run_intro_anki_title">Exportação para o Anki</string>
     <string name="first_run_intro_anki_body">Opcionalmente salve palavras com definições, frases, áudio e capturas de tela diretamente no AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">Importar do Yomitan</string>
+    <string name="tips_more_yomitan_body">Importe um perfil ou uma coleção de dicionários do Yomitan de um arquivo JSON. Importe dicionários ZIP individuais em Dicionários.</string>
+    <string name="tips_more_backup_title">Backup e restauração</string>
+    <string name="tips_more_backup_body">Salve ou restaure configurações, dicionários, fontes e modelos de reconhecimento do Screenlate em um arquivo ZIP.</string>
 </resources>

@@ -364,7 +364,7 @@
     <string name="problems_missing_categories">%1$s – fehlend: %2$s</string>
     <string name="problems_installing">Wörterbücher werden installiert (Warteschlange: %1$d)</string>
     <string name="home_languages_title">Sprachen</string>
-    <string name="home_languages_hint">Aktive Sprache für Scans und Suche. Jede Sprache verwaltet eigene Wörterbücher und Einstellungen.</string>
+    <string name="home_languages_hint">Aktive Sprache für Scans und Standardsprache für die Suche. Jede Sprache verwaltet eigene Wörterbücher und Einstellungen.</string>
     <string name="home_language_turn_off_text">Diese Sprache wird deaktiviert. Einstellungen bleiben erhalten und werden bei erneuter Aktivierung wiederhergestellt.</string>
     <string name="home_language_delete_files">Wörterbücher und Modelle löschen (%1$s)</string>
     <string name="home_language_turn_off_confirm">Deaktivieren</string>
@@ -810,7 +810,7 @@
     </plurals>
     <string name="backup_write_failed">Sicherung fehlgeschlagen. Freien Speicher prüfen oder anderen Zielort wählen.</string>
     <string name="backup_restore">Wiederherstellen</string>
-    <string name="backup_restore_hint">Sicherungsdatei und wiederherzustellende Elemente auswählen.</string>
+    <string name="backup_restore_hint">Wähle eine Screenlate-ZIP-Sicherung und anschließend die Inhalte für die Wiederherstellung.</string>
     <string name="backup_choose">Sicherung wählen…</string>
     <string name="backup_restoring">Wird wiederhergestellt…</string>
     <string name="backup_not_backup">Ungültige Screenlate-Sicherungsdatei.</string>
@@ -1106,4 +1106,24 @@
     <string name="recognition_multi_window_capture_info">Standardmäßig erfasst Screenlate unter Android 14+ nur das einzelne Fenster unter der Blase, damit Overlays nicht flackern. So können schwebende Minifenster und PiP verpasst werden, wenn die Blase über dem Hintergrund liegt.\n\nIst diese Option aktiv und werden mehrere App-Fenster oder PiP erkannt, blendet Screenlate seine Overlays kurz aus und nimmt den gesamten Bildschirm auf (ca. 50 ms langsamer, leichtes Flackern).\n\nSystemleisten, Seitenleisten und System-Widgets werden ignoriert, sodass Vollbild-Apps schnell bleiben.</string>
     <string name="sentence_audio_normalize">Lautstärke normalisieren</string>
     <string name="sentence_audio_normalize_hint">Gleicht die Sprachlautstärke aus und verhindert Übersteuerung beim Anhören und Speichern von Satzclips.</string>
+    <string name="backup_screenlate_title">Screenlate-Sicherung</string>
+    <string name="backup_wrong_file_settings">Das ist ein Export der Yomitan-Einstellungen.</string>
+    <string name="backup_wrong_file_collection">Das ist eine Yomitan-Wörterbuchsammlung.</string>
+    <string name="backup_wrong_file_dictionary">Das ist ein einzelnes Wörterbucharchiv. Importiere es unter „Wörterbücher“.</string>
+    <string name="yomitan_wrong_file_backup">Das ist eine Screenlate-Sicherung. Öffne sie unter „Wiederherstellen“.</string>
+    <string name="yomitan_settings_wrong_file_collection">Das ist eine Yomitan-Wörterbuchsammlung.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Das ist ein einzelnes Wörterbucharchiv. Importiere es unter „Wörterbücher“.</string>
+    <string name="yomitan_collection_wrong_file_settings">Das ist ein Export der Yomitan-Einstellungen.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Das ist ein einzelnes Wörterbucharchiv. Importiere es unter „Wörterbücher“.</string>
+    <string name="backup_open_in_restore">In Wiederherstellen öffnen</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan-Einstellungen öffnen</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan-Wörterbücher öffnen</string>
+    <string name="yomitan_open_in_settings">Yomitan-Einstellungen öffnen</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan-Wörterbücher öffnen</string>
+    <string name="anki_help_tooltip">Über Anki</string>
+    <string name="anki_help_title">Über Anki</string>
+    <string name="anki_help_body">Anki ist ein Karteikartenprogramm mit Wiederholungen in wachsenden Abständen. Screenlate überträgt Wörter, Definitionen, Sätze, Audio und Bildschirmfotos an AnkiDroid. Über AnkiWeb kannst du AnkiDroid mit Anki auf anderen Geräten synchronisieren. Anki für Computer und AnkiDroid für Android sind kostenlos.</string>
+    <string name="anki_help_downloads">Anki herunterladen</string>
+    <string name="search_language">Suchsprache</string>
+    <string name="search_language_label">Suchsprache: %1$s</string>
 </resources>

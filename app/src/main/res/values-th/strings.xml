@@ -353,7 +353,7 @@
     <string name="problems_missing_categories">%1$s — ขาด: %2$s</string>
     <string name="problems_installing">กำลังติดตั้งพจนานุกรม (รอคิว: %1$d)</string>
     <string name="home_languages_title">ภาษา</string>
-    <string name="home_languages_hint">ภาษาที่ใช้งานสำหรับการสแกนและการค้นหา แต่ละภาษาเก็บพจนานุกรมและการตั้งค่าแยกกัน</string>
+    <string name="home_languages_hint">ภาษาที่ใช้สแกนและภาษาเริ่มต้นสำหรับการค้นหา แต่ละภาษาเก็บพจนานุกรมและการตั้งค่าแยกกัน</string>
     <string name="home_language_turn_off_text">ภาษานี้จะถูกปิดใช้งาน การตั้งค่าจะถูกเก็บไว้และกู้คืนเมื่อเปิดใช้งานอีกครั้ง</string>
     <string name="home_language_delete_files">ลบพจนานุกรมและโมเดล (%1$s)</string>
     <string name="home_language_turn_off_confirm">ปิดใช้งาน</string>
@@ -797,7 +797,7 @@
     </plurals>
     <string name="backup_write_failed">เขียนไฟล์สำรองไม่สำเร็จ ตรวจสอบพื้นที่ว่างหรือเลือกตำแหน่งอื่น</string>
     <string name="backup_restore">กู้คืน</string>
-    <string name="backup_restore_hint">เลือกไฟล์สำรองข้อมูลและรายการที่ต้องการกู้คืน</string>
+    <string name="backup_restore_hint">เลือกไฟล์ ZIP สำรองของ Screenlate แล้วเลือกรายการที่จะกู้คืน</string>
     <string name="backup_choose">เลือกไฟล์สำรอง…</string>
     <string name="backup_restoring">กำลังกู้คืน…</string>
     <string name="backup_not_backup">ไฟล์สำรองข้อมูล Screenlate ไม่ถูกต้อง</string>
@@ -1085,4 +1085,24 @@
     <string name="recognition_multi_window_capture_info">โดยค่าเริ่มต้นบน Android 14+ แอปจะจับภาพเฉพาะหน้าต่างใต้ปุ่มเพื่อให้โอเวอร์เลย์ไม่กะพริบ ซึ่งอาจพลาดหน้าต่างย่อยหรือ PiP เมื่อปุ่มอยู่เหนือพื้นหลัง\n\nเมื่อเปิดใช้และตรวจพบหน้าต่างแอปหลายหน้าต่างหรือ PiP ระบบจะซ่อนโอเวอร์เลย์ชั่วครู่แล้วจับภาพทั้งหน้าจอ (ช้าลง ~50 ms และกะพริบเล็กน้อย)\n\nแถบระบบ แถบข้าง และวิดเจ็ตจะถูกข้ามไป เพื่อให้แอปเต็มจอยังคงจับภาพได้รวดเร็ว</string>
     <string name="sentence_audio_normalize">ปรับระดับเสียงให้สม่ำเสมอ</string>
     <string name="sentence_audio_normalize_hint">ปรับความดังของเสียงพูดให้สมดุลและป้องกันเสียงแตกพร่าเมื่อฟังตัวอย่างและบันทึกคลิปประโยค</string>
+    <string name="backup_screenlate_title">ข้อมูลสำรอง Screenlate</string>
+    <string name="backup_wrong_file_settings">ไฟล์นี้เป็นการส่งออกการตั้งค่า Yomitan</string>
+    <string name="backup_wrong_file_collection">ไฟล์นี้เป็นชุดพจนานุกรม Yomitan</string>
+    <string name="backup_wrong_file_dictionary">ไฟล์นี้มีพจนานุกรมหนึ่งเล่ม ให้นำเข้าในเมนูพจนานุกรม</string>
+    <string name="yomitan_wrong_file_backup">ไฟล์นี้เป็นข้อมูลสำรอง Screenlate ให้เปิดในส่วนกู้คืน</string>
+    <string name="yomitan_settings_wrong_file_collection">ไฟล์นี้เป็นชุดพจนานุกรม Yomitan</string>
+    <string name="yomitan_settings_wrong_file_dictionary">ไฟล์นี้มีพจนานุกรมหนึ่งเล่ม ให้นำเข้าในเมนูพจนานุกรม</string>
+    <string name="yomitan_collection_wrong_file_settings">ไฟล์นี้เป็นการส่งออกการตั้งค่า Yomitan</string>
+    <string name="yomitan_collection_wrong_file_dictionary">ไฟล์นี้มีพจนานุกรมหนึ่งเล่ม ให้นำเข้าในเมนูพจนานุกรม</string>
+    <string name="backup_open_in_restore">เปิดในส่วนกู้คืน</string>
+    <string name="backup_open_in_yomitan_settings">เปิดการตั้งค่า Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">เปิดพจนานุกรม Yomitan</string>
+    <string name="yomitan_open_in_settings">เปิดการตั้งค่า Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">เปิดพจนานุกรม Yomitan</string>
+    <string name="anki_help_tooltip">เกี่ยวกับ Anki</string>
+    <string name="anki_help_title">เกี่ยวกับ Anki</string>
+    <string name="anki_help_body">Anki เป็นโปรแกรมบัตรคำที่จัดช่วงเวลาทบทวน Screenlate ส่งคำ คำนิยาม ประโยค เสียง และภาพหน้าจอไปยัง AnkiDroid คุณซิงค์กับ Anki บนอุปกรณ์อื่นผ่าน AnkiWeb ได้ Anki สำหรับคอมพิวเตอร์และ AnkiDroid สำหรับ Android ใช้ได้ฟรี</string>
+    <string name="anki_help_downloads">ดาวน์โหลด Anki</string>
+    <string name="search_language">ภาษาที่ค้นหา</string>
+    <string name="search_language_label">ภาษาที่ค้นหา: %1$s</string>
 </resources>

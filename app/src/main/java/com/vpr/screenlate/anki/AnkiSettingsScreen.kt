@@ -20,6 +20,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -104,7 +105,10 @@ fun AnkiSettingsScreen(onBack: () -> Unit, viewModel: AnkiSettingsViewModel = hi
                 navigationIcon = {
                     BackButton(onBack)
                 },
-                actions = { SectionResetButton(SettingsSection.ANKI, shown, profiles.several, onReset = viewModel::resetSettings) },
+                actions = {
+                    AnkiHelpButton()
+                    SectionResetButton(SettingsSection.ANKI, shown, profiles.several, onReset = viewModel::resetSettings)
+                },
             )
         },
     ) { padding ->
@@ -449,7 +453,8 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
                     field = field,
                     template = template,
                     markers = state.markers,
-                    hints = state.language.furiganaMarkerHints,
+                    dictionaryMarkers = state.dictionaryMarkers,
+                    hints = state.language.furiganaMarkerHints + (FieldTemplate.SENTENCE_AUDIO to R.string.anki_marker_sentence_audio),
                     overwriteMode = if (allowsOverwrite) settings.overwriteModes[field] ?: OverwriteMode.COALESCE else null,
                     onOverwriteModeSelect = if (allowsOverwrite) { mode -> viewModel.setOverwriteMode(field, mode) } else null,
                     addMarker = { text, marker ->
@@ -660,6 +665,7 @@ internal fun TemplateField(
     template: String,
     markers: List<String>,
     hints: Map<String, Int> = emptyMap(),
+    dictionaryMarkers: List<String> = emptyList(),
     overwriteMode: OverwriteMode? = null,
     onOverwriteModeSelect: ((OverwriteMode) -> Unit)? = null,
     addMarker: (template: String, marker: String) -> String = { text, marker -> "$text{$marker}" },
@@ -703,7 +709,8 @@ internal fun TemplateField(
                 Box {
                     TooltipIconButton(R.drawable.ic_add, stringResource(R.string.anki_insert_marker), onClick = { menu = true })
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        markers.forEach { marker ->
+                        (markers + dictionaryMarkers).forEachIndexed { index, marker ->
+                            if (index == markers.size && markers.isNotEmpty()) HorizontalDivider()
                             DropdownMenuItem(
                                 text = {
                                     Column {

@@ -356,7 +356,7 @@
     <string name="problems_missing_categories">%1$s — hiányzik: %2$s</string>
     <string name="problems_installing">Szótárak telepítése (sorban: %1$d)</string>
     <string name="home_languages_title">Nyelvek</string>
-    <string name="home_languages_hint">Aktív nyelv a beolvasáshoz és a kereséshez. Minden nyelvhez külön szótárak és beállítások tartoznak.</string>
+    <string name="home_languages_hint">A beolvasás aktív nyelve és a keresés alapértelmezett nyelve. Minden nyelvhez külön szótárak és beállítások tartoznak.</string>
     <string name="home_language_turn_off_text">Ez a nyelv le lesz tiltva. A beállítások megmaradnak, és újbóli engedélyezéskor visszaállnak.</string>
     <string name="home_language_delete_files">Szótárak és modellek törlése (%1$s)</string>
     <string name="home_language_turn_off_confirm">Letiltás</string>
@@ -802,7 +802,7 @@
     </plurals>
     <string name="backup_write_failed">A biztonsági mentés írása sikertelen. A szabad tárhely ellenőrzése vagy másik célhely kiválasztása szükséges.</string>
     <string name="backup_restore">Visszaállítás</string>
-    <string name="backup_restore_hint">Biztonsági mentés és a visszaállítandó elemek kiválasztása.</string>
+    <string name="backup_restore_hint">Válassz egy Screenlate ZIP-mentést, majd jelöld ki, mit állítasz vissza.</string>
     <string name="backup_choose">Mentés kiválasztása…</string>
     <string name="backup_restoring">Visszaállítás…</string>
     <string name="backup_not_backup">Érvénytelen Screenlate biztonsági mentés.</string>
@@ -1098,4 +1098,24 @@
     <string name="recognition_multi_window_capture_info">Android 14+ rendszeren a Screenlate alapértelmezetten csak a gomb alatti egyetlen ablakot rögzíti, így a rátétek nem villognak. Emiatt a lebegő miniablakok és a PiP kimaradhatnak, ha a gomb a háttér felett van.\n\nHa ez be van kapcsolva, és több alkalmazásablak vagy PiP észlelhető, a Screenlate egy pillanatra elrejti a rátéteket, és a teljes kijelzőt rögzíti (~50 ms-mal lassabb, enyhe villanás).\n\nA rendszersávokat, oldalsó dokkokat és widgeteket figyelmen kívül hagyja, így a teljes képernyős alkalmazások gyorsak maradnak.</string>
     <string name="sentence_audio_normalize">Hangerő normalizálása</string>
     <string name="sentence_audio_normalize_hint">Kiegyenlíti a beszéd hangerejét és megelőzi a torzítást a mondatfelvételek előnézete és mentése során.</string>
+    <string name="backup_screenlate_title">Screenlate-biztonsági mentés</string>
+    <string name="backup_wrong_file_settings">Ez egy Yomitan-beállításexport.</string>
+    <string name="backup_wrong_file_collection">Ez egy Yomitan-szótárgyűjtemény.</string>
+    <string name="backup_wrong_file_dictionary">Ez egyetlen szótár archívuma. Importáld a Szótárak menüben.</string>
+    <string name="yomitan_wrong_file_backup">Ez egy Screenlate-mentés. Nyisd meg a Visszaállítás résznél.</string>
+    <string name="yomitan_settings_wrong_file_collection">Ez egy Yomitan-szótárgyűjtemény.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Ez egyetlen szótár archívuma. Importáld a Szótárak menüben.</string>
+    <string name="yomitan_collection_wrong_file_settings">Ez egy Yomitan-beállításexport.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Ez egyetlen szótár archívuma. Importáld a Szótárak menüben.</string>
+    <string name="backup_open_in_restore">Megnyitás a Visszaállításnál</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan-beállítások megnyitása</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan-szótárak megnyitása</string>
+    <string name="yomitan_open_in_settings">Yomitan-beállítások megnyitása</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan-szótárak megnyitása</string>
+    <string name="anki_help_tooltip">Az Ankiról</string>
+    <string name="anki_help_title">Az Ankiról</string>
+    <string name="anki_help_body">Az Anki időzített ismétlést használó tanulókártya-program. A Screenlate szavakat, meghatározásokat, mondatokat, hanganyagokat és képernyőképeket küld az AnkiDroidba. Az AnkiWeben keresztül szinkronizálhatod az AnkiDroidot más eszközökön futó Ankival. Az asztali Anki és az androidos AnkiDroid ingyenes.</string>
+    <string name="anki_help_downloads">Anki letöltése</string>
+    <string name="search_language">Keresés nyelve</string>
+    <string name="search_language_label">Keresés nyelve: %1$s</string>
 </resources>

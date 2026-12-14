@@ -12,7 +12,7 @@ object SpanishSupport : SpacedLanguageSupport() {
     override val translationSample = "Hoy hace buen tiempo. ¿Vamos a dar un paseo?"
     override val audioTestWord = "agua"
     override val pronunciationSample = "agua → /ˈaɡwa/"
-    override val flagCountries = listOf("es")
+    override val flagCountries = listOf("es", "mx", "ar", "co")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
     override val fontLetters = "áéíñóúü"

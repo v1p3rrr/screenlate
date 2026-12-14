@@ -28,6 +28,7 @@ import com.vpr.screenlate.core.anki.ExistingNote
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
@@ -367,7 +368,8 @@ class OverlayAudioLifecycleDeviceTest {
             }
         }
         val ankiNotes = AnkiNotes(ankiBackend, ankiSettingsRepo)
-        val audioSettings = AudioSettingsRepository(Store())
+        val collections = OfflineAudioCollections(context)
+        val audioSettings = AudioSettingsRepository(Store(), collections)
         val appSettings = AppSettingsRepository(Store())
         val http = OkHttpClient.Builder().addInterceptor { chain ->
             httpCalls.incrementAndGet()
@@ -399,7 +401,7 @@ class OverlayAudioLifecycleDeviceTest {
             page = page,
             anki = AnkiDroid(context),
             notes = ankiNotes,
-            audio = AudioFinder(context, http, audioSettings, appSettings),
+            audio = AudioFinder(context, http, audioSettings, appSettings, collections),
             audioSettings = audioSettings,
             player = AudioPlayer(context, audioSettings, PlaybackCoordinator()),
             lookup = lookup,

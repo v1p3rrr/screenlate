@@ -57,9 +57,10 @@ class SearchLanguageTest {
                     }
                 }
                 waitForPage("document.querySelector('.entry') !== null && document.querySelector('.action-add') === null")
-                runBlocking { fixture.profiles.setActive(Language.ENGLISH) }
+                activity.onActivity { model.selectLanguage(Language.ENGLISH) }
                 waitForPage("document.querySelector('.action-add:not(.unavailable)') !== null")
-                runBlocking { fixture.profiles.setActive(Language.JAPANESE) }
+                assertEquals(Language.JAPANESE, runBlocking { fixture.profiles.current().active })
+                activity.onActivity { model.selectLanguage(Language.JAPANESE) }
                 waitForPage("document.querySelector('.entry') !== null && document.querySelector('.action-add') === null")
             }
         }

@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">Selanjutnya, pilih bahasa yang dipelajari dan unduh kamus dari katalog atau impor kamus Anda sendiri dalam format Yomitan.</string>
     <string name="first_run_intro_anki_title">Ekspor ke Anki</string>
     <string name="first_run_intro_anki_body">Secara opsional simpan kata beserta definisi, kalimat, audio, dan tangkapan layar langsung ke AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">Impor dari Yomitan</string>
+    <string name="tips_more_yomitan_body">Impor profil atau koleksi kamus Yomitan dari JSON. Impor kamus ZIP satu per satu dari menu Kamus.</string>
+    <string name="tips_more_backup_title">Cadangkan dan pulihkan</string>
+    <string name="tips_more_backup_body">Simpan atau pulihkan setelan Screenlate, kamus, fon, dan model pengenalan dalam satu arsip ZIP.</string>
 </resources>

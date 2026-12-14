@@ -16,7 +16,7 @@ object DutchSupport : SpacedLanguageSupport() {
     override val translationSample = "Het is mooi weer vandaag. Zullen we gaan wandelen?"
     override val audioTestWord = "water"
     override val pronunciationSample = "water → /ˈʋaː.tər/"
-    override val flagCountries = listOf("nl")
+    override val flagCountries = listOf("nl", "be")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_EXT_FONT_SUBSETS
     override val fontLetters = "éëïóöü"

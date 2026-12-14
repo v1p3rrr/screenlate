@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">بعد ذلك اختر لغة للدراسة وحمّل القواميس من الدليل أو استورد قواميسك الخاصة بصيغة Yomitan.</string>
     <string name="first_run_intro_anki_title">التصدير إلى Anki</string>
     <string name="first_run_intro_anki_body">يمكنك اختياريًا حفظ الكلمات مع التعريفات والجمل والصوت ولقطات الشاشة مباشرة في AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">الاستيراد من Yomitan</string>
+    <string name="tips_more_yomitan_body">استورد ملفًا شخصيًا أو مجموعة قواميس من Yomitan بصيغة JSON. استورد قواميس ZIP الفردية من قسم القواميس.</string>
+    <string name="tips_more_backup_title">النسخ الاحتياطي والاستعادة</string>
+    <string name="tips_more_backup_body">احفظ إعدادات Screenlate والقواميس والخطوط ونماذج التعرّف أو استعدها في أرشيف ZIP واحد.</string>
 </resources>

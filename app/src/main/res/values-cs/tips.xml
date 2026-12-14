@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">Dále vyberte studovaný jazyk a stáhněte slovníky z katalogu nebo importujte vlastní ve formátu Yomitan.</string>
     <string name="first_run_intro_anki_title">Export do Anki</string>
     <string name="first_run_intro_anki_body">Volitelně ukládejte slova s definicemi, větami, zvukem a snímky obrazovky přímo do AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">Import z Yomitanu</string>
+    <string name="tips_more_yomitan_body">Importujte profil nebo kolekci slovníků Yomitan ze souboru JSON. Jednotlivé slovníky ZIP importujte v části Slovníky.</string>
+    <string name="tips_more_backup_title">Záloha a obnovení</string>
+    <string name="tips_more_backup_body">Ukládejte a obnovujte nastavení Screenlate, slovníky, písma a modely rozpoznávání v jediném archivu ZIP.</string>
 </resources>

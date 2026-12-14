@@ -57,7 +57,7 @@ class BengaliSupportTest {
         assertThat(support.systemFonts.unicodeRange).contains("U+0980-09FE")
         assertThat(support.fontSubsets).isEmpty()
         assertThat(support.defaultAudioSources.first()).isEqualTo("LINGUA_LIBRE")
-        assertThat(support.flagCountries).containsExactly("bd")
+        assertThat(support.flagCountries).containsExactly("bd", "in").inOrder()
         assertThat(support.glyph).isEqualTo("বা")
         // ড়, ঢ় and য় are letters of their own: text does not leave out their nukta.
         assertThat(support.headwordMarks).isNull()

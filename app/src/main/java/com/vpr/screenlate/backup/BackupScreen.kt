@@ -1,5 +1,7 @@
 package com.vpr.screenlate.backup
 
+import android.net.Uri
+
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -15,6 +17,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -33,7 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -53,7 +59,12 @@ import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.components.listSeparator
 import com.vpr.screenlate.ui.theme.AccentDefaults
+import com.vpr.screenlate.ui.theme.LocalEInk
+import com.vpr.screenlate.yomitan.CollectionImportViewModel
+import com.vpr.screenlate.yomitan.CollectionState
+import com.vpr.screenlate.yomitan.SettingsImportState
 import com.vpr.screenlate.yomitan.YomitanImportCard
+import com.vpr.screenlate.yomitan.YomitanImportViewModel
 import java.text.DateFormat
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -61,6 +72,8 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 private val BACKUP_TYPES = arrayOf("application/zip", "application/octet-stream", "*/*")
+
+private enum class BackupAnchor { RESTORE, YOMITAN, SETTINGS, COLLECTION }
 
 /**
  * Saves the chosen settings, fonts and dictionaries to a file the user picks, restores chosen parts from one, and
@@ -71,13 +84,18 @@ fun BackupScreen(
     onBack: () -> Unit,
     onOpenDictionaries: () -> Unit,
     showYomitan: Boolean = false,
+    showCollection: Boolean = false,
     viewModel: BackupViewModel = hiltViewModel(),
+    yomitan: YomitanImportViewModel = hiltViewModel(),
+    collection: CollectionImportViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val files by viewModel.files.collectAsStateWithLifecycle()
     val createChoice by viewModel.createChoice.collectAsStateWithLifecycle()
     val createDraft by viewModel.createDraft.collectAsStateWithLifecycle()
     val restoreChoice by viewModel.restoreChoice.collectAsStateWithLifecycle()
+    val yomitanState by yomitan.state.collectAsStateWithLifecycle()
+    val collectionState by collection.state.collectAsStateWithLifecycle()
     val createPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
         if (uri != null) viewModel.create(uri)
     }
@@ -85,14 +103,31 @@ fun BackupScreen(
         if (uri != null) viewModel.open(uri)
     }
     val scroll = rememberScrollState()
-    var yomitanTop by remember { mutableStateOf<Int?>(null) }
-    var yomitanShown by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(showYomitan, yomitanTop) {
-        val top = yomitanTop ?: return@LaunchedEffect
-        if (showYomitan && !yomitanShown) {
-            scroll.scrollTo(top)
-            yomitanShown = true
-        }
+    var pendingAnchor by rememberSaveable {
+        mutableStateOf(when {
+            showCollection -> BackupAnchor.COLLECTION
+            showYomitan -> BackupAnchor.YOMITAN
+            else -> null
+        })
+    }
+    val positions = remember { mutableStateMapOf<BackupAnchor, Float>() }
+    var viewportTop by remember { mutableStateOf(0f) }
+    fun anchor(target: BackupAnchor) = Modifier.onGloballyPositioned {
+        positions[target] = it.positionInRoot().y + scroll.value
+    }
+    val requestedTop = pendingAnchor?.let { positions[it] }
+    val loadingTarget = when (pendingAnchor) {
+        BackupAnchor.RESTORE -> state is BackupState.Working
+        BackupAnchor.SETTINGS -> yomitanState is SettingsImportState.Reading
+        BackupAnchor.COLLECTION -> collectionState is CollectionState.Scanning
+        else -> false
+    }
+    val maxScroll = scroll.maxValue
+    LaunchedEffect(pendingAnchor, requestedTop, viewportTop, loadingTarget, maxScroll) {
+        val top = requestedTop ?: return@LaunchedEffect
+        if (loadingTarget || maxScroll == Int.MAX_VALUE) return@LaunchedEffect
+        scroll.scrollTo((top - viewportTop).roundToInt().coerceAtLeast(0))
+        pendingAnchor = null
     }
     val working = state is BackupState.Working
     SettingsScaffold(stringResource(R.string.backup_title), onBack) { padding ->
@@ -100,11 +135,13 @@ fun BackupScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .onGloballyPositioned { viewportTop = it.positionInRoot().y }
                 .verticalScroll(scroll)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            SectionCard(title = stringResource(R.string.backup_create)) {
+            SectionCard(title = stringResource(R.string.backup_screenlate_title)) {
+                Text(stringResource(R.string.backup_create), style = MaterialTheme.typography.titleSmall)
                 Hint(stringResource(R.string.backup_create_hint))
                 val current = state
                 when {
@@ -128,8 +165,12 @@ fun BackupScreen(
                     modifier = Modifier.fillMaxWidth(),
                     colors = AccentDefaults.buttonColors(),
                 ) { Text(stringResource(R.string.backup_create_button), textAlign = TextAlign.Center) }
-            }
-            SectionCard(title = stringResource(R.string.backup_restore)) {
+                HorizontalDivider()
+                Text(
+                    stringResource(R.string.backup_restore),
+                    modifier = anchor(BackupAnchor.RESTORE),
+                    style = MaterialTheme.typography.titleSmall,
+                )
                 when (val current = state) {
                     is BackupState.Working -> if (current.restoring) {
                         Progress(stringResource(R.string.backup_restoring), current.progress)
@@ -146,28 +187,49 @@ fun BackupScreen(
                     else -> {
                         Hint(stringResource(R.string.backup_restore_hint))
                         if (current is BackupState.Failed && current.reason != BackupFailure.WRITE) {
-                            Text(
-                                stringResource(
-                                    when (current.reason) {
-                                        BackupFailure.NOT_BACKUP -> R.string.backup_not_backup
-                                        BackupFailure.NEWER_VERSION -> R.string.backup_newer
-                                        else -> R.string.backup_read_failed
-                                    },
-                                ),
-                                color = MaterialTheme.colorScheme.error,
+                            RestoreFailure(
+                                current,
+                                settingsWorking = (yomitanState as? SettingsImportState.Loaded)?.applying == true,
+                                collectionWorking = (collectionState as? CollectionState.Listed)?.importing == true,
+                                openYomitanSettings = { uri ->
+                                    viewModel.reset()
+                                    yomitan.load(uri)
+                                    pendingAnchor = BackupAnchor.SETTINGS
+                                },
+                                openYomitanCollection = { uri ->
+                                    viewModel.reset()
+                                    collection.load(uri)
+                                    pendingAnchor = BackupAnchor.COLLECTION
+                                },
+                                openDictionaries = {
+                                    viewModel.reset()
+                                    onOpenDictionaries()
+                                },
                             )
                         }
-                        OutlinedButton(
+                        FilledTonalButton(
                             onClick = { openPicker.launch(BACKUP_TYPES) },
                             enabled = !working,
                             modifier = Modifier.fillMaxWidth(),
+                            border = if (LocalEInk.current) ButtonDefaults.outlinedButtonBorder(enabled = !working) else null,
                         ) { Text(stringResource(R.string.backup_choose), textAlign = TextAlign.Center) }
                     }
                 }
             }
             YomitanImportCard(
                 onOpenDictionaries = onOpenDictionaries,
-                modifier = Modifier.onGloballyPositioned { yomitanTop = it.positionInParent().y.roundToInt() },
+                onOpenRestore = { uri ->
+                    viewModel.open(uri)
+                    pendingAnchor = BackupAnchor.RESTORE
+                },
+                onJumpToSettings = { pendingAnchor = BackupAnchor.SETTINGS },
+                onJumpToCollection = { pendingAnchor = BackupAnchor.COLLECTION },
+                backupWorking = working,
+                modifier = anchor(BackupAnchor.YOMITAN),
+                settingsAnchor = anchor(BackupAnchor.SETTINGS),
+                collectionAnchor = anchor(BackupAnchor.COLLECTION),
+                viewModel = yomitan,
+                collection = collection,
             )
         }
     }
@@ -185,6 +247,34 @@ fun BackupScreen(
             },
             onDismiss = viewModel::closeCreateChoice,
         )
+    }
+}
+
+@Composable
+private fun RestoreFailure(
+    failure: BackupState.Failed,
+    settingsWorking: Boolean,
+    collectionWorking: Boolean,
+    openYomitanSettings: (Uri) -> Unit,
+    openYomitanCollection: (Uri) -> Unit,
+    openDictionaries: () -> Unit,
+) {
+    val uri = failure.uri
+    when {
+        failure.reason == BackupFailure.NEWER_VERSION -> WrongFileNotice(R.string.backup_newer)
+        failure.reason != BackupFailure.NOT_BACKUP -> WrongFileNotice(R.string.backup_read_failed)
+        uri == null -> WrongFileNotice(R.string.backup_not_backup)
+        failure.detectedKind == DetectedFileKind.YOMITAN_SETTINGS ->
+            WrongFileNotice(R.string.backup_wrong_file_settings, R.string.backup_open_in_yomitan_settings, !settingsWorking) {
+                openYomitanSettings(uri)
+            }
+        failure.detectedKind == DetectedFileKind.YOMITAN_COLLECTION ->
+            WrongFileNotice(R.string.backup_wrong_file_collection, R.string.backup_open_in_yomitan_dictionaries, !collectionWorking) {
+                openYomitanCollection(uri)
+            }
+        failure.detectedKind == DetectedFileKind.DICTIONARY_ARCHIVE ->
+            WrongFileNotice(R.string.backup_wrong_file_dictionary, R.string.home_dictionaries_open, onAction = openDictionaries)
+        else -> WrongFileNotice(R.string.backup_not_backup)
     }
 }
 

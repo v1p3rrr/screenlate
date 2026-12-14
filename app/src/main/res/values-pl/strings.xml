@@ -370,7 +370,7 @@
     <string name="problems_missing_categories">%1$s — brakuje: %2$s</string>
     <string name="problems_installing">Instalowanie słowników (w kolejce: %1$d)</string>
     <string name="home_languages_title">Języki</string>
-    <string name="home_languages_hint">Aktywny język dla skanów i wyszukiwania. Każdy język ma własne słowniki i ustawienia.</string>
+    <string name="home_languages_hint">Aktywny język skanowania i domyślny język wyszukiwania. Każdy język ma własne słowniki i ustawienia.</string>
     <string name="home_language_turn_off_text">Ten język zostanie wyłączony. Ustawienia zostaną zachowane i przywrócone po ponownym włączeniu.</string>
     <string name="home_language_delete_files">Usuń słowniki i modele (%1$s)</string>
     <string name="home_language_turn_off_confirm">Wyłącz</string>
@@ -820,7 +820,7 @@
     </plurals>
     <string name="backup_write_failed">Zapis kopii zapasowej nie powiódł się. Sprawdź wolne miejsce lub wybierz inną lokalizację.</string>
     <string name="backup_restore">Przywróć</string>
-    <string name="backup_restore_hint">Wybierz plik kopii zapasowej i elementy do przywrócenia.</string>
+    <string name="backup_restore_hint">Wybierz kopię ZIP Screenlate i wskaż, co przywrócić.</string>
     <string name="backup_choose">Wybierz kopię…</string>
     <string name="backup_restoring">Przywracanie…</string>
     <string name="backup_not_backup">Nieprawidłowy plik kopii zapasowej Screenlate.</string>
@@ -1132,4 +1132,24 @@
     <string name="recognition_multi_window_capture_info">Domyślnie w Androidzie 14+ Screenlate przechwytuje tylko pojedyncze okno pod dymkiem, aby nakładki nie migotały. Może to pominąć pływające miniokna i PiP, gdy dymek znajduje się nad tłem.\n\nPo włączeniu i wykryciu wielu okien aplikacji lub PiP, Screenlate na ułamek sekundy ukrywa nakładki i rejestruje cały ekran (~50 ms wolniej, lekkie mignięcie).\n\nPaski systemowe, panele boczne i widżety są ignorowane, więc aplikacje pełnoekranowe zachowują szybkie przechwytywanie.</string>
     <string name="sentence_audio_normalize">Normalizacja głośności</string>
     <string name="sentence_audio_normalize_hint">Wyrównuje głośność mowy i zapobiega przesterowaniu podczas odsłuchu oraz zapisywania nagrań zdań.</string>
+    <string name="backup_screenlate_title">Kopia Screenlate</string>
+    <string name="backup_wrong_file_settings">Ten plik zawiera ustawienia wyeksportowane z Yomitan.</string>
+    <string name="backup_wrong_file_collection">Ten plik zawiera kolekcję słowników Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">To archiwum jednego słownika. Zaimportuj je w sekcji Słowniki.</string>
+    <string name="yomitan_wrong_file_backup">To kopia Screenlate. Otwórz ją w sekcji Przywracanie.</string>
+    <string name="yomitan_settings_wrong_file_collection">Ten plik zawiera kolekcję słowników Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">To archiwum jednego słownika. Zaimportuj je w sekcji Słowniki.</string>
+    <string name="yomitan_collection_wrong_file_settings">Ten plik zawiera ustawienia wyeksportowane z Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">To archiwum jednego słownika. Zaimportuj je w sekcji Słowniki.</string>
+    <string name="backup_open_in_restore">Otwórz w Przywracaniu</string>
+    <string name="backup_open_in_yomitan_settings">Otwórz ustawienia Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Otwórz słowniki Yomitan</string>
+    <string name="yomitan_open_in_settings">Otwórz ustawienia Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Otwórz słowniki Yomitan</string>
+    <string name="anki_help_tooltip">O Anki</string>
+    <string name="anki_help_title">O Anki</string>
+    <string name="anki_help_body">Anki to program do fiszek wykorzystujący powtórki w odstępach czasu. Screenlate przesyła słowa, definicje, zdania, nagrania i zrzuty ekranu do AnkiDroida. Przez AnkiWeb możesz synchronizować AnkiDroida z Anki na innych urządzeniach. Anki na komputer i AnkiDroid na Androida są bezpłatne.</string>
+    <string name="anki_help_downloads">Pobierz Anki</string>
+    <string name="search_language">Język wyszukiwania</string>
+    <string name="search_language_label">Język wyszukiwania: %1$s</string>
 </resources>

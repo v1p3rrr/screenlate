@@ -14,7 +14,7 @@ object FieldTemplate {
     // Android's ICU regex needs the closing brace escaped, unlike the JVM's.
     private val MARKER = Regex("""\{([\p{L}\p{N}_-]+)\}""")
 
-    /** Yomitan's standard term markers, in its order. Markers without a source here render empty. */
+    /** Yomitan's standard term markers. Markers without a source here render empty. */
     val MARKERS = listOf(
         "audio",
         "clipboard-text",
@@ -27,26 +27,26 @@ object FieldTemplate {
         "document-title",
         "expression",
         "frequencies",
-        "frequency-harmonic-rank",
-        "frequency-harmonic-occurrence",
-        "frequency-average-rank",
         "frequency-average-occurrence",
+        "frequency-average-rank",
+        "frequency-harmonic-occurrence",
+        "frequency-harmonic-rank",
         "furigana",
         "furigana-plain",
         "glossary",
         "glossary-brief",
-        "glossary-no-dictionary",
-        "glossary-plain",
-        "glossary-plain-no-dictionary",
         "glossary-first",
         "glossary-first-brief",
         "glossary-first-no-dictionary",
+        "glossary-no-dictionary",
+        "glossary-plain",
+        "glossary-plain-no-dictionary",
         "part-of-speech",
         "phonetic-transcriptions",
+        "popup-selection-text",
         "reading",
         "screenshot",
         "search-query",
-        "popup-selection-text",
         "sentence",
         "sentence-furigana",
         "sentence-furigana-plain",
@@ -80,9 +80,9 @@ object FieldTemplate {
      */
     fun markersFor(language: Language, transcriptions: Boolean = true): List<String> {
         val furigana = language.support.furiganaMarkers
-        return MARKERS.filter { marker ->
+        return (MARKERS.filter { marker ->
             (transcriptions || marker != PHONETIC_TRANSCRIPTIONS) && (furigana || marker !in FURIGANA_MARKERS)
-        } + APP_MARKERS + language.support.ankiMarkers
+        } + APP_MARKERS + language.support.ankiMarkers).sorted()
     }
 
     const val SINGLE_GLOSSARY_PREFIX = "single-glossary-"

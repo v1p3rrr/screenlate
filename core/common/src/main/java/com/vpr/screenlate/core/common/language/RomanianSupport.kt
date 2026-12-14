@@ -19,7 +19,7 @@ object RomanianSupport : SpacedLanguageSupport() {
     override val translationSample = "Astăzi este vreme frumoasă. Mergem la plimbare?"
     override val audioTestWord = "apă"
     override val pronunciationSample = "apă → [ˈapə]"
-    override val flagCountries = listOf("ro")
+    override val flagCountries = listOf("ro", "md")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_EXT_FONT_SUBSETS
     override val fontLetters = "ăâîșț"

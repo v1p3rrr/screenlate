@@ -6,6 +6,16 @@ import org.junit.Test
 
 class FieldTemplateTest {
     @Test
+    fun combinesStandardAppAndLanguageMarkersAlphabetically() {
+        val markers = FieldTemplate.markersFor(Language.JAPANESE)
+        assertThat(markers).isInOrder()
+        val start = markers.indexOf("sentence")
+        assertThat(markers.subList(start, start + 5)).containsExactly(
+            "sentence", "sentence-audio", "sentence-furigana", "sentence-furigana-plain", "sentence-translation",
+        ).inOrder()
+    }
+
+    @Test
     fun replacesKnownMarkersAndKeepsUnknownOnes() {
         val rendered = FieldTemplate.render(
             "{expression}【{reading}】 {nope}",

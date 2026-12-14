@@ -361,7 +361,7 @@
     <string name="problems_missing_categories">%1$s（不足：%2$s）</string>
     <string name="problems_installing">辞書をインストール中（待機中：%1$d）</string>
     <string name="home_languages_title">言語</string>
-    <string name="home_languages_hint">スキャンと検索に使用する言語。辞書と設定は言語ごとに管理されます。</string>
+    <string name="home_languages_hint">スキャンに使う言語で、検索の既定言語です。辞書と設定は言語ごとに管理されます。</string>
     <string name="home_language_turn_off_text">この言語を無効にします。設定は保持され、再度有効にすると復元されます。</string>
     <string name="home_language_delete_files">辞書とモデルを削除（%1$s）</string>
     <string name="home_language_turn_off_confirm">無効にする</string>
@@ -805,7 +805,7 @@
     </plurals>
     <string name="backup_write_failed">バックアップの書き込みに失敗しました。空き容量を確認するか保存先を変更してください。</string>
     <string name="backup_restore">復元</string>
-    <string name="backup_restore_hint">バックアップファイルと復元する項目を選択してください。</string>
+    <string name="backup_restore_hint">Screenlate の ZIP バックアップを選び、復元する項目を指定します。</string>
     <string name="backup_choose">バックアップを選ぶ…</string>
     <string name="backup_restoring">復元中…</string>
     <string name="backup_not_backup">無効な Screenlate バックアップファイルです。</string>
@@ -1093,4 +1093,24 @@
     <string name="recognition_multi_window_capture_info">Android 14 以降の初期状態では、オーバーレイのちらつきを防ぐためバブル下の単一ウィンドウのみを撮影します。そのためバブルが背景上にあると小窓や PiP が写らない場合があります。\n\nオンにすると、複数のアプリウィンドウまたは PiP を検出した際だけオーバーレイを一瞬隠して画面全体を撮影します（約 50 ms 遅くなりわずかにちらつきます）。\n\nシステムバーやサイドパネル、ウィジェットは無視されるため、全画面アプリでは高速なまま維持されます。</string>
     <string name="sentence_audio_normalize">音量をノーマライズ</string>
     <string name="sentence_audio_normalize_hint">文音声のプレビュー時と保存時に、音声の大きさを揃えて音割れを防ぎます。</string>
+    <string name="backup_screenlate_title">Screenlate のバックアップ</string>
+    <string name="backup_wrong_file_settings">Yomitan の設定を書き出したファイルです。</string>
+    <string name="backup_wrong_file_collection">Yomitan の辞書コレクションです。</string>
+    <string name="backup_wrong_file_dictionary">辞書が1つ入ったアーカイブです。辞書画面でインポートしてください。</string>
+    <string name="yomitan_wrong_file_backup">Screenlate のバックアップです。復元から開いてください。</string>
+    <string name="yomitan_settings_wrong_file_collection">Yomitan の辞書コレクションです。</string>
+    <string name="yomitan_settings_wrong_file_dictionary">辞書が1つ入ったアーカイブです。辞書画面でインポートしてください。</string>
+    <string name="yomitan_collection_wrong_file_settings">Yomitan の設定を書き出したファイルです。</string>
+    <string name="yomitan_collection_wrong_file_dictionary">辞書が1つ入ったアーカイブです。辞書画面でインポートしてください。</string>
+    <string name="backup_open_in_restore">復元で開く</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan 設定を開く</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan 辞書を開く</string>
+    <string name="yomitan_open_in_settings">Yomitan 設定を開く</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan 辞書を開く</string>
+    <string name="anki_help_tooltip">Anki について</string>
+    <string name="anki_help_title">Anki について</string>
+    <string name="anki_help_body">Anki は間隔を空けて復習する単語カードのアプリです。Screenlate は単語、定義、例文、音声、スクリーンショットを AnkiDroid に送ります。AnkiWeb を使うと、他の端末の Anki と同期できます。パソコン版 Anki と Android 版 AnkiDroid は無料です。</string>
+    <string name="anki_help_downloads">Anki をダウンロード</string>
+    <string name="search_language">検索言語</string>
+    <string name="search_language_label">検索言語：%1$s</string>
 </resources>

@@ -18,7 +18,7 @@ object SwahiliSupport : SpacedLanguageSupport() {
     override val translationSample = "Leo hali ya hewa ni nzuri. Je, twende tukatembee?"
     override val audioTestWord = "maji"
     override val pronunciationSample = "maji → /ˈmad͡ʒi/"
-    override val flagCountries = listOf("tz")
+    override val flagCountries = listOf("tz", "ke")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
 

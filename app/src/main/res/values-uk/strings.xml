@@ -362,7 +362,7 @@
     <string name="problems_missing_categories">%1$s — відсутні: %2$s</string>
     <string name="problems_installing">Установлення словників (у черзі: %1$d)</string>
     <string name="home_languages_title">Мови</string>
-    <string name="home_languages_hint">Активна мова для сканів і пошуку. Кожна мова має окремі словники й налаштування.</string>
+    <string name="home_languages_hint">Активна мова для сканування та стандартна мова пошуку. Кожна мова має окремі словники й налаштування.</string>
     <string name="home_language_turn_off_text">Цю мову буде вимкнено. Налаштування збережуться та відновляться після повторного увімкнення.</string>
     <string name="home_language_delete_files">Видалити словники й моделі (%1$s)</string>
     <string name="home_language_turn_off_confirm">Вимкнути</string>
@@ -812,7 +812,7 @@
     </plurals>
     <string name="backup_write_failed">Не вдалося записати резервну копію. Перевірте вільне місце або оберіть інше розташування.</string>
     <string name="backup_restore">Відновлення</string>
-    <string name="backup_restore_hint">Оберіть файл резервної копії та елементи для відновлення.</string>
+    <string name="backup_restore_hint">Виберіть ZIP-копію Screenlate, щоб переглянути вміст і вибрати, що відновити.</string>
     <string name="backup_choose">Обрати резервну копію…</string>
     <string name="backup_restoring">Відновлення…</string>
     <string name="backup_not_backup">Некоректний файл резервної копії Screenlate.</string>
@@ -1124,4 +1124,24 @@
     <string name="recognition_multi_window_capture_info">Типово на Android 14+ Screenlate знімає лише одне вікно під кнопкою, щоб накладання не блимали. Через це плаваючі мінівікна та PiP можуть не потрапляти в кадр, коли кнопка над фоном.\n\nКоли перемикач увімкнено й виявлено кілька вікон програм або PiP, Screenlate на мить ховає накладання і знімає весь екран (~50 мс повільніше, легке блимання).\n\nСистемні панелі, бічні доки та віджети ігноруються, тож повноекранні програми залишаються швидкими.</string>
     <string name="sentence_audio_normalize">Нормалізація гучності</string>
     <string name="sentence_audio_normalize_hint">Вирівнює гучність мовлення й запобігає перевантаженню під час прослуховування та збереження реплік.</string>
+    <string name="backup_screenlate_title">Резервна копія Screenlate</string>
+    <string name="backup_wrong_file_settings">Це експорт налаштувань Yomitan.</string>
+    <string name="backup_wrong_file_collection">Це колекція словників Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Це архів одного словника. Імпортуйте його в розділі «Словники».</string>
+    <string name="yomitan_wrong_file_backup">Це резервна копія Screenlate. Відкрийте її в розділі відновлення.</string>
+    <string name="yomitan_settings_wrong_file_collection">Це колекція словників Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Це архів одного словника. Імпортуйте його в розділі «Словники».</string>
+    <string name="yomitan_collection_wrong_file_settings">Це експорт налаштувань Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Це архів одного словника. Імпортуйте його в розділі «Словники».</string>
+    <string name="backup_open_in_restore">Відкрити у відновленні</string>
+    <string name="backup_open_in_yomitan_settings">Відкрити налаштування Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Відкрити словники Yomitan</string>
+    <string name="yomitan_open_in_settings">Відкрити налаштування Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Відкрити словники Yomitan</string>
+    <string name="anki_help_tooltip">Про Anki</string>
+    <string name="anki_help_title">Про Anki</string>
+    <string name="anki_help_body">Anki — програма для карток з інтервальним повторенням. Screenlate передає слова, визначення, речення, аудіо та знімки екрана в AnkiDroid. Через AnkiWeb можна синхронізувати AnkiDroid з Anki на інших пристроях. Anki для комп’ютера й AnkiDroid для Android безкоштовні.</string>
+    <string name="anki_help_downloads">Завантажити Anki</string>
+    <string name="search_language">Мова пошуку</string>
+    <string name="search_language_label">Мова пошуку: %1$s</string>
 </resources>

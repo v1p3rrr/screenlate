@@ -100,7 +100,7 @@ class RomanianSupportTest {
         assertThat(RomanianSupport.defaultAudioSources).containsExactly("LINGUA_LIBRE", "WIKTIONARY", "TEXT_TO_SPEECH")
             .inOrder()
         assertThat(RomanianSupport.linguaLibreItems).containsExactly("Q7913")
-        assertThat(RomanianSupport.flagCountries).containsExactly("ro")
+        assertThat(RomanianSupport.flagCountries).containsExactly("ro", "md").inOrder()
         assertThat(RomanianSupport.glyph).isEqualTo("R")
     }
 }

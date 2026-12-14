@@ -373,7 +373,7 @@
     <string name="problems_missing_categories">%1$s — missing: %2$s</string>
     <string name="problems_installing">Installing dictionaries (queued: %1$d)</string>
     <string name="home_languages_title">Languages</string>
-    <string name="home_languages_hint">Active language for scans and search. Each language maintains separate dictionaries and settings.</string>
+    <string name="home_languages_hint">Active language for scans and default language for Search. Each language maintains separate dictionaries and settings.</string>
     <string name="home_language_turn_off_text">This language will be disabled. Settings are preserved and restored if it is re-enabled.</string>
     <string name="home_language_delete_files">Delete dictionaries and models (%1$s)</string>
     <string name="home_language_turn_off_confirm">Disable</string>
@@ -829,7 +829,7 @@
     </plurals>
     <string name="backup_write_failed">Failed to write backup. Check free space or select another destination.</string>
     <string name="backup_restore">Restore</string>
-    <string name="backup_restore_hint">Select a backup file and items to restore.</string>
+    <string name="backup_restore_hint">Choose a Screenlate ZIP backup to preview its contents and select what to restore.</string>
     <string name="backup_choose">Choose backup…</string>
     <string name="backup_restoring">Restoring…</string>
     <string name="backup_not_backup">Invalid Screenlate backup file.</string>
@@ -1110,4 +1110,24 @@
     <string name="recognition_multi_window_capture_info">By default on Android 14+, Screenlate captures only the single window under the bubble so overlays do not flicker. That misses floating mini-windows and picture-in-picture when the bubble rests over the background.\n\nWhen this switch is on and multiple app windows or PiP are detected, Screenlate briefly hides its overlays and captures the full display instead (~50 ms slower, slight flicker).\n\nSystem panels, side docks, and floating widgets are ignored, so fullscreen apps keep fast single-window capture. Screenlate cannot read apps marked as secure.</string>
     <string name="sentence_audio_normalize">Normalize volume</string>
     <string name="sentence_audio_normalize_hint">Balances speech loudness and prevents clipping when previewing and saving sentence clips.</string>
+    <string name="backup_screenlate_title">Screenlate backup</string>
+    <string name="backup_wrong_file_settings">This is a Yomitan settings export.</string>
+    <string name="backup_wrong_file_collection">This is a Yomitan dictionary collection.</string>
+    <string name="backup_wrong_file_dictionary">This is a single dictionary archive. Import it in Dictionaries.</string>
+    <string name="yomitan_wrong_file_backup">This is a Screenlate backup. Open it in Restore.</string>
+    <string name="yomitan_settings_wrong_file_collection">This is a Yomitan dictionary collection.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">This is a single dictionary archive. Import it in Dictionaries.</string>
+    <string name="yomitan_collection_wrong_file_settings">This is a Yomitan settings export.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">This is a single dictionary archive. Import it in Dictionaries.</string>
+    <string name="backup_open_in_restore">Open in Restore</string>
+    <string name="backup_open_in_yomitan_settings">Open Yomitan settings</string>
+    <string name="backup_open_in_yomitan_dictionaries">Open Yomitan dictionaries</string>
+    <string name="yomitan_open_in_settings">Open Yomitan settings</string>
+    <string name="yomitan_open_in_dictionaries">Open Yomitan dictionaries</string>
+    <string name="anki_help_tooltip">About Anki</string>
+    <string name="anki_help_title">About Anki</string>
+    <string name="anki_help_body">Anki is a flashcard program that spaces reviews over time to help you remember. Screenlate sends words, definitions, sentences, audio and screenshots to AnkiDroid. You can sync AnkiDroid with Anki on other devices through AnkiWeb. Anki for computers and AnkiDroid for Android are free.</string>
+    <string name="anki_help_downloads">Anki downloads</string>
+    <string name="search_language">Search language</string>
+    <string name="search_language_label">Search language: %1$s</string>
 </resources>

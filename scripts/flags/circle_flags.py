@@ -23,6 +23,7 @@ COUNTRIES = [
     "jp", "us", "gb", "cn", "kr", "es", "fr", "de", "it", "br", "pt", "pl", "tr", "lv", "nl", "cz", "id", "my", "ph", "vn", "ru",
     "hr", "rs", "ua", "by", "gr", "in", "bd", "ge", "am", "th", "kh", "sa", "ir", "il", "kz", "kg", "se", "no", "dk", "ro",
     "lang_la", "lt", "sk", "si", "lang_eo", "al", "tz", "gb-wls", "ie", "gb-sct", "fi", "hu", "ee", "az", "uz", "bg", "mk", "mn", "hk", "ru-ta", "ru-ba", "is", "za", "es-ct", "es-ga", "pk",
+    "au", "ca", "mx", "ar", "co", "tw", "mo", "sg", "be", "ch", "at", "eg", "ma", "ae", "af", "tj", "bn", "lk", "md", "ke", "ad", "na", "ba", "me",
 ]
 LANGUAGE_FLAG = "lang_"
 

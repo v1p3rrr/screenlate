@@ -80,6 +80,30 @@ object Flags {
         "es-ct" to R.drawable.flag_es_ct,
         "es-ga" to R.drawable.flag_es_ga,
         "pk" to R.drawable.flag_pk,
+        "au" to R.drawable.flag_au,
+        "ca" to R.drawable.flag_ca,
+        "mx" to R.drawable.flag_mx,
+        "ar" to R.drawable.flag_ar,
+        "co" to R.drawable.flag_co,
+        "tw" to R.drawable.flag_tw,
+        "mo" to R.drawable.flag_mo,
+        "sg" to R.drawable.flag_sg,
+        "be" to R.drawable.flag_be,
+        "ch" to R.drawable.flag_ch,
+        "at" to R.drawable.flag_at,
+        "eg" to R.drawable.flag_eg,
+        "ma" to R.drawable.flag_ma,
+        "ae" to R.drawable.flag_ae,
+        "af" to R.drawable.flag_af,
+        "tj" to R.drawable.flag_tj,
+        "bn" to R.drawable.flag_bn,
+        "lk" to R.drawable.flag_lk,
+        "md" to R.drawable.flag_md,
+        "ke" to R.drawable.flag_ke,
+        "ad" to R.drawable.flag_ad,
+        "na" to R.drawable.flag_na,
+        "ba" to R.drawable.flag_ba,
+        "me" to R.drawable.flag_me,
     )
 
     /** The flag of [country] (or of a language, `lang_la`); null for a country without one. */
@@ -114,7 +138,7 @@ object Flags {
  * Which flags carry their language's [Flags.code] on a badge: a flag that another language the app offers shows too,
  * turned on or not, with the user's flag choices in [state] ([LanguageProfilesState.flagCountry]). Hindi, Marathi,
  * Tamil, Telugu and Kannada all show India's flag, so each carries its code wherever it is drawn, also with no other
- * of them on screen; Cantonese alone shows Hong Kong's.
+ * of them on screen.
  */
 class FlagCodes(state: LanguageProfilesState = LanguageProfilesState.DEFAULT) {
     private val countries: Map<Language, String> = Language.entries.associateWith(state::flagCountry)

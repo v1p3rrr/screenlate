@@ -367,7 +367,7 @@
     <string name="problems_missing_categories">%1$s — manca: %2$s</string>
     <string name="problems_installing">Installazione dei dizionari (in coda: %1$d)</string>
     <string name="home_languages_title">Lingue</string>
-    <string name="home_languages_hint">Lingua attiva per scansioni e ricerca. Ogni lingua mantiene dizionari e impostazioni separati.</string>
+    <string name="home_languages_hint">Lingua attiva per le scansioni e predefinita per la ricerca. Ogni lingua mantiene dizionari e impostazioni separati.</string>
     <string name="home_language_turn_off_text">Questa lingua verrà disattivata. Le impostazioni vengono conservate e ripristinate in caso di riattivazione.</string>
     <string name="home_language_delete_files">Elimina dizionari e modelli (%1$s)</string>
     <string name="home_language_turn_off_confirm">Disattiva</string>
@@ -815,7 +815,7 @@
     </plurals>
     <string name="backup_write_failed">Scrittura del backup non riuscita. Verifica lo spazio disponibile o seleziona un’altra destinazione.</string>
     <string name="backup_restore">Ripristina</string>
-    <string name="backup_restore_hint">Seleziona un file di backup e gli elementi da ripristinare.</string>
+    <string name="backup_restore_hint">Scegli un backup ZIP di Screenlate e seleziona cosa ripristinare.</string>
     <string name="backup_choose">Scegli backup…</string>
     <string name="backup_restoring">Ripristino…</string>
     <string name="backup_not_backup">File di backup di Screenlate non valido.</string>
@@ -1119,4 +1119,24 @@
     <string name="recognition_multi_window_capture_info">Per impostazione predefinita su Android 14+, Screenlate acquisisce solo la singola finestra sotto la bolla per evitare sfarfallii. In questo modo mini-finestre e PiP possono sfuggire quando la bolla poggia sullo sfondo.\n\nQuando l’opzione è attiva e vengono rilevate più finestre di app o un PiP, Screenlate nasconde brevemente i suoi overlay e acquisisce l’intero schermo (~50 ms più lento, lieve sfarfallio).\n\nBarre di sistema, dock laterali e widget vengono ignorati, mantenendo veloce la cattura a schermo intero.</string>
     <string name="sentence_audio_normalize">Normalizza volume</string>
     <string name="sentence_audio_normalize_hint">Bilancia il volume del parlato ed evita la distorsione durante l’anteprima e il salvataggio delle clip di frase.</string>
+    <string name="backup_screenlate_title">Backup di Screenlate</string>
+    <string name="backup_wrong_file_settings">Questo file contiene impostazioni esportate da Yomitan.</string>
+    <string name="backup_wrong_file_collection">Questo file contiene una raccolta di dizionari Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Questo archivio contiene un solo dizionario. Importalo in Dizionari.</string>
+    <string name="yomitan_wrong_file_backup">Questo è un backup di Screenlate. Aprilo in Ripristina.</string>
+    <string name="yomitan_settings_wrong_file_collection">Questo file contiene una raccolta di dizionari Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Questo archivio contiene un solo dizionario. Importalo in Dizionari.</string>
+    <string name="yomitan_collection_wrong_file_settings">Questo file contiene impostazioni esportate da Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Questo archivio contiene un solo dizionario. Importalo in Dizionari.</string>
+    <string name="backup_open_in_restore">Apri in Ripristina</string>
+    <string name="backup_open_in_yomitan_settings">Apri impostazioni Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Apri dizionari Yomitan</string>
+    <string name="yomitan_open_in_settings">Apri impostazioni Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Apri dizionari Yomitan</string>
+    <string name="anki_help_tooltip">Informazioni su Anki</string>
+    <string name="anki_help_title">Informazioni su Anki</string>
+    <string name="anki_help_body">Anki è un programma di carte con ripetizione dilazionata. Screenlate invia parole, definizioni, frasi, audio e schermate ad AnkiDroid. AnkiWeb permette di sincronizzare AnkiDroid con Anki su altri dispositivi. Anki per computer e AnkiDroid per Android sono gratuiti.</string>
+    <string name="anki_help_downloads">Scarica Anki</string>
+    <string name="search_language">Lingua di ricerca</string>
+    <string name="search_language_label">Lingua di ricerca: %1$s</string>
 </resources>

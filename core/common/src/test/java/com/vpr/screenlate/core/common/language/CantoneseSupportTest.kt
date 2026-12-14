@@ -16,7 +16,7 @@ class CantoneseSupportTest {
         assertThat(support.glyph).isEqualTo("粵")
         assertThat(support.codeLabel).isEqualTo("YUE")
         assertThat(support.ocrScript).isEqualTo(OcrScript.CHINESE)
-        assertThat(support.flagCountries).containsExactly("hk")
+        assertThat(support.flagCountries).containsExactly("hk", "mo").inOrder()
         assertThat(support.lookupStart("我哋", latinAsNative = false)).isEqualTo(LookupStart.Any)
         assertThat(support.lookupStart("OK 啦", latinAsNative = false)).isEqualTo(ChineseSupport.lookupStart("OK 啦", false))
         assertThat(support.endsSentence("佢走咗。", 3)).isTrue()

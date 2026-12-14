@@ -23,7 +23,7 @@ object PersianSupport : SpacedLanguageSupport() {
     override val translationSample = "هوا امروز خوب است. می\u200Cخواهی بیرون برویم؟"
     override val audioTestWord = "کتاب"
     override val pronunciationSample = "آب → [ʔɒːb̥]"
-    override val flagCountries = listOf("ir")
+    override val flagCountries = listOf("ir", "af", "tj")
 
     /** Multiword verb forms run long: 12% of the dictionaries' headwords pass 16 characters, 2.5% pass 24. */
     override val defaultScanLength = 24

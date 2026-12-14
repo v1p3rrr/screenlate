@@ -55,6 +55,7 @@ data class AnkiScreenState(
     val status: AnkiStatus? = null,
     /** Markers offered for templates, including Yomitan's per-dictionary markers for installed dictionaries. */
     val markers: List<String> = FieldTemplate.markersFor(language),
+    val dictionaryMarkers: List<String> = emptyList(),
     val error: String? = null,
     /** Shown from the last known state while AnkiDroid is asked again; the screen dims it and takes no taps. */
     val refreshing: Boolean = false,
@@ -133,7 +134,8 @@ class AnkiSettingsViewModel @Inject constructor(
             language = language,
             refreshing = connection.refreshing || connection.language != language,
             settings = settings,
-            markers = FieldTemplate.markersFor(language, transcriptions) + (glossaries + frequencies).distinct(),
+            markers = FieldTemplate.markersFor(language, transcriptions),
+            dictionaryMarkers = (glossaries + frequencies).distinct().sorted(),
         )
     }.stateIn(
         viewModelScope,

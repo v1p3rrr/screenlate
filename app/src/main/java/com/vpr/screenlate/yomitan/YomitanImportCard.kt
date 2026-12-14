@@ -1,5 +1,7 @@
 package com.vpr.screenlate.yomitan
 
+import android.net.Uri
+
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
@@ -24,9 +26,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.backup.DetectedFileKind
+import com.vpr.screenlate.backup.WrongFileNotice
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
 import com.vpr.screenlate.dictionary.api.registry.formatDictionaryDisplayTitle
@@ -42,11 +45,17 @@ private val JSON_TYPES = arrayOf("application/json", "application/octet-stream",
  * collection export.
  */
 @Composable
-fun YomitanImportCard(
+internal fun YomitanImportCard(
     onOpenDictionaries: () -> Unit,
+    onOpenRestore: (Uri) -> Unit,
+    onJumpToSettings: () -> Unit,
+    onJumpToCollection: () -> Unit,
+    backupWorking: Boolean,
+    viewModel: YomitanImportViewModel,
+    collection: CollectionImportViewModel,
     modifier: Modifier = Modifier,
-    viewModel: YomitanImportViewModel = hiltViewModel(),
-    collection: CollectionImportViewModel = hiltViewModel(),
+    settingsAnchor: Modifier = Modifier,
+    collectionAnchor: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settingsPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -57,17 +66,39 @@ fun YomitanImportCard(
         if (uri != null) collection.load(uri)
     }
     SectionCard(title = stringResource(R.string.yomitan_import_title), modifier = modifier) {
-        Text(stringResource(R.string.yomitan_import_settings), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.yomitan_import_settings), modifier = settingsAnchor, style = MaterialTheme.typography.titleSmall)
         when (val current = state) {
-            SettingsImportState.Idle, SettingsImportState.NotSettings, SettingsImportState.Failed -> {
+            SettingsImportState.Idle, is SettingsImportState.NotSettings, SettingsImportState.Failed -> {
                 Hint(stringResource(R.string.yomitan_import_settings_hint))
-                if (current == SettingsImportState.NotSettings) {
-                    Text(stringResource(R.string.yomitan_import_not_settings), color = MaterialTheme.colorScheme.error)
+                if (current is SettingsImportState.NotSettings) {
+                    when (current.detectedKind) {
+                        DetectedFileKind.SCREENLATE_BACKUP ->
+                            WrongFileNotice(R.string.yomitan_wrong_file_backup, R.string.backup_open_in_restore, !backupWorking) {
+                                viewModel.reset()
+                                onOpenRestore(current.uri)
+                            }
+                        DetectedFileKind.YOMITAN_COLLECTION ->
+                            WrongFileNotice(
+                                R.string.yomitan_settings_wrong_file_collection,
+                                R.string.yomitan_open_in_dictionaries,
+                                (collectionState as? CollectionState.Listed)?.importing != true,
+                            ) {
+                                viewModel.reset()
+                                collection.load(current.uri)
+                                onJumpToCollection()
+                            }
+                        DetectedFileKind.DICTIONARY_ARCHIVE ->
+                            WrongFileNotice(R.string.yomitan_settings_wrong_file_dictionary, R.string.home_dictionaries_open) {
+                                viewModel.reset()
+                                onOpenDictionaries()
+                            }
+                        else -> WrongFileNotice(R.string.yomitan_import_not_settings)
+                    }
                 }
                 if (current == SettingsImportState.Failed) {
                     Text(stringResource(R.string.yomitan_import_failed), color = MaterialTheme.colorScheme.error)
                 }
-                Button(onClick = { settingsPicker.launch(JSON_TYPES) }, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
+                OutlinedButton(onClick = { settingsPicker.launch(JSON_TYPES) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.yomitan_import_choose_settings), textAlign = TextAlign.Center)
                 }
             }
@@ -81,12 +112,34 @@ fun YomitanImportCard(
             }
         }
         HorizontalDivider()
-        Text(stringResource(R.string.yomitan_import_dictionaries), style = MaterialTheme.typography.titleSmall)
+        Text(stringResource(R.string.yomitan_import_dictionaries), modifier = collectionAnchor, style = MaterialTheme.typography.titleSmall)
         when (val current = collectionState) {
-            CollectionState.Idle, CollectionState.NotCollection, CollectionState.Failed -> {
+            CollectionState.Idle, is CollectionState.NotCollection, CollectionState.Failed -> {
                 Hint(stringResource(R.string.yomitan_import_dictionaries_hint))
-                if (current == CollectionState.NotCollection) {
-                    Text(stringResource(R.string.yomitan_collection_not_collection), color = MaterialTheme.colorScheme.error)
+                if (current is CollectionState.NotCollection) {
+                    when (current.detectedKind) {
+                        DetectedFileKind.SCREENLATE_BACKUP ->
+                            WrongFileNotice(R.string.yomitan_wrong_file_backup, R.string.backup_open_in_restore, !backupWorking) {
+                                collection.reset()
+                                onOpenRestore(current.uri)
+                            }
+                        DetectedFileKind.YOMITAN_SETTINGS ->
+                            WrongFileNotice(
+                                R.string.yomitan_collection_wrong_file_settings,
+                                R.string.yomitan_open_in_settings,
+                                (state as? SettingsImportState.Loaded)?.applying != true,
+                            ) {
+                                collection.reset()
+                                viewModel.load(current.uri)
+                                onJumpToSettings()
+                            }
+                        DetectedFileKind.DICTIONARY_ARCHIVE ->
+                            WrongFileNotice(R.string.yomitan_collection_wrong_file_dictionary, R.string.home_dictionaries_open) {
+                                collection.reset()
+                                onOpenDictionaries()
+                            }
+                        else -> WrongFileNotice(R.string.yomitan_collection_not_collection)
+                    }
                 }
                 if (current == CollectionState.Failed) {
                     Text(stringResource(R.string.yomitan_collection_failed), color = MaterialTheme.colorScheme.error)

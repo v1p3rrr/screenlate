@@ -27,11 +27,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
+import com.vpr.screenlate.anki.AnkiHelpButton
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
 
 /** Settings destination a tip can jump to directly. */
 enum class TipTarget(@param:StringRes val labelRes: Int) {
+    YOMITAN_IMPORT(R.string.yomitan_import_title),
+    BACKUP(R.string.backup_title),
     BUBBLE(R.string.bubble_title),
     POPUP(R.string.popup_settings_title),
     TRANSLATION(R.string.translation_title),
@@ -53,6 +56,7 @@ data class TipItem(
     @param:StringRes val bodyRes: Int,
     val visual: TipVisual,
     val target: TipTarget? = null,
+    val hasAnkiHelp: Boolean = false,
 )
 
 data class TipSection(
@@ -102,6 +106,7 @@ object TipsCatalog {
                     bodyRes = if (includeSentenceAudio) R.string.tips_popup_anki_hold_body_audio else R.string.tips_popup_anki_hold_body,
                     visual = TipVisual.Badge(TipBadge.ANKI_HOLD),
                     target = TipTarget.ANKI,
+                    hasAnkiHelp = true,
                 ),
                 TipItem(
                     titleRes = R.string.tips_popup_audio_hold_title,
@@ -187,6 +192,22 @@ object TipsCatalog {
                 )
                 add(
                     TipItem(
+                        titleRes = R.string.tips_more_yomitan_title,
+                        bodyRes = R.string.tips_more_yomitan_body,
+                        visual = TipVisual.Icon(R.drawable.ic_library_add),
+                        target = TipTarget.YOMITAN_IMPORT,
+                    ),
+                )
+                add(
+                    TipItem(
+                        titleRes = R.string.tips_more_backup_title,
+                        bodyRes = R.string.tips_more_backup_body,
+                        visual = TipVisual.Icon(R.drawable.ic_backup),
+                        target = TipTarget.BACKUP,
+                    ),
+                )
+                add(
+                    TipItem(
                         titleRes = R.string.tips_more_other_apps_title,
                         bodyRes = R.string.tips_more_other_apps_body,
                         visual = TipVisual.Icon(R.drawable.ic_photo_camera),
@@ -225,6 +246,7 @@ fun TipsScreen(
     onOpenAnki: () -> Unit = {},
     onOpenAudio: () -> Unit = {},
     onOpenSentenceAudioGuide: () -> Unit = {},
+    onOpenBackup: (yomitan: Boolean) -> Unit = {},
 ) {
     val sections = TipsCatalog.sections()
     SettingsScaffold(stringResource(R.string.tips_title), onBack) { padding ->
@@ -252,6 +274,8 @@ fun TipsScreen(
                                     TipTarget.ANKI -> onOpenAnki()
                                     TipTarget.AUDIO -> onOpenAudio()
                                     TipTarget.SENTENCE_AUDIO_GUIDE -> onOpenSentenceAudioGuide()
+                                    TipTarget.YOMITAN_IMPORT -> onOpenBackup(true)
+                                    TipTarget.BACKUP -> onOpenBackup(false)
                                 }
                             },
                         )
@@ -281,7 +305,14 @@ private fun TipRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+            if (item.hasAnkiHelp) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                    AnkiHelpButton()
+                }
+            } else {
+                Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+            }
             Text(
                 stringResource(item.bodyRes),
                 style = MaterialTheme.typography.bodySmall,

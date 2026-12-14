@@ -12,7 +12,7 @@ object GermanSupport : SpacedLanguageSupport() {
     override val translationSample = "Heute ist schönes Wetter. Gehen wir spazieren?"
     override val audioTestWord = "Wasser"
     override val pronunciationSample = "Wasser → /ˈvasɐ/"
-    override val flagCountries = listOf("de")
+    override val flagCountries = listOf("de", "at", "ch")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
     override val fontLetters = "äöüß"

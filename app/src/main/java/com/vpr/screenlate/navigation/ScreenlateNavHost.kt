@@ -136,7 +136,7 @@ private object AppearanceRoute
 
 /** @property yomitan opens the page at the Yomitan import. */
 @Serializable
-private data class BackupRoute(val yomitan: Boolean = false)
+private data class BackupRoute(val yomitan: Boolean = false, val collection: Boolean = false)
 
 @Serializable
 private object AboutRoute
@@ -293,7 +293,11 @@ fun ScreenlateNavHost(
                 )
             }
             composable<LanguagesRoute> {
-                LanguagesScreen(onBack = back, onOpenLanguageSetup = { go(LanguageSetupRoute(it.code)) })
+                LanguagesScreen(
+                    onBack = back,
+                    onOpenLanguageSetup = { go(LanguageSetupRoute(it.code)) },
+                    onOpenDictionaries = { go(DictionariesRoute(it.code)) },
+                )
             }
             composable<FirstRunIntroRoute> {
                 FirstRunIntroScreen(onContinue = { go(FirstRunRoute) })
@@ -346,10 +350,12 @@ fun ScreenlateNavHost(
             composable<BackgroundRoute> { BackgroundWorkScreen(onBack = back) }
             composable<AppearanceRoute> { AppearanceScreen(themeMode, onThemeModeChange, onBack = back) }
             composable<BackupRoute> { entry ->
+                val route = entry.toRoute<BackupRoute>()
                 BackupScreen(
                     onBack = back,
                     onOpenDictionaries = { go(DictionariesRoute()) },
-                    showYomitan = entry.toRoute<BackupRoute>().yomitan,
+                    showYomitan = route.yomitan,
+                    showCollection = route.collection,
                 )
             }
             composable<AboutRoute> {
@@ -370,6 +376,7 @@ fun ScreenlateNavHost(
                     onOpenAnki = { go(AnkiRoute()) },
                     onOpenAudio = { go(AudioRoute()) },
                     onOpenSentenceAudioGuide = { go(SentenceAudioGuideRoute) },
+                    onOpenBackup = { yomitan -> go(BackupRoute(yomitan = yomitan)) },
                 )
             }
             composable<LibrariesRoute> { LibrariesScreen(onBack = back) }
@@ -377,8 +384,8 @@ fun ScreenlateNavHost(
             composable<SearchRoute> { entry ->
                 SearchScreen(
                     onBack = null,
-                    onOpenAnkiSettings = { go(AnkiRoute()) },
-                    onOpenDictionaries = { go(DictionariesRoute()) },
+                    onOpenAnkiSettings = { language -> go(AnkiRoute(language.code)) },
+                    onOpenDictionaries = { language -> go(DictionariesRoute(language.code)) },
                     initialQuery = entry.toRoute<SearchRoute>().query,
                 )
             }
@@ -405,7 +412,7 @@ fun ScreenlateNavHost(
             composable<DictionariesRoute> {
                 DictionariesScreen(
                     onBack = back,
-                    onOpenYomitanImport = { go(BackupRoute(yomitan = true)) },
+                    onOpenYomitanImport = { go(BackupRoute(collection = true)) },
                     onOpenLanguages = { go(LanguagesRoute) },
                 )
             }

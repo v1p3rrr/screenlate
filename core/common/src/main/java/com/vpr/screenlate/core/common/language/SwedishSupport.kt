@@ -13,7 +13,7 @@ object SwedishSupport : SpacedLanguageSupport() {
     override val translationSample = "Det är fint väder i dag. Ska vi gå på promenad?"
     override val audioTestWord = "vatten"
     override val pronunciationSample = "vatten → /ˈvatːɛn/"
-    override val flagCountries = listOf("se")
+    override val flagCountries = listOf("se", "fi")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
     override val fontLetters = "åäö"

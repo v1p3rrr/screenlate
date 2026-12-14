@@ -16,7 +16,7 @@ object MalaySupport : SpacedLanguageSupport() {
     override val translationSample = "Cuaca hari ini baik. Mahu pergi berjalan-jalan?"
     override val audioTestWord = "air"
     override val pronunciationSample = "air → /ˈair/"
-    override val flagCountries = listOf("my")
+    override val flagCountries = listOf("my", "sg", "bn")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
 

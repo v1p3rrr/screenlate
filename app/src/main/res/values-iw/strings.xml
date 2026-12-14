@@ -356,7 +356,7 @@
     <string name="problems_missing_categories">%1$s — חסרים: %2$s</string>
     <string name="problems_installing">התקנת מילונים (בתור: %1$d)</string>
     <string name="home_languages_title">שפות</string>
-    <string name="home_languages_hint">השפה הפעילה לסריקות ולחיפוש. כל שפה שומרת מילונים והגדרות נפרדים.</string>
+    <string name="home_languages_hint">השפה הפעילה לסריקות ושפת ברירת המחדל לחיפוש. כל שפה שומרת מילונים והגדרות נפרדים.</string>
     <string name="home_language_turn_off_text">שפה זו תושבת. ההגדרות נשמרות ומשוחזרות אם תופעל מחדש.</string>
     <string name="home_language_delete_files">מחיקת מילונים ומודלים (%1$s)</string>
     <string name="home_language_turn_off_confirm">השבתה</string>
@@ -804,7 +804,7 @@
     </plurals>
     <string name="backup_write_failed">כתיבת הגיבוי נכשלה. יש לבדוק שטח פנוי או לבחור יעד אחר.</string>
     <string name="backup_restore">שחזור</string>
-    <string name="backup_restore_hint">בחירת קובץ גיבוי ופריטים לשחזור.</string>
+    <string name="backup_restore_hint">בחרו גיבוי ZIP של Screenlate ובחרו מה לשחזר.</string>
     <string name="backup_choose">בחירת גיבוי…</string>
     <string name="backup_restoring">שחזור…</string>
     <string name="backup_not_backup">קובץ גיבוי לא תקין של Screenlate.</string>
@@ -1120,4 +1120,24 @@
     <string name="recognition_multi_window_capture_info">כברירת מחדל ב-Android 14+, Screenlate לוכד רק את החלון שמתחת לבועה כדי למנוע הבהוב של השכבות. לכן חלונות מוקטנים ו-PiP עלולים להתפספס כשהבועה מעל הרקע.\n\nכשהאפשרות פעילה ומזוהים כמה חלונות אפליקציות או PiP, Screenlate מסתיר לרגע את השכבות ולוכד את המסך כולו (איטי יותר בכ-50 אלפיות שנייה ועם הבהוב קל).\n\nשורות מערכת, סרגלי צד ויישומונים נזנחים כדי שאפליקציות במסך מלא יישארו מהירות.</string>
     <string name="sentence_audio_normalize">נרמול עוצמת קול</string>
     <string name="sentence_audio_normalize_hint">מאזן את עוצמת הדיבור ומונע קטימה בהאזנה מוקדמת ובשמירת קטעי משפט.</string>
+    <string name="backup_screenlate_title">גיבוי Screenlate</string>
+    <string name="backup_wrong_file_settings">זהו קובץ הגדרות שיוצא מ־Yomitan.</string>
+    <string name="backup_wrong_file_collection">זהו אוסף מילונים של Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">הארכיון מכיל מילון אחד. ייבאו אותו במסך המילונים.</string>
+    <string name="yomitan_wrong_file_backup">זהו גיבוי של Screenlate. פתחו אותו בסעיף השחזור.</string>
+    <string name="yomitan_settings_wrong_file_collection">זהו אוסף מילונים של Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">הארכיון מכיל מילון אחד. ייבאו אותו במסך המילונים.</string>
+    <string name="yomitan_collection_wrong_file_settings">זהו קובץ הגדרות שיוצא מ־Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">הארכיון מכיל מילון אחד. ייבאו אותו במסך המילונים.</string>
+    <string name="backup_open_in_restore">פתיחה בסעיף השחזור</string>
+    <string name="backup_open_in_yomitan_settings">פתיחת הגדרות Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">פתיחת מילוני Yomitan</string>
+    <string name="yomitan_open_in_settings">פתיחת הגדרות Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">פתיחת מילוני Yomitan</string>
+    <string name="anki_help_tooltip">על Anki</string>
+    <string name="anki_help_title">על Anki</string>
+    <string name="anki_help_body">Anki היא תוכנת כרטיסיות עם חזרות במרווחי זמן. Screenlate שולחת מילים, הגדרות, משפטים, שמע וצילומי מסך ל־AnkiDroid. אפשר לסנכרן עם Anki במכשירים אחרים דרך AnkiWeb. Anki למחשב ו־AnkiDroid ל־Android זמינים בחינם.</string>
+    <string name="anki_help_downloads">הורדת Anki</string>
+    <string name="search_language">שפת החיפוש</string>
+    <string name="search_language_label">שפת החיפוש: %1$s</string>
 </resources>

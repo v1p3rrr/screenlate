@@ -364,7 +364,7 @@
     <string name="problems_missing_categories">%1$s — eksik: %2$s</string>
     <string name="problems_installing">Sözlükler yükleniyor (sırada: %1$d)</string>
     <string name="home_languages_title">Diller</string>
-    <string name="home_languages_hint">Tarama ve arama için etkin dil. Her dilin kendi sözlükleri ve ayarları vardır.</string>
+    <string name="home_languages_hint">Tarama için etkin, arama için varsayılan dil. Her dilin kendi sözlükleri ve ayarları vardır.</string>
     <string name="home_language_turn_off_text">Bu dil devre dışı bırakılacak. Ayarlar korunur ve yeniden etkinleştirildiğinde geri yüklenir.</string>
     <string name="home_language_delete_files">Sözlükleri ve modelleri sil (%1$s)</string>
     <string name="home_language_turn_off_confirm">Devre dışı bırak</string>
@@ -810,7 +810,7 @@
     </plurals>
     <string name="backup_write_failed">Yedek yazılamadı. Boş alanı kontrol edin veya başka bir hedef seçin.</string>
     <string name="backup_restore">Geri yükle</string>
-    <string name="backup_restore_hint">Bir yedek dosyası ve geri yüklenecek öğeleri seçin.</string>
+    <string name="backup_restore_hint">Bir Screenlate ZIP yedeği seçin ve nelerin geri yükleneceğini belirleyin.</string>
     <string name="backup_choose">Yedek seç…</string>
     <string name="backup_restoring">Geri yükleniyor…</string>
     <string name="backup_not_backup">Geçersiz Screenlate yedek dosyası.</string>
@@ -1106,4 +1106,24 @@
     <string name="recognition_multi_window_capture_info">Android 14+ cihazlarda Screenlate, katmanların titrememesi için varsayılan olarak yalnızca baloncuğun altındaki tek pencereyi yakalar. Baloncuk arka plan üzerindeyken kayan mini pencereler veya PiP kaçabilir.\n\nBu anahtar açıkken birden fazla uygulama penceresi veya PiP algılandığında Screenlate katmanları kısaca gizleyip tüm ekranı yakalar (~50 ms daha yavaş, hafif titreşim).\n\nSistem çubukları, yan paneller ve araç takımları yoksayılır; tam ekran uygulamalar hızlı kalır.</string>
     <string name="sentence_audio_normalize">Ses düzeyini normalleştir</string>
     <string name="sentence_audio_normalize_hint">Cümle kliplerini dinlerken ve kaydederken konuşma sesini dengeler ve kırpılmayı önler.</string>
+    <string name="backup_screenlate_title">Screenlate yedeği</string>
+    <string name="backup_wrong_file_settings">Bu dosya Yomitan ayarlarını içeriyor.</string>
+    <string name="backup_wrong_file_collection">Bu dosya bir Yomitan sözlük koleksiyonu içeriyor.</string>
+    <string name="backup_wrong_file_dictionary">Bu arşiv tek bir sözlük içeriyor. Sözlükler bölümünde içe aktarın.</string>
+    <string name="yomitan_wrong_file_backup">Bu bir Screenlate yedeği. Geri yükle bölümünde açın.</string>
+    <string name="yomitan_settings_wrong_file_collection">Bu dosya bir Yomitan sözlük koleksiyonu içeriyor.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Bu arşiv tek bir sözlük içeriyor. Sözlükler bölümünde içe aktarın.</string>
+    <string name="yomitan_collection_wrong_file_settings">Bu dosya Yomitan ayarlarını içeriyor.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Bu arşiv tek bir sözlük içeriyor. Sözlükler bölümünde içe aktarın.</string>
+    <string name="backup_open_in_restore">Geri yükle bölümünde aç</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan ayarlarını aç</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan sözlüklerini aç</string>
+    <string name="yomitan_open_in_settings">Yomitan ayarlarını aç</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan sözlüklerini aç</string>
+    <string name="anki_help_tooltip">Anki hakkında</string>
+    <string name="anki_help_title">Anki hakkında</string>
+    <string name="anki_help_body">Anki, aralıklı tekrar kullanan bir bilgi kartı programıdır. Screenlate sözcükleri, tanımları, cümleleri, sesi ve ekran görüntülerini AnkiDroid’e gönderir. AnkiWeb ile AnkiDroid’i diğer cihazlarınızdaki Anki ile eşitleyebilirsiniz. Bilgisayar için Anki ve Android için AnkiDroid ücretsizdir.</string>
+    <string name="anki_help_downloads">Anki’yi indir</string>
+    <string name="search_language">Arama dili</string>
+    <string name="search_language_label">Arama dili: %1$s</string>
 </resources>

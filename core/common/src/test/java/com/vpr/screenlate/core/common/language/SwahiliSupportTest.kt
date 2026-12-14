@@ -73,7 +73,7 @@ class SwahiliSupportTest {
         assertThat(SwahiliSupport.nameIn(Locale.ENGLISH)).isEqualTo("Swahili")
         assertThat(SwahiliSupport.codeLabel).isEqualTo("SW")
         assertThat(SwahiliSupport.ocrScript).isEqualTo(OcrScript.LATIN)
-        assertThat(SwahiliSupport.flagCountries).containsExactly("tz")
+        assertThat(SwahiliSupport.flagCountries).containsExactly("tz", "ke").inOrder()
         assertThat(SwahiliSupport.fontSubsets).containsExactly("latin")
         assertThat(SwahiliSupport.fontLetters).isEmpty()
         assertThat(SwahiliSupport.compoundLinks).isNull()

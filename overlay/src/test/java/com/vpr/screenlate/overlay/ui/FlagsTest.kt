@@ -86,8 +86,32 @@ class FlagsTest {
         assertThat(british.coded(Language.WELSH, "us")).isFalse()
         assertThat(FlagCodes(state).coded(Language.WELSH, "gb")).isFalse()
         assertThat(FlagCodes(state).coded(Language.WELSH, "us")).isTrue()
+        assertThat(FlagCodes(state.copy(flags = mapOf(Language.TAMIL to "lk"))).coded(Language.TAMIL)).isFalse()
         // A choice outside a language's flags is ignored, as everywhere.
-        assertThat(FlagCodes(state.copy(flags = mapOf(Language.TAMIL to "lk"))).coded(Language.TAMIL)).isTrue()
+        assertThat(FlagCodes(state.copy(flags = mapOf(Language.TAMIL to "jp"))).coded(Language.TAMIL)).isTrue()
+    }
+
+    @Test
+    fun `shared flags get codes for both languages after a choice`() {
+        val state = LanguageProfilesState(
+            listOf(Language.JAPANESE),
+            Language.JAPANESE,
+            flags = mapOf(
+                Language.CHINESE to "hk",
+                Language.ENGLISH to "ca",
+                Language.FRENCH to "ca",
+                Language.SWEDISH to "fi",
+                Language.SERBIAN to "ba",
+                Language.CROATIAN to "ba",
+                Language.BENGALI to "in",
+                Language.URDU to "in",
+            ),
+        )
+        val codes = FlagCodes(state)
+        listOf(Language.CHINESE, Language.CANTONESE, Language.ENGLISH, Language.FRENCH, Language.SWEDISH,
+            Language.FINNISH, Language.SERBIAN, Language.CROATIAN, Language.BENGALI, Language.URDU,
+        ).forEach { assertThat(codes.coded(it)).isTrue() }
+        assertThat(Flags.countryName("tw", Locale.ENGLISH)).isEqualTo("Taiwan")
     }
 
     @Test

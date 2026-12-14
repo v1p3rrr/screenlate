@@ -356,7 +356,7 @@
     <string name="problems_missing_categories">%1$s — अनुपलब्ध: %2$s</string>
     <string name="problems_installing">शब्दकोश इंस्टॉल हो रहे हैं (कतार में: %1$d)</string>
     <string name="home_languages_title">भाषाएँ</string>
-    <string name="home_languages_hint">स्कैन और खोज के लिए सक्रिय भाषा। प्रत्येक भाषा के अलग शब्दकोश और सेटिंग्स होती हैं।</string>
+    <string name="home_languages_hint">स्कैन के लिए सक्रिय भाषा और खोज के लिए डिफ़ॉल्ट भाषा। प्रत्येक भाषा के अलग शब्दकोश और सेटिंग्स होती हैं।</string>
     <string name="home_language_turn_off_text">यह भाषा अक्षम हो जाएगी। सेटिंग्स सुरक्षित रहेंगी और पुनः सक्षम करने पर बहाल हो जाएँगी।</string>
     <string name="home_language_delete_files">शब्दकोश और मॉडल हटाएँ (%1$s)</string>
     <string name="home_language_turn_off_confirm">अक्षम करें</string>
@@ -802,7 +802,7 @@
     </plurals>
     <string name="backup_write_failed">बैकअप लिखना विफल रहा। खाली स्थान जाँचें या दूसरा स्थान चुनें।</string>
     <string name="backup_restore">रीस्टोर करें</string>
-    <string name="backup_restore_hint">बैकअप फ़ाइल और रीस्टोर करने के लिए आइटम चुनें।</string>
+    <string name="backup_restore_hint">Screenlate का ZIP बैकअप चुनें और तय करें कि क्या बहाल करना है।</string>
     <string name="backup_choose">बैकअप चुनें…</string>
     <string name="backup_restoring">रीस्टोर हो रहा है…</string>
     <string name="backup_not_backup">अमान्य Screenlate बैकअप फ़ाइल।</string>
@@ -1098,4 +1098,24 @@
     <string name="recognition_multi_window_capture_info">Android 14+ पर डिफ़ॉल्ट रूप से Screenlate केवल बटन के नीचे की एक विंडो कैप्चर करता है ताकि ओवरले झिलमिलाएं नहीं। जब बटन बैकग्राउंड के ऊपर हो तो फ़्लोटिंग मिनी-विंडो या PiP छूट सकते हैं।\n\nयह विकल्प चालू होने और एक से अधिक ऐप विंडो या PiP दिखने पर Screenlate पल भर के लिए ओवरले छिपाकर पूरी स्क्रीन कैप्चर करता है (~50 मि.से. धीमा, हल्की झिलमिलाहट)।\n\nसिस्टम बार, साइड डॉक और विजेट अनदेखे किए जाते हैं, इसलिए फ़ुलस्क्रीन ऐप तेज़ बने रहते हैं।</string>
     <string name="sentence_audio_normalize">वॉल्यूम सामान्यीकरण</string>
     <string name="sentence_audio_normalize_hint">वाक्य क्लिप सुनते और सहेजते समय आवाज़ की प्रबलता संतुलित करता है और क्लिपिंग रोकता है।</string>
+    <string name="backup_screenlate_title">Screenlate बैकअप</string>
+    <string name="backup_wrong_file_settings">इस फ़ाइल में Yomitan की निर्यात की गई सेटिंग हैं।</string>
+    <string name="backup_wrong_file_collection">इस फ़ाइल में Yomitan का शब्दकोश संग्रह है।</string>
+    <string name="backup_wrong_file_dictionary">इस संग्रह में एक ही शब्दकोश है। इसे शब्दकोश वाले भाग में आयात करें।</string>
+    <string name="yomitan_wrong_file_backup">यह Screenlate का बैकअप है। इसे बहाल करने वाले भाग में खोलें।</string>
+    <string name="yomitan_settings_wrong_file_collection">इस फ़ाइल में Yomitan का शब्दकोश संग्रह है।</string>
+    <string name="yomitan_settings_wrong_file_dictionary">इस संग्रह में एक ही शब्दकोश है। इसे शब्दकोश वाले भाग में आयात करें।</string>
+    <string name="yomitan_collection_wrong_file_settings">इस फ़ाइल में Yomitan की निर्यात की गई सेटिंग हैं।</string>
+    <string name="yomitan_collection_wrong_file_dictionary">इस संग्रह में एक ही शब्दकोश है। इसे शब्दकोश वाले भाग में आयात करें।</string>
+    <string name="backup_open_in_restore">बहाल करने वाले भाग में खोलें</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan सेटिंग खोलें</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan शब्दकोश खोलें</string>
+    <string name="yomitan_open_in_settings">Yomitan सेटिंग खोलें</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan शब्दकोश खोलें</string>
+    <string name="anki_help_tooltip">Anki के बारे में</string>
+    <string name="anki_help_title">Anki के बारे में</string>
+    <string name="anki_help_body">Anki फ़्लैशकार्ड का प्रोग्राम है जो समय के अंतराल पर दोहराने में मदद करता है। Screenlate शब्द, अर्थ, वाक्य, ऑडियो और स्क्रीनशॉट AnkiDroid में भेजता है। AnkiWeb से आप दूसरे उपकरणों के Anki के साथ सिंक कर सकते हैं। कंप्यूटर के लिए Anki और Android के लिए AnkiDroid मुफ़्त हैं।</string>
+    <string name="anki_help_downloads">Anki डाउनलोड करें</string>
+    <string name="search_language">खोज की भाषा</string>
+    <string name="search_language_label">खोज की भाषा: %1$s</string>
 </resources>

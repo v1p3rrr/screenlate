@@ -14,7 +14,7 @@ object ItalianSupport : SpacedLanguageSupport() {
     override val translationSample = "Oggi fa bel tempo. Andiamo a fare una passeggiata?"
     override val audioTestWord = "acqua"
     override val pronunciationSample = "acqua → /ˈak.kwa/"
-    override val flagCountries = listOf("it")
+    override val flagCountries = listOf("it", "ch")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
     override val fontLetters = "àèéìíîòóùú"

@@ -62,7 +62,7 @@ object CroatianSupport : SerboCroatianSupport() {
     override val translationSample = "Danas je lijepo vrijeme. Hoćemo li u šetnju?"
     override val audioTestWord = "voda"
     override val pronunciationSample = "voda → /ʋǒda/"
-    override val flagCountries = listOf("hr")
+    override val flagCountries = listOf("hr", "ba")
 
     /**
      * Croatian recordings (`Hr-kuća.ogg`) are few, so Serbian ones of the word follow (`Sr-кућа.flac`); a word Serbian
@@ -94,7 +94,7 @@ object SerbianSupport : SerboCroatianSupport() {
     override val translationSample = "Данас је лепо време. Хоћемо ли у шетњу?"
     override val audioTestWord = "вода"
     override val pronunciationSample = "вода → /ʋǒda/"
-    override val flagCountries = listOf("rs")
+    override val flagCountries = listOf("rs", "me", "ba")
     override val systemFonts = CYRILLIC_SYSTEM_FONTS
 
     /** Grammar lines and Latin text need č, ć, đ. */

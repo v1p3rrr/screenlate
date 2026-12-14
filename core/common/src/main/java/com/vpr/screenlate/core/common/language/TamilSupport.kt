@@ -20,7 +20,7 @@ object TamilSupport : DravidianSupport() {
     override val translationSample = "இன்று வானிலை நன்றாக உள்ளது. நடைக்குப் போகலாமா?"
     override val audioTestWord = "தண்ணீர்"
     override val pronunciationSample = "தண்ணீர் → /t̪ɐɳːiːɾ/"
-    override val flagCountries = listOf("in")
+    override val flagCountries = listOf("in", "lk", "sg")
     override val defaultScanLength = 24
     override val defaultAudioSources = listOf("WIKTIONARY", "LINGUA_LIBRE", "TEXT_TO_SPEECH")
 

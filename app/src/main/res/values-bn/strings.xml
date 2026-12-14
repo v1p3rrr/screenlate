@@ -356,7 +356,7 @@
     <string name="problems_missing_categories">%1$s — অনুপস্থিত: %2$s</string>
     <string name="problems_installing">অভিধান ইনস্টল হচ্ছে (সারিবদ্ধ: %1$d)</string>
     <string name="home_languages_title">ভাষা</string>
-    <string name="home_languages_hint">স্ক্যান ও অনুসন্ধানের জন্য সক্রিয় ভাষা। প্রতিটি ভাষার আলাদা অভিধান ও সেটিংস থাকে।</string>
+    <string name="home_languages_hint">স্ক্যানের জন্য সক্রিয় ভাষা ও অনুসন্ধানের জন্য ডিফল্ট ভাষা। প্রতিটি ভাষার আলাদা অভিধান ও সেটিংস থাকে।</string>
     <string name="home_language_turn_off_text">এই ভাষাটি নিষ্ক্রিয় করা হবে। সেটিংস সংরক্ষিত থাকবে এবং পুনরায় সক্রিয় করলে ফিরে আসবে।</string>
     <string name="home_language_delete_files">অভিধান ও মডেল মুছুন (%1$s)</string>
     <string name="home_language_turn_off_confirm">নিষ্ক্রিয় করুন</string>
@@ -802,7 +802,7 @@
     </plurals>
     <string name="backup_write_failed">ব্যাকআপ লেখা ব্যর্থ হয়েছে। খালি জায়গা যাচাই করুন বা অন্য স্থান নির্বাচন করুন।</string>
     <string name="backup_restore">পুনরুদ্ধার</string>
-    <string name="backup_restore_hint">একটি ব্যাকআপ ফাইল এবং পুনরুদ্ধারের আইটেম নির্বাচন করুন।</string>
+    <string name="backup_restore_hint">Screenlate-এর ZIP ব্যাকআপ বেছে নিয়ে কী পুনরুদ্ধার করবেন তা নির্বাচন করুন।</string>
     <string name="backup_choose">ব্যাকআপ নির্বাচন করুন…</string>
     <string name="backup_restoring">পুনরুদ্ধার চলছে…</string>
     <string name="backup_not_backup">অবৈধ Screenlate ব্যাকআপ ফাইল।</string>
@@ -1098,4 +1098,24 @@
     <string name="recognition_multi_window_capture_info">Android 14+ এ ডিফল্টভাবে Screenlate কেবল বাটনের নিচের একটি উইন্ডো ক্যাপচার করে যাতে ওভারলে ঝিকমিক না করে। বাটন ব্যাকগ্রাউন্ডের ওপর থাকলে এতে ভাসমান মিনি-উইন্ডো বা PiP বাদ পড়তে পারে।\n\nএই সুইচ চালু থাকলে এবং একাধিক অ্যাপ উইন্ডো বা PiP শনাক্ত হলে Screenlate মুহূর্তের জন্য ওভারলে লুকিয়ে পুরো ডিসপ্লে ক্যাপচার করে (~50 মি.সে. ধীর ও সামান্য ঝিকমিক)।\n\nসিস্টেম বার, সাইড ডক ও সিস্টেম উইজেট উপেক্ষা করা হয়, তাই ফুলস্ক্রিন অ্যাপ দ্রুতই থাকে।</string>
     <string name="sentence_audio_normalize">ভলিউম স্বাভাবিকীকরণ</string>
     <string name="sentence_audio_normalize_hint">বাক্যের ক্লিপ প্রিভিউ ও সংরক্ষণের সময় কথার উচ্চতা সমান রাখে এবং ক্লিপিং রোধ করে।</string>
+    <string name="backup_screenlate_title">Screenlate ব্যাকআপ</string>
+    <string name="backup_wrong_file_settings">এই ফাইলে Yomitan থেকে রপ্তানি করা সেটিংস রয়েছে।</string>
+    <string name="backup_wrong_file_collection">এই ফাইলে Yomitan-এর অভিধান সংগ্রহ রয়েছে।</string>
+    <string name="backup_wrong_file_dictionary">এই আর্কাইভে একটি অভিধান রয়েছে। অভিধান বিভাগে আমদানি করুন।</string>
+    <string name="yomitan_wrong_file_backup">এটি Screenlate-এর ব্যাকআপ। পুনরুদ্ধার বিভাগে খুলুন।</string>
+    <string name="yomitan_settings_wrong_file_collection">এই ফাইলে Yomitan-এর অভিধান সংগ্রহ রয়েছে।</string>
+    <string name="yomitan_settings_wrong_file_dictionary">এই আর্কাইভে একটি অভিধান রয়েছে। অভিধান বিভাগে আমদানি করুন।</string>
+    <string name="yomitan_collection_wrong_file_settings">এই ফাইলে Yomitan থেকে রপ্তানি করা সেটিংস রয়েছে।</string>
+    <string name="yomitan_collection_wrong_file_dictionary">এই আর্কাইভে একটি অভিধান রয়েছে। অভিধান বিভাগে আমদানি করুন।</string>
+    <string name="backup_open_in_restore">পুনরুদ্ধার বিভাগে খুলুন</string>
+    <string name="backup_open_in_yomitan_settings">Yomitan সেটিংস খুলুন</string>
+    <string name="backup_open_in_yomitan_dictionaries">Yomitan অভিধান খুলুন</string>
+    <string name="yomitan_open_in_settings">Yomitan সেটিংস খুলুন</string>
+    <string name="yomitan_open_in_dictionaries">Yomitan অভিধান খুলুন</string>
+    <string name="anki_help_tooltip">Anki সম্পর্কে</string>
+    <string name="anki_help_title">Anki সম্পর্কে</string>
+    <string name="anki_help_body">Anki বিরতি দিয়ে পুনরাবৃত্তির একটি ফ্ল্যাশকার্ড প্রোগ্রাম। Screenlate শব্দ, সংজ্ঞা, বাক্য, অডিও ও স্ক্রিনশট AnkiDroid-এ পাঠায়। AnkiWeb দিয়ে অন্য ডিভাইসের Anki-এর সঙ্গে সিঙ্ক করতে পারেন। কম্পিউটারের জন্য Anki ও Android-এর জন্য AnkiDroid বিনামূল্যে ব্যবহার করা যায়।</string>
+    <string name="anki_help_downloads">Anki ডাউনলোড করুন</string>
+    <string name="search_language">অনুসন্ধানের ভাষা</string>
+    <string name="search_language_label">অনুসন্ধানের ভাষা: %1$s</string>
 </resources>

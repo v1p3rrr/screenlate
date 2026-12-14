@@ -12,7 +12,7 @@ object FrenchSupport : SpacedLanguageSupport() {
     override val translationSample = "Il fait beau aujourd’hui. On va se promener ?"
     override val audioTestWord = "eau"
     override val pronunciationSample = "eau → /o/"
-    override val flagCountries = listOf("fr")
+    override val flagCountries = listOf("fr", "ca", "be", "ch")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_FONT_SUBSETS
     override val fontLetters = "àâæçéèêëîïôœùûüÿ"

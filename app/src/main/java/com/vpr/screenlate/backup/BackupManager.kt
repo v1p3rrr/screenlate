@@ -73,7 +73,11 @@ sealed interface BackupState {
 
     data class Restored(val summary: RestoreSummary) : BackupState
 
-    data class Failed(val reason: BackupFailure) : BackupState
+    data class Failed(
+        val reason: BackupFailure,
+        val uri: Uri? = null,
+        val detectedKind: DetectedFileKind = DetectedFileKind.UNKNOWN,
+    ) : BackupState
 }
 
 enum class BackupFailure { NOT_BACKUP, NEWER_VERSION, WRITE, READ }
@@ -302,7 +306,12 @@ class BackupManager @Inject constructor(
                 )
             }.getOrElse { error ->
                 Log.w(TAG, "Reading the backup failed", error.redacted())
-                BackupState.Failed(failure(error))
+                val reason = failure(error)
+                if (reason == BackupFailure.NOT_BACKUP) {
+                    BackupState.Failed(reason, uri, FileFormatSniffer.sniff(context, uri))
+                } else {
+                    BackupState.Failed(reason)
+                }
             }
         }
     }

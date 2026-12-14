@@ -13,7 +13,7 @@ class TipsCatalogTest {
         assertThat(withoutAudio).hasSize(3)
         assertThat(withoutAudio[0].items).hasSize(5)
         assertThat(withoutAudio[1].items).hasSize(8)
-        assertThat(withoutAudio[2].items).hasSize(7)
+        assertThat(withoutAudio[2].items).hasSize(9)
         assertThat(withoutAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body,
             R.string.tips_popup_anki_hold_body,
@@ -26,7 +26,7 @@ class TipsCatalogTest {
         assertThat(withAudio).hasSize(3)
         assertThat(withAudio[0].items).hasSize(5)
         assertThat(withAudio[1].items).hasSize(8)
-        assertThat(withAudio[2].items).hasSize(8)
+        assertThat(withAudio[2].items).hasSize(10)
         assertThat(withAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body_audio,
             R.string.tips_popup_anki_hold_body_audio,
@@ -66,6 +66,8 @@ class TipsCatalogTest {
             TipTarget.BACKGROUND,
             TipTarget.ANKI,
             TipTarget.AUDIO,
+            TipTarget.YOMITAN_IMPORT,
+            TipTarget.BACKUP,
         )
 
         val withAudio = TipsCatalog.sections(includeSentenceAudio = true)
@@ -81,7 +83,20 @@ class TipsCatalogTest {
             TipTarget.ANKI,
             TipTarget.AUDIO,
             TipTarget.SENTENCE_AUDIO_GUIDE,
+            TipTarget.YOMITAN_IMPORT,
+            TipTarget.BACKUP,
         )
+    }
+
+    @Test
+    fun `backup tips follow auto pause and only the Anki row offers Anki help`() {
+        val sections = TipsCatalog.sections()
+        val more = sections.last().items
+        val pause = more.indexOfFirst { it.titleRes == R.string.tips_more_video_auto_pause_title }
+        assertThat(more.drop(pause + 1).take(2).map { it.target })
+            .containsExactly(TipTarget.YOMITAN_IMPORT, TipTarget.BACKUP).inOrder()
+        assertThat(sections.flatMap { it.items }.filter { it.hasAnkiHelp }.map { it.target })
+            .containsExactly(TipTarget.ANKI)
     }
 
     @Test

@@ -19,7 +19,7 @@ object BengaliSupport : SpacedLanguageSupport() {
     override val translationSample = "আজ আবহাওয়া ভালো। বেড়াতে যাবে?"
     override val audioTestWord = "বই"
     override val pronunciationSample = "বই → /boi̯/"
-    override val flagCountries = listOf("bd")
+    override val flagCountries = listOf("bd", "in")
 
     /** Android and Java name the language "Bangla" in English and Vietnamese; Wiktionary and the translators, Bengali. */
     override fun nameIn(locale: Locale): String = when (locale.language) {

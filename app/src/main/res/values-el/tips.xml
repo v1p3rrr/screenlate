@@ -57,4 +57,8 @@
     <string name="first_run_intro_dicts_body">Στη συνέχεια, επιλέξτε γλώσσα μελέτης και κατεβάστε λεξικά από τον κατάλογο ή εισαγάγετε δικά σας σε μορφή Yomitan.</string>
     <string name="first_run_intro_anki_title">Εξαγωγή στο Anki</string>
     <string name="first_run_intro_anki_body">Προαιρετικά, αποθηκεύστε λέξεις με ορισμούς, προτάσεις, ήχο και στιγμιότυπα απευθείας στο AnkiDroid.</string>
+    <string name="tips_more_yomitan_title">Εισαγωγή από Yomitan</string>
+    <string name="tips_more_yomitan_body">Εισαγάγετε προφίλ ή συλλογή λεξικών Yomitan από JSON. Τα μεμονωμένα λεξικά ZIP εισάγονται στα Λεξικά.</string>
+    <string name="tips_more_backup_title">Αντίγραφα ασφαλείας και επαναφορά</string>
+    <string name="tips_more_backup_body">Αποθηκεύστε ή επαναφέρετε ρυθμίσεις Screenlate, λεξικά, γραμματοσειρές και μοντέλα αναγνώρισης σε ένα αρχείο ZIP.</string>
 </resources>

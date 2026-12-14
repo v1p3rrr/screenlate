@@ -31,6 +31,7 @@ class ProcessTextActivity : ComponentActivity() {
                     onOpenAnkiSettings = { openApp(OverlayIntents.OPEN_ANKI_SETTINGS) },
                     onOpenDictionaries = { openApp(OverlayIntents.OPEN_DICTIONARIES) },
                     initialQuery = text,
+                    allowLanguageSelection = false,
                 )
             }
         }

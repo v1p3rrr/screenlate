@@ -361,7 +361,7 @@
     <string name="problems_missing_categories">%1$s — còn thiếu: %2$s</string>
     <string name="problems_installing">Đang cài đặt từ điển (hàng đợi: %1$d)</string>
     <string name="home_languages_title">Ngôn ngữ</string>
-    <string name="home_languages_hint">Ngôn ngữ đang dùng cho quét và tìm kiếm. Mỗi ngôn ngữ có từ điển và cài đặt riêng.</string>
+    <string name="home_languages_hint">Ngôn ngữ dùng để quét và ngôn ngữ mặc định khi tìm kiếm. Mỗi ngôn ngữ có từ điển và cài đặt riêng.</string>
     <string name="home_language_turn_off_text">Ngôn ngữ này sẽ bị tắt. Cài đặt được giữ nguyên và khôi phục nếu bật lại.</string>
     <string name="home_language_delete_files">Xóa từ điển và mô hình (%1$s)</string>
     <string name="home_language_turn_off_confirm">Tắt</string>
@@ -805,7 +805,7 @@
     </plurals>
     <string name="backup_write_failed">Ghi bản sao lưu thất bại. Kiểm tra dung lượng trống hoặc chọn vị trí khác.</string>
     <string name="backup_restore">Khôi phục</string>
-    <string name="backup_restore_hint">Chọn tệp sao lưu và các mục cần khôi phục.</string>
+    <string name="backup_restore_hint">Chọn bản sao lưu ZIP của Screenlate rồi chọn nội dung cần khôi phục.</string>
     <string name="backup_choose">Chọn bản sao lưu…</string>
     <string name="backup_restoring">Đang khôi phục…</string>
     <string name="backup_not_backup">Tệp sao lưu Screenlate không hợp lệ.</string>
@@ -1093,4 +1093,24 @@
     <string name="recognition_multi_window_capture_info">Mặc định trên Android 14+, Screenlate chỉ chụp một cửa sổ bên dưới bong bóng để lớp phủ không bị nháy. Điều này có thể bỏ sót cửa sổ nhỏ nổi hoặc PiP khi bong bóng nằm trên nền.\n\nKhi bật công tắc này và phát hiện nhiều cửa sổ ứng dụng hoặc PiP, Screenlate tạm ẩn lớp phủ rồi chụp toàn màn hình (chậm hơn ~50 ms, nháy nhẹ).\n\nThanh hệ thống, thanh bên và tiện ích được bỏ qua nên ứng dụng toàn màn hình vẫn nhanh.</string>
     <string name="sentence_audio_normalize">Chuẩn hóa âm lượng</string>
     <string name="sentence_audio_normalize_hint">Cân bằng độ lớn giọng nói và chống méo tiếng khi nghe thử và lưu đoạn âm thanh câu.</string>
+    <string name="backup_screenlate_title">Bản sao lưu Screenlate</string>
+    <string name="backup_wrong_file_settings">Đây là tệp xuất cài đặt Yomitan.</string>
+    <string name="backup_wrong_file_collection">Đây là bộ sưu tập từ điển Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Tệp nén này chứa một từ điển. Hãy nhập trong mục Từ điển.</string>
+    <string name="yomitan_wrong_file_backup">Đây là bản sao lưu Screenlate. Hãy mở trong mục Khôi phục.</string>
+    <string name="yomitan_settings_wrong_file_collection">Đây là bộ sưu tập từ điển Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Tệp nén này chứa một từ điển. Hãy nhập trong mục Từ điển.</string>
+    <string name="yomitan_collection_wrong_file_settings">Đây là tệp xuất cài đặt Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Tệp nén này chứa một từ điển. Hãy nhập trong mục Từ điển.</string>
+    <string name="backup_open_in_restore">Mở trong mục Khôi phục</string>
+    <string name="backup_open_in_yomitan_settings">Mở cài đặt Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Mở từ điển Yomitan</string>
+    <string name="yomitan_open_in_settings">Mở cài đặt Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Mở từ điển Yomitan</string>
+    <string name="anki_help_tooltip">Giới thiệu về Anki</string>
+    <string name="anki_help_title">Giới thiệu về Anki</string>
+    <string name="anki_help_body">Anki là chương trình thẻ ghi nhớ dùng phương pháp lặp lại ngắt quãng. Screenlate gửi từ, định nghĩa, câu, âm thanh và ảnh chụp màn hình sang AnkiDroid. Bạn có thể dùng AnkiWeb để đồng bộ với Anki trên thiết bị khác. Anki trên máy tính và AnkiDroid trên Android đều miễn phí.</string>
+    <string name="anki_help_downloads">Tải Anki</string>
+    <string name="search_language">Ngôn ngữ tìm kiếm</string>
+    <string name="search_language_label">Ngôn ngữ tìm kiếm: %1$s</string>
 </resources>

@@ -5,19 +5,24 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -38,6 +43,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
@@ -49,10 +57,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.note.Sentence
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.settings.isDark
+import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.dictionary.api.model.DictionaryStyle
 import com.vpr.screenlate.dictionary.api.model.DictionaryTagNotes
+import com.vpr.screenlate.languages.ChipFlag
 import com.vpr.screenlate.overlay.R as OverlayR
 import com.vpr.screenlate.overlay.anki.NoteContext
 import com.vpr.screenlate.overlay.anki.NoteSource
@@ -62,6 +73,7 @@ import com.vpr.screenlate.overlay.web.PageState
 import com.vpr.screenlate.overlay.web.PageTheme
 import com.vpr.screenlate.overlay.web.noResultsText
 import com.vpr.screenlate.ui.components.BackButton
+import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.theme.LocalEInk
 import kotlinx.coroutines.Dispatchers
@@ -81,9 +93,10 @@ import kotlinx.serialization.json.Json
 @Composable
 fun SearchScreen(
     onBack: (() -> Unit)?,
-    onOpenAnkiSettings: () -> Unit,
-    onOpenDictionaries: () -> Unit,
+    onOpenAnkiSettings: (Language) -> Unit,
+    onOpenDictionaries: (Language) -> Unit,
     initialQuery: String = "",
+    allowLanguageSelection: Boolean = true,
     viewModel: SearchViewModel = hiltViewModel(),
 ) {
     val context = LocalContext.current
@@ -91,6 +104,7 @@ fun SearchScreen(
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
+    val profiles by viewModel.profilesState.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val dark = themeMode.isDark(isSystemInDarkTheme())
     val eInk = LocalEInk.current
@@ -102,6 +116,7 @@ fun SearchScreen(
     val focusManager = LocalFocusManager.current
     val currentTheme by rememberUpdatedState(theme)
     val noKanji by rememberUpdatedState(stringResource(OverlayR.string.overlay_no_kanji))
+    val openAnkiSettings by rememberUpdatedState(onOpenAnkiSettings)
 
     // The page and its buttons live as long as the screen; the view model only does lookups.
     val holder = remember {
@@ -119,12 +134,14 @@ fun SearchScreen(
 
                 override fun onLookup(query: String, primaryReading: String?, fromTap: Boolean) {
                     val shown = viewModel.results.value
+                    val selected = holder.language ?: return
+                    if (viewModel.language.value != selected) return
                     scope.launch {
-                        val found = viewModel.search(query, primaryReading = primaryReading)
+                        val found = viewModel.search(query, selected, primaryReading = primaryReading)
                         if (fromTap && found.results.isEmpty() && found.kanji == null) return@launch
                         val state = state(context, currentTheme, found)
                         // A new search text replaced the page meanwhile; this lookup belonged to the old one.
-                        if (viewModel.results.value !== shown) return@launch
+                        if (viewModel.results.value !== shown || viewModel.language.value != selected) return@launch
                         holder.page.push(state)
                         holder.notes.onResultsShown(found.results)
                     }
@@ -138,12 +155,14 @@ fun SearchScreen(
 
                 override fun onKanji(character: String) {
                     val shown = viewModel.results.value
+                    val selected = holder.language ?: return
+                    if (viewModel.language.value != selected) return
                     scope.launch {
                         val result = viewModel.kanji(character)
-                        if (viewModel.results.value !== shown) return@launch
+                        if (viewModel.results.value !== shown || viewModel.language.value != selected) return@launch
                         holder.notes.onResultsHidden()
                         holder.page.push(
-                            PageState.kanji(context, currentTheme, result, noKanji, viewModel.language.value),
+                            PageState.kanji(context, currentTheme, result, noKanji, selected),
                         )
                     }
                 }
@@ -169,7 +188,7 @@ fun SearchScreen(
             player = viewModel.audioPlayer,
             lookup = viewModel.dictionaryLookup,
             language = { viewModel.language.value },
-            isShowing = { page.container.isShown },
+            isShowing = { page.container.isShown && holder.language == viewModel.language.value },
             // The search text is the sentence; there is no screenshot.
             noteSource = {
                 val query = viewModel.query.value.trim()
@@ -180,7 +199,7 @@ fun SearchScreen(
             onAnkiOpened = {},
             // The app's own search keeps its results: auto-hide is for the popup over other apps.
             onNoteAdded = {},
-            onOpenAnkiSettings = onOpenAnkiSettings,
+            onOpenAnkiSettings = { openAnkiSettings(viewModel.language.value) },
         ).also { holder.notes = it }
     }
     DisposableEffect(Unit) {
@@ -201,10 +220,11 @@ fun SearchScreen(
     LaunchedEffect(language, results) {
         if (holder.language != language) {
             holder.notes.onClosed()
-            holder.language = language
+            holder.language = null
         }
         val current = results ?: return@LaunchedEffect
         if (current.language != language) return@LaunchedEffect
+        holder.language = language
         holder.notes.refreshActions()
         page.render(state(context, currentTheme, current))
         holder.notes.onResultsShown(current.results)
@@ -231,29 +251,33 @@ fun SearchScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
-            OutlinedTextField(
-                value = query,
-                onValueChange = { viewModel.query.value = it },
-                placeholder = { Text(stringResource(R.string.search_hint)) },
-                singleLine = true,
-                // The language's glyph forms for the typed text, whatever the UI language.
-                textStyle = LocalTextStyle.current.copy(localeList = LocaleList(language.support.languageTag)),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                trailingIcon = {
-                    if (query.isNotEmpty()) {
-                        TooltipIconButton(R.drawable.ic_close, stringResource(R.string.action_clear), onClick = { viewModel.query.value = "" })
-                    }
-                },
-                // No focus of its own on opening: the keyboard would cover the navigation bar until Back.
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { viewModel.query.value = it },
+                    placeholder = { Text(stringResource(R.string.search_hint)) },
+                    singleLine = true,
+                    textStyle = LocalTextStyle.current.copy(localeList = LocaleList(language.support.languageTag)),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                    trailingIcon = {
+                        if (query.isNotEmpty()) {
+                            TooltipIconButton(R.drawable.ic_close, stringResource(R.string.action_clear), onClick = { viewModel.query.value = "" })
+                        }
+                    },
+                    modifier = Modifier.weight(1f),
+                )
+                if (allowLanguageSelection && profiles.several) SearchLanguageButton(language, profiles, viewModel::selectLanguage)
+            }
             // Nothing can be found until a dictionary with definitions is on; the page says why.
-            if (query.isNotBlank() && (results?.noTermDictionary != null || results?.installation != null)) {
+            if (query.isNotBlank() && results?.language == language &&
+                (results?.noTermDictionary != null || results?.installation != null)) {
                 OutlinedButton(
-                    onClick = onOpenDictionaries,
+                    onClick = { onOpenDictionaries(language) },
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp),
@@ -265,9 +289,46 @@ fun SearchScreen(
                     factory = { page.container },
                     modifier = Modifier
                         .fillMaxSize()
-                        .alpha(if (query.isBlank()) 0f else 1f),
+                        .alpha(if (query.isBlank() || results?.language != language) 0f else 1f),
                 )
                 if (query.isBlank()) EmptySearch()
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesState, onSelect: (Language) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.search_language_label, language.displayName())
+    Box {
+        OutlinedIconButton(
+            onClick = { expanded = true },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+            shape = MaterialTheme.shapes.extraSmall,
+        ) {
+            ChipFlag(language, profiles.flagCountry(language), sizeDp = 24)
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 480.dp)) {
+            Hint(stringResource(R.string.search_language), modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            profiles.turnedOn.forEach { item ->
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(item.displayName())
+                            if (item == profiles.active) Hint(stringResource(R.string.languages_active))
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(item)
+                    },
+                    leadingIcon = { ChipFlag(item, profiles.flagCountry(item), sizeDp = 24) },
+                    trailingIcon = if (item == language) {
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
+                    } else null,
+                    modifier = Modifier.semantics { selected = item == language },
+                )
             }
         }
     }

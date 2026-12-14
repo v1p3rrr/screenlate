@@ -4,6 +4,8 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.backup.DetectedFileKind
+import com.vpr.screenlate.backup.FileFormatSniffer
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.redacted
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -24,7 +26,7 @@ sealed interface SettingsImportState {
 
     data object Reading : SettingsImportState
 
-    data object NotSettings : SettingsImportState
+    data class NotSettings(val uri: Uri, val detectedKind: DetectedFileKind) : SettingsImportState
 
     /** Applying stopped with an error; sections applied before it stay. */
     data object Failed : SettingsImportState
@@ -49,21 +51,29 @@ class YomitanImportViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     fun load(uri: Uri) {
+        if ((mutableState.value as? SettingsImportState.Loaded)?.applying == true) return
         loadJob?.cancel()
         mutableState.value = SettingsImportState.Reading
         loadJob = viewModelScope.launch {
-            val settings = withContext(Dispatchers.IO) {
+            mutableState.value = withContext(Dispatchers.IO) {
+                var kind = DetectedFileKind.UNKNOWN
                 try {
-                    val text = context.contentResolver.openInputStream(uri)?.use(::readLimited)
-                    text?.let(YomitanSettings::parse)
+                    val settings = context.contentResolver.openInputStream(uri)?.buffered()?.use { input ->
+                        kind = FileFormatSniffer.sniffSettingsHeader(input)
+                        when (kind) {
+                            DetectedFileKind.DICTIONARY_ARCHIVE, DetectedFileKind.YOMITAN_COLLECTION -> null
+                            else -> readLimited(input)?.removePrefix("\uFEFF")?.let(YomitanSettings::parse)
+                        }
+                    }
+                    if (settings != null) return@withContext SettingsImportState.Loaded(settings, settings.currentProfile)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    null
+                    // Import still owns validation. A recognized settings header alone is not a valid export.
                 }
+                if (kind != DetectedFileKind.YOMITAN_COLLECTION) kind = FileFormatSniffer.sniff(context, uri)
+                SettingsImportState.NotSettings(uri, kind)
             }
-            mutableState.value = settings?.let { SettingsImportState.Loaded(it, it.currentProfile) }
-                ?: SettingsImportState.NotSettings
         }
     }
 
@@ -104,6 +114,7 @@ class YomitanImportViewModel @Inject constructor(
     }
 
     fun reset() {
+        loadJob?.cancel()
         mutableState.value = SettingsImportState.Idle
     }
 

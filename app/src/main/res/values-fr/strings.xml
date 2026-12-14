@@ -367,7 +367,7 @@
     <string name="problems_missing_categories">%1$s — il manque : %2$s</string>
     <string name="problems_installing">Installation des dictionnaires (en file d’attente : %1$d)</string>
     <string name="home_languages_title">Langues</string>
-    <string name="home_languages_hint">Langue active pour les analyses et la recherche. Chaque langue conserve ses propres dictionnaires et paramètres.</string>
+    <string name="home_languages_hint">Langue active pour les analyses et langue par défaut pour la recherche. Chaque langue conserve ses propres dictionnaires et paramètres.</string>
     <string name="home_language_turn_off_text">Cette langue sera désactivée. Ses paramètres sont conservés et restaurés en cas de réactivation.</string>
     <string name="home_language_delete_files">Supprimer les dictionnaires et modèles (%1$s)</string>
     <string name="home_language_turn_off_confirm">Désactiver</string>
@@ -815,7 +815,7 @@
     </plurals>
     <string name="backup_write_failed">Échec de l’écriture de la sauvegarde. Vérifiez l’espace disponible ou sélectionnez un autre emplacement.</string>
     <string name="backup_restore">Restaurer</string>
-    <string name="backup_restore_hint">Sélectionnez un fichier de sauvegarde et les éléments à restaurer.</string>
+    <string name="backup_restore_hint">Choisissez une sauvegarde ZIP de Screenlate et sélectionnez les éléments à restaurer.</string>
     <string name="backup_choose">Choisir une sauvegarde…</string>
     <string name="backup_restoring">Restauration…</string>
     <string name="backup_not_backup">Fichier de sauvegarde Screenlate invalide.</string>
@@ -1119,4 +1119,24 @@
     <string name="recognition_multi_window_capture_info">Par défaut sous Android 14+, Screenlate ne capture que la fenêtre sous la bulle afin d’éviter tout clignotement. Les mini-fenêtres flottantes et le PiP peuvent donc être manqués quand la bulle repose sur l’arrière-plan.\n\nLorsque cette option est activée et que plusieurs fenêtres d’appli ou un PiP sont détectés, Screenlate masque brièvement ses superpositions et capture tout l’écran (~50 ms plus lent, léger clignotement).\n\nLes barres système, panneaux latéraux et widgets sont ignorés afin que le plein écran reste rapide.</string>
     <string name="sentence_audio_normalize">Normaliser le volume</string>
     <string name="sentence_audio_normalize_hint">Équilibre le volume de la parole et évite l’écrêtage lors de l’écoute et de l’enregistrement des extraits de phrase.</string>
+    <string name="backup_screenlate_title">Sauvegarde Screenlate</string>
+    <string name="backup_wrong_file_settings">Ce fichier contient des paramètres exportés de Yomitan.</string>
+    <string name="backup_wrong_file_collection">Ce fichier contient une collection de dictionnaires Yomitan.</string>
+    <string name="backup_wrong_file_dictionary">Cette archive contient un seul dictionnaire. Importez-la dans Dictionnaires.</string>
+    <string name="yomitan_wrong_file_backup">C’est une sauvegarde de Screenlate. Ouvrez-la dans Restaurer.</string>
+    <string name="yomitan_settings_wrong_file_collection">Ce fichier contient une collection de dictionnaires Yomitan.</string>
+    <string name="yomitan_settings_wrong_file_dictionary">Cette archive contient un seul dictionnaire. Importez-la dans Dictionnaires.</string>
+    <string name="yomitan_collection_wrong_file_settings">Ce fichier contient des paramètres exportés de Yomitan.</string>
+    <string name="yomitan_collection_wrong_file_dictionary">Cette archive contient un seul dictionnaire. Importez-la dans Dictionnaires.</string>
+    <string name="backup_open_in_restore">Ouvrir dans Restaurer</string>
+    <string name="backup_open_in_yomitan_settings">Ouvrir les paramètres Yomitan</string>
+    <string name="backup_open_in_yomitan_dictionaries">Ouvrir les dictionnaires Yomitan</string>
+    <string name="yomitan_open_in_settings">Ouvrir les paramètres Yomitan</string>
+    <string name="yomitan_open_in_dictionaries">Ouvrir les dictionnaires Yomitan</string>
+    <string name="anki_help_tooltip">À propos d’Anki</string>
+    <string name="anki_help_title">À propos d’Anki</string>
+    <string name="anki_help_body">Anki est un logiciel de cartes mémoire à répétition espacée. Screenlate envoie les mots, définitions, phrases, fichiers audio et captures à AnkiDroid. AnkiWeb permet de synchroniser AnkiDroid avec Anki sur d’autres appareils. Anki sur ordinateur et AnkiDroid sur Android sont gratuits.</string>
+    <string name="anki_help_downloads">Télécharger Anki</string>
+    <string name="search_language">Langue de recherche</string>
+    <string name="search_language_label">Langue de recherche : %1$s</string>
 </resources>

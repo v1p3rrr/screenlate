@@ -76,7 +76,7 @@ class TamilSupportTest {
         assertThat(support.languageTag).isEqualTo("ta")
         assertThat(support.fontSubsets).isEmpty()
         assertThat(support.defaultAudioSources).containsExactly("WIKTIONARY", "LINGUA_LIBRE", "TEXT_TO_SPEECH").inOrder()
-        assertThat(support.flagCountries).containsExactly("in")
+        assertThat(support.flagCountries).containsExactly("in", "lk", "sg").inOrder()
         assertThat(support.glyph).isEqualTo("த")
         assertThat(support.codeLabel).isEqualTo("TA")
     }

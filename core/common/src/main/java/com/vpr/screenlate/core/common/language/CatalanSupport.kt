@@ -19,7 +19,7 @@ object CatalanSupport : SpacedLanguageSupport() {
     override val translationSample = "Avui fa bon temps. Anem a fer una passejada?"
     override val audioTestWord = "aigua"
     override val pronunciationSample = "aigua → /ˈaj.ɣwə/"
-    override val flagCountries = listOf("es-ct")
+    override val flagCountries = listOf("es-ct", "ad")
     override val systemFonts = LATIN_SYSTEM_FONTS
     override val fontSubsets = LATIN_EXT_FONT_SUBSETS
     override val fontLetters = "àçèéíïòóúü"
