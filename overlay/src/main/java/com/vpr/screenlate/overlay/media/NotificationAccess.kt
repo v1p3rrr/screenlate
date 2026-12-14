@@ -9,9 +9,20 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.core.app.NotificationManagerCompat
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 
 /** Checks and opens system notification-listener access needed for [ScreenlateNotificationListenerService]. */
 object NotificationAccess {
+    private val listenerChanges = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    /** A listener connection changed. Recheck [isGranted] for the current system approval. */
+    val changes = listenerChanges.asSharedFlow()
+
+    internal fun onListenerChanged() {
+        listenerChanges.tryEmit(Unit)
+    }
+
     /** Returns the component name of [ScreenlateNotificationListenerService] for platform listener queries. */
     fun componentName(context: Context): ComponentName =
         ComponentName(context.applicationContext, ScreenlateNotificationListenerService::class.java)

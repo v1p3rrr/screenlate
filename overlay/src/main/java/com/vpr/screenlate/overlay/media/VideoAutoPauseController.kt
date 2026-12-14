@@ -46,6 +46,7 @@ enum class PauseOutcome {
 enum class ResumeOutcome {
     NONE,
     LEFT_PAUSED,
+    NO_PERMISSION,
     SKIPPED_BACKGROUND,
     SKIPPED_USER_CHANGED,
     RESUMED_MEDIA_SESSION,
@@ -118,6 +119,9 @@ class VideoAutoPauseController(
         detachObserver(current)
         if (!autoResumeEnabled) {
             return ResumeOutcome.LEFT_PAUSED
+        }
+        if (!sessions.hasPermission()) {
+            return ResumeOutcome.NO_PERMISSION
         }
         if (current.targetPackage !in visiblePackages) {
             return ResumeOutcome.SKIPPED_BACKGROUND

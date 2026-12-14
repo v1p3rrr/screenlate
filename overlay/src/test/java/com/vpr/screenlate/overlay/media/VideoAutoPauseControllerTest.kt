@@ -68,6 +68,20 @@ class VideoAutoPauseControllerTest {
     private val ownPackage = "com.vpr.screenlate.debug"
 
     @Test
+    fun `revoking notification access while the bubble is out prevents auto resume`() {
+        val player = FakeSession(packageName = "com.player")
+        val source = FakeSessionSource(list = listOf(player))
+        val controller = VideoAutoPauseController(source)
+        assertThat(controller.onPullOutPause("com.player", ownPackage)).isEqualTo(PauseOutcome.PAUSED_MEDIA_SESSION)
+
+        source.permission = false
+        assertThat(controller.onDock("com.player", autoResumeEnabled = true)).isEqualTo(ResumeOutcome.NO_PERMISSION)
+
+        assertThat(player.playCount).isEqualTo(0)
+        assertThat(player.observers).isEmpty()
+    }
+
+    @Test
     fun `media session pauses only foreground player and leaves background music playing`() {
         val music = FakeSession(packageName = "com.spotify.music", playing = true)
         val player = FakeSession(packageName = "com.google.android.youtube", playing = true)

@@ -3,18 +3,24 @@ package com.vpr.screenlate.audio
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
@@ -36,7 +42,13 @@ fun VideoAutoPauseCard(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     var notificationAccessGranted by remember(context) { mutableStateOf(NotificationAccess.isGranted(context)) }
-    var showPermissionDialog by remember { mutableStateOf(false) }
+    var showPermissionDialog by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(context) {
+        NotificationAccess.changes.collect {
+            notificationAccessGranted = NotificationAccess.isGranted(context)
+        }
+    }
 
     DisposableEffect(lifecycleOwner, context) {
         val observer = LifecycleEventObserver { _, event ->
@@ -59,6 +71,7 @@ fun VideoAutoPauseCard(
             label = stringResource(R.string.video_auto_pause_toggle),
             checked = settings.videoAutoPause,
             onChange = { enabled ->
+                notificationAccessGranted = NotificationAccess.isGranted(context)
                 if (enabled && !notificationAccessGranted) {
                     showPermissionDialog = true
                 } else {
@@ -78,7 +91,12 @@ fun VideoAutoPauseCard(
             if (notificationAccessGranted) {
                 Hint(stringResource(R.string.video_pause_notification_granted))
             } else {
-                Hint(stringResource(R.string.video_pause_notification_missing))
+                Text(
+                    stringResource(R.string.video_pause_notification_missing),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
                 OutlinedButton(
                     onClick = { openNotificationSettings() },
                     modifier = Modifier.fillMaxWidth(),
