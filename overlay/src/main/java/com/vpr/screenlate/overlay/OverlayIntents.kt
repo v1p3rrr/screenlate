@@ -34,9 +34,12 @@ object OverlayIntents {
     fun openOcrModels(context: Context, language: Language) =
         openScreen(context, OPEN_OCR_MODELS) { putExtra(EXTRA_LANGUAGE, language.code) }
 
+    const val EXTRA_FIRST_START = "first_start"
+
     /** A separate transient task returns to the player or to the Audio settings that started capture. */
-    fun openSentenceAudioGuide(context: Context): Boolean {
+    fun openSentenceAudioGuide(context: Context, firstStart: Boolean = true): Boolean {
         val intent = Intent().setClassName(context.packageName, SENTENCE_GUIDE_ACTIVITY)
+            .putExtra(EXTRA_FIRST_START, firstStart)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return runCatching { context.startActivity(intent) }
             .onFailure { Log.w(TAG, "Cannot open the sentence audio guide", it) }

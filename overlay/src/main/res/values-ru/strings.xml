@@ -100,6 +100,7 @@
     <string name="overlay_recording_notification_stop">Остановить</string>
     <string name="overlay_menu_recording_start">Запись реплик</string>
     <string name="overlay_menu_recording_stop">Остановить запись реплик</string>
+    <string name="overlay_menu_recording_guide">Гайд по записи реплик</string>
     <string name="overlay_service_off_channel">Служба остановлена</string>
     <string name="overlay_service_off_title">Служба Screenlate остановлена</string>
     <string name="overlay_service_off_text">Служба специальных возможностей Screenlate остановлена. Нажмите, чтобы включить её снова.</string>

@@ -99,6 +99,7 @@
     <string name="overlay_recording_notification_stop">Διακοπή</string>
     <string name="overlay_menu_recording_start">Έναρξη εγγραφής προτάσεων</string>
     <string name="overlay_menu_recording_stop">Διακοπή εγγραφής προτάσεων</string>
+    <string name="overlay_menu_recording_guide">Οδηγός εγγραφής προτάσεων</string>
     <string name="overlay_service_off_channel">Διακοπή υπηρεσίας</string>
     <string name="overlay_service_off_title">Η υπηρεσία του Screenlate σταμάτησε</string>
     <string name="overlay_service_off_text">Η υπηρεσία προσβασιμότητας του Screenlate σταμάτησε. Πατήστε για επανενεργοποίηση.</string>

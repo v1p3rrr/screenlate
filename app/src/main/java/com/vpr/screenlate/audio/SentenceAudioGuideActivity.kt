@@ -20,10 +20,11 @@ class SentenceAudioGuideActivity : ComponentActivity() {
         installSplashScreen().setKeepOnScreenCondition { viewModel.theme.value == null }
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        val firstStart = intent.getBooleanExtra("first_start", true)
         setContent {
             val theme = viewModel.theme.collectAsStateWithLifecycle().value ?: return@setContent
             ScreenlateTheme(themeMode = theme.mode, eInk = theme.eInk, paletteConfig = theme.paletteConfig) {
-                SentenceAudioGuideScreen(onClose = ::finish, firstStart = true)
+                SentenceAudioGuideScreen(onClose = ::finish, firstStart = firstStart)
             }
         }
     }

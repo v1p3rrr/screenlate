@@ -1241,15 +1241,22 @@ class OverlayController(
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
                 val hasField = anki.notes.cachedUsesMarker(recordingLanguage, FieldTemplate.SENTENCE_AUDIO)
+                val guideAction = BubbleMenu.TrailingAction(
+                    icon = R.drawable.ic_help_outline,
+                    contentDescription = service.getString(R.string.overlay_menu_recording_guide),
+                ) {
+                    OverlayIntents.openSentenceAudioGuide(service, firstStart = false)
+                    dock(resumeVideo = false)
+                }
                 if (sentenceRecorder.isRecording) {
-                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_stop), ::stopSentenceRecording))
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_stop), trailing = guideAction, onClick = ::stopSentenceRecording))
                 } else if (hasField != false) {
-                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_start)) {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_start), trailing = guideAction) {
                         startSentenceRecording(recordingLanguage)
                     })
                 }
                 if (hasField == false) {
-                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup)) {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup), trailing = guideAction) {
                         openSentenceAudioSetup(recordingLanguage)
                     })
                 }

@@ -99,6 +99,7 @@
     <string name="overlay_recording_notification_stop">Leállítás</string>
     <string name="overlay_menu_recording_start">Mondatok rögzítésének indítása</string>
     <string name="overlay_menu_recording_stop">Mondatok rögzítésének leállítása</string>
+    <string name="overlay_menu_recording_guide">Mondathang-rögzítési útmutató</string>
     <string name="overlay_service_off_channel">Leállított szolgáltatás</string>
     <string name="overlay_service_off_title">A Screenlate szolgáltatás leállt</string>
     <string name="overlay_service_off_text">A Screenlate kisegítő szolgáltatás leállt. Újbóli engedélyezés koppintással.</string>

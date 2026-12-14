@@ -99,6 +99,7 @@
     <string name="overlay_recording_notification_stop">עצור</string>
     <string name="overlay_menu_recording_start">התחל הקלטת משפטים</string>
     <string name="overlay_menu_recording_stop">עצור הקלטת משפטים</string>
+    <string name="overlay_menu_recording_guide">מדריך להקלטת משפטים</string>
     <string name="overlay_service_off_channel">עצירת השירות</string>
     <string name="overlay_service_off_title">שירות Screenlate נעצר</string>
     <string name="overlay_service_off_text">שירות הנגישות של Screenlate נעצר. הקשה להפעלה מחדש.</string>

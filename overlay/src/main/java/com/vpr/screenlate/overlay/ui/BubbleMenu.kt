@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
@@ -44,7 +45,19 @@ import kotlin.math.roundToInt
  */
 class BubbleMenu(private val context: Context, private val windowManager: WindowManager) {
 
-    class Item(val title: String, val onClick: () -> Unit)
+    class TrailingAction(
+        @DrawableRes val icon: Int,
+        val contentDescription: String,
+        val onClick: () -> Unit,
+    )
+
+    class Item(
+        val title: String,
+        val trailing: TrailingAction? = null,
+        val onClick: () -> Unit,
+    ) {
+        constructor(title: String, onClick: () -> Unit) : this(title, null, onClick)
+    }
 
     /**
      * A language to switch to: its [flag], or its [code] where flags are not shown (e-ink); TalkBack reads [name]. The
@@ -267,23 +280,62 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         }
     }
 
-    private fun itemView(item: Item) = TextView(themed).apply {
-        text = item.title
-        attr(android.R.attr.textAppearanceLargePopupMenu).resourceId.takeIf { it != 0 }?.let(::setTextAppearance)
-        minHeight = attr(android.R.attr.listPreferredItemHeightSmall).getDimension(resources.displayMetrics).roundToInt()
-        gravity = Gravity.CENTER_VERTICAL
-        val horizontal = (ITEM_PADDING_DP * density).roundToInt()
-        val vertical = (ITEM_VERTICAL_PADDING_DP * density).roundToInt()
-        setPaddingRelative(horizontal, vertical, horizontal, vertical)
-        if (eInk) {
-            setTextColor(Color.BLACK)
-        } else {
-            attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let { background = themed.getDrawable(it) }
+    private fun itemView(item: Item): View {
+        val trailing = item.trailing
+        val label = TextView(themed).apply {
+            text = item.title
+            attr(android.R.attr.textAppearanceLargePopupMenu).resourceId.takeIf { it != 0 }?.let(::setTextAppearance)
+            minHeight = attr(android.R.attr.listPreferredItemHeightSmall).getDimension(resources.displayMetrics).roundToInt()
+            gravity = Gravity.CENTER_VERTICAL
+            val horizontal = (ITEM_PADDING_DP * density).roundToInt()
+            val vertical = (ITEM_VERTICAL_PADDING_DP * density).roundToInt()
+            setPaddingRelative(horizontal, vertical, if (trailing != null) (8 * density).roundToInt() else horizontal, vertical)
+            if (eInk) {
+                setTextColor(Color.BLACK)
+            } else {
+                attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let { background = themed.getDrawable(it) }
+            }
+            layoutParams = if (trailing != null) {
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            } else {
+                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            }
+            setOnClickListener {
+                dismiss()
+                item.onClick()
+            }
         }
-        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-        setOnClickListener {
-            dismiss()
-            item.onClick()
+        if (trailing == null) return label
+        val tint = if (eInk) Color.BLACK else attr(android.R.attr.textColorSecondary).let { tv ->
+            if (tv.resourceId != 0) ContextCompat.getColor(themed, tv.resourceId) else tv.data
+        }
+        val iconButton = ImageView(themed).apply {
+            setImageResource(trailing.icon)
+            imageTintList = ColorStateList.valueOf(tint)
+            contentDescription = trailing.contentDescription
+            scaleType = ImageView.ScaleType.CENTER_INSIDE
+            val pad = (10 * density).roundToInt()
+            setPadding(pad, pad, pad, pad)
+            if (!eInk) {
+                attr(android.R.attr.selectableItemBackgroundBorderless).resourceId.takeIf { it != 0 }?.let {
+                    background = themed.getDrawable(it)
+                }
+            }
+            val size = (40 * density).roundToInt()
+            layoutParams = LinearLayout.LayoutParams(size, size).apply {
+                marginEnd = (6 * density).roundToInt()
+            }
+            setOnClickListener {
+                dismiss()
+                trailing.onClick()
+            }
+        }
+        return LinearLayout(themed).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            addView(label)
+            addView(iconButton)
         }
     }
 

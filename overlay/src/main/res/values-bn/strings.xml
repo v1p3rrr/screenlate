@@ -99,6 +99,7 @@
     <string name="overlay_recording_notification_stop">থামান</string>
     <string name="overlay_menu_recording_start">বাক্য রেকর্ড করা শুরু করুন</string>
     <string name="overlay_menu_recording_stop">বাক্য রেকর্ড করা বন্ধ করুন</string>
+    <string name="overlay_menu_recording_guide">বাক্য রেকর্ডিং নির্দেশিকা</string>
     <string name="overlay_service_off_channel">পরিষেবা বন্ধ</string>
     <string name="overlay_service_off_title">Screenlate পরিষেবা বন্ধ হয়েছে</string>
     <string name="overlay_service_off_text">Screenlate অ্যাক্সেসিবিলিটি পরিষেবা বন্ধ হয়ে গেছে। পুনরায় চালু করতে ট্যাপ করুন।</string>

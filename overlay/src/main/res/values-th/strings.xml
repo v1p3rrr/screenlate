@@ -99,6 +99,7 @@
     <string name="overlay_recording_notification_stop">หยุด</string>
     <string name="overlay_menu_recording_start">เริ่มบันทึกประโยค</string>
     <string name="overlay_menu_recording_stop">หยุดบันทึกประโยค</string>
+    <string name="overlay_menu_recording_guide">คู่มือบันทึกเสียงประโยค</string>
     <string name="overlay_service_off_channel">บริการหยุดทำงาน</string>
     <string name="overlay_service_off_title">บริการ Screenlate หยุดทำงาน</string>
     <string name="overlay_service_off_text">บริการการช่วยการเข้าถึงของ Screenlate หยุดทำงาน แตะเพื่อเปิดใช้งานใหม่</string>
