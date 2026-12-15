@@ -623,12 +623,33 @@ private fun ListenAndSaveScene(phase: Float, p: GuidePalette) {
     }
 }
 
-/** Page 7: Zoom + pan overview bar + speed chip + expand/collapse controls. */
+/** Page 7: Zoom, focus, pan overview bar, speed chip, expand control, and fine-nudge strip. */
 @Composable
 private fun EditorControlsScene(phase: Float, p: GuidePalette) {
-    val zoom = if (p.eInk) 1.7f else 1f + 0.9f * sin(phase * Math.PI).toFloat().coerceAtLeast(0f)
-    val pan = if (p.eInk) 0.32f else (phase * 0.55f).coerceIn(0f, 0.55f)
-    val speedChanged = p.eInk || phase >= 0.45f
+    val focusActive = !p.eInk && phase in 0.28f..0.46f
+    val finePhase = p.eInk || phase >= 0.52f
+    val nudgeTick = when {
+        p.eInk -> 2
+        phase < 0.56f -> 0
+        phase < 0.68f -> 1
+        phase < 0.80f -> 2
+        else -> 3
+    }
+    val nudgeActive = !p.eInk && phase in 0.56f..0.82f
+    val autoActive = p.eInk || phase >= 0.78f
+    val speedChanged = p.eInk || phase in 0.14f..0.52f
+    val zoom = when {
+        p.eInk -> 1.7f
+        focusActive || finePhase -> 1.8f
+        else -> 1f + 0.8f * sin((phase / 0.34f).coerceIn(0f, 1f) * Math.PI).toFloat().coerceAtLeast(0f)
+    }
+    val pan = when {
+        p.eInk -> 0.30f
+        focusActive || finePhase -> 0.28f
+        else -> (phase * 0.9f).coerceIn(0f, 0.38f)
+    }
+    val startFrac = 0.14f
+    val endFrac = 0.78f + nudgeTick * 0.03f
 
     MiniCard(p, Modifier.fillMaxSize()) {
         Column(
@@ -640,32 +661,57 @@ private fun EditorControlsScene(phase: Float, p: GuidePalette) {
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ActionChip(if (speedChanged) "0.85×" else "1.0×", p, active = speedChanged)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    ActionChip("−  +", p, active = zoom > 1.35f)
+                ActionChip(if (speedChanged) "0.75×" else "1×", p, active = speedChanged)
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    ActionChip("⊡", p, active = focusActive)
+                    ActionChip("−  +", p, active = !focusActive && !finePhase && zoom > 1.3f)
                     ActionChip("⤢", p, active = false)
                 }
             }
 
-            // Zoomed waveform
-            Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 6.dp)) {
+            // Zoomed waveform with active selection handles
+            Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 4.dp)) {
                 val barCount = 36
                 val w = size.width
                 val h = size.height
                 val cy = h * 0.5f
-                val stroke = (2.2f * (0.85f + 0.25f * zoom)).dp.toPx()
+                val stroke = (2.2f * (0.85f + 0.22f * zoom)).dp.toPx()
+                val selLeft = w * (0.04f + 0.92f * startFrac)
+                val selRight = w * (0.04f + 0.92f * endFrac)
+                drawRoundRect(
+                    color = p.accent.copy(alpha = if (p.eInk) 0.12f else 0.14f),
+                    topLeft = Offset(selLeft, h * 0.10f),
+                    size = Size((selRight - selLeft).coerceAtLeast(2f), h * 0.80f),
+                    cornerRadius = CornerRadius(4.dp.toPx()),
+                )
                 for (i in 0 until barCount) {
                     val norm = i / (barCount - 1f)
                     val samplePos = (norm - 0.5f) / zoom + 0.5f + (pan - 0.25f) * 0.4f
                     if (samplePos !in 0f..1f) continue
                     val amp = (0.14f + 0.34f * abs(sin(samplePos * 28f))) * h
                     val x = w * (0.04f + 0.92f * norm)
-                    drawLine(p.accent, Offset(x, cy - amp), Offset(x, cy + amp), stroke, StrokeCap.Round)
+                    val inSelection = x in selLeft..selRight
+                    drawLine(
+                        color = if (inSelection) p.accent else p.muted.copy(alpha = 0.45f),
+                        start = Offset(x, cy - amp),
+                        end = Offset(x, cy + amp),
+                        strokeWidth = stroke,
+                        cap = StrokeCap.Round,
+                    )
+                }
+                val handleW = 4.dp.toPx()
+                for (hx in listOf(selLeft, selRight)) {
+                    drawRoundRect(
+                        color = p.accent,
+                        topLeft = Offset(hx - handleW / 2f, h * 0.06f),
+                        size = Size(handleW, h * 0.88f),
+                        cornerRadius = CornerRadius(2.dp.toPx()),
+                    )
                 }
             }
 
             // Overview bar with shrinking/sliding viewport window
-            Canvas(Modifier.fillMaxWidth().height(16.dp)) {
+            Canvas(Modifier.fillMaxWidth().height(12.dp)) {
                 val w = size.width
                 val h = size.height
                 drawRoundRect(
@@ -688,6 +734,25 @@ private fun EditorControlsScene(phase: Float, p: GuidePalette) {
                     size = Size(winW, h - 2.dp.toPx()),
                     cornerRadius = CornerRadius(4.dp.toPx()),
                     style = Stroke(1.5.dp.toPx()),
+                )
+            }
+
+            // Compact fine-nudge strip: step size, step arrows, and Auto preview toggle
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(top = 6.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ActionChip(
+                    label = stringResource(OverlayR.string.audio_editor_seconds_short, "0.1"),
+                    p = p,
+                    active = false,
+                )
+                ActionChip("◀  ▶", p, active = nudgeActive)
+                ActionChip(
+                    label = stringResource(OverlayR.string.audio_editor_auto_preview),
+                    p = p,
+                    active = autoActive,
                 )
             }
         }

@@ -19,7 +19,7 @@
     <string name="sentence_guide_save_title">Anhören und speichern</string>
     <string name="sentence_guide_save_body">Kürze Anfang und Ende und höre das Ergebnis an. Im Original hörst du die Aufnahme vor der Bearbeitung. Füge den Ausschnitt der Anki-Notiz hinzu oder speichere ohne Audio.</string>
     <string name="sentence_guide_controls_title">Weitere Werkzeuge</string>
-    <string name="sentence_guide_controls_body">Zoome mit zwei Fingern, verschiebe die Wellenform und tippe zum Springen. Klappe den Editor ein, um den Player zu erreichen. Die Geschwindigkeit gilt für Vorschau und Export.</string>
+    <string name="sentence_guide_controls_body">Zum Zoomen mit zwei Fingern ziehen, zum Verschieben die Wellenform ziehen, zum Springen tippen oder über die Fokus-Taste neben dem Zoom den aktiven Ausschnitt bzw. Schnitt einpassen. Das Schieberegler-Symbol unter der Wellenform öffnet die schrittweise Feinjustierung der Grenzen mit optionaler Auto-Wiedergabe nach dem Verschieben. Zum Erreichen des Players lässt sich der Editor auf- oder zuklappen (die eingeklappte Leiste ist verschiebbar). Die Geschwindigkeit gilt für Ergebnis-Vorschau und gespeicherten Ausschnitt.</string>
     <string name="sentence_guide_recovery_title">Aufnahme beenden und Fehler beheben</string>
     <string name="sentence_guide_recovery_body">Stoppe im Blasenmenü oder unter Audio. Verfügbaren Ton des Scans erreichst du über Hinzufügen. Scanne nach einem Neustart der Aufnahme erneut. Manche Apps blockieren die Aufnahme. Nach Ablauf der Zeit bleibt der vorhandene Ton. Versuche das Speichern bei einem Fehler erneut.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>

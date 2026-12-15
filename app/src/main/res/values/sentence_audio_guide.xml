@@ -19,7 +19,7 @@
     <string name="sentence_guide_save_title">Listen and save</string>
     <string name="sentence_guide_save_body">Trim the start and end, then listen to Result. Switch to Original to hear the unedited recording. Tap Add to attach your clip to the Anki note, or select Without audio.</string>
     <string name="sentence_guide_controls_title">More editor controls</string>
-    <string name="sentence_guide_controls_body">Pinch to zoom, drag the waveform to pan, and tap to seek. Expand or collapse the editor to reach the player. The speed control changes both Result preview and the saved clip.</string>
+    <string name="sentence_guide_controls_body">Pinch to zoom, drag the waveform to pan, tap to seek, or use the focus button beside zoom to frame the active clip or cut. Tap the sliders icon below the waveform for step-by-step boundary adjustment with optional Auto playback after moving an edge. Expand or collapse the editor to reach the player (the collapsed bar can be dragged). The speed control changes both Result preview and the saved clip.</string>
     <string name="sentence_guide_recovery_title">Stop recording and recover audio</string>
     <string name="sentence_guide_recovery_body">Stop in the bubble menu or Audio. If the current scan still has audio, open it through Add. After restarting capture, scan again for new audio. Some apps block capture. If the editor runs out of recording time, edit the available sound. If saving the sound fails, choose Retry.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>

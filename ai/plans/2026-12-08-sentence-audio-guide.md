@@ -24,7 +24,7 @@ This plan updates activation in the [original sentence audio plan](2026-11-19-se
 | Record the rest of the phrase | Show the first half on the waveform. Keep capture running and the editor open. Tap Play outside the editor, let the speaker finish, then tap Refresh. Show the new sound to the right of the original selection and extend the trim handle to include it. |
 | Remove the recorded pause | Show speech on both sides of the pause. Find silence creates a draft. Adjust the dashed handles, tap Apply, and preview across the join. Demonstrate Cut as a fallback and show Undo. |
 | Listen and save | Move the outer handles to the beginning and end of the phrase. Play Result, compare with Original, then tap Add and show the clip on the sample Anki note. Show Without audio as an available save choice. |
-| More editor controls | Demonstrate zoom, pan, seek, playback/export speed, and the movable or collapsible panel. Use the same control labels as the editor. |
+| More editor controls | Demonstrate zoom, focus-on-selection, pan, seek, fine step nudging with optional Auto preview, playback/export speed (`1×` / `0.75×`), and the movable or collapsible panel. Use the same control labels as the editor. |
 | Recording and recovery | Stop and open an eligible preserved fragment through Add. Show that restarting requires a fresh scan for new audio. Cover a source that restricts capture, an expired continuation window and retry after an export or transfer failure. |
 
 Use the existing Compose guide style, localized controls and illustrative waveform or player visuals. Each animation has a static frame and equivalent text. Support reduced motion, narrow and landscape layouts, large text, right-to-left navigation, screen readers and e-ink rendering. Use bundled fixture text and waveform data.
@@ -48,3 +48,4 @@ Use the existing Compose guide style, localized controls and illustrative wavefo
 ## Changelog
 
 - 2026-12-08. Recorded first-start and repeat entry points, active-language start eligibility, continued capture across language switches, current manual-stop behavior, paged guide content and screenshot parity.
+- 2026-12-15. Updated page 7 (`More editor controls`) copy across all 27 locales and `EditorControlsScene` to cover the focus-on-selection zoom button, collapsible fine boundary nudging with Auto preview, draggable collapsed bar, and real speed presets (`1×` / `0.75×`); aligned Russian guide terms («плавающая кнопка», «Без аудио»).

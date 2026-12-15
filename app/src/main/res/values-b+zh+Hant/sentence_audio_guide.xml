@@ -19,7 +19,7 @@
     <string name="sentence_guide_save_title">試聽後儲存</string>
     <string name="sentence_guide_save_body">修剪開頭和結尾，試聽結果並與原始錄音比較。將片段附加到 Anki 筆記，或儲存不含音訊的筆記。</string>
     <string name="sentence_guide_controls_title">其他編輯操作</string>
-    <string name="sentence_guide_controls_body">以雙指縮放，拖曳波形來移動，點一下可定位。收合編輯器即可操作播放器。速度會套用到結果試聽和儲存的片段。</string>
+    <string name="sentence_guide_controls_body">雙指縮放波形，拖曳波形平移，輕觸跳轉播放位置，或使用縮放旁的聚焦按鈕快速對準目前片段或剪除區間。輕觸波形下方的滑桿圖示可依步幅微調邊界與剪除區間，並可開啟「自動」在調整後自動試聽。展開或收合編輯器即可操作播放器（收合後的浮動列可拖曳）。速度設定同時套用於「結果」試聽與儲存的片段。</string>
     <string name="sentence_guide_recovery_title">停止錄音與疑難排解</string>
     <string name="sentence_guide_recovery_body">在懸浮球選單或音訊設定中停止。若目前掃描仍有音訊，可透過新增開啟。重新啟動錄音後請再掃描。有些應用程式禁止錄音。時間用完時，可編輯已有片段。儲存失敗時請重試。</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>

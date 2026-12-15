@@ -19,7 +19,7 @@
     <string name="sentence_guide_save_title">Poslechněte si a uložte výsledek</string>
     <string name="sentence_guide_save_body">Ořízněte začátek i konec, poslechněte výsledek a porovnejte jej s originálem. Přidejte úryvek k poznámce v Anki nebo ji uložte bez zvuku.</string>
     <string name="sentence_guide_controls_title">Další ovládání</string>
-    <string name="sentence_guide_controls_body">Přibližujte dvěma prsty, táhněte průběh a klepnutím změňte polohu. Sbalte editor, abyste mohli ovládat přehrávač. Rychlost platí pro náhled výsledku i uložený úryvek.</string>
+    <string name="sentence_guide_controls_body">Stažením a roztažením prstů přibližujte, tažením po stopě se posouvejte, klepnutím přetáčejte nebo tlačítkem zaměření vedle lupy zarámujte vybraný úsek či výřez. Ikona posuvníků pod stopou otevírá jemné posouvání hranic po krocích s volitelným režimem Auto pro přehrání po posunu. Rozbalením nebo sbalením editoru se dostanete k přehrávači (sbalenou lištu lze přetahovat). Rychlost mění náhled Výsledku i uložený záznam.</string>
     <string name="sentence_guide_recovery_title">Zastavení a řešení potíží</string>
     <string name="sentence_guide_recovery_body">Nahrávání zastavte v nabídce bubliny nebo v nastavení zvuku. Zachovaný zvuk ze skenu otevřete přes Přidat. Po opětovném spuštění skenujte znovu. Některé aplikace snímání blokují. Po vypršení času upravte dostupný zvuk. Při chybě zkuste uložit znovu.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
