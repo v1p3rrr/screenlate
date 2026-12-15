@@ -1,5 +1,14 @@
 # Status
 
+## Bubble aim, on-screen selection, and Anki export controls (`codex/sentence-audio-recording`, 2026-12-15)
+
+- Implemented the [plan](plans/2026-12-15-bubble-aim-anki-export-and-flags.md). The bubble has a third aim position and a configurable double-tap cycle. The bubble menu opens character-level selection over live scans and saved camera photos. Subdivision flag names are localized in all 27 interface locales.
+- Anki export can color Japanese pitch patterns and Chinese and Cantonese syllables. Collection duplicate prevention and overwrite can be limited to the destination deck. A dashed book identifies matches confined to other decks. Duplicate checks query both HTML representations when the first field contains a colored marker.
+- Four code-review rounds checked the plan and project standards. Confirmed fixes cover foreground dismissal, late OCR messages, selection on App Text and cropped photos, short lines and mixed writing directions, handle reach, readable e-ink highlights, and duplicate matches across HTML variants. The closure review found no remaining critical or major issue.
+- Verification at `3dce722a`: all 299 page-script tests passed; the full Gradle gate passed, including debug assembly, unit tests, debug lint, instrumentation APK assembly, convention tests and release vital lint. Three instrumented tests passed on a new local AnkiDroid collection with no account, including an addition to the target deck and exact first-field lookup across both HTML variants.
+- API 30 emulator smoke with the debug variant covered the three aim options and minimum two checked chips, reticle position below the bubble, word taps, a diagonal drag and handle crossover on an imported photo, toolbar relocation, Copy, Share, Back and foreground dismissal. Remaining device cases, including visual Catalan flag labels and the RTL, vertical and e-ink matrix, are tracked in the [test model](test-model.md).
+- R8-minified, development-signed ARM64 package `com.vpr.screenlate.debug`, version `1.2.0-3dce722a-min`: `testdata/local-research/builds/screenlate-dev-3dce722a-min.apk` (35,145,631 bytes). APK SHA-256 `227B613C95739AA33BB4140B22FE26C22AE1DCF553561D164B639069F31A0145`. Signature and zip alignment verified. R8 mapping is `screenlate-dev-3dce722a-min.mapping.prt` in the same directory.
+
 ## Multi-round sentence audio code review and playback bug fixes (`codex/sentence-audio-recording`, 2026-12-15)
 
 - Conducted three adversarial review rounds across the full sentence audio pipeline (including recent silence-refinement, phase-aligned crossfading, fine-boundary controls, autofocus zoom, auto-preview, bubble guide, and auto-pause commits), reproducing and fixing the intermittent Play button failure reported during trim-handle editing:

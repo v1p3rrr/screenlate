@@ -882,6 +882,12 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 
 ## Run log
 
+### 2026-12-15, bubble aim and on-screen selection
+
+- API 30 emulator (debug build from `3dce722a` source): verified the three aim options, minimum two checked positions, and below-finger reticle placement. Verified a word tap on a live scan, a diagonal sweep and handle crossover on an imported Japanese photo, toolbar relocation, Copy, Share, Back and foreground dismissal.
+- `AnkiDroidRoundTripTest` passed three tests against a local account-free collection on the emulator, including a real cross-deck add and duplicate detection across colored and uncolored first fields.
+- Full Gradle verification and 299 page-script checks passed. RTL and vertical projection, clipped text extraction, the subdivision resource set and export palettes have automated coverage. The remaining manual rows include RTL, vertical and e-ink UI, paused video, and the localized flag dialog.
+
 ### 2026-11-22, TTS lifetime and shared pronunciation/preview output
 
 - Native red: AudioPlayer from `4c256f1e` left its private synthesized WAV after Stop. The controlled
