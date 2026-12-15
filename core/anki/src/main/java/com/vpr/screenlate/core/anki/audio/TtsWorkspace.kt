@@ -17,6 +17,7 @@ class TtsWorkspace internal constructor(
     }
 
     internal fun createFile(): File {
+        if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) throw IOException("Pronunciation workspace is not available")
         val required = Math.addExact(maxFileBytes, minFreeSpaceBytes)
         if (usableSpace(directory) < required) throw IOException("Pronunciation workspace is not available")
         return File.createTempFile("tts_", ".wav", directory)

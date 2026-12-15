@@ -70,6 +70,7 @@ object SettingsKeys {
         "update_announced_tag",
         "e_ink_hint_seen",
         "background_tip_seen",
+        "onboarding_sentence_audio_seen",
         "notification_permission_asked",
         "accessibility_agreed",
         "offline_mode",

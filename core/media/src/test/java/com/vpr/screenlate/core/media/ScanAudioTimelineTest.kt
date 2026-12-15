@@ -190,4 +190,11 @@ class ScanAudioTimelineTest {
         assertThat(timeline.retainedRanges(355_000, 501_000))
             .containsExactly(AudioRange(350_000, 355_000), AudioRange(0, 300_000))
     }
+
+    @Test fun prepareEditorReturnsNullSourceWhenNoFramesAreCommittedYet() {
+        val timeline = ScanAudioTimeline(clock, RecordingLimits())
+        val scan = timeline.acquireScan(nowMillis = 0, availableStartFrame = 0, committedEnd = 0)!!
+        val prepared = timeline.prepareEditor(scan, committedEnd = 0, nowMillis = 0)!!
+        assertThat(prepared.source).isNull()
+    }
 }

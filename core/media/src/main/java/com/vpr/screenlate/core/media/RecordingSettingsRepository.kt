@@ -15,22 +15,25 @@ import kotlinx.coroutines.flow.map
 class RecordingSettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
+    private fun Preferences.booleanOrNull(key: Preferences.Key<Boolean>): Boolean? = asMap()[key] as? Boolean
+    private fun Preferences.longOrNull(key: Preferences.Key<Long>): Long? = asMap()[key] as? Long
+
     private val readSettings: (Preferences) -> RecordingSettings = { prefs ->
-        val enabled = prefs[RECORDING_ENABLED] ?: false
-        val defaultEditor = prefs[DEFAULT_EDITOR] ?: true
-        val normalizeAudio = prefs[NORMALIZE_AUDIO] ?: true
-        val h = prefs[HISTORY_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_HISTORY_MILLIS
-        val w = prefs[WAITING_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_WAITING_MILLIS
-        val e = prefs[EDITOR_MILLIS]?.takeIf(::isValidLimit) ?: DEFAULT_EDITOR_MILLIS
+        val enabled = prefs.booleanOrNull(RECORDING_ENABLED) ?: false
+        val defaultEditor = prefs.booleanOrNull(DEFAULT_EDITOR) ?: true
+        val normalizeAudio = prefs.booleanOrNull(NORMALIZE_AUDIO) ?: true
+        val h = prefs.longOrNull(HISTORY_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_HISTORY_MILLIS
+        val w = prefs.longOrNull(WAITING_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_WAITING_MILLIS
+        val e = prefs.longOrNull(EDITOR_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_EDITOR_MILLIS
         val validatedLimits = RecordingLimits(historyMillis = h, waitingMillis = w, editorMillis = e)
-        val minSilence = prefs[MIN_SILENCE_MILLIS]
+        val minSilence = prefs.longOrNull(MIN_SILENCE_MILLIS)
             ?.takeIf { it in RecordingSettings.MIN_SILENCE_RANGE }
             ?: RecordingSettings.DEFAULT_MIN_SILENCE_MILLIS
-        val silenceMargin = prefs[SILENCE_MARGIN_MILLIS]
+        val silenceMargin = prefs.longOrNull(SILENCE_MARGIN_MILLIS)
             ?.takeIf { it in RecordingSettings.SILENCE_MARGIN_RANGE }
             ?: RecordingSettings.DEFAULT_SILENCE_MARGIN_MILLIS
-        val fineControlsOpen = prefs[FINE_CONTROLS_OPEN] ?: false
-        val nudgeStepMillis = prefs[NUDGE_STEP_MILLIS]
+        val fineControlsOpen = prefs.booleanOrNull(FINE_CONTROLS_OPEN) ?: false
+        val nudgeStepMillis = prefs.longOrNull(NUDGE_STEP_MILLIS)
             ?.takeIf { it in RecordingSettings.NUDGE_STEP_OPTIONS }
             ?: RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS
         RecordingSettings(

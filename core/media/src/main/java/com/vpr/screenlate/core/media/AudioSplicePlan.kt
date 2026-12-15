@@ -65,19 +65,26 @@ internal class AudioSplicePlan private constructor(
 
     /**
      * Slices this resolved plan onto a sub-[window] inside [edit.selection], preserving exact
-     * pre-resolved phase shifts for every seam strictly inside [window] and clamping only if a
-     * boundary falls inside a seam's neighborhood.
+     * pre-resolved phase shifts for every seam strictly inside [window] and preserving or
+     * re-resolving phase alignment when a boundary falls inside a seam's neighborhood.
      */
-    fun slice(window: AudioRange, sampleRate: Int): AudioSplicePlan {
+    fun slice(
+        window: AudioRange,
+        sampleRate: Int,
+        readSlice: ((AudioRange) -> ByteArray?)? = null,
+        checkActive: () -> Unit = {},
+    ): AudioSplicePlan {
         if (window == edit.selection) return this
         val subEdit = AudioEdit(window, edit.exclusions)
         if (subEdit.kept.size <= 1) return none(subEdit)
         val minSeam = minSeamFrames(sampleRate)
+        val targetMaxShift = if (sampleRate > 0) maxOf(0L, sampleRate * TARGET_PHASE_SEARCH_MILLIS / 1000L) else 0L
         val originalByBoundary = HashMap<Pair<Long, Long>, Seam>(seams.size)
         for (i in seams.indices) {
             originalByBoundary[edit.kept[i].endExclusive to edit.kept[i + 1].start] = seams[i]
         }
         val subSeams = List(subEdit.kept.size - 1) { index ->
+            checkActive()
             val left = subEdit.kept[index]
             val right = subEdit.kept[index + 1]
             val orig = originalByBoundary[left.endExclusive to right.start] ?: Seam(0, 0)
@@ -93,8 +100,27 @@ internal class AudioSplicePlan private constructor(
                     if (fade < minSeam) {
                         Seam(0, 0)
                     } else {
-                        val shift = minOf(orig.shiftFrames.toLong(), availB - fade)
-                        Seam(fade.toInt(), shift.toInt())
+                        val leftTrimDelta = orig.fadeFrames.toLong() - fade
+                        val preservedShift = orig.shiftFrames.toLong() + leftTrimDelta
+                        if (preservedShift + fade <= availB) {
+                            Seam(fade.toInt(), preservedShift.toInt())
+                        } else {
+                            val fadeInt = fade.toInt()
+                            val maxShift = minOf(targetMaxShift, availB - fade).toInt()
+                            val shift = if (maxShift > 0 && readSlice != null) {
+                                findBestPhaseShift(
+                                    tailRange = AudioRange(left.endExclusive - fade, left.endExclusive),
+                                    headRange = AudioRange(right.start, right.start + fade + maxShift),
+                                    fadeFrames = fadeInt,
+                                    maxShift = maxShift,
+                                    readSlice = readSlice,
+                                    checkActive = checkActive,
+                                )
+                            } else {
+                                0
+                            }
+                            Seam(fadeInt, shift)
+                        }
                     }
                 }
             }
@@ -224,7 +250,7 @@ internal class AudioSplicePlan private constructor(
                 }
                 lag += coarseStep
             }
-            if (bestLag != maxShift) {
+            if (maxShift % coarseStep != 0) {
                 val score = ncc(maxShift, coarseStride)
                 if (score > bestScore) {
                     bestScore = score

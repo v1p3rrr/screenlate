@@ -25,6 +25,7 @@ class MediaProjectionService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP_RECORDING) {
             stopRecordingAction?.invoke()
+            if (running == null) stopSelf(startId)
             return START_NOT_STICKY
         }
         val notification = createNotification(recordingActive)

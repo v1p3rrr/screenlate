@@ -113,6 +113,7 @@ internal class SonicTimeStretcher(
         ensureInputCapacity(padFrames)
         inputBuffer.fill(0, remaining, remaining + padFrames)
         inputFrameCount += padFrames
+        val fallbackSample = inputBuffer[0]
         val outputBefore = outputFrameCount
         processStreamInput()
         val trimmedOutput = minOf(outputFrameCount, expectedOutputFrameCount)
@@ -123,7 +124,7 @@ internal class SonicTimeStretcher(
         }
         if (outputBefore == outputFrameCount && producedOutputFrames == 0L && totalInputFrames > 0L) {
             ensureOutputCapacity(1)
-            outputBuffer[outputFrameCount++] = inputBuffer[0]
+            outputBuffer[outputFrameCount++] = fallbackSample
             producedOutputFrames = 1L
         }
         inputFrameCount = 0

@@ -86,6 +86,8 @@ internal class AudioEditorOperation(
         previewEdit: AudioEdit = this.edit,
     ) {
         if (phase != Phase.EDITING && phase != Phase.FAILED) return
+        if (!contains(previewEdit.selection)) return
+        if (endFrame != null && endFrame !in previewEdit.selection.start..previewEdit.selection.endExclusive) return
         val resolvedSpeed = PlaybackSpeeds.resolve(speed) ?: return
         this.speed = resolvedSpeed
         wantsPlayback = true
@@ -101,7 +103,7 @@ internal class AudioEditorOperation(
     }
 
     fun pause(sequence: Long) {
-        if (sequence < this.sequence || phase == Phase.FINISHED) return
+        if (sequence < this.sequence || phase == Phase.FINISHED || phase == Phase.OPENING) return
         this.sequence = sequence
         wantsPlayback = false
         enqueuePreview(null, PreviewMode.RESULT, 0, speed, sequence)

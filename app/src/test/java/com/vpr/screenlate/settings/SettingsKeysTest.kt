@@ -33,6 +33,7 @@ class SettingsKeysTest {
             "sentence_recording_enabled", "sentence_audio_default_editor", "sentence_audio_normalize",
             "sentence_audio_history_millis", "sentence_audio_waiting_millis", "sentence_audio_editor_millis",
             "sentence_audio_min_silence_millis", "sentence_audio_silence_margin_millis",
+            "sentence_audio_fine_controls_open", "sentence_audio_nudge_step_millis",
         ),
         SettingsSection.POPUP to listOf(
             "popup_font", "popup_font_all_text", "popup_font_size", "popup_text_weight", "popup_letter_thickness",
@@ -51,7 +52,7 @@ class SettingsKeysTest {
         ),
     )
     private val globalOnly = listOf(
-        "update_announce", "update_announced_tag", "e_ink_hint_seen", "background_tip_seen", "notification_permission_asked",
+        "update_announce", "update_announced_tag", "e_ink_hint_seen", "background_tip_seen", "onboarding_sentence_audio_seen", "notification_permission_asked",
         "accessibility_agreed", "download_source", "language_script_zh", "language_fixed_script_zh", "backup_sections_off", "backup_fonts_on",
         "backup_fonts_flipped", "backup_dictionaries_on", "backup_dictionaries_flipped", "backup_languages_on",
         "backup_languages_flipped",

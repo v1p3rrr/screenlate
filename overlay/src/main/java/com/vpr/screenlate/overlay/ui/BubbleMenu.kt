@@ -25,6 +25,7 @@ import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.window.OnBackInvokedCallback
 import android.window.OnBackInvokedDispatcher
@@ -159,7 +160,15 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val padding = (LIST_PADDING_DP * density).roundToInt()
         setPadding(0, padding, 0, padding)
         if (chips.isNotEmpty()) addView(chipRow(chips))
-        items.forEach { addView(itemView(it)) }
+        val itemList = LinearLayout(themed).apply {
+            orientation = LinearLayout.VERTICAL
+            items.forEach { addView(itemView(it)) }
+        }
+        val scroll = ScrollView(themed).apply {
+            isVerticalScrollBarEnabled = false
+            addView(itemList, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+        addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private fun chipRow(chips: List<Chip>) = HorizontalScrollView(themed).apply {
@@ -295,20 +304,19 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             } else {
                 attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let { background = themed.getDrawable(it) }
             }
-            layoutParams = if (trailing != null) {
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-            } else {
-                LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setOnClickListener {
                 dismiss()
                 item.onClick()
             }
         }
-        if (trailing == null) return label
-        val tint = if (eInk) Color.BLACK else attr(android.R.attr.textColorSecondary).let { tv ->
-            if (tv.resourceId != 0) ContextCompat.getColor(themed, tv.resourceId) else tv.data
+        if (trailing == null) {
+            label.layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            return label
         }
+        val tint = if (eInk) Color.BLACK else color(android.R.attr.textColorSecondary)
+        val iconSize = (40 * density).roundToInt()
+        val iconMarginEnd = (6 * density).roundToInt()
         val iconButton = ImageView(themed).apply {
             setImageResource(trailing.icon)
             imageTintList = ColorStateList.valueOf(tint)
@@ -321,18 +329,53 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                     background = themed.getDrawable(it)
                 }
             }
-            val size = (40 * density).roundToInt()
-            layoutParams = LinearLayout.LayoutParams(size, size).apply {
-                marginEnd = (6 * density).roundToInt()
-            }
+            layoutParams = ViewGroup.LayoutParams(iconSize, iconSize)
             setOnClickListener {
                 dismiss()
                 trailing.onClick()
             }
         }
-        return LinearLayout(themed).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
+        return object : ViewGroup(themed) {
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val widthMode = MeasureSpec.getMode(widthMeasureSpec)
+                val widthSize = MeasureSpec.getSize(widthMeasureSpec)
+                val iconSpec = MeasureSpec.makeMeasureSpec(iconSize, MeasureSpec.EXACTLY)
+                iconButton.measure(iconSpec, iconSpec)
+                val iconTotalWidth = iconButton.measuredWidth + iconMarginEnd
+                val labelWidthSpec = when (widthMode) {
+                    MeasureSpec.EXACTLY -> MeasureSpec.makeMeasureSpec((widthSize - iconTotalWidth).coerceAtLeast(0), MeasureSpec.EXACTLY)
+                    MeasureSpec.AT_MOST -> MeasureSpec.makeMeasureSpec((widthSize - iconTotalWidth).coerceAtLeast(0), MeasureSpec.AT_MOST)
+                    else -> MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+                }
+                label.measure(labelWidthSpec, heightMeasureSpec)
+                val desiredWidth = label.measuredWidth + iconTotalWidth
+                val measuredWidth = when (widthMode) {
+                    MeasureSpec.EXACTLY -> widthSize
+                    MeasureSpec.AT_MOST -> min(widthSize, desiredWidth)
+                    else -> desiredWidth
+                }
+                val measuredHeight = max(label.measuredHeight, iconButton.measuredHeight)
+                setMeasuredDimension(measuredWidth, measuredHeight)
+            }
+
+            override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+                val w = right - left
+                val h = bottom - top
+                val iconTop = (h - iconButton.measuredHeight) / 2
+                val labelTop = (h - label.measuredHeight) / 2
+                if (layoutDirection == View.LAYOUT_DIRECTION_RTL) {
+                    val iconLeft = iconMarginEnd
+                    val iconRight = (iconLeft + iconButton.measuredWidth).coerceAtMost(w)
+                    iconButton.layout(iconLeft, iconTop, iconRight, iconTop + iconButton.measuredHeight)
+                    label.layout(iconRight, labelTop, w, labelTop + label.measuredHeight)
+                } else {
+                    val iconRight = (w - iconMarginEnd).coerceAtLeast(iconButton.measuredWidth)
+                    val iconLeft = (iconRight - iconButton.measuredWidth).coerceAtLeast(0)
+                    label.layout(0, labelTop, iconLeft, labelTop + label.measuredHeight)
+                    iconButton.layout(iconLeft, iconTop, iconLeft + iconButton.measuredWidth, iconTop + iconButton.measuredHeight)
+                }
+            }
+        }.apply {
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             addView(label)
             addView(iconButton)

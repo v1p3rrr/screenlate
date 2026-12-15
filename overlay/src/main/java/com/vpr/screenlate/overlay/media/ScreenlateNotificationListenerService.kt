@@ -11,4 +11,9 @@ class ScreenlateNotificationListenerService : NotificationListenerService() {
     override fun onListenerConnected() = NotificationAccess.onListenerChanged()
 
     override fun onListenerDisconnected() = NotificationAccess.onListenerChanged()
+
+    override fun onDestroy() {
+        NotificationAccess.onListenerChanged()
+        super.onDestroy()
+    }
 }

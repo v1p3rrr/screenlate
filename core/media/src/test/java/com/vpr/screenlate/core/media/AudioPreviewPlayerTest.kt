@@ -726,4 +726,107 @@ class AudioPreviewPlayerTest {
             history.close()
         }
     }
+
+    @Test
+    fun `playback head tracker ignores small backward jitter while handling 32-bit wrap`() {
+        val tracker = PlaybackHeadTracker()
+        assertEquals(0L, tracker.advance(0))
+        assertEquals(1000L, tracker.advance(1000))
+        // Small backward HAL jitter must not jump forward by 2^32.
+        assertEquals(1000L, tracker.advance(980))
+        assertEquals(1000L, tracker.advance(999))
+        assertEquals(1050L, tracker.advance(1050))
+
+        // True unsigned 32-bit rollover advances epoch by 2^32.
+        val nearWrap = 0xFFFF_FF00.toInt()
+        assertEquals(0xFFFF_FF00L, tracker.advance(nearWrap))
+        assertEquals(0x1_0000_0040L, tracker.advance(0x40))
+    }
+
+    @Test
+    fun `result preview with startFrame after start keeps same splice plan with normalize off and on`() {
+        val history = PcmHistory(tempFolder.newFolder(), chunkFrames = 48_000, maxBytes = 2_000_000, maxFiles = 100)
+        val rate = 48_000
+        val totalFrames = rate * 2
+        val data = ByteArray(totalFrames * 2)
+        val cutStart = rate / 2
+        val cutEnd = rate
+        for (i in 0 until cutStart) {
+            val s = (kotlin.math.sin(2.0 * kotlin.math.PI * 200.0 * i / rate) * 10_000.0).toInt()
+            encodePcm16Sample(data, i * 2, s)
+        }
+        for (i in cutEnd until totalFrames) {
+            val s = (-kotlin.math.sin(2.0 * kotlin.math.PI * 200.0 * i / rate) * 10_000.0).toInt()
+            encodePcm16Sample(data, i * 2, s)
+        }
+        history.retain(listOf(AudioRange(0, totalFrames.toLong())))
+        history.append(data)
+
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(cutStart.toLong(), cutEnd.toLong())))
+        val fullPlan = history.snapshot(edit.selection).use { lease ->
+            AudioSplicePlan.resolve(edit, rate, readSlice = { slice -> lease.readBytes(slice) })
+        }
+        // Start close enough to the cut that the left side is trimmed relative to the full edit.
+        val startFrame = (cutStart - 1000).toLong()
+        val window = AudioRange(startFrame, totalFrames.toLong())
+        val expectedWindowPlan = history.snapshot(window).use { lease ->
+            fullPlan.slice(window, rate, readSlice = { slice -> lease.readBytes(slice) })
+        }
+        val expectedRaw = history.snapshot(window).use { lease ->
+            lease.openStream().use { raw -> AudioEditInputStream(raw, AudioEdit(window, edit.exclusions), expectedWindowPlan).readBytes() }
+        }
+
+        val rawSink = FakeAudioSink()
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sampleRate = rate,
+            sinkFactory = { rawSink },
+        )
+        try {
+            val done = CountDownLatch(1)
+            player.play(edit, mode = PreviewMode.RESULT, startFrame = startFrame, normalize = false, onComplete = { done.countDown() })
+            assertTrue(done.await(3, TimeUnit.SECONDS))
+            assertTrue(rawSink.output.toByteArray().contentEquals(expectedRaw))
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
+
+    @Test
+    fun `stale progress update does not fire after completion`() {
+        val history = PcmHistory(tempFolder.newFolder(), 1000, 1_000_000, 100)
+        history.append(ByteArray(200))
+        val clock = java.util.concurrent.atomic.AtomicLong()
+        val callbacks = LinkedBlockingQueue<Runnable>()
+        val events = mutableListOf<String>()
+        val closed = CountDownLatch(1)
+        val sink = object : FakeAudioSink() {
+            override fun write(buffer: ByteArray, offset: Int, size: Int): Int {
+                clock.addAndGet(50_000_000L)
+                return super.write(buffer, offset, 2)
+            }
+            override fun close() { super.close(); closed.countDown() }
+        }
+        val player = AudioPreviewPlayer(
+            snapshotProvider = { history.snapshot(it) },
+            sinkFactory = { sink },
+            callbackExecutor = Executor { callbacks.add(it) },
+            nowNanos = { clock.get() },
+        )
+        try {
+            player.play(
+                AudioEdit(AudioRange(0, 100)),
+                onProgress = { events += "progress:$it" },
+                onComplete = { events += "complete" },
+            )
+            assertTrue(closed.await(3, TimeUnit.SECONDS))
+            while (true) (callbacks.poll() ?: break).run()
+            assertEquals("complete", events.last())
+            assertEquals("progress:100", events[events.lastIndex - 1])
+        } finally {
+            player.close()
+            history.close()
+        }
+    }
 }

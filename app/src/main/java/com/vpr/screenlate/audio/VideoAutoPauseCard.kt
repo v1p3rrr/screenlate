@@ -1,7 +1,10 @@
 package com.vpr.screenlate.audio
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -60,10 +63,12 @@ fun VideoAutoPauseCard(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    fun openNotificationSettings() {
-        if (!NotificationAccess.openSettings(context)) {
+    fun openNotificationSettings(): Boolean {
+        val opened = NotificationAccess.openSettings(context)
+        if (!opened) {
             Toast.makeText(context, R.string.video_pause_permission_unavailable, Toast.LENGTH_SHORT).show()
         }
+        return opened
     }
 
     SectionCard(title = stringResource(R.string.video_auto_pause_card_title)) {
@@ -114,13 +119,18 @@ fun VideoAutoPauseCard(
         AlertDialog(
             onDismissRequest = { showPermissionDialog = false },
             title = { Text(stringResource(R.string.video_pause_permission_dialog_title)) },
-            text = { Text(stringResource(R.string.video_pause_permission_dialog_body)) },
+            text = {
+                Box(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.video_pause_permission_dialog_body))
+                }
+            },
             confirmButton = {
                 TextButton(
                     onClick = {
                         showPermissionDialog = false
-                        onAutoPauseChange(true)
-                        openNotificationSettings()
+                        if (openNotificationSettings()) {
+                            onAutoPauseChange(true)
+                        }
                     },
                 ) {
                     Text(stringResource(R.string.video_pause_permission_dialog_open))

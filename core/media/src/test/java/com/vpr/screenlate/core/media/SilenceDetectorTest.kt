@@ -321,6 +321,17 @@ class SilenceDetectorTest {
     }
 
     @Test
+    fun findSilenceCutsRejectsNegativeParameters() {
+        val pcm = ByteArray(200)
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            SilenceDetector.findSilenceCuts(ByteArrayInputStream(pcm), AudioRange(0, 100), sampleRate, minSilenceMillis = -1)
+        }
+        org.junit.Assert.assertThrows(IllegalArgumentException::class.java) {
+            SilenceDetector.findSilenceCuts(ByteArrayInputStream(pcm), AudioRange(0, 100), sampleRate, edgePaddingMillis = -1)
+        }
+    }
+
+    @Test
     fun analysisStopsAtItsCancellationCheckpoint() {
         var checks = 0
 

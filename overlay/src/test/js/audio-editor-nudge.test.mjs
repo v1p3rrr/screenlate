@@ -458,3 +458,103 @@ test('manual boundary handle drag triggers auto-preview after pointerup + deboun
     assert.equal(sent.filter(c => c.action === 'play').length, 1);
     AudioEditor.close();
 });
+
+test('interrupted nudge hold commits Undo and edit, and out-of-selection cuts are excluded from target menu', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const sr = 48000;
+    AudioEditor.open({
+        operation: 'hold-interrupt',
+        sampleRate: sr,
+        totalFrames: sr * 20,
+        selection: [sr * 4, sr * 12],
+        cuts: [[sr * 1, sr * 2], [sr * 3, sr * 6]], // cut 0 wholly outside, cut 1 partially outside left
+        fineControlsOpen: true,
+        nudgeStepMillis: 100,
+    });
+
+    // Target menu excludes cut 0 (wholly outside selection) and lists only Clip and Cut 2
+    const targetBtn = page.document.getElementById('sl-nudge-target');
+    const menu = page.document.getElementById('sl-target-menu');
+    tap(targetBtn);
+    const options = Array.from(menu.querySelectorAll('[data-target-kind]'));
+    assert.deepEqual(options.map(o => `${o.dataset.targetKind}:${o.dataset.targetIndex}`), ['clip:-1', 'cut:1']);
+
+    // Selecting partially out-of-selection Cut 2 and nudging Start earlier does not jump forward into selection
+    tap(options[1]);
+    const cut1Before = AudioEditor.state.cuts[1][0];
+    tap(page.document.getElementById('sl-nudge-start-earlier'));
+    assert.equal(AudioEditor.state.cuts[1][0], cut1Before);
+    // Nudging Start later moves cleanly inside selection from state.a
+    tap(page.document.getElementById('sl-nudge-start-later'));
+    assert.equal(AudioEditor.state.cuts[1][0], sr * 4 + 4800);
+
+    // Select Clip and start a nudge hold, then interrupt via Add (save) without pointerup
+    tap(targetBtn);
+    tap(menu.querySelector('[data-target-kind="clip"]'));
+    const bBeforeHold = AudioEditor.state.b;
+    const endLater = page.document.getElementById('sl-nudge-end-later');
+    endLater.dispatchEvent(pointerEvent('pointerdown', { pointerId: 91 }));
+    assert.equal(AudioEditor.state.b, bBeforeHold + 4800);
+    // Interrupt via window blur -> commits Undo snapshot and edit without needing button pointerup
+    page.window.dispatchEvent(new page.window.Event('blur'));
+    assert.equal(sent.at(-1).action, 'edit');
+    assert.equal(sent.at(-1).selection[1], bBeforeHold + 4800);
+
+    // Undo reverts the interrupted hold cleanly
+    tap(page.document.getElementById('sl-action-undo'));
+    assert.equal(AudioEditor.state.b, bBeforeHold);
+
+    // Pointer cancel on nudge button does not eat subsequent keyboard click
+    endLater.dispatchEvent(pointerEvent('pointerdown', { pointerId: 92 }));
+    endLater.dispatchEvent(pointerEvent('pointercancel', { pointerId: 92 }));
+    const afterCancel = AudioEditor.state.b;
+    tap(endLater);
+    assert.equal(AudioEditor.state.b, afterCancel + 4800);
+
+    // relativePreciseTime never formats negative zero (-0:00.0)
+    AudioEditor.close();
+    AudioEditor.open({
+        operation: 'neg-zero',
+        sampleRate: 1000,
+        scanFrame: 5000,
+        totalFrames: 10000,
+        selection: [4980, 7000], // -0.02 s rounds to 0.0 at 1 decimal
+        fineControlsOpen: true,
+        nudgeStepMillis: 100,
+    });
+    assert.equal(page.document.getElementById('sl-start-label').textContent, '+0:00.0');
+    AudioEditor.close();
+});
+
+test('stale silence proposals arriving during clip nudge hold are dropped and RTL dir applies to pill and dialog layer', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const sr = 48000;
+    AudioEditor.open({
+        operation: 'silence-hold-rtl',
+        rtl: true,
+        sampleRate: sr,
+        totalFrames: sr * 20,
+        selection: [sr * 4, sr * 12],
+        fineControlsOpen: true,
+        nudgeStepMillis: 100,
+    });
+
+    assert.equal(page.document.getElementById('audio-editor').dir, 'rtl');
+    assert.equal(page.document.getElementById('sl-editor-pill').dir, 'rtl');
+    assert.equal(page.document.getElementById('sl-dialog-layer').dir, 'rtl');
+
+    // Start silence search, then begin a clip nudge hold before proposals arrive
+    tap(page.document.getElementById('sl-action-silence'));
+    const silenceReq = sent.filter(c => c.action === 'silence').at(-1).request;
+    const startLater = page.document.getElementById('sl-nudge-start-later');
+    startLater.dispatchEvent(pointerEvent('pointerdown', { pointerId: 77 }));
+    // Proposals from the old clip bounds arrive mid-hold -> finishing hold invalidates silence, so stale proposals must NOT install
+    AudioEditor.setSilenceProposals(silenceReq, [[sr * 5, sr * 7]]);
+    assert.equal(AudioEditor.state.suggestions.length, 0);
+
+    AudioEditor.close();
+    assert.equal(page.document.getElementById('sl-editor-pill').hasAttribute('dir'), false);
+    assert.equal(page.document.getElementById('sl-dialog-layer').hasAttribute('dir'), false);
+});

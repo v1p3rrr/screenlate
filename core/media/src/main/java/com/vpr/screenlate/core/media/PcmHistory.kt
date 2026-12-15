@@ -243,13 +243,17 @@ internal class PcmHistory(
             if (length == 0) return 0
             if (index == parts.size) return -1
             val part = parts[index]
-            val file = input ?: RandomAccessFile(part.chunk.file, "r").also {
-                if (it.length() < part.offset + part.bytes) {
-                    it.close()
-                    throw EOFException("PCM chunk is truncated")
+            val file = input ?: RandomAccessFile(part.chunk.file, "r").also { raf ->
+                try {
+                    if (raf.length() < part.offset + part.bytes) {
+                        throw EOFException("PCM chunk is truncated")
+                    }
+                    raf.seek(part.offset)
+                    input = raf
+                } catch (error: Throwable) {
+                    runCatching { raf.close() }
+                    throw error
                 }
-                it.seek(part.offset)
-                input = it
             }
             val count = file.read(buffer, offset, minOf(length.toLong(), part.bytes - position).toInt())
             if (count <= 0) throw EOFException("PCM chunk ended unexpectedly")

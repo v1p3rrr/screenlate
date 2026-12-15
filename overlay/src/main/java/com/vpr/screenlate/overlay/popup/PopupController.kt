@@ -170,20 +170,20 @@ class PopupController(
     fun detach() {
         clearEditorBack()
         if (!attached) return
-        if (isAudioEditorActive) {
-            normalBounds = null
-            resetAudioEditorPresentation()
-        }
         unregisterScreenOff()
         windowManager.removeView(page.container)
         if (catcherAttached) windowManager.removeView(outsideCatcher)
         attached = false
         catcherAttached = false
+        visible = false
+        if (isAudioEditorActive) {
+            normalBounds = null
+            resetAudioEditorPresentation()
+        }
         BackgroundDiagnostics.update("popup_windows_detached") {
             it.copy(catcherAttached = false, catcherActive = false, popupVisible = false,
                 catcherWidth = 0, catcherHeight = 0, catcherFlags = 0)
         }
-        visible = false
         bounds = null
         lastWord = null
         generation++
@@ -328,8 +328,8 @@ class PopupController(
 
     fun hide() {
         if (!visible) return
-        resetAudioEditorPresentation()
         visible = false
+        resetAudioEditorPresentation()
         BackgroundDiagnostics.update("popup_hidden") { it.copy(popupVisible = false) }
         bounds = null
         lastWord = null
@@ -420,7 +420,7 @@ class PopupController(
         val newLeft = (current.left + dx).coerceIn(minLeft, maxLeft)
         val newTop = (current.top + dy).coerceIn(minTop, maxTop)
         val newBounds = Box(newLeft, newTop, newLeft + current.width, newTop + current.height)
-        hasDraggedEditor = true
+        if (!isCollapsed) hasDraggedEditor = true
         bounds = newBounds
         setBounds(newBounds)
         if (visible && attached) {
@@ -491,10 +491,14 @@ class PopupController(
             editorLayoutGeneration++
             if (normalBounds == null) normalBounds = bounds
             if (editorBoundsBeforeCollapse == null) editorBoundsBeforeCollapse = bounds
-            val pillWidth = 216f * density
-            val pillHeight = 48f * density
-            val x = screen.right - pillWidth - edgeMargin * 2
-            val y = screen.bottom - pillHeight - edgeMargin * 2
+            val pillWidth = minOf(216f * density, (screen.width - edgeMargin * 2).coerceAtLeast(1f))
+            val pillHeight = minOf(48f * density, (screen.height - edgeMargin * 2).coerceAtLeast(1f))
+            val minLeft = screen.left + edgeMargin
+            val maxLeft = maxOf(minLeft, screen.right - edgeMargin - pillWidth)
+            val minTop = screen.top + edgeMargin
+            val maxTop = maxOf(minTop, screen.bottom - edgeMargin - pillHeight)
+            val x = (screen.right - pillWidth - edgeMargin * 2).coerceIn(minLeft, maxLeft)
+            val y = (screen.bottom - pillHeight - edgeMargin * 2).coerceIn(minTop, maxTop)
             val pillBox = Box(x, y, x + pillWidth, y + pillHeight)
             bounds = pillBox
             setBounds(pillBox)

@@ -1628,3 +1628,104 @@ test('fractional left-edge cut drag preserves activeCut, mixed drafts show cut l
     assert.ok(manyWaveCmd);
     assert.equal(manyWaveCmd.segments, undefined);
 });
+
+test('dragging end handle across arbitrary pixel offsets always replays from start after playback finishes', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const sr = 48000;
+    AudioEditor.open({
+        operation: 'frac-replay',
+        sampleRate: sr,
+        totalFrames: sr * 20,
+        selection: [sr * 4, sr * 12],
+    });
+    const wave = page.document.getElementById('sl-wave');
+    const endHandle = page.document.getElementById('sl-end');
+    const playBtn = page.document.getElementById('sl-action-play');
+    Object.defineProperty(wave, 'clientWidth', { value: 333, configurable: true });
+    wave.getBoundingClientRect = () => ({ left: 0, width: 333, top: 0, height: 94, right: 333, bottom: 94 });
+    AudioEditor.state.view = 0;
+    AudioEditor.state.width = sr * 10;
+
+    // Drag #sl-end across 40 non-divisible pixel positions, simulating playback completion + replay at each.
+    for (let x = 180; x < 220; x++) {
+        sent.length = 0;
+        const evDown = new page.window.MouseEvent('pointerdown', { bubbles: true, clientX: 250 });
+        Object.defineProperty(evDown, 'pointerId', { value: x });
+        const evMove = new page.window.MouseEvent('pointermove', { bubbles: true, clientX: x });
+        Object.defineProperty(evMove, 'pointerId', { value: x });
+        const evUp = new page.window.MouseEvent('pointerup', { bubbles: true, clientX: x });
+        Object.defineProperty(evUp, 'pointerId', { value: x });
+        endHandle.dispatchEvent(evDown);
+        endHandle.dispatchEvent(evMove);
+        endHandle.dispatchEvent(evUp);
+
+        assert.equal(Number.isInteger(AudioEditor.state.b), true, `Expected integer state.b at x=${x}, got ${AudioEditor.state.b}`);
+        // Simulate playback reaching endExclusive (rounded integer from native) and completing.
+        AudioEditor.receive({ operation: 'frac-replay', cursor: AudioEditor.state.b, playing: false });
+        // Clicking Play must reset cursor to selection start and emit a playable range (cursor < selection[1]).
+        tap(playBtn);
+        const playCmd = sent.filter(c => c.action === 'play').at(-1);
+        assert.ok(playCmd, `Expected play command at x=${x}`);
+        assert.equal(playCmd.cursor, playCmd.selection[0], `Expected replay from start at x=${x}`);
+        assert.ok(playCmd.cursor < playCmd.selection[1]);
+        // Reset playing state for next iteration
+        AudioEditor.receive({ operation: 'frac-replay', playing: false });
+    }
+    AudioEditor.close();
+});
+
+test('play button resets to start when cursor is inside a trailing cut in Result mode and edit clears playing state', () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    AudioEditor.open({
+        operation: 'trailing-cut-play',
+        sampleRate: 1000,
+        totalFrames: 10000,
+        selection: [1000, 5000],
+        cuts: [[4000, 5000]],
+    });
+    const playBtn = page.document.getElementById('sl-action-play');
+    // Cursor sits inside the trailing cut [4000, 5000)
+    AudioEditor.state.cursor = 4200;
+    tap(playBtn);
+    const playCmd = sent.filter(c => c.action === 'play').at(-1);
+    assert.ok(playCmd);
+    assert.equal(playCmd.cursor, 1000);
+    assert.equal(AudioEditor.state.playing, true);
+
+    // Committing an edit clears playing optimistically so Play button immediately reflects Listen
+    const startHandle = page.document.getElementById('sl-start');
+    startHandle.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+    assert.equal(AudioEditor.state.playing, false);
+    assert.equal(page.document.getElementById('sl-play-label').textContent, 'Listen');
+    AudioEditor.close();
+});
+
+test('playhead pointerup delivered to window clears activeHandleDrag so auto-preview and pinch keep working', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const sr = 48000;
+    AudioEditor.open({
+        operation: 'playhead-window-up',
+        sampleRate: sr,
+        totalFrames: sr * 20,
+        selection: [sr * 2, sr * 10],
+        fineControlsOpen: true,
+    });
+    const playhead = page.document.getElementById('sl-playhead');
+    const evDown = new page.window.MouseEvent('pointerdown', { bubbles: true, clientX: 50 });
+    Object.defineProperty(evDown, 'pointerId', { value: 42 });
+    playhead.dispatchEvent(evDown);
+    // Finger lifts outside the 22px thumb -> pointerup only hits window
+    const evUp = new page.window.MouseEvent('pointerup', { bubbles: true, clientX: 90 });
+    Object.defineProperty(evUp, 'pointerId', { value: 42 });
+    page.window.dispatchEvent(evUp);
+
+    // Enable auto-preview and nudge start: if activeHandleDrag had leaked, auto-preview would never fire
+    tap(page.document.getElementById('sl-action-auto-preview'));
+    tap(page.document.getElementById('sl-nudge-start-later'));
+    await new Promise(r => setTimeout(r, 280));
+    assert.equal(sent.filter(c => c.action === 'play').length, 1);
+    AudioEditor.close();
+});

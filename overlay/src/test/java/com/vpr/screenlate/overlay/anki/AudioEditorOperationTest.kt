@@ -315,4 +315,28 @@ class AudioEditorOperationTest {
             file.delete()
         }
     }
+
+    @Test
+    fun `play validates previewEdit and endFrame bounds and pause ignores opening phase`() = runTest {
+        val requests = mutableListOf<AudioEditorOperation.Preview>()
+        val opening = AudioEditorOperation(this, source, initial, opening = true, preview = { requests += it }) { _, _ -> null }
+        opening.pause(5)
+        runCurrent()
+        assertThat(opening.sequence).isEqualTo(0L)
+        assertThat(requests).isEmpty()
+        assertThat(opening.ready(source, initial, commandSequence = 1L)).isTrue()
+
+        // Out-of-source previewEdit and out-of-selection endFrame are rejected
+        opening.play(PreviewMode.RESULT, 200L, 2L, previewEdit = AudioEdit(AudioRange(0, 500)))
+        opening.play(PreviewMode.RESULT, 200L, 3L, endFrame = 950L)
+        runCurrent()
+        assertThat(requests).isEmpty()
+
+        // Valid play still works
+        opening.play(PreviewMode.RESULT, 200L, 4L, endFrame = 350L)
+        runCurrent()
+        assertThat(requests).hasSize(1)
+        assertThat(requests.single().endFrame).isEqualTo(350L)
+        opening.cancel()
+    }
 }

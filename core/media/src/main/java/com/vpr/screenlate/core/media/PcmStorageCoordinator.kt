@@ -172,6 +172,7 @@ internal class PcmStorageCoordinator(
         val buffer = ByteArray(config.blockBytes)
         var frame = 0L
         var prevReadNanos = captureStartNanos
+        var consecutiveZeroReads = 0
         try {
             while (currentState == PcmCoordinatorState.RUNNING && pendingFailure.get() == null) {
                 val count = audioSource.read(buffer, 0, buffer.size)
@@ -180,7 +181,11 @@ internal class PcmStorageCoordinator(
                     requestFailure(PcmCoordinatorFailure.SOURCE_READ_FAILED)
                     break
                 }
-                if (count == 0) continue
+                if (count == 0) {
+                    if (++consecutiveZeroReads >= 3) Thread.sleep(5)
+                    continue
+                }
+                consecutiveZeroReads = 0
                 if (count > buffer.size || count % config.frameBytes != 0) {
                     requestFailure(PcmCoordinatorFailure.QUEUE_DISCONTINUITY)
                     break
@@ -243,11 +248,11 @@ internal class PcmStorageCoordinator(
                 retain(endFrame)
                 h.append(block.bytes, block.count)
             } catch (_: HistoryQuotaException) {
-                fail(PcmCoordinatorFailure.STORAGE_QUOTA_EXCEEDED)
                 queue?.close()
+                fail(PcmCoordinatorFailure.STORAGE_QUOTA_EXCEEDED, drainPending = false)
             } catch (_: IOException) {
-                fail(PcmCoordinatorFailure.STORAGE_IO_ERROR)
                 queue?.close()
+                fail(PcmCoordinatorFailure.STORAGE_IO_ERROR, drainPending = false)
             }
         }
         return true
@@ -324,11 +329,14 @@ internal class PcmStorageCoordinator(
         signal()
     }
 
-    private fun fail(reason: PcmCoordinatorFailure) {
+    private fun fail(reason: PcmCoordinatorFailure, drainPending: Boolean = true) {
         if (currentState != PcmCoordinatorState.RUNNING && currentState != PcmCoordinatorState.STOPPING) return
         publish(PcmCoordinatorState.FAILED, reason)
         stopInput()
+        if (drainPending) drain()
+        queue?.close()
         timeline?.stop(processingTime(), endReason())
+        retain(committedEndFrame)
     }
 
     private fun failStartup() {

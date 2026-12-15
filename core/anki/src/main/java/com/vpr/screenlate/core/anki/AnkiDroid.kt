@@ -167,8 +167,11 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
         private const val MEDIA_DIR = "anki-media"
         private const val DECK_SEPARATOR = "::"
 
+        /** Private staging path covered by FileProvider paths without performing disk I/O. */
+        fun mediaDirectoryPath(context: Context): File = File(context.cacheDir, MEDIA_DIR)
+
         /** Private staging covered by FileProvider paths; call on an IO dispatcher. */
-        fun mediaDirectory(context: Context): File = File(context.cacheDir, MEDIA_DIR).apply { mkdirs() }
+        fun mediaDirectory(context: Context): File = mediaDirectoryPath(context).apply { mkdirs() }
     }
 }
 

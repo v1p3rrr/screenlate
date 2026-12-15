@@ -1,6 +1,7 @@
 package com.vpr.screenlate.core.media
 
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -210,5 +211,21 @@ class RecordingSettingsRepositoryTest {
         val settings = repository.settings.first()
         assertThat(settings.fineControlsOpen).isTrue()
         assertThat(settings.nudgeStepMillis).isEqualTo(RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS)
+    }
+
+    @Test
+    fun restoredWrongTypePreferencesFallBackToDefaultsInsteadOfThrowing() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+        dataStore.edit {
+            it[stringPreferencesKey(RecordingSettingsRepository.FINE_CONTROLS_OPEN.name)] = "true"
+            it[stringPreferencesKey(RecordingSettingsRepository.NUDGE_STEP_MILLIS.name)] = "200"
+            it[stringPreferencesKey(RecordingSettingsRepository.HISTORY_MILLIS.name)] = "bad"
+        }
+
+        val settings = repository.settings.first()
+        assertThat(settings.fineControlsOpen).isFalse()
+        assertThat(settings.nudgeStepMillis).isEqualTo(RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS)
+        assertThat(settings.limits).isEqualTo(RecordingLimits())
     }
 }

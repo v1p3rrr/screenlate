@@ -683,4 +683,18 @@ class AnkiNotesTest {
         assertThat(anki.added.single().second).containsExactly("english")
         assertThat(settings.current(Language.JAPANESE).tags).isEqualTo("screenlate, mined")
     }
+
+    @Test
+    fun `empty mixed sentence-audio field is updated normally when recording is off and does not report preservation`() = runBlocking {
+        configure { it.copy(duplicateBehavior = DuplicateBehavior.OVERWRITE,
+            fields = it.fields + ("Sentence" to "{sentence}<br>{sentence-audio}"),
+            overwriteModes = mapOf("Meaning" to OverwriteMode.OVERWRITE, "Sentence" to OverwriteMode.OVERWRITE)) }
+        anki.existing += ExistingNote(42, MODEL, listOf("猫", "old meaning", "", ""), setOf(DECK))
+        val prepared = notes.prepare(notes.freezeTarget(Language.JAPANESE), request.copy(
+            values = request.values + ("sentence" to "new sentence"), sentenceAudio = SentenceAudioAttachment.None))
+            as NotePreparationResult.Ready
+        assertThat(prepared.note.keepsSentenceAudioFields).isFalse()
+        assertThat(notes.write(prepared.note)).isEqualTo(AddResult.Updated(42))
+        assertThat(anki.updated.single().second[2]).isEqualTo("new sentence<br>")
+    }
 }

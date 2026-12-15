@@ -45,7 +45,7 @@ internal object SilenceDetector {
         readSlice: ((AudioRange) -> ByteArray?)? = null,
         checkActive: () -> Unit = {},
     ): List<AudioRange> {
-        require(range.frames > 0 && sampleRate > 0)
+        require(range.frames > 0 && sampleRate > 0 && minSilenceMillis >= 0L && edgePaddingMillis >= 0L)
         val windowFrames = windowFrames(sampleRate)
         val windows = computeWindowRms(stream, range.frames, windowFrames, checkActive)
         if (windows.isEmpty()) return emptyList()

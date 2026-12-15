@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.redacted
 
 /** How the overlay opens the app, and the extras it puts on those intents. */
 object OverlayIntents {
@@ -40,9 +41,9 @@ object OverlayIntents {
     fun openSentenceAudioGuide(context: Context, firstStart: Boolean = true): Boolean {
         val intent = Intent().setClassName(context.packageName, SENTENCE_GUIDE_ACTIVITY)
             .putExtra(EXTRA_FIRST_START, firstStart)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         return runCatching { context.startActivity(intent) }
-            .onFailure { Log.w(TAG, "Cannot open the sentence audio guide", it) }
+            .onFailure { Log.w(TAG, "Cannot open the sentence audio guide: ${it.redacted()}") }
             .isSuccess
     }
 
@@ -55,7 +56,7 @@ object OverlayIntents {
         val intent = context.packageManager.getLaunchIntentForPackage(context.packageName) ?: return
         intent.putExtra(EXTRA_OPEN, screen).apply(configure)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "Cannot open the app", it) }
+        runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "Cannot open the app: ${it.redacted()}") }
     }
 
     /**
@@ -68,7 +69,7 @@ object OverlayIntents {
             ?.addFlags(
                 Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED or Intent.FLAG_ACTIVITY_SINGLE_TOP,
             )
-            ?.let { intent -> runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "Cannot open the app", it) } }
+            ?.let { intent -> runCatching { context.startActivity(intent) }.onFailure { Log.w(TAG, "Cannot open the app: ${it.redacted()}") } }
     }
 
     private const val TAG = "OverlayIntents"

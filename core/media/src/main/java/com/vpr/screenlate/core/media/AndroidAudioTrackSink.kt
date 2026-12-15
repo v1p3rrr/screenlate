@@ -6,14 +6,32 @@ import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 
+internal class PlaybackHeadTracker {
+    private var previousHead = 0L
+    private var headEpoch = 0L
+
+    fun advance(rawPosition: Int): Long {
+        val raw = rawPosition.toLong() and 0xffff_ffffL
+        if (raw < previousHead) {
+            // Only count a wrap across the 32-bit unsigned boundary; ignore small backward HAL jitter.
+            if (previousHead - raw > 0x8000_0000L) {
+                headEpoch += 0x1_0000_0000L
+                previousHead = raw
+            }
+        } else {
+            previousHead = raw
+        }
+        return headEpoch + previousHead
+    }
+}
+
 /**
  * [AudioSink] backed by Android's [AudioTrack].
  */
 @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
 class AndroidAudioTrackSink(sampleRate: Int = 48000) : AudioSink {
     private val progress = java.lang.Object()
-    private var previousHead = 0L
-    private var headEpoch = 0L
+    private val headTracker = PlaybackHeadTracker()
     private val padding = ByteArray(4096)
     private var paddedBytes = 0L
     private var paddingTargetBytes = 0L
@@ -63,12 +81,7 @@ class AndroidAudioTrackSink(sampleRate: Int = 48000) : AudioSink {
     }
 
     override val playedFrames: Long
-        get() {
-            val raw = track.playbackHeadPosition.toLong() and 0xffff_ffffL
-            if (raw < previousHead) headEpoch += 0x1_0000_0000L
-            previousHead = raw
-            return headEpoch + raw
-        }
+        get() = headTracker.advance(track.playbackHeadPosition)
 
     override fun write(buffer: ByteArray, offset: Int, size: Int): Int {
         return track.write(buffer, offset, size, AudioTrack.WRITE_NON_BLOCKING)

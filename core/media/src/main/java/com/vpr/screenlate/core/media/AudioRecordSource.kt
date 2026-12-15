@@ -34,13 +34,19 @@ class AudioRecordSource internal constructor(
         }
     }
 
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
-        record.read(buffer, offset, length, AudioRecord.READ_BLOCKING)
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+        val count = record.read(buffer, offset, length, AudioRecord.READ_BLOCKING)
+        if (count == 0 && record.recordingState != AudioRecord.RECORDSTATE_RECORDING) return -1
+        return count
+    }
 
     override fun timestampNanos(): Long? {
-        if (record.getTimestamp(timestamp, AudioTimestamp.TIMEBASE_BOOTTIME) == AudioRecord.SUCCESS) {
+        if (record.getTimestamp(timestamp, AudioTimestamp.TIMEBASE_BOOTTIME) == AudioRecord.SUCCESS &&
+            timestamp.nanoTime > 0L && timestamp.framePosition >= 0L
+        ) {
             val frameNanos = timestamp.framePosition * 1_000_000_000L / sampleRate
-            return timestamp.nanoTime - frameNanos
+            val origin = timestamp.nanoTime - frameNanos
+            return origin.takeIf { it > 0L }
         }
         return null
     }

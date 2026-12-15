@@ -150,6 +150,73 @@ class AudioSplicePlanTest {
         assertThat(sliced.seams).containsExactlyElementsIn(full.seams)
     }
 
+    @Test
+    fun slicePreservesPhaseAlignmentWhenWindowTrimsLeftOfSeam() {
+        val totalFrames = rate * 2
+        val pcm = ByteArray(totalFrames * 2)
+        val freq = 200.0
+        val amp = 12_000.0
+        val cutStart = rate / 2
+        val cutEnd = rate
+        for (i in 0 until cutStart) {
+            encodePcm16Sample(pcm, i * 2, (sin(2.0 * PI * freq * i / rate) * amp).toInt())
+        }
+        for (i in cutEnd until totalFrames) {
+            encodePcm16Sample(pcm, i * 2, (-sin(2.0 * PI * freq * i / rate) * amp).toInt())
+        }
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(cutStart.toLong(), cutEnd.toLong())))
+        val full = AudioSplicePlan.resolve(edit, rate, sliceReader(pcm))
+        val orig = full.seams[0]
+        // Leave only 1000 frames on the left (availA = 500 < orig.fadeFrames = 768) and full right side.
+        val window = AudioRange((cutStart - 1000).toLong(), totalFrames.toLong())
+        val sliced = full.slice(window, rate, sliceReader(pcm))
+        val seam = sliced.seams[0]
+        val delta = orig.fadeFrames - seam.fadeFrames
+        assertThat(seam.fadeFrames).isEqualTo(500)
+        assertThat(seam.shiftFrames).isEqualTo(orig.shiftFrames + delta)
+
+        // Verify the trimmed splice stays constructively aligned without anti-phase dip.
+        val subEdit = AudioEdit(window, edit.exclusions)
+        val windowPcm = pcm.copyOfRange((window.start * 2L).toInt(), (window.endExclusive * 2L).toInt())
+        val spliced = AudioEditInputStream(ByteArrayInputStream(windowPcm), subEdit, sliced).use { it.readBytes() }
+        val seamStartFrame = 1000 - seam.fadeFrames
+        val seamRms = windowRms(spliced, seamStartFrame, seamStartFrame + seam.fadeFrames)
+        val expectedRms = (amp / 32768.0) / sqrt(2.0)
+        assertThat(seamRms).isGreaterThan((expectedRms * 0.90).toFloat())
+    }
+
+    @Test
+    fun sliceReResolvesPhaseAlignmentWhenWindowTrimsRightOfSeam() {
+        val totalFrames = rate * 2
+        val pcm = ByteArray(totalFrames * 2)
+        val freq = 200.0
+        val amp = 12_000.0
+        val cutStart = rate / 2
+        val cutEnd = rate
+        for (i in 0 until cutStart) {
+            encodePcm16Sample(pcm, i * 2, (sin(2.0 * PI * freq * i / rate) * amp).toInt())
+        }
+        for (i in cutEnd until totalFrames) {
+            encodePcm16Sample(pcm, i * 2, (-sin(2.0 * PI * freq * i / rate) * amp).toInt())
+        }
+        val edit = AudioEdit(AudioRange(0, totalFrames.toLong()), listOf(AudioRange(cutStart.toLong(), cutEnd.toLong())))
+        val full = AudioSplicePlan.resolve(edit, rate, sliceReader(pcm))
+        // Leave 1200 frames on the right (availB = 600 < orig.fadeFrames + orig.shiftFrames).
+        val window = AudioRange(0L, (cutEnd + 1200).toLong())
+        val sliced = full.slice(window, rate, sliceReader(pcm))
+        val seam = sliced.seams[0]
+        assertThat(seam.fadeFrames).isEqualTo(600)
+        assertThat(seam.shiftFrames).isEqualTo(0)
+
+        // Leave 1600 frames on the right (availB = 800, fade = 768, maxShift = 32 -> small room;
+        // leave 2000 frames -> availB = 1000, fade = 768, maxShift = 232 -> finds constructive shift).
+        val window2 = AudioRange(0L, (cutEnd + 2000).toLong())
+        val sliced2 = full.slice(window2, rate, sliceReader(pcm))
+        val seam2 = sliced2.seams[0]
+        assertThat(seam2.fadeFrames).isEqualTo(768)
+        assertThat(seam2.shiftFrames % 240).isWithin(2).of(72)
+    }
+
     private fun sliceReader(pcm: ByteArray): (AudioRange) -> ByteArray = { slice ->
         pcm.copyOfRange((slice.start * 2L).toInt(), (slice.endExclusive * 2L).toInt())
     }

@@ -90,6 +90,7 @@ var AudioEditor = (() => {
     let activeHandleDrag = null;
     let activeHold = null;
     let handledHoldClickBtn = null;
+    let handledHoldClickTimer = null;
     let autoPreviewTimer = null;
     let seamMarkup = '';
     let gestureRevision = 0;
@@ -97,6 +98,7 @@ var AudioEditor = (() => {
     let waveformKey = '';
     let waveformFrame = null;
     let resetWaveWrapTracking = null;
+    let isWaveInteracting = () => false;
     let toastTimeout = null;
     let tooltipTimeout = null;
     let suppressClickButton = null;
@@ -232,6 +234,22 @@ var AudioEditor = (() => {
         }
     }
 
+    function clearHandledHoldClick() {
+        if (handledHoldClickTimer !== null) {
+            clearTimeout(handledHoldClickTimer);
+            handledHoldClickTimer = null;
+        }
+        handledHoldClickBtn = null;
+    }
+
+    function scheduleClearHandledHoldClick(btn) {
+        if (handledHoldClickTimer !== null) clearTimeout(handledHoldClickTimer);
+        handledHoldClickTimer = setTimeout(() => {
+            handledHoldClickTimer = null;
+            if (handledHoldClickBtn === btn) handledHoldClickBtn = null;
+        }, 50);
+    }
+
     function cancelActiveHold() {
         if (!activeHold) return;
         const hold = activeHold;
@@ -241,6 +259,17 @@ var AudioEditor = (() => {
         if (hold.el && hold.pointerId !== undefined && typeof hold.el.releasePointerCapture === 'function') {
             try { hold.el.releasePointerCapture(hold.pointerId); } catch (_) {}
         }
+    }
+
+    function finishActiveHold({ commit = true, schedulePreview = false } = {}) {
+        if (!activeHold) return;
+        const hold = activeHold;
+        cancelActiveHold();
+        if (handledHoldClickBtn === hold.el) scheduleClearHandledHoldClick(hold.el);
+        if (commit && typeof hold.commit === 'function') {
+            hold.commit(schedulePreview);
+        }
+        if (state.isOpen && !state.collapsed) reportPreferredSize();
     }
 
     function showTooltip(button) {
@@ -436,8 +465,9 @@ var AudioEditor = (() => {
         return xToFrame(frac * map.w, map, viewWorldX(map));
     }
     function moveBoundary(key, frame) {
-        if (key === 'a') state.a = clamp(frame, state.sourceStart, state.b - Math.min(1, state.b - state.sourceStart));
-        else state.b = clamp(frame, state.a + Math.min(1, state.sourceEnd - state.a), state.sourceEnd);
+        const rounded = Math.round(frame);
+        if (key === 'a') state.a = clamp(rounded, state.sourceStart, state.b - Math.min(1, state.b - state.sourceStart));
+        else state.b = clamp(rounded, state.a + Math.min(1, state.sourceEnd - state.a), state.sourceEnd);
     }
 
 
@@ -483,7 +513,7 @@ var AudioEditor = (() => {
         }
         if (data.phase !== undefined) {
             if (data.phase === 'exporting' && state.phase !== 'exporting') {
-                cancelActiveHold();
+                finishActiveHold({ commit: true, schedulePreview: false });
                 cancelAutoPreview();
                 hideMessage();
             }
@@ -563,7 +593,7 @@ var AudioEditor = (() => {
         if (busy) {
             closeSpeedMenu(false);
             closeTargetMenu(false);
-            cancelActiveHold();
+            finishActiveHold({ commit: true, schedulePreview: false });
             cancelAutoPreview();
         }
         for (const id of ['sl-action-add', 'sl-action-play', 'sl-action-refresh', 'sl-action-cut',
@@ -612,8 +642,11 @@ var AudioEditor = (() => {
 
     function relativePreciseTime(frame, decimals = 1) {
         const diffSeconds = (frame - state.scanFrame) / state.sampleRate;
-        const sign = diffSeconds < 0 ? '−' : '+';
-        return sign + formatPreciseTime(Math.abs(diffSeconds), decimals);
+        const d = decimals === 2 ? 2 : 1;
+        const factor = d === 2 ? 100 : 10;
+        const scaled = Math.round(Math.abs(diffSeconds) * factor);
+        const sign = diffSeconds < 0 && scaled > 0 ? '−' : '+';
+        return sign + formatPreciseTime(Math.abs(diffSeconds), d);
     }
 
     function invalidateSilence() {
@@ -1059,7 +1092,10 @@ var AudioEditor = (() => {
         const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts().map(c => c.map(Math.round))]);
         const deferEdit = (activeHandleDrag && activeHandleDrag.snapshot) || (activeHold && activeHold.kind === 'nudge');
         if (editKey !== lastSentEdit && editable() && !deferEdit) {
-            if (send('edit')) lastSentEdit = editKey;
+            if (send('edit')) {
+                lastSentEdit = editKey;
+                state.playing = false;
+            }
         }
         const preMap = buildTimelineMap();
         state.width = boundedLinearWidth(state.width || preMap.span, preMap);
@@ -1296,11 +1332,15 @@ var AudioEditor = (() => {
         }
     }
 
+    function isCutInSelection(c) {
+        return Boolean(c && c[1] > state.a && c[0] < state.b);
+    }
+
     function activeNudgeTarget() {
         if (state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
             return { kind: 'suggestion', index: state.activeSuggestion, range: state.suggestions[state.activeSuggestion] };
         }
-        if (state.activeCut >= 0 && state.cuts[state.activeCut]) {
+        if (state.activeCut >= 0 && isCutInSelection(state.cuts[state.activeCut])) {
             return { kind: 'cut', index: state.activeCut, range: state.cuts[state.activeCut] };
         }
         return { kind: 'clip', index: -1, range: [state.a, state.b] };
@@ -1329,7 +1369,7 @@ var AudioEditor = (() => {
         const isCutTarget = target.kind !== 'clip';
         panel.classList.toggle('sl-nudge-cut-target', isCutTarget);
 
-        const hasTargets = state.cuts.length > 0 || state.suggestions.length > 0;
+        const hasTargets = state.cuts.some(isCutInSelection) || state.suggestions.length > 0;
         const targetBtn = document.getElementById('sl-nudge-target');
         const targetLabel = document.getElementById('sl-nudge-target-label');
         const stepCaption = document.getElementById('sl-nudge-step-caption');
@@ -1446,7 +1486,9 @@ var AudioEditor = (() => {
         hideTooltip();
         const current = activeNudgeTarget();
         const options = [{ kind: 'clip', index: -1, cut: false }];
-        state.cuts.forEach((_, idx) => options.push({ kind: 'cut', index: idx, cut: true }));
+        state.cuts.forEach((c, idx) => {
+            if (isCutInSelection(c)) options.push({ kind: 'cut', index: idx, cut: true });
+        });
         state.suggestions.forEach((_, idx) => options.push({ kind: 'suggestion', index: idx, cut: true }));
         const check = '<svg class="sl-speed-check" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="20 6 9 17 4 12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
         menu.innerHTML = options.map(opt => {
@@ -1502,9 +1544,24 @@ var AudioEditor = (() => {
         return true;
     }
 
-    function applyNudgeStep(edge, dir) {
+    function applyNudgeStep(edge, dir, lockedTarget = null) {
         if (!editable()) return null;
-        const target = activeNudgeTarget();
+        let target;
+        if (lockedTarget) {
+            if (lockedTarget.kind === 'clip') {
+                target = { kind: 'clip', index: -1, range: [state.a, state.b] };
+            } else if (lockedTarget.kind === 'cut') {
+                const c = state.cuts[lockedTarget.index];
+                if (!isCutInSelection(c)) return null;
+                target = { kind: 'cut', index: lockedTarget.index, range: c };
+            } else {
+                const s = state.suggestions[lockedTarget.index];
+                if (!s) return null;
+                target = { kind: 'suggestion', index: lockedTarget.index, range: s };
+            }
+        } else {
+            target = activeNudgeTarget();
+        }
         const stepFrames = Math.max(1, Math.round((state.nudgeStepMillis / 1000) * (state.sampleRate || 48000)));
         const delta = dir * stepFrames;
         if (target.kind === 'clip') {
@@ -1518,16 +1575,16 @@ var AudioEditor = (() => {
         }
         const pair = target.range;
         if (!pair) return null;
-        if (target.kind === 'cut' && (pair[1] <= state.a || pair[0] >= state.b)) return null;
+        if (target.kind === 'cut' && !isCutInSelection(pair)) return null;
         const edgeIdx = edge === 'start' ? 0 : 1;
-        const before = Math.round(pair[edgeIdx]);
-        if (edgeIdx === 0) {
-            pair[0] = clamp(pair[0] + delta, state.a, Math.min(pair[1], state.b) - 1);
-        } else {
-            pair[1] = clamp(pair[1] + delta, Math.max(pair[0], state.a) + 1, state.b);
-        }
-        const after = Math.round(pair[edgeIdx]);
-        if (after === before) return null;
+        const intA = Math.round(state.a);
+        const intB = Math.round(state.b);
+        const visibleBefore = edgeIdx === 0 ? Math.max(Math.round(pair[0]), intA) : Math.min(Math.round(pair[1]), intB);
+        const nextVal = edgeIdx === 0
+            ? clamp(Math.round(visibleBefore + delta), intA, Math.min(Math.round(pair[1]), intB) - 1)
+            : clamp(Math.round(visibleBefore + delta), Math.max(Math.round(pair[0]), intA) + 1, intB);
+        if (nextVal === visibleBefore) return null;
+        pair[edgeIdx] = nextVal;
         ensureFrameVisiblePreservingZoom(pair[edgeIdx]);
         return { targetKind: target.kind, edge, movedFrame: pair[edgeIdx] };
     }
@@ -1622,7 +1679,7 @@ var AudioEditor = (() => {
     function showDialog(title, bodyHtml, buttons, kind = null) {
         closeSpeedMenu(false);
         closeTargetMenu(false);
-        cancelActiveHold();
+        finishActiveHold({ commit: true, schedulePreview: false });
         cancelAutoPreview();
         restoreFocus = document.activeElement;
         activeDialogKind = kind;
@@ -1708,7 +1765,7 @@ var AudioEditor = (() => {
 
     function requestCancel(operation) {
         if (!state.isOpen || state.operation !== operation) return;
-        cancelActiveHold();
+        finishActiveHold({ commit: true, schedulePreview: false });
         cancelAutoPreview();
         const targetMenu = document.getElementById('sl-target-menu');
         if (targetMenu && !targetMenu.hidden) {
@@ -1746,12 +1803,14 @@ var AudioEditor = (() => {
         cancelAutoPreview();
         resetFitCache();
         suppressClickButton = null;
-        handledHoldClickBtn = null;
+        clearHandledHoldClick();
         gestureRevision++;
         if (resetWaveWrapTracking) resetWaveWrapTracking();
         state.isOpen = true;
         state.operation = data.operation || null;
         if (editor) editor.dir = data.rtl ? 'rtl' : 'ltr';
+        if (pill) pill.dir = data.rtl ? 'rtl' : 'ltr';
+        if (dialogLayer) dialogLayer.dir = data.rtl ? 'rtl' : 'ltr';
         lastSentEdit = JSON.stringify([Math.round(data.selection ? data.selection[0] : 0), Math.round(data.selection ? data.selection[1] : 0), data.cuts || []]);
         state.sequence = 0;
         state.previewSequence = 0;
@@ -1947,7 +2006,6 @@ var AudioEditor = (() => {
         if (waveSvg) drawWave(waveSvg, false);
 
         updateScrollbar();
-        reportPreferredSize();
         requestAnimationFrame(() => {
             updateScrollbar();
         });
@@ -2042,7 +2100,7 @@ var AudioEditor = (() => {
     }
 
     function reportPreferredSize() {
-        if (awaitingHostResize) return;
+        if (awaitingHostResize || activeHandleDrag || activeHold || isWaveInteracting()) return;
         const size = measurePreferredSize();
         if (!size) return;
         if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
@@ -2063,6 +2121,12 @@ var AudioEditor = (() => {
 
     function setSilenceProposals(request, proposals) {
         if (request !== silenceRequestCount) return;
+        if (activeHandleDrag && activeHandleDrag.snapshot) return;
+        if (activeHold && activeHold.kind === 'nudge') {
+            finishActiveHold({ commit: true, schedulePreview: false });
+            if (request !== silenceRequestCount) return;
+        }
+        closeTargetMenu(false);
         suggestionOrigin = 'silence';
         state.suggestions = (proposals || []).map(p => [p[0], p[1]]);
         state.activeSuggestion = state.suggestions.length > 0 ? 0 : -1;
@@ -2079,6 +2143,7 @@ var AudioEditor = (() => {
         closeSpeedMenu(false);
         closeTargetMenu(false);
         cancelActiveHold();
+        clearHandledHoldClick();
         cancelAutoPreview();
         resetFitCache();
         hasHostBounds = false;
@@ -2094,6 +2159,8 @@ var AudioEditor = (() => {
             editor.classList.remove('sl-short-window', 'sl-tiny-window');
             editor.removeAttribute('dir');
         }
+        if (pill) pill.removeAttribute('dir');
+        if (dialogLayer) dialogLayer.removeAttribute('dir');
         awaitingHostResize = false;
         if (resizeSettleTimeout !== null) clearTimeout(resizeSettleTimeout);
         resizeSettleTimeout = null;
@@ -2243,6 +2310,8 @@ var AudioEditor = (() => {
         let suppressNextSeamClick = false;
         let suppressClickTimer = null;
 
+        isWaveInteracting = () => Boolean(pinchState || waveGesture);
+
         function clearSuppressClickTimer() {
             if (suppressClickTimer !== null) {
                 clearTimeout(suppressClickTimer);
@@ -2308,6 +2377,7 @@ var AudioEditor = (() => {
 
         function startPinch(p0, p1, source) {
             if (!state.isOpen || !waveSvg) return;
+            finishActiveHold({ commit: true, schedulePreview: false });
             cancelHandleDragToPinch();
             waveGesture = null;
             wasPinchedThisGesture = true;
@@ -2359,6 +2429,7 @@ var AudioEditor = (() => {
                         suppressClickTimer = null;
                     }, 50);
                 }
+                if (state.isOpen && !state.collapsed) reportPreferredSize();
             }
         }
 
@@ -2455,6 +2526,12 @@ var AudioEditor = (() => {
                         if (ptr.pointerType !== 'mouse') points.delete(id);
                     }
                     if (points.size === 0) waveGesture = null;
+                    if (activeHandleDrag && activeHandleDrag.pointerType !== 'mouse' && typeof activeHandleDrag.finish === 'function') {
+                        activeHandleDrag.finish({
+                            type: e.type === 'touchcancel' ? 'pointercancel' : 'pointerup',
+                            pointerId: activeHandleDrag.pointerId,
+                        });
+                    }
                     clearWaveWrapGestureIfIdle();
                 }
             };
@@ -2466,33 +2543,6 @@ var AudioEditor = (() => {
         for (const [id, key] of [['sl-start', 'a'], ['sl-end', 'b']]) {
             const el = document.getElementById(id);
             if (!el) continue;
-            el.addEventListener('pointerdown', e => {
-                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
-                e.stopPropagation();
-                cancelAutoPreview();
-                const snap = captureEditSnapshot();
-                activeHandleDrag = {
-                    kind: 'boundary',
-                    key,
-                    el,
-                    pointerId: e.pointerId,
-                    snapshot: snap,
-                    map: buildTimelineMap(),
-                    revision: gestureRevision,
-                };
-                if (typeof el.setPointerCapture === 'function') {
-                    try { el.setPointerCapture(e.pointerId); } catch (_) {}
-                }
-            });
-            el.addEventListener('pointermove', e => {
-                if (!activeHandleDrag || activeHandleDrag.kind !== 'boundary' || activeHandleDrag.key !== key ||
-                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
-                    !editable() || pinchState) return;
-                const frame = pointerFrame(e, waveSvg);
-                if (frame === null) return;
-                moveBoundary(key, frame);
-                render();
-            });
             const finishBoundary = e => {
                 if (!activeHandleDrag || activeHandleDrag.kind !== 'boundary' || activeHandleDrag.key !== key ||
                     activeHandleDrag.pointerId !== e.pointerId) return;
@@ -2515,6 +2565,35 @@ var AudioEditor = (() => {
                     render();
                 }
             };
+            el.addEventListener('pointerdown', e => {
+                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
+                e.stopPropagation();
+                cancelAutoPreview();
+                const snap = captureEditSnapshot();
+                activeHandleDrag = {
+                    kind: 'boundary',
+                    key,
+                    el,
+                    pointerId: e.pointerId,
+                    pointerType: e.pointerType || '',
+                    snapshot: snap,
+                    map: buildTimelineMap(),
+                    revision: gestureRevision,
+                    finish: finishBoundary,
+                };
+                if (typeof el.setPointerCapture === 'function') {
+                    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            });
+            el.addEventListener('pointermove', e => {
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'boundary' || activeHandleDrag.key !== key ||
+                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
+                    !editable() || pinchState) return;
+                const frame = pointerFrame(e, waveSvg);
+                if (frame === null) return;
+                moveBoundary(key, frame);
+                render();
+            });
             el.addEventListener('pointerup', finishBoundary);
             el.addEventListener('pointercancel', finishBoundary);
             el.addEventListener('lostpointercapture', finishBoundary);
@@ -2522,6 +2601,7 @@ var AudioEditor = (() => {
                 if (!editable()) return;
                 if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
                 e.preventDefault();
+                cancelAutoPreview();
                 remember();
                 const delta = (e.key === 'ArrowLeft' ? -0.1 : 0.1) * state.sampleRate;
                 moveBoundary(key, state[key] + delta);
@@ -2532,48 +2612,6 @@ var AudioEditor = (() => {
         // Cut / draft edge dragging
         const cutHandles = document.getElementById('sl-cut-handles');
         if (cutHandles) {
-            cutHandles.addEventListener('pointerdown', e => {
-                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
-                const edgeEl = e.target.closest('[data-cut-edge]');
-                const hasSuggestion = state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion];
-                const targetKind = hasSuggestion ? 'suggestions' : 'cuts';
-                const targetIndex = hasSuggestion ? state.activeSuggestion : state.activeCut;
-                const list = hasSuggestion ? state.suggestions : state.cuts;
-                if (!edgeEl || !list[targetIndex]) return;
-                e.stopPropagation();
-                cancelAutoPreview();
-                const snap = captureEditSnapshot();
-                activeHandleDrag = {
-                    kind: 'cutEdge',
-                    target: targetKind,
-                    index: targetIndex,
-                    edge: parseInt(edgeEl.dataset.cutEdge, 10),
-                    el: edgeEl,
-                    pointerId: e.pointerId,
-                    snapshot: snap,
-                    map: buildTimelineMap(),
-                    revision: gestureRevision,
-                };
-                if (typeof edgeEl.setPointerCapture === 'function') {
-                    try { edgeEl.setPointerCapture(e.pointerId); } catch (_) {}
-                }
-            });
-            cutHandles.addEventListener('pointermove', e => {
-                if (!activeHandleDrag || activeHandleDrag.kind !== 'cutEdge' ||
-                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
-                    !editable() || pinchState) return;
-                const c = state[activeHandleDrag.target][activeHandleDrag.index];
-                if (!c) return;
-                if (activeHandleDrag.target === 'cuts' && (c[1] <= state.a || c[0] >= state.b)) return;
-                const frame = pointerFrame(e, waveSvg);
-                if (frame === null) return;
-                if (activeHandleDrag.edge === 0) {
-                    c[0] = clamp(frame, state.a, Math.min(c[1], state.b) - 1);
-                } else {
-                    c[1] = clamp(frame, Math.max(c[0], state.a) + 1, state.b);
-                }
-                render();
-            });
             const finishCutDrag = e => {
                 if (!activeHandleDrag || activeHandleDrag.kind !== 'cutEdge' || activeHandleDrag.pointerId !== e.pointerId) return;
                 const d = activeHandleDrag;
@@ -2600,6 +2638,7 @@ var AudioEditor = (() => {
                         state.activeCut = state.cuts.findIndex(c => c[0] <= anchor && anchor < c[1]);
                         const changed = snapshotEditChanged(d.snapshot);
                         if (changed) {
+                            invalidateSilence();
                             pushUndoSnapshot(d.snapshot);
                         } else if (d.initialUpdate) {
                             receive(d.initialUpdate);
@@ -2615,6 +2654,51 @@ var AudioEditor = (() => {
                     render();
                 }
             };
+            cutHandles.addEventListener('pointerdown', e => {
+                if (!editable() || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
+                const edgeEl = e.target.closest('[data-cut-edge]');
+                const hasSuggestion = state.suggestions.length > 0 && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion];
+                const targetKind = hasSuggestion ? 'suggestions' : 'cuts';
+                const targetIndex = hasSuggestion ? state.activeSuggestion : state.activeCut;
+                const list = hasSuggestion ? state.suggestions : state.cuts;
+                if (!edgeEl || !list[targetIndex]) return;
+                e.stopPropagation();
+                cancelAutoPreview();
+                const snap = captureEditSnapshot();
+                activeHandleDrag = {
+                    kind: 'cutEdge',
+                    target: targetKind,
+                    index: targetIndex,
+                    edge: parseInt(edgeEl.dataset.cutEdge, 10),
+                    el: edgeEl,
+                    pointerId: e.pointerId,
+                    pointerType: e.pointerType || '',
+                    snapshot: snap,
+                    map: buildTimelineMap(),
+                    revision: gestureRevision,
+                    finish: finishCutDrag,
+                };
+                if (typeof edgeEl.setPointerCapture === 'function') {
+                    try { edgeEl.setPointerCapture(e.pointerId); } catch (_) {}
+                }
+            });
+            cutHandles.addEventListener('pointermove', e => {
+                if (!activeHandleDrag || activeHandleDrag.kind !== 'cutEdge' ||
+                    activeHandleDrag.pointerId !== e.pointerId || activeHandleDrag.revision !== gestureRevision ||
+                    !editable() || pinchState) return;
+                const c = state[activeHandleDrag.target][activeHandleDrag.index];
+                if (!c) return;
+                if (activeHandleDrag.target === 'cuts' && (c[1] <= state.a || c[0] >= state.b)) return;
+                const frame = pointerFrame(e, waveSvg);
+                if (frame === null) return;
+                const rounded = Math.round(frame);
+                if (activeHandleDrag.edge === 0) {
+                    c[0] = clamp(rounded, state.a, Math.min(c[1], state.b) - 1);
+                } else {
+                    c[1] = clamp(rounded, Math.max(c[0], state.a) + 1, state.b);
+                }
+                render();
+            });
             cutHandles.addEventListener('pointerup', finishCutDrag);
             cutHandles.addEventListener('pointercancel', finishCutDrag);
             cutHandles.addEventListener('lostpointercapture', finishCutDrag);
@@ -2688,6 +2772,7 @@ var AudioEditor = (() => {
                                 return tapPx >= sl - 6 && tapPx <= sr + 6;
                             });
                             if (hitSug >= 0) {
+                                cancelAutoPreview();
                                 state.activeSuggestion = hitSug;
                                 render();
                                 return;
@@ -2702,13 +2787,14 @@ var AudioEditor = (() => {
                                 return tapPx >= cl - 4 && tapPx <= cr + 4;
                             });
                             if (hitCut >= 0) {
+                                cancelAutoPreview();
                                 focusCut(hitCut);
                                 render();
                                 return;
                             }
                         }
                         cancelAutoPreview();
-                        state.cursor = tapFrame;
+                        state.cursor = Math.round(tapFrame);
                         send('seek');
                     }
                 }
@@ -2773,14 +2859,22 @@ var AudioEditor = (() => {
         // Playhead range input: seeks playhead without panning
         const playhead = document.getElementById('sl-playhead');
         if (playhead) {
+            const endPlayhead = e => {
+                if (activeHandleDrag && activeHandleDrag.kind === 'playhead' && activeHandleDrag.pointerId === e.pointerId) {
+                    activeHandleDrag = null;
+                    if (state.isOpen && !state.collapsed) reportPreferredSize();
+                }
+            };
             playhead.addEventListener('pointerdown', e => {
                 if (!state.isOpen || pinchState || wasPinchedThisGesture || wrapPointers.size >= 2) return;
                 activeHandleDrag = {
                     kind: 'playhead',
                     el: playhead,
                     pointerId: e.pointerId,
+                    pointerType: e.pointerType || '',
                     cursorBefore: state.cursor,
                     revision: gestureRevision,
+                    finish: endPlayhead,
                 };
             });
             playhead.addEventListener('input', e => {
@@ -2791,15 +2885,10 @@ var AudioEditor = (() => {
                 const px = parseFloat(e.target.value);
                 const map = buildTimelineMap();
                 cancelAutoPreview();
-                state.cursor = clamp(xToFrame(px, map, viewWorldX(map)), map.start, map.end);
+                state.cursor = Math.round(clamp(xToFrame(px, map, viewWorldX(map)), map.start, map.end));
                 send('seek');
                 render();
             });
-            const endPlayhead = e => {
-                if (activeHandleDrag && activeHandleDrag.kind === 'playhead' && activeHandleDrag.pointerId === e.pointerId) {
-                    activeHandleDrag = null;
-                }
-            };
             playhead.addEventListener('pointerup', endPlayhead);
             playhead.addEventListener('pointercancel', endPlayhead);
             playhead.addEventListener('lostpointercapture', endPlayhead);
@@ -2856,12 +2945,25 @@ var AudioEditor = (() => {
         // Buttons & controls
         bind('sl-action-play', 'click', () => {
             cancelAutoPreview();
-            state.playing = !state.playing;
-            if (state.playing) {
-                if (state.cursor < state.a || state.cursor >= state.b) state.cursor = state.a;
-                send('play');
+            if (activeHold) finishActiveHold({ commit: true, schedulePreview: false });
+            const nextPlaying = !state.playing;
+            if (nextPlaying) {
+                const a = Math.round(state.a);
+                const b = Math.round(state.b);
+                let cur = Math.round(state.cursor);
+                if (cur < a || cur >= b) {
+                    cur = a;
+                } else if (state.mode === 'result') {
+                    const cuts = normalizedCuts(a, b, state.cuts).map(c => c.map(Math.round));
+                    const kept = keptIntervals(a, b, cuts);
+                    if (kept.length > 0 && !kept.some(seg => seg[1] > cur)) cur = a;
+                }
+                state.cursor = cur;
+                if (!send('play')) return;
+                state.playing = true;
             } else {
-                send('pause');
+                if (!send('pause')) return;
+                state.playing = false;
             }
             render();
         });
@@ -2882,6 +2984,7 @@ var AudioEditor = (() => {
         bind('sl-action-fine-tune', 'click', () => {
             if (!editable()) return;
             closeSpeedMenu(false);
+            if (state.fineControlsOpen) finishActiveHold({ commit: true, schedulePreview: false });
             state.fineControlsOpen = !state.fineControlsOpen;
             if (!state.fineControlsOpen) closeTargetMenu(false);
             send('nudgeSettings', { fineControlsOpen: state.fineControlsOpen });
@@ -2952,11 +3055,13 @@ var AudioEditor = (() => {
             btn.addEventListener('pointerdown', e => {
                 if ((e.button !== undefined && e.button !== 0) || btn.disabled || !editable()) return;
                 e.preventDefault();
-                cancelActiveHold();
+                finishActiveHold({ commit: true, schedulePreview: false });
+                clearHandledHoldClick();
                 handledHoldClickBtn = btn;
                 let changed = applyStepDelta(delta);
                 if (changed && btn.disabled) {
                     persistStep();
+                    scheduleClearHandledHoldClick(btn);
                     return;
                 }
                 const hold = {
@@ -2966,6 +3071,7 @@ var AudioEditor = (() => {
                     changed,
                     delayTimer: null,
                     repeatTimer: null,
+                    commit: () => { if (hold.changed) persistStep(); },
                 };
                 activeHold = hold;
                 if (typeof btn.setPointerCapture === 'function') {
@@ -2976,37 +3082,35 @@ var AudioEditor = (() => {
                     hold.delayTimer = null;
                     hold.repeatTimer = setInterval(() => {
                         if (activeHold !== hold || !editable()) {
-                            const wasChanged = hold.changed;
-                            cancelActiveHold();
-                            if (wasChanged) persistStep();
+                            finishActiveHold({ commit: true, schedulePreview: false });
                             return;
                         }
                         if (applyStepDelta(delta)) {
                             hold.changed = true;
                             if (btn.disabled) {
-                                cancelActiveHold();
-                                persistStep();
+                                finishActiveHold({ commit: true, schedulePreview: false });
                             }
                         } else {
-                            const wasChanged = hold.changed;
-                            cancelActiveHold();
-                            if (wasChanged) persistStep();
+                            finishActiveHold({ commit: true, schedulePreview: false });
                         }
                     }, HOLD_REPEAT_MS);
                 }, HOLD_DELAY_MS);
             });
             const finishStep = e => {
                 if (!activeHold || activeHold.kind !== 'step' || activeHold.el !== btn || activeHold.pointerId !== e.pointerId) return;
-                const changed = activeHold.changed;
-                cancelActiveHold();
-                if (changed) persistStep();
+                finishActiveHold({ commit: true, schedulePreview: false });
+                if (e.type === 'pointercancel') {
+                    if (handledHoldClickBtn === btn) clearHandledHoldClick();
+                } else {
+                    scheduleClearHandledHoldClick(btn);
+                }
             };
             btn.addEventListener('pointerup', finishStep);
             btn.addEventListener('pointercancel', finishStep);
             btn.addEventListener('lostpointercapture', finishStep);
             btn.addEventListener('click', () => {
                 if (handledHoldClickBtn === btn) {
-                    handledHoldClickBtn = null;
+                    clearHandledHoldClick();
                     return;
                 }
                 if (btn.disabled || !editable()) return;
@@ -3017,7 +3121,7 @@ var AudioEditor = (() => {
         attachStepHold('sl-step-dec', -1);
         attachStepHold('sl-step-inc', 1);
 
-        function commitNudgeGesture(beforeSnapshot, targetKind, edge, moved) {
+        function commitNudgeGesture(beforeSnapshot, targetKind, edge, moved, allowAutoPreview = true) {
             if (!moved) {
                 render();
                 return;
@@ -3030,7 +3134,7 @@ var AudioEditor = (() => {
                     pushUndoSnapshot(beforeSnapshot);
                 }
                 render();
-                if (changed) scheduleAutoPreview('clip', edge, [state.a, state.b]);
+                if (changed && allowAutoPreview) scheduleAutoPreview('clip', edge, [state.a, state.b]);
                 return;
             }
             if (targetKind === 'cut') {
@@ -3041,10 +3145,11 @@ var AudioEditor = (() => {
                 const changed = snapshotEditChanged(beforeSnapshot);
                 if (changed) {
                     state.initialSequence = -1;
+                    invalidateSilence();
                     pushUndoSnapshot(beforeSnapshot);
                 }
                 render();
-                if (changed && state.activeCut >= 0 && state.cuts[state.activeCut]) {
+                if (changed && allowAutoPreview && state.activeCut >= 0 && state.cuts[state.activeCut]) {
                     scheduleAutoPreview('cut', edge, state.cuts[state.activeCut]);
                 }
                 return;
@@ -3055,7 +3160,7 @@ var AudioEditor = (() => {
             state.activeSuggestion = state.suggestions.findIndex(s => s[0] <= anchor && anchor <= s[1]);
             if (state.activeSuggestion < 0 && state.suggestions.length) state.activeSuggestion = 0;
             render();
-            if (state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
+            if (allowAutoPreview && state.activeSuggestion >= 0 && state.suggestions[state.activeSuggestion]) {
                 scheduleAutoPreview('suggestion', edge, state.suggestions[state.activeSuggestion]);
             }
         }
@@ -3066,10 +3171,11 @@ var AudioEditor = (() => {
             btn.addEventListener('pointerdown', e => {
                 if ((e.button !== undefined && e.button !== 0) || btn.disabled || !editable()) return;
                 e.preventDefault();
-                cancelActiveHold();
+                finishActiveHold({ commit: true, schedulePreview: false });
                 cancelAutoPreview();
                 closeTargetMenu(false);
                 closeSpeedMenu(false);
+                clearHandledHoldClick();
                 handledHoldClickBtn = btn;
                 const beforeSnapshot = captureEditSnapshot();
                 const target = activeNudgeTarget();
@@ -3079,17 +3185,19 @@ var AudioEditor = (() => {
                     pointerId: e.pointerId,
                     beforeSnapshot,
                     targetKind: target.kind,
+                    targetIndex: target.index,
                     edge,
                     moved: false,
                     delayTimer: null,
                     repeatTimer: null,
+                    commit: schedulePreview => commitNudgeGesture(hold.beforeSnapshot, hold.targetKind, hold.edge, hold.moved, schedulePreview),
                 };
                 activeHold = hold;
                 if (typeof btn.setPointerCapture === 'function') {
                     try { btn.setPointerCapture(e.pointerId); } catch (_) {}
                 }
                 const runStep = () => {
-                    const res = applyNudgeStep(edge, dir);
+                    const res = applyNudgeStep(edge, dir, { kind: hold.targetKind, index: hold.targetIndex });
                     if (res) {
                         if (!hold.moved && state.playing) {
                             state.playing = false;
@@ -3107,7 +3215,7 @@ var AudioEditor = (() => {
                     hold.delayTimer = null;
                     hold.repeatTimer = setInterval(() => {
                         if (activeHold !== hold || !editable()) {
-                            cancelActiveHold();
+                            finishActiveHold({ commit: true, schedulePreview: false });
                             return;
                         }
                         runStep();
@@ -3116,16 +3224,19 @@ var AudioEditor = (() => {
             });
             const finishNudge = e => {
                 if (!activeHold || activeHold.kind !== 'nudge' || activeHold.el !== btn || activeHold.pointerId !== e.pointerId) return;
-                const hold = activeHold;
-                cancelActiveHold();
-                commitNudgeGesture(hold.beforeSnapshot, hold.targetKind, hold.edge, hold.moved);
+                finishActiveHold({ commit: true, schedulePreview: e.type !== 'pointercancel' });
+                if (e.type === 'pointercancel') {
+                    if (handledHoldClickBtn === btn) clearHandledHoldClick();
+                } else {
+                    scheduleClearHandledHoldClick(btn);
+                }
             };
             btn.addEventListener('pointerup', finishNudge);
             btn.addEventListener('pointercancel', finishNudge);
             btn.addEventListener('lostpointercapture', finishNudge);
             btn.addEventListener('click', () => {
                 if (handledHoldClickBtn === btn) {
-                    handledHoldClickBtn = null;
+                    clearHandledHoldClick();
                     return;
                 }
                 if (btn.disabled || !editable()) return;
@@ -3139,9 +3250,32 @@ var AudioEditor = (() => {
                     state.playing = false;
                     send('pause');
                 }
-                commitNudgeGesture(beforeSnapshot, target.kind, edge, Boolean(res));
+                commitNudgeGesture(beforeSnapshot, target.kind, edge, Boolean(res), true);
             });
         }
+
+        const finishStaleInteraction = e => {
+            if (activeHandleDrag && activeHandleDrag.pointerId === e.pointerId && typeof activeHandleDrag.finish === 'function') {
+                activeHandleDrag.finish(e);
+            }
+            if (activeHold && activeHold.pointerId === e.pointerId) {
+                const btn = activeHold.el;
+                finishActiveHold({ commit: true, schedulePreview: e.type === 'pointerup' });
+                if (e.type === 'pointercancel') {
+                    if (handledHoldClickBtn === btn) clearHandledHoldClick();
+                } else {
+                    scheduleClearHandledHoldClick(btn);
+                }
+            }
+        };
+        window.addEventListener('pointerup', finishStaleInteraction);
+        window.addEventListener('pointercancel', finishStaleInteraction);
+        window.addEventListener('blur', () => {
+            finishActiveHold({ commit: true, schedulePreview: false });
+            if (activeHandleDrag && typeof activeHandleDrag.finish === 'function') {
+                activeHandleDrag.finish({ type: 'pointercancel', pointerId: activeHandleDrag.pointerId });
+            }
+        });
 
         bind('sl-action-cut', 'click', () => {
             closeSpeedMenu(false);
@@ -3209,6 +3343,7 @@ var AudioEditor = (() => {
             e.stopPropagation();
             const idx = parseInt(seamBtn.dataset.editCut, 10);
             if (!Number.isFinite(idx) || !state.cuts[idx]) return;
+            cancelAutoPreview();
             focusCut(idx);
             render();
         });
@@ -3341,7 +3476,7 @@ var AudioEditor = (() => {
         bind('sl-action-collapse', 'click', () => {
             closeSpeedMenu(false);
             closeTargetMenu(false);
-            cancelActiveHold();
+            finishActiveHold({ commit: true, schedulePreview: false });
             cancelAutoPreview();
             state.collapsed = true;
             send('collapse', { collapsed: true });
@@ -3370,14 +3505,14 @@ var AudioEditor = (() => {
         });
 
         bind('sl-action-without', 'click', () => {
-            cancelActiveHold();
+            finishActiveHold({ commit: true, schedulePreview: false });
             cancelAutoPreview();
             send('without');
         });
 
         bind('sl-action-add', 'click', () => {
             if (['exporting', 'opening'].includes(state.phase)) return;
-            cancelActiveHold();
+            finishActiveHold({ commit: true, schedulePreview: false });
             cancelAutoPreview();
             if (roundedOutputFrames() <= 0) {
                 showMessage(labelOf('audio_editor_empty_output', 'Selected range is empty. Adjust selection or cuts.'), true);
@@ -3534,6 +3669,7 @@ var AudioEditor = (() => {
         bind('sl-cuts', 'click', e => {
             const selectBtn = e.target.closest('[data-select-cut]');
             if (selectBtn) {
+                cancelAutoPreview();
                 focusCut(parseInt(selectBtn.dataset.selectCut, 10));
                 render();
                 return;
@@ -3553,6 +3689,7 @@ var AudioEditor = (() => {
 
     initListeners();
     window.addEventListener('resize', () => {
+        finishActiveHold({ commit: true, schedulePreview: false });
         closeSpeedMenu(false);
         closeTargetMenu(false);
         gestureRevision++;

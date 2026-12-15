@@ -24,8 +24,10 @@ import com.vpr.screenlate.overlay.web.LookupPage
 import java.io.File
 import java.util.UUID
 import kotlin.math.roundToInt
-import kotlinx.coroutines.Dispatchers
+import kotlin.math.roundToLong
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
@@ -367,7 +369,7 @@ class AudioEditorController(
                     put("audio_editor_fit_selection", context.getString(R.string.audio_editor_fit_selection))
                 }
 
-                val savedSettings = recordingSettings?.cachedSettingsOrNull ?: recordingSettings?.settings?.first()
+                val savedSettings = recordingSettings?.settings?.first()
                 val openPayload = buildJsonObject {
                     put("operation", session.id)
                     put("phase", "opening")
@@ -521,10 +523,12 @@ class AudioEditorController(
                 val step = command.nudgeStepMillis?.takeIf { it in RecordingSettings.NUDGE_STEP_OPTIONS }
                 if (open != null || step != null) {
                     val previousJob = session.nudgeSettings
-                    session.nudgeSettings = operation.scope.launch {
-                        previousJob?.join()
-                        if (open != null) recordingSettings?.setFineControlsOpen(open)
-                        if (step != null) recordingSettings?.setNudgeStepMillis(step)
+                    session.nudgeSettings = operation.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                        withContext(NonCancellable) {
+                            previousJob?.join()
+                            if (open != null) recordingSettings?.setFineControlsOpen(open)
+                            if (step != null) recordingSettings?.setNudgeStepMillis(step)
+                        }
                     }
                 }
                 return
@@ -542,22 +546,22 @@ class AudioEditorController(
             operation.pause(command.sequence)
             return
         }
-        if (command.selection.size != 2 || command.exclusions.any { it.size != 2 }) { rejectCommand(session); return }
+        if (command.selection.size != 2 || command.exclusions.any { it.size != 2 }) { rejectCommand(session, command); return }
         val edit = runCatching {
             AudioEdit(AudioRange(command.selection[0], command.selection[1]),
                 command.exclusions.map { AudioRange(it[0], it[1]) })
-        }.getOrNull() ?: run { rejectCommand(session); return }
-        val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session); return }
+        }.getOrNull() ?: run { rejectCommand(session, command); return }
+        val speed = PlaybackSpeeds.resolve(command.speed) ?: run { rejectCommand(session, command); return }
         val previewEnd = if (command.action == "play" && command.previewEnd != null) {
             val end = command.previewEnd
-            if (end !in edit.selection.start..edit.selection.endExclusive) { rejectCommand(session); return }
+            if (end !in edit.selection.start..edit.selection.endExclusive) { rejectCommand(session, command); return }
             end
         } else null
         val previewEdit = if (command.action == "play" && command.previewExclusions != null) {
-            if (command.previewExclusions.any { it.size != 2 }) { rejectCommand(session); return }
+            if (command.previewExclusions.any { it.size != 2 }) { rejectCommand(session, command); return }
             runCatching {
                 AudioEdit(edit.selection, command.previewExclusions.map { AudioRange(it[0], it[1]) })
-            }.getOrNull() ?: run { rejectCommand(session); return }
+            }.getOrNull() ?: run { rejectCommand(session, command); return }
         } else edit
         val restartForSpeed = command.action == "speed" && command.restartPreview && command.mode == "result"
         val usesExistingFrames = command.action in setOf("edit", "play", "seek", "save", "speed", "silenceSettings")
@@ -645,15 +649,20 @@ class AudioEditorController(
                 }
             }
             "silenceSettings" -> {
-                val minSilenceMillis = (command.minPauseSeconds * 1000).toLong()
-                if (command.minPauseSeconds.isFinite() &&
-                    minSilenceMillis in RecordingSettings.MIN_SILENCE_RANGE &&
-                    command.edgeMarginMillis.toLong() in RecordingSettings.SILENCE_MARGIN_RANGE
-                ) {
-                    session.silenceSettings?.cancel()
-                    session.silenceSettings = operation.scope.launch {
-                        recordingSettings?.setMinSilenceMillis((command.minPauseSeconds * 1000).toLong())
-                        recordingSettings?.setSilenceMarginMillis(command.edgeMarginMillis.toLong())
+                if (command.minPauseSeconds.isFinite()) {
+                    val minSilenceMillis = (command.minPauseSeconds * 1000.0).roundToLong()
+                    val edgeMarginMillis = command.edgeMarginMillis.toLong()
+                    if (minSilenceMillis in RecordingSettings.MIN_SILENCE_RANGE &&
+                        edgeMarginMillis in RecordingSettings.SILENCE_MARGIN_RANGE
+                    ) {
+                        val previousJob = session.silenceSettings
+                        session.silenceSettings = operation.scope.launch(start = CoroutineStart.UNDISPATCHED) {
+                            withContext(NonCancellable) {
+                                previousJob?.join()
+                                recordingSettings?.setMinSilenceMillis(minSilenceMillis)
+                                recordingSettings?.setSilenceMarginMillis(edgeMarginMillis)
+                            }
+                        }
                     }
                 }
             }
@@ -759,8 +768,12 @@ class AudioEditorController(
         fun message(body: kotlinx.serialization.json.JsonObjectBuilder.() -> Unit) {
             if (request.isCurrent) send(session) { put("previewSequence", request.sequence); body() }
         }
+        var terminalSent = false
         fun finished() {
-            if (session.operation.previewFinished(request)) message { put("playing", false) }
+            if (!terminalSent && session.operation.previewFinished(request)) {
+                terminalSent = true
+                message { put("playing", false) }
+            }
         }
         fun failed() {
             if (request.isCurrent) {
@@ -782,15 +795,23 @@ class AudioEditorController(
                         Log.w("AudioEditorController", "Audio preview failed: $failure")
                         failed()
                     }, contextId = session.contextId, speed = request.speed, canStart = { request.isCurrent }, endFrame = request.endFrame)
-                message { put("playing", sentenceRecorder.isPreviewPlaying) }
+                if (sentenceRecorder.isPreviewPlaying) {
+                    message { put("playing", true) }
+                } else {
+                    finished()
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) { failed() }
     }
 
-    private fun rejectCommand(session: Session) = send(session) {
+    private fun rejectCommand(session: Session, command: AudioEditorCommand? = null) = send(session) {
         put("phase", session.operation.phase.name.lowercase())
+        if (command != null && command.action in setOf("play", "seek", "edit", "speed")) {
+            put("previewSequence", command.sequence)
+            put("playing", sentenceRecorder.isPreviewPlaying)
+        }
         put("error", context.getString(R.string.audio_editor_export_failed))
     }
 

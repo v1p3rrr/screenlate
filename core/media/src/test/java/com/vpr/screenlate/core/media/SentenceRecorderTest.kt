@@ -899,4 +899,81 @@ class SentenceRecorderTest {
         SentenceRecorder.cleanupOrphanedStorage(root)
         assertThat(orphanWhileActive.exists()).isFalse()
     }
+
+    @Test
+    fun pauseAfterNaturalCompletionDoesNotFireSpuriousOnStopped() = runBlocking {
+        val playback = PlaybackCoordinator()
+        val completed = CountDownLatch(1)
+        val stopped = AtomicBoolean(false)
+        val recorder = SentenceRecorder(
+            temporary.newFolder(),
+            RecordingSettingsRepository(MemoryDataStore()),
+            playback = playback,
+            previewSinkFactory = {
+                object : AudioSink {
+                    private var written = 0L
+                    override val playedFrames: Long get() = written
+                    override fun write(buffer: ByteArray, offset: Int, size: Int): Int {
+                        written += size / 2
+                        return size
+                    }
+                    override fun awaitProgress(timeoutMillis: Long) = Unit
+                    override fun finishInput() = true
+                    override fun play() = Unit
+                    override fun pause() = Unit
+                    override fun stop() = Unit
+                    override fun flush() = Unit
+                    override fun close() = Unit
+                }
+            },
+        )
+        val source = FakeAudioSource(sampleRate = 48000, blockFrames = 480)
+        try {
+            recorder.start(source)
+            source.emitFrames(480)
+            withTimeout(3000) {
+                while (true) {
+                    val snapshot = recorder.snapshot(AudioRange(0, 480))
+                    if (snapshot != null) { snapshot.close(); break }
+                    delay(1)
+                }
+            }
+            recorder.startPreview(
+                AudioEdit(AudioRange(0, 480)),
+                onComplete = { completed.countDown() },
+                onStopped = { stopped.set(true) },
+            )
+            assertThat(completed.await(3, TimeUnit.SECONDS)).isTrue()
+            recorder.pausePreview()
+            recorder.stopPreview()
+            assertThat(stopped.get()).isFalse()
+        } finally {
+            recorder.close()
+        }
+    }
+
+    @Test
+    fun startPreviewWithMissingContextDoesNotFireOnStoppedLater() = runBlocking {
+        val errors = mutableListOf<PreviewFailure>()
+        val stopped = AtomicBoolean(false)
+        val recorder = SentenceRecorder(
+            temporary.newFolder(),
+            RecordingSettingsRepository(MemoryDataStore()),
+        )
+        try {
+            val missing = AudioContextId(UUID.randomUUID(), 1L)
+            recorder.startPreview(
+                AudioEdit(AudioRange(0, 100)),
+                contextId = missing,
+                onError = { errors += it },
+                onStopped = { stopped.set(true) },
+            )
+            assertThat(errors).containsExactly(PreviewFailure.SOURCE_UNAVAILABLE)
+            recorder.pausePreview()
+            recorder.stopPreview()
+            assertThat(stopped.get()).isFalse()
+        } finally {
+            recorder.close()
+        }
+    }
 }

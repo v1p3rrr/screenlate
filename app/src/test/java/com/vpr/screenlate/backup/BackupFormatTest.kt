@@ -338,4 +338,22 @@ class BackupFormatTest {
         assertThat(BackupPreferences.eInk(on)).isTrue()
         assertThat(BackupPreferences.eInk(emptyMap())).isFalse()
     }
+
+    @Test
+    fun `sentence editor fine controls and nudge step round-trip in audio backup while onboarding guide stays out`() {
+        assertThat(BackupPreferences.sectionOf("sentence_audio_fine_controls_open")).isEqualTo(BackupSection.AUDIO)
+        assertThat(BackupPreferences.sectionOf("sentence_audio_nudge_step_millis")).isEqualTo(BackupSection.AUDIO)
+        assertThat(BackupPreferences.sectionOf("onboarding_sentence_audio_seen")).isNull()
+
+        val prefs = mutablePreferencesOf(
+            booleanPreferencesKey("sentence_audio_fine_controls_open") to true,
+            longPreferencesKey("sentence_audio_nudge_step_millis") to 200L,
+            booleanPreferencesKey("onboarding_sentence_audio_seen") to true,
+        )
+        val decoded = BackupPreferences.decode(BackupPreferences.encode(prefs, setOf(BackupSection.AUDIO)))
+        assertThat(decoded).containsExactly(
+            booleanPreferencesKey("sentence_audio_fine_controls_open"), true,
+            longPreferencesKey("sentence_audio_nudge_step_millis"), 200L,
+        )
+    }
 }

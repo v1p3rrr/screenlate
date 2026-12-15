@@ -364,7 +364,7 @@ class SentenceRecorder internal constructor(
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (e: Exception) {
-            Log.w(TAG, "Waveform computation failed", e)
+            Log.w(TAG, "Waveform computation failed: ${e.redacted()}")
             null
         }
     }
@@ -396,7 +396,7 @@ class SentenceRecorder internal constructor(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (e: Exception) {
-                    Log.w(TAG, "Silence search failed", e)
+                    Log.w(TAG, "Silence search failed: ${e.redacted()}")
                     emptyList()
                 }
             }
@@ -468,27 +468,30 @@ class SentenceRecorder internal constructor(
                 withContext(NonCancellable + Dispatchers.IO) {
                     caller.ensureActive()
                     if (!lease.isCurrent || !canStart()) return@withContext
-                    previewLease = lease
-                    previewStopped = {
-                        previewCallbackExecutor.execute {
-                            if (previewRequest.get() == request) runCatching { onStopped?.invoke() }
-                        }
-                    }
-                    installed = true
                     val session = if (contextId == null) coordinator else contextSession(contextId)
                     if (contextId != null && session?.view(contextId) == null) {
-                        lease.close()
                         previewCallbackExecutor.execute {
-                            if (previewRequest.get() == request) onError?.invoke(PreviewFailure.SOURCE_UNAVAILABLE)
+                            if (previewRequest.get() == request) runCatching { onError?.invoke(PreviewFailure.SOURCE_UNAVAILABLE) }
                         }
                         return@withContext
                     }
+                    val deliveredTerminal = AtomicBoolean(false)
+                    previewLease = lease
+                    previewStopped = {
+                        previewCallbackExecutor.execute {
+                            if (previewRequest.get() == request && deliveredTerminal.compareAndSet(false, true)) {
+                                runCatching { onStopped?.invoke() }
+                            }
+                        }
+                    }
+                    installed = true
                     val sampleRate = session?.sampleRate ?: DEFAULT_SAMPLE_RATE
                     if (previewPlayer != null && (previewSession !== session || previewSampleRate != sampleRate)) {
                         previewPlayer?.close()
                         if (previewPlayer?.isReleased == false) {
+                            previewStopped = null
                             previewCallbackExecutor.execute {
-                                if (lease.isCurrent && previewRequest.get() == request) {
+                                if (lease.isCurrent && previewRequest.get() == request && deliveredTerminal.compareAndSet(false, true)) {
                                     runCatching { onError?.invoke(PreviewFailure.OUTPUT_BUSY) }
                                 }
                             }
@@ -506,9 +509,14 @@ class SentenceRecorder internal constructor(
                         normalize = shouldNormalize,
                         speed = speed,
                         onProgress = { if (lease.isCurrent) onProgress?.invoke(it) },
-                        onComplete = { if (lease.isCurrent) { lease.close(); onComplete?.invoke() } },
+                        onComplete = {
+                            if (lease.isCurrent && deliveredTerminal.compareAndSet(false, true)) {
+                                lease.close()
+                                onComplete?.invoke()
+                            }
+                        },
                         onError = {
-                            if (lease.isCurrent) {
+                            if (lease.isCurrent && deliveredTerminal.compareAndSet(false, true)) {
                                 if (it != PreviewFailure.OUTPUT_BUSY) lease.close()
                                 onError?.invoke(it)
                             }
@@ -556,10 +564,9 @@ class SentenceRecorder internal constructor(
         normalize: Boolean? = null,
         speed: Float? = null,
     ) = previewCommands.withLock {
-        val shouldNormalize = resolveNormalize(normalize)
         withContext(Dispatchers.IO) {
             if (previewPlayer?.isPlaying == true && previewLease?.isCurrent != true) return@withContext
-            previewPlayer?.seek(frame, edit, mode, shouldNormalize, speed)
+            previewPlayer?.seek(frame, edit, mode, normalize, speed)
             Unit
         }
     }
@@ -621,7 +628,7 @@ class SentenceRecorder internal constructor(
                 outputFile.delete()
                 throw cancelled
             } catch (e: Exception) {
-                Log.w(TAG, "Export failed", e)
+                Log.w(TAG, "Export failed: ${e.redacted()}")
                 outputFile.delete()
                 null
             }

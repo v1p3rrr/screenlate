@@ -16,13 +16,16 @@ class SentenceAudioStaging internal constructor(
     private val delete: (File) -> Boolean = { it.delete() },
 ) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this(AnkiDroid.mediaDirectory(context))
+    constructor(@ApplicationContext context: Context) : this(AnkiDroid.mediaDirectoryPath(context))
 
     private var cleaned = false
 
     @Synchronized
     fun create(): File {
         synchronized(cleanupLock) {
+            if (!directory.isDirectory && !directory.mkdirs() && !directory.isDirectory) {
+                throw IOException("Cannot create sentence audio staging")
+            }
             runCatching { directory.canonicalPath }.getOrNull()?.let(activeDirectories::add)
             if (!cleaned) {
                 sweep(directory, delete)
@@ -39,7 +42,7 @@ class SentenceAudioStaging internal constructor(
         private val activeDirectories = ConcurrentHashMap.newKeySet<String>()
 
         fun cleanupOrphansOnStartup(context: Context) {
-            cleanupOrphansOnStartup(AnkiDroid.mediaDirectory(context))
+            cleanupOrphansOnStartup(AnkiDroid.mediaDirectoryPath(context))
         }
 
         internal fun cleanupOrphansOnStartup(directory: File) {

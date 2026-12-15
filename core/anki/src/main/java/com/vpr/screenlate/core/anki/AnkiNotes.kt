@@ -372,13 +372,17 @@ class AnkiNotes @Inject constructor(
             val output = if (targetNote != null) {
                 names.mapIndexed { index, name ->
                     val template = settings.fields[name].orEmpty()
-                    // Without audio update: preserve existing sentence-audio field(s) rather than writing an empty Replace value.
-                    if (request.sentenceAudio !is SentenceAudioAttachment.Attached && FieldTemplate.SENTENCE_AUDIO in FieldTemplate.markersIn(template)) {
+                    val existingValue = targetNote.fields.getOrElse(index) { "" }
+                    // Without audio update: preserve existing non-empty sentence-audio field(s) rather than writing an empty Replace value.
+                    if (request.sentenceAudio !is SentenceAudioAttachment.Attached &&
+                        FieldTemplate.SENTENCE_AUDIO in FieldTemplate.markersIn(template) &&
+                        existingValue.isNotEmpty()
+                    ) {
                         keptSentenceFields = true
-                        targetNote.fields.getOrElse(index) { "" }
+                        existingValue
                     } else {
                         val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
-                        mode.apply(targetNote.fields.getOrElse(index) { "" }, fields[index])
+                        mode.apply(existingValue, fields[index])
                     }
                 }
             } else {

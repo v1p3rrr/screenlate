@@ -80,7 +80,7 @@
                     <div id="sl-cut-handles" class="sl-cut-handles"></div>
                     <input id="sl-playhead" class="sl-playhead" type="range" step="0.01" aria-label="Playhead position">
                 </div>
-                <div class="sl-time-labels" aria-label="Visible area bounds relative to scan">
+                <div class="sl-time-labels" role="group" aria-label="Visible area bounds relative to scan">
                     <span id="sl-left-time">−0:20</span>
                     <span class="sl-marker-caption" id="sl-from-scan">From scan</span>
                     <span id="sl-right-time">+0:34</span>
@@ -147,7 +147,7 @@
                             <svg class="sl-speed-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><polyline points="6 9 12 15 18 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                         </button>
                     </div>
-                    <div id="sl-cuts" class="sl-cuts" aria-label="Excluded intervals"></div>
+                    <div id="sl-cuts" class="sl-cuts" role="group" aria-label="Excluded intervals"></div>
                     <div id="sl-suggestions" class="sl-suggestions" hidden>
                         <span id="sl-suggestion-label">Found 2 pauses</span>
                         <button type="button" class="sl-link" id="sl-action-accept-silence">Apply</button>
@@ -165,7 +165,7 @@
                 <svg id="sl-play-icon" viewBox="0 0 24 24" width="18" height="18"><polygon points="5 3 19 12 5 21 5 3" fill="currentColor"/></svg>
                 <span id="sl-play-label">Listen</span>
             </button>
-            <div class="sl-segments" aria-label="Listening mode">
+            <div class="sl-segments" role="group" aria-label="Listening mode">
                 <button type="button" id="sl-mode-result" aria-pressed="true">Result</button>
                 <button type="button" id="sl-mode-original" aria-pressed="false">Original</button>
             </div>
@@ -193,7 +193,7 @@
         <div id="sl-speed-menu" class="sl-speed-menu" role="listbox" aria-label="Playback speed" hidden></div>
         <div id="sl-target-backdrop" class="sl-speed-backdrop" hidden></div>
         <div id="sl-target-menu" class="sl-speed-menu sl-target-menu" role="listbox" aria-label="Boundaries to adjust" hidden></div>
-        <div class="sl-toast" hidden></div>
+        <div class="sl-toast" role="status" aria-live="polite" hidden></div>
         <footer class="sl-editor-footer">
             <button type="button" class="sl-button sl-text" id="sl-action-cancel">Cancel</button>
             <button type="button" class="sl-button sl-outlined" id="sl-action-without">Without audio</button>

@@ -86,7 +86,7 @@ internal class ScanAudioTimeline(private val clock: PcmClock, limits: RecordingL
             ctx.shownEnd = availableEnd(ctx, committedEnd, nowMillis)
             ctx.revision = 1
         }
-        return view(ctx, committedEnd, nowMillis).copy(source = AudioRange(ctx.startFrame, ctx.shownEnd))
+        return view(ctx, committedEnd, nowMillis)
     }
 
     fun openEditor(id: AudioContextId, committedEnd: Long, nowMillis: Long, capacityAvailable: Boolean = true): AudioTimelineView? {

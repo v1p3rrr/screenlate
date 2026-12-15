@@ -51,15 +51,23 @@ object NotificationAccess {
             context.startActivity(intent)
             true
         } catch (_: ActivityNotFoundException) {
-            val fallback = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
-                if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            try {
-                context.startActivity(fallback)
-                true
-            } catch (_: ActivityNotFoundException) {
-                false
-            }
+            openFallbackSettings(context)
+        } catch (_: SecurityException) {
+            openFallbackSettings(context)
+        }
+    }
+
+    private fun openFallbackSettings(context: Context): Boolean {
+        val fallback = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS).apply {
+            if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        return try {
+            context.startActivity(fallback)
+            true
+        } catch (_: ActivityNotFoundException) {
+            false
+        } catch (_: SecurityException) {
+            false
         }
     }
 }

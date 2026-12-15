@@ -7,7 +7,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -28,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.roundToLong
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.media.RecordingLimits
@@ -219,7 +222,10 @@ private fun SilenceParamsDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.sentence_recording_silence_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 OutlinedTextField(
                     value = minSecText,
                     onValueChange = { minSecText = it },
@@ -239,10 +245,10 @@ private fun SilenceParamsDialog(
         confirmButton = {
             TextButton(
                 onClick = {
-                    val minSec = minSecText.toFloatOrNull() ?: (minSilenceMillis / 1000f)
+                    val minSec = minSecText.toDoubleOrNull()?.takeIf { it.isFinite() } ?: (minSilenceMillis / 1000.0)
                     val edgeMs = edgeMsText.toLongOrNull() ?: edgeMarginMillis
                     onSave(
-                        (minSec * 1000).toLong().coerceIn(RecordingSettings.MIN_SILENCE_RANGE),
+                        (minSec * 1000.0).roundToLong().coerceIn(RecordingSettings.MIN_SILENCE_RANGE),
                         edgeMs.coerceIn(RecordingSettings.SILENCE_MARGIN_RANGE),
                     )
                 },

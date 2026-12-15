@@ -835,7 +835,9 @@ class OverlayController(
                 recordingSettings?.setRecordingEnabled(sentenceRecorder.isRecording)
                 if (sentenceRecorder.isRecording && recordingSettings?.claimFirstRecordingGuide() == true) {
                     val opened = OverlayIntents.openSentenceAudioGuide(service)
-                    if (!opened) {
+                    if (opened) {
+                        if (state != State.DOCKED) dock(resumeVideo = false)
+                    } else {
                         withContext(NonCancellable) { recordingSettings.releaseFirstRecordingGuide() }
                     }
                 }
@@ -1256,7 +1258,8 @@ class OverlayController(
                     })
                 }
                 if (hasField == false) {
-                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup), trailing = guideAction) {
+                    val setupTrailing = if (sentenceRecorder.isRecording) null else guideAction
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_menu_recording_setup), trailing = setupTrailing) {
                         openSentenceAudioSetup(recordingLanguage)
                     })
                 }
@@ -1676,9 +1679,12 @@ class OverlayController(
 
     /** No screenshot and no recognition: only the app's own text, for weak devices and e-ink readers. */
     private suspend fun readAppTextOnly(generation: Long, flashLines: Boolean, fromDock: Boolean) {
-        reserveScanAudio(generation)
+        val reservedId = reserveScanAudio(generation)
         val page = screenReads.readAppText(generation)
-        if (!screenReads.isOpen(generation)) return
+        if (!screenReads.isOpen(generation)) {
+            if (reservedId != null && currentScanAudioContextId == reservedId) releaseCurrentScanAudioContext()
+            return
+        }
         bubbleView.loading = false
         if (page == null || page.paragraphs.isEmpty()) {
             releaseCurrentScanAudioContext()
@@ -1689,10 +1695,13 @@ class OverlayController(
         onPage(page = page, final = true, lensError = null, flashLines = flashLines)
     }
 
-    private suspend fun reserveScanAudio(generation: Long) {
+    private suspend fun reserveScanAudio(generation: Long): AudioContextId? {
         if (screenReads.isOpen(generation) && sentenceRecorder?.isRecording == true) {
-            currentScanAudioContextId = sentenceRecorder.acquireScan(SystemClock.elapsedRealtime())
+            return sentenceRecorder.acquireScan(SystemClock.elapsedRealtime()).also {
+                currentScanAudioContextId = it
+            }
         }
+        return null
     }
 
     private fun ocrOptions() = OcrOptions(effectiveOcrEngines, deferWholeImage = settings.ocrSaving)

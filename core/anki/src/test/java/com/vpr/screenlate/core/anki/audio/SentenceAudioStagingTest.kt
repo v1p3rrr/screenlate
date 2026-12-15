@@ -42,4 +42,21 @@ class SentenceAudioStagingTest {
         restarted.create().delete()
         assertThat(old.exists()).isFalse()
     }
+
+    @Test
+    fun createRecreatesEvictedStagingDirectory() {
+        val directory = File(temporary.newFolder(), "anki-media")
+        val staging = SentenceAudioStaging(directory)
+        assertThat(directory.exists()).isFalse()
+
+        val first = staging.create()
+        assertThat(first.exists()).isTrue()
+        first.delete()
+        assertThat(directory.delete()).isTrue()
+        assertThat(directory.exists()).isFalse()
+
+        val afterEviction = staging.create()
+        assertThat(afterEviction.exists()).isTrue()
+        afterEviction.delete()
+    }
 }
