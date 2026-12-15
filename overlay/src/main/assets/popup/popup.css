@@ -79,6 +79,8 @@
 }
 
 :root[data-theme="dark"] {
+    --other-deck-bg: rgba(166, 220, 180, 0.10);
+    --other-deck-fg: #7eb08b;
     --bg: #1f1d24;
     --fg: #ece8f2;
     --muted: #a59eb0;
@@ -114,6 +116,8 @@
 }
 
 :root[data-theme="eink"] {
+    --other-deck-bg: #f0f0f0;
+    --other-deck-fg: #000000;
     --bg: #ffffff;
     --fg: #000000;
     --muted: #333333;
@@ -508,7 +512,12 @@ a {
 }
 
 .action-add.unavailable,
-:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]) {
+.action-add[data-state="duplicate_other_deck"] {
+    color: var(--other-deck-fg, #4b7a57);
+    background: var(--other-deck-bg, rgba(30, 107, 53, 0.08));
+}
+
+:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_other_deck"]) {
     color: var(--muted);
     opacity: 0.5;
 }

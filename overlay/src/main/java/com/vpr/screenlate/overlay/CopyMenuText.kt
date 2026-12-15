@@ -17,10 +17,4 @@ internal object CopyMenuText {
         }
         return source.paragraphText(position).first.trim()
     }
-
-    /** Every recognized paragraph, one per line. */
-    fun all(layout: TextLayout, separator: String): String = layout.paragraphs
-        .map { characters -> characters.joinToString("") { it.text }.trim() }
-        .filter { it.isNotEmpty() }
-        .joinToString(separator)
 }

@@ -103,6 +103,8 @@ object PageState {
         "copyTranslation" to context.getString(R.string.overlay_copy_translation),
         "openNote" to context.getString(R.string.overlay_open_note),
         "openInAnki" to context.getString(R.string.overlay_open_in_anki),
+        "openInOtherDeck" to context.getString(R.string.overlay_open_in_other_deck),
+        "addNoteOtherDeck" to context.getString(R.string.overlay_add_note_other_deck),
         "openApp" to context.getString(R.string.overlay_open_app),
         "addAnyway" to context.getString(R.string.overlay_add_anyway),
         "addAnywayWithPicture" to context.getString(R.string.overlay_add_anyway_picture),

@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">Tap to rescan</string>
     <string name="tips_bubble_tap_body">Tap the floating bubble to scan the current screen again. Recognized lines flash briefly.</string>
     <string name="tips_bubble_double_tap_title">Double tap to switch aim</string>
-    <string name="tips_bubble_double_tap_body">Double tap the floating bubble to switch the aim point between above the finger and the bubble center.</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">Hold for menu</string>
-    <string name="tips_bubble_hold_body">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim or all recognized text, or open Screenlate.</string>
+    <string name="tips_bubble_hold_body">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim, select recognized text, or open Screenlate.</string>
     <string name="tips_bubble_hide_title">Quick Settings tile &amp; hiding</string>
     <string name="tips_bubble_hide_body">Add the Screenlate tile to Android Quick Settings to show or hide the bubble (hold the tile to open the app). The bubble can also hide automatically in selected apps.</string>
     <string name="tips_popup_anki_hold_title">Hold ➕ / 📖 (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Look up selected text via Android\'s selection menu (“Look up in Screenlate”), or share any image to Screenlate to scan and crop it on the Camera tab.</string>
     <string name="tips_more_recognition_title">Text recognition</string>
     <string name="tips_more_recognition_body">If small text, busy screens, or e-ink readers recognize poorly, check Text recognition settings for engines, OCR boost, and app text modes.</string>
-    <string name="tips_bubble_hold_body_audio">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim or all recognized text, start or stop sentence audio recording, or open Screenlate.</string>
+    <string name="tips_bubble_hold_body_audio">Hold the bubble to switch among up to 3 starred languages, copy the paragraph under the aim, select recognized text, start or stop sentence audio recording, or open Screenlate.</string>
     <string name="tips_popup_anki_hold_body_audio">Depending on Anki settings (where you can change the default add behavior), adds a note with a cropped screenshot, sentence audio, or without attachments. On an existing note (📖), opens options to view, update, or add anyway.</string>
     <string name="tips_more_sentence_audio_body">Off by default. Captures device playback into a rolling buffer with an in-popup waveform trim and cut editor for {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Sentence audio recording</string>

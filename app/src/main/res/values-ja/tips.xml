@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">タップで再スキャン</string>
     <string name="tips_bubble_tap_body">浮いているバブルをタップすると現在の画面を再スキャンします。認識された行が一瞬光ります。</string>
     <string name="tips_bubble_double_tap_title">ダブルタップで照準切替</string>
-    <string name="tips_bubble_double_tap_body">浮いているバブルをダブルタップすると、照準位置を「指の上」と「バブル中央」で切り替えます。</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">長押しでメニュー</string>
-    <string name="tips_bubble_hold_body">バブルを長押しすると、お気に入り言語（最大 3 つ）の切替、照準下の段落または全文のコピー、Screenlate を開くメニューが出ます。</string>
+    <string name="tips_bubble_hold_body">バブルを長押しすると、お気に入り言語（最大 3 つ）の切替、照準下の段落のコピー、認識したテキストの選択、Screenlate を開くメニューが出ます。</string>
     <string name="tips_bubble_hide_title">クイック設定タイルと非表示</string>
     <string name="tips_bubble_hide_body">Android のクイック設定に Screenlate タイルを追加するとバブルを表示/非表示できます（長押しでアプリを開く）。指定したアプリで自動非表示にもできます。</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 を長押し（Anki）</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Android の選択メニュー（「Screenlate で検索」）で選択テキストを検索したり、画像を Screenlate に共有してカメラタブで認識・切り抜きできます。</string>
     <string name="tips_more_recognition_title">文字認識</string>
     <string name="tips_more_recognition_body">小さい文字や背景が複雑な画面、電子ペーパー端末で認識しにくい場合は、文字認識設定でエンジン、文字強調、アプリテキストモードを確認してください。</string>
-    <string name="tips_bubble_hold_body_audio">バブルを長押しすると、お気に入り言語（最大 3 つ）の切替、照準下の段落または全文のコピー、文音声の録音開始/停止、Screenlate を開くメニューが出ます。</string>
+    <string name="tips_bubble_hold_body_audio">バブルを長押しすると、お気に入り言語（最大 3 つ）の切替、照準下の段落のコピー、認識したテキストの選択、文音声の録音開始/停止、Screenlate を開くメニューが出ます。</string>
     <string name="tips_popup_anki_hold_body_audio">Anki 設定（既定の動作を変更可能）に応じて、トリミングしたスクリーンショットや文音声の添付有無を選んで追加できます。既存ノート（📖）では表示・更新・強制追加を選べます。</string>
     <string name="tips_more_sentence_audio_body">初期設定ではオフです。端末の再生音声をバッファに録音し、ポップアップ内の波形エディタで編集して {sentence-audio} に添付できます。</string>
     <string name="tips_more_sentence_audio_title">文音声の録音</string>

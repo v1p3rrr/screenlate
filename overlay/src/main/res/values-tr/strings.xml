@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Fonetik yazım kaynağı</string>
     <string name="overlay_show_all">Tümünü göster</string>
     <string name="overlay_copy_paragraph">Paragrafı kopyala</string>
-    <string name="overlay_copy_all">Tanınan tüm metni kopyala</string>
+    <string name="overlay_open_in_other_deck">Başka destede aç</string>
+    <string name="overlay_add_note_other_deck">Başka destede kopyası var — geçerli desteye ekle</string>
+    <string name="overlay_select_text">Metni seç</string>
+    <string name="overlay_selection_select_all">Tümünü seç</string>
+    <string name="overlay_selection_share">Paylaş</string>
+    <string name="overlay_selection_hint">Metni seçmek için dokun veya sürükle</string>
     <string name="overlay_menu_open_app">Screenlate’i aç</string>
     <string name="overlay_copied">Kopyalandı</string>
     <string name="overlay_keep_alive_channel">Hizmet çalışıyor</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Bitişi sona al</string>
     <string name="audio_editor_seconds_short">%1$s sn</string>
     <string name="audio_editor_fit_selection">Seçime odaklan</string>
+    <string name="flag_region_es_ct">Katalonya</string>
+    <string name="flag_region_es_ga">Galiçya</string>
+    <string name="flag_region_gb_wls">Galler</string>
+    <string name="flag_region_gb_sct">İskoçya</string>
+    <string name="flag_region_ru_ta">Tataristan</string>
+    <string name="flag_region_ru_ba">Başkurdistan</string>
 </resources>

@@ -16,6 +16,8 @@ const labels = {
     saveAsDefault: 'Save as default',
     openNote: 'Open note',
     openInAnki: 'Open in AnkiDroid',
+    openInOtherDeck: 'Open in another deck',
+    addNoteOtherDeck: 'Duplicate in another deck',
     openApp: 'Open settings',
     noResults: 'Nothing',
     addAnyway: 'Add anyway',
@@ -287,6 +289,30 @@ test('a pushed view keeps waiting until the first one gets its final text', () =
     Popup.update(state({ pending: false, noteWait: false }));
     tap(content.querySelector('.action-add'));
     assert.equal(lastBridgeCall()[0], 'onAddNote');
+});
+
+test('cross-deck duplicates mark the add button and open the other deck from the hold menu', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ markers: ['screenshot'] });
+    Popup.render(state());
+    Popup.setNoteStates({ 0: 'duplicate_other_deck' });
+    const button = content.querySelector('.action-add');
+    assert.equal(button.dataset.icon, 'openOtherDeckAdd');
+    assert.equal(button.querySelectorAll('path[stroke-dasharray]').length, 1);
+    assert.equal(button.querySelectorAll('path').length, 2);
+    assert.equal(button.getAttribute('aria-label'), 'Duplicate in another deck');
+    tap(button);
+    assert.equal(lastBridgeCall()[0], 'onAddNote');
+    assert.equal(lastBridgeCall()[1], 0);
+    assert.equal(lastBridgeCall()[4], false);
+    Popup.setNoteStates({ 0: 'duplicate_other_deck' });
+    hold(button);
+    const menu = page.document.querySelector('.menu.add-menu');
+    assert.equal(menu.querySelector('.add-menu-primary .menu-label').textContent, 'Add');
+    const open = [...menu.querySelectorAll('.menu-item')].find(item => item.textContent === 'Open in another deck');
+    assert.ok(open);
+    open.click();
+    assert.deepEqual(lastBridgeCall(), ['onOpenNote', 0]);
 });
 
 test('added notes show the open button', () => {

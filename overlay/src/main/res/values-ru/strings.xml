@@ -88,7 +88,12 @@
     <string name="overlay_transcription_dictionaries">Транскрипция из словарей</string>
     <string name="overlay_show_all">Показать все</string>
     <string name="overlay_copy_paragraph">Копировать абзац</string>
-    <string name="overlay_copy_all">Копировать весь распознанный текст</string>
+    <string name="overlay_open_in_other_deck">Открыть в другой колоде</string>
+    <string name="overlay_add_note_other_deck">Дубликат в другой колоде — добавить в текущую</string>
+    <string name="overlay_select_text">Выделить текст</string>
+    <string name="overlay_selection_select_all">Выделить всё</string>
+    <string name="overlay_selection_share">Поделиться</string>
+    <string name="overlay_selection_hint">Нажмите или проведите по тексту</string>
     <string name="overlay_menu_open_app">Открыть Screenlate</string>
     <string name="overlay_copied">Скопировано</string>
     <string name="overlay_keep_alive_channel">Служба работает</string>
@@ -245,4 +250,10 @@
     <string name="audio_editor_nudge_end_later">Сдвинуть конец позже</string>
     <string name="audio_editor_seconds_short">%1$s с</string>
     <string name="audio_editor_fit_selection">Фокус на фрагменте</string>
+    <string name="flag_region_es_ct">Каталония</string>
+    <string name="flag_region_es_ga">Галисия</string>
+    <string name="flag_region_gb_wls">Уэльс</string>
+    <string name="flag_region_gb_sct">Шотландия</string>
+    <string name="flag_region_ru_ta">Татарстан</string>
+    <string name="flag_region_ru_ba">Башкортостан</string>
 </resources>

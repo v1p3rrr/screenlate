@@ -11,7 +11,7 @@ class SettingsKeysTest {
 
     private val sections = mapOf(
         SettingsSection.BUBBLE to listOf(
-            "overlay_bubble_visible", "overlay_dock_side", "overlay_dock_y", "overlay_aim_mode", "overlay_highlight_word",
+            "overlay_bubble_visible", "overlay_dock_side", "overlay_dock_y", "overlay_aim_mode", "overlay_aim_cycle", "overlay_highlight_word",
             "overlay_haptics", "overlay_hidden_packages", "overlay_bubble_size_dp", "overlay_dock_top_bottom",
             "e_ink_bubble_before", "e_ink_bubble_after", "overlay_bubble_use_app_color", "overlay_bubble_custom_color",
         ),

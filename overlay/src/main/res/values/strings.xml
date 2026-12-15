@@ -93,7 +93,12 @@
     <string name="overlay_transcription_dictionaries">Transcription from</string>
     <string name="overlay_show_all">Show all</string>
     <string name="overlay_copy_paragraph">Copy paragraph</string>
-    <string name="overlay_copy_all">Copy all recognized text</string>
+    <string name="overlay_open_in_other_deck">Open in another deck</string>
+    <string name="overlay_add_note_other_deck">Duplicate in another deck — add to current deck</string>
+    <string name="overlay_select_text">Select text</string>
+    <string name="overlay_selection_select_all">Select all</string>
+    <string name="overlay_selection_share">Share</string>
+    <string name="overlay_selection_hint">Tap or drag text to select</string>
     <string name="overlay_menu_open_app">Open Screenlate</string>
     <string name="overlay_copied">Copied</string>
     <string name="overlay_keep_alive_channel">Service running</string>
@@ -254,4 +259,10 @@
     <string name="audio_editor_nudge_end_later">Move end later</string>
     <string name="audio_editor_seconds_short">%1$s s</string>
     <string name="audio_editor_fit_selection">Focus on selection</string>
+    <string name="flag_region_es_ct">Catalonia</string>
+    <string name="flag_region_es_ga">Galicia</string>
+    <string name="flag_region_gb_wls">Wales</string>
+    <string name="flag_region_gb_sct">Scotland</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Bashkortostan</string>
 </resources>

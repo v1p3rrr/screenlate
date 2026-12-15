@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">تلفظ نگاری از</string>
     <string name="overlay_show_all">سب دکھائیں</string>
     <string name="overlay_copy_paragraph">پیراگراف کاپی کریں</string>
-    <string name="overlay_copy_all">تمام شناخت شدہ متن کاپی کریں</string>
+    <string name="overlay_open_in_other_deck">دوسرے ڈیک میں کھولیں</string>
+    <string name="overlay_add_note_other_deck">دوسرے ڈیک میں نقل موجود ہے — موجودہ ڈیک میں شامل کریں</string>
+    <string name="overlay_select_text">متن منتخب کریں</string>
+    <string name="overlay_selection_select_all">سب منتخب کریں</string>
+    <string name="overlay_selection_share">شیئر کریں</string>
+    <string name="overlay_selection_hint">متن منتخب کرنے کے لیے ٹیپ کریں یا انگلی پھیریں</string>
     <string name="overlay_menu_open_app">Screenlate کھولیں</string>
     <string name="overlay_copied">کاپی ہو گیا</string>
     <string name="overlay_keep_alive_channel">سروس فعال</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">اختتام بعد میں کریں</string>
     <string name="audio_editor_seconds_short">%1$s سیکنڈ</string>
     <string name="audio_editor_fit_selection">انتخاب پر توجہ دیں</string>
+    <string name="flag_region_es_ct">کاتالونیا</string>
+    <string name="flag_region_es_ga">گالیسیا</string>
+    <string name="flag_region_gb_wls">ویلز</string>
+    <string name="flag_region_gb_sct">اسکاٹ لینڈ</string>
+    <string name="flag_region_ru_ta">تاتارستان</string>
+    <string name="flag_region_ru_ba">باشکورتوستان</string>
 </resources>

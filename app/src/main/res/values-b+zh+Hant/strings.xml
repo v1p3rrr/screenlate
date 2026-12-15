@@ -185,6 +185,14 @@
     <string name="anki_behavior_new_hint">即使已有重複項目，仍建立新筆記。</string>
     <string name="anki_duplicate_deck_only">僅修改目前牌組中的筆記</string>
     <string name="anki_duplicate_deck_only_hint">其他牌組中的重複項目維持不變，於目前牌組建立新筆記。</string>
+    <string name="anki_duplicate_deck_only_prevent">僅目前牌組</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">其他牌組中的重複項目會顯示提示。點選可在目前牌組新增筆記。</string>
+    <string name="anki_pitch_colors">在 HTML 中為音高重音上色</string>
+    <string name="anki_tone_colors">在 HTML 中為拼音聲調上色</string>
+    <string name="anki_tone_colors_yue">在 HTML 中為粵拼聲調上色</string>
+    <string name="anki_pitch_colors_hint">為音高重音標記加上適用於淺色和深色卡片的行內色彩。</string>
+    <string name="anki_tone_colors_hint">為 {reading}、{furigana} 和 {sentence-furigana} 中的每個音節上色，適用於淺色和深色卡片。</string>
+    <string name="anki_tone_colors_hint_yue">為 {reading}、{furigana} 和 {sentence-furigana} 中的每個音節上色，適用於淺色和深色卡片。</string>
 
     <string name="audio_title">音訊</string>
     <string name="audio_offline_notice">強制離線模式已啟用。線上音訊來源已停用；發音改用快取音訊與系統文字轉語音（即使清單中未加入 TTS）。</string>
@@ -215,9 +223,11 @@
     <string name="dictionaries_sort_by">依此詞典排序結果</string>
     <string name="bubble_title">懸浮球</string>
     <string name="bubble_aim">瞄準點</string>
-    <string name="bubble_aim_above">手指上方</string>
-    <string name="bubble_aim_center">懸浮球中心</string>
-    <string name="bubble_aim_hint">輕觸兩下懸浮球以切換。</string>
+    <string name="bubble_aim_above">上方</string>
+    <string name="bubble_aim_center">中心</string>
+    <string name="bubble_aim_below">下方</string>
+    <string name="bubble_aim_cycle">輕點兩下切換位置</string>
+    <string name="bubble_aim_hint">浮球可讀取手指上方、中心或下方的文字。輕點浮球兩下可在勾選的位置之間切換（至少兩個）。</string>
     <string name="bubble_dock_side">停靠邊</string>
     <string name="bubble_dock_left">左側</string>
     <string name="bubble_dock_right">右側</string>

@@ -189,6 +189,14 @@
     <string name="anki_behavior_new_hint">Crea una nota nueva aunque existan duplicados.</string>
     <string name="anki_duplicate_deck_only">Modificar solo en el mazo actual</string>
     <string name="anki_duplicate_deck_only_hint">Los duplicados de otros mazos no se modifican; se crea una nota nueva en el mazo activo.</string>
+    <string name="anki_duplicate_deck_only_prevent">Solo el mazo actual</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Se indica si hay duplicados en otros mazos. Al tocar, se añade una nota nueva al mazo actual.</string>
+    <string name="anki_pitch_colors">Colorear el acento tonal en HTML</string>
+    <string name="anki_tone_colors">Colorear los tonos del pinyin en HTML</string>
+    <string name="anki_tone_colors_yue">Colorear los tonos del jyutping en HTML</string>
+    <string name="anki_pitch_colors_hint">Aplica colores a los marcadores de acento tonal en tarjetas claras y oscuras.</string>
+    <string name="anki_tone_colors_hint">Colorea cada sílaba de {reading}, {furigana} y {sentence-furigana} en tarjetas claras y oscuras.</string>
+    <string name="anki_tone_colors_hint_yue">Colorea cada sílaba de {reading}, {furigana} y {sentence-furigana} en tarjetas claras y oscuras.</string>
 
     <string name="audio_title">Audio</string>
     <string name="audio_offline_notice">El modo sin conexión forzado está activo. Las fuentes de audio en línea están desactivadas; la pronunciación usa clips en caché y la síntesis de voz (TTS) del sistema, aunque no esté en la lista de fuentes.</string>
@@ -219,9 +227,11 @@
     <string name="dictionaries_sort_by">Ordenar resultados según este diccionario</string>
     <string name="bubble_title">Burbuja</string>
     <string name="bubble_aim">Punto de mira</string>
-    <string name="bubble_aim_above">Encima del dedo</string>
-    <string name="bubble_aim_center">En el centro</string>
-    <string name="bubble_aim_hint">Tocar dos veces la burbuja para alternar.</string>
+    <string name="bubble_aim_above">Arriba</string>
+    <string name="bubble_aim_center">Centro</string>
+    <string name="bubble_aim_below">Abajo</string>
+    <string name="bubble_aim_cycle">Doble toque para alternar</string>
+    <string name="bubble_aim_hint">La burbuja lee el texto encima del dedo, en el centro o debajo del dedo. Toca dos veces la burbuja flotante para alternar entre las posiciones marcadas (al menos dos).</string>
     <string name="bubble_dock_side">Lado</string>
     <string name="bubble_dock_left">Izquierda</string>
     <string name="bubble_dock_right">Derecha</string>

@@ -185,6 +185,14 @@
     <string name="anki_behavior_new_hint">Vẫn tạo ghi chú mới ngay cả khi đã có bản trùng.</string>
     <string name="anki_duplicate_deck_only">Chỉ sửa đổi trong bộ thẻ hiện tại</string>
     <string name="anki_duplicate_deck_only_hint">Giữ nguyên bản trùng ở bộ thẻ khác; tạo ghi chú mới trong bộ thẻ đang dùng.</string>
+    <string name="anki_duplicate_deck_only_prevent">Chỉ bộ thẻ hiện tại</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Ghi chú trùng trong bộ khác sẽ có dấu hiệu nhận biết. Chạm để thêm ghi chú mới vào bộ thẻ hiện tại.</string>
+    <string name="anki_pitch_colors">Tô màu trọng âm cao độ trong HTML</string>
+    <string name="anki_tone_colors">Tô màu thanh điệu pinyin trong HTML</string>
+    <string name="anki_tone_colors_yue">Tô màu thanh điệu Jyutping trong HTML</string>
+    <string name="anki_pitch_colors_hint">Tô màu các dấu cao độ trên thẻ sáng và tối.</string>
+    <string name="anki_tone_colors_hint">Tô màu từng âm tiết trong {reading}, {furigana} và {sentence-furigana} trên thẻ sáng và tối.</string>
+    <string name="anki_tone_colors_hint_yue">Tô màu từng âm tiết trong {reading}, {furigana} và {sentence-furigana} trên thẻ sáng và tối.</string>
 
     <string name="audio_title">Âm thanh</string>
     <string name="audio_offline_notice">Chế độ ngoại tuyến bắt buộc đang bật. Nguồn âm thanh trực tuyến bị tắt; phát âm dùng âm thanh đã lưu đệm và TTS hệ thống (ngay cả khi TTS không có trong danh sách nguồn).</string>
@@ -215,9 +223,11 @@
     <string name="dictionaries_sort_by">Sắp xếp kết quả theo từ điển này</string>
     <string name="bubble_title">Bong bóng</string>
     <string name="bubble_aim">Điểm ngắm</string>
-    <string name="bubble_aim_above">Trên ngón tay</string>
-    <string name="bubble_aim_center">Tâm bong bóng</string>
-    <string name="bubble_aim_hint">Chạm hai lần vào bong bóng để chuyển đổi.</string>
+    <string name="bubble_aim_above">Trên</string>
+    <string name="bubble_aim_center">Giữa</string>
+    <string name="bubble_aim_below">Dưới</string>
+    <string name="bubble_aim_cycle">Chạm hai lần để chuyển đổi</string>
+    <string name="bubble_aim_hint">Bong bóng đọc chữ phía trên ngón tay, ở giữa hoặc phía dưới ngón tay. Chạm hai lần vào bong bóng nổi để chuyển giữa các vị trí đã chọn (ít nhất hai).</string>
     <string name="bubble_dock_side">Cạnh màn hình</string>
     <string name="bubble_dock_left">Trái</string>
     <string name="bubble_dock_right">Phải</string>

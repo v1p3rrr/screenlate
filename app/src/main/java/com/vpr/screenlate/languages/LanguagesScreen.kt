@@ -69,6 +69,10 @@ import com.vpr.screenlate.ui.components.WithTooltip
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import java.util.Locale
 
+@Composable
+private fun flagCountryName(country: String, locale: Locale): String =
+    Flags.regionNameRes(country)?.let { stringResource(it) } ?: Flags.countryName(country, locale)
+
 /**
  * Every language: the turned-on ones (active, quick-switch star, flag, turn off), those turned off that left files
  * (their dictionaries and models, delete, turn on) and the rest (turn on).
@@ -336,7 +340,7 @@ private fun LanguageFlagControl(language: Language, country: String, size: Dp = 
         return
     }
     val locale = LocalConfiguration.current.locales[0]
-    val label = stringResource(R.string.languages_flag, Flags.countryName(country, locale))
+    val label = stringResource(R.string.languages_flag, flagCountryName(country, locale))
     WithTooltip(label) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -486,7 +490,7 @@ private fun FlagDialog(language: Language, chosen: String, onChoose: (String) ->
                     ) {
                         RadioButton(selected = country == chosen, onClick = null, colors = AccentDefaults.radioButtonColors())
                         LanguageFlag(language, country, size = 28.dp, modifier = Modifier.padding(horizontal = 8.dp))
-                        Text(Flags.countryName(country, locale), style = MaterialTheme.typography.bodyLarge)
+                        Text(flagCountryName(country, locale), style = MaterialTheme.typography.bodyLarge)
                     }
                 }
             }

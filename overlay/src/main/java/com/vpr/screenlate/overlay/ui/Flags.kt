@@ -1,6 +1,8 @@
 package com.vpr.screenlate.overlay.ui
 
+import android.content.Context
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
@@ -12,6 +14,24 @@ import java.util.Locale
  * language's [code] takes a flag's place: colors turn into greys there, and many flags would look alike.
  */
 object Flags {
+    private val regionNames = mapOf(
+        "es-ct" to R.string.flag_region_es_ct,
+        "es-ga" to R.string.flag_region_es_ga,
+        "gb-wls" to R.string.flag_region_gb_wls,
+        "gb-sct" to R.string.flag_region_gb_sct,
+        "ru-ta" to R.string.flag_region_ru_ta,
+        "ru-ba" to R.string.flag_region_ru_ba,
+    )
+
+    internal val allCountries: Set<String> get() = drawables.keys
+
+    /** Name of a subdivision whose code cannot be resolved by [Locale]. */
+    @StringRes
+    fun regionNameRes(country: String): Int? = regionNames[country]
+
+    fun countryName(context: Context, country: String, locale: Locale = Locale.getDefault()): String =
+        regionNameRes(country)?.let(context::getString) ?: countryName(country, locale)
+
     private val drawables = mapOf(
         "jp" to R.drawable.flag_jp,
         "us" to R.drawable.flag_us,

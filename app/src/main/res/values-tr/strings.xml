@@ -187,6 +187,14 @@
     <string name="anki_behavior_new_hint">Yinelenen not bulunsa bile yeni not oluşturur.</string>
     <string name="anki_duplicate_deck_only">Yalnızca mevcut destede değiştir</string>
     <string name="anki_duplicate_deck_only_hint">Diğer destelerdeki yinelenenler değiştirilmez; etkin destede yeni not oluşturulur.</string>
+    <string name="anki_duplicate_deck_only_prevent">Yalnızca geçerli deste</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Başka destelerdeki kopyalar işaretlenir. Dokunduğunda geçerli desteye yeni not eklenir.</string>
+    <string name="anki_pitch_colors">HTML perde vurgusu renkleri</string>
+    <string name="anki_tone_colors">HTML pinyin tonu renkleri</string>
+    <string name="anki_tone_colors_yue">HTML Jyutping tonu renkleri</string>
+    <string name="anki_pitch_colors_hint">Açık ve koyu kartlarda perde vurgusu işaretlerini renklendirir.</string>
+    <string name="anki_tone_colors_hint">Açık ve koyu kartlarda {reading}, {furigana} ve {sentence-furigana} içindeki her heceyi renklendirir.</string>
+    <string name="anki_tone_colors_hint_yue">Açık ve koyu kartlarda {reading}, {furigana} ve {sentence-furigana} içindeki her heceyi renklendirir.</string>
 
     <string name="audio_title">Ses</string>
     <string name="audio_offline_notice">Zorunlu çevrimdışı mod etkin. Çevrimiçi ses kaynakları devre dışı; telaffuz önbellekteki sesleri ve sistem TTS’ini kullanır (TTS kaynak listesinde olmasa bile).</string>
@@ -217,9 +225,11 @@
     <string name="dictionaries_sort_by">Sonuçları bu sözlüğe göre sırala</string>
     <string name="bubble_title">Baloncuk</string>
     <string name="bubble_aim">Nişan noktası</string>
-    <string name="bubble_aim_above">Parmağın üstünde</string>
-    <string name="bubble_aim_center">Baloncuğun ortası</string>
-    <string name="bubble_aim_hint">Değiştirmek için baloncuğa çift dokunun.</string>
+    <string name="bubble_aim_above">Üst</string>
+    <string name="bubble_aim_center">Orta</string>
+    <string name="bubble_aim_below">Alt</string>
+    <string name="bubble_aim_cycle">Çift dokunarak geçiş yap</string>
+    <string name="bubble_aim_hint">Baloncuk parmağın üstündeki, ortasındaki veya altındaki metni okur. Seçili konumlar (en az iki) arasında geçmek için yüzen baloncuğa çift dokun.</string>
     <string name="bubble_dock_side">Kenar</string>
     <string name="bubble_dock_left">Sol</string>
     <string name="bubble_dock_right">Sağ</string>

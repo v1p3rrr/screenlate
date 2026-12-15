@@ -185,6 +185,14 @@
     <string name="anki_behavior_new_hint">중복 노트가 있어도 새 노트를 생성합니다.</string>
     <string name="anki_duplicate_deck_only">현재 덱에서만 수정</string>
     <string name="anki_duplicate_deck_only_hint">다른 덱의 중복 노트는 변경하지 않고 현재 덱에 새 노트를 생성합니다.</string>
+    <string name="anki_duplicate_deck_only_prevent">현재 덱만</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">다른 덱의 중복 항목은 표시됩니다. 탭하면 현재 덱에 새 노트가 추가됩니다.</string>
+    <string name="anki_pitch_colors">HTML에서 고저 악센트 색 지정</string>
+    <string name="anki_tone_colors">HTML에서 병음 성조 색 지정</string>
+    <string name="anki_tone_colors_yue">HTML에서 월병 성조 색 지정</string>
+    <string name="anki_pitch_colors_hint">밝은 카드와 어두운 카드의 고저 악센트 마커에 색을 적용합니다.</string>
+    <string name="anki_tone_colors_hint">밝은 카드와 어두운 카드에서 {reading}, {furigana}, {sentence-furigana}의 음절에 색을 적용합니다.</string>
+    <string name="anki_tone_colors_hint_yue">밝은 카드와 어두운 카드에서 {reading}, {furigana}, {sentence-furigana}의 음절에 색을 적용합니다.</string>
 
     <string name="audio_title">오디오</string>
     <string name="audio_offline_notice">강제 오프라인 모드가 활성화되어 있습니다. 온라인 오디오 소스는 비활성화되며, 발음에는 캐시된 오디오와 시스템 TTS(소스 목록에 없는 경우 포함)가 사용됩니다.</string>
@@ -215,9 +223,11 @@
     <string name="dictionaries_sort_by">이 사전 기준으로 결과 정렬</string>
     <string name="bubble_title">버블</string>
     <string name="bubble_aim">조준점</string>
-    <string name="bubble_aim_above">손가락 위</string>
-    <string name="bubble_aim_center">버블 중앙</string>
-    <string name="bubble_aim_hint">버블을 두 번 탭하여 전환합니다.</string>
+    <string name="bubble_aim_above">위</string>
+    <string name="bubble_aim_center">중앙</string>
+    <string name="bubble_aim_below">아래</string>
+    <string name="bubble_aim_cycle">두 번 탭하여 전환</string>
+    <string name="bubble_aim_hint">버블은 손가락 위, 중앙 또는 아래의 텍스트를 읽습니다. 떠 있는 버블을 두 번 탭하면 선택한 위치(최소 두 곳)가 전환됩니다.</string>
     <string name="bubble_dock_side">가장자리</string>
     <string name="bubble_dock_left">왼쪽</string>
     <string name="bubble_dock_right">오른쪽</string>

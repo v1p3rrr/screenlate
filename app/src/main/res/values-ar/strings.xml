@@ -195,6 +195,14 @@
     <string name="anki_behavior_new_hint">إنشاء ملاحظة جديدة حتى عند وجود تكرارات.</string>
     <string name="anki_duplicate_deck_only">التعديل في الرزمة الحالية فقط</string>
     <string name="anki_duplicate_deck_only_hint">تبقى التكرارات في الرزم الأخرى دون تغيير؛ وتُنشأ ملاحظة جديدة في الرزمة النشطة.</string>
+    <string name="anki_duplicate_deck_only_prevent">الرزمة الحالية فقط</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">تظهر إشارة عند وجود نسخة في رزمة أخرى. يضيف النقر ملاحظة جديدة إلى الرزمة الحالية.</string>
+    <string name="anki_pitch_colors">تلوين نبرات النغم في HTML</string>
+    <string name="anki_tone_colors">تلوين نغمات بينيين في HTML</string>
+    <string name="anki_tone_colors_yue">تلوين نغمات جيوت بينغ في HTML</string>
+    <string name="anki_pitch_colors_hint">يضيف ألوانًا مضمّنة إلى علامات نبرات النغم في البطاقات الفاتحة والداكنة.</string>
+    <string name="anki_tone_colors_hint">يلوّن كل مقطع في {reading} و{furigana} و{sentence-furigana} في البطاقات الفاتحة والداكنة.</string>
+    <string name="anki_tone_colors_hint_yue">يلوّن كل مقطع في {reading} و{furigana} و{sentence-furigana} في البطاقات الفاتحة والداكنة.</string>
 
     <string name="audio_title">الصوت</string>
     <string name="audio_offline_notice">وضع عدم الاتصال الإجباري نشط. مصادر الصوت عبر الإنترنت معطّلة؛ يعتمد النطق على المقاطع المخزّنة مؤقتًا وتحويل النص إلى كلام (TTS) في النظام (حتى وإن لم يكن TTS ضمن قائمة المصادر).</string>
@@ -225,9 +233,11 @@
     <string name="dictionaries_sort_by">فرز النتائج حسب هذا القاموس</string>
     <string name="bubble_title">الفقاعة</string>
     <string name="bubble_aim">نقطة التصويب</string>
-    <string name="bubble_aim_above">فوق الإصبع</string>
-    <string name="bubble_aim_center">مركز الفقاعة</string>
-    <string name="bubble_aim_hint">انقر مرتين على الفقاعة للتبديل.</string>
+    <string name="bubble_aim_above">أعلى</string>
+    <string name="bubble_aim_center">وسط</string>
+    <string name="bubble_aim_below">أسفل</string>
+    <string name="bubble_aim_cycle">النقر المزدوج يبدّل بين</string>
+    <string name="bubble_aim_hint">يقرأ الزر النص فوق الإصبع أو في المركز أو تحته. انقر مرتين للتبديل بين المواضع المحددة (موضعان على الأقل).</string>
     <string name="bubble_dock_side">الجانب</string>
     <string name="bubble_dock_left">اليسار</string>
     <string name="bubble_dock_right">اليمين</string>

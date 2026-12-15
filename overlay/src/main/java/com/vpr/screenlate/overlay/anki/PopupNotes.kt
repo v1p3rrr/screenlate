@@ -32,6 +32,8 @@ import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.note.Sentence
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
+import com.vpr.screenlate.core.anki.DuplicateLookup
+import com.vpr.screenlate.core.anki.DuplicateMatchKind
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.translate.TranslationService
 import com.vpr.screenlate.core.common.geometry.Box
@@ -281,6 +283,7 @@ class PopupNotes(
                 }
             })
             put("screenshotByDefault", JsonPrimitive(ankiSettings.screenshotByDefault))
+            put("pronunciationColorsInAnki", JsonPrimitive(ankiSettings.pronunciationColorsInAnki))
             val hasAudio = Build.VERSION.SDK_INT >= 29 && currentAudioContext() != null
             put("editorByDefault", JsonPrimitive(recordingSettings?.cachedSettings?.defaultEditor ?: false))
             put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in notes.usedMarkers(language()) && hasAudio))
@@ -394,28 +397,40 @@ class PopupNotes(
             return
         }
         val markers = notes.duplicateCheckMarkers(language())
-        val entries = evaluateJson<List<Map<String, String>>>(
-            "JSON.stringify(Popup.allNoteData(${Json.encodeToString(markers.toList())}))",
+        val entries = evaluateJson<List<DuplicateDataDto>>(
+            "JSON.stringify(Popup.allNoteData(${Json.encodeToString(markers.toList())}, true))",
         ).orEmpty()
-        entries.forEachIndexed { index, values ->
+        val needsFurigana = "sentence-furigana" in markers || "sentence-furigana-plain" in markers
+        val sentence = if (needsFurigana) {
+            runCatchingNonCancel {
+                noteSource().context(false).sentence?.let { sentenceFurigana(it.text, language(), settings.pronunciationColorsInAnki) }
+            }.getOrNull()
+        } else {
+            null
+        }
+        entries.forEachIndexed { index, entry ->
             if (index in known || index in addingEntries) return@forEachIndexed
-            val ids = try {
-                notes.duplicateIds(language(), values)
+            val lookup = try {
+                val values = entry.values.toMutableMap()
+                val alternate = entry.alternatePronunciation.toMutableMap()
+                sentence?.putInto(values, alternate)
+                notes.duplicateLookup(language(), values, alternate)
             } catch (e: CancellationException) {
                 // The view changed: its marks must not reach the next one.
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Duplicate check failed", e.redacted())
-                emptyList()
+                DuplicateLookup.NONE
             }
             if (index in addingEntries) return@forEachIndexed
+            val ids = lookup.noteIds
             if (ids.isEmpty()) {
                 openableNotes.remove(index)
                 page.setNoteStates(mapOf(index to ""))
                 return@forEachIndexed
             }
             openableNotes[index] = ids
-            val state = when (settings.duplicateBehavior) {
+            val state = if (lookup.kind == DuplicateMatchKind.OTHER_DECK_ONLY) "duplicate_other_deck" else when (settings.duplicateBehavior) {
                 DuplicateBehavior.PREVENT -> "open"
                 DuplicateBehavior.NEW -> "duplicate_new"
                 DuplicateBehavior.OVERWRITE -> "duplicate_overwrite"
@@ -505,7 +520,7 @@ class PopupNotes(
             var screenshotTask: BackgroundAttachment<File>? = null
             val createdScreenshots = java.util.Collections.synchronizedList(mutableListOf<File>())
             var clipTask: BackgroundAttachment<AudioClip?>? = null
-            var furiganaTask: BackgroundAttachment<Pair<String, String>?>? = null
+            var furiganaTask: BackgroundAttachment<SentenceFurigana?>? = null
             fun replaceCurrentImage(next: NoteImage?) {
                 val old = currentImage
                 if (old != null && old !== originalImage && old !== next) old.close()
@@ -516,6 +531,8 @@ class PopupNotes(
                 val noteTerm = data.term.expression to data.term.reading
                 term = noteTerm
                 val target = targetAtPress ?: notes.freezeTarget(noteLanguage)
+                val pronunciationConfigChanged = data.pronunciationColors != null &&
+                    data.pronunciationColors != target.pronunciationColorsInAnki
                 val operation = this
                 configurationWatch = launch {
                     notes.targetChanged(target).first { it }
@@ -670,6 +687,9 @@ class PopupNotes(
                 originalImage?.close()
                 originalImage = null
                 val values = data.values.toMutableMap()
+                val alternatePronunciation = data.alternatePronunciation.mapValuesTo(mutableMapOf()) { (marker, alternate) ->
+                    if (pronunciationConfigChanged) values.put(marker, alternate).orEmpty() else alternate
+                }
                 context.sentence?.let { s ->
                     values["sentence"] = escapeHtml(s.text)
                     values["cloze-prefix"] = escapeHtml(s.prefix)
@@ -701,7 +721,7 @@ class PopupNotes(
                     "sentence-furigana" in used || "sentence-furigana-plain" in used
                 }
                 furiganaTask = furiganaSentence?.let { s ->
-                    BackgroundAttachment(this) { sentenceFurigana(s, noteLanguage) }
+                    BackgroundAttachment(this) { sentenceFurigana(s, noteLanguage, target.pronunciationColorsInAnki) }
                 }
                 val prepMutex = Mutex()
                 var ankiMediaImported = false
@@ -710,10 +730,7 @@ class PopupNotes(
                     cachedPreparation?.let { return it }
                     return prepMutex.withLock {
                         cachedPreparation?.let { return@withLock it }
-                        furiganaTask?.await()?.let { (html, plain) ->
-                            values["sentence-furigana"] = html
-                            values["sentence-furigana-plain"] = plain
-                        }
+                        furiganaTask?.await()?.putInto(values, alternatePronunciation)
                         if (!ankiMediaImported) {
                             if (data.media.isNotEmpty()) {
                                 resolveGlossaryMedia(data.media, values, used, noteLanguage)
@@ -724,7 +741,8 @@ class PopupNotes(
                             ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                         screenshot = screenshotTask?.await()
                         clip = clipTask?.await()
-                        notes.preparation(target, NoteRequest(values, screenshot, clip), force).also {
+                        val request = NoteRequest(values, screenshot, clip, alternatePronunciation = alternatePronunciation)
+                        notes.preparation(target, request, force).also {
                             cachedPreparation = it
                         }
                     }
@@ -735,13 +753,11 @@ class PopupNotes(
                     val isDuplicateKeep = if (firstMarkers != null) {
                         val needsFurigana = "sentence-furigana" in firstMarkers || "sentence-furigana-plain" in firstMarkers
                         val needsTranslation = FieldTemplate.SENTENCE_TRANSLATION in firstMarkers
+                        val checkAlternate = alternatePronunciation.toMutableMap()
                         val checkValues = if (needsFurigana || needsTranslation) {
                             values.toMutableMap().also { copy ->
                                 if (needsFurigana) {
-                                    runCatchingNonCancel { furiganaTask?.await() }.getOrNull()?.let { (html, plain) ->
-                                        copy["sentence-furigana"] = html
-                                        copy["sentence-furigana-plain"] = plain
-                                    }
+                                    runCatchingNonCancel { furiganaTask?.await() }.getOrNull()?.putInto(copy, checkAlternate)
                                 }
                                 if (needsTranslation) {
                                     translated?.let { withTimeoutOrNull(SentenceTranslation.NOTE_WAIT_MS) { it.await() } }
@@ -751,7 +767,7 @@ class PopupNotes(
                         } else {
                             values
                         }
-                        notes.shouldSkipSentenceAudioForDuplicate(target, checkValues)
+                        notes.shouldSkipSentenceAudioForDuplicate(target, checkValues, checkAlternate)
                     } else {
                         false
                     }
@@ -971,15 +987,18 @@ class PopupNotes(
      * `{sentence-furigana}` and `{sentence-furigana-plain}`: the sentence split into the longest terms the
      * dictionaries know, as Yomitan's scanning parser does, formatted by the page.
      */
-    private suspend fun sentenceFurigana(sentence: String, noteLanguage: Language): Pair<String, String>? {
+    private suspend fun sentenceFurigana(sentence: String, noteLanguage: Language, colored: Boolean): SentenceFurigana? {
         val parts = parseSentence(sentence, noteLanguage) { text, language ->
             lookup.lookup(text, language, extraEntries = false).firstOrNull()
         }
-        val formatted = evaluateJson<Map<String, String>>(
-            "JSON.stringify(NoteData.sentenceFurigana(${json.encodeToString(parts)}, " +
-                "${json.encodeToString(noteLanguage.support.languageTag)}))",
-        ) ?: return null
-        return formatted["html"].orEmpty() to formatted["plain"].orEmpty()
+        val input = "${json.encodeToString(parts)}, ${json.encodeToString(noteLanguage.support.languageTag)}"
+        val primary = "NoteData.sentenceFurigana($input, $colored)"
+        val alternate = if (noteLanguage == Language.CHINESE || noteLanguage == Language.CANTONESE) {
+            "NoteData.sentenceFurigana($input, ${!colored}).html"
+        } else {
+            "null"
+        }
+        return evaluateJson<SentenceFurigana>("JSON.stringify(Object.assign($primary, { alternate: $alternate }))")
     }
 
     private fun currentClip(): ClipData? = runCatching {
@@ -1111,7 +1130,21 @@ class PopupNotes(
         val values: Map<String, String>,
         val media: List<MediaRef> = emptyList(),
         val term: TermDto,
+        val alternatePronunciation: Map<String, String> = emptyMap(),
+        val pronunciationColors: Boolean? = null,
     )
+
+    @Serializable
+    private data class DuplicateDataDto(val values: Map<String, String>, val alternatePronunciation: Map<String, String>)
+
+    @Serializable
+    private data class SentenceFurigana(val html: String, val plain: String, val alternate: String? = null) {
+        fun putInto(values: MutableMap<String, String>, alternatePronunciation: MutableMap<String, String>) {
+            values["sentence-furigana"] = html
+            values["sentence-furigana-plain"] = plain
+            if (alternate != null && alternate != html) alternatePronunciation["sentence-furigana"] = alternate
+        }
+    }
 
     @Serializable
     private data class TermDto(val expression: String, val reading: String = "")

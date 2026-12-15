@@ -352,6 +352,8 @@ class AnkiSettingsViewModel @Inject constructor(
 
     fun setDuplicateScopeDeckOnly(enabled: Boolean) = updateSettings { it.copy(duplicateScopeDeckOnly = enabled) }
 
+    fun setPronunciationColorsInAnki(enabled: Boolean) = updateSettings { it.copy(pronunciationColorsInAnki = enabled) }
+
     private fun updateSettings(transform: (AnkiSettings) -> AnkiSettings) {
         val language = shown.language.value
         viewModelScope.launch { settingsRepository.update(language, transform) }

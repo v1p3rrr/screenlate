@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">النسخ الصوتي من</string>
     <string name="overlay_show_all">عرض الكل</string>
     <string name="overlay_copy_paragraph">نسخ الفقرة</string>
-    <string name="overlay_copy_all">نسخ كل النص المُتعرَّف عليه</string>
+    <string name="overlay_open_in_other_deck">فتح في رزمة أخرى</string>
+    <string name="overlay_add_note_other_deck">توجد نسخة في رزمة أخرى — أضف إلى الرزمة الحالية</string>
+    <string name="overlay_select_text">تحديد النص</string>
+    <string name="overlay_selection_select_all">تحديد الكل</string>
+    <string name="overlay_selection_share">مشاركة</string>
+    <string name="overlay_selection_hint">انقر على النص أو اسحب لتحديده</string>
     <string name="overlay_menu_open_app">فتح Screenlate</string>
     <string name="overlay_copied">تم النسخ</string>
     <string name="overlay_keep_alive_channel">الخدمة قيد التشغيل</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">تأخير النهاية</string>
     <string name="audio_editor_seconds_short">%1$s ث</string>
     <string name="audio_editor_fit_selection">التركيز على التحديد</string>
+    <string name="flag_region_es_ct">كتالونيا</string>
+    <string name="flag_region_es_ga">غاليسيا</string>
+    <string name="flag_region_gb_wls">ويلز</string>
+    <string name="flag_region_gb_sct">اسكتلندا</string>
+    <string name="flag_region_ru_ta">تتارستان</string>
+    <string name="flag_region_ru_ba">باشكورتوستان</string>
 </resources>

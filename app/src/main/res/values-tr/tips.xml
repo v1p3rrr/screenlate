@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">Yeniden taramak için dokunun</string>
     <string name="tips_bubble_tap_body">Mevcut ekranı yeniden taramak için yüzen baloncuğa dokunun. Tanınan satırlar kısaca parlar.</string>
     <string name="tips_bubble_double_tap_title">Hedefi değiştirmek için çift dokunun</string>
-    <string name="tips_bubble_double_tap_body">Hedef noktasını parmak üstü ile baloncuk merkezi arasında değiştirmek için yüzen baloncuğa çift dokunun.</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">Menü için basılı tutun</string>
-    <string name="tips_bubble_hold_body">En fazla 3 yıldızlı dil arasında geçiş yapmak, hedef altındaki paragrafı veya tüm tanınan metni kopyalamak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
+    <string name="tips_bubble_hold_body">En fazla 3 yıldızlı dil arasında geçiş yapmak, hedef altındaki paragrafı kopyalamak, tanınan metni seçmek ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
     <string name="tips_bubble_hide_title">Hızlı Ayarlar kutucuğu ve gizleme</string>
     <string name="tips_bubble_hide_body">Baloncuğu göstermek veya gizlemek için Android Hızlı Ayarlar’a Screenlate kutucuğunu ekleyin (uygulamayı açmak için basılı tutun). Baloncuk seçili uygulamalarda da otomatik gizlenebilir.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 basılı tutun (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Android seçim menüsünden (“Screenlate’te ara”) seçili metni arayın veya herhangi bir görseli Kamera sekmesinde tarayıp kırpmak için Screenlate ile paylaşın.</string>
     <string name="tips_more_recognition_title">Metin tanıma</string>
     <string name="tips_more_recognition_body">Küçük metinler, karmaşık arka planlar veya e-ink ekranlar kötü tanınıyorsa motorlar, küçük metin güçlendirme ve uygulama metni modları için Metin tanıma ayarlarına bakın.</string>
-    <string name="tips_bubble_hold_body_audio">En fazla 3 yıldızlı dil arasında geçiş yapmak, paragrafı veya tüm metni kopyalamak, cümle sesi kaydını başlatıp durdurmak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
+    <string name="tips_bubble_hold_body_audio">En fazla 3 yıldızlı dil arasında geçiş yapmak, hedef altındaki paragrafı kopyalamak, tanınan metni seçmek, cümle sesi kaydını başlatıp durdurmak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
     <string name="tips_popup_anki_hold_body_audio">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsü, cümle sesi veya eksiz ekleme seçeneklerini sunar. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
     <string name="tips_more_sentence_audio_body">Varsayılan olarak kapalıdır. Cihazda çalınan sesi {sentence-audio} için açılır pencere içi dalga formu düzenleyicisiyle arabelleğe kaydeder.</string>
     <string name="tips_more_sentence_audio_title">Cümle sesi kaydı</string>

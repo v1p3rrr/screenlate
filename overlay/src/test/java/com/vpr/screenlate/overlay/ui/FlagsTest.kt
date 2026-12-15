@@ -9,6 +9,13 @@ import org.junit.Test
 
 class FlagsTest {
     @Test
+    fun `every subdivision flag has a localized name`() {
+        val subdivisions = Flags.allCountries.filter { '-' in it }
+        assertThat(subdivisions).containsExactly("es-ct", "es-ga", "gb-wls", "gb-sct", "ru-ta", "ru-ba")
+        subdivisions.forEach { assertThat(Flags.regionNameRes(it)).isNotNull() }
+    }
+
+    @Test
     fun `every flag country of every language has a flag`() {
         for (language in Language.entries) {
             language.support.flagCountries.forEach { assertThat(Flags.drawable(it)).isNotNull() }

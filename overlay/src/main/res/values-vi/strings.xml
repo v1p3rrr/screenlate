@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Phiên âm theo</string>
     <string name="overlay_show_all">Xem tất cả</string>
     <string name="overlay_copy_paragraph">Sao chép đoạn văn</string>
-    <string name="overlay_copy_all">Sao chép toàn bộ văn bản đã nhận dạng</string>
+    <string name="overlay_open_in_other_deck">Mở trong bộ thẻ khác</string>
+    <string name="overlay_add_note_other_deck">Có ghi chú trùng trong bộ thẻ khác — thêm vào bộ hiện tại</string>
+    <string name="overlay_select_text">Chọn văn bản</string>
+    <string name="overlay_selection_select_all">Chọn tất cả</string>
+    <string name="overlay_selection_share">Chia sẻ</string>
+    <string name="overlay_selection_hint">Chạm hoặc kéo để chọn văn bản</string>
     <string name="overlay_menu_open_app">Mở Screenlate</string>
     <string name="overlay_copied">Đã sao chép</string>
     <string name="overlay_keep_alive_channel">Dịch vụ đang chạy</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Dời cuối muộn hơn</string>
     <string name="audio_editor_seconds_short">%1$s giây</string>
     <string name="audio_editor_fit_selection">Tập trung vào vùng chọn</string>
+    <string name="flag_region_es_ct">Catalonia</string>
+    <string name="flag_region_es_ga">Galicia</string>
+    <string name="flag_region_gb_wls">Xứ Wales</string>
+    <string name="flag_region_gb_sct">Scotland</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Bashkortostan</string>
 </resources>

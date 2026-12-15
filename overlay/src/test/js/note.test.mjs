@@ -94,6 +94,62 @@ test('only the requested markers are computed', () => {
     assert.equal(values['single-frequency-number-bccwj'], '2000');
 });
 
+test('Japanese export colors each accent pattern in the four pronunciation markers', () => {
+    const word = {
+        ...result,
+        lang: 'ja',
+        term: { ...result.term, rules: 'n', pitches: [{ pitches: [{ position: 0 }, { position: 1 }, { position: 2 }, { position: 3 }] }] },
+    };
+    const original = NoteData.build(word, context).values;
+    const colored = NoteData.build(word, { ...context, pronunciationColors: true }).values;
+    for (const marker of ['pitch-accents', 'pitch-accent-graphs', 'pitch-accent-graphs-jj', 'pitch-accent-positions']) {
+        assert.match(colored[marker], /^<ol><li><span style="color:#3b82f6">/);
+        assert.match(colored[marker], /<li><span style="color:#e53935">/);
+        assert.match(colored[marker], /<li><span style="color:#ea7a1a">/);
+        assert.match(colored[marker], /<li><span style="color:#2e9e44">/);
+        assert.doesNotMatch(original[marker], /style="color:#3b82f6"/);
+    }
+    for (const marker of ['expression', 'reading', 'furigana', 'furigana-plain', 'pitch-accent-categories']) {
+        assert.equal(colored[marker], original[marker]);
+    }
+    const verb = NoteData.build({ ...result, lang: 'ja' }, { pronunciationColors: true });
+    assert.match(verb.values['pitch-accents'], /^<span style="color:#a855f7">/);
+});
+
+test('pinyin export colors reading and ruby only, including a neutral tone', () => {
+    const word = { lang: 'zh-Hans', term: { expression: '妈麻马骂吗', reading: 'mā má mǎ mà ma', glossaries: [] } };
+    const options = { pronunciationColors: true };
+    const { values } = NoteData.build(word, options);
+    const colors = ['#e53935', '#ea7a1a', '#2e9e44', '#3b82f6', '#888888'];
+    const syllables = ['mā', 'má', 'mǎ', 'mà', 'ma'].map((text, i) => `<span style="color:${colors[i]}">${text}</span>`);
+    assert.equal(values.reading, syllables.join(' '));
+    assert.equal(values.expression, word.term.expression);
+    assert.equal(values['furigana-plain'], NoteData.build(word, {}).values['furigana-plain']);
+    assert.match(values.furigana, /^<ruby>妈<rt><span style="color:#e53935">/);
+    const parts = [{ text: '媽麻馬罵嗎', expression: word.term.expression, reading: word.term.reading }];
+    const sentence = NoteData.sentenceFurigana(parts, word.lang, true);
+    assert.equal(sentence.plain, NoteData.sentenceFurigana(parts, word.lang).plain);
+    assert.match(sentence.html, /<ruby>嗎<rt><span style="color:#888888">ma<\/span>/);
+});
+
+test('Jyutping export colors tones five and six distinctly and other languages keep their original markup', () => {
+    const yue = NoteData.build({ lang: 'yue', term: { expression: '我哋', reading: 'ngo5 dei6' } }, { pronunciationColors: true });
+    assert.equal(yue.values.reading, '<span style="color:#a855f7">ngo5</span> <span style="color:#00a3b4">dei6</span>');
+    assert.match(yue.values.furigana, /<rt><span style="color:#00a3b4">dei6/);
+    const russian = { lang: 'ru', term: { expression: 'кот', reading: 'ко́т' } };
+    assert.deepEqual(NoteData.build(russian, { pronunciationColors: true }).values, NoteData.build(russian).values);
+});
+
+test('duplicate data include the alternate pronunciation markup without changing exported fields', () => {
+    const word = { lang: 'zh-Hans', term: { expression: '妈', reading: 'mā' } };
+    const requested = ['expression', 'reading'];
+    const plain = NoteData.build(word, {}, requested, true);
+    const colored = NoteData.build(word, { pronunciationColors: true }, requested, true);
+    assert.equal(plain.alternatePronunciation.reading, colored.values.reading);
+    assert.deepEqual(Object.keys(plain.alternatePronunciation), ['reading']);
+    assert.equal(colored.alternatePronunciation.reading, plain.values.reading);
+});
+
 test('sentence furigana marks each looked-up term', () => {
     const sentence = NoteData.sentenceFurigana([
         { text: '私は' },

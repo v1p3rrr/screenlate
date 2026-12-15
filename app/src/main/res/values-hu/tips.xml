@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">Koppintás az újrabeolvasáshoz</string>
     <string name="tips_bubble_tap_body">Koppints a lebegő gombra az aktuális képernyő újbóli szkenneléséhez. A felismert sorok röviden felvillannak.</string>
     <string name="tips_bubble_double_tap_title">Dupla koppintás a célzó váltásához</string>
-    <string name="tips_bubble_double_tap_body">Koppints duplán a lebegő gombra a célzó „az ujj felett” és „a gomb közepe” közötti váltásához.</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">Nyomva tartás a menühöz</string>
-    <string name="tips_bubble_hold_body">Tartsd nyomva a gombot akár 3 csillagozott nyelv közötti váltáshoz, a célzó alatti bekezdés vagy a teljes felismert szöveg másolásához, illetve a Screenlate megnyitásához.</string>
+    <string name="tips_bubble_hold_body">Tartsd nyomva a gombot akár 3 csillagozott nyelv közötti váltáshoz, a célzó alatti bekezdés másolásához, a felismert szöveg kijelöléséhez, illetve a Screenlate megnyitásához.</string>
     <string name="tips_bubble_hide_title">Gyorsbeállítások csempe és elrejtés</string>
     <string name="tips_bubble_hide_body">Add hozzá a Screenlate csempét az Android Gyorsbeállításokhoz a gomb megjelenítéséhez vagy elrejtéséhez (nyomva tartva megnyitja az appot). A gomb kijelölt alkalmazásokban automatikusan is elrejthető.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 nyomva tartása (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Keress kijelölt szöveget az Android kijelölési menüjéből („Keresés a Screenlate-ben”), vagy ossz meg képet a Screenlate-tel a Kamera lapon történő szkenneléshez és vágáshoz.</string>
     <string name="tips_more_recognition_title">Szövegfelismerés</string>
     <string name="tips_more_recognition_body">Ha az apró szöveg, a zsúfolt háttér vagy az e-ink kijelzők felismerése gyenge, nézd meg a Szövegfelismerés beállításaiban a motorokat, a kis szöveg erősítést és az alkalmazásszöveg-módokat.</string>
-    <string name="tips_bubble_hold_body_audio">Tartsd nyomva a gombot akár 3 csillagozott nyelv váltásához, a bekezdés vagy a teljes szöveg másolásához, a mondathang-rögzítés indításához/leállításához, illetve a Screenlate megnyitásához.</string>
+    <string name="tips_bubble_hold_body_audio">Tartsd nyomva a gombot akár 3 csillagozott nyelv váltásához, a célzó alatti bekezdés másolásához, a felismert szöveg kijelöléséhez, a mondathang-rögzítés indításához/leállításához, illetve a Screenlate megnyitásához.</string>
     <string name="tips_popup_anki_hold_body_audio">Az Anki-beállításoktól függően (ahol az alapértelmezett viselkedés módosítható) körbevágott képernyőkép, mondathang vagy melléklet nélküli hozzáadás választható. Meglévő jegyzetnél (📖) megnyitja a megtekintés, frissítés vagy újbóli hozzáadás menüt.</string>
     <string name="tips_more_sentence_audio_body">Alapértelmezés szerint ki van kapcsolva. A készülék lejátszását gyűrűpufferbe rögzíti, felugró hullámforma-szerkesztővel a {sentence-audio} mezőhöz.</string>
     <string name="tips_more_sentence_audio_title">Mondathang rögzítése</string>

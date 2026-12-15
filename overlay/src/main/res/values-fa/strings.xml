@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">آوانویسی از</string>
     <string name="overlay_show_all">نمایش همه</string>
     <string name="overlay_copy_paragraph">کپی بند</string>
-    <string name="overlay_copy_all">کپی کل متن تشخیص‌داده‌شده</string>
+    <string name="overlay_open_in_other_deck">باز کردن در دسته‌ای دیگر</string>
+    <string name="overlay_add_note_other_deck">تکراری در دسته‌ای دیگر — افزودن به دستهٔ فعلی</string>
+    <string name="overlay_select_text">انتخاب متن</string>
+    <string name="overlay_selection_select_all">انتخاب همه</string>
+    <string name="overlay_selection_share">هم‌رسانی</string>
+    <string name="overlay_selection_hint">برای انتخاب متن ضربه بزنید یا روی آن بکشید</string>
     <string name="overlay_menu_open_app">باز کردن Screenlate</string>
     <string name="overlay_copied">کپی شد</string>
     <string name="overlay_keep_alive_channel">سرویس در حال اجرا</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">عقب بردن پایان</string>
     <string name="audio_editor_seconds_short">%1$s ثانیه</string>
     <string name="audio_editor_fit_selection">تمرکز روی بخش انتخابی</string>
+    <string name="flag_region_es_ct">کاتالونیا</string>
+    <string name="flag_region_es_ga">گالیسیا</string>
+    <string name="flag_region_gb_wls">ولز</string>
+    <string name="flag_region_gb_sct">اسکاتلند</string>
+    <string name="flag_region_ru_ta">تاتارستان</string>
+    <string name="flag_region_ru_ba">باشقیرستان</string>
 </resources>

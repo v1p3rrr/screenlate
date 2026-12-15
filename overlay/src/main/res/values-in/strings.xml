@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Transkripsi dari</string>
     <string name="overlay_show_all">Tampilkan semua</string>
     <string name="overlay_copy_paragraph">Salin paragraf</string>
-    <string name="overlay_copy_all">Salin semua teks yang dikenali</string>
+    <string name="overlay_open_in_other_deck">Buka di dek lain</string>
+    <string name="overlay_add_note_other_deck">Duplikat di dek lain — tambahkan ke dek saat ini</string>
+    <string name="overlay_select_text">Pilih teks</string>
+    <string name="overlay_selection_select_all">Pilih semua</string>
+    <string name="overlay_selection_share">Bagikan</string>
+    <string name="overlay_selection_hint">Ketuk atau seret untuk memilih teks</string>
     <string name="overlay_menu_open_app">Buka Screenlate</string>
     <string name="overlay_copied">Disalin</string>
     <string name="overlay_keep_alive_channel">Layanan berjalan</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Geser akhir lebih mundur</string>
     <string name="audio_editor_seconds_short">%1$s dtk</string>
     <string name="audio_editor_fit_selection">Fokus ke pilihan</string>
+    <string name="flag_region_es_ct">Katalonia</string>
+    <string name="flag_region_es_ga">Galicia</string>
+    <string name="flag_region_gb_wls">Wales</string>
+    <string name="flag_region_gb_sct">Skotlandia</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Bashkortostan</string>
 </resources>

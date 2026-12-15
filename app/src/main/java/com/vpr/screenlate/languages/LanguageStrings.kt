@@ -60,6 +60,14 @@ fun dictionaryStrings(code: String?): DictionaryStrings = when (if (code == null
 }
 
 /** The pronunciation color switch for this language; null for a language without such colors. */
+val Language.ankiPronunciationColorStrings: PronunciationColorStrings?
+    get() = when (this) {
+        Language.JAPANESE -> PronunciationColorStrings(R.string.anki_pitch_colors, R.string.anki_pitch_colors_hint)
+        Language.CHINESE -> PronunciationColorStrings(R.string.anki_tone_colors, R.string.anki_tone_colors_hint)
+        Language.CANTONESE -> PronunciationColorStrings(R.string.anki_tone_colors_yue, R.string.anki_tone_colors_hint_yue)
+        else -> null
+    }
+
 val Language.pronunciationColorStrings: PronunciationColorStrings?
     get() = when (this) {
         Language.JAPANESE -> PronunciationColorStrings(R.string.popup_pitch_colors, R.string.popup_pitch_colors_hint)

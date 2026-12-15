@@ -129,6 +129,8 @@ import com.vpr.screenlate.overlay.ui.Flags
 import com.vpr.screenlate.overlay.ui.DockPlacement
 import com.vpr.screenlate.overlay.ui.LayerView
 import com.vpr.screenlate.overlay.ui.OverlayWindows
+import com.vpr.screenlate.overlay.ui.TextSelectionModel
+import com.vpr.screenlate.overlay.ui.TextSelectionOverlay
 import com.vpr.screenlate.overlay.ui.WindowMetricsCompat
 import com.vpr.screenlate.overlay.web.LookupPage
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
@@ -139,6 +141,7 @@ import com.vpr.screenlate.overlay.install.LanguageInstallation
 import com.vpr.screenlate.overlay.install.noDeviceOcrMessageRes
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -257,6 +260,7 @@ class OverlayController(
     private val layerParams = OverlayWindows.layerParams()
     private val popup = PopupController(service, windowManager, PopupCallbacks())
     private val bubbleMenu = BubbleMenu(service, windowManager)
+    private val textSelection = TextSelectionOverlay(service, windowManager)
     // The screenshot callback copies the image into a bitmap, which should not hold up the main thread.
     private val capturer = ScreenCapturer.create(service, Dispatchers.Default.asExecutor())
     private val accessibilityText = AccessibilityText(service)
@@ -306,6 +310,7 @@ class OverlayController(
             deferredCaptureActive = active
             if (active) {
                 bubbleMenu.dismiss()
+                textSelection.dismiss()
                 layerView.clearAll()
                 bubbleView.showCenterDot = false
                 setBubbleVisible(false)
@@ -601,6 +606,7 @@ class OverlayController(
      * the finger and the current gesture finishes normally.
      */
     fun onConfigurationChanged() {
+        textSelection.dismiss()
         val screen = screenBounds()
         val resized = screen != lastScreen
         lastScreen = screen
@@ -632,11 +638,12 @@ class OverlayController(
         foregroundPackage = packageName
         videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(packageName), service.packageName)
         bubbleMenu.dismiss()
+        textSelection.dismiss()
         applySettings(settings)
     }
 
     private fun currentForegroundPackage(): String? =
-        foregroundPackageProvider()?.also { foregroundPackage = it } ?: foregroundPackage
+        foregroundPackageProvider() ?: foregroundPackage
 
     private fun currentVisiblePackages(fallback: String? = currentForegroundPackage()): List<String> =
         visiblePackagesProvider().ifEmpty { listOfNotNull(fallback) }
@@ -765,6 +772,7 @@ class OverlayController(
         if (!attached) return
         diagnosticsHud.hide()
         bubbleMenu.dismiss()
+        textSelection.dismiss()
         // A finger on the bubble gets no up or cancel once its window is gone.
         touching = false
         dockOnRelease = false
@@ -864,6 +872,7 @@ class OverlayController(
 
     private fun onAudioEditorVisibilityChanged(active: Boolean) {
         if (active) {
+            textSelection.dismiss()
             lookupDeferredByEditor = lookupJob?.isActive == true
             lookupJob?.cancel()
             popupNotes.cancelPendingAudio()
@@ -1116,6 +1125,7 @@ class OverlayController(
      */
     private fun closeScan() {
         bubbleMenu.dismiss()
+        textSelection.dismiss()
         resetScan()
         popup.hide()
         popupNotes.onClosed()
@@ -1129,18 +1139,19 @@ class OverlayController(
         return when (settings.aimMode) {
             AimMode.ABOVE_FINGER -> cx to cy - (bubbleSize / 2f + AIM_GAP_DP * density)
             AimMode.BUBBLE_CENTER -> cx to cy
+            AimMode.BELOW_FINGER -> cx to cy + (bubbleSize / 2f + AIM_GAP_DP * density)
         }
     }
 
     private fun updateAimVisuals() {
-        if (state == State.DOCKED) {
+        if (state == State.DOCKED || textSelection.isShowing) {
             layerView.clearAim()
             bubbleView.showCenterDot = false
             return
         }
         bubbleView.showCenterDot = settings.aimMode == AimMode.BUBBLE_CENTER
         val (x, y) = aimPoint()
-        if (settings.aimMode == AimMode.ABOVE_FINGER) layerView.setAim(x, y) else layerView.clearAim()
+        if (settings.aimMode != AimMode.BUBBLE_CENTER) layerView.setAim(x, y) else layerView.clearAim()
     }
 
     // endregion
@@ -1217,14 +1228,16 @@ class OverlayController(
     }
 
     /**
-     * Holding the bubble: copy the paragraph under the aim or everything recognized, as whole text (not while docked),
+     * Holding the bubble: copy the paragraph under the aim or select recognized text,
      * or open the app, unless the app is in front already; with several quick languages ([LanguageProfilesState.quick]),
      * flags switch the active one, which the next scan takes. Over a photo there are no flags: its text keeps the
      * language it was recognized in. A menu without items does not open.
      */
     private fun showBubbleMenu() {
         // The docked bubble has no aim, and its scan is not shown.
-        val layout = layout.takeUnless { state == State.DOCKED }
+        val photo = scanSource as? LookupSource.Photo
+        val storedPhotoText = photoLayout?.takeIf { photo != null && it.first == (photo.documentId to photo.revision) }?.second
+        val layout = (layout ?: storedPhotoText).takeUnless { state == State.DOCKED }
         val paragraph = if (layout == null) "" else {
             val (x, y) = aim ?: aimPoint()
             val aimed = layout.hitTest(frame, x, y, HIT_TOLERANCE_DP * density)
@@ -1234,11 +1247,12 @@ class OverlayController(
             }
             CopyMenuText.paragraph(layout, aimed, shown)
         }
-        val all = layout?.let { CopyMenuText.all(it, System.lineSeparator()) }.orEmpty()
         val inApp = foregroundPackage == service.packageName || scanSource is LookupSource.Photo
         val items = buildList {
             if (paragraph.isNotEmpty()) add(BubbleMenu.Item(service.getString(R.string.overlay_copy_paragraph)) { copyText(paragraph) })
-            if (all.isNotEmpty()) add(BubbleMenu.Item(service.getString(R.string.overlay_copy_all)) { copyText(all) })
+            if (layout != null && layout.paragraphs.any { it.isNotEmpty() }) {
+                add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
+            }
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
@@ -1294,6 +1308,35 @@ class OverlayController(
         dock(resumeVideo = false)
     }
 
+    private fun openTextSelection(layout: TextLayout) {
+        val model = TextSelectionModel.from(layout, frame, frame.clip, Locale.forLanguageTag(language.support.languageTag))
+        if (model.chars.isEmpty()) return
+        val shown = textSelection.show(
+            model, usableBounds(), layerView.primaryColor, isDarkTheme(), eInk, settings.haptics,
+            onCopy = ::copyText,
+            onShare = ::shareText,
+            onDismiss = {
+                if (attached && !deferredCaptureActive && !popup.isAudioEditorActive) {
+                    setBubbleVisible(true)
+                    updateAimVisuals()
+                }
+            },
+        )
+        if (!shown) return
+        closePopup()
+        popupDismissed = true
+        bandTimer?.cancel()
+        layerView.clearAll()
+        bubbleView.showCenterDot = false
+        setBubbleVisible(false)
+    }
+
+    private fun shareText(text: String) {
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text)
+        val chooser = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        runCatching { service.startActivity(chooser) }.onFailure { Log.w(TAG, "System share sheet failed", it.redacted()) }
+    }
+
     private fun copyText(text: String) {
         Log.d(TAG, "Copied ${text.length} characters from the bubble menu")
         PageState.copy(service, text)
@@ -1304,7 +1347,7 @@ class OverlayController(
     }
 
     private fun toggleAimMode() {
-        val next = if (settings.aimMode == AimMode.ABOVE_FINGER) AimMode.BUBBLE_CENTER else AimMode.ABOVE_FINGER
+        val next = settings.nextAimMode()
         settings = settings.copy(aimMode = next)
         haptic()
         updateAimVisuals()
@@ -1855,6 +1898,9 @@ class OverlayController(
         loadDictionaryStyles()
         scanJob = scope.launch {
             try {
+                val key = source.documentId to source.revision
+                val photoText = photoLayout?.takeIf { it.first == key }?.second
+                    ?: withContext(Dispatchers.Default) { TextLayout(source.recognition.page).also(TextLayout::prepare) }.also { photoLayout = key to it }
                 val ready = installation.current(language)
                 // The stored text needs no recognition model, only the dictionaries.
                 if (!ready.dictionaryReady) {
@@ -1863,10 +1909,7 @@ class OverlayController(
                     return@launch
                 }
                 popup.page.prepare()
-                val key = source.documentId to source.revision
-                val layout = photoLayout?.takeIf { it.first == key }?.second
-                    ?: withContext(Dispatchers.Default) { TextLayout(source.recognition.page).also(TextLayout::prepare) }.also { photoLayout = key to it }
-                onLayout(layout, final = true, lensError = null, flashLines = flashLines)
+                onLayout(photoText, final = true, lensError = null, flashLines = flashLines)
             } finally {
                 ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.IDLE)
             }
@@ -1879,6 +1922,7 @@ class OverlayController(
      * closed until the bubble itself moves.
      */
     private fun onPhotoMoved(source: LookupSource.Photo) {
+        textSelection.dismiss()
         scanSource = source
         val layout = layout ?: return
         if (layerView.linesShown) layerView.moveLines(layout.lineBoxes().mapNotNull(frame::toScreen))
@@ -1927,7 +1971,9 @@ class OverlayController(
         ocrOffline = lensError is OfflineException
         if (final) this.lensError = lensError
         if (ocrFinal) bubbleView.loading = false
-        if (flashLines) layerView.flashLines(newLayout.lineBoxes().mapNotNull(frame::toScreen), FLASH_HOLD_MS)
+        if (flashLines && !textSelection.isShowing) {
+            layerView.flashLines(newLayout.lineBoxes().mapNotNull(frame::toScreen), FLASH_HOLD_MS)
+        }
         hit = null
         if (state == State.DOCKED || popupDismissed) return
         if (popup.isAudioEditorActive) {
@@ -1947,6 +1993,7 @@ class OverlayController(
 
     /** @param moving the bubble moved the aim here, rather than a new scan result arriving under it. */
     private fun onAim(x: Float, y: Float, moving: Boolean = false) {
+        if (textSelection.isShowing) return
         aim = x to y
         if (popup.isAudioEditorActive) {
             lookupDeferredByEditor = true
@@ -2126,11 +2173,12 @@ class OverlayController(
     private fun showScanError(message: String) {
         ocrFinal = true
         bubbleView.loading = false
+        if (popupDismissed) return
         showMessage(message)
     }
 
     private fun showMessage(message: String, installation: Boolean = false, ocrModels: Boolean = false) {
-        if (popup.isAudioEditorActive) return
+        if (popup.isAudioEditorActive || textSelection.isShowing) return
         // A lookup still running would draw its word over the message.
         lookupJob?.cancel()
         lookupJob = null

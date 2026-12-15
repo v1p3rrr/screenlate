@@ -136,7 +136,7 @@ data class NoteTemplate(
  *
  * @property overwriteModes per field, used by [DuplicateBehavior.OVERWRITE]; missing fields use [OverwriteMode.COALESCE].
  * @property savedTemplates templates of note types used before, by note type name.
- * @property duplicateScopeDeckOnly when [duplicateScope] is [DuplicateScope.COLLECTION], only update duplicates in the target deck.
+ * @property duplicateScopeDeckOnly when checking the collection, only block or update duplicates in the target deck.
  * @property duplicateAllModels search every note type, not just [modelId].
  */
 @Serializable
@@ -152,6 +152,7 @@ data class AnkiSettings(
     val duplicateCheck: Boolean = true,
     val duplicateScope: DuplicateScope = DuplicateScope.COLLECTION,
     val duplicateScopeDeckOnly: Boolean = true,
+    val pronunciationColorsInAnki: Boolean = false,
     val duplicateAllModels: Boolean = false,
     val duplicateBehavior: DuplicateBehavior = DuplicateBehavior.PREVENT,
     val screenshotByDefault: Boolean = false,

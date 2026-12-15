@@ -189,6 +189,14 @@
     <string name="anki_behavior_new_hint">Crée une nouvelle note même si des doublons existent.</string>
     <string name="anki_duplicate_deck_only">Modifier uniquement dans le paquet actuel</string>
     <string name="anki_duplicate_deck_only_hint">Les doublons dans d’autres paquets restent inchangés ; une nouvelle note est créée dans le paquet actif.</string>
+    <string name="anki_duplicate_deck_only_prevent">Paquet actuel uniquement</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Un indicateur signale les doublons dans les autres paquets. Un appui ajoute une note au paquet actuel.</string>
+    <string name="anki_pitch_colors">Colorer les accents de hauteur en HTML</string>
+    <string name="anki_tone_colors">Colorer les tons du pinyin en HTML</string>
+    <string name="anki_tone_colors_yue">Colorer les tons du jyutping en HTML</string>
+    <string name="anki_pitch_colors_hint">Colore les marqueurs d\'accent de hauteur sur les cartes claires et sombres.</string>
+    <string name="anki_tone_colors_hint">Colore chaque syllabe dans {reading}, {furigana} et {sentence-furigana} sur les cartes claires et sombres.</string>
+    <string name="anki_tone_colors_hint_yue">Colore chaque syllabe dans {reading}, {furigana} et {sentence-furigana} sur les cartes claires et sombres.</string>
 
     <string name="audio_title">Audio</string>
     <string name="audio_offline_notice">Le mode hors ligne forcé est actif. Les sources audio en ligne sont désactivées ; la prononciation utilise les extraits en cache et la synthèse vocale système (même si elle ne figure pas dans la liste des sources).</string>
@@ -219,9 +227,11 @@
     <string name="dictionaries_sort_by">Trier les résultats selon ce dictionnaire</string>
     <string name="bubble_title">Bulle</string>
     <string name="bubble_aim">Point de visée</string>
-    <string name="bubble_aim_above">Au-dessus du doigt</string>
-    <string name="bubble_aim_center">Centre de la bulle</string>
-    <string name="bubble_aim_hint">Double appui sur la bulle pour basculer.</string>
+    <string name="bubble_aim_above">Dessus</string>
+    <string name="bubble_aim_center">Centre</string>
+    <string name="bubble_aim_below">Dessous</string>
+    <string name="bubble_aim_cycle">Un double appui alterne entre</string>
+    <string name="bubble_aim_hint">La bulle lit le texte au-dessus du doigt, au centre ou en dessous du doigt. Touchez deux fois la bulle flottante pour alterner entre les positions cochées (au moins deux).</string>
     <string name="bubble_dock_side">Côté</string>
     <string name="bubble_dock_left">Gauche</string>
     <string name="bubble_dock_right">Droite</string>

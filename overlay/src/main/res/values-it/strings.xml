@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Trascrizione da</string>
     <string name="overlay_show_all">Mostra tutte</string>
     <string name="overlay_copy_paragraph">Copia paragrafo</string>
-    <string name="overlay_copy_all">Copia tutto il testo riconosciuto</string>
+    <string name="overlay_open_in_other_deck">Apri in un altro mazzo</string>
+    <string name="overlay_add_note_other_deck">Duplicato in un altro mazzo — aggiungi al mazzo attuale</string>
+    <string name="overlay_select_text">Seleziona testo</string>
+    <string name="overlay_selection_select_all">Seleziona tutto</string>
+    <string name="overlay_selection_share">Condividi</string>
+    <string name="overlay_selection_hint">Tocca o trascina sul testo per selezionarlo</string>
     <string name="overlay_menu_open_app">Apri Screenlate</string>
     <string name="overlay_copied">Copiato</string>
     <string name="overlay_keep_alive_channel">Servizio attivo</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Posticipa fine</string>
     <string name="audio_editor_seconds_short">%1$s s</string>
     <string name="audio_editor_fit_selection">Centra sulla selezione</string>
+    <string name="flag_region_es_ct">Catalogna</string>
+    <string name="flag_region_es_ga">Galizia</string>
+    <string name="flag_region_gb_wls">Galles</string>
+    <string name="flag_region_gb_sct">Scozia</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Baschiria</string>
 </resources>

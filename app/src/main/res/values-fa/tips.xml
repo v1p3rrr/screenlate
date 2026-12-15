@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">ضربه برای اسکن دوباره</string>
     <string name="tips_bubble_tap_body">روی حباب شناور ضربه بزنید تا صفحه فعلی دوباره اسکن شود. خط‌های شناسایی‌شده لحظه‌ای چشمک می‌زنند.</string>
     <string name="tips_bubble_double_tap_title">دو ضربه برای تغییر نشانه‌گیری</string>
-    <string name="tips_bubble_double_tap_body">روی حباب شناور دو بار ضربه بزنید تا نقطه نشانه‌گیری بین بالای انگشت و مرکز حباب جابه‌جا شود.</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">نگه‌داشتن برای منو</string>
-    <string name="tips_bubble_hold_body">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند زیر نشانه‌گیر یا کل متن شناسایی‌شده را کپی کنید، یا Screenlate را باز کنید.</string>
+    <string name="tips_bubble_hold_body">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند زیر نشانه‌گیر را کپی کنید، متن شناسایی‌شده را انتخاب کنید، یا Screenlate را باز کنید.</string>
     <string name="tips_bubble_hide_title">کاشی تنظیمات سریع و پنهان‌کردن</string>
     <string name="tips_bubble_hide_body">کاشی Screenlate را به تنظیمات سریع Android بیفزایید تا حباب را نشان دهید یا پنهان کنید (نگه‌داشتن برنامه را باز می‌کند). حباب در برنامه‌های انتخاب‌شده نیز می‌تواند خودکار پنهان شود.</string>
     <string name="tips_popup_anki_hold_title">نگه‌داشتن ➕ / 📖 (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">متن انتخاب‌شده را از منوی انتخاب Android («جستجو در Screenlate») بیابید یا هر تصویر را با Screenlate هم‌رسانی کنید تا در زبانه دوربین اسکن و برش یابد.</string>
     <string name="tips_more_recognition_title">تشخیص متن</string>
     <string name="tips_more_recognition_body">اگر متن ریز، پس‌زمینه شلوغ یا نمایشگر e-ink به‌خوبی تشخیص داده نمی‌شود، در تنظیمات تشخیص متن موتورها، تقویت متن ریز و حالت‌های متن برنامه را بررسی کنید.</string>
-    <string name="tips_bubble_hold_body_audio">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند یا کل متن را کپی کنید، ضبط صدای جمله را شروع یا متوقف کنید، یا Screenlate را باز کنید.</string>
+    <string name="tips_bubble_hold_body_audio">حباب را نگه دارید تا میان حداکثر ۳ زبان ستاره‌دار جابه‌جا شوید، بند زیر نشانه‌گیر را کپی کنید، متن شناسایی‌شده را انتخاب کنید، ضبط صدای جمله را شروع یا متوقف کنید، یا Screenlate را باز کنید.</string>
     <string name="tips_popup_anki_hold_body_audio">بسته به تنظیمات Anki (که می‌توان رفتار پیش‌فرض افزودن را در آن تغییر داد)، امکان انتخاب نماگرفت برش‌خورده، صدای جمله یا بدون پیوست را می‌دهد. روی یادداشت موجود (📖)، گزینه‌های نمایش، به‌روزرسانی یا افزودن دوباره را باز می‌کند.</string>
     <string name="tips_more_sentence_audio_body">به‌طور پیش‌فرض خاموش است. صدای پخش‌شده دستگاه را در بافر با ویرایشگر شکل‌موج درون پنجره بازشو برای {sentence-audio} ضبط می‌کند.</string>
     <string name="tips_more_sentence_audio_title">ضبط صدای جمله</string>

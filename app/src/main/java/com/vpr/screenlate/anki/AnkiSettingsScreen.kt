@@ -65,6 +65,7 @@ import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
+import com.vpr.screenlate.languages.ankiPronunciationColorStrings
 import com.vpr.screenlate.core.anki.settings.OverwriteMode
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
@@ -379,19 +380,32 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (settings.duplicateScope == DuplicateScope.COLLECTION &&
-                settings.duplicateBehavior == DuplicateBehavior.OVERWRITE
+                settings.duplicateBehavior != DuplicateBehavior.NEW
             ) {
+                val preventsDuplicates = settings.duplicateBehavior == DuplicateBehavior.PREVENT
                 SwitchRow(
-                    label = stringResource(R.string.anki_duplicate_deck_only),
+                    label = stringResource(
+                        if (preventsDuplicates) R.string.anki_duplicate_deck_only_prevent else R.string.anki_duplicate_deck_only,
+                    ),
                     checked = settings.duplicateScopeDeckOnly,
                     onChange = viewModel::setDuplicateScopeDeckOnly,
-                    hint = stringResource(R.string.anki_duplicate_deck_only_hint),
+                    hint = stringResource(
+                        if (preventsDuplicates) R.string.anki_duplicate_deck_only_prevent_hint else R.string.anki_duplicate_deck_only_hint,
+                    ),
                 )
             }
         }
     }
 
     SectionCard(title = stringResource(R.string.anki_note)) {
+        state.language.ankiPronunciationColorStrings?.let { colorStrings ->
+            SwitchRow(
+                label = stringResource(colorStrings.label),
+                checked = settings.pronunciationColorsInAnki,
+                onChange = viewModel::setPronunciationColorsInAnki,
+                hint = stringResource(colorStrings.hint),
+            )
+        }
         val translation by viewModel.translationInNotes.collectAsStateWithLifecycle()
         translation?.let { on ->
             SwitchRow(

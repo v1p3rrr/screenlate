@@ -192,6 +192,14 @@
     <string name="anki_behavior_new_hint">Создаёт новую карточку даже при наличии дубликатов.</string>
     <string name="anki_duplicate_deck_only">Изменять только в текущей колоде</string>
     <string name="anki_duplicate_deck_only_hint">Дубликаты в других колодах остаются без изменений; новая карточка создаётся в активной колоде.</string>
+    <string name="anki_duplicate_deck_only_prevent">Только в текущей колоде</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Подсказка показывает дубликаты в других колодах. Нажатие добавляет новую запись в текущую колоду.</string>
+    <string name="anki_pitch_colors">Цвета питч-акцента в HTML</string>
+    <string name="anki_tone_colors">Цвета тонов пиньиня в HTML</string>
+    <string name="anki_tone_colors_yue">Цвета тонов ютпхина в HTML</string>
+    <string name="anki_pitch_colors_hint">Окрашивает маркеры питч-акцента на светлых и тёмных карточках.</string>
+    <string name="anki_tone_colors_hint">Окрашивает каждый слог в {reading}, {furigana} и {sentence-furigana} на светлых и тёмных карточках.</string>
+    <string name="anki_tone_colors_hint_yue">Окрашивает каждый слог в {reading}, {furigana} и {sentence-furigana} на светлых и тёмных карточках.</string>
 
     <string name="audio_title">Аудио</string>
     <string name="audio_offline_notice">Включён принудительный офлайн-режим. Сетевые источники аудио отключены; для произношения используются кешированные записи и системный TTS (даже если TTS нет в списке источников).</string>
@@ -222,9 +230,11 @@
     <string name="dictionaries_sort_by">Сортировать результаты по этому словарю</string>
     <string name="bubble_title">Плавающая кнопка</string>
     <string name="bubble_aim">Прицел</string>
-    <string name="bubble_aim_above">Над пальцем</string>
-    <string name="bubble_aim_center">Центр кнопки</string>
-    <string name="bubble_aim_hint">Двойное нажатие на плавающую кнопку переключает режим.</string>
+    <string name="bubble_aim_above">Сверху</string>
+    <string name="bubble_aim_center">В центре</string>
+    <string name="bubble_aim_below">Снизу</string>
+    <string name="bubble_aim_cycle">Двойной тап переключает</string>
+    <string name="bubble_aim_hint">Точка чтения относительно бабла: сверху, в центре или снизу. Двойной тап по раскрытому баблу переключает отмеченные варианты (минимум два).</string>
     <string name="bubble_dock_side">Сторона</string>
     <string name="bubble_dock_left">Слева</string>
     <string name="bubble_dock_right">Справа</string>

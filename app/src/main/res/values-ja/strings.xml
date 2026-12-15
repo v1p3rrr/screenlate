@@ -185,6 +185,14 @@
     <string name="anki_behavior_new_hint">重複がある場合でも新規ノートを作成します。</string>
     <string name="anki_duplicate_deck_only">現在のデッキ内のみ変更</string>
     <string name="anki_duplicate_deck_only_hint">他デッキの重複は変更せず、使用中のデッキに新規ノートを作成します。</string>
+    <string name="anki_duplicate_deck_only_prevent">現在のデッキのみ</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">別のデッキに重複があると印が表示されます。タップすると現在のデッキに新規ノートを追加します。</string>
+    <string name="anki_pitch_colors">高低アクセントを HTML で色分け</string>
+    <string name="anki_tone_colors">ピンインの声調を HTML で色分け</string>
+    <string name="anki_tone_colors_yue">粤拼の声調を HTML で色分け</string>
+    <string name="anki_pitch_colors_hint">明るいカードと暗いカードの両方で高低アクセントのマーカーを色分けします。</string>
+    <string name="anki_tone_colors_hint">明るいカードと暗いカードの両方で {reading}、{furigana}、{sentence-furigana} の各音節を色分けします。</string>
+    <string name="anki_tone_colors_hint_yue">明るいカードと暗いカードの両方で {reading}、{furigana}、{sentence-furigana} の各音節を色分けします。</string>
 
     <string name="audio_title">音声</string>
     <string name="audio_offline_notice">強制オフラインモードが有効です。オンライン音声ソースは無効になり、キャッシュ済み音声とシステムの TTS を使用します（TTS がソース一覧にない場合も含みます）。</string>
@@ -215,9 +223,11 @@
     <string name="dictionaries_sort_by">この辞書で結果を並べ替える</string>
     <string name="bubble_title">バブル</string>
     <string name="bubble_aim">照準</string>
-    <string name="bubble_aim_above">指の上</string>
-    <string name="bubble_aim_center">バブルの中心</string>
-    <string name="bubble_aim_hint">バブルのダブルタップで切り替えます。</string>
+    <string name="bubble_aim_above">上</string>
+    <string name="bubble_aim_center">中央</string>
+    <string name="bubble_aim_below">下</string>
+    <string name="bubble_aim_cycle">ダブルタップで切り替える位置</string>
+    <string name="bubble_aim_hint">指の上、中央、指の下のいずれかの文字を読み取ります。浮いているバブルをダブルタップすると、選択した位置（2 つ以上）が切り替わります。</string>
     <string name="bubble_dock_side">寄せる側</string>
     <string name="bubble_dock_left">左端</string>
     <string name="bubble_dock_right">右端</string>

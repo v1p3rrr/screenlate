@@ -105,6 +105,7 @@ const Popup = (() => {
         copy: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
         open: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 6.5C10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-13H19c-3 0-5.3.7-7 2zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
         openAdd: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13"/><path d="M18.5 2.75v5.5M15.75 5.5h5.5"/></svg>',
+        openOtherDeckAdd: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13" stroke-dasharray="2.4 1.8"/><path d="M18.5 2.75v5.5M15.75 5.5h5.5"/></svg>',
         openUpdate: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13"/><path d="M22.2 5.5a3.2 3.2 0 1 1-3.2-3.2h2M19.4.7 21 2.3l-1.6 1.6" stroke-width="1.5"/></svg>',
         close: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
         puzzle: '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M10 3.5a2 2 0 0 1 4 0V5h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V19H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z" fill="currentColor"/></svg>',
@@ -130,7 +131,7 @@ const Popup = (() => {
     let actions = { anki: false, audio: false };
     /** The drawn entries' language is written right to left (state.rightToLeft). */
     let rightToLeft = false;
-    let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false };
+    let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, pronunciationColorsInAnki: false };
     const screenshotAvailable = () => (noteConfig.markers || []).includes('screenshot');
     const defaultScreenshot = () => screenshotAvailable() && Boolean(noteConfig.screenshotByDefault);
     let menu = null;
@@ -775,7 +776,7 @@ const Popup = (() => {
                 const request = noteSession + ':' + (++noteRequest);
                 const selection = selectedText(true) || pressedSelection;
                 pressedSelection = '';
-                const data = NoteData.build(result, noteContext(selection), noteConfig.markers);
+                const data = NoteData.build(result, noteContext(selection), noteConfig.markers, true);
                 add.dataset.noteRequest = request;
                 ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data), (current && current.noteSourceId) || null);
                 return request;
@@ -828,7 +829,7 @@ const Popup = (() => {
                     else openAddMenu(state, hasPicture, hasAudio);
                     return;
                 }
-                if (state === 'duplicate_new' || state === 'duplicate_overwrite') {
+                if (state === 'duplicate_new' || state === 'duplicate_overwrite' || state === 'duplicate_other_deck') {
                     if (!held) addNote(screenshotByDefault, false);
                     else openAddMenu(state, hasPicture, hasAudio);
                     return;
@@ -866,6 +867,7 @@ const Popup = (() => {
             frequencyModes: noteConfig.frequencyModes || {},
             query: (current && current.source && current.source.text) || '',
             selection,
+            pronunciationColors: Boolean(noteConfig.pronunciationColorsInAnki),
         };
     }
 
@@ -992,9 +994,10 @@ const Popup = (() => {
         const menuActions = [];
         if (options.state === 'added' || options.state === 'open') {
             menuActions.push({ label: labelOf('addAnyway'), primary: true, action: () => commitSelected(true) });
-        } else if (options.state === 'duplicate_new') {
+        } else if (options.state === 'duplicate_new' || options.state === 'duplicate_other_deck') {
             menuActions.push({ label: labelOf('addNoteAction'), primary: true, action: () => commitSelected(false) });
-            menuActions.push({ label: labelOf('openInAnki'), action: options.onOpenInAnki });
+            const label = options.state === 'duplicate_other_deck' ? 'openInOtherDeck' : 'openInAnki';
+            menuActions.push({ label: labelOf(label), action: options.onOpenInAnki });
         } else if (options.state === 'duplicate_overwrite') {
             menuActions.push({ label: labelOf('updateNoteAction'), primary: true, action: () => commitSelected(false) });
             menuActions.push({ label: labelOf('addAsNew'), action: () => commitSelected(true) });
@@ -1196,6 +1199,7 @@ const Popup = (() => {
         if (!button.classList.contains('action-add')) return;
         const kind = (state === 'added' || state === 'open') ? 'open'
             : state === 'duplicate_new' ? 'openAdd'
+            : state === 'duplicate_other_deck' ? 'openOtherDeckAdd'
             : state === 'duplicate_overwrite' ? 'openUpdate'
             : 'add';
         if (button.dataset.icon !== kind) {
@@ -1203,6 +1207,7 @@ const Popup = (() => {
             button.innerHTML = ICONS[kind];
             const labelKey = kind === 'open' ? 'openNote'
                 : kind === 'openUpdate' ? 'updateNote'
+                : kind === 'openOtherDeckAdd' ? 'addNoteOtherDeck'
                 : (defaultScreenshot() ? 'addNoteScreenshot' : 'addNote');
             button.setAttribute('aria-label', labelOf(labelKey));
         }
@@ -2137,8 +2142,11 @@ const Popup = (() => {
     }
 
     /** Values of [markers] for every entry in the current view, for the duplicate check. */
-    function allNoteData(markers) {
-        return ((current && current.results) || []).map(result => NoteData.build(result, noteContext(), markers).values);
+    function allNoteData(markers, includeAlternate = false) {
+        return ((current && current.results) || []).map(result => {
+            const note = NoteData.build(result, noteContext(), markers, includeAlternate);
+            return includeAlternate ? { values: note.values, alternatePronunciation: note.alternatePronunciation } : note.values;
+        });
     }
 
     /** Terms of the current view as [expression, reading] pairs. */

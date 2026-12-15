@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">প্রতিলিপি উৎস</string>
     <string name="overlay_show_all">সব দেখান</string>
     <string name="overlay_copy_paragraph">অনুচ্ছেদ কপি করুন</string>
-    <string name="overlay_copy_all">শনাক্তকৃত সব লেখা কপি করুন</string>
+    <string name="overlay_open_in_other_deck">অন্য ডেকে খুলুন</string>
+    <string name="overlay_add_note_other_deck">অন্য ডেকে নকল আছে — বর্তমান ডেকে যোগ করুন</string>
+    <string name="overlay_select_text">লেখা নির্বাচন</string>
+    <string name="overlay_selection_select_all">সব নির্বাচন করুন</string>
+    <string name="overlay_selection_share">শেয়ার করুন</string>
+    <string name="overlay_selection_hint">লেখা নির্বাচন করতে ট্যাপ করুন বা টানুন</string>
     <string name="overlay_menu_open_app">Screenlate খুলুন</string>
     <string name="overlay_copied">কপি করা হয়েছে</string>
     <string name="overlay_keep_alive_channel">পরিষেবা চালু</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">শেষ পরে সরান</string>
     <string name="audio_editor_seconds_short">%1$s সে.</string>
     <string name="audio_editor_fit_selection">নির্বাচনে ফোকাস করুন</string>
+    <string name="flag_region_es_ct">কাতালোনিয়া</string>
+    <string name="flag_region_es_ga">গালিসিয়া</string>
+    <string name="flag_region_gb_wls">ওয়েলস</string>
+    <string name="flag_region_gb_sct">স্কটল্যান্ড</string>
+    <string name="flag_region_ru_ta">তাতারস্তান</string>
+    <string name="flag_region_ru_ba">বাশকোরতোস্তান</string>
 </resources>

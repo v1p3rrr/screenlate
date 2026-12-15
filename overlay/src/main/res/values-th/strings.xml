@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">คำอ่านสัทอักษรจาก</string>
     <string name="overlay_show_all">แสดงทั้งหมด</string>
     <string name="overlay_copy_paragraph">คัดลอกย่อหน้า</string>
-    <string name="overlay_copy_all">คัดลอกข้อความที่รู้จำทั้งหมด</string>
+    <string name="overlay_open_in_other_deck">เปิดในสำรับอื่น</string>
+    <string name="overlay_add_note_other_deck">มีรายการซ้ำในสำรับอื่น — เพิ่มลงในสำรับปัจจุบัน</string>
+    <string name="overlay_select_text">เลือกข้อความ</string>
+    <string name="overlay_selection_select_all">เลือกทั้งหมด</string>
+    <string name="overlay_selection_share">แชร์</string>
+    <string name="overlay_selection_hint">แตะหรือลากเพื่อเลือกข้อความ</string>
     <string name="overlay_menu_open_app">เปิด Screenlate</string>
     <string name="overlay_copied">คัดลอกแล้ว</string>
     <string name="overlay_keep_alive_channel">บริการกำลังทำงาน</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">เลื่อนจุดสิ้นสุดไปข้างหลัง</string>
     <string name="audio_editor_seconds_short">%1$s วิ</string>
     <string name="audio_editor_fit_selection">โฟกัสช่วงที่เลือก</string>
+    <string name="flag_region_es_ct">กาตาลุญญา</string>
+    <string name="flag_region_es_ga">กาลิเซีย</string>
+    <string name="flag_region_gb_wls">เวลส์</string>
+    <string name="flag_region_gb_sct">สกอตแลนด์</string>
+    <string name="flag_region_ru_ta">ตาตาร์สถาน</string>
+    <string name="flag_region_ru_ba">บัชคอร์โตสถาน</string>
 </resources>

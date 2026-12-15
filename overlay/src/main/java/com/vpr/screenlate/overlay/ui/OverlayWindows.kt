@@ -78,6 +78,14 @@ object OverlayWindows {
         LayoutParams.FLAG_ALT_FOCUSABLE_IM or LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH or LayoutParams.FLAG_HARDWARE_ACCELERATED,
     )
 
+    /** Focusable, full-screen window for selecting text without the keyboard. */
+    fun selectionParams(): LayoutParams = base(
+        LayoutParams.FLAG_ALT_FOCUSABLE_IM or LayoutParams.FLAG_HARDWARE_ACCELERATED,
+    ).apply {
+        width = LayoutParams.MATCH_PARENT
+        height = LayoutParams.MATCH_PARENT
+    }
+
     /** Full-screen, touchable, without keyboard focus: the crop editor. */
     fun editorParams(): LayoutParams = base(LayoutParams.FLAG_NOT_FOCUSABLE).apply {
         width = LayoutParams.MATCH_PARENT

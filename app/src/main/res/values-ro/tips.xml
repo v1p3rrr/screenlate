@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">Atinge pentru rescanare</string>
     <string name="tips_bubble_tap_body">Atinge bula plutitoare pentru a scana din nou ecranul curent. Rândurile recunoscute clipesc scurt.</string>
     <string name="tips_bubble_double_tap_title">Atingere dublă pentru țintă</string>
-    <string name="tips_bubble_double_tap_body">Atinge de două ori bula plutitoare pentru a comuta punctul de țintire între deasupra degetului și centrul bulei.</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">Ține apăsat pentru meniu</string>
-    <string name="tips_bubble_hold_body">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful de sub țintă sau tot textul recunoscut, ori pentru a deschide Screenlate.</string>
+    <string name="tips_bubble_hold_body">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful de sub țintă, a selecta textul recunoscut, ori pentru a deschide Screenlate.</string>
     <string name="tips_bubble_hide_title">Setări rapide și ascundere</string>
     <string name="tips_bubble_hide_body">Adaugă dala Screenlate în Setările rapide Android pentru a afișa sau ascunde bula (ține apăsat pentru a deschide aplicația). Bula se poate ascunde automat și în aplicațiile alese.</string>
     <string name="tips_popup_anki_hold_title">Ține apăsat ➕ / 📖 (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Caută textul selectat prin meniul Android („Caută în Screenlate”) sau distribuie orice imagine către Screenlate pentru scanare și decupare în fila Cameră.</string>
     <string name="tips_more_recognition_title">Recunoașterea textului</string>
     <string name="tips_more_recognition_body">Dacă textul mic, fundalurile încărcate sau ecranele e-ink sunt recunoscute slab, verifică în setările de Recunoaștere text motoarele, amplificarea și modurile de text al aplicațiilor.</string>
-    <string name="tips_bubble_hold_body_audio">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful sau tot textul, a porni/opri înregistrarea audio a propoziției ori a deschide Screenlate.</string>
+    <string name="tips_bubble_hold_body_audio">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful de sub țintă, a selecta textul recunoscut, a porni/opri înregistrarea audio a propoziției ori a deschide Screenlate.</string>
     <string name="tips_popup_anki_hold_body_audio">În funcție de setările Anki (unde poți schimba comportamentul implicit), permite alegerea între captură decupată, audio al propoziției sau fără atașamente. Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
     <string name="tips_more_sentence_audio_body">Dezactivată implicit. Înregistrează redarea dispozitivului într-un buffer cu editor de undă în fereastra pop-up pentru {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Înregistrare audio a propoziției</string>

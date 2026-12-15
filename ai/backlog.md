@@ -28,7 +28,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 #### 1.1.1. Sending Text to AI and Third-Party Apps from Bubble Menu
 * **Primary authority:** [2026-09-29-feedback-after-0.1.4.md (Request 47)](plans/2026-09-29-feedback-after-0.1.4.md#L248-L270), [status.md](status.md#L2134).
-* **Concept:** In the bubble's long-press menu (alongside "Copy this paragraph", "Copy all recognized text", and quick language flags), add a "Send to..." menu item to dispatch recognized text to AI assistants (ChatGPT, Claude, Gemini, Copilot) or external translator apps.
+* **Concept:** Add a direct "Send to..." shortcut for recognized text to dispatch it to AI assistants (ChatGPT, Claude, Gemini, Copilot) or external translator apps. The system Share action is available in the bubble's text selection mode.
 * **Architecture:**
   - Query installed handlers via `PackageManager.queryIntentActivities(Intent(ACTION_PROCESS_TEXT).setType("text/plain"), 0)` so the overlay menu shows the native app labels and icons without triggering the system text toolbar.
   - Launch with `EXTRA_PROCESS_TEXT`, `EXTRA_PROCESS_TEXT_READONLY = true`, and `FLAG_ACTIVITY_NEW_TASK`.
@@ -88,11 +88,34 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - Needs persistence (e.g. `AnkiSettingsRepository` / DataStore) so the last note ID survives scan dismissal and service restarts, plus deciding visibility when no note has been added yet or the note was later deleted in AnkiDroid (show disabled/fallback vs hide item, and whether `AddResult.Updated` should also update the "last note" pointer).
 
 #### 1.2.6. Colored Pinyin / Jyutping Tones and Japanese Pitch Accents in Anki Export
-* **Origin:** User suggestion (2026-12-07).
-* **Concept:** Export Chinese/Cantonese readings (pinyin/jyutping) and Japanese pitch accents/headwords to Anki fields with HTML colors matching the popup's pronunciation color palette (`popup.css`: `--tone-1-color`..`--tone-5-color`, `--tone-yue-5-color`..`--tone-yue-6-color`, `--pitch-heiban-color`..`--pitch-kifuku-color`).
-* **Implementation notes & open questions:**
-  - **Chinese / Cantonese tones:** `NoteData` (`overlay/src/main/assets/popup/note.js`) already uses `HeadwordReading.segments` (`reading.js` / `reading-zh.js` / `reading-yue.js`), which yields per-syllable `{ text, tone }`, but `rubyPieces()` currently drops `part.tone`. Wrapping each syllable in `<span style="color:...">` (or CSS classes with an optional `<style>` block) can preserve tone colors inside `{furigana}`, `{sentence-furigana}`, and/or `{reading}`.
-  - **Japanese pitch accents:** `YomitanAnki.pronunciation` (`dictionary/render-yomitan/src/main/assets/yomitan-render/anki.js`) currently emits inline styles with `currentColor` for downstep lines/graphs, while `NoteData.pitchCategories` returns only unstyled category text. Needs design on which markers get colored (`{pitch-accents}`, `{pitch-accent-graphs}`, `{pitch-accent-positions}`, and/or dedicated or existing `{expression}`/`{furigana}`/`{reading}` markers), how to keep AnkiDroid dark/light contrast legible (inline colors vs `<style>` + `data-pitch-category`/`data-tone` classes or dedicated markers), and whether coloring should follow the popup's pronunciation-colors setting or a dedicated Anki export toggle, while keeping `{expression}` duplicate checks and Yomitan-compatible note types (`Lapis`, `Senren`, etc.) intact.
+* **Origin:** User suggestion (2026-12-07); confirmed and scoped (2026-12-15).
+* **Plan:** [Colored HTML export](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-4-colored-html-export-for-japanese-pitch-accent--chinesecantonese-tones-d4d6).
+* **Status:** Implemented on `codex/sentence-audio-recording`. Duplicate checks cover both colored and uncolored first fields.
+* **Concept:** Per-language toggle in Anki settings (off by default, shown for Japanese, Chinese, and Cantonese) exporting balanced inline `style="color:#..."` HTML legible on both light and dark Anki card themes: Japanese pitch markers (`{pitch-accents}`, `{pitch-accent-graphs}`, `{pitch-accent-graphs-jj}`, `{pitch-accent-positions}`) colored by pitch category, and Chinese/Cantonese `{reading}`, `{furigana}`, `{sentence-furigana}` colored per syllable by tone, while keeping `{expression}`, `{pitch-accent-categories}`, and `*-plain` uncolored.
+
+#### 1.2.7. Bubble Below-Finger Aim Position & Configurable Double-Tap Cycle
+* **Origin:** Owner request (2026-12-15).
+* **Plan:** [Bubble aim positions](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-2-bubble-below-finger-aim-position--double-tap-cycle-d1d3).
+* **Status:** Implemented on `codex/sentence-audio-recording`. Coverage is tracked in BUB6 and BUB25.
+* **Concept:** Add symmetric `BELOW_FINGER` aim position below the bubble for reading text near the bottom screen edge without covering it, with a 3-segment `Aim point` selector (`Above | Center | Below`) and a 3-chip double-tap cycle selector (min 2 checked; defaults to `Above` + `Center`).
+
+#### 1.2.8. Cross-Deck Duplicate Indicator & Add-to-Current-Deck Handling in Anki
+* **Origin:** Owner request (2026-12-15).
+* **Plan:** [Cross-deck duplicate handling](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-3-cross-deck-anki-duplicate-handling--dashed-book-indicator-d7d9).
+* **Status:** Implemented on `codex/sentence-audio-recording`. The add path is covered by a local AnkiDroid round trip.
+* **Concept:** Apply "Current deck only" (default ON) under `DuplicateScope.COLLECTION` to both `PREVENT` and `OVERWRITE`: when duplicates exist only in another deck, show a distinct dashed-book `+` icon on a faded green pill in the popup (long-press offers "Add note" + "Open in another deck") while tapping adds a new note to the target deck without blocking, updating, or moving the note in the other deck.
+
+#### 1.2.9. Subdivision Flag Region Localization (`ES-CT` and 5 Sibling Codes)
+* **Origin:** Owner bug report (2026-12-15).
+* **Plan:** [Subdivision flag names](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-1-subdivision-flag-region-localization-d10).
+* **Status:** Implemented on `codex/sentence-audio-recording`. Coverage is tracked in LNG50.
+* **Concept:** Localize all 6 ISO 3166-2 subdivision flag names (`es-ct`, `es-ga`, `gb-wls`, `gb-sct`, `ru-ta`, `ru-ba`) across all 27 interface locales instead of falling back to raw uppercase region codes in the Flag picker and TalkBack labels.
+
+#### 1.2.10. On-Screen Interactive Text Selection Mode (Google Lens-Style)
+* **Origin:** Owner / user request (2026-12-15).
+* **Plan:** [On-screen text selection](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-5-on-screen-interactive-text-selection-mode-d11d14).
+* **Status:** Implemented on `codex/sentence-audio-recording`. The remaining device matrix is tracked in BUB26 and BUB27.
+* **Concept:** Replace "Copy all recognized text" in the floating bubble's long-press menu with "Select text" (keeping "Copy this paragraph" as a 1-tap shortcut), opening a full-screen interactive selection overlay over the current scan (live screen or camera photo): highlights all recognized lines, supports tap-word or drag-to-select + draggable character-level start/end teardrop handles across lines and paragraphs (LTR, RTL, vertical Japanese), with a floating toolbar (`Copy`, `Select all`, `Share`, `Close`) that returns to the floating bubble after copying.
 
 ---
 

@@ -40,6 +40,7 @@ data class NoteRequest(
     val screenshot: File? = null,
     val audio: AudioClip? = null,
     val sentenceAudio: SentenceAudioAttachment = SentenceAudioAttachment.None,
+    val alternatePronunciation: Map<String, String> = emptyMap(),
 )
 
 sealed interface AddResult {
@@ -65,6 +66,7 @@ sealed interface AddResult {
 /** Effective destination and write policy captured before preparing a note's attachments. */
 class NoteTarget internal constructor(val language: Language, internal val settings: AnkiSettings) {
     val markers: Set<String> = settings.fields.values.flatMapTo(mutableSetOf()) { FieldTemplate.markersIn(it) }
+    val pronunciationColorsInAnki: Boolean get() = settings.pronunciationColorsInAnki
 }
 
 /** Something that broke in the Anki setup without the user changing Screenlate's settings. */
@@ -228,17 +230,41 @@ class AnkiNotes @Inject constructor(
         return FieldTemplate.markersIn(settings.fields[first].orEmpty())
     }
 
-    /** Existing notes a note with these values would duplicate; empty when Anki is unavailable or unconfigured. */
-    suspend fun duplicateIds(language: Language, values: Map<String, String>): List<Long> {
+    /** Existing notes relevant to the add action, including informational matches in other decks. */
+    suspend fun duplicateLookup(
+        language: Language,
+        values: Map<String, String>,
+        alternatePronunciation: Map<String, String> = emptyMap(),
+    ): DuplicateLookup {
         val settings = settings(language)
         if (!settings.configured || !settings.duplicateCheck || anki.availability() != AnkiAvailability.READY) {
-            return emptyList()
+            return DuplicateLookup.NONE
         }
-        val existing = duplicates(settings, values)
-        if (settings.duplicateBehavior != DuplicateBehavior.OVERWRITE) return existing.map { it.id }
-        val target = resolveUpdateTarget(settings, existing) ?: return emptyList()
-        return listOf(target.id)
+        val existing = duplicates(settings, values, alternatePronunciation)
+        if (existing.isEmpty()) return DuplicateLookup.NONE
+        val collection = settings.duplicateScope == DuplicateScope.COLLECTION
+        if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
+            val target = resolveUpdateTarget(settings, existing)
+            if (target != null) return DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(target.id))
+            if (!settings.deckOnlyCollection || existing.any { settings.deckId in it.deckIds }) return DuplicateLookup.NONE
+            return DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, existing.map(ExistingNote::id))
+        }
+        val checkOtherDeck = collection && (settings.duplicateScopeDeckOnly || settings.duplicateBehavior == DuplicateBehavior.NEW)
+        val inScope = if (checkOtherDeck) existing.filter { settings.deckId in it.deckIds } else existing
+        val matches = if (settings.duplicateBehavior == DuplicateBehavior.NEW && inScope.isNotEmpty()) existing else inScope
+        return if (matches.isEmpty()) {
+            DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, existing.map(ExistingNote::id))
+        } else {
+            DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, matches.map(ExistingNote::id))
+        }
     }
+
+    /** Matches that participate in the configured duplicate action. */
+    suspend fun duplicateIds(language: Language, values: Map<String, String>): List<Long> =
+        duplicateLookup(language, values).takeIf { it.kind == DuplicateMatchKind.IN_TARGET_DECK }?.noteIds.orEmpty()
+
+    private val AnkiSettings.deckOnlyCollection: Boolean
+        get() = duplicateScope == DuplicateScope.COLLECTION && duplicateScopeDeckOnly
 
     /**
      * Returns true if an existing duplicate note would be updated by [DuplicateBehavior.OVERWRITE] and
@@ -247,12 +273,16 @@ class AnkiNotes @Inject constructor(
     suspend fun shouldSkipSentenceAudioForDuplicate(language: Language, values: Map<String, String>): Boolean =
         shouldSkipSentenceAudioForDuplicate(freezeTarget(language), values)
 
-    suspend fun shouldSkipSentenceAudioForDuplicate(target: NoteTarget, values: Map<String, String>): Boolean {
+    suspend fun shouldSkipSentenceAudioForDuplicate(
+        target: NoteTarget,
+        values: Map<String, String>,
+        alternatePronunciation: Map<String, String> = emptyMap(),
+    ): Boolean {
         val settings = target.settings
         if (!settings.configured || !settings.duplicateCheck || settings.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
             return false
         }
-        val existing = duplicates(settings, values)
+        val existing = duplicates(settings, values, alternatePronunciation)
         val target = resolveUpdateTarget(settings, existing) ?: return false
         val modelId = settings.modelId ?: return false
         val names = fieldNames(modelId)
@@ -329,9 +359,14 @@ class AnkiNotes @Inject constructor(
             if (names.isEmpty() || settings.fields.keys != names.toSet() || anki.decks().none { it.id == deckId }) {
                 return NotePreparationResult.Stopped(AddResult.NotConfigured)
             }
-            val existing = if (settings.duplicateCheck && !force) duplicates(settings, request.values) else emptyList()
+            val existing = if (settings.duplicateCheck && !force) {
+                duplicates(settings, request.values, request.alternatePronunciation)
+            } else {
+                emptyList()
+            }
             if (existing.isNotEmpty() && settings.duplicateBehavior == DuplicateBehavior.PREVENT) {
-                return NotePreparationResult.Stopped(AddResult.Duplicate(existing.map { it.id }))
+                val blocked = if (settings.deckOnlyCollection) existing.filter { deckId in it.deckIds } else existing
+                if (blocked.isNotEmpty()) return NotePreparationResult.Stopped(AddResult.Duplicate(blocked.map(ExistingNote::id)))
             }
 
             val values = request.values.toMutableMap()
@@ -449,17 +484,25 @@ class AnkiNotes @Inject constructor(
         return decks.filter { it.name == root || it.name.startsWith(root + DECK_SEPARATOR) }.mapTo(mutableSetOf()) { it.id }
     }
 
-    private suspend fun duplicates(settings: AnkiSettings, values: Map<String, String>): List<ExistingNote> {
+    private suspend fun duplicates(
+        settings: AnkiSettings,
+        values: Map<String, String>,
+        alternatePronunciation: Map<String, String>,
+    ): List<ExistingNote> {
         val modelId = settings.modelId ?: return emptyList()
         val deckId = settings.deckId ?: return emptyList()
         val firstFieldName = fieldNames(modelId).firstOrNull() ?: return emptyList()
         val template = settings.fields[firstFieldName].orEmpty()
         // As when adding: a known marker without a value is empty, not a literal "{marker}" to search for.
         val missing = FieldTemplate.markersIn(template).filter { FieldTemplate.isKnown(it) && it !in values }
-        val firstField = FieldTemplate.render(template, values + missing.associateWith { "" })
-        if (firstField.isBlank()) return emptyList()
+        val filled = values + missing.associateWith { "" }
+        val keys = setOf(
+            FieldTemplate.render(template, filled),
+            FieldTemplate.render(template, filled + alternatePronunciation),
+        ).filter(String::isNotBlank)
+        if (keys.isEmpty()) return emptyList()
         val models = if (settings.duplicateAllModels) anki.models().map { it.id } else listOf(modelId)
-        return anki.findDuplicates(firstField, models, settings.duplicateScope, deckId)
+        return keys.flatMap { anki.findDuplicates(it, models, settings.duplicateScope, deckId) }.distinctBy(ExistingNote::id)
     }
 
     private suspend fun fieldNames(modelId: Long): List<String> =
@@ -475,5 +518,13 @@ class AnkiNotes @Inject constructor(
 
     companion object {
         const val DECK_SEPARATOR = "::"
+    }
+}
+
+enum class DuplicateMatchKind { NONE, IN_TARGET_DECK, OTHER_DECK_ONLY }
+
+data class DuplicateLookup(val kind: DuplicateMatchKind, val noteIds: List<Long>) {
+    companion object {
+        val NONE = DuplicateLookup(DuplicateMatchKind.NONE, emptyList())
     }
 }

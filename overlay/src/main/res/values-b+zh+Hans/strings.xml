@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">音标来源</string>
     <string name="overlay_show_all">显示全部</string>
     <string name="overlay_copy_paragraph">复制段落</string>
-    <string name="overlay_copy_all">复制全部识别文本</string>
+    <string name="overlay_open_in_other_deck">在其他牌组中打开</string>
+    <string name="overlay_add_note_other_deck">其他牌组中有重复项 — 添加到当前牌组</string>
+    <string name="overlay_select_text">选择文本</string>
+    <string name="overlay_selection_select_all">全选</string>
+    <string name="overlay_selection_share">分享</string>
+    <string name="overlay_selection_hint">点击或拖动以选择文本</string>
     <string name="overlay_menu_open_app">打开 Screenlate</string>
     <string name="overlay_copied">已复制</string>
     <string name="overlay_keep_alive_channel">服务运行中</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">终点后移</string>
     <string name="audio_editor_seconds_short">%1$s 秒</string>
     <string name="audio_editor_fit_selection">聚焦选区</string>
+    <string name="flag_region_es_ct">加泰罗尼亚</string>
+    <string name="flag_region_es_ga">加利西亚</string>
+    <string name="flag_region_gb_wls">威尔士</string>
+    <string name="flag_region_gb_sct">苏格兰</string>
+    <string name="flag_region_ru_ta">鞑靼斯坦</string>
+    <string name="flag_region_ru_ba">巴什科尔托斯坦</string>
 </resources>

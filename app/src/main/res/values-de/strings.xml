@@ -187,6 +187,14 @@
     <string name="anki_behavior_new_hint">Erstellt eine neue Notiz, auch wenn bereits Duplikate existieren.</string>
     <string name="anki_duplicate_deck_only">Nur im aktuellen Stapel ändern</string>
     <string name="anki_duplicate_deck_only_hint">Duplikate in anderen Stapeln bleiben unverändert; im aktiven Stapel wird eine neue Notiz erstellt.</string>
+    <string name="anki_duplicate_deck_only_prevent">Nur aktueller Stapel</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Duplikate in anderen Stapeln erscheinen als Hinweis. Antippen fügt dem aktuellen Stapel eine neue Notiz hinzu.</string>
+    <string name="anki_pitch_colors">Tonhöhenakzente in HTML einfärben</string>
+    <string name="anki_tone_colors">Pinyin-Töne in HTML einfärben</string>
+    <string name="anki_tone_colors_yue">Jyutping-Töne in HTML einfärben</string>
+    <string name="anki_pitch_colors_hint">Färbt Tonhöhenakzent-Marker für helle und dunkle Karten direkt im HTML ein.</string>
+    <string name="anki_tone_colors_hint">Färbt jede Silbe in {reading}, {furigana} und {sentence-furigana} für helle und dunkle Karten ein.</string>
+    <string name="anki_tone_colors_hint_yue">Färbt jede Silbe in {reading}, {furigana} und {sentence-furigana} für helle und dunkle Karten ein.</string>
 
     <string name="audio_title">Audio</string>
     <string name="audio_offline_notice">Erzwungener Offline-Modus ist aktiv. Online-Audioquellen sind deaktiviert; die Aussprache nutzt zwischengespeicherte Clips und System-TTS (auch wenn TTS nicht in der Quellenliste steht).</string>
@@ -217,9 +225,11 @@
     <string name="dictionaries_sort_by">Ergebnisse nach diesem Wörterbuch sortieren</string>
     <string name="bubble_title">Blase</string>
     <string name="bubble_aim">Zielpunkt</string>
-    <string name="bubble_aim_above">Über Finger</string>
-    <string name="bubble_aim_center">Mitte der Blase</string>
-    <string name="bubble_aim_hint">Zum Umschalten doppelt auf die Blase tippen.</string>
+    <string name="bubble_aim_above">Oben</string>
+    <string name="bubble_aim_center">Mitte</string>
+    <string name="bubble_aim_below">Unten</string>
+    <string name="bubble_aim_cycle">Doppeltippen wechselt zwischen</string>
+    <string name="bubble_aim_hint">Die Blase liest oberhalb des Fingers, in der Mitte oder unterhalb des Fingers. Doppeltippen wechselt zwischen den ausgewählten Positionen (mindestens zwei).</string>
     <string name="bubble_dock_side">Seite</string>
     <string name="bubble_dock_left">Links</string>
     <string name="bubble_dock_right">Rechts</string>

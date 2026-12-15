@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">発音記号の出典</string>
     <string name="overlay_show_all">すべて表示</string>
     <string name="overlay_copy_paragraph">段落をコピー</string>
-    <string name="overlay_copy_all">認識したテキストをすべてコピー</string>
+    <string name="overlay_open_in_other_deck">別のデッキで開く</string>
+    <string name="overlay_add_note_other_deck">別のデッキに重複あり — 現在のデッキに追加</string>
+    <string name="overlay_select_text">テキストを選択</string>
+    <string name="overlay_selection_select_all">すべて選択</string>
+    <string name="overlay_selection_share">共有</string>
+    <string name="overlay_selection_hint">タップまたはドラッグしてテキストを選択</string>
     <string name="overlay_menu_open_app">Screenlate を開く</string>
     <string name="overlay_copied">コピーしました</string>
     <string name="overlay_keep_alive_channel">サービス実行中</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">終了位置を後ろへ移動</string>
     <string name="audio_editor_seconds_short">%1$s 秒</string>
     <string name="audio_editor_fit_selection">選択範囲にフォーカス</string>
+    <string name="flag_region_es_ct">カタルーニャ</string>
+    <string name="flag_region_es_ga">ガリシア</string>
+    <string name="flag_region_gb_wls">ウェールズ</string>
+    <string name="flag_region_gb_sct">スコットランド</string>
+    <string name="flag_region_ru_ta">タタールスタン</string>
+    <string name="flag_region_ru_ba">バシコルトスタン</string>
 </resources>

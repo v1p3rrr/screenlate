@@ -39,9 +39,4 @@ class CopyMenuTextTest {
     fun `offers no paragraph without the aim on text and without a popup`() {
         assertThat(CopyMenuText.paragraph(current, null, null)).isEmpty()
     }
-
-    @Test
-    fun `all text puts every paragraph on its own line`() {
-        assertThat(CopyMenuText.all(current, "\n")).isEqualTo("食べる\nできる")
-    }
 }

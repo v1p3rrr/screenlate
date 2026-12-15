@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">प्रतिलेखन स्रोत</string>
     <string name="overlay_show_all">सभी दिखाएँ</string>
     <string name="overlay_copy_paragraph">अनुच्छेद कॉपी करें</string>
-    <string name="overlay_copy_all">पहचाना गया पूरा टेक्स्ट कॉपी करें</string>
+    <string name="overlay_open_in_other_deck">दूसरे डेक में खोलें</string>
+    <string name="overlay_add_note_other_deck">दूसरे डेक में डुप्लिकेट — मौजूदा डेक में जोड़ें</string>
+    <string name="overlay_select_text">टेक्स्ट चुनें</string>
+    <string name="overlay_selection_select_all">सभी चुनें</string>
+    <string name="overlay_selection_share">शेयर करें</string>
+    <string name="overlay_selection_hint">टेक्स्ट चुनने के लिए टैप करें या उंगली खींचें</string>
     <string name="overlay_menu_open_app">Screenlate खोलें</string>
     <string name="overlay_copied">कॉपी किया गया</string>
     <string name="overlay_keep_alive_channel">सेवा सक्रिय है</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">अंत बाद में ले जाएँ</string>
     <string name="audio_editor_seconds_short">%1$s से.</string>
     <string name="audio_editor_fit_selection">चयन पर फ़ोकस करें</string>
+    <string name="flag_region_es_ct">कातालोनिया</string>
+    <string name="flag_region_es_ga">गालिसिया</string>
+    <string name="flag_region_gb_wls">वेल्स</string>
+    <string name="flag_region_gb_sct">स्कॉटलैंड</string>
+    <string name="flag_region_ru_ta">तातारस्तान</string>
+    <string name="flag_region_ru_ba">बश्कोर्तोस्तान</string>
 </resources>

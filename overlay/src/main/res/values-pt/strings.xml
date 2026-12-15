@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Transcrição de</string>
     <string name="overlay_show_all">Mostrar todas</string>
     <string name="overlay_copy_paragraph">Copiar parágrafo</string>
-    <string name="overlay_copy_all">Copiar todo o texto reconhecido</string>
+    <string name="overlay_open_in_other_deck">Abrir em outro baralho</string>
+    <string name="overlay_add_note_other_deck">Duplicado em outro baralho — adicionar ao baralho atual</string>
+    <string name="overlay_select_text">Selecionar texto</string>
+    <string name="overlay_selection_select_all">Selecionar tudo</string>
+    <string name="overlay_selection_share">Compartilhar</string>
+    <string name="overlay_selection_hint">Toque no texto ou arraste para selecionar</string>
     <string name="overlay_menu_open_app">Abrir o Screenlate</string>
     <string name="overlay_copied">Copiado</string>
     <string name="overlay_keep_alive_channel">Serviço em execução</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Mover fim para depois</string>
     <string name="audio_editor_seconds_short">%1$s s</string>
     <string name="audio_editor_fit_selection">Focar na seleção</string>
+    <string name="flag_region_es_ct">Catalunha</string>
+    <string name="flag_region_es_ga">Galiza</string>
+    <string name="flag_region_gb_wls">País de Gales</string>
+    <string name="flag_region_gb_sct">Escócia</string>
+    <string name="flag_region_ru_ta">Tartaristão</string>
+    <string name="flag_region_ru_ba">Basquiristão</string>
 </resources>

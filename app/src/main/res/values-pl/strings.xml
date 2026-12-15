@@ -191,6 +191,14 @@
     <string name="anki_behavior_new_hint">Tworzy nową notatkę, nawet jeśli istnieją duplikaty.</string>
     <string name="anki_duplicate_deck_only">Modyfikuj tylko w bieżącej talii</string>
     <string name="anki_duplicate_deck_only_hint">Duplikaty w innych taliach pozostają bez zmian; nowa notatka trafia do aktywnej talii.</string>
+    <string name="anki_duplicate_deck_only_prevent">Tylko bieżąca talia</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Duplikaty w innych taliach są oznaczane. Dotknięcie dodaje nową notatkę do bieżącej talii.</string>
+    <string name="anki_pitch_colors">Kolory akcentu tonalnego w HTML</string>
+    <string name="anki_tone_colors">Kolory tonów pinyin w HTML</string>
+    <string name="anki_tone_colors_yue">Kolory tonów jyutping w HTML</string>
+    <string name="anki_pitch_colors_hint">Nadaje kolory znacznikom akcentu tonalnego na jasnych i ciemnych kartach.</string>
+    <string name="anki_tone_colors_hint">Koloruje każdą sylabę w {reading}, {furigana} i {sentence-furigana} na jasnych i ciemnych kartach.</string>
+    <string name="anki_tone_colors_hint_yue">Koloruje każdą sylabę w {reading}, {furigana} i {sentence-furigana} na jasnych i ciemnych kartach.</string>
 
     <string name="audio_title">Dźwięk</string>
     <string name="audio_offline_notice">Wymuszony tryb offline jest aktywny. Źródła dźwięku online są wyłączone; wymowa korzysta z nagrań w pamięci podręcznej i systemowego TTS (nawet jeśli TTS nie ma na liście źródeł).</string>
@@ -221,9 +229,11 @@
     <string name="dictionaries_sort_by">Sortuj wyniki według tego słownika</string>
     <string name="bubble_title">Dymek</string>
     <string name="bubble_aim">Celownik</string>
-    <string name="bubble_aim_above">Nad palcem</string>
-    <string name="bubble_aim_center">Środek dymka</string>
-    <string name="bubble_aim_hint">Dwukrotne dotknięcie dymka przełącza tryb.</string>
+    <string name="bubble_aim_above">Góra</string>
+    <string name="bubble_aim_center">Środek</string>
+    <string name="bubble_aim_below">Dół</string>
+    <string name="bubble_aim_cycle">Dwukrotne dotknięcie przełącza między</string>
+    <string name="bubble_aim_hint">Bąbelek odczytuje tekst nad palcem, na środku lub pod palcem. Dotknij go dwukrotnie, aby przełączyć się między zaznaczonymi pozycjami (co najmniej dwiema).</string>
     <string name="bubble_dock_side">Strona</string>
     <string name="bubble_dock_left">Lewa</string>
     <string name="bubble_dock_right">Prawa</string>

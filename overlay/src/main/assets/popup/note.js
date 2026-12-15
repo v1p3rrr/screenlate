@@ -79,6 +79,35 @@ const NoteData = (() => {
 
     // region Furigana
 
+    const TONE_COLORS = [null, '#e53935', '#ea7a1a', '#2e9e44', '#3b82f6', '#888888'];
+    const PITCH_COLORS = { heiban: '#3b82f6', atamadaka: '#e53935', nakadaka: '#ea7a1a', odaka: '#2e9e44', kifuku: '#a855f7' };
+
+    function languageCode(lang) {
+        return String(lang || '').toLowerCase().split('-')[0];
+    }
+
+    function tonalExport(lang, colored) {
+        const code = languageCode(lang);
+        return colored && (code === 'zh' || code === 'yue') && typeof HeadwordReading !== 'undefined';
+    }
+
+    function colorHtml(html, color) {
+        return color ? `<span style="color:${color}">${html}</span>` : html;
+    }
+
+    function syllableHtml(parts, lang) {
+        const cantonese = languageCode(lang) === 'yue';
+        return parts.map(({ text, tone }) => {
+            const color = cantonese && tone === 5 ? '#a855f7' : cantonese && tone === 6 ? '#00a3b4' : TONE_COLORS[tone];
+            return colorHtml(escapeHtml(text), color);
+        }).join('');
+    }
+
+    function readingHtml(reading, lang, colored) {
+        const parts = tonalExport(lang, colored) ? HeadwordReading.syllables(lang, reading) : null;
+        return parts && parts.length ? syllableHtml(parts, lang) : escapeHtml(reading);
+    }
+
     /**
      * [[text, ruby], ...] of a word; [lang] picks the reading.js rules where the language has them. A reading those
      * rules cannot split goes over the whole word.
@@ -106,11 +135,22 @@ const NoteData = (() => {
     }
 
     /** Ruby markup of one piece; text and reading are escaped, as Yomitan's templates do. */
-    function rubyHtml(text, ruby) {
-        return ruby ? `<ruby>${escapeHtml(text)}<rt>${escapeHtml(ruby)}</rt></ruby>` : escapeHtml(text);
+    function rubyHtml(text, ruby, readingMarkup = escapeHtml(ruby)) {
+        return ruby ? `<ruby>${escapeHtml(text)}<rt>${readingMarkup}</rt></ruby>` : escapeHtml(text);
     }
 
-    function furiganaHtml(expression, reading, lang) {
+    function furiganaHtml(expression, reading, lang, colored) {
+        if (tonalExport(lang, colored)) {
+            const own = HeadwordReading.segments(lang, expression, reading);
+            if (own) {
+                if (own.length === 1 && !own[0][1] && own[0][0] === expression) {
+                    const ruby = reading && reading !== expression ? reading : '';
+                    return rubyHtml(expression, ruby, readingHtml(ruby, lang, true));
+                }
+                return rubyPieces(own).map(([text, ruby], i) =>
+                    rubyHtml(text, ruby, own[i][1] ? syllableHtml(own[i][1], lang) : '')).join('');
+            }
+        }
         return segments(expression, reading, lang).map(([text, ruby]) => rubyHtml(text, ruby)).join('');
     }
 
@@ -128,22 +168,30 @@ const NoteData = (() => {
         return result;
     }
 
-    function sentenceFurigana(parts, lang) {
+    function sentenceFurigana(parts, lang, colored = false) {
         const syllables = hasSyllableRules(lang);
+        const toneColors = tonalExport(lang, colored);
         let html = '';
         let plain = '';
         for (const part of parts) {
             let pieces = [[part.text, '']];
+            let coloredRuby = null;
             if (part.expression && syllables) {
                 const own = HeadwordReading.sentenceSegments(lang, part.text, part.expression, part.reading || '');
                 // The text may spell the word in the other script; its characters take the word's syllables.
                 pieces = own ? rubyPieces(own) : segments(part.text, part.reading || '', lang);
+                if (toneColors) {
+                    coloredRuby = own ? pieces.map(([text, ruby], i) =>
+                        rubyHtml(text, ruby, own[i][1] ? syllableHtml(own[i][1], lang) : '')).join('')
+                        : furiganaHtml(part.text, part.reading || '', lang, true);
+                }
             } else if (part.expression && anki) {
                 pieces = anki.distributeFuriganaInflected(part.expression, part.reading || part.expression, part.text);
             }
             html += '<span class="term">';
+            if (coloredRuby !== null) html += coloredRuby;
             for (const [text, ruby] of pieces) {
-                html += rubyHtml(text, ruby);
+                if (coloredRuby === null) html += rubyHtml(text, ruby);
                 plain += ruby ? ` ${escapeHtml(text)}[${escapeHtml(ruby)}]` : escapeHtml(text);
             }
             html += '</span>';
@@ -291,13 +339,15 @@ const NoteData = (() => {
         return `<i>(${spans.join(', ')})</i> `;
     }
 
-    function pitchList(term, format) {
+    function pitchList(term, format, colored, wordClasses) {
         const reading = term.reading || term.expression;
         const items = [];
         for (const group of term.pitches || []) {
             for (const accent of group.pitches || []) {
                 const value = accent.pattern || accent.position;
-                items.push(anki ? anki.pronunciation(format, reading, value, accent.nasal || [], accent.devoice || []) : '');
+                const html = anki ? anki.pronunciation(format, reading, value, accent.nasal || [], accent.devoice || []) : '';
+                const color = colored && html ? PITCH_COLORS[anki.pitchCategory(reading, value, wordClasses)] : null;
+                items.push(colorHtml(html, color));
             }
         }
         if (items.length === 0) return '';
@@ -321,7 +371,7 @@ const NoteData = (() => {
 
     // endregion
 
-    function build(result, context = {}, markers = null) {
+    function build(result, context = {}, markers = null, includeAlternate = false) {
         const term = result.term;
         const glossaries = term.glossaries || [];
         const modes = context.frequencyModes || {};
@@ -331,12 +381,30 @@ const NoteData = (() => {
         const values = {};
         const reading = term.reading || term.expression;
         const lang = result.lang || document.documentElement.lang;
+        const colored = Boolean(context.pronunciationColors);
+        const japanese = languageCode(lang) === 'ja';
         const wordClasses = (term.rules || '').split(' ').filter(Boolean);
+
+        const pronunciations = {
+            reading: enabled => readingHtml(reading, lang, enabled),
+            furigana: enabled => furiganaHtml(term.expression, term.reading, lang, enabled),
+            'pitch-accents': enabled => pitchList(term, 'text', enabled && japanese, wordClasses),
+            'pitch-accent-graphs': enabled => pitchList(term, 'graph', enabled && japanese, wordClasses),
+            'pitch-accent-graphs-jj': enabled => pitchList(term, 'graph-jj', enabled && japanese, wordClasses),
+            'pitch-accent-positions': enabled => pitchList(term, 'position', enabled && japanese, wordClasses),
+        };
+        const alternatePronunciation = {};
+        for (const [marker, compute] of Object.entries(pronunciations)) {
+            if (wanted && !wanted.has(marker)) continue;
+            values[marker] = compute(colored);
+            if (includeAlternate && (japanese || tonalExport(lang, true))) {
+                const alternate = compute(!colored);
+                if (alternate !== values[marker]) alternatePronunciation[marker] = alternate;
+            }
+        }
 
         const standard = {
             expression: () => escapeHtml(term.expression),
-            reading: () => escapeHtml(reading),
-            furigana: () => furiganaHtml(term.expression, term.reading, lang),
             'furigana-plain': () => furiganaPlain(term.expression, term.reading, lang),
             glossary: () => glossary.all(glossaries, false, false),
             'glossary-brief': () => glossary.all(glossaries, true, false),
@@ -381,10 +449,6 @@ const NoteData = (() => {
                     ? `<ul>${items.map(({ ipa, tags }) => `<li class="pronunciation" data-pronunciation-type="phonetic-transcription">${transcriptionTagList(tags)}${escapeHtml(ipa)}</li>`).join('')}</ul>`
                     : '';
             },
-            'pitch-accents': () => pitchList(term, 'text'),
-            'pitch-accent-graphs': () => pitchList(term, 'graph'),
-            'pitch-accent-graphs-jj': () => pitchList(term, 'graph-jj'),
-            'pitch-accent-positions': () => pitchList(term, 'position'),
             'pitch-accent-categories': () => pitchCategories(term),
             'popup-selection-text': () => escapeHtml(context.selection || '').replace(/\n/g, '<br>'),
             'search-query': () => escapeHtml(context.query || '').replace(/\n/g, '<br>'),
@@ -421,7 +485,12 @@ const NoteData = (() => {
             }
             if (!wanted || wanted.has(listMarker)) values[listMarker] = frequencyList(term, group.dictionary);
         }
-        return { values, media, term: { expression: term.expression, reading: term.reading || '' } };
+        const note = { values, media, term: { expression: term.expression, reading: term.reading || '' } };
+        if (includeAlternate) {
+            note.alternatePronunciation = alternatePronunciation;
+            note.pronunciationColors = colored;
+        }
+        return note;
     }
 
     return { build, sentenceFurigana, kebab, aggregateFrequency };

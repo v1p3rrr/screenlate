@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">दोबारा स्कैन के लिए टैप करें</string>
     <string name="tips_bubble_tap_body">मौजूदा स्क्रीन को फिर से स्कैन करने के लिए फ़्लोटिंग बबल पर टैप करें। पहचानी गई पंक्तियाँ कुछ पल के लिए चमकती हैं।</string>
     <string name="tips_bubble_double_tap_title">निशाना बदलने के लिए डबल टैप</string>
-    <string name="tips_bubble_double_tap_body">निशाना बिंदु को उंगली के ऊपर और बबल के केंद्र के बीच बदलने के लिए फ़्लोटिंग बबल पर डबल टैप करें।</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">मेनू के लिए दबाए रखें</string>
-    <string name="tips_bubble_hold_body">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, निशाने के नीचे का पैराग्राफ़ या पूरा पहचाना गया टेक्स्ट कॉपी करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
+    <string name="tips_bubble_hold_body">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, निशाने के नीचे का पैराग्राफ़ कॉपी करने, पहचाना गया टेक्स्ट चुनने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
     <string name="tips_bubble_hide_title">त्वरित सेटिंग्स टाइल और छिपाना</string>
     <string name="tips_bubble_hide_body">बबल दिखाने या छिपाने के लिए Android त्वरित सेटिंग्स में Screenlate टाइल जोड़ें (ऐप खोलने के लिए दबाए रखें)। चुने हुए ऐप्स में बबल अपने आप छिप भी सकता है।</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 दबाए रखें (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">Android चयन मेनू (“Screenlate में खोजें”) से चयनित टेक्स्ट खोजें, या कैमरा टैब पर स्कैन और क्रॉप करने के लिए कोई भी छवि Screenlate पर साझा करें।</string>
     <string name="tips_more_recognition_title">टेक्स्ट पहचान</string>
     <string name="tips_more_recognition_body">यदि छोटा टेक्स्ट, व्यस्त पृष्ठभूमि या ई-इंक स्क्रीन ठीक से नहीं पहचाने जाते, तो इंजन, छोटे टेक्स्ट बूस्ट और ऐप टेक्स्ट मोड के लिए टेक्स्ट पहचान सेटिंग्स देखें।</string>
-    <string name="tips_bubble_hold_body_audio">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, पैराग्राफ़ या पूरा टेक्स्ट कॉपी करने, वाक्य ऑडियो रिकॉर्डिंग शुरू/बंद करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
+    <string name="tips_bubble_hold_body_audio">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, निशाने के नीचे का पैराग्राफ़ कॉपी करने, पहचाना गया टेक्स्ट चुनने, वाक्य ऑडियो रिकॉर्डिंग शुरू/बंद करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
     <string name="tips_popup_anki_hold_body_audio">Anki सेटिंग्स (जहाँ आप डिफ़ॉल्ट व्यवहार बदल सकते हैं) के आधार पर क्रॉप किए गए स्क्रीनशॉट, वाक्य ऑडियो या बिना अटैचमेंट के जोड़ने के विकल्प खोलता है। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
     <string name="tips_more_sentence_audio_body">डिफ़ॉल्ट रूप से बंद। {sentence-audio} के लिए पॉप-अप वेवफ़ॉर्म एडिटर के साथ डिवाइस प्लेबैक को रोलिंग बफ़र में रिकॉर्ड करता है।</string>
     <string name="tips_more_sentence_audio_title">वाक्य ऑडियो रिकॉर्डिंग</string>

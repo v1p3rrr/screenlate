@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Transkription aus</string>
     <string name="overlay_show_all">Alle zeigen</string>
     <string name="overlay_copy_paragraph">Absatz kopieren</string>
-    <string name="overlay_copy_all">Gesamten erkannten Text kopieren</string>
+    <string name="overlay_open_in_other_deck">In anderem Stapel öffnen</string>
+    <string name="overlay_add_note_other_deck">Duplikat in anderem Stapel — zum aktuellen Stapel hinzufügen</string>
+    <string name="overlay_select_text">Text auswählen</string>
+    <string name="overlay_selection_select_all">Alles auswählen</string>
+    <string name="overlay_selection_share">Teilen</string>
+    <string name="overlay_selection_hint">Text durch Tippen oder Ziehen auswählen</string>
     <string name="overlay_menu_open_app">Screenlate öffnen</string>
     <string name="overlay_copied">Kopiert</string>
     <string name="overlay_keep_alive_channel">Dienst aktiv</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Ende nach hinten verschieben</string>
     <string name="audio_editor_seconds_short">%1$s s</string>
     <string name="audio_editor_fit_selection">Auf Auswahl fokussieren</string>
+    <string name="flag_region_es_ct">Katalonien</string>
+    <string name="flag_region_es_ga">Galicien</string>
+    <string name="flag_region_gb_wls">Wales</string>
+    <string name="flag_region_gb_sct">Schottland</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Baschkortostan</string>
 </resources>

@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">발음 기호 출처</string>
     <string name="overlay_show_all">모두 보기</string>
     <string name="overlay_copy_paragraph">단락 복사</string>
-    <string name="overlay_copy_all">인식된 텍스트 모두 복사</string>
+    <string name="overlay_open_in_other_deck">다른 덱에서 열기</string>
+    <string name="overlay_add_note_other_deck">다른 덱에 중복 항목 있음 — 현재 덱에 추가</string>
+    <string name="overlay_select_text">텍스트 선택</string>
+    <string name="overlay_selection_select_all">모두 선택</string>
+    <string name="overlay_selection_share">공유</string>
+    <string name="overlay_selection_hint">텍스트를 탭하거나 드래그하여 선택하세요</string>
     <string name="overlay_menu_open_app">Screenlate 열기</string>
     <string name="overlay_copied">복사됨</string>
     <string name="overlay_keep_alive_channel">서비스 실행 중</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">끝을 뒤로 이동</string>
     <string name="audio_editor_seconds_short">%1$s초</string>
     <string name="audio_editor_fit_selection">선택 영역에 맞춤</string>
+    <string name="flag_region_es_ct">카탈루냐</string>
+    <string name="flag_region_es_ga">갈리시아</string>
+    <string name="flag_region_gb_wls">웨일스</string>
+    <string name="flag_region_gb_sct">스코틀랜드</string>
+    <string name="flag_region_ru_ta">타타르스탄</string>
+    <string name="flag_region_ru_ba">바시키르 공화국</string>
 </resources>

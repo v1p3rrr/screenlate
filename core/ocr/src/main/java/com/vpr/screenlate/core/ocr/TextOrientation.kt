@@ -16,7 +16,7 @@ internal fun isRightToLeftText(text: String): Boolean = strongRightToLeft(text) 
  * Whether a word of a line reads right to left: by its first letter of a strong direction; without one, a number runs
  * left to right and other signs as their line ([lineRightToLeft]).
  */
-internal fun isRightToLeftWord(text: String, lineRightToLeft: Boolean): Boolean =
+fun isRightToLeftWord(text: String, lineRightToLeft: Boolean): Boolean =
     strongRightToLeft(text) ?: (lineRightToLeft && text.none(Char::isDigit))
 
 /** Whether the first letter of a strong direction in [text] is Arabic or Hebrew-like; null when it has none. */

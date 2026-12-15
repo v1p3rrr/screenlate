@@ -9,9 +9,9 @@
     <string name="tips_bubble_tap_title">แตะเพื่อสแกนใหม่</string>
     <string name="tips_bubble_tap_body">แตะลูกบอลลอยเพื่อสแกนหน้าจอปัจจุบันอีกครั้ง บรรทัดที่รู้จำได้จะกะพริบสั้นๆ</string>
     <string name="tips_bubble_double_tap_title">แตะสองครั้งเพื่อสลับจุดเล็ง</string>
-    <string name="tips_bubble_double_tap_body">แตะลูกบอลลอยสองครั้งเพื่อสลับจุดเล็งระหว่างเหนือปลายนิ้วกับกึ่งกลางลูกบอล</string>
+    <string name="tips_bubble_double_tap_body">@string/bubble_aim_hint</string>
     <string name="tips_bubble_hold_title">กดค้างเพื่อเปิดเมนู</string>
-    <string name="tips_bubble_hold_body">กดลูกบอลค้างไว้เพื่อสลับภาษาที่ติดดาวได้สูงสุด 3 ภาษา คัดลอกย่อหน้าใต้จุดเล็งหรือข้อความทั้งหมดที่รู้จำได้ หรือเปิด Screenlate</string>
+    <string name="tips_bubble_hold_body">กดลูกบอลค้างไว้เพื่อสลับภาษาที่ติดดาวได้สูงสุด 3 ภาษา คัดลอกย่อหน้าใต้จุดเล็ง เลือกข้อความที่รู้จำได้ หรือเปิด Screenlate</string>
     <string name="tips_bubble_hide_title">ไทล์การตั้งค่าด่วนและการซ่อน</string>
     <string name="tips_bubble_hide_body">เพิ่มไทล์ Screenlate ในการตั้งค่าด่วนของ Android เพื่อแสดงหรือซ่อนลูกบอล (กดค้างเพื่อเปิดแอป) และตั้งค่าซ่อนอัตโนมัติในแอปที่เลือกได้</string>
     <string name="tips_popup_anki_hold_title">กดค้าง ➕ / 📖 (Anki)</string>
@@ -40,7 +40,7 @@
     <string name="tips_more_other_apps_body">ค้นหาข้อความที่เลือกผ่านเมนูเลือกของ Android (“ค้นหาใน Screenlate”) หรือแชร์รูปภาพใดๆ มายัง Screenlate เพื่อสแกนและครอปในแท็บกล้อง</string>
     <string name="tips_more_recognition_title">การรู้จำข้อความ</string>
     <string name="tips_more_recognition_body">หากข้อความขนาดเล็ก พื้นหลังซับซ้อน หรือหน้าจอ e-ink รู้จำได้ไม่ดี ให้ตรวจสอบตัวเลือกเอนจิน การเสริมตัวอักษรเล็ก และโหมดข้อความแอปในการตั้งค่าการรู้จำข้อความ</string>
-    <string name="tips_bubble_hold_body_audio">กดลูกบอลค้างไว้เพื่อสลับภาษาที่ติดดาวได้สูงสุด 3 ภาษา คัดลอกย่อหน้าหรือข้อความทั้งหมด เริ่มหรือหยุดบันทึกเสียงประโยค หรือเปิด Screenlate</string>
+    <string name="tips_bubble_hold_body_audio">กดลูกบอลค้างไว้เพื่อสลับภาษาที่ติดดาวได้สูงสุด 3 ภาษา คัดลอกย่อหน้าใต้จุดเล็ง เลือกข้อความที่รู้จำได้ เริ่มหรือหยุดบันทึกเสียงประโยค หรือเปิด Screenlate</string>
     <string name="tips_popup_anki_hold_body_audio">ขึ้นอยู่กับการตั้งค่า Anki (ซึ่งคุณสามารถเปลี่ยนค่าเริ่มต้นได้) โดยเลือกแนบภาพหน้าจอที่ครอป เสียงประโยค หรือไม่แนบไฟล์ได้ สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
     <string name="tips_more_sentence_audio_body">ปิดไว้โดยค่าเริ่มต้น บันทึกเสียงที่เล่นบนอุปกรณ์ลงบัฟเฟอร์พร้อมตัวแก้ไขคลื่นเสียงในป๊อปอัปสำหรับ {sentence-audio}</string>
     <string name="tips_more_sentence_audio_title">การบันทึกเสียงประโยค</string>

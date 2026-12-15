@@ -30,6 +30,7 @@ class AnkiNotesTest {
         val models = mutableMapOf(MODEL to listOf("Word", "Meaning", "Sentence", "Picture"))
         val existing = mutableListOf<ExistingNote>()
         val added = mutableListOf<Pair<List<String>, Set<String>>>()
+        val addDeckIds = mutableListOf<Long>()
         val updated = mutableListOf<Pair<Long, List<String>>>()
         val media = mutableListOf<Pair<String, AnkiDroid.MediaKind>>()
         var fieldQueries = 0
@@ -57,6 +58,7 @@ class AnkiNotesTest {
             if (refuseNotes) return null
             if (cancelNotes) throw CancellationException("scan closed")
             added += fields to tags
+            addDeckIds += deckId
             afterNote()
             return 100L + added.size
         }
@@ -73,7 +75,17 @@ class AnkiNotesTest {
             deckId: Long,
         ): List<ExistingNote> {
             duplicateQuery = Triple(firstField, modelIds, scope)
-            return existing.filter { it.fields.firstOrNull() == firstField && it.modelId in modelIds }
+            val target = decks.firstOrNull { it.id == deckId }?.name?.substringBefore("::")
+            val deckIds = when (scope) {
+                DuplicateScope.COLLECTION -> null
+                DuplicateScope.DECK -> setOf(deckId)
+                DuplicateScope.DECK_ROOT -> decks.filter { it.name == target || it.name.startsWith("$target::") }
+                    .map(AnkiDeck::id).toSet()
+            }
+            return existing.filter {
+                it.fields.firstOrNull() == firstField && it.modelId in modelIds &&
+                    (deckIds == null || it.deckIds.any(deckIds::contains))
+            }
         }
 
         override suspend fun addMedia(file: File, preferredName: String, kind: AnkiDroid.MediaKind): String? {
@@ -446,7 +458,8 @@ class AnkiNotesTest {
     @Test
     fun `duplicates are prevented unless forced`() = runBlocking<Unit> {
         configure()
-        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""))
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""), setOf(DECK))
+        anki.existing += ExistingNote(8, MODEL, listOf("猫", "other", "", ""), setOf(99))
         assertThat(notes.duplicateIds(Language.JAPANESE, request.values)).containsExactly(7L)
         assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Duplicate(listOf(7L)))
         assertThat(anki.added).isEmpty()
@@ -456,8 +469,67 @@ class AnkiNotesTest {
     @Test
     fun `new behavior adds another note`() = runBlocking<Unit> {
         configure { it.copy(duplicateBehavior = DuplicateBehavior.NEW) }
-        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""))
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""), setOf(99))
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, listOf(7L)))
         assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Added(101))
+    }
+
+    @Test
+    fun `prevent allows a cross-deck add only when current deck only is enabled`() = runBlocking<Unit> {
+        configure()
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""), setOf(99))
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, listOf(7L)))
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Added(101))
+        assertThat(anki.addDeckIds).containsExactly(DECK)
+        configure { it.copy(duplicateScopeDeckOnly = false) }
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(7L)))
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Duplicate(listOf(7L)))
+    }
+
+    @Test
+    fun `root scope treats sibling decks as target decks for prevent and overwrite`() = runBlocking<Unit> {
+        anki.decks.clear()
+        anki.decks += listOf(AnkiDeck(DECK, "Root::A"), AnkiDeck(99, "Root::B"), AnkiDeck(98, "Elsewhere"))
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", ""), setOf(99))
+        anki.existing += ExistingNote(8, MODEL, listOf("猫", "old", "", ""), setOf(98))
+        configure { it.copy(duplicateScope = DuplicateScope.DECK_ROOT) }
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(7L)))
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Duplicate(listOf(7L)))
+        configure { it.copy(duplicateScope = DuplicateScope.DECK_ROOT, duplicateBehavior = DuplicateBehavior.OVERWRITE) }
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Updated(7))
+    }
+
+    @Test
+    fun `pronunciation export color is off by default and persists per language`() = runBlocking<Unit> {
+        val store = MemoryDataStore()
+        val repository = AnkiSettingsRepository(store)
+        assertThat(repository.current(Language.JAPANESE).pronunciationColorsInAnki).isFalse()
+        repository.update(Language.JAPANESE) { it.copy(pronunciationColorsInAnki = true) }
+        val restored = AnkiSettingsRepository(store)
+        assertThat(restored.current(Language.JAPANESE).pronunciationColorsInAnki).isTrue()
+        assertThat(restored.current(Language.CHINESE).pronunciationColorsInAnki).isFalse()
+    }
+
+    @Test
+    fun `different pronunciation markup still finds the existing duplicate in the target deck`() = runBlocking<Unit> {
+        configure { it.copy(fields = it.fields + ("Word" to "{reading}")) }
+        val plain = "mā"
+        val colored = "<span style=\"color:#e53935\">mā</span>"
+        anki.existing += ExistingNote(7, MODEL, listOf(plain, "original", "", ""), setOf(DECK))
+        anki.existing += ExistingNote(8, MODEL, listOf(colored, "other deck", "", ""), setOf(99))
+        val values = mapOf("reading" to colored)
+        val alternate = mapOf("reading" to plain)
+        assertThat(notes.duplicateLookup(Language.JAPANESE, values, alternate))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(7L)))
+        assertThat(notes.add(Language.JAPANESE, NoteRequest(values, alternatePronunciation = alternate)))
+            .isEqualTo(AddResult.Duplicate(listOf(7L)))
+        anki.existing.removeAt(0)
+        assertThat(notes.duplicateLookup(Language.JAPANESE, alternate, values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, listOf(8L)))
     }
 
     @Test
@@ -505,6 +577,9 @@ class AnkiNotesTest {
         anki.existing += ExistingNote(15, MODEL, listOf("猫", "other def", "other sentence", ""), setOf(otherDeck))
         // duplicateIds must match add(): foreign-deck duplicate is not an updatable target in OVERWRITE+deck-only mode.
         assertThat(notes.duplicateIds(Language.JAPANESE, request.values)).isEmpty()
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, listOf(15L)))
+        assertThat(notes.shouldSkipSentenceAudioForDuplicate(Language.JAPANESE, request.values)).isFalse()
         val result = notes.add(Language.JAPANESE, request)
         assertThat(result).isEqualTo(AddResult.Added(101))
         assertThat(anki.updated).isEmpty()
@@ -539,6 +614,8 @@ class AnkiNotesTest {
         anki.existing += ExistingNote(20, MODEL, listOf("猫", "first in deck", "", ""), setOf(DECK))
         anki.existing += ExistingNote(30, MODEL, listOf("猫", "newest in deck", "", ""), setOf(DECK))
 
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(30L)))
         val result = notes.add(Language.JAPANESE, request)
         assertThat(result).isEqualTo(AddResult.Updated(30))
         assertThat(anki.updated.single().first).isEqualTo(30L)

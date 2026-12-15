@@ -44,6 +44,9 @@ enum class AimMode {
 
     /** Aim point is the bubble center; useful near the bottom edge of the screen. */
     BUBBLE_CENTER,
+
+    /** Aim point floats below the finger. */
+    BELOW_FINGER,
 }
 
 /** Where the text under the bubble comes from. */
@@ -87,6 +90,7 @@ data class OverlaySettings(
     val dockPosition: Float = 0.45f,
     val dockTopBottom: Boolean = false,
     val aimMode: AimMode = AimMode.ABOVE_FINGER,
+    val aimCycle: Set<AimMode> = DEFAULT_AIM_CYCLE,
     val highlightWord: Boolean = true,
     val haptics: Boolean = false,
     val hiddenPackages: Set<String> = emptySet(),
@@ -110,7 +114,15 @@ data class OverlaySettings(
     /** Effective OCR engines to use, coercing to [OcrEngines.DEVICE] when [offline] is true. */
     fun effectiveOcrEngines(offline: Boolean): OcrEngines = if (offline) OcrEngines.DEVICE else ocrEngines
 
+    /** Advances in enum order, starting at the first checked mode when the current mode is outside the cycle. */
+    fun nextAimMode(): AimMode {
+        val cycle = aimCycle.takeIf { it.size >= 2 } ?: DEFAULT_AIM_CYCLE
+        val ordered = AimMode.entries.filter(cycle::contains)
+        return ordered[(ordered.indexOf(aimMode) + 1) % ordered.size]
+    }
+
     companion object {
+        val DEFAULT_AIM_CYCLE: Set<AimMode> = setOf(AimMode.ABOVE_FINGER, AimMode.BUBBLE_CENTER)
         const val DEFAULT_BUBBLE_DP = 48
         const val MIN_BUBBLE_DP = 36
         const val MAX_BUBBLE_DP = 64
@@ -138,6 +150,7 @@ class OverlaySettingsRepository @Inject constructor(
             dockTopBottom = dockTopBottom,
             aimMode = prefs[AIM_MODE]?.let { stored -> AimMode.entries.firstOrNull { it.name == stored } }
                 ?: defaults.aimMode,
+            aimCycle = readAimCycle(prefs),
             highlightWord = prefs[HIGHLIGHT_WORD] ?: defaults.highlightWord,
             haptics = prefs[HAPTICS] ?: defaults.haptics,
             hiddenPackages = prefs[HIDDEN_PACKAGES] ?: defaults.hiddenPackages,
@@ -207,6 +220,18 @@ class OverlaySettingsRepository @Inject constructor(
     suspend fun setAimMode(mode: AimMode) {
         dataStore.edit { it[AIM_MODE] = mode.name }
     }
+
+    suspend fun toggleAimCycle(mode: AimMode) {
+        dataStore.edit { prefs ->
+            val current = readAimCycle(prefs)
+            val next = if (mode in current) current - mode else current + mode
+            if (next.size >= 2) prefs[AIM_CYCLE] = next.mapTo(mutableSetOf(), AimMode::name)
+        }
+    }
+
+    private fun readAimCycle(prefs: Preferences): Set<AimMode> =
+        prefs[AIM_CYCLE]?.let { stored -> AimMode.entries.filter { it.name in stored }.toSet() }
+            ?.takeIf { it.size >= 2 } ?: OverlaySettings.DEFAULT_AIM_CYCLE
 
     suspend fun setHighlightWord(enabled: Boolean) {
         dataStore.edit { it[HIGHLIGHT_WORD] = enabled }
@@ -293,6 +318,7 @@ class OverlaySettingsRepository @Inject constructor(
         private val DOCK_POSITION = floatPreferencesKey("overlay_dock_y")
         private val DOCK_TOP_BOTTOM = booleanPreferencesKey("overlay_dock_top_bottom")
         private val AIM_MODE = stringPreferencesKey("overlay_aim_mode")
+        private val AIM_CYCLE = stringSetPreferencesKey("overlay_aim_cycle")
         private val HIGHLIGHT_WORD = booleanPreferencesKey("overlay_highlight_word")
         private val HAPTICS = booleanPreferencesKey("overlay_haptics")
         private val HIDDEN_PACKAGES = stringSetPreferencesKey("overlay_hidden_packages")

@@ -191,6 +191,14 @@
     <string name="anki_behavior_new_hint">Creates a new note even when duplicates exist.</string>
     <string name="anki_duplicate_deck_only">Modify notes in current deck only</string>
     <string name="anki_duplicate_deck_only_hint">Duplicates in other decks remain unchanged; a new note is created in the active deck.</string>
+    <string name="anki_duplicate_deck_only_prevent">Current deck only</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Duplicates in other decks are shown as a hint. Tapping adds a new note to the current deck.</string>
+    <string name="anki_pitch_colors">Color pitch accents in HTML</string>
+    <string name="anki_tone_colors">Color pinyin tones in HTML</string>
+    <string name="anki_tone_colors_yue">Color Jyutping tones in HTML</string>
+    <string name="anki_pitch_colors_hint">Applies inline colors to pitch accent markers on light and dark cards.</string>
+    <string name="anki_tone_colors_hint">Applies inline colors to each syllable in {reading}, {furigana}, and {sentence-furigana} on light and dark cards.</string>
+    <string name="anki_tone_colors_hint_yue">Applies inline colors to each syllable in {reading}, {furigana}, and {sentence-furigana} on light and dark cards.</string>
 
     <string name="audio_title">Audio</string>
     <string name="audio_offline_notice">Forced Offline Mode is active. Online audio sources are disabled; pronunciation uses cached clips and system TTS (even if TTS is not in the source list).</string>
@@ -221,9 +229,11 @@
     <string name="dictionaries_sort_by">Sort results by this dictionary</string>
     <string name="bubble_title">Bubble</string>
     <string name="bubble_aim">Aim point</string>
-    <string name="bubble_aim_above">Above finger</string>
-    <string name="bubble_aim_center">Bubble center</string>
-    <string name="bubble_aim_hint">Double-tap the bubble to toggle.</string>
+    <string name="bubble_aim_above">Above</string>
+    <string name="bubble_aim_center">Center</string>
+    <string name="bubble_aim_below">Below</string>
+    <string name="bubble_aim_cycle">Double-tap switches between</string>
+    <string name="bubble_aim_hint">Where the bubble reads text: above the finger, at the center, or below the finger. Double-tap the floating bubble to switch between the checked positions (at least two).</string>
     <string name="bubble_dock_side">Dock</string>
     <string name="bubble_dock_left">Left</string>
     <string name="bubble_dock_right">Right</string>

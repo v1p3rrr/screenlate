@@ -97,7 +97,29 @@ class AnkiDroidRoundTripTest {
         assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Broken(AnkiProblem.MODEL_MISSING))
     }
 
+    @Test
+    fun coloredFirstFieldStillFindsDuplicatesAcrossRealDecks() = runBlocking<Unit> {
+        val api = AddContentApi(context)
+        val originalSettings = settings.current(Language.JAPANESE)
+        val otherDeck = checkNotNull(api.deckList.entries.firstOrNull { it.value == OTHER_NAME }?.key ?: api.addNewDeck(OTHER_NAME))
+        val plain = mapOf("reading" to word)
+        val colored = mapOf("reading" to "<span style=\"color:#e53935\">$word</span>")
+        settings.update(Language.JAPANESE) {
+            it.copy(deckId = otherDeck, fields = it.fields + ("Word" to "{reading}"), duplicateScope = DuplicateScope.COLLECTION)
+        }
+        val foreign = notes.add(Language.JAPANESE, NoteRequest(plain)) as AddResult.Added
+        settings.update(Language.JAPANESE) { it.copy(deckId = originalSettings.deckId, pronunciationColorsInAnki = true) }
+        assertThat(notes.duplicateLookup(Language.JAPANESE, colored, plain))
+            .isEqualTo(DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, listOf(foreign.noteId)))
+        val target = notes.add(Language.JAPANESE, NoteRequest(colored, alternatePronunciation = plain)) as AddResult.Added
+        assertThat(notes.add(Language.JAPANESE, NoteRequest(plain, alternatePronunciation = colored)))
+            .isEqualTo(AddResult.Duplicate(listOf(target.noteId)))
+        assertThat(api.getNote(foreign.noteId).fields[0]).isEqualTo(word)
+        assertThat(api.getNote(target.noteId).fields[0]).isEqualTo(colored.getValue("reading"))
+    }
+
     private companion object {
         const val NAME = "Screenlate Test"
+        const val OTHER_NAME = "Screenlate Test Other"
     }
 }

@@ -134,12 +134,23 @@ that was never saved to the history stays.
 | Pull the bubble away from the screen edge | The screen is scanned; aim at a word to see its entry. |
 | Move the floating bubble | The entry follows the aim point. The screen is not scanned again. |
 | Tap the floating bubble | Scan again, e.g. after scrolling. Recognized lines flash briefly. |
-| Hold the floating bubble | A menu: copy the paragraph under the aim (a whole speech bubble or paragraph, without line breaks) or all recognized text, or open Screenlate (the bubble docks; not shown while Screenlate is in front, as over a photograph). With nothing to copy, no language row and Screenlate in front, holding the bubble opens no menu. With more than one quick language, a row of their flags above (codes in e-ink mode; a flag that another language shows too carries the code on a badge; TalkBack reads the language names) switches the active language: the docked bubble's glyph changes at once, and the next scan (a tap on the bubble or pulling it out) uses the new language; the open scan keeps its language. With the aim off text, the paragraph of the word shown in the popup is copied. The menu opens above the bubble, or below it when there is no room above. Back, a tap anywhere outside or turning the screen off closes it; that tap does nothing else. |
-| Double tap the floating bubble | Switch the aim point between "above the finger" and "bubble center". |
+| Hold the floating bubble | Open the menu to copy the paragraph under the aim, select recognized text, switch quick languages, or open Screenlate. |
+| Double tap the floating bubble | Cycle through the positions checked in **Settings → Bubble**. The available positions are above the finger, at the center, and below the finger. Initially, the cycle includes Above and Center. |
 | Press ✕ | Close the entry; the bubble stays where it is and keeps the recognized text. The entry stays closed until the bubble moves or scans again. |
 | Drag the bubble to the left or right edge | Close the entry and dock the bubble: once the bubble's center is past the edge, or when the finger is lifted at the edge. With "Top and bottom edges" on, the top and bottom edges dock it too. |
 | Drag the docked bubble along the edge | Move the dock. |
-| Hold the docked bubble | The same menu without the copy items: the language flags and Open Screenlate. A move before the hold pulls the bubble out or moves the dock instead. |
+| Hold the docked bubble | Open the bubble menu for quick languages and app shortcuts. A move before the hold pulls the bubble out or moves the dock instead. |
+
+With the aim off text, **Copy paragraph** uses the paragraph of the word shown in the popup. **Select text** highlights
+the current scan on a live screen or photo. Tap a word or drag across lines and paragraphs. Use the handles to adjust
+either end of the range one character at a time, including in right-to-left and vertical text. The toolbar previews
+your selection and offers **Copy**, **Select all**, **Share** and **Close**. It moves to the top when the selection
+reaches the bottom. Copy, Close and Back return to the floating bubble on the same scan.
+
+The bubble menu opens above the bubble when there is room and below it otherwise. Back, an outside tap or turning the
+screen off closes the menu. Quick-language flags switch the language of the next scan, and TalkBack reads their names.
+The menu uses language codes in e-ink mode. Opening Screenlate docks the bubble. This shortcut is hidden while
+Screenlate is in front.
 
 A word broken at the end of a line or column is looked up as a whole, reading on in the next line or column.
 
@@ -408,6 +419,16 @@ group for individual dictionaries. A hint under `{sentence-audio}` explains the 
    - For a language written right to left (Arabic, Persian, Hebrew), "Fill in suggested templates" and the + button put the markers of the word, its reading (Arabic's vowelled form; in Hebrew the word itself, as the dictionaries give no reading) and the sentence in `<span dir="rtl">…</span>`, so that a card laid out left to right shows them in reading order; meanings stay as they are. The first field gets none, as the duplicate check compares its markup. Editing a field removes the span like any other text.
    - The furigana markers are offered for Japanese, Chinese, Cantonese and Russian; for Chinese, Cantonese and Russian the + menu says under each one what it gives. A field set up with them in another language is still filled.
 3. The first field is used for the duplicate check. Duplicates can be searched in the collection, the deck or the deck's root, and be prevented (➕ becomes 📖, which opens the existing note; hold it to add anyway), overwritten field by field (showing 📖↻, which updates the note; hold for options including opening in AnkiDroid), or added again (showing 📖⁺, which adds another card; hold to open in AnkiDroid or add with a picture).
+
+With **Collection** scope, **Current deck only** limits duplicate prevention and overwriting to the destination deck.
+When the match is only in another deck, the add button shows a dashed book with a plus. Tap it to add a note to the
+current deck. Hold it for **Add note** and **Open in another deck**. With **Deck root** scope, sibling subdecks
+participate in duplicate prevention and overwriting as part of the same root.
+
+The Anki settings for Japanese, Chinese and Cantonese offer pronunciation colors, off by default. For Japanese,
+the option colors each accent pattern in the pitch accent text, graphs and positions. For Chinese and Cantonese,
+it colors syllables in `{reading}`, `{furigana}` and `{sentence-furigana}`. Color is included in the exported HTML
+inline and works with the existing field templates.
 
 The AnkiDroid card at the top of the page says when AnkiDroid is missing or Screenlate has no access, with the button that grants it. **Check connection** asks AnkiDroid again and lists each part of the setup: AnkiDroid installed, access, the deck and the note type by name, and the fields against the templates (the fields the note type no longer has and its new ones). A failed item says how to fix it, and the items that need it are not checked. The check only reads; nothing changes in AnkiDroid. Once shown, the list is checked again when the deck, the note type or the fields change and when you come back to the page.
 

@@ -87,7 +87,12 @@
     <string name="overlay_transcription_dictionaries">Transcriere din</string>
     <string name="overlay_show_all">Arată tot</string>
     <string name="overlay_copy_paragraph">Copiază paragraful</string>
-    <string name="overlay_copy_all">Copiază tot textul recunoscut</string>
+    <string name="overlay_open_in_other_deck">Deschide în alt pachet</string>
+    <string name="overlay_add_note_other_deck">Duplicat în alt pachet — adaugă în pachetul curent</string>
+    <string name="overlay_select_text">Selectează textul</string>
+    <string name="overlay_selection_select_all">Selectează tot</string>
+    <string name="overlay_selection_share">Distribuie</string>
+    <string name="overlay_selection_hint">Atinge sau glisează peste text pentru a-l selecta</string>
     <string name="overlay_menu_open_app">Deschide Screenlate</string>
     <string name="overlay_copied">Copiat</string>
     <string name="overlay_keep_alive_channel">Serviciu activ</string>
@@ -244,4 +249,10 @@
     <string name="audio_editor_nudge_end_later">Mută sfârșitul mai târziu</string>
     <string name="audio_editor_seconds_short">%1$s s</string>
     <string name="audio_editor_fit_selection">Focalizează pe selecție</string>
+    <string name="flag_region_es_ct">Catalonia</string>
+    <string name="flag_region_es_ga">Galicia</string>
+    <string name="flag_region_gb_wls">Țara Galilor</string>
+    <string name="flag_region_gb_sct">Scoția</string>
+    <string name="flag_region_ru_ta">Tatarstan</string>
+    <string name="flag_region_ru_ba">Bașkortostan</string>
 </resources>
