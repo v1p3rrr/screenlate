@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">듣고 저장하기</string>
     <string name="sentence_guide_save_body">앞뒤를 잘라내고 결과와 원본을 비교해 듣습니다. 클립을 Anki 노트에 추가하거나 오디오 없이 저장합니다.</string>
     <string name="sentence_guide_controls_title">기타 편집 기능</string>
-    <string name="sentence_guide_controls_body">두 손가락으로 확대·축소하고 파형을 드래그해 이동하며 탭해서 재생 위치를 바꿀 수 있습니다. 확대·축소 옆의 맞춤 버튼으로 선택한 클립이나 자르기 구간에 화면을 맞춥니다. 파형 아래 슬라이더 아이콘을 누르면 단위별 경계 미세 조정과 이동 후 자동 재생을 사용할 수 있습니다. 플레이어를 조작하려면 편집기를 펼치거나 접으세요(접힌 막대는 드래그할 수 있습니다). 속도 설정은 결과 미리듣기와 저장되는 클립 모두에 적용됩니다.</string>
-    <string name="sentence_guide_recovery_title">녹음 중지 및 문제 해결</string>
-    <string name="sentence_guide_recovery_body">버블 메뉴나 오디오에서 녹음을 중지합니다. 현재 스캔에 남은 소리는 추가에서 열 수 있습니다. 녹음을 다시 시작했다면 새로 스캔합니다. 일부 앱은 녹음을 막습니다. 시간이 끝나면 남은 부분을 편집하고 저장에 실패하면 다시 시도합니다.</string>
+    <string name="sentence_guide_controls_body">두 손가락으로 확대·축소하고 파형을 드래그해 이동하며 탭해서 재생 위치를 바꿀 수 있습니다. 확대·축소 옆의 맞춤 버튼으로 선택한 클립이나 자르기 구간에 화면을 맞춥니다. 파형 아래 양쪽 자르기 핸들이 그려진 버튼을 누르면 단위별 경계 미세 조정과 이동 후 자동 재생을 사용할 수 있습니다. 플레이어를 조작하려면 편집기를 펼치거나 접으세요(접힌 막대는 드래그할 수 있습니다). 속도 설정은 결과 미리듣기와 저장되는 클립 모두에 적용됩니다.</string>
+    <string name="sentence_guide_recovery_title">녹음 중지</string>
+    <string name="sentence_guide_recovery_body">버블을 길게 누르고 ‘%1$s’를 선택합니다. 열려 있는 스캔에 녹음된 오디오가 있으면 +로 추가할 수 있습니다.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

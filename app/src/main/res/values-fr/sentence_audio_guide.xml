@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">Écouter et enregistrer</string>
     <string name="sentence_guide_save_body">Ajustez le début et la fin. Écoutez le résultat et comparez avec l’original. Ajoutez le clip à la note Anki ou enregistrez-la sans audio.</string>
     <string name="sentence_guide_controls_title">Autres commandes</string>
-    <string name="sentence_guide_controls_body">Pincez pour zoomer, faites glisser la forme d’onde pour parcourir, appuyez pour déplacer la lecture ou utilisez le bouton de centrage près du zoom pour cadrer l’extrait ou la coupe active. L’icône de curseurs sous la forme d’onde ouvre l’ajustement fin des bornes pas à pas avec lecture Auto facultative après déplacement. Dépliez ou repliez l’éditeur pour accéder au lecteur (la barre repliée peut être déplacée). La vitesse modifie à la fois l’aperçu Résultat et l’extrait enregistré.</string>
-    <string name="sentence_guide_recovery_title">Arrêter et dépanner</string>
-    <string name="sentence_guide_recovery_body">Arrêtez dans le menu de la bulle ou dans Audio. Ouvrez le son conservé du scan via Ajouter. Après un redémarrage, effectuez un nouveau scan. Certaines applications bloquent la capture. Si le temps est écoulé, montez le son disponible. Réessayez en cas d’échec de l’enregistrement du fichier.</string>
+    <string name="sentence_guide_controls_body">Pincez pour zoomer, faites glisser la forme d’onde pour parcourir, appuyez pour déplacer la lecture ou utilisez le bouton de centrage près du zoom pour cadrer l’extrait ou la coupe active. Le bouton représentant les deux poignées de coupe sous la forme d’onde ouvre l’ajustement fin des bornes pas à pas avec lecture Auto facultative après déplacement. Dépliez ou repliez l’éditeur pour accéder au lecteur (la barre repliée peut être déplacée). La vitesse modifie à la fois l’aperçu Résultat et l’extrait enregistré.</string>
+    <string name="sentence_guide_recovery_title">Arrêter l’enregistrement</string>
+    <string name="sentence_guide_recovery_body">Maintenez la bulle enfoncée et choisissez « %1$s ». Vous pouvez encore joindre avec + le son déjà enregistré pour le scan ouvert.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

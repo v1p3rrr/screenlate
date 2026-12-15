@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">試聴して保存する</string>
     <string name="sentence_guide_save_body">音声の前後を整え、編集結果と元の録音を聴き比べます。クリップをAnkiノートに追加するか、音声なしで保存します。</string>
     <string name="sentence_guide_controls_title">ほかの編集操作</string>
-    <string name="sentence_guide_controls_body">ピンチで拡大・縮小、波形のドラッグで移動、タップで再生位置を変更できます。拡大・縮小の隣にあるフォーカスボタンで、選択中の区間やカットに合わせて表示できます。波形下のスライダーアイコンを押すと、ステップ単位の微調整パネルが開き、移動後の自動再生も切り替えられます。エディターを展開・折りたたみしてプレーヤーを操作できます（折りたたんだバーはドラッグ可能です）。再生速度は「結果」の試聴と保存する音声の両方に反映されます。</string>
-    <string name="sentence_guide_recovery_title">録音の停止とトラブル対応</string>
-    <string name="sentence_guide_recovery_body">バブルのメニューまたは音声設定で停止します。現在のスキャンに音声が残っていれば追加から開けます。録音の再開後は新しくスキャンします。録音を許可しないアプリもあります。録音時間が切れたら残っている範囲を編集し、保存に失敗したら再試行します。</string>
+    <string name="sentence_guide_controls_body">ピンチで拡大・縮小、波形のドラッグで移動、タップで再生位置を変更できます。拡大・縮小の隣にあるフォーカスボタンで、選択中の区間やカットに合わせて表示できます。波形下の左右のトリムハンドルが描かれたボタンを押すと、ステップ単位の微調整パネルが開き、移動後の自動再生も切り替えられます。エディターを展開・折りたたみしてプレーヤーを操作できます（折りたたんだバーはドラッグ可能です）。再生速度は「結果」の試聴と保存する音声の両方に反映されます。</string>
+    <string name="sentence_guide_recovery_title">録音を停止する</string>
+    <string name="sentence_guide_recovery_body">バブルを長押しして「%1$s」を選びます。開いているスキャンに録音済みの音声があれば、＋で追加できます。</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

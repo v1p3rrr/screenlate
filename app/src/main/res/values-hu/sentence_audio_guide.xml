@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">Meghallgatás és mentés</string>
     <string name="sentence_guide_save_body">Vágja le az elejét és végét, hallgassa meg az eredményt, és hasonlítsa össze az eredetivel. Adja a hangrészletet az Anki-jegyzethez, vagy mentse hang nélkül.</string>
     <string name="sentence_guide_controls_title">További eszközök</string>
-    <string name="sentence_guide_controls_body">Csippentéssel nagyíthat, a hullámforma húzásával görgethet, koppintással ugorhat, a nagyítás melletti fókusz gombbal pedig az aktív részletre vagy vágásra igazíthatja a nézetet. A hullámforma alatti csúszka ikon megnyitja a határok lépésenkénti finomhangolását opcionális Auto lejátszással elmozdítás után. A lejátszó eléréséhez kinyithatja vagy összecsukhatja a szerkesztőt (az összecsukott sáv áthelyezhető). A sebesség az Eredmény előnézetet és a mentett részletet is módosítja.</string>
-    <string name="sentence_guide_recovery_title">Leállítás és hibaelhárítás</string>
-    <string name="sentence_guide_recovery_body">Állítsa le a felvételt a buborék menüjében vagy a Hang beállításainál. A Hozzáadás gombbal nyitható meg a megmaradt hang. Újraindítás után végezzen új beolvasást. Egyes alkalmazások tiltják a rögzítést. Az idő lejárta után a meglévő rész szerkeszthető. Mentési hiba esetén próbálkozzon újra.</string>
+    <string name="sentence_guide_controls_body">Csippentéssel nagyíthat, a hullámforma húzásával görgethet, koppintással ugorhat, a nagyítás melletti fókusz gombbal pedig az aktív részletre vagy vágásra igazíthatja a nézetet. A hullámforma alatti két vágófogantyút ábrázoló gomb megnyitja a határok lépésenkénti finomhangolását opcionális Auto lejátszással elmozdítás után. A lejátszó eléréséhez kinyithatja vagy összecsukhatja a szerkesztőt (az összecsukott sáv áthelyezhető). A sebesség az Eredmény előnézetet és a mentett részletet is módosítja.</string>
+    <string name="sentence_guide_recovery_title">A felvétel leállítása</string>
+    <string name="sentence_guide_recovery_body">Tartsa lenyomva a buborékot, majd válassza a „%1$s” lehetőséget. A nyitott beolvasáshoz már rögzített hangot a + gombbal továbbra is hozzáadhatja.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

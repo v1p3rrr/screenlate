@@ -56,7 +56,8 @@
                     <svg viewBox="0 0 24 24" width="18" height="18"><line x1="5" y1="12" x2="19" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                 </button>
                 <button type="button" class="sl-icon" id="sl-action-expand" aria-label="Expand editor">
-                    <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="15 3 21 3 21 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="9 21 3 21 3 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="3" x2="14" y2="10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="21" x2="10" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                    <svg class="sl-expand-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 3h6v6m0-6-7 7M9 21H3v-6m0 6 7-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <svg class="sl-compact-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M21 3l-7 7m0-6v6h6M3 21l7-7m0 6v-6H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 </button>
             </div>
         </header>
@@ -86,14 +87,21 @@
                     <span id="sl-right-time">+0:34</span>
                 </div>
                 <div class="sl-range-summary">
-                    <span><span id="sl-summary-start">Start</span> <strong id="sl-start-label">−0:08.0</strong></span>
-                    <span><span id="sl-summary-end">End</span> <strong id="sl-end-label">+0:14.0</strong></span>
-                    <span class="sl-range-tail sl-push">
-                        <span><span id="sl-summary-to-card">To card</span> <strong id="sl-length-label">0:22.0</strong></span>
-                        <button type="button" class="sl-icon sl-fine-toggle" id="sl-action-fine-tune" aria-expanded="false" aria-controls="sl-nudge-panel" aria-label="Fine-tune boundaries" data-tooltip="Fine-tune boundaries">
-                            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><line x1="3" y1="7" x2="21" y2="7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="7" r="2.4" fill="currentColor"/><line x1="3" y1="17" x2="21" y2="17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="17" r="2.4" fill="currentColor"/></svg>
-                        </button>
+                    <span class="sl-range-edges">
+                        <span><span id="sl-summary-start">Start</span> <strong id="sl-start-label">−0:08.0</strong></span>
+                        <span><span id="sl-summary-end">End</span> <strong id="sl-end-label">+0:14.0</strong></span>
                     </span>
+                    <span class="sl-range-output"><span id="sl-summary-to-card">To card</span> <strong id="sl-length-label">0:22.0</strong></span>
+                </div>
+                <div id="sl-suggestions" class="sl-suggestions" hidden>
+                    <span id="sl-suggestion-label" tabindex="-1">Found 2 pauses</span>
+                    <button type="button" class="sl-button sl-tonal" id="sl-action-accept-silence">Apply</button>
+                    <button type="button" class="sl-button sl-text" id="sl-action-reject-silence">Dismiss</button>
+                </div>
+                <div class="sl-boundary-tools">
+                    <button type="button" class="sl-icon sl-fine-toggle" id="sl-action-fine-tune" aria-expanded="false" aria-controls="sl-nudge-panel" aria-label="Fine-tune boundaries" data-tooltip="Fine-tune boundaries">
+                        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><g fill="currentColor"><rect x="1" y="3" width="8" height="18" rx="2"/><rect x="15" y="3" width="8" height="18" rx="2"/></g><path d="M6 9l-2 3 2 3m12-6 2 3-2 3" fill="none" stroke="var(--sl-fine-marker)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
                 </div>
                 <div id="sl-nudge-panel" class="sl-nudge-panel" hidden>
                     <div class="sl-nudge-top">
@@ -133,12 +141,14 @@
                             <svg viewBox="0 0 24 24" width="18" height="18"><circle cx="6" cy="6" r="3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="6" cy="18" r="3" fill="none" stroke="currentColor" stroke-width="2"/><line x1="20" y1="4" x2="8.12" y2="15.88" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="14.47" y1="14.48" x2="20" y2="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="8.12" y1="8.12" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                             <span id="sl-cut-label">Cut</span>
                         </button>
-                        <button type="button" class="sl-button sl-outlined" id="sl-action-silence">
-                            <span id="sl-silence-label">Find silence</span>
-                        </button>
-                        <button type="button" class="sl-icon" id="sl-action-silence-settings" aria-label="Silence search settings">
-                            <svg viewBox="0 0 24 24" width="18" height="18"><line x1="4" y1="21" x2="4" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="4" y1="10" x2="4" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="21" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="12" y1="8" x2="12" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="21" x2="20" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="20" y1="12" x2="20" y2="3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="1" y1="14" x2="7" y2="14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="9" y1="8" x2="15" y2="8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><line x1="17" y1="16" x2="23" y2="16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-                        </button>
+                        <span class="sl-silence-tools">
+                            <button type="button" class="sl-button sl-outlined" id="sl-action-silence">
+                                <span id="sl-silence-label">Find silence</span>
+                            </button>
+                            <button type="button" class="sl-button sl-outlined" id="sl-action-silence-settings" aria-label="Silence search settings">
+                                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m9.2 3-.8 2.4-2 .9-2.3-.9-1.6 2.8 1.7 1.8-.2 2.1-1.8 1.6 1.5 2.9 2.5-.6 1.8 1.1.5 2.5h3.3l.7-2.5 1.9-1 2.5.7 1.6-2.8-1.8-1.8.1-2.1 1.8-1.7-1.6-2.8-2.4.7-1.9-1-.6-2.5z" transform="translate(1.7 0.6)" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+                            </button>
+                        </span>
                         <button type="button" class="sl-icon" id="sl-action-undo" aria-label="Undo" aria-disabled="true">
                             <svg viewBox="0 0 24 24" width="18" height="18"><polyline points="9 14 4 9 9 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 20v-7a4 4 0 0 0-4-4H4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
                         </button>
@@ -148,11 +158,6 @@
                         </button>
                     </div>
                     <div id="sl-cuts" class="sl-cuts" role="group" aria-label="Excluded intervals"></div>
-                    <div id="sl-suggestions" class="sl-suggestions" hidden>
-                        <span id="sl-suggestion-label">Found 2 pauses</span>
-                        <button type="button" class="sl-link" id="sl-action-accept-silence">Apply</button>
-                        <button type="button" class="sl-link" id="sl-action-reject-silence">Dismiss</button>
-                    </div>
                 </div>
             </div>
             <div class="sl-scroll-hint" id="sl-scroll-hint" aria-hidden="true" hidden></div>
@@ -194,6 +199,7 @@
         <div id="sl-target-backdrop" class="sl-speed-backdrop" hidden></div>
         <div id="sl-target-menu" class="sl-speed-menu sl-target-menu" role="listbox" aria-label="Boundaries to adjust" hidden></div>
         <div class="sl-toast" role="status" aria-live="polite" hidden></div>
+        <div id="sl-silence-announcement" class="sl-screen-reader-only" role="status"></div>
         <footer class="sl-editor-footer">
             <button type="button" class="sl-button sl-text" id="sl-action-cancel">Cancel</button>
             <button type="button" class="sl-button sl-outlined" id="sl-action-without">Without audio</button>

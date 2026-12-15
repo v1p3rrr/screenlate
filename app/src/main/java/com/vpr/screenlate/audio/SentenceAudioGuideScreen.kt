@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
@@ -37,6 +38,7 @@ import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import com.vpr.screenlate.ui.theme.LocalEInk
 import kotlinx.coroutines.launch
+import com.vpr.screenlate.overlay.R as OverlayR
 
 internal enum class GuidePage(
     @param:StringRes val title: Int,
@@ -80,7 +82,12 @@ fun SentenceAudioGuideScreen(onClose: () -> Unit, firstStart: Boolean = false) {
                 ) {
                     Text(stringResource(page.title), style = MaterialTheme.typography.headlineSmall)
                     GuideIllustration(page, animated = pager.settledPage == index)
-                    Text(stringResource(page.body), style = MaterialTheme.typography.bodyLarge)
+                    val body = if (page == GuidePage.RECOVERY) {
+                        stringResource(page.body, stringResource(OverlayR.string.overlay_menu_recording_stop))
+                    } else {
+                        stringResource(page.body)
+                    }
+                    Text(body, style = MaterialTheme.typography.bodyLarge)
                 }
             }
             Row(
@@ -126,7 +133,16 @@ private fun GuideIllustration(page: GuidePage, animated: Boolean) {
         transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = 5200, easing = LinearEasing)),
+            animationSpec = infiniteRepeatable(
+                tween(
+                    durationMillis = when (page) {
+                        GuidePage.CONTROLS -> GuideControlStep.StepDurationMillis * GuideControlStep.entries.size
+                        GuidePage.SAVE -> 6500
+                        else -> 5200
+                    },
+                    easing = LinearEasing,
+                ),
+            ),
             label = "step",
         )
     } else {
@@ -137,8 +153,9 @@ private fun GuideIllustration(page: GuidePage, animated: Boolean) {
         shape = MaterialTheme.shapes.large,
         color = if (eInk) Color.White else MaterialTheme.colorScheme.surfaceVariant,
         border = if (eInk) BorderStroke(1.5.dp, Color.Black) else null,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
     ) {
-        GuideScene(page = page, phase = phase?.value ?: 0.85f, palette = palette)
+        val stillFrame = if (page == GuidePage.SAVE) 0.89f else 0.94f
+        GuideScene(page = page, phase = phase?.value ?: stillFrame, palette = palette, animated = phase != null)
     }
 }

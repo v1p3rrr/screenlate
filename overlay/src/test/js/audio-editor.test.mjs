@@ -178,7 +178,7 @@ test('commands include current cuts for playback and delayed native results cann
     assert.notEqual(AudioEditor.state.cursor, 123);
 });
 
-test('refresh appends available source while keeping selection, cuts and viewport fixed', () => {
+test('a passive timeline update keeps selection, cuts and viewport fixed', () => {
     AudioEditor.open({ operation: 'c', sourceRevision: 0, totalFrames: 480000,
         sourceStart: 10000, sourceEnd: 480000, selection: [100000, 300000], cuts: [[150000, 180000]] });
     const view = AudioEditor.state.view;
@@ -191,6 +191,82 @@ test('refresh appends available source while keeping selection, cuts and viewpor
     assert.equal(AudioEditor.state.view, view);
     AudioEditor.receive({ operation: 'c', timeline: { sourceRevision: 0, sourceEnd: 480000 } });
     assert.equal(AudioEditor.state.sourceEnd, 600000);
+});
+
+test('Refresh reveals the new end from the current view start without changing the edit', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'show-tail', sampleRate: 1000, totalFrames: 24000, scanFrame: 0,
+        selection: [11000, 18500], cuts: [[14000, 17300]],
+    });
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    AudioEditor.updateCursor(12000);
+    const viewStart = AudioEditor.state.view;
+    const before = AudioEditor.state.width;
+    tap(page.document.getElementById('sl-action-refresh'));
+    AudioEditor.receive({
+        operation: 'show-tail', refresh: { addedFrames: 3000 },
+        timeline: { sourceRevision: 1, sourceEnd: 27000 },
+    });
+    assert.ok(Math.abs(AudioEditor.state.view - viewStart) < 1);
+    assert.equal(page.document.getElementById('sl-right-time').textContent, '+0:27');
+    assert.ok(AudioEditor.state.width > before);
+    assert.equal(AudioEditor.state.a, 11000);
+    assert.equal(AudioEditor.state.b, 18500);
+    assert.equal(AudioEditor.state.cursor, 12000);
+    assert.deepEqual(Array.from(AudioEditor.state.cuts[0]), [14000, 17300]);
+
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    const zoomed = { width: AudioEditor.state.width, view: AudioEditor.state.view };
+    tap(page.document.getElementById('sl-action-refresh'));
+    AudioEditor.receive({
+        operation: 'show-tail', refresh: { addedFrames: 0 },
+        timeline: { sourceRevision: 1, sourceEnd: 27000 },
+    });
+    assert.equal(AudioEditor.state.width, zoomed.width);
+    assert.equal(AudioEditor.state.view, zoomed.view);
+});
+
+test('Refresh arriving during a handle drag reveals the tail only after release', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'refresh-drag', sampleRate: 1000, totalFrames: 24000,
+        selection: [11000, 18500],
+    });
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    const handle = page.document.getElementById('sl-end');
+    const width = AudioEditor.state.width;
+    dispatchPointer(handle, 'pointerdown', 210);
+    AudioEditor.receive({
+        operation: 'refresh-drag', refresh: { addedFrames: 3000 },
+        timeline: { sourceRevision: 1, sourceEnd: 27000 },
+    });
+    assert.equal(AudioEditor.state.width, width);
+    dispatchPointer(handle, 'pointerup', 210);
+    assert.ok(AudioEditor.state.width > width);
+    assert.equal(page.document.getElementById('sl-right-time').textContent, '+0:27');
+});
+
+test('Refresh pending during overview drag settles when released outside without pointer capture', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'refresh-overview', sampleRate: 1000, totalFrames: 24000,
+        selection: [11000, 18500],
+    });
+    const doc = page.document;
+    tap(doc.getElementById('sl-action-zoom-in'));
+    const overview = doc.getElementById('sl-overview');
+    overview.getBoundingClientRect = () => ({ left: 0, width: 300 });
+    const width = AudioEditor.state.width;
+    dispatchPointer(overview, 'pointerdown', 165);
+    AudioEditor.receive({
+        operation: 'refresh-overview', refresh: { addedFrames: 3000 },
+        timeline: { sourceRevision: 1, sourceEnd: 27000 },
+    });
+    assert.equal(AudioEditor.state.width, width);
+    dispatchPointer(doc.body, 'pointerup', 250);
+    assert.ok(AudioEditor.state.width > width);
+    assert.equal(doc.getElementById('sl-right-time').textContent, '+0:27');
 });
 
 test('editor opens with initial range, displays subtitle, and hides dictionary content', () => {
@@ -338,6 +414,45 @@ test('silence proposals accept and reject', () => {
     assert.equal(AudioEditor.state.suggestions.length, 0);
     assert.equal(AudioEditor.state.cuts.length, 2);
     assert.equal(JSON.stringify(AudioEditor.state.cuts), JSON.stringify([[100000, 105000], [120000, 150000]]));
+});
+
+test('a silence result scrolls only to the clipped edge and moves focus only for keyboard search', async () => {
+    let request;
+    bridge({ onAudioFindSilence: (_, __, id) => { request = id; } });
+    AudioEditor.open({ operation: 'reveal-pauses', sampleRate: 1000, totalFrames: 24000, selection: [1000, 18000] });
+    const doc = page.document;
+    const content = doc.getElementById('sl-editor-content');
+    const panel = doc.getElementById('sl-suggestions');
+    const silence = doc.getElementById('sl-action-silence');
+    assert.equal(panel.parentElement, content);
+    assert.ok(panel.compareDocumentPosition(doc.querySelector('.sl-edit-tools')) & page.window.Node.DOCUMENT_POSITION_FOLLOWING);
+    Object.defineProperty(content, 'clientHeight', { value: 120 });
+    Object.defineProperty(content, 'scrollHeight', { value: 500 });
+    content.getBoundingClientRect = () => ({ top: 10, bottom: 130 });
+
+    for (const [top, bottom, proposals, expectedScroll] of [
+        [100, 140, [[2000, 3000]], 110],
+        [-20, 20, [[2000, 3000]], 70],
+        [90, 124, [[2000, 3000]], 100],
+        [20, 60, [[2000, 3000]], 100],
+        [100, 140, [], 100],
+    ]) {
+        content.scrollTop = 100;
+        panel.getBoundingClientRect = () => ({ top, bottom });
+        silence.focus();
+        silence.dispatchEvent(new page.window.MouseEvent('click', { bubbles: true, detail: 1 }));
+        AudioEditor.setSilenceProposals(request, proposals);
+        await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+        assert.equal(content.scrollTop, expectedScroll);
+        assert.equal(doc.activeElement, silence);
+        assert.equal(doc.getElementById('sl-silence-announcement').textContent, proposals.length ? 'Found 1 pauses' : '');
+    }
+
+    silence.focus();
+    silence.click();
+    AudioEditor.setSilenceProposals(request, [[2000, 3000]]);
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    assert.equal(doc.activeElement, doc.getElementById('sl-suggestion-label'));
 });
 
 test('a manual edit rejects its pending silence response and preserves the cuts', () => {
@@ -1196,7 +1311,7 @@ test('a refinement received during a trim drag still applies when a pinch cancel
     AudioEditor.close();
 });
 
-test('refresh extends the source at the current scale and an existing cut does not discard the draft', () => {
+test('a passive append keeps the scale and an existing cut does not discard the draft', () => {
     mockWaveGeometry();
     AudioEditor.open({
         operation: 'refresh-zoom', sampleRate: 1000, totalFrames: 20000,

@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">Dinleyin ve kaydedin</string>
     <string name="sentence_guide_save_body">Başlangıcı ve sonu kırpın. Sonucu dinleyip orijinaliyle karşılaştırın. Parçayı Anki notuna ekleyin veya notu sessiz kaydedin.</string>
     <string name="sentence_guide_controls_title">Diğer kontroller</string>
-    <string name="sentence_guide_controls_body">Yakınlaştırmak için parmaklarınızı kıstırın, kaydırmak için dalga formunu sürükleyin, atlamak için dokunun veya etkin klibi ya da kesimi çerçevelemek için yakınlaştırmanın yanındaki odak düğmesini kullanın. Dalga formunun altındaki kaydırıcı simgesi, kenarları adım adım ince ayarlamayı ve kaydırma sonrası isteğe bağlı Oto oynatmayı açar. Oynatıcıya erişmek için düzenleyiciyi genişletin veya daraltın (daraltılmış çubuk sürüklenebilir). Hız ayarı hem Sonuç önizlemesini hem de kaydedilen klibi değiştirir.</string>
-    <string name="sentence_guide_recovery_title">Kaydı durdurma ve sorunlar</string>
-    <string name="sentence_guide_recovery_body">Balon menüsünden veya Ses ayarlarından durdurun. Taramanın kalan sesi Ekle ile açılır. Kaydı yeniden başlatınca yeni tarama yapın. Bazı uygulamalar kaydı engeller. Süre dolarsa eldeki sesi düzenleyin. Kaydetme hatasında yeniden deneyin.</string>
+    <string name="sentence_guide_controls_body">Yakınlaştırmak için parmaklarınızı kıstırın, kaydırmak için dalga formunu sürükleyin, atlamak için dokunun veya etkin klibi ya da kesimi çerçevelemek için yakınlaştırmanın yanındaki odak düğmesini kullanın. Dalga formunun altındaki iki kırpma tutamacı bulunan düğme, kenarları adım adım ince ayarlamayı ve kaydırma sonrası isteğe bağlı Oto oynatmayı açar. Oynatıcıya erişmek için düzenleyiciyi genişletin veya daraltın (daraltılmış çubuk sürüklenebilir). Hız ayarı hem Sonuç önizlemesini hem de kaydedilen klibi değiştirir.</string>
+    <string name="sentence_guide_recovery_title">Kaydı durdurma</string>
+    <string name="sentence_guide_recovery_body">Balona basılı tutup «%1$s» seçeneğine dokunun. Açık tarama için önceden kaydedilmiş sesi + düğmesiyle hâlâ ekleyebilirsiniz.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

@@ -204,6 +204,41 @@ class AudioEditorTouchTest {
             js("document.getElementById('sl-action-undo').scrollIntoView({block:'nearest'}); true")
             tap("sl-action-undo")
             until("AudioEditor.state.cuts.length===0")
+
+            js("document.getElementById('sl-action-silence').scrollIntoView({block:'nearest'}); true")
+            tap("sl-action-silence")
+            withTimeout(2000) { while (lastSilenceRequest == 0) delay(20) }
+            withContext(Dispatchers.Main) {
+                popup.page.audioEditorMessage(
+                    """{"operation":"touch","request":$lastSilenceRequest,"proposals":[[1020000,1080000]]}""",
+                )
+            }
+            until(
+                """(() => {
+                    const actions = document.getElementById('sl-suggestions');
+                    const panel = actions.getBoundingClientRect();
+                    const viewport = document.getElementById('sl-editor-content').getBoundingClientRect();
+                    return !actions.hidden && panel.top >= viewport.top - 1 &&
+                        panel.bottom <= viewport.bottom + 1;
+                })()""",
+            )
+            snapshot("touch-silence-result.png")
+            tap("sl-action-reject-silence")
+            until("document.getElementById('sl-suggestions').hidden")
+
+            val beforeRefresh = js("AudioEditor.state.view").toDouble()
+            val editBeforeRefresh = js("JSON.stringify([AudioEditor.state.a, AudioEditor.state.b, AudioEditor.state.cursor])")
+            tap("sl-action-refresh")
+            assertThat(commands).contains("refresh")
+            withContext(Dispatchers.Main) {
+                popup.page.audioEditorMessage(
+                    """{"operation":"touch","refresh":{"addedFrames":192000},"timeline":{"sourceRevision":1,"sourceEnd":3072000}}""",
+                )
+            }
+            until("document.getElementById('sl-right-time').textContent === '+1:04'")
+            assertThat(js("AudioEditor.state.view").toDouble()).isWithin(1.0).of(beforeRefresh)
+            assertThat(js("JSON.stringify([AudioEditor.state.a, AudioEditor.state.b, AudioEditor.state.cursor])")).isEqualTo(editBeforeRefresh)
+
             js("document.querySelector('.sl-editor-content').scrollTop=0; true")
             delay(200)
             val landscapeDensity = context.resources.displayMetrics.density
@@ -213,6 +248,7 @@ class AudioEditorTouchTest {
             assertThat(js("document.getElementById('sl-wave').getAttribute('preserveAspectRatio')")).isEqualTo("\"none\"")
             withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(true) }
             until("innerHeight > $compactInnerHeight")
+            assertThat(js("getComputedStyle(document.querySelector('.sl-compact-icon')).display !== 'none'")).isEqualTo("true")
             delay(300)
             val expandedInnerHeight = js("innerHeight").toInt()
             val screenHeightDp = context.resources.displayMetrics.heightPixels / landscapeDensity
@@ -222,6 +258,7 @@ class AudioEditorTouchTest {
             // Expand -> compact roundtrip settles without oscillating and keeps Russian edit tools on one row
             withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(false) }
             until("Math.abs(innerHeight - $compactInnerHeight) <= 1")
+            assertThat(js("getComputedStyle(document.querySelector('.sl-expand-icon')).display !== 'none'")).isEqualTo("true")
             val settledFits = fitCount
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)

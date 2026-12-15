@@ -170,6 +170,25 @@ test('production CSS hides inactive proposals and cut edges despite flex display
     assert.equal(page.window.getComputedStyle(page.document.querySelector('[data-cut-edge="0"]')).display,'none');
 });
 
+test('the resize button icon and name both reflect the next window size action', () => {
+    const style = page.document.createElement('style');
+    style.textContent = readFileSync(new URL('../../main/assets/popup/audio-editor.css', import.meta.url), 'utf8');
+    page.document.head.append(style);
+    editor.open({ operation: 'resize-icons', sampleRate: 1000, totalFrames: 10000, selection: [2000, 8000] });
+    const resize = page.document.getElementById('sl-action-expand');
+    const visible = selector => page.window.getComputedStyle(resize.querySelector(selector)).display !== 'none';
+    assert.equal(resize.getAttribute('aria-label'), 'Expand editor');
+    assert.equal(visible('.sl-expand-icon'), true);
+    assert.equal(visible('.sl-compact-icon'), false);
+    resize.click();
+    assert.equal(resize.getAttribute('aria-label'), 'Collapse to popup width');
+    assert.equal(visible('.sl-expand-icon'), false);
+    assert.equal(visible('.sl-compact-icon'), true);
+    resize.click();
+    assert.equal(resize.getAttribute('aria-label'), 'Expand editor');
+    assert.equal(visible('.sl-expand-icon'), true);
+});
+
 
 test('a second pointer cannot move the first pointer cut edge', () => {
     editor.open({operation:'cut-pointers',sampleRate:1000,totalFrames:10000,selection:[2000,8000],cuts:[[3000,4000]]});

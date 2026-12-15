@@ -1,5 +1,11 @@
 # Status
 
+## Sentence audio guide animation refresh (`codex/sentence-audio-recording`, 2026-12-16)
+
+- Revised the guide's waveform, cut display and touch gestures. Page 7 demonstrates the additional controls in sequence. Page 8 shows the recording stop action, with a short retained-audio tip in all 27 locales.
+- Three review rounds verified against the live editor's implementation. Confirmed and fixed aim alignment, centered pinch zoom, RTL fine controls, Original transport timing, and the Urdu menu reference. No major findings remained. Debug assembly, app unit tests and Android lint passed. API 30 screenshots covered the animated sequence before the final targeted corrections, with the final code checked by the closure review.
+- The owner then requested an analysis of follow-up editor UX changes before implementation. The combined development APK and final device checks are pending.
+
 ## RTL, vertical text, e-ink, and Catalan device follow-up (`codex/sentence-audio-recording`, 2026-12-15)
 
 - API 30 emulator checks covered RTL word selection and sweeping in a Hebrew edit field, e-ink outlines and previews, vertical Japanese column order and handle dragging, and the Catalan flag picker in English and Russian. The Russian accessibility label was checked in the UI hierarchy. The vertical overlay passed an instrumented test with known OCR boxes. A separate live scan exposed the built-in recognizer's existing vertical-text accuracy limit.

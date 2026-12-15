@@ -85,10 +85,12 @@ var AudioEditor = (() => {
     let restoreFocus = null;
     let activeDialogKind = null;
     let silenceRequestCount = 0;
+    let silenceFromKeyboard = false;
     let suggestionOrigin = 'silence';
     let lastSentEdit = null;
     let activeHandleDrag = null;
     let activeHold = null;
+    let revealAppendedTail = false;
     let handledHoldClickBtn = null;
     let handledHoldClickTimer = null;
     let autoPreviewTimer = null;
@@ -320,6 +322,36 @@ var AudioEditor = (() => {
         thumb.style.transform = `translateY(${thumbTop}px)`;
     }
 
+    function revealCutActions() {
+        const content = document.getElementById('sl-editor-content');
+        const actions = document.getElementById('sl-suggestions');
+        if (!content || !actions || actions.hidden) return;
+        const viewport = content.getBoundingClientRect();
+        const panel = actions.getBoundingClientRect();
+        const topDelta = panel.top - viewport.top;
+        const bottomDelta = panel.bottom - viewport.bottom;
+        if (topDelta < 0 || bottomDelta > 0) {
+            const delta = topDelta < 0 ? topDelta : bottomDelta;
+            content.scrollTop = clamp(content.scrollTop + delta, 0, content.scrollHeight - content.clientHeight);
+            updateScrollbar();
+        }
+    }
+
+    function presentCutActions(keyboardTrigger) {
+        const operation = state.operation;
+        const request = silenceRequestCount;
+        const label = document.getElementById('sl-suggestion-label');
+        const announcement = document.getElementById('sl-silence-announcement');
+        if (announcement && label) announcement.textContent = label.textContent;
+        requestAnimationFrame(() => {
+            if (!state.isOpen || state.collapsed || operation !== state.operation || request !== silenceRequestCount) return;
+            revealCutActions();
+            if (keyboardTrigger && label && document.activeElement === keyboardTrigger) {
+                label.focus({ preventScroll: true });
+            }
+        });
+    }
+
     const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
     const sourceSpan = () => Math.max(1, state.sourceEnd - state.sourceStart);
     function waveWidthPx() {
@@ -539,7 +571,7 @@ var AudioEditor = (() => {
                 state.overviewSummary = [];
             }
             state.sourceRevision = data.timeline.sourceRevision;
-            updateTimeline(data.timeline);
+            updateTimeline(data.timeline, Boolean(data.refresh && data.refresh.addedFrames > 0));
         }
         if (data.waveform && data.waveform.sourceRevision === state.sourceRevision &&
             data.waveform.request === waveformRequest) {
@@ -651,9 +683,12 @@ var AudioEditor = (() => {
 
     function invalidateSilence() {
         silenceRequestCount++;
+        silenceFromKeyboard = false;
         state.suggestions = [];
         state.activeSuggestion = -1;
         suggestionOrigin = 'silence';
+        const announcement = document.getElementById('sl-silence-announcement');
+        if (announcement) announcement.textContent = '';
     }
 
     function captureEditSnapshot() {
@@ -1088,6 +1123,12 @@ var AudioEditor = (() => {
     function render() {
         if (!editor || !state.isOpen) return;
 
+        if (revealAppendedTail && !state.collapsed && !awaitingHostResize && !activeHandleDrag && !activeHold && !isWaveInteracting()) {
+            revealAppendedTail = false;
+            const map = zoomToInterval(state.view, state.sourceEnd, 1);
+            state.view = viewForAnchorAt(state.sourceEnd, map.w, map);
+        }
+
         checkDirty();
         const editKey = JSON.stringify([Math.round(state.a), Math.round(state.b), normalizedCuts().map(c => c.map(Math.round))]);
         const deferEdit = (activeHandleDrag && activeHandleDrag.snapshot) || (activeHold && activeHold.kind === 'nudge');
@@ -1403,6 +1444,34 @@ var AudioEditor = (() => {
         }
     }
 
+    function zoomToInterval(start, end, viewportFraction) {
+        const w = waveWidthPx();
+        const baseMap = buildTimelineMap(w);
+        const desiredPx = viewportFraction * w;
+        const spanPxFor = effWidth => {
+            const m = buildTimelineMap(w, effWidth);
+            return frameToWorldX(end, m) - frameToWorldX(start, m);
+        };
+        let chosenEff;
+        if (spanPxFor(baseMap.minWidth) <= desiredPx) {
+            chosenEff = baseMap.minWidth;
+        } else if (spanPxFor(baseMap.maxWidth) >= desiredPx) {
+            chosenEff = baseMap.maxWidth;
+        } else {
+            let lo = baseMap.minWidth;
+            let hi = baseMap.maxWidth;
+            for (let i = 0; i < 32; i++) {
+                const mid = (lo + hi) / 2;
+                if (spanPxFor(mid) > desiredPx) lo = mid;
+                else hi = mid;
+            }
+            chosenEff = (lo + hi) / 2;
+        }
+        const isFull = chosenEff >= baseMap.maxWidth - 0.5;
+        state.width = isFull ? baseMap.span : clamp(chosenEff, baseMap.minLinearWidth, baseMap.span);
+        return buildTimelineMap(w);
+    }
+
     function fitActiveTargetToView() {
         if (!state.isOpen) return;
         const target = activeNudgeTarget();
@@ -1417,33 +1486,9 @@ var AudioEditor = (() => {
             }
         }
         if (tEnd <= tStart) return;
-        const w = waveWidthPx();
-        const baseMap = buildTimelineMap(w);
-        const desiredPx = 0.80 * w;
-        const spanPxFor = effWidth => {
-            const m = buildTimelineMap(w, effWidth);
-            return frameToWorldX(tEnd, m) - frameToWorldX(tStart, m);
-        };
-        let chosenEff;
-        if (spanPxFor(baseMap.minWidth) <= desiredPx) {
-            chosenEff = baseMap.minWidth;
-        } else if (spanPxFor(baseMap.maxWidth) >= desiredPx) {
-            chosenEff = baseMap.maxWidth;
-        } else {
-            let lo = baseMap.minWidth;
-            let hi = baseMap.maxWidth;
-            for (let i = 0; i < 24; i++) {
-                const mid = (lo + hi) / 2;
-                if (spanPxFor(mid) > desiredPx) lo = mid;
-                else hi = mid;
-            }
-            chosenEff = (lo + hi) / 2;
-        }
-        const isFull = chosenEff >= baseMap.maxWidth - 0.5;
-        state.width = isFull ? baseMap.span : clamp(chosenEff, baseMap.minLinearWidth, baseMap.span);
-        const finalMap = buildTimelineMap(w, isFull ? baseMap.span : state.width);
+        const finalMap = zoomToInterval(tStart, tEnd, 0.80);
         const targetCenterWx = (frameToWorldX(tStart, finalMap) + frameToWorldX(tEnd, finalMap)) / 2;
-        const targetViewWx = clamp(targetCenterWx - w / 2, 0, Math.max(0, finalMap.worldTotal - w));
+        const targetViewWx = clamp(targetCenterWx - finalMap.w / 2, 0, Math.max(0, finalMap.worldTotal - finalMap.w));
         state.view = worldXToFrame(targetViewWx, finalMap);
         render();
     }
@@ -1795,6 +1840,7 @@ var AudioEditor = (() => {
 
     // Public API
     function open(data) {
+        revealAppendedTail = false;
         hideMessage();
         hideTooltip();
         closeSpeedMenu(false);
@@ -1958,6 +2004,7 @@ var AudioEditor = (() => {
         setText('sl-cut-label', labelOf('audio_editor_cut', 'Cut'));
         setText('sl-silence-label', labelOf('audio_editor_find_silence', 'Find silence'));
         setAttr('sl-action-silence-settings', 'aria-label', labelOf('audio_editor_silence_params', 'Silence search settings'));
+        setAttr('sl-action-silence-settings', 'data-tooltip', labelOf('audio_editor_silence_params', 'Silence search settings'));
         setAttr('sl-action-speed', 'data-tooltip', labelOf('audio_editor_speed', 'Playback speed'));
         setAttr('sl-speed-menu', 'aria-label', labelOf('audio_editor_speed', 'Playback speed'));
         setAttr('sl-action-undo', 'aria-label', labelOf('audio_editor_undo', 'Undo'));
@@ -1971,14 +2018,16 @@ var AudioEditor = (() => {
         setAttr('sl-end', 'aria-label', labelOf('audio_editor_end_handle', 'End of saved audio'));
     }
 
-    function updateTimeline(data) {
+    function updateTimeline(data, showAppendedFrames) {
         const previousMap = buildTimelineMap();
+        const previousEnd = state.sourceEnd;
         state.totalFrames = data.totalFrames !== undefined ? data.totalFrames : state.totalFrames;
         state.sourceStart = data.sourceStart !== undefined ? data.sourceStart : state.sourceStart;
         state.sourceEnd = data.sourceEnd !== undefined ? data.sourceEnd : state.sourceEnd;
         if (state.sourceEnd > previousMap.end && state.width >= previousMap.span - 0.5) {
             state.width = boundedLinearWidth(previousMap.effWidth, previousMap);
         }
+        if (showAppendedFrames && state.sourceEnd > previousEnd) revealAppendedTail = true;
         state.newFrames = data.newFrames !== undefined ? data.newFrames : state.newFrames;
         if (data.limit !== undefined) state.limit = Boolean(data.limit);
         if (data.reason !== undefined) state.reason = data.reason;
@@ -2101,6 +2150,10 @@ var AudioEditor = (() => {
 
     function reportPreferredSize() {
         if (awaitingHostResize || activeHandleDrag || activeHold || isWaveInteracting()) return;
+        if (revealAppendedTail && state.isOpen && !state.collapsed) {
+            render();
+            return;
+        }
         const size = measurePreferredSize();
         if (!size) return;
         if (Math.abs(size.width - lastFitWidth) <= 1 && Math.abs(size.height - lastFitHeight) <= 1) return;
@@ -2135,9 +2188,15 @@ var AudioEditor = (() => {
             showMessage(labelOf('audio_editor_no_silence', 'No confident pauses found in selection.'), true);
         }
         render();
+        if (state.suggestions.length > 0) {
+            presentCutActions(silenceFromKeyboard ? document.getElementById('sl-action-silence') : null);
+        }
     }
 
     function close() {
+        revealAppendedTail = false;
+        const announcement = document.getElementById('sl-silence-announcement');
+        if (announcement) announcement.textContent = '';
         hideMessage();
         hideTooltip();
         closeSpeedMenu(false);
@@ -2305,12 +2364,13 @@ var AudioEditor = (() => {
         let wrapRevision = gestureRevision;
         let pinchState = null;
         let waveGesture = null;
+        let overviewDrag = null;
         let sawTouchPinch = false;
         let wasPinchedThisGesture = false;
         let suppressNextSeamClick = false;
         let suppressClickTimer = null;
 
-        isWaveInteracting = () => Boolean(pinchState || waveGesture);
+        isWaveInteracting = () => Boolean(pinchState || waveGesture || overviewDrag);
 
         function clearSuppressClickTimer() {
             if (suppressClickTimer !== null) {
@@ -2328,6 +2388,7 @@ var AudioEditor = (() => {
             pinchState = null;
             activeHandleDrag = null;
             waveGesture = null;
+            overviewDrag = null;
             sawTouchPinch = false;
             wasPinchedThisGesture = false;
             suppressNextSeamClick = false;
@@ -2757,7 +2818,10 @@ var AudioEditor = (() => {
                 const g = waveGesture;
                 points.delete(e.pointerId);
                 if (!points.size) waveGesture = null;
-                if (g && g.onSeam) return;
+                if (g && g.onSeam) {
+                    if (revealAppendedTail) render();
+                    return;
+                }
                 if (g && g.revision === gestureRevision && state.isOpen && !g.moved && !pinchState && !wasPinchedThisGesture) {
                     const frac = pointerFraction(e, waveSvg);
                     if (frac !== null) {
@@ -2809,7 +2873,6 @@ var AudioEditor = (() => {
         // Overview bar: continuous viewport drag without jump, tap to reposition
         const overviewSvg = document.getElementById('sl-overview');
         if (overviewSvg) {
-            let overviewDrag = null;
             overviewSvg.addEventListener('pointerdown', e => {
                 const r = overviewSvg.getBoundingClientRect();
                 if (r.width <= 0) return;
@@ -2844,16 +2907,23 @@ var AudioEditor = (() => {
                 render();
             });
 
-            const finishOverviewDrag = () => { overviewDrag = null; };
+            const finishOverviewDrag = e => {
+                if (!overviewDrag || (e.type !== 'blur' && overviewDrag.pointerId !== e.pointerId)) return;
+                overviewDrag = null;
+                if (state.isOpen && !state.collapsed) reportPreferredSize();
+            };
             overviewSvg.addEventListener('pointerup', e => {
                 if (overviewDrag && overviewDrag.revision === gestureRevision && state.isOpen &&
                     overviewDrag.pointerId === e.pointerId && !overviewDrag.axis) {
                     state.view = overviewDrag.view;
                     render();
                 }
-                finishOverviewDrag();
+                finishOverviewDrag(e);
             });
-            overviewSvg.addEventListener('pointercancel', finishOverviewDrag);
+            overviewSvg.addEventListener('lostpointercapture', finishOverviewDrag);
+            window.addEventListener('pointerup', finishOverviewDrag);
+            window.addEventListener('pointercancel', finishOverviewDrag);
+            window.addEventListener('blur', finishOverviewDrag);
         }
 
         // Playhead range input: seeks playhead without panning
@@ -3277,7 +3347,7 @@ var AudioEditor = (() => {
             }
         });
 
-        bind('sl-action-cut', 'click', () => {
+        bind('sl-action-cut', 'click', event => {
             closeSpeedMenu(false);
             closeTargetMenu(false);
             cancelAutoPreview();
@@ -3330,6 +3400,7 @@ var AudioEditor = (() => {
             state.suggestions.push([cutStart, cutEnd]);
             state.activeSuggestion = state.suggestions.length - 1;
             render();
+            presentCutActions(event.detail === 0 ? event.currentTarget : null);
         });
 
         bind('sl-cut-seams', 'click', e => {
@@ -3348,9 +3419,10 @@ var AudioEditor = (() => {
             render();
         });
 
-        bind('sl-action-silence', 'click', () => {
+        bind('sl-action-silence', 'click', event => {
             cancelAutoPreview();
             invalidateSilence();
+            silenceFromKeyboard = event.detail === 0;
             render();
             send('silence', { request: silenceRequestCount });
         });

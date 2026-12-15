@@ -19,8 +19,8 @@
     <string name="sentence_guide_save_title">Ascultă și salvează</string>
     <string name="sentence_guide_save_body">Taie începutul și sfârșitul, ascultă rezultatul și compară-l cu originalul. Adaugă fragmentul la notița Anki sau salveaz-o fără sunet.</string>
     <string name="sentence_guide_controls_title">Alte comenzi</string>
-    <string name="sentence_guide_controls_body">Ciupiți pentru zoom, trageți forma de undă pentru derulare, atingeți pentru poziționare sau folosiți butonul de focalizare de lângă zoom pentru a încadra fragmentul ori tăietura activă. Atingeți pictograma de glisoare de sub forma de undă pentru reglarea limitelor pas cu pas, cu redare Auto opțională după mutare. Extindeți sau restrângeți editorul pentru a accesa playerul (bara restrânsă poate fi trasă). Viteza modifică atât previzualizarea Rezultat, cât și fragmentul salvat.</string>
-    <string name="sentence_guide_recovery_title">Oprire și depanare</string>
-    <string name="sentence_guide_recovery_body">Oprește din meniul bulei sau din Audio. Deschide sunetul păstrat din scanarea curentă prin Adaugă. După repornire, scanează din nou. Unele aplicații blochează captarea. Dacă timpul expiră, editează partea disponibilă. Reîncearcă dacă salvarea eșuează.</string>
+    <string name="sentence_guide_controls_body">Ciupiți pentru zoom, trageți forma de undă pentru derulare, atingeți pentru poziționare sau folosiți butonul de focalizare de lângă zoom pentru a încadra fragmentul ori tăietura activă. Atingeți butonul cu cele două mânere de decupare de sub forma de undă pentru reglarea limitelor pas cu pas, cu redare Auto opțională după mutare. Extindeți sau restrângeți editorul pentru a accesa playerul (bara restrânsă poate fi trasă). Viteza modifică atât previzualizarea Rezultat, cât și fragmentul salvat.</string>
+    <string name="sentence_guide_recovery_title">Oprirea înregistrării</string>
+    <string name="sentence_guide_recovery_body">Ține apăsată bula și alege „%1$s”. Poți încă atașa cu + sunetul deja înregistrat pentru scanarea deschisă.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>
