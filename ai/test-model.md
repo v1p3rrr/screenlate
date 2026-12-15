@@ -131,8 +131,8 @@ Columns: ID, the check (action → expected), category, coverage, the date of th
 | BUB23 | API 24, stock WebView 69: capture synthetic Japanese text from an image and check that its fixture dictionary definition and matched word render. Rotate the display and scan again. On API 30+, run the same lookup using accessibility screenshots without a capture-consent dialog. | N | U ScreenCapturerTest, I LookupPageTest, P webview-syntax.test.mjs, M | 2026-11-15 (API 24) |
 | BUB24 | Bubble color (Bubble or Appearance settings, "Use app theme color" off): pick Emerald → both the bubble disc and the small aim dot turn emerald with white outlines; pick a light custom tone (e.g. pastel pink/yellow) → both the bubble ring and the aim dot outline invert to dark charcoal; enable e-ink → both turn black with white outlines, and restore on turning e-ink off | N | U LayerViewAimColorsTest, M | |
 | BUB25 | In Bubble settings, check Below and remove Center, then try removing Above. Two chips stay checked. Below puts the reticle 20 dp beyond the bottom of the bubble and reads text near the bottom edge. | N | U AimSettingsTest, M | |
-| BUB26 | Hold the floating bubble and select text in an OCR scan, app text scan and camera photo. Tap a word, sweep diagonally across lines and paragraphs, and move both handles across one another. Repeat with RTL and vertical text. The preview and copied text follow reading order. | N | U TextSelectionModelTest, M | |
-| BUB27 | Select near the bottom so the toolbar flips to the top. Select all and Share through the system chooser. Copy, Back and Close restore the floating bubble on the same scan without resuming paused video. Rotation, leaving the foreground app and turning the screen off dismiss selection. Repeat with e-ink. | N | U TextSelectionModelTest, M | |
+| BUB26 | Hold the floating bubble and select text in an OCR scan, app text scan and camera photo. Tap a word, sweep diagonally across lines and paragraphs, and move both handles across one another. Repeat with RTL and vertical text. The preview and copied text follow reading order. | N | U TextSelectionModelTest, I TextSelectionDeviceTest, M | 2026-12-15 (API 30, Hebrew app text and vertical overlay with deterministic character boxes) |
+| BUB27 | Select near the bottom so the toolbar flips to the top. Select all and Share through the system chooser. Copy, Back and Close restore the floating bubble on the same scan without resuming paused video. Rotation, leaving the foreground app and turning the screen off dismiss selection. Repeat with e-ink. | N | U TextSelectionModelTest, I TextSelectionDeviceTest, M | 2026-12-15 (API 30, e-ink drawing, preview and Copy verified. Paused video, rotation and screen-off still open for this flow.) |
 
 ### OCR: text sources and recognition
 
@@ -714,7 +714,7 @@ E/F/O and record the result in the run log. Existing AUD pronunciation and ANK c
 | LNG47 | Code badges on shared flags in the app (defaults: Hindi, Marathi, Tamil, Telugu and Kannada show India's flag): Home's quick flags, the Languages screen's turned-on and not turned-on cards, a leftover card under "Turned off" (24 dp, the badge clear of the line below), the language chips on the Dictionaries screen, the recognition model list, the camera's chip and language menu, the photo screen's chip and the photo history (16 dp), the download screen's title and the first-run list show HI, MR, TA, TE or KN on the flag's lower edge, also with one India language turned on; Japanese, Cantonese and Uzbek never; e-ink shows the codes alone with no badge; TalkBack does not read the badge | N | U FlagsTest; I SharedFlagUiTest; M | 2026-11-05 (previous screens plus first run/setup titles; e-ink/TalkBack pending; former Welsh Great Britain dialog not applicable because Welsh has only gb-wls) |
 | LNG48 | Home and word forms: a word forms language with its whole Wiktionary installed and enabled (Tamil with ta–en and ta–ru) shows no "Requires attention" for word forms; with ta–ru alone and no word forms item the card asks for them, and turning Tamil on from its leftover card opens the download screen with the item | F | U LanguageInstallationTest, LanguageSetupTest; I RealCatalogUiTest; M | 2026-11-05 (emulator) |
 | LNG49 | First activity creation with Russian resources and a stale English process default names Cantonese Кантонский before initial composition; framework configuration stays Russian | F | I StartupLocaleTest (isolated verification package only) | 2026-11-04 (phone, red/green) |
-| LNG50 | Catalan flag picker and accessibility label show Catalonia in English and Каталония in Russian. Check the names of all six subdivision flags in the locale resources. | N | U FlagsTest, TranslationsTest, M | |
+| LNG50 | Catalan flag picker and accessibility label show Catalonia in English and Каталония in Russian. Check the names of all six subdivision flags in the locale resources. | N | U FlagsTest, TranslationsTest, M | 2026-12-15 (API 30, both dialog locales, selection persisted, Russian accessibility label verified) |
 
 ### SET: settings, backup, appearance
 
@@ -882,11 +882,17 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 
 ## Run log
 
+### 2026-12-15, RTL, vertical text, e-ink and Catalan flag follow-up
+
+- API 30 emulator at `827ba292`. In an RTL Hebrew edit field, a word tap and selection across lines used the RTL range and kept the glyphs legible in e-ink mode. Reproduced an outlined blank row and a first-line-only preview. After the fix, the blank row had no box, the one-line preview covered the range, and Copy returned to the bubble. `TextSelectionModelTest` verifies that the copied text retains its line breaks.
+- `TextSelectionDeviceTest` passed using MotionEvents on the Android overlay window in e-ink mode. Sweeping across two explicit Japanese vertical columns selected right to left, the top handle moved the range by one character, and Copy returned the expected sequence. A separate live Japanese ML Kit scan missed text in the vertical fixture, so the deterministic-box test verifies selection independently of OCR accuracy.
+- The Catalan flag dialog displayed Catalonia and Andorra in English and Каталония and Андорра in Russian. Selecting Andorra was reflected when reopening the dialog. The Russian accessibility label was `Флаг: Каталония`. Verified the flag graphics with e-ink mode off.
+
 ### 2026-12-15, bubble aim and on-screen selection
 
 - API 30 emulator (debug build from `3dce722a` source): verified the three aim options, minimum two checked positions, and below-finger reticle placement. Verified a word tap on a live scan, a diagonal sweep and handle crossover on an imported Japanese photo, toolbar relocation, Copy, Share, Back and foreground dismissal.
 - `AnkiDroidRoundTripTest` passed three tests against a local account-free collection on the emulator, including a real cross-deck add and duplicate detection across colored and uncolored first fields.
-- Full Gradle verification and 299 page-script checks passed. RTL and vertical projection, clipped text extraction, the subdivision resource set and export palettes have automated coverage. The remaining manual rows include RTL, vertical and e-ink UI, paused video, and the localized flag dialog.
+- Full Gradle verification and 299 page-script checks passed. RTL and vertical projection, clipped text extraction, the subdivision resource set and export palettes have automated coverage. See the follow-up above for the device checks completed afterward.
 
 ### 2026-11-22, TTS lifetime and shared pronunciation/preview output
 

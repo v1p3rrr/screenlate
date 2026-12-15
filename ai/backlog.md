@@ -108,13 +108,13 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.2.9. Subdivision Flag Region Localization (`ES-CT` and 5 Sibling Codes)
 * **Origin:** Owner bug report (2026-12-15).
 * **Plan:** [Subdivision flag names](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-1-subdivision-flag-region-localization-d10).
-* **Status:** Implemented on `codex/sentence-audio-recording`. Coverage is tracked in LNG50.
+* **Status:** Implemented on `codex/sentence-audio-recording`. The English and Russian Catalan dialogs passed on the API 30 emulator (LNG50).
 * **Concept:** Localize all 6 ISO 3166-2 subdivision flag names (`es-ct`, `es-ga`, `gb-wls`, `gb-sct`, `ru-ta`, `ru-ba`) across all 27 interface locales instead of falling back to raw uppercase region codes in the Flag picker and TalkBack labels.
 
 #### 1.2.10. On-Screen Interactive Text Selection Mode (Google Lens-Style)
 * **Origin:** Owner / user request (2026-12-15).
 * **Plan:** [On-screen text selection](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-5-on-screen-interactive-text-selection-mode-d11d14).
-* **Status:** Implemented on `codex/sentence-audio-recording`. The remaining device matrix is tracked in BUB26 and BUB27.
+* **Status:** Implemented on `codex/sentence-audio-recording`. RTL, vertical selection and e-ink were checked on the API 30 emulator. BUB27 tracks the remaining lifecycle cases.
 * **Concept:** Replace "Copy all recognized text" in the floating bubble's long-press menu with "Select text" (keeping "Copy this paragraph" as a 1-tap shortcut), opening a full-screen interactive selection overlay over the current scan (live screen or camera photo): highlights all recognized lines, supports tap-word or drag-to-select + draggable character-level start/end teardrop handles across lines and paragraphs (LTR, RTL, vertical Japanese), with a floating toolbar (`Copy`, `Select all`, `Share`, `Close`) that returns to the floating bubble after copying.
 
 ---

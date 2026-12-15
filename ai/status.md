@@ -1,5 +1,11 @@
 # Status
 
+## RTL, vertical text, e-ink, and Catalan device follow-up (`codex/sentence-audio-recording`, 2026-12-15)
+
+- API 30 emulator checks covered RTL word selection and sweeping in a Hebrew edit field, e-ink outlines and previews, vertical Japanese column order and handle dragging, and the Catalan flag picker in English and Russian. The Russian accessibility label was checked in the UI hierarchy. The vertical overlay passed an instrumented test with known OCR boxes. A separate live scan exposed the built-in recognizer's existing vertical-text accuracy limit.
+- Fixed blank App Text characters appearing as selectable boxes and explicit line breaks truncating the single-line preview. Copied text retains line breaks. The model regression, the new overlay device test, and the full Gradle gate passed at `827ba292`. See [test model](test-model.md#2026-12-15-rtl-vertical-text-e-ink-and-catalan-flag-follow-up).
+- Rebuilt the development-signed, R8-minified ARM64 APK `testdata/local-research/builds/screenlate-dev-827ba292-min.apk`, version `1.2.0-827ba292-min`, 35,146,055 bytes. Signature and zip alignment verified. SHA-256 `93BD274F83E900B22E60FC4BE17F7DFCCC40D8094B4C93C979B54E1A545C79D3`. Preserved `screenlate-dev-827ba292-min.mapping.prt` alongside it.
+
 ## Bubble aim, on-screen selection, and Anki export controls (`codex/sentence-audio-recording`, 2026-12-15)
 
 - Implemented the [plan](plans/2026-12-15-bubble-aim-anki-export-and-flags.md). The bubble has a third aim position and a configurable double-tap cycle. The bubble menu opens character-level selection over live scans and saved camera photos. Subdivision flag names are localized in all 27 interface locales.
