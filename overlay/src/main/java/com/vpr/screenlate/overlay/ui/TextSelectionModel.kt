@@ -53,7 +53,6 @@ internal class TextSelectionModel private constructor(
         var index: Int? = null
         var best = Float.POSITIVE_INFINITY
         chars.forEachIndexed { i, char ->
-            if (char.text.isBlank()) return@forEachIndexed
             val box = char.box
             val distance = box.distanceTo(x, y)
             if (distance > tolerance) return@forEachIndexed
@@ -175,14 +174,20 @@ internal class TextSelectionModel private constructor(
         }
     }.trim()
 
+    fun previewText(range: SelectionRange): String = extractText(range, " ").replace(lineBreaks, " ")
+
     companion object {
+        private val lineBreaks = Regex("[\r\n\u2028\u2029]+")
+
         fun from(layout: TextLayout, frame: TextFrame, clip: Box? = null, locale: Locale = Locale.ROOT): TextSelectionModel {
             fun visible(box: Box): Box? {
                 val screen = frame.toScreen(box) ?: return null
                 return if (clip == null) screen else screen.intersection(clip)
             }
             val paragraphs = layout.readingParagraphs.mapIndexedNotNull { index, paragraph ->
-                val boxes = paragraph.lines.mapNotNull { line -> visible(line.box)?.let { line to it } }
+                val boxes = paragraph.lines.mapNotNull { line ->
+                    if (line.text.isBlank()) null else visible(line.box)?.let { line to it }
+                }
                 val bounds = Box.unionOf(boxes.map { it.second }) ?: return@mapIndexedNotNull null
                 Paragraph(index, bounds, boxes.all { it.first.vertical }, boxes.all { it.first.rightToLeft })
             }
@@ -198,6 +203,12 @@ internal class TextSelectionModel private constructor(
             val lines = mutableListOf<SelectableLine>()
             val words = BreakIterator.getWordInstance(locale)
             for ((p) in ordered) {
+                val paragraphStart = chars.size
+                fun appendSeparator(text: String) {
+                    if (text.isEmpty() || chars.size == paragraphStart) return
+                    val last = chars.last()
+                    chars[chars.lastIndex] = last.copy(trailingSeparator = last.trailingSeparator + text)
+                }
                 val paragraphChars = layout.paragraphs[p]
                 var offset = 0
                 for (line in layout.readingParagraphs[p].lines) {
@@ -217,11 +228,17 @@ internal class TextSelectionModel private constructor(
                             val visibleGlyphs = (glyphStart until glyphEnd).mapNotNull { index ->
                                 visible(glyphs[index].box)?.let { index to it }
                             }
+                            val segment = word.text.substring(utf16, boundary)
                             if (visibleGlyphs.isNotEmpty()) {
-                                val range = SelectionRange(chars.size, chars.size + visibleGlyphs.lastIndex)
-                                val rtl = !line.vertical && isRightToLeftWord(word.text.substring(utf16, boundary), line.rightToLeft)
-                                for ((index, box) in visibleGlyphs) {
-                                    chars += SelectableChar(glyphs[index].text, "", box, p, lines.size, rtl, range)
+                                if (segment.isBlank()) {
+                                    // App text can report full rectangles for spaces and explicit line breaks.
+                                    appendSeparator(segment)
+                                } else {
+                                    val range = SelectionRange(chars.size, chars.size + visibleGlyphs.lastIndex)
+                                    val rtl = !line.vertical && isRightToLeftWord(segment, line.rightToLeft)
+                                    for ((index, box) in visibleGlyphs) {
+                                        chars += SelectableChar(glyphs[index].text, "", box, p, lines.size, rtl, range)
+                                    }
                                 }
                             }
                             utf16 = boundary
@@ -229,7 +246,7 @@ internal class TextSelectionModel private constructor(
                             boundary = words.next()
                         }
                         if (chars.size > wordStart) {
-                            chars[chars.lastIndex] = chars.last().copy(trailingSeparator = word.separator)
+                            appendSeparator(word.separator)
                         }
                     }
                     val indices = lineStart until chars.size

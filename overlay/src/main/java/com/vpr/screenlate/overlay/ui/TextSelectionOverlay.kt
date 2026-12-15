@@ -240,7 +240,7 @@ internal class TextSelectionOverlay(private val context: Context, private val wi
             val anchors = range?.let { model.handleAnchors(it, bounds, handleRadius * 2.15f) }
             startHandle = anchors?.first?.let(::handle)
             endHandle = anchors?.second?.let(::handle)
-            val text = range?.let { model.extractText(it, " ") }.orEmpty()
+            val text = range?.let(model::previewText).orEmpty()
             preview.text = text.ifEmpty { context.getString(R.string.overlay_selection_hint) }
             copy.isEnabled = text.isNotEmpty()
             share.isEnabled = copy.isEnabled

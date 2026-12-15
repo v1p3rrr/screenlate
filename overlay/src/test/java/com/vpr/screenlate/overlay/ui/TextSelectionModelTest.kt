@@ -74,6 +74,21 @@ class TextSelectionModelTest {
     }
 
     @Test
+    fun `app text preserves explicit newlines without aiming at blank boxes`() {
+        val model = model(OcrParagraph(listOf(
+            line("שלום\n", Box(50f, 10f, 100f, 20f), rtl = true),
+            line("\n", Box(90f, 25f, 100f, 35f), rtl = true),
+            line("עולם", Box(50f, 40f, 100f, 50f), rtl = true),
+        )))
+        val all = SelectionRange(0, model.chars.lastIndex)
+        assertThat(model.lines).hasSize(2)
+        assertThat(model.chars).hasSize(8)
+        assertThat(model.selectionBoxes(all)).hasSize(2)
+        assertThat(model.extractText(all)).isEqualTo("שלום\n\nעולם")
+        assertThat(model.previewText(all)).isEqualTo("שלום עולם")
+    }
+
+    @Test
     fun `vertical columns start on the right and handles can cross`() {
         val model = model(
             OcrParagraph(listOf(line("縦書", Box(10f, 30f, 30f, 70f), vertical = true))),
