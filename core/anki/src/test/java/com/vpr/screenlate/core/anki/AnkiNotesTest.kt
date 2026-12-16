@@ -130,9 +130,9 @@ class AnkiNotesTest {
     private val request = NoteRequest(mapOf("expression" to "猫", "glossary" to "cat"))
 
     @Test
-    fun `last added note is shared across languages and left alone by an update`() = runBlocking {
+    fun `last saved note is shared across languages and follows an update`() = runBlocking {
         configure()
-        assertThat(settings.lastAddedNoteId()).isNull()
+        assertThat(settings.lastSavedNoteId()).isNull()
         assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Added(101L))
         val japanese = settings.current(Language.JAPANESE)
         settings.update(Language.ENGLISH) {
@@ -144,9 +144,9 @@ class AnkiNotesTest {
         }
         anki.existing += ExistingNote(42L, MODEL, listOf("猫", "old meaning", "", ""), setOf(DECK))
         assertThat(notes.add(Language.ENGLISH, request)).isEqualTo(AddResult.Updated(42L))
-        assertThat(notes.lastAddedNoteId()).isEqualTo(101L)
-        settings.forgetAddedNote(42L)
-        assertThat(settings.lastAddedNoteId()).isEqualTo(101L)
+        assertThat(notes.lastSavedNoteId()).isEqualTo(42L)
+        settings.forgetSavedNote(101L)
+        assertThat(settings.lastSavedNoteId()).isEqualTo(42L)
     }
 
     @Test
@@ -163,7 +163,7 @@ class AnkiNotesTest {
         add.cancel()
         finish.complete(Unit)
         add.join()
-        assertThat(settings.lastAddedNoteId()).isEqualTo(101L)
+        assertThat(settings.lastSavedNoteId()).isEqualTo(101L)
     }
 
     @Test

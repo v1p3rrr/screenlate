@@ -919,6 +919,13 @@ const Popup = (() => {
     function showAddMenu(anchor, options) {
         closeMenu();
         menu = element('div', 'menu add-menu');
+        const scroll = element('div', 'add-menu-scroll');
+        const cue = element('div', 'add-menu-scroll-cue');
+        cue.setAttribute('aria-hidden', 'true');
+        const syncCue = () => {
+            cue.hidden = scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop <= 1;
+        };
+        scroll.addEventListener('scroll', syncCue, { passive: true });
         menu.dataset.noteRequest = options.request;
         menuDismiss = options.onDismiss;
 
@@ -1008,7 +1015,7 @@ const Popup = (() => {
             syncDefaultButton();
             header.append(chips);
             if (options.hasPicture || options.hasAudio) header.append(saveDefault);
-            menu.append(header, element('div', 'add-menu-divider'));
+            scroll.append(header, element('div', 'add-menu-divider'));
         }
 
         const commitSelected = force => options.onCommit(
@@ -1043,9 +1050,11 @@ const Popup = (() => {
             });
             actionsContainer.append(row);
         }
-        menu.append(actionsContainer);
+        scroll.append(actionsContainer);
+        menu.append(scroll, cue);
         document.body.append(menu);
         positionMenu(anchor);
+        syncCue();
     }
 
     function closeMenu(chosen = false) {

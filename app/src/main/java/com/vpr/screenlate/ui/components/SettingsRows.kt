@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -39,6 +40,7 @@ fun SettingsScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     titleContent: (@Composable () -> Unit)? = null,
     navigationIcon: (@Composable () -> Unit)? = null,
+    titleMaxLines: Int = 1,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     Scaffold(
@@ -48,7 +50,7 @@ fun SettingsScaffold(
                     if (titleContent != null) {
                         titleContent()
                     } else {
-                        Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(title, maxLines = titleMaxLines, overflow = TextOverflow.Ellipsis)
                     }
                 },
                 navigationIcon = {
@@ -59,6 +61,12 @@ fun SettingsScaffold(
                     }
                 },
                 actions = actions,
+                expandedHeight = if (titleMaxLines > 1) {
+                    val lineHeight = MaterialTheme.typography.titleLarge.lineHeight
+                    with(LocalDensity.current) { (lineHeight.toDp() * titleMaxLines + 12.dp).coerceAtLeast(64.dp) }
+                } else {
+                    64.dp
+                },
             )
         },
         content = content,

@@ -316,6 +316,25 @@ test('cross-deck duplicates mark the add button and open the other deck from the
     assert.deepEqual(lastBridgeCall(), ['onOpenNote', 0]);
 });
 
+test('the Add menu shows a scroll cue until its last actions are visible', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.render(state());
+    Popup.setNoteStates({ 0: 'duplicate_other_deck' });
+    hold(content.querySelector('.action-add'));
+    const scroll = page.document.querySelector('.add-menu-scroll');
+    const cue = page.document.querySelector('.add-menu-scroll-cue');
+    assert.equal(cue.hidden, true);
+    Object.defineProperties(scroll, {
+        clientHeight: { value: 120 },
+        scrollHeight: { value: 200 },
+    });
+    scroll.dispatchEvent(new page.window.Event('scroll'));
+    assert.equal(cue.hidden, false);
+    scroll.scrollTop = 80;
+    scroll.dispatchEvent(new page.window.Event('scroll'));
+    assert.equal(cue.hidden, true);
+});
+
 test('added notes show the open button', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
     Popup.render(state());

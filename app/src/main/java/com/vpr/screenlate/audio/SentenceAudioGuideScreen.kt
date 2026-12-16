@@ -64,6 +64,7 @@ fun SentenceAudioGuideScreen(onClose: () -> Unit, firstStart: Boolean = false) {
     SettingsScaffold(
         title = stringResource(R.string.sentence_guide_title),
         onBack = onClose,
+        titleMaxLines = 2,
         actions = {
             if (firstStart) {
                 TextButton(onClick = onClose) { Text(stringResource(R.string.sentence_guide_skip)) }

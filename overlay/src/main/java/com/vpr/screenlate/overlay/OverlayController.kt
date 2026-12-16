@@ -1254,7 +1254,7 @@ class OverlayController(
                 add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
             }
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
-            if (anki.notes.cachedLastAddedNoteId() != null) {
+            if (anki.notes.cachedLastSavedNoteId() != null) {
                 add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note), ::openLastAnkiNote))
             }
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
@@ -1308,16 +1308,16 @@ class OverlayController(
     private fun openLastAnkiNote() {
         scope.launch {
             val id = try {
-                anki.notes.lastAddedNoteId()
+                anki.notes.lastSavedNoteId()
             } catch (_: java.io.IOException) {
-                anki.notes.cachedLastAddedNoteId()
+                anki.notes.cachedLastSavedNoteId()
             }
             if (id == null) {
                 Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
                 return@launch
             }
             if (anki.ankiDroid.noteExists(id) == false) {
-                runCatching { anki.notes.forgetAddedNote(id) }
+                runCatching { anki.notes.forgetSavedNote(id) }
                 Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
             } else if (anki.ankiDroid.browseNotes(listOf(id))) {
                 dock(resumeVideo = false)

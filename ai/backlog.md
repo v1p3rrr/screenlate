@@ -80,10 +80,10 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L65), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
 * **Status:** Implemented in `ReleaseNotesMarkdown` and `ReleaseNotesView` (`app`) using a dependency-free Compose parser/renderer supporting headings, collapsible category sections (expanded by default), nested lists, inline formatting, safe HTTP(S) links, blockquotes, fenced code blocks, dividers, and light/dark/e-ink themes (`ReleaseNotesMarkdownTest`). Remaining follow-up: manual visual UI check (`UPD10` in [test-model.md](test-model.md)) when updating an earlier build.
 
-#### 1.2.5. Open Last Added Anki Note from Bubble Long-Press Menu
+#### 1.2.5. Open Last Saved Anki Note from Bubble Long-Press Menu
 * **Origin:** User suggestion (2026-12-07).
-* **Concept:** Add an option in the bubble's long-press menu (`BubbleMenu` in `OverlayController`) to quickly open the most recently added AnkiDroid note, even after the scan popup has been closed.
-* **Status:** Implemented on `codex/sentence-audio-recording`. The shortcut remembers successful note creation across launches. Updating a note keeps the previous shortcut. A confirmed missing note clears it. [Plan](plans/2026-12-16-popup-help-and-anki-shortcuts.md).
+* **Concept:** Add an option in the bubble's long-press menu (`BubbleMenu` in `OverlayController`) to quickly open the most recently added or updated AnkiDroid note, even after the scan popup has been closed.
+* **Status:** Implemented on `codex/sentence-audio-recording`. The shortcut remembers the last successful creation or update across launches. A confirmed missing note clears it. [Plan](plans/2026-12-16-popup-help-and-anki-shortcuts.md).
 
 #### 1.2.6. Colored Pinyin / Jyutping Tones and Japanese Pitch Accents in Anki Export
 * **Origin:** User suggestion (2026-12-07); confirmed and scoped (2026-12-15).

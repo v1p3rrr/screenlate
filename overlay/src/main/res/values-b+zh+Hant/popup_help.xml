@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_set_up_anki_field">設定 Anki 欄位</string>
-    <string name="overlay_menu_last_anki_note">開啟最近新增的 Anki 筆記</string>
-    <string name="overlay_last_anki_note_missing">最近新增的 Anki 筆記已無法使用。</string>
+    <string name="overlay_menu_last_anki_note">開啟上次儲存的 Anki 卡片</string>
+    <string name="overlay_last_anki_note_missing">上次儲存的 Anki 卡片無法使用。</string>
 </resources>

@@ -12,6 +12,7 @@ import android.graphics.Typeface
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
+import android.provider.Settings
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -99,6 +100,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         dismiss()
         this.eInk = eInk
         val night = Configuration(context.resources.configuration).apply {
+            fontScale = Settings.System.getFloat(context.contentResolver, Settings.System.FONT_SCALE, fontScale)
             uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
                 if (dark && !eInk) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         }
@@ -294,6 +296,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val label = TextView(themed).apply {
             text = item.title
             attr(android.R.attr.textAppearanceLargePopupMenu).resourceId.takeIf { it != 0 }?.let(::setTextAppearance)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+            isSingleLine = false
             minHeight = attr(android.R.attr.listPreferredItemHeightSmall).getDimension(resources.displayMetrics).roundToInt()
             gravity = Gravity.CENTER_VERTICAL
             val horizontal = (ITEM_PADDING_DP * density).roundToInt()

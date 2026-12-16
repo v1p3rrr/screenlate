@@ -91,11 +91,11 @@ class AnkiNotes @Inject constructor(
 
     suspend fun settings(language: Language): AnkiSettings = settingsRepository.current(language)
 
-    fun cachedLastAddedNoteId(): Long? = settingsRepository.cachedLastAddedNoteId()
+    fun cachedLastSavedNoteId(): Long? = settingsRepository.cachedLastSavedNoteId()
 
-    suspend fun lastAddedNoteId(): Long? = settingsRepository.lastAddedNoteId()
+    suspend fun lastSavedNoteId(): Long? = settingsRepository.lastSavedNoteId()
 
-    suspend fun forgetAddedNote(id: Long) = settingsRepository.forgetAddedNote(id)
+    suspend fun forgetSavedNote(id: Long) = settingsRepository.forgetSavedNote(id)
 
     suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
         settingsRepository.update(language) { it.copy(screenshotByDefault = enabled) }
@@ -464,19 +464,20 @@ class AnkiNotes @Inject constructor(
             val decks = anki.decks()
             if (decks.none { it.id == deck }) return AddResult.NotConfigured
             if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
-            if (note.updateId != null) {
-                if (anki.updateNote(note.updateId, note.fields, note.tags)) AddResult.Updated(note.updateId) else AddResult.Rejected
-            } else {
-                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                    val id = anki.addNote(model, deck, note.fields, note.tags)
-                        ?: return@withContext AddResult.Rejected
-                    try {
-                        settingsRepository.rememberAddedNote(id)
-                    } catch (_: java.io.IOException) {
-                        // The note was already created. The shortcut is best-effort.
-                    }
-                    AddResult.Added(id)
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                val updateId = note.updateId
+                val id = if (updateId != null) {
+                    if (!anki.updateNote(updateId, note.fields, note.tags)) return@withContext AddResult.Rejected
+                    updateId
+                } else {
+                    anki.addNote(model, deck, note.fields, note.tags) ?: return@withContext AddResult.Rejected
                 }
+                try {
+                    settingsRepository.rememberSavedNote(id)
+                } catch (_: java.io.IOException) {
+                    // The note was already saved. The shortcut is best-effort.
+                }
+                if (updateId == null) AddResult.Added(id) else AddResult.Updated(id)
             }
         }.getOrElse {
             if (it is CancellationException) throw it

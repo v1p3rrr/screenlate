@@ -95,7 +95,7 @@ internal fun rememberGuidePalette(eInk: Boolean): GuidePalette {
 
 @Composable
 internal fun GuideScene(page: GuidePage, phase: Float, palette: GuidePalette, animated: Boolean) {
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
     val height = if (page == GuidePage.CONTROLS) 290.dp else 206.dp
     Box(
         modifier = Modifier

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_set_up_anki_field">Configurer un champ Anki</string>
-    <string name="overlay_menu_last_anki_note">Ouvrir la dernière note ajoutée à Anki</string>
-    <string name="overlay_last_anki_note_missing">La dernière note ajoutée à Anki est indisponible.</string>
+    <string name="overlay_menu_last_anki_note">Ouvrir la dernière carte Anki enregistrée</string>
+    <string name="overlay_last_anki_note_missing">La dernière carte Anki enregistrée est indisponible.</string>
 </resources>

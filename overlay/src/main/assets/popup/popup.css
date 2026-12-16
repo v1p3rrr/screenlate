@@ -987,6 +987,37 @@ button.dictionary-name {
 .add-menu {
     min-width: 196px;
     padding: 0;
+    overflow: hidden;
+}
+
+.add-menu-scroll {
+    max-height: calc(60vh - 2px);
+    overflow-y: auto;
+}
+
+.add-menu-scroll-cue {
+    position: absolute;
+    inset: auto 0 0;
+    height: 24px;
+    background: linear-gradient(transparent, var(--menu-bg, var(--bg)) 65%);
+    pointer-events: none;
+}
+
+.add-menu-scroll-cue::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 4px);
+    bottom: 6px;
+    width: 8px;
+    height: 8px;
+    border: solid var(--fg);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+:root[data-theme="eink"] .add-menu-scroll-cue {
+    background: var(--menu-bg, var(--bg));
+    border-top: 1px solid var(--fg);
 }
 
 .add-menu-header {

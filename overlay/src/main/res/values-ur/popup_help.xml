@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_set_up_anki_field">Anki فیلڈ سیٹ کریں</string>
-    <string name="overlay_menu_last_anki_note">آخری شامل کردہ Anki نوٹ کھولیں</string>
-    <string name="overlay_last_anki_note_missing">آخری شامل کردہ Anki نوٹ اب دستیاب نہیں۔</string>
+    <string name="overlay_menu_last_anki_note">Anki کا آخری محفوظ کردہ کارڈ کھولیں</string>
+    <string name="overlay_last_anki_note_missing">Anki کا آخری محفوظ کردہ کارڈ دستیاب نہیں ہے۔</string>
 </resources>

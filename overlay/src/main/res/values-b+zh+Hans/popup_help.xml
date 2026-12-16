@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_set_up_anki_field">设置 Anki 字段</string>
-    <string name="overlay_menu_last_anki_note">打开最近添加的 Anki 笔记</string>
-    <string name="overlay_last_anki_note_missing">最近添加的 Anki 笔记已不可用。</string>
+    <string name="overlay_menu_last_anki_note">打开上次保存的 Anki 卡片</string>
+    <string name="overlay_last_anki_note_missing">上次保存的 Anki 卡片不可用。</string>
 </resources>

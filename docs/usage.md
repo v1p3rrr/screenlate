@@ -414,8 +414,8 @@ group for individual dictionaries. A hint under `{sentence-audio}` explains the 
 
 Tips & gestures shows what the Anki duplicate icons do and lets you expand a list of other popup icons. Hold a
 popup icon without an action menu to see what it does. In the Add menu, a missing picture or sentence-audio field
-offers a shortcut to Anki settings for the lookup language. After Screenlate creates a note, the bubble menu can
-open it in AnkiDroid. The shortcut is shared across languages and remembers the latest creation after an update. If the AnkiDroid browser
+offers a shortcut to Anki settings for the lookup language. The bubble menu can open the last note Screenlate
+successfully added or updated in AnkiDroid. The shortcut is shared across languages. If the AnkiDroid browser
 keeps a different deck selected and shows no matches, select All decks.
 
 1. Install AnkiDroid, open Settings → Anki in Screenlate and allow access to AnkiDroid.

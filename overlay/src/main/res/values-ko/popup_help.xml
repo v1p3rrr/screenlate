@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="overlay_set_up_anki_field">Anki 필드 설정</string>
-    <string name="overlay_menu_last_anki_note">마지막으로 추가한 Anki 노트 열기</string>
-    <string name="overlay_last_anki_note_missing">마지막으로 추가한 Anki 노트를 더 이상 사용할 수 없습니다.</string>
+    <string name="overlay_menu_last_anki_note">마지막으로 저장한 Anki 카드 열기</string>
+    <string name="overlay_last_anki_note_missing">마지막으로 저장한 Anki 카드를 사용할 수 없습니다.</string>
 </resources>
