@@ -1,5 +1,12 @@
 # Status
 
+## Latest saved Anki note and large text (`codex/sentence-audio-recording`, 2026-12-17)
+
+- The bubble opens the latest successful addition or update across languages. On API 30, the local collection contained the two fixtures from the preceding acceptance run. Updating the earlier note replaced the stored ID, and the bubble opened its card in AnkiDroid 2.25.3. The JVM test covers updating from a different lookup language.
+- At 200% system font, the bubble menu scaled and wrapped around its trailing action, and the audio guide showed its full two-line title with explanatory text visible below the shorter page 7 illustration. At 320 dp, the Add menu showed the scroll cue until the final action was visible. The older emulator WebView needed individual CSS offsets for the cue. Font and display settings were restored.
+- The affected Anki and overlay JVM suites and all 307 page tests passed.
+- Built and verified the signed, aligned R8 ARM64 Dev APK from `8eb4279c` at `testdata/local-research/builds/screenlate-dev-8eb4279c-min.apk`. Version `1.2.0-8eb4279c-min`, 35,202,037 bytes. SHA-256 `3B86B3ACBA5294CFBD819F1E8D8D0FCEB0A9684F41A790353AADED2A66CFBEC7`.
+
 ## Last Anki note and system text size acceptance (`codex/sentence-audio-recording`, 2026-12-16)
 
 - API 30 with local, unsynced AnkiDroid 2.25.3. Added two fixture notes through Screenlate, updated the first, and verified the stored ID still referred to the second. The actual bubble menu opened the second note and displayed its card. The default deck filter initially hid a note in another deck, and All decks revealed it.
