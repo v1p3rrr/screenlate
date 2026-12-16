@@ -4,6 +4,7 @@
 
 - Added attachment field setup links to the Add menu, a persistent last-created Anki note shortcut in the bubble menu, clearer duplicate icons and guide entries, and hold hints for popup icons without menus. Added the Yomitan explanation to Tips & gestures and the import card. Short Auto previews play the whole selection when the output fits five seconds.
 - JVM regressions cover note creation versus update and cancellation after the provider inserts the note. All 306 page tests passed. API 30 smoke checks covered duplicate icons, the disclosure list, and opening the Yomitan dialog from both locations. The AnkiDroid browser can still keep a different deck selected. A new external-collection round trip was not run.
+- Built and verified the signed, aligned R8 ARM64 Dev APK from `aaeae278` at `testdata/local-research/builds/screenlate-dev-aaeae278-min.apk`, version `1.2.0-aaeae278-min`, 35,201,633 bytes. SHA-256 `8F7B599DE75F5F4B1D9B72903224387F40DD4CE1A9CCB742CE88E34AC6E194F8`. The R8 mapping is alongside it.
 
 ## Sentence audio guide animation refresh (`codex/sentence-audio-recording`, 2026-12-16)
 
