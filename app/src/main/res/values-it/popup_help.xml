@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan è un’estensione del browser per cercare parole mentre leggi. Screenlate può importarne le impostazioni e i dizionari.</string>
+    <string name="tips_popup_icons">Icone del popup</string>
+</resources>

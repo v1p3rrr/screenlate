@@ -91,6 +91,10 @@ class AnkiNotes @Inject constructor(
 
     suspend fun settings(language: Language): AnkiSettings = settingsRepository.current(language)
 
+    fun cachedLastAddedNoteId(): Long? = settingsRepository.cachedLastAddedNoteId()
+
+    suspend fun forgetAddedNote(id: Long) = settingsRepository.forgetAddedNote(id)
+
     suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
         settingsRepository.update(language) { it.copy(screenshotByDefault = enabled) }
     }
@@ -461,7 +465,16 @@ class AnkiNotes @Inject constructor(
             if (note.updateId != null) {
                 if (anki.updateNote(note.updateId, note.fields, note.tags)) AddResult.Updated(note.updateId) else AddResult.Rejected
             } else {
-                anki.addNote(model, deck, note.fields, note.tags)?.let { AddResult.Added(it) } ?: AddResult.Rejected
+                kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                    val id = anki.addNote(model, deck, note.fields, note.tags)
+                        ?: return@withContext AddResult.Rejected
+                    try {
+                        settingsRepository.rememberAddedNote(id)
+                    } catch (_: java.io.IOException) {
+                        // The note was already created. The shortcut is best-effort.
+                    }
+                    AddResult.Added(id)
+                }
             }
         }.getOrElse {
             if (it is CancellationException) throw it

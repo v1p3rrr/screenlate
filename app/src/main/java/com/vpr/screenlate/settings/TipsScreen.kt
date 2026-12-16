@@ -21,6 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -30,6 +34,8 @@ import com.vpr.screenlate.R
 import com.vpr.screenlate.anki.AnkiHelpButton
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
+import com.vpr.screenlate.yomitan.YomitanHelpButton
+import com.vpr.screenlate.overlay.R as OverlayR
 
 /** Settings destination a tip can jump to directly. */
 enum class TipTarget(@param:StringRes val labelRes: Int) {
@@ -305,10 +311,10 @@ private fun TipRow(
             modifier = Modifier.weight(1f),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            if (item.hasAnkiHelp) {
+            if (item.hasAnkiHelp || item.target == TipTarget.YOMITAN_IMPORT) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                    AnkiHelpButton()
+                    if (item.hasAnkiHelp) AnkiHelpButton() else YomitanHelpButton()
                 }
             } else {
                 Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
@@ -318,6 +324,7 @@ private fun TipRow(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (item.hasAnkiHelp) PopupIconGuide()
             item.target?.let { target ->
                 TextButton(
                     onClick = { onNavigate(target) },
@@ -334,5 +341,37 @@ private fun TipRow(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun PopupIconGuide() {
+    PopupIconLine(R.drawable.ic_popup_note_open, OverlayR.string.overlay_open_in_anki)
+    PopupIconLine(R.drawable.ic_popup_note_add, OverlayR.string.overlay_add_as_new)
+    PopupIconLine(R.drawable.ic_popup_note_update, OverlayR.string.overlay_update_note_action)
+    PopupIconLine(R.drawable.ic_popup_note_other, OverlayR.string.overlay_add_note_other_deck)
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    TextButton(onClick = { expanded = !expanded }) {
+        Text(stringResource(R.string.tips_popup_icons))
+        Text(if (expanded) " ▴" else " ▾")
+    }
+    if (expanded) {
+        PopupIconLine(R.drawable.ic_add, OverlayR.string.overlay_add_note_action)
+        PopupIconLine(R.drawable.ic_volume_up, OverlayR.string.overlay_play_audio)
+        PopupIconLine(R.drawable.ic_translate, R.string.tips_more_translation_title)
+        PopupIconLine(R.drawable.ic_arrow_back, R.string.action_back)
+        PopupIconLine(R.drawable.ic_close, OverlayR.string.overlay_close)
+        PopupIconLine(R.drawable.ic_warning, OverlayR.string.overlay_ocr_error_title)
+        PopupIconLine(R.drawable.ic_popup_copy, OverlayR.string.overlay_copy_sentence)
+        PopupIconLine(R.drawable.ic_popup_copy, OverlayR.string.overlay_copy_definition)
+        PopupIconLine(R.drawable.ic_search, R.string.tips_more_external_title)
+    }
+}
+
+@Composable
+private fun PopupIconLine(@DrawableRes icon: Int, @StringRes label: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(22.dp))
+        Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
     }
 }

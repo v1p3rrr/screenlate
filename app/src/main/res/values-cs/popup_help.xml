@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan je rozšíření prohlížeče pro vyhledávání slov při čtení. Screenlate může importovat jeho nastavení a slovníky.</string>
+    <string name="tips_popup_icons">Ikony vyskakovacího okna</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan เป็นส่วนขยายเบราว์เซอร์สำหรับค้นหาคำขณะอ่าน Screenlate สามารถนำเข้าการตั้งค่าและพจนานุกรมได้</string>
+    <string name="tips_popup_icons">ไอคอนป๊อปอัป</string>
+</resources>

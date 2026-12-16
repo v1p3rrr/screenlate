@@ -28,6 +28,7 @@ var AudioEditor = (() => {
     const HOLD_DELAY_MS = 380;
     const HOLD_REPEAT_MS = 110;
     const AUTO_PREVIEW_DEBOUNCE_MS = 220;
+    const AUTO_PREVIEW_FULL_SEC = 5;
     const AUTO_PREVIEW_START_SEC = 3.0;
     const AUTO_PREVIEW_END_SEC = 1.5;
     const AUTO_PREVIEW_CUT_BEFORE_SEC = 1.0;
@@ -842,6 +843,9 @@ var AudioEditor = (() => {
         if (b <= a) return null;
         const sr = state.sampleRate || 48000;
         if (state.mode === 'original') {
+            if (b - a <= AUTO_PREVIEW_FULL_SEC * sr) {
+                return { cursor: a, previewEnd: b, previewExclusions: null };
+            }
             let start = a;
             let end = b;
             if (targetKind === 'clip') {
@@ -877,6 +881,9 @@ var AudioEditor = (() => {
         const kept = keptIntervals(a, b, cutsForMath);
         const outputFrames = keptTotalFrames(kept);
         if (outputFrames <= 0) return null;
+        if (outputFrames <= AUTO_PREVIEW_FULL_SEC * sr * state.speed) {
+            return { cursor: sourceFrameAt(kept, b, 0), previewEnd: b, previewExclusions: previewCuts };
+        }
         let start;
         let end;
         if (targetKind === 'clip') {

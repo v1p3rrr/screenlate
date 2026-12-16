@@ -1029,6 +1029,17 @@ button.dictionary-name {
     opacity: 1;
 }
 
+.add-menu-chip.add-menu-setup {
+    max-width: calc(100% - 6px);
+    color: var(--fg);
+    opacity: 1;
+    text-align: start;
+}
+
+.add-menu-setup .add-menu-chip-label {
+    white-space: normal;
+}
+
 :root[data-theme="eink"] .add-menu-chip {
     border: 1px solid var(--fg);
     background: var(--bg);
@@ -1146,4 +1157,10 @@ button.dictionary-name {
 .info-text {
     padding-right: 8px;
     white-space: pre-line;
+}
+.popup-icon-hint {
+    max-width: 85%;
+    padding: 8px 12px;
+    pointer-events: none;
+    white-space: normal;
 }

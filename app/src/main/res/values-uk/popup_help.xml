@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan — розширення браузера для пошуку слів під час читання. Screenlate може імпортувати його налаштування й словники.</string>
+    <string name="tips_popup_icons">Піктограми спливного вікна</string>
+</resources>

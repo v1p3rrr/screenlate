@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">A Yomitan böngészőbővítmény, amellyel olvasás közben kereshet szavakat. A Screenlate importálhatja a beállításait és a szótárait.</string>
+    <string name="tips_popup_icons">A felugró ablak ikonjai</string>
+</resources>

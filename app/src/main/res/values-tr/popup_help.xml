@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan, okurken sözcüklere bakmanızı sağlayan bir tarayıcı uzantısıdır. Screenlate ayarlarını ve sözlüklerini içe aktarabilir.</string>
+    <string name="tips_popup_icons">Açılır pencere simgeleri</string>
+</resources>

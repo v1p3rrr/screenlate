@@ -535,6 +535,7 @@ E/F/O and record the result in the run log. Existing AUD pronunciation and ANK c
 | REC89 | Explicit Refresh reveals the appended end from the previous visible start, including when a seam lies inside the viewport. No-op Refresh preserves zoom; live gestures finish before the view changes. Selection, cuts and cursor stay put. | N | P, I | |
 | REC90 | The wide editor shows inward arrows; compact shows outward. Find silence announces and reveals its result below the waveform. An off-screen result aligns the nearest edge without smooth scrolling; an already visible result or empty search leaves scroll position alone. Verify the two-handle toggle and gear with compact geometry and the scroll cue in light, dark and e-ink. | N | P, I, D | |
 | REC91 | Guide scenes show the bubble aiming at the highlighted word, one boundary moving under the fingertip, a cut becoming a seam, and separate transport and mode controls before save. Page 7 demonstrates each tool in order and keeps fine-nudge arrows aligned with the timeline in RTL. Page 8 shows the bubble menu, Stop and the recording dot disappearing. The optional retained fragment is in text. Check the static e-ink and reduced-motion frames with scrolling at large text sizes. | N | U, D | |
+| REC92 | Auto preview plays a complete five-second output after adjustment, including ten seconds at 2× in Result. With a longer result or Original playback it uses the appropriate contextual window. Draft cuts are previewed without committing edits. | N | P, D | |
 
 ### ANK: Anki
 

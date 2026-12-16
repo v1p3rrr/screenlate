@@ -191,6 +191,7 @@ The ⟲ icon at the top of the Settings list resets every setting to its default
 The `?` icon in the top bar of Home and Settings opens Tips & gestures. It covers bubble gestures, popup actions,
 background work, and optional features. Its Yomitan import and backup tips open the corresponding sections of
 Backup and restore.
+The Yomitan tip and the import card also open a short explanation with a link to the project's website.
 
 When something breaks outside Screenlate (AnkiDroid removed or its permission revoked, the note type or deck deleted, fields renamed, the accessibility service turned off, dictionary files missing, recognition model files damaged, audio sources failing), the start screen says what and links to the fix; several missing dictionaries share one card, as do damaged models, and so do a language's failed audio sources. A failed audio source is listed under the language of the lookup it failed in; a source several languages use is listed under each language whose lookups it failed in. With several languages turned on, a note setup or audio problem names its language, and its button opens that language's settings. In the popup, ➕ turns grey; tapping it shows the reason and a button that opens the Anki settings of the popup's language (over a photo, the photo's recognition language).
 
@@ -411,6 +412,12 @@ The `?` beside Anki in the welcome guide, Tips & gestures and Anki settings expl
 the Anki download page. The field template's **+** menu lists markers alphabetically, followed by a separate
 group for individual dictionaries. A hint under `{sentence-audio}` explains the field.
 
+Tips & gestures shows what the Anki duplicate icons do and lets you expand a list of other popup icons. Hold a
+popup icon without an action menu to see what it does. In the Add menu, a missing picture or sentence-audio field
+offers a shortcut to Anki settings for the lookup language. After Screenlate creates a note, the bubble menu can
+open it in AnkiDroid. Updating a note keeps the previous creation on that shortcut. If the AnkiDroid browser
+keeps a different deck selected and shows no matches, select All decks.
+
 1. Install AnkiDroid, open Settings → Anki in Screenlate and allow access to AnkiDroid.
 2. Choose a deck and a note type. Field templates are pre-filled: Senren, Lapis, Kiku, JP Mining Note, Kaishi 1.5k and the Basic Mining Deck get the templates their authors recommend (a picture field gets the screenshot, a sentence translation field the translation), other note types are filled from the field names (Word, Reading, Meaning, Picture and the like); adjust them with the + button, which inserts markers such as `{expression}`, `{reading}`, `{furigana}`, `{glossary}`, `{sentence}`, `{sentence-translation}`, `{cloze-body}`, `{popup-selection-text}`, `{clipboard-text}`, `{audio}`, `{sentence-audio}` and `{screenshot}`.
    - For Chinese, fields named Hanzi, Simplified, Traditional, Pinyin and English are recognized as well. `{expression-simplified}` and `{expression-traditional}` give the word in Simplified and in Traditional characters, whichever script the text was in; where a character has several forms (发: 發, 髮), the form a dictionary lists with the word's reading is used. `{furigana}` and `{sentence-furigana}` put each pinyin syllable over its character.
@@ -418,6 +425,7 @@ group for individual dictionaries. A hint under `{sentence-audio}` explains the 
    - For Russian, `{furigana}` gives the word with its stress mark (ко́шка); `{sentence-furigana}` puts stress marks into the words written in their dictionary form and leaves inflected forms as written, since they may stress another syllable.
    - For a language written right to left (Arabic, Persian, Hebrew), "Fill in suggested templates" and the + button put the markers of the word, its reading (Arabic's vowelled form; in Hebrew the word itself, as the dictionaries give no reading) and the sentence in `<span dir="rtl">…</span>`, so that a card laid out left to right shows them in reading order; meanings stay as they are. The first field gets none, as the duplicate check compares its markup. Editing a field removes the span like any other text.
    - The furigana markers are offered for Japanese, Chinese, Cantonese and Russian; for Chinese, Cantonese and Russian the + menu says under each one what it gives. A field set up with them in another language is still filled.
+   - Screenlate needs a deck, note type, and at least one non-empty field template. A word and a sentence are optional. AnkiDroid can still reject the note if the rendered fields do not meet its requirements.
 3. The first field is used for the duplicate check. Duplicates can be searched in the collection, the deck or the deck's root, and be prevented (➕ becomes 📖, which opens the existing note; hold it to add anyway), overwritten field by field (showing 📖↻, which updates the note; hold for options including opening in AnkiDroid), or added again (showing 📖⁺, which adds another card; hold to open in AnkiDroid or add with a picture).
 
 With **Collection** scope, **Current deck only** limits duplicate prevention and overwriting to the destination deck.
@@ -454,6 +462,7 @@ text-to-speech is rendered to a private file and played by Screenlate, keeping i
 
 - **Enable recording**: Starts capturing playback into a private rolling PCM buffer whenever the overlay bubble is active.
 - **Stop recording**: Hold the bubble and choose **Stop recording sentences**, or turn off recording in Audio. If a scan already has a recorded fragment, you can still attach it with ➕ while that scan is open. To attach newly captured sound after restarting recording, make a new scan.
+- **Auto preview** plays the entire selected clip when it lasts up to five seconds at the current playback speed. Result counts kept audio at the selected speed, and Original plays the uncut selection at 1×. Longer clips preview the area around the edge being edited.
 - **Audio editor by default**: This switch controls whether tapping ➕ opens the waveform editor for an eligible scan. Hold ➕ to toggle Picture and Audio for the current note (or save the selection as default) when the corresponding fields are available. When both are chosen, the picture crop opens first. The collapsed audio editor pill can also be dragged anywhere on screen without expanding it.
 - **Normalize volume**: On by default. Measures active speech loudness across the kept selection (ignoring pauses and brief spikes) and applies gain with a soft peak limiter during Result preview and clip export so saved cards play at a consistent volume without clipping. Original preview remains unscaled.
 - **Buffer durations**: Configure pre-scan history (H), definition reading time (R), and editor continuation time (E) in 30-second steps from 30 seconds to 10 minutes. History changes apply to the rolling buffer while recording. A scan keeps the durations it had when acquired.

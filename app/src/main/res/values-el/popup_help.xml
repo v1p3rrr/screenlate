@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Το Yomitan είναι επέκταση προγράμματος περιήγησης για αναζήτηση λέξεων κατά την ανάγνωση. Το Screenlate μπορεί να εισαγάγει τις ρυθμίσεις και τα λεξικά του.</string>
+    <string name="tips_popup_icons">Εικονίδια αναδυόμενου παραθύρου</string>
+</resources>

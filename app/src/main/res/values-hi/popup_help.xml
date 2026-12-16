@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan पढ़ते समय शब्दों के अर्थ खोजने का ब्राउज़र एक्सटेंशन है। Screenlate इसकी सेटिंग और शब्दकोश आयात कर सकता है।</string>
+    <string name="tips_popup_icons">पॉपअप आइकन</string>
+</resources>

@@ -95,6 +95,7 @@ object PageState {
         "attachPicture" to context.getString(R.string.overlay_attach_picture),
         "attachAudio" to context.getString(R.string.overlay_attach_audio),
         "saveAsDefault" to context.getString(R.string.overlay_save_as_default),
+        "setUpAttachmentField" to context.getString(R.string.overlay_set_up_anki_field),
         "noteWait" to context.getString(R.string.overlay_note_wait),
         "playAudio" to context.getString(R.string.overlay_play_audio),
         "copy" to context.getString(R.string.overlay_copy),

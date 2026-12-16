@@ -1254,6 +1254,9 @@ class OverlayController(
                 add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
             }
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
+            anki.notes.cachedLastAddedNoteId()?.let { id ->
+                add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note)) { openLastAnkiNote(id) })
+            }
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
                 val hasField = anki.notes.cachedUsesMarker(recordingLanguage, FieldTemplate.SENTENCE_AUDIO)
@@ -1303,6 +1306,19 @@ class OverlayController(
     }
 
     /** Brings the app to the front as the launcher does; the bubble docks so it does not hang over the app. */
+    private fun openLastAnkiNote(id: Long) {
+        scope.launch {
+            if (anki.ankiDroid.noteExists(id) == false) {
+                runCatching { anki.notes.forgetAddedNote(id) }
+                Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
+            } else if (anki.ankiDroid.browseNotes(listOf(id))) {
+                dock(resumeVideo = false)
+            } else {
+                Toast.makeText(service, R.string.anki_not_installed, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun openApp() {
         OverlayIntents.openApp(service)
         dock(resumeVideo = false)

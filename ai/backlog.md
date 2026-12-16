@@ -83,9 +83,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.2.5. Open Last Added Anki Note from Bubble Long-Press Menu
 * **Origin:** User suggestion (2026-12-07).
 * **Concept:** Add an option in the bubble's long-press menu (`BubbleMenu` in `OverlayController`) to quickly open the most recently added AnkiDroid note, even after the scan popup has been closed.
-* **Implementation notes & open questions:**
-  - `AnkiDroid.browseNotes(noteIds)` (`core:anki`) already opens AnkiDroid's card browser filtered to `nid:<id>` via `anki://x-callback-url/browser`, and `PopupNotes` (`overlay`) already receives `AddResult.Added(noteId)` / `AddResult.Updated(noteId)` (currently only tracked per open scan in `openableNotes`).
-  - Needs persistence (e.g. `AnkiSettingsRepository` / DataStore) so the last note ID survives scan dismissal and service restarts, plus deciding visibility when no note has been added yet or the note was later deleted in AnkiDroid (show disabled/fallback vs hide item, and whether `AddResult.Updated` should also update the "last note" pointer).
+* **Status:** Implemented on `codex/sentence-audio-recording`. The shortcut remembers successful note creation across launches. Updating a note keeps the previous shortcut. A confirmed missing note clears it. [Plan](plans/2026-12-16-popup-help-and-anki-shortcuts.md).
 
 #### 1.2.6. Colored Pinyin / Jyutping Tones and Japanese Pitch Accents in Anki Export
 * **Origin:** User suggestion (2026-12-07); confirmed and scoped (2026-12-15).

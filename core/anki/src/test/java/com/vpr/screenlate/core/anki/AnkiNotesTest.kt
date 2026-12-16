@@ -13,6 +13,8 @@ import java.io.File
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertThrows
 import org.junit.Before
@@ -126,6 +128,37 @@ class AnkiNotesTest {
     }
 
     private val request = NoteRequest(mapOf("expression" to "猫", "glossary" to "cat"))
+
+    @Test
+    fun `last added note is saved after creation and left alone by an update`() = runBlocking {
+        configure()
+        assertThat(settings.lastAddedNoteId()).isNull()
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Added(101L))
+        configure { it.copy(duplicateBehavior = DuplicateBehavior.OVERWRITE, duplicateCheck = true,
+            overwriteModes = mapOf("Meaning" to OverwriteMode.OVERWRITE)) }
+        anki.existing += ExistingNote(42L, MODEL, listOf("猫", "old meaning", "", ""), setOf(DECK))
+        assertThat(notes.add(Language.JAPANESE, request)).isEqualTo(AddResult.Updated(42L))
+        assertThat(settings.lastAddedNoteId()).isEqualTo(101L)
+        settings.forgetAddedNote(42L)
+        assertThat(settings.lastAddedNoteId()).isEqualTo(101L)
+    }
+
+    @Test
+    fun `cancelling after the add starts still remembers the created note`() = runBlocking {
+        configure()
+        val inserted = CompletableDeferred<Unit>()
+        val finish = CompletableDeferred<Unit>()
+        anki.afterNote = {
+            inserted.complete(Unit)
+            finish.await()
+        }
+        val add = launch { notes.add(Language.JAPANESE, request) }
+        inserted.await()
+        add.cancel()
+        finish.complete(Unit)
+        add.join()
+        assertThat(settings.lastAddedNoteId()).isEqualTo(101L)
+    }
 
     @Test
     fun `recording requires a usable marker in the requested language and active note type`() = runBlocking {

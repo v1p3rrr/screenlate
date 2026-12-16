@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan este o extensie de browser pentru căutarea cuvintelor în timp ce citești. Screenlate îi poate importa setările și dicționarele.</string>
+    <string name="tips_popup_icons">Pictograme din fereastra pop-up</string>
+</resources>

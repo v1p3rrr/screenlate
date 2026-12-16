@@ -1,10 +1,15 @@
 # Status
 
+## Popup help and Anki shortcuts (`codex/sentence-audio-recording`, 2026-12-16)
+
+- Added attachment field setup links to the Add menu, a persistent last-created Anki note shortcut in the bubble menu, clearer duplicate icons and guide entries, and hold hints for popup icons without menus. Added the Yomitan explanation to Tips & gestures and the import card. Short Auto previews play the whole selection when the output fits five seconds.
+- JVM regressions cover note creation versus update and cancellation after the provider inserts the note. All 306 page tests passed. API 30 smoke checks covered duplicate icons, the disclosure list, and opening the Yomitan dialog from both locations. The AnkiDroid browser can still keep a different deck selected. A new external-collection round trip was not run.
+
 ## Sentence audio guide animation refresh (`codex/sentence-audio-recording`, 2026-12-16)
 
 - Revised the guide's waveform, cut display and touch gestures. Page 7 demonstrates the additional controls in sequence. Page 8 shows the recording stop action, with a short retained-audio tip in all 27 locales.
 - Three review rounds verified against the live editor's implementation. Confirmed and fixed aim alignment, centered pinch zoom, RTL fine controls, Original transport timing, and the Urdu menu reference. No major findings remained. Debug assembly, app unit tests and Android lint passed. API 30 screenshots covered the animated sequence before the final targeted corrections, with the final code checked by the closure review.
-- The owner then requested an analysis of follow-up editor UX changes before implementation. The combined development APK and final device checks are pending.
+- Follow-up editor UX shipped with inward resize arrows, a viewport extension after Refresh, a stronger scroll cue, a two-handle fine-tune button, and a visible silence result. Signed and aligned R8 ARM64 Dev APK `testdata/local-research/builds/screenlate-dev-87bf4f4a-min.apk`, SHA-256 `9CB0A2ABB8AFA54A8A3B9751F102F6AE2C4421642F6F90D350295ADDF9498E33`. The API 30 touch test reached the new control assertions, then failed on the later speed-restart assertion with a false restart flag. Final checks in the three themes and a device speed check were left for manual acceptance.
 
 ## RTL, vertical text, e-ink, and Catalan device follow-up (`codex/sentence-audio-recording`, 2026-12-15)
 

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan ist eine Browsererweiterung zum Nachschlagen von Wörtern beim Lesen. Screenlate kann ihre Einstellungen und Wörterbücher importieren.</string>
+    <string name="tips_popup_icons">Popup-Symbole</string>
+</resources>

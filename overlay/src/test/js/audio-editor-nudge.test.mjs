@@ -416,6 +416,31 @@ test('contextual auto-preview skips cuts in Result mode, debounces rapid taps, u
     AudioEditor.close();
 });
 
+test('auto-preview plays the whole selection at five real seconds, and Original ignores the speed setting', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    const sr = 48000;
+    AudioEditor.open({
+        operation: 'auto-preview-short', sampleRate: sr, totalFrames: sr * 20,
+        selection: [sr * 2, sr * 12.1], fineControlsOpen: true, nudgeStepMillis: 100,
+    });
+    AudioEditor.state.speed = 2;
+    tap(page.document.getElementById('sl-action-auto-preview'));
+    tap(page.document.getElementById('sl-nudge-end-earlier'));
+    await wait(280);
+    const result = sent.filter(c => c.action === 'play').at(-1);
+    assert.equal(result.cursor, sr * 2);
+    assert.equal(result.previewEnd, sr * 12);
+    tap(page.document.getElementById('sl-mode-original'));
+    tap(page.document.getElementById('sl-nudge-end-earlier'));
+    await wait(280);
+    const original = sent.filter(c => c.action === 'play').at(-1);
+    assert.equal(original.mode, 'original');
+    assert.equal(original.cursor, sr * 10.4);
+    assert.equal(original.previewEnd, sr * 11.9);
+    AudioEditor.close();
+});
+
 test('manual boundary handle drag triggers auto-preview after pointerup + debounce only when Auto is ON and handle moved', async () => {
     const sent = [];
     page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };

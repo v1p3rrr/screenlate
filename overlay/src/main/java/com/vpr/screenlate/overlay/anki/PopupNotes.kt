@@ -271,8 +271,9 @@ class PopupNotes(
         // audio regions order the transcriptions.
         val regions = AudioRegion.ordered(audioSettings.current(language()).regions, language().support.audioRegions)
         val ankiSettings = notes.settings(language())
+        val markers = if (ankiReady) notes.usedMarkers(language()) else emptySet()
         val config = buildJsonObject {
-            put("markers", if (ankiReady) buildJsonArray { notes.usedMarkers(language()).forEach { add(JsonPrimitive(it)) } } else JsonNull)
+            put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)
             put("frequencyModes", buildJsonObject { lookup.frequencyModes().forEach { (title, mode) -> put(title, mode) } })
             put("regions", buildJsonArray {
                 regions.forEach { region ->
@@ -286,7 +287,10 @@ class PopupNotes(
             put("pronunciationColorsInAnki", JsonPrimitive(ankiSettings.pronunciationColorsInAnki))
             val hasAudio = Build.VERSION.SDK_INT >= 29 && currentAudioContext() != null
             put("editorByDefault", JsonPrimitive(recordingSettings?.cachedSettings?.defaultEditor ?: false))
-            put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in notes.usedMarkers(language()) && hasAudio))
+            put("offerPictureFieldSetup", JsonPrimitive(ankiReady && "screenshot" !in markers))
+            put("offerAudioFieldSetup", JsonPrimitive(ankiReady && Build.VERSION.SDK_INT >= 29 &&
+                FieldTemplate.SENTENCE_AUDIO !in markers))
+            put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in markers && hasAudio))
             put("sortFrequencyMode", JsonPrimitive(lookup.sortFrequencyMode(language()).orEmpty()))
         }
         lastNoteConfig = config

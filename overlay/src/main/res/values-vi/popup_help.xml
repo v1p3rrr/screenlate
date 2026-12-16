@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_set_up_anki_field">Thiết lập trường Anki</string>
+    <string name="overlay_menu_last_anki_note">Mở ghi chú Anki được thêm gần đây nhất</string>
+    <string name="overlay_last_anki_note_missing">Ghi chú Anki được thêm gần đây nhất không còn khả dụng.</string>
+</resources>

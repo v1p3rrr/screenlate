@@ -124,6 +124,15 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
         return runCatching { context.startActivity(launch) }.isSuccess
     }
 
+    /** Null when the provider could not confirm whether the note exists. */
+    suspend fun noteExists(noteId: Long): Boolean? = io {
+        val uri = Uri.withAppendedPath(FlashCardsContract.Note.CONTENT_URI, noteId.toString())
+        runCatching {
+            context.contentResolver.query(uri, arrayOf(android.provider.BaseColumns._ID), null, null, null)
+                ?.use { it.moveToFirst() }
+        }.getOrNull()
+    }
+
     /** Directory for files handed to [addMedia]; shared with AnkiDroid through a FileProvider. */
     fun mediaDirectory(): File = mediaDirectory(context)
 

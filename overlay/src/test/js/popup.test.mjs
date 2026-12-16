@@ -72,7 +72,8 @@ const tap = button => {
 };
 const hold = button => {
     const setTimeout = page.window.setTimeout;
-    page.window.setTimeout = callback => {
+    page.window.setTimeout = (callback, delay = 0) => {
+        if (delay > 500) return 0;
         callback();
         return 0;
     };
@@ -457,9 +458,10 @@ test('a stored screenshot default cannot offer pictures without an active marker
     tap(add);
     assert.equal(lastBridgeCall()[3], false);
     Popup.setNoteStates({ 0: null });
+    const callsBeforeHold = page.calls.length;
     hold(add);
-    assert.equal(page.document.querySelector('.menu'), null);
-    assert.equal(lastBridgeCall()[3], false);
+    assert.equal(page.document.querySelector('.popup-icon-hint').textContent, 'Add');
+    assert.equal(page.calls.slice(callsBeforeHold).some(call => call[0] === 'onAddNote'), false);
 
     for (const [status, expected] of [
         ['duplicate_new', ['Add', 'Open in AnkiDroid']],
@@ -481,6 +483,22 @@ test('a stored screenshot default cannot offer pictures without an active marker
     assert.equal(add.getAttribute('aria-label'), 'Add with picture');
     tap(add);
     assert.equal(lastBridgeCall()[3], true);
+});
+
+test('holding Add offers missing attachment fields without treating them as toggles', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ markers: ['expression'], offerPictureFieldSetup: true, offerAudioFieldSetup: true });
+    Popup.render(state());
+    const add = content.querySelector('.action-add');
+    hold(add);
+    const menu = page.document.querySelector('.menu.add-menu');
+    const chips = [...menu.querySelectorAll('.add-menu-chip')];
+    assert.equal(chips.length, 2);
+    assert.ok(chips.every(chip => !chip.hasAttribute('aria-pressed')));
+    assert.equal(menu.querySelector('.add-menu-default'), null);
+    chips[0].click();
+    assert.deepEqual(lastBridgeCall(), ['onOpenApp']);
+    assert.equal(page.document.querySelector('.menu.add-menu'), null);
 });
 
 test('when sentenceAudioEligible is true, hold menu offers picture and audio chips with independent combinations', () => {

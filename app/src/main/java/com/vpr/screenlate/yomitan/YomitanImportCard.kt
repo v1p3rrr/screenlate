@@ -67,7 +67,11 @@ internal fun YomitanImportCard(
     val collectionPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) collection.load(uri)
     }
-    SectionCard(title = stringResource(R.string.yomitan_import_title), modifier = modifier) {
+    SectionCard(
+        title = stringResource(R.string.yomitan_import_title),
+        modifier = modifier,
+        leadingContent = { YomitanHelpButton() },
+    ) {
         Text(stringResource(R.string.yomitan_import_settings), modifier = settingsAnchor, style = MaterialTheme.typography.titleSmall)
         when (val current = state) {
             SettingsImportState.Idle, is SettingsImportState.NotSettings, SettingsImportState.Failed -> {

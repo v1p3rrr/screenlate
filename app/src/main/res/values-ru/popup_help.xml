@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan — расширение для браузера, которое показывает значения слов прямо во время чтения. Screenlate может импортировать его настройки и словари.</string>
+    <string name="tips_popup_icons">Значки попапа</string>
+</resources>

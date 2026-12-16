@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="overlay_set_up_anki_field">Ρύθμιση πεδίου Anki</string>
+    <string name="overlay_menu_last_anki_note">Άνοιγμα τελευταίας σημείωσης που προστέθηκε στο Anki</string>
+    <string name="overlay_last_anki_note_missing">Η τελευταία σημείωση που προστέθηκε στο Anki δεν είναι πλέον διαθέσιμη.</string>
+</resources>

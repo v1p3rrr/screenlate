@@ -81,6 +81,7 @@ const Popup = (() => {
     const customCss = document.getElementById('custom-css');
     const renderer = window.YomitanRender || null;
     const HOLD_MS = 450;
+    const buttonsWithHoldMenu = new WeakSet();
     const SELECTION_GAP = 8;
     const KANJI_STATS = ['strokes', 'grade', 'jlpt', 'freq'];
     /** Characters of a headword that open their own entry when tapped (drawSegments). */
@@ -105,7 +106,7 @@ const Popup = (() => {
         copy: '<svg viewBox="0 0 24 24" width="20" height="20"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>',
         open: '<svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 6.5C10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-13H19c-3 0-5.3.7-7 2zM12 6.5v13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',
         openAdd: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13"/><path d="M18.5 2.75v5.5M15.75 5.5h5.5"/></svg>',
-        openOtherDeckAdd: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13" stroke-dasharray="2.4 1.8"/><path d="M18.5 2.75v5.5M15.75 5.5h5.5"/></svg>',
+        openOtherDeckAdd: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13" stroke-dasharray="2.4 2.2"/><path d="M18.5 2.75v5.5M15.75 5.5h5.5"/></svg>',
         openUpdate: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5.85C12.65 6.04 12.32 6.26 12 6.5 10.3 5.2 8 4.5 5 4.5H3.5v13H5c3 0 5.3.7 7 2 1.7-1.3 4-2 7-2h1.5v-6M12 6.5v13"/><path d="M22.2 5.5a3.2 3.2 0 1 1-3.2-3.2h2M19.4.7 21 2.3l-1.6 1.6" stroke-width="1.5"/></svg>',
         close: '<svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
         puzzle: '<svg viewBox="0 0 24 24" width="15" height="15"><path d="M10 3.5a2 2 0 0 1 4 0V5h4a1 1 0 0 1 1 1v4h-1.5a2 2 0 0 0 0 4H19v4a1 1 0 0 1-1 1h-4v-1.5a2 2 0 0 0-4 0V19H6a1 1 0 0 1-1-1v-4h1.5a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4z" fill="currentColor"/></svg>',
@@ -196,6 +197,10 @@ const Popup = (() => {
         if (sentence && sentence.trim()) ScreenlateBridge.onCopy(sentence);
     });
     backButton.addEventListener('click', back);
+    for (const button of [copySentenceButton, backButton, ocrErrorButton,
+        document.getElementById('close'), document.getElementById('info-close')]) {
+        addIconHint(button);
+    }
     content.addEventListener('click', onContentClick);
 
     const renderOptions = {
@@ -803,6 +808,8 @@ const Popup = (() => {
                     state,
                     hasPicture,
                     hasAudio,
+                    offerPictureFieldSetup: noteConfig.offerPictureFieldSetup,
+                    offerAudioFieldSetup: noteConfig.offerAudioFieldSetup,
                     initialPicture: defaultScreenshot(),
                     initialAudio: Boolean(noteConfig.editorByDefault),
                     onCommit: commit,
@@ -834,8 +841,10 @@ const Popup = (() => {
                     else openAddMenu(state, hasPicture, hasAudio);
                     return;
                 }
-                if (!held || (!hasPicture && !hasAudio)) {
+                if (!held) {
                     addNote(screenshotByDefault, false);
+                } else if (!hasPicture && !hasAudio && !noteConfig.offerPictureFieldSetup && !noteConfig.offerAudioFieldSetup) {
+                    showIconHint(add);
                 } else {
                     openAddMenu(state || '', hasPicture, hasAudio);
                 }
@@ -918,7 +927,7 @@ const Popup = (() => {
         let savedPic = pic;
         let savedAudio = audio;
 
-        if (options.hasPicture || options.hasAudio) {
+        if (options.hasPicture || options.hasAudio || options.offerPictureFieldSetup || options.offerAudioFieldSetup) {
             const header = element('div', 'add-menu-header');
             const chips = element('div', 'add-menu-chips');
             const makeChip = (kind, icon, labelText, initial, onToggle) => {
@@ -962,6 +971,21 @@ const Popup = (() => {
                     return audio;
                 }));
             }
+            const setupChip = (icon, label) => {
+                const chip = element('button', 'add-menu-chip add-menu-setup');
+                chip.type = 'button';
+                chip.innerHTML = icon;
+                chip.append(element('span', 'add-menu-chip-label',
+                    `${label} · ${labelOf('setUpAttachmentField', 'Set up Anki field')}`));
+                chip.addEventListener('click', event => {
+                    event.stopPropagation();
+                    closeMenu();
+                    ScreenlateBridge.onOpenApp();
+                });
+                chips.append(chip);
+            };
+            if (options.offerPictureFieldSetup) setupChip(ICONS.picture, labelOf('attachPicture'));
+            if (options.offerAudioFieldSetup) setupChip(ICONS.waveform, labelOf('attachAudio'));
             saveDefault.addEventListener('click', event => {
                 event.stopPropagation();
                 if (saveDefault.disabled) return;
@@ -982,7 +1006,8 @@ const Popup = (() => {
                 }
             });
             syncDefaultButton();
-            header.append(chips, saveDefault);
+            header.append(chips);
+            if (options.hasPicture || options.hasAudio) header.append(saveDefault);
             menu.append(header, element('div', 'add-menu-divider'));
         }
 
@@ -1159,11 +1184,55 @@ const Popup = (() => {
         const button = element('button', `icon-button action-${kind}`);
         button.innerHTML = svg;
         button.setAttribute('aria-label', label);
+        addIconHint(button);
         return button;
+    }
+
+    function showIconHint(button) {
+        const label = button.getAttribute('aria-label') || button.getAttribute('title');
+        if (!label || !button.isConnected) return;
+        closeMenu();
+        const hint = element('div', 'menu popup-icon-hint', label);
+        hint.setAttribute('role', 'status');
+        menu = hint;
+        document.body.append(hint);
+        positionMenu(button);
+        setTimeout(() => { if (menu === hint) closeMenu(); }, 2300);
+    }
+
+    function addIconHint(button) {
+        let timer = null;
+        let held = false;
+        let x;
+        let y;
+        const cancel = () => clearTimeout(timer);
+        button.addEventListener('pointerdown', event => {
+            if (buttonsWithHoldMenu.has(button)) return;
+            cancel();
+            held = false;
+            x = event.clientX;
+            y = event.clientY;
+            timer = setTimeout(() => {
+                held = true;
+                showIconHint(button);
+            }, HOLD_MS);
+        });
+        button.addEventListener('pointermove', event => {
+            if (Math.hypot(event.clientX - x, event.clientY - y) > 8) cancel();
+        });
+        for (const event of ['pointerup', 'pointercancel', 'pointerleave']) button.addEventListener(event, cancel);
+        button.addEventListener('contextmenu', event => event.preventDefault());
+        button.addEventListener('click', event => {
+            if (!held || event.detail === 0) return;
+            held = false;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+        }, true);
     }
 
     /** A short tap calls action(false), holding for HOLD_MS calls action(true). */
     function onTapOrHold(button, action) {
+        buttonsWithHoldMenu.add(button);
         let timer = null;
         let held = false;
         let pointerActive = false;
@@ -1623,6 +1692,7 @@ const Popup = (() => {
         copy.innerHTML = ICONS.copy;
         copy.setAttribute('aria-label', labelOf('copyDefinition'));
         copy.addEventListener('click', () => copyDefinition(glossaries));
+        addIconHint(copy);
         if (collapsed) section.append(name, copy);
         const container = glossaries.length > 1 ? element('ol', 'definitions') : section;
         for (const glossary of glossaries) {

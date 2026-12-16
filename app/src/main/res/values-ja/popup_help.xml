@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="yomitan_help_body">Yomitan は、文章を読みながら単語を調べられるブラウザー拡張機能です。Screenlate に設定や辞書をインポートできます。</string>
+    <string name="tips_popup_icons">ポップアップのアイコン</string>
+</resources>

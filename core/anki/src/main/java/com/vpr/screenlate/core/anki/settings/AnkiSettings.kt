@@ -3,6 +3,7 @@ package com.vpr.screenlate.core.anki.settings
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.common.Language
@@ -208,10 +209,23 @@ class AnkiSettingsRepository @Inject constructor(
         dataStore.edit { prefs -> prefs[key(language)] = json.encodeToString(transform(read(prefs, language))) }
     }
 
+    fun cachedLastAddedNoteId(): Long? = dataStore.cached { it[LAST_ADDED_NOTE] }
+
+    suspend fun lastAddedNoteId(): Long? = dataStore.data.first()[LAST_ADDED_NOTE]
+
+    suspend fun rememberAddedNote(id: Long) {
+        dataStore.edit { it[LAST_ADDED_NOTE] = id }
+    }
+
+    suspend fun forgetAddedNote(id: Long) {
+        dataStore.edit { if (it[LAST_ADDED_NOTE] == id) it.remove(LAST_ADDED_NOTE) }
+    }
+
     companion object {
         /** Name of the preference key; other languages than Japanese add their code (see [preferenceKey]). */
         const val KEY = "anki_settings"
 
+        private val LAST_ADDED_NOTE = longPreferencesKey("anki_last_added_note")
         private fun key(language: Language) = stringPreferencesKey(language.preferenceKey(KEY))
     }
 }
