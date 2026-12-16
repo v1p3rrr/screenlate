@@ -109,15 +109,17 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
      * AnkiDroid versions without the link just open. Returns false when AnkiDroid cannot be opened at all.
      */
     fun browseNotes(noteIds: List<Long>): Boolean {
+        val packageName = AddContentApi.getAnkiDroidPackageName(context) ?: return false
         val uri = Uri.Builder()
             .scheme("anki")
             .authority("x-callback-url")
             .path("browser")
             .appendQueryParameter("search", "nid:" + noteIds.joinToString(","))
             .build()
-        val browse = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val browse = Intent(Intent.ACTION_VIEW, uri)
+            .setPackage(packageName)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         if (runCatching { context.startActivity(browse) }.isSuccess) return true
-        val packageName = AddContentApi.getAnkiDroidPackageName(context) ?: return false
         val launch = context.packageManager.getLaunchIntentForPackage(packageName)
             ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             ?: return false

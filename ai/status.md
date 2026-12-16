@@ -1,5 +1,11 @@
 # Status
 
+## Last Anki note and system text size acceptance (`codex/sentence-audio-recording`, 2026-12-16)
+
+- API 30 with local, unsynced AnkiDroid 2.25.3. Added two fixture notes through Screenlate, updated the first, and verified the stored ID still referred to the second. The actual bubble menu opened the second note and displayed its card. The default deck filter initially hid a note in another deck, and All decks revealed it.
+- Two review rounds led to reading the current ID when the menu item is tapped and directing the deep link to the package that owns the provider. The JVM regression updates a note in a different Screenlate language and checks the previous creation's shared ID.
+- Checked system text at 130% and 200% and the Add menu at 320 dp. The bubble menu labels stayed the same size, the Add menu needed scrolling at 320 dp, the top audio guide title truncated, and its illustration occupied most of page 7 before scrolling. Device font and display settings were restored. Typography changes await the owner's decision.
+
 ## Popup help and Anki shortcuts (`codex/sentence-audio-recording`, 2026-12-16)
 
 - Added attachment field setup links to the Add menu, a persistent last-created Anki note shortcut in the bubble menu, clearer duplicate icons and guide entries, and hold hints for popup icons without menus. Added the Yomitan explanation to Tips & gestures and the import card. Short Auto previews play the whole selection when the output fits five seconds.

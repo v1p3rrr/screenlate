@@ -1254,8 +1254,8 @@ class OverlayController(
                 add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
             }
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
-            anki.notes.cachedLastAddedNoteId()?.let { id ->
-                add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note)) { openLastAnkiNote(id) })
+            if (anki.notes.cachedLastAddedNoteId() != null) {
+                add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note), ::openLastAnkiNote))
             }
             if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
@@ -1305,9 +1305,17 @@ class OverlayController(
         bubbleMenu.show(items, bubbleBox(), usableBounds(), dark = isDarkTheme(), eInk = eInk, chips = chips)
     }
 
-    /** Brings the app to the front as the launcher does; the bubble docks so it does not hang over the app. */
-    private fun openLastAnkiNote(id: Long) {
+    private fun openLastAnkiNote() {
         scope.launch {
+            val id = try {
+                anki.notes.lastAddedNoteId()
+            } catch (_: java.io.IOException) {
+                anki.notes.cachedLastAddedNoteId()
+            }
+            if (id == null) {
+                Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
             if (anki.ankiDroid.noteExists(id) == false) {
                 runCatching { anki.notes.forgetAddedNote(id) }
                 Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
@@ -1319,6 +1327,7 @@ class OverlayController(
         }
     }
 
+    /** Brings the app to the front as the launcher does; the bubble docks so it does not hang over the app. */
     private fun openApp() {
         OverlayIntents.openApp(service)
         dock(resumeVideo = false)

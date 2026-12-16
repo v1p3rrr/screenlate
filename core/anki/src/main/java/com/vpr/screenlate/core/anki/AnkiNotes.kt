@@ -93,6 +93,8 @@ class AnkiNotes @Inject constructor(
 
     fun cachedLastAddedNoteId(): Long? = settingsRepository.cachedLastAddedNoteId()
 
+    suspend fun lastAddedNoteId(): Long? = settingsRepository.lastAddedNoteId()
+
     suspend fun forgetAddedNote(id: Long) = settingsRepository.forgetAddedNote(id)
 
     suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
