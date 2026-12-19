@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">İskoçya</string>
     <string name="flag_region_ru_ta">Tataristan</string>
     <string name="flag_region_ru_ba">Başkurdistan</string>
+    <string name="anki_image_picker_launch_failed">Görsel seçici açılamadı.</string>
 </resources>

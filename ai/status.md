@@ -1,5 +1,11 @@
 # Status
 
+## Floating Anki capture bar gallery report (`codex/sentence-audio-recording`, 2026-12-19)
+
+- A user reported that tapping Gallery on the floating capture bar closes the bar without showing the photo chooser. The bar is intentionally removed before the launch. If the picker reports cancellation, note preparation requests the bar again. The crop editor uses the same overlay picker, while Camera import uses the AndroidX photo picker contract.
+- Launch the photo picker once the internal activity has window focus. If a picker fails to start, try Files with `ACTION_OPEN_DOCUMENT`, `CATEGORY_OPENABLE`, and `image/*`. If neither picker opens or the internal activity never gains focus, restore the note's controls and report the launch failure. Startup deadlines leave an open picker available until the user finishes.
+- All 414 overlay JVM tests pass and overlay lint reports zero errors. Both instrumented tests pass on API 30 and 37. They cover a silently dropped host launch, a retry that opens the real picker and waits for Back without imposing a selection deadline, and a silently dropped Files launch. On API 37 the launch-failure test also checks that a silently dropped Photo Picker launch attempts Files. End-to-end overlay UI acceptance and verification on the affected phone are pending.
+
 ## Latest saved Anki note and large text (`codex/sentence-audio-recording`, 2026-12-17)
 
 - The bubble opens the latest successful addition or update across languages. On API 30, the local collection contained the two fixtures from the preceding acceptance run. Updating the earlier note replaced the stored ID, and the bubble opened its card in AnkiDroid 2.25.3. The JVM test covers updating from a different lookup language.

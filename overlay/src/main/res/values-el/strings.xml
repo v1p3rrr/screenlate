@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">Σκωτία</string>
     <string name="flag_region_ru_ta">Ταταρστάν</string>
     <string name="flag_region_ru_ba">Μπασκορτοστάν</string>
+    <string name="anki_image_picker_launch_failed">Δεν ήταν δυνατό να ανοίξει το παράθυρο επιλογής εικόνας.</string>
 </resources>

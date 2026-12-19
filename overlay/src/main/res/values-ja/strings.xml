@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">スコットランド</string>
     <string name="flag_region_ru_ta">タタールスタン</string>
     <string name="flag_region_ru_ba">バシコルトスタン</string>
+    <string name="anki_image_picker_launch_failed">画像選択画面を開けませんでした。</string>
 </resources>

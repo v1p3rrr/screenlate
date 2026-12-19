@@ -229,6 +229,7 @@
     <string name="crop_find_image">Найти картинку</string>
     <string name="crop_another_screen">Другой экран</string>
     <string name="crop_gallery">Галерея</string>
+    <string name="anki_image_picker_launch_failed">Не удалось открыть окно выбора изображения.</string>
     <string name="crop_clipboard">Буфер обмена</string>
     <string name="deferred_capture_button">Снять</string>
     <string name="deferred_back_to_original">Вернуться к исходному скриншоту</string>

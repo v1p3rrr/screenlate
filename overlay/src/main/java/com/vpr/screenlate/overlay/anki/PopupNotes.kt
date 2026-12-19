@@ -579,6 +579,12 @@ class PopupNotes(
                     }
                     null -> null
                 }
+                suspend fun pickFromGallery(host: NoteImageHost?): NoteImage? = try {
+                    host?.pickFromGallery()
+                } catch (_: ImagePickerLaunchException) {
+                    toast(this@PopupNotes.context.getString(R.string.anki_image_picker_launch_failed))
+                    null
+                }
                 // The editor opens first, while the scan it shows is still on the screen.
                 if (attachments.screenshot && "screenshot" in used && cropEditor != null && (originalImage != null || imageHost != null)) {
                     var showingBar = currentImage == null
@@ -609,7 +615,7 @@ class PopupNotes(
                                     }
                                 }
                                 FloatingCaptureBar.Action.Gallery -> {
-                                    val picked = host.pickFromGallery()
+                                    val picked = pickFromGallery(host)
                                     if (picked != null) {
                                         replaceCurrentImage(picked)
                                         showingBar = false
@@ -663,7 +669,7 @@ class PopupNotes(
                                     showingBar = true
                                 }
                                 CropEditor.CropResult.PickFromGallery -> {
-                                    val picked = imageHost?.pickFromGallery()
+                                    val picked = pickFromGallery(imageHost)
                                     if (picked != null) replaceCurrentImage(picked)
                                 }
                                 CropEditor.CropResult.PasteFromClipboard -> {

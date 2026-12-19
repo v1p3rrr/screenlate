@@ -594,6 +594,7 @@ E/F/O and record the result in the run log. Existing AUD pronunciation and ANK c
 | ANK52 | Under Collection, configure Prevent or Overwrite with Current deck only. A matching note in another deck gives a dashed book with a plus. Tap adds to the chosen deck. Hold opens the other note. A target-deck match takes priority, and sibling decks count under Deck root. | N | U AnkiNotesTest, P popup.test.mjs, M | |
 | ANK53 | Enable pronunciation export colors for Japanese, Chinese and Cantonese. Inspect the exported fields for inline, category- or tone-specific colors. Check light and dark cards, then turn the switch off and check plain export. | N | U AnkiNotesTest, P note.test.mjs, M | |
 | ANK54 | Add notes A and B in the local test deck, then update A from Screenlate. The bubble opens A by note ID and shows its card in AnkiDroid with All decks selected. The shortcut is shared across languages. | N | U AnkiNotesTest, D | 2026-12-17 (API 30, AnkiDroid 2.25.3) |
+| ANK55 | A failed system photo picker launch tries the system file picker for images. When neither opens or the internal picker activity never becomes ready, Gallery shows an error and restores the pending note's floating bar or crop editor. Back from an open picker restores the controls without an error. Leaving the picker open does not time out image selection. | N | U ImagePickerRequestTest, I ImagePickerDeviceTest, M | 2026-12-19 (API 30 and 37, picker instrumentation). Overlay UI acceptance pending. |
 
 ### TR: sentence translation
 

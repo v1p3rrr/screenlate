@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">Skócia</string>
     <string name="flag_region_ru_ta">Tatárföld</string>
     <string name="flag_region_ru_ba">Baskíria</string>
+    <string name="anki_image_picker_launch_failed">Nem sikerült megnyitni a képválasztót.</string>
 </resources>

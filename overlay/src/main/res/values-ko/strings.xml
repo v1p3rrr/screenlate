@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">스코틀랜드</string>
     <string name="flag_region_ru_ta">타타르스탄</string>
     <string name="flag_region_ru_ba">바시키르 공화국</string>
+    <string name="anki_image_picker_launch_failed">이미지 선택 창을 열 수 없습니다.</string>
 </resources>

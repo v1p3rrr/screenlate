@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">Шотландія</string>
     <string name="flag_region_ru_ta">Татарстан</string>
     <string name="flag_region_ru_ba">Башкортостан</string>
+    <string name="anki_image_picker_launch_failed">Не вдалося відкрити вікно вибору зображення.</string>
 </resources>

@@ -238,6 +238,7 @@
     <string name="crop_find_image">Find image</string>
     <string name="crop_another_screen">Another screen</string>
     <string name="crop_gallery">Gallery</string>
+    <string name="anki_image_picker_launch_failed">Couldn’t open the image picker.</string>
     <string name="crop_clipboard">Clipboard</string>
     <string name="deferred_capture_button">Capture</string>
     <string name="deferred_back_to_original">Back to original screenshot</string>

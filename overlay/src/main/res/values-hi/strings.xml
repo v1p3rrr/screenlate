@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">स्कॉटलैंड</string>
     <string name="flag_region_ru_ta">तातारस्तान</string>
     <string name="flag_region_ru_ba">बश्कोर्तोस्तान</string>
+    <string name="anki_image_picker_launch_failed">चित्र चुनने की विंडो नहीं खुल सकी।</string>
 </resources>

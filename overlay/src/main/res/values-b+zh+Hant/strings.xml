@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">蘇格蘭</string>
     <string name="flag_region_ru_ta">韃靼斯坦</string>
     <string name="flag_region_ru_ba">巴什科爾托斯坦</string>
+    <string name="anki_image_picker_launch_failed">無法開啟圖片選擇器。</string>
 </resources>

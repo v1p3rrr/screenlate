@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">اسكتلندا</string>
     <string name="flag_region_ru_ta">تتارستان</string>
     <string name="flag_region_ru_ba">باشكورتوستان</string>
+    <string name="anki_image_picker_launch_failed">تعذّر فتح أداة اختيار الصور.</string>
 </resources>

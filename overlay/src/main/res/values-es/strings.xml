@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">Escocia</string>
     <string name="flag_region_ru_ta">Tartaristán</string>
     <string name="flag_region_ru_ba">Baskortostán</string>
+    <string name="anki_image_picker_launch_failed">No se pudo abrir el selector de imágenes.</string>
 </resources>

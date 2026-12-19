@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">اسکاٹ لینڈ</string>
     <string name="flag_region_ru_ta">تاتارستان</string>
     <string name="flag_region_ru_ba">باشکورتوستان</string>
+    <string name="anki_image_picker_launch_failed">تصویر منتخب کرنے کی ونڈو نہیں کھل سکی۔</string>
 </resources>

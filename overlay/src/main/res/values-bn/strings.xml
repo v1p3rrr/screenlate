@@ -255,4 +255,5 @@
     <string name="flag_region_gb_sct">স্কটল্যান্ড</string>
     <string name="flag_region_ru_ta">তাতারস্তান</string>
     <string name="flag_region_ru_ba">বাশকোরতোস্তান</string>
+    <string name="anki_image_picker_launch_failed">ছবি বেছে নেওয়ার উইন্ডো খোলা যায়নি।</string>
 </resources>
