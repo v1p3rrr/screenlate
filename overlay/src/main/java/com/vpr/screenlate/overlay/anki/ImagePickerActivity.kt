@@ -27,13 +27,18 @@ import kotlinx.coroutines.withContext
 class ImagePickerActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private val checkPickerLaunch = Runnable {
-        if (!isFinishing && hasWindowFocus() && activeRequest != 0) {
-            Log.w(TAG, "Image picker did not take window focus (request $activeRequest)")
+        if (!isFinishing && !hostLostFocus && activeRequest != 0) {
+            Log.w(TAG, "Image picker did not open (request $activeRequest)")
             val failedRequest = activeRequest
             activeRequest = 0
             finishActivity(failedRequest)
             recoverLaunch(failedRequest)
         }
+    }
+    private val startPicker = Runnable {
+        if (isFinishing || copying || activeRequest != 0) return@Runnable
+        val id = requestId ?: return@Runnable
+        if (ImagePickerCoordinator.hostReady(id)) launchPicker() else close()
     }
     private val close: () -> Unit = {
         runOnUiThread {
@@ -53,6 +58,7 @@ class ImagePickerActivity : Activity() {
             finish()
             return
         }
+        Log.d(TAG, "Image picker host attached")
         activeRequest = savedInstanceState?.getInt(STATE_ACTIVE_REQUEST) ?: 0
         hostLostFocus = savedInstanceState?.getBoolean(STATE_HOST_LOST_FOCUS) ?: false
         copying = savedInstanceState?.getBoolean(STATE_COPYING) ?: false
@@ -65,20 +71,27 @@ class ImagePickerActivity : Activity() {
         outState.putBoolean(STATE_COPYING, copying)
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+        // The transparent host can resume before the system gives its window focus.
+        handler.post(startPicker)
+    }
+
+    override fun onPause() {
+        handler.removeCallbacks(startPicker)
+        markHostCovered()
+        super.onPause()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
+        if (!hasFocus) markHostCovered()
+    }
+
+    private fun markHostCovered() {
+        if (activeRequest == 0) return
+        hostLostFocus = true
         handler.removeCallbacks(checkPickerLaunch)
-        if (!hasFocus) {
-            hostLostFocus = true
-            return
-        }
-        if (isFinishing || copying) return
-        val id = requestId ?: return
-        if (!ImagePickerCoordinator.hostReady(id)) {
-            close()
-            return
-        }
-        if (activeRequest == 0) launchPicker() else watchPickerLaunch()
     }
 
     private fun launchPicker() {
@@ -105,7 +118,7 @@ class ImagePickerActivity : Activity() {
         return try {
             @Suppress("DEPRECATION")
             startActivityForResult(intent, requestCode)
-            watchPickerLaunch()
+            handler.postDelayed(checkPickerLaunch, PICKER_FOCUS_TIMEOUT_MS)
             true
         } catch (_: ActivityNotFoundException) {
             Log.w(TAG, "No image picker handler (request $requestCode)")
@@ -116,10 +129,6 @@ class ImagePickerActivity : Activity() {
             activeRequest = 0
             false
         }
-    }
-
-    private fun watchPickerLaunch() {
-        if (hasWindowFocus()) handler.postDelayed(checkPickerLaunch, PICKER_FOCUS_TIMEOUT_MS)
     }
 
     private fun recoverLaunch(failedRequest: Int) {
@@ -137,9 +146,9 @@ class ImagePickerActivity : Activity() {
         if (activeRequest == 0 || requestCode != activeRequest) return
         handler.removeCallbacks(checkPickerLaunch)
         activeRequest = 0
-        // A rejected launch can return RESULT_CANCELED while this window still owns focus.
-        if (resultCode == RESULT_CANCELED && hasWindowFocus() && !hostLostFocus) {
-            Log.w(TAG, "Image picker returned cancellation without taking focus (request $requestCode)")
+        // A rejected launch can return RESULT_CANCELED without covering the host.
+        if (resultCode == RESULT_CANCELED && !hostLostFocus) {
+            Log.w(TAG, "Image picker returned cancellation without covering the host (request $requestCode)")
             recoverLaunch(requestCode)
             return
         }
@@ -170,6 +179,7 @@ class ImagePickerActivity : Activity() {
     }
 
     override fun onDestroy() {
+        handler.removeCallbacks(startPicker)
         handler.removeCallbacks(checkPickerLaunch)
         requestId?.let { id ->
             ImagePickerCoordinator.detach(id, close)

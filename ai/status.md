@@ -4,7 +4,7 @@
 
 - On Android 17, the Dev build could crash during window focus dispatch as soon as Paste was tapped, including with an empty clipboard. The app resumed with a newly created bubble after the process restart.
 - The clipboard probe now posts its focus signal to the main queue and uses ordinary window removal. The previous probe resumed the reader inline and detached from inside the system focus callback. The regression failed before the fix and passed afterward on API 30. All 428 overlay unit tests and 22 device tests for focus, crop and picker behavior passed. Physical verification of image and empty-clipboard paste remains pending (ANK56).
-- The older picker log recorded a timeout waiting for the host to take focus. The photo-picker-to-Files fallback applies once the host is ready. Both missing-host and picker-launch failures restore the attachment controls. API 30 covered silent launch failure, fallback, and cancellation. The reported device has yet to confirm gallery recovery.
+- The older picker log recorded a timeout waiting for the host to take focus. The photo-picker-to-Files fallback applies once the host is ready. Both missing-host and picker-launch failures restore the attachment controls. API 30 covered silent launch failure, fallback, and cancellation. The reported device has yet to confirm gallery recovery. The picker host now starts selection after its resume callback without waiting for window focus. A device-test case makes the host window non-focusable and asserts that launch and fallback still run. The updated code and test have not been built or run.
 
 ## AI integration (`features/ai-integration`, 2026-12-20)
 
