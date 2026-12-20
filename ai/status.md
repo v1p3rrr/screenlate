@@ -5,6 +5,7 @@
 - Empty clipboard paste explains how to retry and keeps the floating bar or crop editor. Gallery cancellation retains the same crop session. The picker temporarily conceals the underlying lookup and checks the foreground again before restoring it, including after a display resize.
 - Clipboard and Gallery reads have startup-independent completion deadlines and can retry when a provider remains blocked. An unreadable preview returns to the original screenshot or capture bar. Missing screenshot callbacks return a capture error and release late image resources. Search launch errors keep the capture bar available and display feedback.
 - An optional picture that AnkiDroid refuses is reported and an existing picture field stays intact on update. All 672 JVM tests in `overlay` and `core:anki` passed, overlay lint reported zero errors, and all 21 isolated device tests passed on API 30. The final review pass found no further confirmed defects. The affected phone remains pending.
+- Built `testdata/local-research/builds/screenlate-dev-b4247a7c-min.apk`, version `1.2.0-b4247a7c-min` (10200), from `b4247a7c`. The 35,220,613-byte ARM64 Dev package is R8-minified, has diagnostics enabled, matches the previous Dev signer, and passed ZIP alignment and resource checks. SHA-256 `D98EAA7910BE37B13824E271615FCDFE8521EE6C83C40C97108D799CC3ED7B85`. The matching R8 partitioned mapping is saved alongside it.
 
 ## Floating Anki capture bar gallery report (`codex/sentence-audio-recording`, 2026-12-19)
 
