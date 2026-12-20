@@ -11,6 +11,9 @@ import android.os.Looper
 import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityWindowInfo
+import com.vpr.screenlate.core.ai.AiActionDispatcher
+import com.vpr.screenlate.core.ai.AiAvailability
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.audio.AudioFinder
@@ -76,6 +79,10 @@ class ScreenlateAccessibilityService : AccessibilityService() {
 
     @Inject lateinit var sentenceTranslation: SentenceTranslation
 
+    @Inject lateinit var aiSettings: AiSettingsRepository
+    @Inject lateinit var aiAvailability: AiAvailability
+    @Inject lateinit var aiActionDispatcher: AiActionDispatcher
+
     @Inject lateinit var languageProfiles: LanguageProfiles
     @Inject lateinit var languageInstallation: LanguageInstallation
 
@@ -120,6 +127,7 @@ class ScreenlateAccessibilityService : AccessibilityService() {
                 ankiDroid, ankiNotes, audioFinder, audioSettings, audioPlayer, cropAreaSettings, sentenceAudioStaging,
             ),
             translation = sentenceTranslation,
+            ai = OverlayController.AiServices(aiSettings, aiAvailability, aiActionDispatcher),
             profiles = languageProfiles,
             installation = languageInstallation,
             lookupSources = lookupSources,

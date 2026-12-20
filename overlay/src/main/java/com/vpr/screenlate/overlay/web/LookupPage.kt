@@ -87,6 +87,12 @@ class LookupPage(
         /** The regenerate button inside an AI translation result was tapped. */
         fun onRegenerateTranslation(request: Int) {}
 
+        /** An AI scenario was chosen from the popup AI menu or regenerated in the AI panel. */
+        fun onAiRun(requestId: Int, scenarioId: String, forceRefresh: Boolean) {}
+
+        /** The user cancelled or closed an in-flight AI panel request. */
+        fun onAiCancel(requestId: Int) {}
+
         /** A dictionary header was tapped to collapse or expand its definitions. */
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) {}
     }
@@ -237,6 +243,35 @@ class LookupPage(
 
     /** Shows or hides the sentence translation button. */
     fun setTranslation(enabled: Boolean) = setPersistent("translation", "Popup.setTranslation({enabled: $enabled})")
+
+    /** Items for the popup AI scenario menu; an empty list hides the AI button. */
+    data class AiMenuItem(val id: String, val title: String)
+
+    /** Sets the enabled applicable AI menu scenarios; an empty list hides the popup AI button. */
+    fun setAiScenarios(items: List<AiMenuItem>) {
+        val array = buildJsonArray {
+            for (item in items) {
+                add(
+                    buildJsonObject {
+                        put("id", item.id)
+                        put("title", item.title)
+                    },
+                )
+            }
+        }
+        setPersistent("aiScenarios", "Popup.setAiScenarios($array)")
+    }
+
+    /** Delivers a completed AI scenario reply to the bottom AI panel. */
+    fun showAiResult(requestId: Int, text: String, truncated: Boolean, fromCache: Boolean) =
+        run("Popup.showAiResult($requestId, ${JSONObject.quote(text)}, $truncated, $fromCache)")
+
+    /** Delivers an AI scenario error to the bottom AI panel. */
+    fun showAiError(requestId: Int, message: String) =
+        run("Popup.showAiError($requestId, ${JSONObject.quote(message)})")
+
+    /** Closes the bottom AI panel without triggering a cancellation callback. */
+    fun closeAiPanel() = run("Popup.closeAiPanel(false)")
 
     /** The answer to [Callbacks.onTranslate]: `{text, service, sentence}` or `{error}`. */
     fun showTranslation(request: Int, result: JsonElement) = run("Popup.showTranslation($request, $result)")
@@ -539,6 +574,14 @@ class LookupPage(
         @JavascriptInterface
         fun onRegenerateTranslation(request: Int) =
             post { callbacks.onRegenerateTranslation(request) }
+
+        @JavascriptInterface
+        fun onAiRun(requestId: Int, scenarioId: String, forceRefresh: Boolean) =
+            post { callbacks.onAiRun(requestId, scenarioId, forceRefresh) }
+
+        @JavascriptInterface
+        fun onAiCancel(requestId: Int) =
+            post { callbacks.onAiCancel(requestId) }
 
         @JavascriptInterface
         fun onCopy(text: String) = post { callbacks.onCopy(text) }

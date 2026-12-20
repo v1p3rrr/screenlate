@@ -1,0 +1,203 @@
+import assert from 'node:assert/strict';
+import { beforeEach, test } from 'node:test';
+import { popupPage } from '../../../../scripts/page-tests/harness.mjs';
+
+const labels = {
+    close: 'Close',
+    copy: 'Copy',
+    copyTranslation: 'Copy translation',
+    translate: 'Translate',
+    translating: 'Translating…',
+    ai: 'AI',
+    aiRegenerate: 'Regenerate',
+    aiLoading: 'Generating…',
+    aiCancel: 'Cancel',
+    aiCancelNote: 'Stopping here only cancels locally; the provider may still charge for tokens already generated.',
+    aiTruncated: 'Output was truncated at max token limit',
+    aiExpand: 'Expand',
+    aiCollapse: 'Collapse',
+};
+
+function makeState(extra = {}) {
+    return {
+        theme: 'light',
+        source: { text: '猫が好き', matched: 1 },
+        sentence: '猫が好き。',
+        results: [
+            {
+                matched: '猫',
+                term: {
+                    expression: '猫',
+                    reading: 'ねこ',
+                    glossaries: [{ dictionary: 'Dict', content: JSON.stringify(['cat']) }],
+                },
+            },
+        ],
+        labels,
+        ...extra,
+    };
+}
+
+let page;
+let Popup;
+let doc;
+
+beforeEach(() => {
+    page = popupPage();
+    Popup = page.global('Popup');
+    doc = page.document;
+});
+
+test('AI button stays hidden when scenario list is empty and shows when scenarios exist', () => {
+    Popup.render(makeState());
+    const btn = doc.getElementById('ai-action');
+    assert.equal(btn.hidden, true);
+
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+    assert.equal(btn.hidden, false);
+
+    Popup.setAiScenarios([]);
+    assert.equal(btn.hidden, true);
+});
+
+test('AI menu renders wrapped titles and scroll container, and picking a scenario runs it', () => {
+    Popup.render(makeState());
+    const longTitle = 'A very long custom scenario title that must wrap cleanly across multiple lines without clipping';
+    Popup.setAiScenarios([
+        { id: 's1', title: longTitle },
+        { id: 's2', title: 'Sentence breakdown' },
+    ]);
+
+    doc.getElementById('ai-action').click();
+    const menu = doc.querySelector('.menu.ai-menu');
+    assert.ok(menu);
+    assert.ok(menu.querySelector('.add-menu-scroll'));
+    assert.ok(menu.querySelector('.add-menu-scroll-cue'));
+    const items = menu.querySelectorAll('.menu-item');
+    assert.equal(items.length, 2);
+    assert.equal(items[0].querySelector('.menu-label').textContent, longTitle);
+
+    items[0].click();
+    assert.equal(doc.querySelector('.menu.ai-menu'), null);
+
+    const runCall = page.calls.find(c => c[0] === 'onAiRun');
+    assert.deepEqual(runCall, ['onAiRun', 1, 's1', false]);
+    assert.equal(doc.getElementById('ai-panel').hidden, false);
+    assert.equal(doc.getElementById('ai-panel-loading').hidden, false);
+});
+
+test('loading cancel notifies host and closes panel when no prior text exists', () => {
+    Popup.render(makeState());
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+
+    doc.getElementById('ai-action').click();
+    doc.querySelector('.ai-menu .menu-item').click();
+    assert.equal(doc.getElementById('ai-panel').hidden, false);
+
+    doc.getElementById('ai-panel-cancel').click();
+    const cancelCall = page.calls.find(c => c[0] === 'onAiCancel');
+    assert.deepEqual(cancelCall, ['onAiCancel', 1]);
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+
+    // Stale result arriving after cancel must be ignored.
+    Popup.showAiResult(1, 'Late reply', false, false);
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+});
+
+test('regenerate keeps previous reply visible while loading and recovers cleanly on error', () => {
+    Popup.render(makeState());
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+
+    doc.getElementById('ai-action').click();
+    doc.querySelector('.ai-menu .menu-item').click();
+    Popup.showAiResult(1, '**猫** means *cat*.', true, false);
+
+    assert.equal(doc.getElementById('ai-panel-loading').hidden, true);
+    assert.equal(doc.getElementById('ai-panel-truncated').hidden, false);
+    assert.equal(doc.querySelector('#ai-panel-content strong').textContent, '猫');
+
+    // Copy strips markdown
+    doc.getElementById('ai-panel-copy').click();
+    assert.deepEqual(page.calls[page.calls.length - 1], ['onCopy', '猫 means cat.']);
+
+    // Regenerate
+    doc.getElementById('ai-panel-regenerate').click();
+    const regenCall = page.calls.filter(c => c[0] === 'onAiRun')[1];
+    assert.deepEqual(regenCall, ['onAiRun', 2, 's1', true]);
+    assert.equal(doc.getElementById('ai-panel-body').classList.contains('regenerating'), true);
+    assert.equal(doc.getElementById('ai-panel-content').hidden, false);
+
+    // Error during regenerate preserves old reply and displays error
+    Popup.showAiError(2, 'Request timed out');
+    assert.equal(doc.getElementById('ai-panel-body').classList.contains('regenerating'), false);
+    assert.equal(doc.getElementById('ai-panel-error').hidden, false);
+    assert.equal(doc.getElementById('ai-panel-error').textContent, 'Request timed out');
+    assert.equal(doc.getElementById('ai-panel-content').hidden, false);
+});
+
+test('expand and collapse preserves dictionary content scrollTop', () => {
+    Popup.render(makeState());
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+    const content = doc.getElementById('content');
+    const card = doc.getElementById('card');
+    content.scrollTop = 180;
+
+    doc.getElementById('ai-action').click();
+    doc.querySelector('.ai-menu .menu-item').click();
+    Popup.showAiResult(1, 'Answer text', false, false);
+
+    doc.getElementById('ai-panel-expand').click();
+    assert.equal(card.classList.contains('ai-panel-expanded'), true);
+    assert.equal(doc.getElementById('ai-panel-expand').getAttribute('aria-label'), 'Collapse');
+
+    // Simulate layout clearing scroll while hidden
+    content.scrollTop = 0;
+
+    doc.getElementById('ai-panel-expand').click();
+    assert.equal(card.classList.contains('ai-panel-expanded'), false);
+    assert.equal(content.scrollTop, 180);
+});
+
+test('stale requestId and changed word context responses are discarded', () => {
+    Popup.render(makeState());
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+
+    doc.getElementById('ai-action').click();
+    doc.querySelector('.ai-menu .menu-item').click();
+
+    // OCR moves to a different word/sentence -> panel closes & cancels
+    Popup.render(makeState({ source: { text: '犬が好き', matched: 1 }, sentence: '犬が好き。' }), { continued: true });
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+
+    // Late response for request 1 is discarded
+    Popup.showAiResult(1, 'Stale cat explanation', false, false);
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+});
+
+test('e-ink theme keeps panel crisp and translation AI result shows regenerate and truncation notice', () => {
+    Popup.setTranslation({ enabled: true });
+    Popup.render(makeState({ theme: 'eink' }));
+    assert.equal(doc.documentElement.dataset.theme, 'eink');
+
+    const translateBtn = doc.getElementById('translate');
+    translateBtn.click();
+    const req = page.calls.find(c => c[0] === 'onTranslate')[1];
+
+    Popup.showTranslation(req, {
+        text: 'I like cats.',
+        service: 'AI (GPT-4o mini)',
+        sentence: '猫が好き。',
+        isAi: true,
+        truncated: true,
+    });
+
+    const regenBtn = doc.querySelector('.action-regenerate-translation');
+    assert.ok(regenBtn);
+    const trunc = doc.querySelector('#translation .ai-truncated');
+    assert.ok(trunc);
+    assert.equal(trunc.textContent, labels.aiTruncated);
+
+    regenBtn.click();
+    const regenCall = page.calls.find(c => c[0] === 'onRegenerateTranslation');
+    assert.ok(regenCall);
+});

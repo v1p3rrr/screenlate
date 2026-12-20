@@ -21,6 +21,12 @@ import android.view.WindowManager
 import android.view.WindowMetrics
 import android.widget.Toast
 import androidx.core.net.toUri
+import com.vpr.screenlate.core.ai.AiActionDispatcher
+import com.vpr.screenlate.core.ai.AiAvailability
+import com.vpr.screenlate.core.ai.AiDispatchOutcome
+import com.vpr.screenlate.core.ai.AiError
+import com.vpr.screenlate.core.ai.AiOutcome
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.AnkiStatus
@@ -76,6 +82,7 @@ import com.vpr.screenlate.dictionary.api.model.DictionaryTagNotes
 import com.vpr.screenlate.dictionary.api.model.KanjiResult
 import com.vpr.screenlate.dictionary.api.model.LookupResult
 import com.vpr.screenlate.dictionary.api.settings.LookupSettings
+import com.vpr.screenlate.overlay.ai.AiContextHelper
 import com.vpr.screenlate.overlay.anki.NoteContext
 import com.vpr.screenlate.overlay.anki.NoteSource
 import com.vpr.screenlate.core.common.network.GoogleDomains
@@ -191,6 +198,7 @@ class OverlayController(
     private val pageAppearance: PageAppearance,
     private val anki: AnkiServices,
     private val translation: SentenceTranslation,
+    private val ai: AiServices? = null,
     private val profiles: LanguageProfiles,
     private val installation: LanguageInstallation,
     private val lookupSources: LookupSources,
@@ -212,6 +220,13 @@ class OverlayController(
         val player: AudioPlayer,
         val cropAreaSettings: CropAreaRepository,
         val sentenceAudioStaging: SentenceAudioStaging,
+    )
+
+    /** AI scenario and dispatch dependencies, grouped to keep the constructor short. */
+    class AiServices(
+        val settings: AiSettingsRepository,
+        val availability: AiAvailability,
+        val dispatcher: AiActionDispatcher,
     )
 
     private enum class State { DOCKED, DRAGGING, FLOATING }
@@ -523,6 +538,9 @@ class OverlayController(
     private var foregroundPackage: String? = null
     private var lookupJob: Job? = null
     private var shownLookup: LookupView? = null
+    private val hasSentenceContextFlow = MutableStateFlow(false)
+    private var aiPanelJob: Job? = null
+    private var aiPanelRequestId = 0
 
     /** Expression and reading of the word the last vibration was for. */
     private var hapticWord: Pair<String, String>? = null
@@ -607,6 +625,22 @@ class OverlayController(
                 button && !offline
             }.distinctUntilChanged().collect { popup.page.setTranslation(it) }
         }
+        ai?.let { aiServices ->
+            scope.launch {
+                combine(
+                    aiServices.settings.settings,
+                    appSettings.offlineMode,
+                    hasSentenceContextFlow,
+                ) { aiSettings, offline, hasSentence ->
+                    aiServices.availability.availableMenuScenarios(aiSettings, offline, hasSentence).map { scenario ->
+                        LookupPage.AiMenuItem(
+                            id = scenario.id,
+                            title = AiContextHelper.scenarioTitle(service, scenario),
+                        )
+                    }
+                }.distinctUntilChanged().collect { popup.page.setAiScenarios(it) }
+            }
+        }
         scope.launch {
             appSettings.themeMode.collect {
                 themeMode = it
@@ -639,6 +673,7 @@ class OverlayController(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) MediaProjectionHolder.stop(service)
         scanJob?.cancel()
         lookupJob?.cancel()
+        cancelAiPanelJob()
         popupNotes.release()
         diagnosticsHud.hide()
         releaseCurrentScanAudioContext()
@@ -1139,10 +1174,11 @@ class OverlayController(
     private fun closePopup() {
         lookupJob?.cancel()
         lookupJob = null
+        cancelAiPanelJob()
         popup.hide()
         popupNotes.onResultsHidden()
         layerView.setWordBoxes(emptyList())
-        shownLookup = null
+        setShownLookup(null)
         hapticWord = null
         hit = null
     }
@@ -1597,7 +1633,8 @@ class OverlayController(
         popupDismissed = false
         lookupJob?.cancel()
         lookupJob = null
-        shownLookup = null
+        cancelAiPanelJob()
+        setShownLookup(null)
         hapticWord = null
         // A note still using the screenshot keeps it until it is done.
         screenshot?.release()
@@ -2153,7 +2190,7 @@ class OverlayController(
             if (results.isEmpty() && kanji == null && lookup.hasTermDictionaries(language)) {
                 if (!popup.hideLookup()) return@launch
                 layerView.setWordBoxes(emptyList())
-                shownLookup = null
+                setShownLookup(null)
                 hapticWord = null
                 popupNotes.onResultsHidden()
                 return@launch
@@ -2184,7 +2221,7 @@ class OverlayController(
             popupNotes.refreshActions()
             val state = popupStateOffMain(view)
             if (popup.isAudioEditorActive) return@launch
-            shownLookup = view
+            setShownLookup(view)
             popup.show(state, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)
             popupNotes.onResultsShown(results, position)
         }
@@ -2277,7 +2314,7 @@ class OverlayController(
         val (x, y) = aim ?: aimPoint()
         val anchor = Box.fromCenter(x, y, 1f, 1f)
         val view = LookupView("", 0, emptyList(), message)
-        shownLookup = null
+        setShownLookup(null)
         popupNotes.onResultsHidden()
         val page = if (installation || ocrModels) {
             PageState.build(service, pageTheme(), "", 0, emptyList(), message, installation = installation, ocrModels = ocrModels, language = language)
@@ -2363,6 +2400,34 @@ class OverlayController(
         val (layout, position) = shownPosition()
         if (layout == null || position == null) return null
         return sentenceAt(layout, position, 1)
+    }
+
+    private fun setShownLookup(view: LookupView?) {
+        shownLookup = view
+        hasSentenceContextFlow.value = computeHasSentenceContext(view)
+    }
+
+    private fun computeHasSentenceContext(view: LookupView?): Boolean {
+        if (view == null) return false
+        val sentence = sentenceOf(view)
+        val matchedWord = sentence?.body?.ifBlank { null } ?: matchedPrefix(view.text, view.matched)
+        val headword = view.results.firstOrNull()?.term?.expression ?: view.kanji?.character
+        return AiContextHelper.hasSentenceContext(sentence?.text, matchedWord, headword)
+    }
+
+    private fun matchedPrefix(text: String, matchedCodePoints: Int): String {
+        if (text.isEmpty() || matchedCodePoints <= 0) return text
+        val end = try {
+            text.offsetByCodePoints(0, matchedCodePoints.coerceAtMost(text.codePointCount(0, text.length)))
+        } catch (_: IndexOutOfBoundsException) {
+            text.length
+        }
+        return text.substring(0, end)
+    }
+
+    private fun cancelAiPanelJob() {
+        aiPanelJob?.cancel()
+        aiPanelJob = null
     }
 
     /** The sentence around [view]'s word; null for a view of no word on screen (a message, a dictionary link). */
@@ -2686,6 +2751,65 @@ class OverlayController(
 
         override fun onRegenerateTranslation(request: Int) {
             translateSentence(request, TranslationChoice.Ai, forceRefresh = true)
+        }
+
+        override fun onAiRun(requestId: Int, scenarioId: String, forceRefresh: Boolean) {
+            val aiServices = ai ?: return
+            val view = shownLookup ?: return
+            val sentenceObj = sentenceOf(view)
+            val matchedWord = sentenceObj?.body?.ifBlank { null } ?: matchedPrefix(view.text, view.matched)
+            val firstTerm = view.results.firstOrNull()?.term
+            val headword = firstTerm?.expression ?: view.kanji?.character
+            val reading = firstTerm?.reading?.ifBlank { null }
+            val currentLang = language
+            val appLocale = service.resources.configuration.locales[0]
+            cancelAiPanelJob()
+            aiPanelRequestId = requestId
+            aiPanelJob = scope.launch {
+                val aiSettings = aiServices.settings.current()
+                val scenario = aiSettings.scenarios.firstOrNull { it.id == scenarioId }
+                if (scenario == null) {
+                    popup.page.showAiError(requestId, service.getString(R.string.overlay_ai_error_not_configured))
+                    return@launch
+                }
+                val context = AiContextHelper.buildPromptContext(
+                    word = matchedWord,
+                    headword = headword,
+                    reading = reading,
+                    sentence = sentenceObj?.text,
+                    sourceLanguage = currentLang,
+                    answerLanguage = aiSettings.answerLanguage,
+                    appLocale = appLocale,
+                    wordStartOffset = sentenceObj?.prefix?.length,
+                )
+                val dispatched = aiServices.dispatcher.dispatch(
+                    scenario = scenario,
+                    context = context,
+                    forceRefresh = forceRefresh,
+                )
+                if (!isActive || aiPanelRequestId != requestId) return@launch
+                when (dispatched) {
+                    is AiDispatchOutcome.InPopup -> when (val outcome = dispatched.outcome) {
+                        is AiOutcome.Success -> popup.page.showAiResult(
+                            requestId = requestId,
+                            text = outcome.text,
+                            truncated = outcome.truncated,
+                            fromCache = outcome.fromCache,
+                        )
+                        is AiOutcome.Failure -> {
+                            if (outcome.error !is AiError.Cancelled) {
+                                popup.page.showAiError(requestId, SentenceTranslation.aiErrorText(service, outcome.error))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        override fun onAiCancel(requestId: Int) {
+            if (aiPanelRequestId == requestId) {
+                cancelAiPanelJob()
+            }
         }
 
         override fun onToggleDictionary(dictionary: String, collapsed: Boolean) {

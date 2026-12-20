@@ -19,6 +19,7 @@
             <svg viewBox="0 0 24 24" width="20" height="20"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
         <div id="source" class="source"></div>
+        <button id="ai-action" class="icon-button ai-button" aria-label="AI" aria-pressed="false" hidden></button>
         <button id="translate" class="icon-button translate-button" aria-label="Translate" aria-pressed="false" hidden></button>
         <button id="copy-sentence" class="icon-button copy-sentence-button" aria-label="Copy sentence" hidden></button>
         <span id="engine" class="chip" hidden></span>
@@ -38,6 +39,32 @@
             </button>
         </div>
         <div id="info-text" class="info-text"></div>
+    </aside>
+    <aside id="ai-panel" class="ai-panel" hidden>
+        <div class="ai-panel-head">
+            <div id="ai-panel-title" class="ai-panel-title"></div>
+            <div class="ai-panel-actions">
+                <button id="ai-panel-copy" type="button" class="icon-button" aria-label="Copy" hidden></button>
+                <button id="ai-panel-regenerate" type="button" class="icon-button" aria-label="Regenerate" hidden></button>
+                <button id="ai-panel-expand" type="button" class="icon-button" aria-label="Expand"></button>
+                <button id="ai-panel-close" type="button" class="icon-button" aria-label="Close">
+                    <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                </button>
+            </div>
+        </div>
+        <div id="ai-panel-body" class="ai-panel-body">
+            <div id="ai-panel-loading" class="ai-panel-loading" hidden>
+                <div class="ai-panel-loading-row">
+                    <div class="spinner"></div>
+                    <span id="ai-panel-loading-text" class="ai-panel-loading-text"></span>
+                    <button id="ai-panel-cancel" type="button" class="ai-panel-cancel"></button>
+                </div>
+                <div id="ai-panel-cancel-note" class="ai-panel-cancel-note"></div>
+            </div>
+            <div id="ai-panel-error" class="ai-panel-error" hidden></div>
+            <div id="ai-panel-content" class="ai-markdown"></div>
+            <div id="ai-panel-truncated" class="ai-truncated" hidden></div>
+        </div>
     </aside>
     <section id="audio-editor" class="sl-editor" aria-label="Sentence audio editor" hidden>
         <header class="sl-editor-head" id="sl-editor-head">
@@ -231,6 +258,7 @@
 <script src="reading-ar.js"></script>
 <script src="reading-fa.js"></script>
 <script src="audio-editor.js"></script>
+<script src="ai-markdown.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>
