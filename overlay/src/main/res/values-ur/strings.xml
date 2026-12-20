@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">منتخب تصویر منسلک نہیں ہو سکی۔</string>
     <string name="anki_sentence_audio_open_failed">اس کارڈ کی ریکارڈنگ نہیں کھل سکی۔ دوبارہ کوشش کریں۔</string>
     <string name="anki_pronunciation_transfer_failed">تلفظ کی آڈیو منسلک نہیں ہو سکی۔</string>
+    <string name="anki_note_write_delayed">AnkiDroid نے ابھی محفوظ ہونے کی تصدیق نہیں کی۔ یہ عمل بعد میں مکمل ہو سکتا ہے۔</string>
+    <string name="anki_note_write_confirmed">AnkiDroid نے کارڈ محفوظ ہونے کی تصدیق کر دی۔</string>
 </resources>

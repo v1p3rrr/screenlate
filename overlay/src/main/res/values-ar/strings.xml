@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">تعذّر إرفاق الصورة المحددة.</string>
     <string name="anki_sentence_audio_open_failed">تعذّر فتح التسجيل لهذه البطاقة. أعد المحاولة.</string>
     <string name="anki_pronunciation_transfer_failed">تعذّر إرفاق تسجيل النطق.</string>
+    <string name="anki_note_write_delayed">لم يؤكد AnkiDroid الحفظ بعد. قد يكتمل لاحقًا.</string>
+    <string name="anki_note_write_confirmed">أكد AnkiDroid حفظ البطاقة.</string>
 </resources>

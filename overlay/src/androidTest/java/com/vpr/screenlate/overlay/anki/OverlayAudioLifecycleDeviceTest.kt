@@ -181,7 +181,6 @@ class OverlayAudioLifecycleDeviceTest {
                 page = popup.page,
                 ankiBackend = FakeAnkiBackend(),
                 audioEditor = controller,
-                recorder = recorder,
                 scanContext = scanId,
                 httpDelayMs = 0L,
                 noteSourceId = "displayed",
@@ -304,7 +303,6 @@ class OverlayAudioLifecycleDeviceTest {
                 page = popup.page,
                 ankiBackend = FakeAnkiBackend(),
                 audioEditor = controller,
-                recorder = recorder,
                 scanContext = scanId,
                 httpDelayMs = 3_000L,
                 httpCalls = httpCalls,
@@ -343,14 +341,89 @@ class OverlayAudioLifecycleDeviceTest {
         }
     }
 
+    @Test
+    fun slowCardWriteClearsTheBusyButtonAndRejectsAnotherSubmission() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val realWm = context.getSystemService(WindowManager::class.java)
+        val proxyWm = Proxy.newProxyInstance(WindowManager::class.java.classLoader, arrayOf(WindowManager::class.java)) { _, m, args ->
+            when (m.name) {
+                "addView", "updateViewLayout", "removeView", "removeViewImmediate" -> null
+                else -> m.invoke(realWm, *(args ?: emptyArray()))
+            }
+        } as WindowManager
+        val callbacks = object : LookupPage.Callbacks {
+            override fun onClose() = Unit
+            override fun onLookup(query: String, primaryReading: String?) = Unit
+            override fun onOpenUrl(url: String) = Unit
+            override fun onKanji(character: String) = Unit
+            override fun onCopy(text: String, html: String?) = Unit
+            override fun media(dictionary: String, path: String): ByteArray? = null
+        }
+        val popup = withContext(Dispatchers.Main) { PopupController(context, proxyWm, callbacks) }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        val entered = CompletableDeferred<Unit>()
+        val response = CompletableDeferred<Unit>()
+        val writes = AtomicInteger()
+        val backend = FakeAnkiBackend {
+            writes.incrementAndGet()
+            entered.complete(Unit)
+            response.await()
+        }
+        try {
+            val notes = buildPopupNotes(context, scope, popup.page, backend, null, null, 0)
+            val data = """{"values":{"expression":"fixture"},"term":{"expression":"fixture","reading":""}}"""
+            withContext(Dispatchers.Main) {
+                popup.attach()
+                popup.show(
+                    PageState.build(context, PageTheme.DARK, "", 0, emptyList(), "-", language = Language.JAPANESE),
+                    Box(100f, 100f, 200f, 200f), null, Box(0f, 0f, 1080f, 1920f), 900f,
+                )
+                popup.page.noteActions = notes
+            }
+            withTimeout(5000) {
+                while (withContext(Dispatchers.Main) { popup.page.evaluate("typeof Popup") } != "\"object\"") delay(20)
+            }
+            val getBusy = "document.getElementById('slow-test-button').dataset.state === 'busy'"
+            withContext(Dispatchers.Main) {
+                popup.page.evaluate("""
+                    const button = document.createElement('button');
+                    button.id = 'slow-test-button';
+                    button.dataset.noteRequest = 'slow-write';
+                    button.dataset.state = 'busy';
+                    document.body.append(button);
+                """.trimIndent())
+                notes.onPrepareNote("slow-write", 0, data)
+                notes.onCommitPreparedNote("slow-write", false, false, 0)
+            }
+            withTimeout(5000) { entered.await() }
+            assertThat(withContext(Dispatchers.Main) { popup.page.evaluate(getBusy) }).isEqualTo("true")
+            withTimeout(12_000) {
+                while (withContext(Dispatchers.Main) { popup.page.evaluate(getBusy) } != "false") delay(50)
+            }
+            withContext(Dispatchers.Main) {
+                assertThat(notes.pendingToken).isNotNull()
+                notes.onPrepareNote("second-write", 0, data)
+                notes.onCommitPreparedNote("second-write", false, true, 0)
+            }
+            response.complete(Unit)
+            withTimeout(5000) {
+                while (withContext(Dispatchers.Main) { notes.pendingToken != null }) delay(20)
+            }
+            assertThat(writes.get()).isEqualTo(1)
+        } finally {
+            response.complete(Unit)
+            withContext(Dispatchers.Main) { popup.release() }
+            scope.cancel()
+        }
+    }
+
     private suspend fun buildPopupNotes(
         context: Context,
         scope: CoroutineScope,
         page: LookupPage,
         ankiBackend: AnkiBackend,
-        audioEditor: AudioEditorController,
-        recorder: SentenceRecorder,
-        scanContext: com.vpr.screenlate.core.media.AudioContextId,
+        audioEditor: AudioEditorController?,
+        scanContext: com.vpr.screenlate.core.media.AudioContextId?,
         httpDelayMs: Long,
         httpCalls: AtomicInteger = AtomicInteger(0),
         noteSourceId: String? = null,
@@ -477,12 +550,15 @@ class OverlayAudioLifecycleDeviceTest {
         }
     }
 
-    private class FakeAnkiBackend : AnkiBackend {
+    private class FakeAnkiBackend(private val afterAdd: suspend () -> Unit = {}) : AnkiBackend {
         override fun availability() = AnkiAvailability.READY
         override suspend fun decks() = listOf(AnkiDeck(1L, "Default"))
         override suspend fun models() = listOf(AnkiModel(10L, "Basic"))
         override suspend fun fields(modelId: Long) = listOf("Front")
-        override suspend fun addNote(modelId: Long, deckId: Long, fields: List<String>, tags: Set<String>) = 100L
+        override suspend fun addNote(modelId: Long, deckId: Long, fields: List<String>, tags: Set<String>): Long {
+            afterAdd()
+            return 100L
+        }
         override suspend fun updateNote(noteId: Long, fields: List<String>, tags: Set<String>) = true
         override suspend fun findDuplicates(firstField: String, modelIds: List<Long>, scope: DuplicateScope, deckId: Long): List<ExistingNote> = emptyList()
         override suspend fun addMedia(file: File, preferredName: String, kind: AnkiDroid.MediaKind) = "[sound:${file.name}]"

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">चुना गया चित्र संलग्न नहीं हो सका।</string>
     <string name="anki_sentence_audio_open_failed">इस कार्ड की रिकॉर्डिंग नहीं खुल सकी। फिर कोशिश करें।</string>
     <string name="anki_pronunciation_transfer_failed">उच्चारण का ऑडियो संलग्न नहीं हो सका।</string>
+    <string name="anki_note_write_delayed">AnkiDroid ने अभी सहेजने की पुष्टि नहीं की है। यह बाद में पूरा हो सकता है।</string>
+    <string name="anki_note_write_confirmed">AnkiDroid ने कार्ड सहेजने की पुष्टि की।</string>
 </resources>

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Не вдалося прикріпити вибране зображення.</string>
     <string name="anki_sentence_audio_open_failed">Не вдалося відкрити запис для цієї картки. Спробуйте знову.</string>
     <string name="anki_pronunciation_transfer_failed">Не вдалося прикріпити запис вимови.</string>
+    <string name="anki_note_write_delayed">AnkiDroid ще не підтвердив збереження. Воно може завершитися пізніше.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid підтвердив збереження картки.</string>
 </resources>

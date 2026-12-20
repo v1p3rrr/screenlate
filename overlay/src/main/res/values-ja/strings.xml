@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">選択した画像を添付できませんでした。</string>
     <string name="anki_sentence_audio_open_failed">このカードの録音を開けませんでした。もう一度お試しください。</string>
     <string name="anki_pronunciation_transfer_failed">発音音声を添付できませんでした。</string>
+    <string name="anki_note_write_delayed">AnkiDroid から保存の確認がまだ届いていません。後で完了することがあります。</string>
+    <string name="anki_note_write_confirmed">AnkiDroid がカードの保存を確認しました。</string>
 </resources>

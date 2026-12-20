@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">无法附加所选图片。</string>
     <string name="anki_sentence_audio_open_failed">无法打开此卡片的录音。请重试。</string>
     <string name="anki_pronunciation_transfer_failed">无法附加发音音频。</string>
+    <string name="anki_note_write_delayed">AnkiDroid 尚未确认保存，操作可能稍后完成。</string>
+    <string name="anki_note_write_confirmed">AnkiDroid 已确认卡片已保存。</string>
 </resources>

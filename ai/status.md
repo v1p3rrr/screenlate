@@ -1,5 +1,10 @@
 # Status
 
+## Anki write confirmation deadline (`codex/sentence-audio-recording`, 2026-12-20)
+
+- After 10 seconds from the AnkiDroid write attempt, the popup clears the busy button and explains that confirmation is still pending. Lookups continue. A shared write guard prevents another submission until the provider returns. The existing note ID and popup state follow the actual late result, with a confirmation message after a delayed success.
+- All 680 Anki and overlay JVM tests passed, with zero overlay lint errors. On API 30 the WebView test held a fake provider response, observed the busy button reset, attempted to submit again and verified only one write.
+
 ## Audio capture startup and Anki attachment review (`codex/sentence-audio-recording`, 2026-12-20)
 
 - Capture consent distinguishes a missing host, launch rejection and a response deadline from user cancellation. A stalled platform input start releases the pending start for retry and closes the late input. A missing attachment startup reply restores lookup controls, and an explicitly requested recording that expired before preparation is reported.

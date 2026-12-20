@@ -10,6 +10,7 @@
 | Short Auto preview | Play the entire selected clip when it lasts up to five seconds at the current playback speed. In Result, use kept audio and the chosen speed. In Original, use the uncut selection at 1×. Keep contextual listening for longer clips. |
 | Anki image picker | Open the system photo picker first and automatically try the system file picker when that launch fails. Ask for images only. If neither picker opens, show an error and restore the pending note's controls. |
 | Anki image source failures | Keep the floating bar or the current crop frame when Paste fails or Gallery returns without an image. Explain failed actions. Recover from an unreadable selected image or preview so the note can use another image or be added without one. Report an unsuccessful transfer to AnkiDroid and keep an existing image field on update. |
+| Anki write confirmation | After 10 seconds without a response to an attempted write, clear the busy indicator and explain that the save may still finish. Keep lookups available and prevent another write while the first is outstanding. Show the real result when it arrives. |
 
 Verify missing and available attachment states, duplicate actions, last-note creation versus update, popup gestures, and the five-second threshold in Result and Original.
 
@@ -18,3 +19,5 @@ Verify missing and available attachment states, duplicate actions, last-note cre
 2026-12-19: The owner selected automatic fallback to Files after a photo picker launch failure. Closing an open picker returns to the note without an error.
 
 2026-12-20: The owner reported that Paste could hide the note's controls and requested recovery for other failed image actions and previews.
+
+2026-12-20: The owner selected a 10-second feedback deadline for an outstanding AnkiDroid write.

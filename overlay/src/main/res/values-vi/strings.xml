@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Không thể đính kèm ảnh đã chọn.</string>
     <string name="anki_sentence_audio_open_failed">Không thể mở bản ghi cho thẻ này. Hãy thử lại.</string>
     <string name="anki_pronunciation_transfer_failed">Không thể đính kèm âm thanh phát âm.</string>
+    <string name="anki_note_write_delayed">AnkiDroid chưa xác nhận đã lưu. Quá trình này có thể hoàn tất sau.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid đã xác nhận lưu thẻ.</string>
 </resources>

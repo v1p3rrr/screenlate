@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Imaginea aleasă nu a putut fi atașată.</string>
     <string name="anki_sentence_audio_open_failed">Nu s-a putut deschide înregistrarea pentru acest card. Încearcă din nou.</string>
     <string name="anki_pronunciation_transfer_failed">Fișierul audio cu pronunția nu a putut fi atașat.</string>
+    <string name="anki_note_write_delayed">AnkiDroid nu a confirmat încă salvarea. Aceasta se poate finaliza mai târziu.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid a confirmat salvarea cardului.</string>
 </resources>

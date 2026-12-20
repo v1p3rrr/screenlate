@@ -493,7 +493,11 @@ class PopupNotes(
             page.cancelNotePreparation(request)
             return
         }
-        if (pendingNote.isActive) { page.cancelNotePreparation(request); onNoteWaiting(); return }
+        if (pendingNote.isActive || notes.isWriting) {
+            page.cancelNotePreparation(request)
+            onNoteWaiting()
+            return
+        }
         val defaultAudio = recordingSettings?.cachedSettings?.defaultEditor ?: true
         val source = noteSource()
         val scan = scanNotes.scan
@@ -882,8 +886,20 @@ class PopupNotes(
                 val pronunciationTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.pronunciationTransferFailed == true
                 val result = when (ready) {
                     is NotePreparationResult.Ready -> {
-                        val written = notes.write(ready.note,
-                            onWriteAttempt = { configurationWatch.cancel(); beginWrite() })
+                        var delayed = false
+                        val written = awaitWrite(NOTE_WRITE_FEEDBACK_MS, onSlow = {
+                            delayed = true
+                            Log.w(TAG, "Waiting for AnkiDroid to confirm the note write")
+                            addingEntries -= index
+                            if (page.noteActions === this@PopupNotes) page.cancelNotePreparation(request)
+                            showState(scan, index, term, "", null)
+                            toast(this@PopupNotes.context.getString(R.string.anki_note_write_delayed))
+                        }) { onAttempt ->
+                            notes.write(ready.note, onWriteAttempt = { configurationWatch.cancel(); onAttempt() })
+                        }
+                        if (delayed && (written is AddResult.Added || written is AddResult.Updated)) {
+                            toast(this@PopupNotes.context.getString(R.string.anki_note_write_confirmed))
+                        }
                         if (written is AddResult.Updated && ready.note.keepsSentenceAudioFields) {
                             toast(this@PopupNotes.context.getString(R.string.anki_sentence_fields_preserved))
                         }
@@ -975,7 +991,9 @@ class PopupNotes(
 
     override fun onOpenApp() = onOpenAnkiSettings()
 
-    override fun onNoteWaiting() = toast(context.getString(R.string.overlay_note_wait))
+    override fun onNoteWaiting() = toast(context.getString(
+        if (notes.isWriting) R.string.audio_scan_write_in_progress else R.string.overlay_note_wait,
+    ))
 
     override fun onAudioMenu(view: Int, request: Int, expression: String, reading: String) {
         val language = language()
@@ -1158,6 +1176,10 @@ class PopupNotes(
                 toast(context.getString(R.string.anki_not_configured))
                 "error" to null
             }
+            AddResult.WriteInProgress -> {
+                toast(context.getString(R.string.audio_scan_write_in_progress))
+                "" to null
+            }
             is AddResult.Unavailable -> {
                 toast(
                     context.getString(
@@ -1224,6 +1246,7 @@ class PopupNotes(
     private data class MediaRef(val dictionary: String, val path: String, val placeholder: String)
 
     private companion object {
+        const val NOTE_WRITE_FEEDBACK_MS = 10_000L
         const val TAG = "PopupNotes"
         const val DUPLICATE_CHECK_DELAY_MS = 100L
         const val ANKI_STATUS_TTL_MS = 5_000L

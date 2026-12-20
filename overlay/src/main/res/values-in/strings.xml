@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Gambar yang dipilih tidak dapat dilampirkan.</string>
     <string name="anki_sentence_audio_open_failed">Rekaman untuk kartu ini tidak dapat dibuka. Coba lagi.</string>
     <string name="anki_pronunciation_transfer_failed">Audio pelafalan tidak dapat dilampirkan.</string>
+    <string name="anki_note_write_delayed">AnkiDroid belum mengonfirmasi penyimpanan. Prosesnya mungkin masih berlanjut.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid mengonfirmasi kartu telah disimpan.</string>
 </resources>

@@ -271,4 +271,6 @@
     <string name="anki_image_transfer_failed">Couldn’t attach the selected image.</string>
     <string name="anki_sentence_audio_open_failed">Couldn’t open the recording for this card. Try again.</string>
     <string name="anki_pronunciation_transfer_failed">Couldn’t attach the pronunciation audio.</string>
+    <string name="anki_note_write_delayed">AnkiDroid hasn’t confirmed the save yet. It may still finish.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid confirmed the card was saved.</string>
 </resources>

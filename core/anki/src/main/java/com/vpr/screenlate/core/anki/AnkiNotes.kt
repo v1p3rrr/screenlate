@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.sync.Mutex
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -55,6 +56,8 @@ sealed interface AddResult {
 
     data object NotConfigured : AddResult
 
+    data object WriteInProgress : AddResult
+
     data class Unavailable(val availability: AnkiAvailability) : AddResult
 
     /** AnkiDroid answered but did not store the note. */
@@ -88,6 +91,8 @@ class AnkiNotes @Inject constructor(
     private val settingsRepository: AnkiSettingsRepository,
 ) {
     private val fieldCache = mutableMapOf<Long, List<String>>()
+    private val writeLock = Mutex()
+    val isWriting: Boolean get() = writeLock.isLocked
 
     suspend fun settings(language: Language): AnkiSettings = settingsRepository.current(language)
 
@@ -466,7 +471,16 @@ class AnkiNotes @Inject constructor(
     /** Rechecks the destination, then submits this preparation once. Never retries a provider mutation. */
     suspend fun write(note: PreparedNote, onWriteAttempt: () -> Unit = {}): AddResult {
         currentCoroutineContext().ensureActive()
-        if (note.owner !== this || !note.claim()) return AddResult.Rejected
+        if (note.owner !== this) return AddResult.Rejected
+        if (!writeLock.tryLock()) return AddResult.WriteInProgress
+        return try {
+            if (!note.claim()) AddResult.Rejected else writeClaimed(note, onWriteAttempt)
+        } finally {
+            writeLock.unlock()
+        }
+    }
+
+    private suspend fun writeClaimed(note: PreparedNote, onWriteAttempt: () -> Unit): AddResult {
         return runCatching {
             if (!isCurrent(note.target)) return AddResult.ConfigurationChanged
             val availability = anki.availability()

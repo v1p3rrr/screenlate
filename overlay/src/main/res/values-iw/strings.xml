@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">לא ניתן לצרף את התמונה שנבחרה.</string>
     <string name="anki_sentence_audio_open_failed">לא ניתן לפתוח את ההקלטה לכרטיס הזה. יש לנסות שוב.</string>
     <string name="anki_pronunciation_transfer_failed">לא ניתן לצרף את שמע ההגייה.</string>
+    <string name="anki_note_write_delayed">AnkiDroid עדיין לא אישר את השמירה. היא עשויה להסתיים בהמשך.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid אישר שהכרטיס נשמר.</string>
 </resources>

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Impossible de joindre l’image sélectionnée.</string>
     <string name="anki_sentence_audio_open_failed">Impossible d’ouvrir l’enregistrement de cette carte. Réessayez.</string>
     <string name="anki_pronunciation_transfer_failed">Impossible de joindre l’audio de prononciation.</string>
+    <string name="anki_note_write_delayed">AnkiDroid n’a pas encore confirmé l’enregistrement. Il peut se terminer plus tard.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid a confirmé l’enregistrement de la carte.</string>
 </resources>

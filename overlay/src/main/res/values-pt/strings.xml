@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Não foi possível anexar a imagem selecionada.</string>
     <string name="anki_sentence_audio_open_failed">Não foi possível abrir a gravação para este cartão. Tente novamente.</string>
     <string name="anki_pronunciation_transfer_failed">Não foi possível anexar o áudio da pronúncia.</string>
+    <string name="anki_note_write_delayed">O AnkiDroid ainda não confirmou o salvamento. Ele pode ser concluído mais tarde.</string>
+    <string name="anki_note_write_confirmed">O AnkiDroid confirmou que o cartão foi salvo.</string>
 </resources>

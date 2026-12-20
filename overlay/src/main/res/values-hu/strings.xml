@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Nem sikerült csatolni a kiválasztott képet.</string>
     <string name="anki_sentence_audio_open_failed">Nem sikerült megnyitni a felvételt ehhez a kártyához. Próbáld újra.</string>
     <string name="anki_pronunciation_transfer_failed">Nem sikerült csatolni a kiejtést.</string>
+    <string name="anki_note_write_delayed">Az AnkiDroid még nem igazolta a mentést. Az később befejeződhet.</string>
+    <string name="anki_note_write_confirmed">Az AnkiDroid megerősítette a kártya mentését.</string>
 </resources>

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Nie udało się dołączyć wybranego obrazu.</string>
     <string name="anki_sentence_audio_open_failed">Nie udało się otworzyć nagrania dla tej karty. Spróbuj ponownie.</string>
     <string name="anki_pronunciation_transfer_failed">Nie udało się dołączyć nagrania wymowy.</string>
+    <string name="anki_note_write_delayed">AnkiDroid jeszcze nie potwierdził zapisu. Zapis może się zakończyć później.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid potwierdził zapis karty.</string>
 </resources>

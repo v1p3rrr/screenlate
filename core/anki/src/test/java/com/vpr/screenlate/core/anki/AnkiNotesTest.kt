@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertThrows
@@ -306,6 +307,30 @@ class AnkiNotesTest {
         assertThat(result).isEqualTo(AddResult.Updated(7))
         assertThat(announced).isTrue()
         assertThat(anki.updated).hasSize(1)
+    }
+
+    @Test
+    fun `a second prepared note cannot write while the first provider response is pending`() = runBlocking {
+        configure()
+        val target = notes.freezeTarget(Language.JAPANESE)
+        fun preparedRequest(word: String) = request.copy(values = request.values + ("expression" to word))
+        val first = notes.preparation(target, preparedRequest("first")).prepare() as NotePreparationResult.Ready
+        val second = notes.preparation(target, preparedRequest("second")).prepare() as NotePreparationResult.Ready
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        anki.afterNote = { entered.complete(Unit); release.await() }
+        val writing = async { notes.write(first.note) }
+        try {
+            entered.await()
+            assertThat(notes.isWriting).isTrue()
+            assertThat(notes.write(second.note)).isEqualTo(AddResult.WriteInProgress)
+            assertThat(anki.added).hasSize(1)
+        } finally {
+            release.complete(Unit)
+        }
+        assertThat(writing.await()).isInstanceOf(AddResult.Added::class.java)
+        assertThat(notes.isWriting).isFalse()
+        assertThat(notes.write(second.note)).isInstanceOf(AddResult.Added::class.java)
     }
 
     @Test

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">선택한 이미지를 첨부할 수 없습니다.</string>
     <string name="anki_sentence_audio_open_failed">이 카드의 녹음을 열 수 없습니다. 다시 시도하세요.</string>
     <string name="anki_pronunciation_transfer_failed">발음 오디오를 첨부할 수 없습니다.</string>
+    <string name="anki_note_write_delayed">AnkiDroid에서 아직 저장을 확인하지 않았습니다. 나중에 완료될 수 있습니다.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid에서 카드 저장을 확인했습니다.</string>
 </resources>

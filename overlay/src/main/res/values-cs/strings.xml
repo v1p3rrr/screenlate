@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Vybraný obrázek se nepodařilo připojit.</string>
     <string name="anki_sentence_audio_open_failed">Nahrávku pro tuto kartu se nepodařilo otevřít. Zkuste to znovu.</string>
     <string name="anki_pronunciation_transfer_failed">Zvuk výslovnosti se nepodařilo připojit.</string>
+    <string name="anki_note_write_delayed">AnkiDroid zatím nepotvrdil uložení. Může se ještě dokončit.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid potvrdil uložení karty.</string>
 </resources>

@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Seçilen görsel eklenemedi.</string>
     <string name="anki_sentence_audio_open_failed">Bu kartın kaydı açılamadı. Tekrar deneyin.</string>
     <string name="anki_pronunciation_transfer_failed">Telaffuz sesi eklenemedi.</string>
+    <string name="anki_note_write_delayed">AnkiDroid kaydı henüz onaylamadı. İşlem daha sonra tamamlanabilir.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid kartın kaydedildiğini onayladı.</string>
 </resources>

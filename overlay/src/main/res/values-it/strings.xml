@@ -261,4 +261,6 @@
     <string name="anki_image_transfer_failed">Impossibile allegare l’immagine selezionata.</string>
     <string name="anki_sentence_audio_open_failed">Impossibile aprire la registrazione per questa scheda. Riprova.</string>
     <string name="anki_pronunciation_transfer_failed">Impossibile allegare l’audio della pronuncia.</string>
+    <string name="anki_note_write_delayed">AnkiDroid non ha ancora confermato il salvataggio. Potrebbe completarsi più tardi.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid ha confermato il salvataggio della scheda.</string>
 </resources>
