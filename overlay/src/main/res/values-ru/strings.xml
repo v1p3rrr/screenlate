@@ -264,4 +264,32 @@
     <string name="anki_pronunciation_transfer_failed">Не удалось прикрепить запись произношения.</string>
     <string name="anki_note_write_delayed">AnkiDroid ещё не ответил. Сохранение может завершиться позже.</string>
     <string name="anki_note_write_confirmed">AnkiDroid подтвердил сохранение карточки.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">ИИ</string>
+    <string name="overlay_ai_button">ИИ</string>
+    <string name="overlay_ai_scenario_word_context">Объяснить слово в контексте</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Разбор предложения</string>
+    <string name="overlay_ai_regenerate">Повторить</string>
+    <string name="overlay_ai_loading">Обработка…</string>
+    <string name="overlay_ai_cancel">Отмена</string>
+    <string name="overlay_ai_cancel_note">Отмена прекращает ожидание; провайдер может всё равно списать оплату за отправленный запрос.</string>
+    <string name="overlay_ai_truncated">Ответ обрезан (достигнут лимит токенов).</string>
+    <string name="overlay_ai_expand">Развернуть</string>
+    <string name="overlay_ai_collapse">Свернуть</string>
+    <string name="overlay_ai_error_offline">Включён офлайн-режим.</string>
+    <string name="overlay_ai_error_not_configured">Профиль подключения ИИ не настроен.</string>
+    <string name="overlay_ai_error_local_network">Для этого адреса требуется доступ к локальной сети.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Некорректный базовый URL.</string>
+    <string name="overlay_ai_error_auth">Ошибка авторизации (%1$d). Проверьте API-ключ.</string>
+    <string name="overlay_ai_error_not_found">Адрес или модель не найдены (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Превышен лимит запросов (%1$d).</string>
+    <string name="overlay_ai_error_server">Ошибка сервера ИИ (%1$d).</string>
+    <string name="overlay_ai_error_http">Сервер ИИ вернул ошибку %1$d.</string>
+    <string name="overlay_ai_error_tls">Ошибка проверки TLS-сертификата.</string>
+    <string name="overlay_ai_error_timeout">Время ожидания ответа истекло.</string>
+    <string name="overlay_ai_error_network">Сервер ИИ недоступен.</string>
+    <string name="overlay_ai_error_empty">Модель вернула пустой ответ.</string>
+    <string name="overlay_ai_error_malformed">Неожиданный формат ответа сервера ИИ.</string>
+    <string name="overlay_ai_error_cancelled">Запрос отменён.</string>
 </resources>

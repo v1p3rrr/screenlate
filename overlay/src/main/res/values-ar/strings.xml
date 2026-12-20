@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">تعذّر إرفاق تسجيل النطق.</string>
     <string name="anki_note_write_delayed">لم يؤكد AnkiDroid الحفظ بعد. قد يكتمل لاحقًا.</string>
     <string name="anki_note_write_confirmed">أكد AnkiDroid حفظ البطاقة.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">شرح الكلمة في السياق</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">تحليل الجملة</string>
+    <string name="overlay_ai_regenerate">إعادة التوليد</string>
+    <string name="overlay_ai_loading">جارٍ التوليد…</string>
+    <string name="overlay_ai_cancel">إلغاء</string>
+    <string name="overlay_ai_cancel_note">يوقف الإلغاء الانتظار؛ قد يحتسب المزوّد تكلفة الطلب الجاري مع ذلك.</string>
+    <string name="overlay_ai_truncated">اُقتُصت الإجابة (تم بلوغ حد الرموز).</string>
+    <string name="overlay_ai_expand">توسيع</string>
+    <string name="overlay_ai_collapse">طي</string>
+    <string name="overlay_ai_error_offline">وضع عدم الاتصال مفعّل.</string>
+    <string name="overlay_ai_error_not_configured">لم يُعدّ أي ملف اتصال للذكاء الاصطناعي.</string>
+    <string name="overlay_ai_error_local_network">يتطلب هذا العنوان إذن الشبكة المحلية.</string>
+    <string name="overlay_ai_error_invalid_endpoint">العنوان الأساسي غير صالح.</string>
+    <string name="overlay_ai_error_auth">فشلت المصادقة (%1$d). تحقّق من مفتاح API.</string>
+    <string name="overlay_ai_error_not_found">لم يُعثر على نقطة النهاية أو النموذج (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">تم تجاوز حد الطلبات (%1$d).</string>
+    <string name="overlay_ai_error_server">خطأ في خادم الذكاء الاصطناعي (%1$d).</string>
+    <string name="overlay_ai_error_http">أعادت نقطة نهاية الذكاء الاصطناعي الخطأ %1$d.</string>
+    <string name="overlay_ai_error_tls">فشل التحقق من شهادة TLS.</string>
+    <string name="overlay_ai_error_timeout">انتهت مهلة الطلب.</string>
+    <string name="overlay_ai_error_network">تعذّر الوصول إلى نقطة نهاية الذكاء الاصطناعي.</string>
+    <string name="overlay_ai_error_empty">أعاد النموذج رداً فارغاً.</string>
+    <string name="overlay_ai_error_malformed">تنسيق استجابة غير متوقع من نقطة نهاية الذكاء الاصطناعي.</string>
+    <string name="overlay_ai_error_cancelled">أُلغي الطلب.</string>
 </resources>

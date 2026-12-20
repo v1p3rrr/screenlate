@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">उच्चारण का ऑडियो संलग्न नहीं हो सका।</string>
     <string name="anki_note_write_delayed">AnkiDroid ने अभी सहेजने की पुष्टि नहीं की है। यह बाद में पूरा हो सकता है।</string>
     <string name="anki_note_write_confirmed">AnkiDroid ने कार्ड सहेजने की पुष्टि की।</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">संदर्भ में शब्द समझाएँ</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">वाक्य विश्लेषण</string>
+    <string name="overlay_ai_regenerate">पुनः उत्पन्न करें</string>
+    <string name="overlay_ai_loading">प्रक्रिया जारी…</string>
+    <string name="overlay_ai_cancel">रद्द करें</string>
+    <string name="overlay_ai_cancel_note">रद्द करने से प्रतीक्षा रुकती है; प्रदाता भेजे गए अनुरोध का शुल्क फिर भी ले सकता है।</string>
+    <string name="overlay_ai_truncated">उत्तर अधूरा है (टोकन सीमा पूरी हो गई)।</string>
+    <string name="overlay_ai_expand">विस्तार करें</string>
+    <string name="overlay_ai_collapse">संकुचित करें</string>
+    <string name="overlay_ai_error_offline">ऑफ़लाइन मोड चालू है।</string>
+    <string name="overlay_ai_error_not_configured">कोई AI कनेक्शन प्रोफ़ाइल कॉन्फ़िगर नहीं है।</string>
+    <string name="overlay_ai_error_local_network">इस पते के लिए स्थानीय नेटवर्क अनुमति आवश्यक है।</string>
+    <string name="overlay_ai_error_invalid_endpoint">अमान्य बेस URL।</string>
+    <string name="overlay_ai_error_auth">प्रमाणीकरण विफल (%1$d)। API कुंजी जाँचें।</string>
+    <string name="overlay_ai_error_not_found">एंडपॉइंट या मॉडल नहीं मिला (%1$d)।</string>
+    <string name="overlay_ai_error_rate_limited">अनुरोध सीमा पार हो गई (%1$d)।</string>
+    <string name="overlay_ai_error_server">AI सर्वर त्रुटि (%1$d)।</string>
+    <string name="overlay_ai_error_http">AI एंडपॉइंट ने त्रुटि %1$d लौटाई।</string>
+    <string name="overlay_ai_error_tls">TLS प्रमाणपत्र सत्यापन विफल।</string>
+    <string name="overlay_ai_error_timeout">अनुरोध का समय समाप्त हो गया।</string>
+    <string name="overlay_ai_error_network">AI एंडपॉइंट पहुँच से बाहर है।</string>
+    <string name="overlay_ai_error_empty">मॉडल ने खाली उत्तर लौटाया।</string>
+    <string name="overlay_ai_error_malformed">AI एंडपॉइंट से अप्रत्याशित उत्तर प्रारूप।</string>
+    <string name="overlay_ai_error_cancelled">अनुरोध रद्द किया गया।</string>
 </resources>

@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Die Aussprache konnte nicht angehängt werden.</string>
     <string name="anki_note_write_delayed">AnkiDroid hat das Speichern noch nicht bestätigt. Es kann noch abgeschlossen werden.</string>
     <string name="anki_note_write_confirmed">AnkiDroid hat das Speichern der Karte bestätigt.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">KI</string>
+    <string name="overlay_ai_button">KI</string>
+    <string name="overlay_ai_scenario_word_context">Wort im Kontext erklären</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Satzanalyse</string>
+    <string name="overlay_ai_regenerate">Neu erzeugen</string>
+    <string name="overlay_ai_loading">Wird verarbeitet…</string>
+    <string name="overlay_ai_cancel">Abbrechen</string>
+    <string name="overlay_ai_cancel_note">Abbrechen beendet das Warten; der Anbieter kann eine laufende Anfrage dennoch abrechnen.</string>
+    <string name="overlay_ai_truncated">Antwort gekürzt (Token-Limit erreicht).</string>
+    <string name="overlay_ai_expand">Erweitern</string>
+    <string name="overlay_ai_collapse">Einklappen</string>
+    <string name="overlay_ai_error_offline">Offline-Modus ist aktiv.</string>
+    <string name="overlay_ai_error_not_configured">Kein KI-Verbindungsprofil eingerichtet.</string>
+    <string name="overlay_ai_error_local_network">Für diese Adresse ist der Zugriff auf das lokale Netzwerk erforderlich.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Ungültige Basis-URL.</string>
+    <string name="overlay_ai_error_auth">Authentifizierung fehlgeschlagen (%1$d). API-Schlüssel prüfen.</string>
+    <string name="overlay_ai_error_not_found">Endpunkt oder Modell nicht gefunden (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Anfragelimit überschritten (%1$d).</string>
+    <string name="overlay_ai_error_server">KI-Serverfehler (%1$d).</string>
+    <string name="overlay_ai_error_http">KI-Endpunkt meldete Fehler %1$d.</string>
+    <string name="overlay_ai_error_tls">TLS-Zertifikatsprüfung fehlgeschlagen.</string>
+    <string name="overlay_ai_error_timeout">Zeitüberschreitung der Anfrage.</string>
+    <string name="overlay_ai_error_network">KI-Endpunkt nicht erreichbar.</string>
+    <string name="overlay_ai_error_empty">Das Modell gab eine leere Antwort zurück.</string>
+    <string name="overlay_ai_error_malformed">Unerwartetes Antwortformat des KI-Endpunkts.</string>
+    <string name="overlay_ai_error_cancelled">Anfrage abgebrochen.</string>
 </resources>

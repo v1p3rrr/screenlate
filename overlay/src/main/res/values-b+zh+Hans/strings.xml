@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">无法附加发音音频。</string>
     <string name="anki_note_write_delayed">AnkiDroid 尚未确认保存，操作可能稍后完成。</string>
     <string name="anki_note_write_confirmed">AnkiDroid 已确认卡片已保存。</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">结合语境解释词语</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">句子拆解</string>
+    <string name="overlay_ai_regenerate">重新生成</string>
+    <string name="overlay_ai_loading">生成中…</string>
+    <string name="overlay_ai_cancel">取消</string>
+    <string name="overlay_ai_cancel_note">取消将停止等待；已发出的请求仍可能由服务商计费。</string>
+    <string name="overlay_ai_truncated">回答已截断（达到 Token 上限）。</string>
+    <string name="overlay_ai_expand">展开</string>
+    <string name="overlay_ai_collapse">收起</string>
+    <string name="overlay_ai_error_offline">离线模式已开启。</string>
+    <string name="overlay_ai_error_not_configured">未配置 AI 连接配置。</string>
+    <string name="overlay_ai_error_local_network">访问此地址需要局域网权限。</string>
+    <string name="overlay_ai_error_invalid_endpoint">无效的基础 URL。</string>
+    <string name="overlay_ai_error_auth">身份验证失败（%1$d）。请检查 API 密钥。</string>
+    <string name="overlay_ai_error_not_found">未找到接口或模型（%1$d）。</string>
+    <string name="overlay_ai_error_rate_limited">超出请求速率限制（%1$d）。</string>
+    <string name="overlay_ai_error_server">AI 服务器错误（%1$d）。</string>
+    <string name="overlay_ai_error_http">AI 接口返回错误 %1$d。</string>
+    <string name="overlay_ai_error_tls">TLS 证书验证失败。</string>
+    <string name="overlay_ai_error_timeout">请求超时。</string>
+    <string name="overlay_ai_error_network">无法连接到 AI 接口。</string>
+    <string name="overlay_ai_error_empty">模型返回了空回复。</string>
+    <string name="overlay_ai_error_malformed">AI 接口返回了意外的响应格式。</string>
+    <string name="overlay_ai_error_cancelled">请求已取消。</string>
 </resources>

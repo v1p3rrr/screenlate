@@ -573,11 +573,11 @@ class PopupNotes(
                 // Asked now, so it comes while the crop editor is open; the wait counts from when the note is ready.
                 val sentence = context.sentence?.text
                 if (FieldTemplate.SENTENCE_TRANSLATION in used && sentence != null) {
-                    val cached = translationSession.chosenService?.let { translationSession.getTranslation(sentence) }
+                    val cached = translationSession.getTranslation(sentence)
                     translated = if (cached != null) {
                         CompletableDeferred(cached)
                     } else {
-                        async { translation.forNote(sentence, noteLanguage, translationSession.chosenService) }
+                        async { translation.translateForAnki(sentence, noteLanguage, translationSession) }
                     }
                 }
                 suspend fun readClipboard(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
@@ -805,7 +805,7 @@ class PopupNotes(
                             }
                             ankiMediaImported = true
                         }
-                        translated?.let { withTimeoutOrNull(SentenceTranslation.NOTE_WAIT_MS) { it.await() } }
+                        translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
                             ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                         screenshot = screenshotTask?.await()
                         clip = clipTask?.await()
@@ -828,7 +828,7 @@ class PopupNotes(
                                     runCatchingNonCancel { furiganaTask?.await() }.getOrNull()?.putInto(copy, checkAlternate)
                                 }
                                 if (needsTranslation) {
-                                    translated?.let { withTimeoutOrNull(SentenceTranslation.NOTE_WAIT_MS) { it.await() } }
+                                    translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
                                         ?.let { copy[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                                 }
                             }

@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Audio pelafalan tidak dapat dilampirkan.</string>
     <string name="anki_note_write_delayed">AnkiDroid belum mengonfirmasi penyimpanan. Prosesnya mungkin masih berlanjut.</string>
     <string name="anki_note_write_confirmed">AnkiDroid mengonfirmasi kartu telah disimpan.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Jelaskan kata dalam konteks</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Uraian kalimat</string>
+    <string name="overlay_ai_regenerate">Buat ulang</string>
+    <string name="overlay_ai_loading">Memproses…</string>
+    <string name="overlay_ai_cancel">Batal</string>
+    <string name="overlay_ai_cancel_note">Membatalkan menghentikan penantian; penyedia mungkin tetap menagih permintaan yang sudah dikirim.</string>
+    <string name="overlay_ai_truncated">Respons terpotong (batas token tercapai).</string>
+    <string name="overlay_ai_expand">Perluas</string>
+    <string name="overlay_ai_collapse">Ciutkan</string>
+    <string name="overlay_ai_error_offline">Mode luring aktif.</string>
+    <string name="overlay_ai_error_not_configured">Tidak ada profil koneksi AI yang diatur.</string>
+    <string name="overlay_ai_error_local_network">Alamat ini memerlukan izin jaringan lokal.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL dasar tidak valid.</string>
+    <string name="overlay_ai_error_auth">Autentikasi gagal (%1$d). Periksa kunci API.</string>
+    <string name="overlay_ai_error_not_found">Titik akhir atau model tidak ditemukan (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Batas permintaan terlampaui (%1$d).</string>
+    <string name="overlay_ai_error_server">Kesalahan server AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Titik akhir AI mengembalikan kesalahan %1$d.</string>
+    <string name="overlay_ai_error_tls">Verifikasi sertifikat TLS gagal.</string>
+    <string name="overlay_ai_error_timeout">Waktu permintaan habis.</string>
+    <string name="overlay_ai_error_network">Titik akhir AI tidak terjangkau.</string>
+    <string name="overlay_ai_error_empty">Model mengembalikan balasan kosong.</string>
+    <string name="overlay_ai_error_malformed">Format respons tidak terduga dari titik akhir AI.</string>
+    <string name="overlay_ai_error_cancelled">Permintaan dibatalkan.</string>
 </resources>

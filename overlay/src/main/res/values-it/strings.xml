@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Impossibile allegare l’audio della pronuncia.</string>
     <string name="anki_note_write_delayed">AnkiDroid non ha ancora confermato il salvataggio. Potrebbe completarsi più tardi.</string>
     <string name="anki_note_write_confirmed">AnkiDroid ha confermato il salvataggio della scheda.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">IA</string>
+    <string name="overlay_ai_button">IA</string>
+    <string name="overlay_ai_scenario_word_context">Spiega parola nel contesto</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Analisi della frase</string>
+    <string name="overlay_ai_regenerate">Rigenera</string>
+    <string name="overlay_ai_loading">Elaborazione…</string>
+    <string name="overlay_ai_cancel">Annulla</string>
+    <string name="overlay_ai_cancel_note">L’annullamento interrompe l’attesa; il fornitore può comunque addebitare una richiesta in corso.</string>
+    <string name="overlay_ai_truncated">Risposta troncata (limite di token raggiunto).</string>
+    <string name="overlay_ai_expand">Espandi</string>
+    <string name="overlay_ai_collapse">Comprimi</string>
+    <string name="overlay_ai_error_offline">La modalità offline è attiva.</string>
+    <string name="overlay_ai_error_not_configured">Nessun profilo IA configurato.</string>
+    <string name="overlay_ai_error_local_network">Per questo indirizzo è richiesto il permesso di rete locale.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL di base non valido.</string>
+    <string name="overlay_ai_error_auth">Autenticazione non riuscita (%1$d). Verifica la chiave API.</string>
+    <string name="overlay_ai_error_not_found">Endpoint o modello non trovato (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Limite di richieste superato (%1$d).</string>
+    <string name="overlay_ai_error_server">Errore del server IA (%1$d).</string>
+    <string name="overlay_ai_error_http">L’endpoint IA ha restituito errore %1$d.</string>
+    <string name="overlay_ai_error_tls">Verifica del certificato TLS non riuscita.</string>
+    <string name="overlay_ai_error_timeout">Tempo di attesa scaduto.</string>
+    <string name="overlay_ai_error_network">Endpoint IA non raggiungibile.</string>
+    <string name="overlay_ai_error_empty">Il modello ha restituito una risposta vuota.</string>
+    <string name="overlay_ai_error_malformed">Formato di risposta imprevisto dall’endpoint IA.</string>
+    <string name="overlay_ai_error_cancelled">Richiesta annullata.</string>
 </resources>

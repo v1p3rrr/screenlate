@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">تلفظ کی آڈیو منسلک نہیں ہو سکی۔</string>
     <string name="anki_note_write_delayed">AnkiDroid نے ابھی محفوظ ہونے کی تصدیق نہیں کی۔ یہ عمل بعد میں مکمل ہو سکتا ہے۔</string>
     <string name="anki_note_write_confirmed">AnkiDroid نے کارڈ محفوظ ہونے کی تصدیق کر دی۔</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">سیاق میں لفظ کی وضاحت</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">جملے کا تجزیہ</string>
+    <string name="overlay_ai_regenerate">دوبارہ بنائیں</string>
+    <string name="overlay_ai_loading">جاری ہے…</string>
+    <string name="overlay_ai_cancel">منسوخ کریں</string>
+    <string name="overlay_ai_cancel_note">منسوخ کرنے سے انتظار رک جاتا ہے؛ فراہم کنندہ بھیجی گئی درخواست کا چارج پھر بھی لے سکتا ہے۔</string>
+    <string name="overlay_ai_truncated">جواب ادھورا رہ گیا (ٹوکن کی حد پوری ہو گئی)۔</string>
+    <string name="overlay_ai_expand">پھیلائیں</string>
+    <string name="overlay_ai_collapse">سمیٹیں</string>
+    <string name="overlay_ai_error_offline">آف لائن موڈ آن ہے۔</string>
+    <string name="overlay_ai_error_not_configured">کوئی AI کنکشن پروفائل ترتیب نہیں دیا گیا۔</string>
+    <string name="overlay_ai_error_local_network">اس پتے کے لیے مقامی نیٹ ورک کی اجازت درکار ہے۔</string>
+    <string name="overlay_ai_error_invalid_endpoint">غلط بنیادی URL۔</string>
+    <string name="overlay_ai_error_auth">توثیق ناکام (%1$d)۔ API کلید چیک کریں۔</string>
+    <string name="overlay_ai_error_not_found">اینڈ پوائنٹ یا ماڈل نہیں ملا (%1$d)۔</string>
+    <string name="overlay_ai_error_rate_limited">درخواستوں کی حد مکمل ہو گئی (%1$d)۔</string>
+    <string name="overlay_ai_error_server">AI سرور خرابی (%1$d)۔</string>
+    <string name="overlay_ai_error_http">AI اینڈ پوائنٹ نے خرابی %1$d واپس کی۔</string>
+    <string name="overlay_ai_error_tls">TLS سرٹیفکیٹ کی تصدیق ناکام۔</string>
+    <string name="overlay_ai_error_timeout">درخواست کا وقت ختم ہو گیا۔</string>
+    <string name="overlay_ai_error_network">AI اینڈ پوائنٹ تک رسائی ممکن نہیں۔</string>
+    <string name="overlay_ai_error_empty">ماڈل نے خالی جواب دیا۔</string>
+    <string name="overlay_ai_error_malformed">AI اینڈ پوائنٹ سے غیر متوقع جواب فارمیٹ۔</string>
+    <string name="overlay_ai_error_cancelled">درخواست منسوخ ہو گئی۔</string>
 </resources>

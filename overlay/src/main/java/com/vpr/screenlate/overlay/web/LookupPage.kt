@@ -84,6 +84,9 @@ class LookupPage(
         /** A service was chosen from the translation menu. */
         fun onSelectTranslationService(request: Int, serviceId: String) {}
 
+        /** The regenerate button inside an AI translation result was tapped. */
+        fun onRegenerateTranslation(request: Int) {}
+
         /** A dictionary header was tapped to collapse or expand its definitions. */
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) {}
     }
@@ -532,6 +535,10 @@ class LookupPage(
         @JavascriptInterface
         fun onSelectTranslationService(request: Int, serviceId: String) =
             post { callbacks.onSelectTranslationService(request, serviceId) }
+
+        @JavascriptInterface
+        fun onRegenerateTranslation(request: Int) =
+            post { callbacks.onRegenerateTranslation(request) }
 
         @JavascriptInterface
         fun onCopy(text: String) = post { callbacks.onCopy(text) }

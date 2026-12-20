@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Nie udało się dołączyć nagrania wymowy.</string>
     <string name="anki_note_write_delayed">AnkiDroid jeszcze nie potwierdził zapisu. Zapis może się zakończyć później.</string>
     <string name="anki_note_write_confirmed">AnkiDroid potwierdził zapis karty.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Wyjaśnij słowo w kontekście</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Rozbiór zdania</string>
+    <string name="overlay_ai_regenerate">Wygeneruj ponownie</string>
+    <string name="overlay_ai_loading">Przetwarzanie…</string>
+    <string name="overlay_ai_cancel">Anuluj</string>
+    <string name="overlay_ai_cancel_note">Anulowanie przerywa oczekiwanie; dostawca może nadal naliczyć opłatę za wysłane żądanie.</string>
+    <string name="overlay_ai_truncated">Odpowiedź skrócona (osiągnięto limit tokenów).</string>
+    <string name="overlay_ai_expand">Rozwiń</string>
+    <string name="overlay_ai_collapse">Zwiń</string>
+    <string name="overlay_ai_error_offline">Tryb offline jest włączony.</string>
+    <string name="overlay_ai_error_not_configured">Nie skonfigurowano profilu połączenia AI.</string>
+    <string name="overlay_ai_error_local_network">Ten adres wymaga uprawnienia sieci lokalnej.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Nieprawidłowy bazowy URL.</string>
+    <string name="overlay_ai_error_auth">Błąd uwierzytelniania (%1$d). Sprawdź klucz API.</string>
+    <string name="overlay_ai_error_not_found">Nie znaleziono punktu końcowego ani modelu (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Przekroczono limit żądań (%1$d).</string>
+    <string name="overlay_ai_error_server">Błąd serwera AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Punkt końcowy AI zwrócił błąd %1$d.</string>
+    <string name="overlay_ai_error_tls">Weryfikacja certyfikatu TLS nie powiodła się.</string>
+    <string name="overlay_ai_error_timeout">Przekroczono limit czasu żądania.</string>
+    <string name="overlay_ai_error_network">Punkt końcowy AI jest nieosiągalny.</string>
+    <string name="overlay_ai_error_empty">Model zwrócił pustą odpowiedź.</string>
+    <string name="overlay_ai_error_malformed">Nieoczekiwany format odpowiedzi punktu końcowego AI.</string>
+    <string name="overlay_ai_error_cancelled">Żądanie anulowane.</string>
 </resources>

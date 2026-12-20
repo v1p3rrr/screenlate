@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Не вдалося прикріпити запис вимови.</string>
     <string name="anki_note_write_delayed">AnkiDroid ще не підтвердив збереження. Воно може завершитися пізніше.</string>
     <string name="anki_note_write_confirmed">AnkiDroid підтвердив збереження картки.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">ШІ</string>
+    <string name="overlay_ai_button">ШІ</string>
+    <string name="overlay_ai_scenario_word_context">Пояснити слово в контексті</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Розбір речення</string>
+    <string name="overlay_ai_regenerate">Повторити</string>
+    <string name="overlay_ai_loading">Обробка…</string>
+    <string name="overlay_ai_cancel">Скасувати</string>
+    <string name="overlay_ai_cancel_note">Скасування припиняє очікування; постачальник усе одно може списати оплату за надісланий запит.</string>
+    <string name="overlay_ai_truncated">Відповідь обрізано (досягнуто ліміту токенів).</string>
+    <string name="overlay_ai_expand">Розгорнути</string>
+    <string name="overlay_ai_collapse">Згорнути</string>
+    <string name="overlay_ai_error_offline">Увімкнено офлайн-режим.</string>
+    <string name="overlay_ai_error_not_configured">Профіль підключення ШІ не налаштовано.</string>
+    <string name="overlay_ai_error_local_network">Для цієї адреси потрібен дозвіл локальної мережі.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Некоректний базовий URL.</string>
+    <string name="overlay_ai_error_auth">Помилка автентифікації (%1$d). Перевірте API-ключ.</string>
+    <string name="overlay_ai_error_not_found">Адресу або модель не знайдено (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Перевищено ліміт запитів (%1$d).</string>
+    <string name="overlay_ai_error_server">Помилка сервера ШІ (%1$d).</string>
+    <string name="overlay_ai_error_http">Сервер ШІ повернув помилку %1$d.</string>
+    <string name="overlay_ai_error_tls">Помилка перевірки сертифіката TLS.</string>
+    <string name="overlay_ai_error_timeout">Час очікування запиту вичерпано.</string>
+    <string name="overlay_ai_error_network">Сервер ШІ недоступний.</string>
+    <string name="overlay_ai_error_empty">Модель повернула порожню відповідь.</string>
+    <string name="overlay_ai_error_malformed">Неочікуваний формат відповіді сервера ШІ.</string>
+    <string name="overlay_ai_error_cancelled">Запит скасовано.</string>
 </resources>

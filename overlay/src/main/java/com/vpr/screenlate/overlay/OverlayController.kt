@@ -134,6 +134,7 @@ import com.vpr.screenlate.overlay.ui.TextSelectionOverlay
 import com.vpr.screenlate.overlay.ui.WindowMetricsCompat
 import com.vpr.screenlate.overlay.web.LookupPage
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
+import com.vpr.screenlate.overlay.translate.TranslationChoice
 import com.vpr.screenlate.overlay.web.PageState
 import com.vpr.screenlate.overlay.web.PageTheme
 import com.vpr.screenlate.overlay.web.noResultsText
@@ -2606,19 +2607,27 @@ class OverlayController(
         override fun media(dictionary: String, path: String): ByteArray? =
             runBlocking { lookup.media(dictionary, path, language) }
 
-        private fun translateSentence(request: Int, serviceChoice: TranslationService?) {
+        private fun translateSentence(
+            request: Int,
+            serviceChoice: TranslationChoice?,
+            forceRefresh: Boolean = false,
+        ) {
             val sentence = shownSentence()?.text
             scope.launch {
                 ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.TRANSLATE)
                 try {
-                    val result = translation.forPopup(service, sentence, language, serviceChoice)
+                    val result = translation.translateForPopup(
+                        context = service,
+                        sentence = sentence,
+                        language = language,
+                        explicitChoice = serviceChoice,
+                        forceRefresh = forceRefresh,
+                    )
                     val text = (result["text"] as? JsonPrimitive)?.contentOrNull
                     if (text != null && sentence != null) {
-                        if (serviceChoice != null) {
-                            popupNotes.translationSession.setTranslation(sentence, text)
-                        } else {
-                            popupNotes.translationSession.clear()
-                        }
+                        // Store every visible popup translation (standard or AI, auto or manual)
+                        // so Anki Add always reuses it with zero extra network calls.
+                        popupNotes.translationSession.setTranslation(sentence, text)
                     }
                     popup.page.showTranslation(request, result)
                 } finally {
@@ -2632,30 +2641,51 @@ class OverlayController(
         }
 
         override fun onTranslationMenu(request: Int) {
-            val items = buildList {
-                add(
-                    LookupPage.TranslationMenuItem(
-                        "auto",
-                        service.getString(R.string.translation_service_auto),
-                        service.getString(R.string.translation_service_auto_detail),
-                    ),
-                )
-                for (service in TranslationService.entries) {
-                    add(LookupPage.TranslationMenuItem(service.name.lowercase(), service.label))
+            scope.launch {
+                val aiAvailable = translation.isAiAvailable()
+                val aiDetail = if (aiAvailable) translation.aiMenuDetail() else null
+                val items = buildList {
+                    add(
+                        LookupPage.TranslationMenuItem(
+                            "auto",
+                            service.getString(R.string.translation_service_auto),
+                            service.getString(R.string.translation_service_auto_detail),
+                        ),
+                    )
+                    if (aiAvailable) {
+                        add(
+                            LookupPage.TranslationMenuItem(
+                                "ai",
+                                service.getString(R.string.translation_service_ai),
+                                aiDetail,
+                            ),
+                        )
+                    }
+                    for (svc in TranslationService.entries) {
+                        add(LookupPage.TranslationMenuItem(svc.name.lowercase(), svc.label))
+                    }
                 }
+                popup.page.showTranslationMenu(request, items)
             }
-            popup.page.showTranslationMenu(request, items)
         }
 
         override fun onSelectTranslationService(request: Int, serviceId: String) {
-            val serviceChoice = TranslationService.entries.firstOrNull {
-                it.name.equals(serviceId, ignoreCase = true)
+            val choice: TranslationChoice? = when {
+                serviceId.equals("auto", ignoreCase = true) -> null
+                serviceId.equals("ai", ignoreCase = true) -> TranslationChoice.Ai
+                else -> TranslationService.entries.firstOrNull {
+                    it.name.equals(serviceId, ignoreCase = true)
+                }?.let { TranslationChoice.Standard(it) }
             }
-            popupNotes.translationSession.chosenService = serviceChoice
-            if (serviceChoice == null) {
+            popupNotes.translationSession.chosenService = choice
+            if (choice == null) {
                 popupNotes.translationSession.clear()
             }
-            translateSentence(request, serviceChoice)
+            translateSentence(request, choice)
+        }
+
+        override fun onRegenerateTranslation(request: Int) {
+            translateSentence(request, TranslationChoice.Ai, forceRefresh = true)
         }
 
         override fun onToggleDictionary(dictionary: String, collapsed: Boolean) {

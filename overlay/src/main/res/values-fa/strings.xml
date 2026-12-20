@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">پیوست کردن صدای تلفظ ممکن نبود.</string>
     <string name="anki_note_write_delayed">AnkiDroid هنوز ذخیره را تأیید نکرده است. ممکن است بعداً کامل شود.</string>
     <string name="anki_note_write_confirmed">AnkiDroid ذخیرهٔ کارت را تأیید کرد.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">هوش مصنوعی</string>
+    <string name="overlay_ai_button">هوش مصنوعی</string>
+    <string name="overlay_ai_scenario_word_context">توضیح واژه در بافت</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">تحلیل جمله</string>
+    <string name="overlay_ai_regenerate">تولید مجدد</string>
+    <string name="overlay_ai_loading">در حال پردازش…</string>
+    <string name="overlay_ai_cancel">لغو</string>
+    <string name="overlay_ai_cancel_note">لغو فقط انتظار را متوقف می‌کند؛ ارائه‌دهنده ممکن است هزینه درخواست ارسال‌شده را همچنان محاسبه کند.</string>
+    <string name="overlay_ai_truncated">پاسخ بریده شد (به سقف توکن رسید).</string>
+    <string name="overlay_ai_expand">گستردن</string>
+    <string name="overlay_ai_collapse">بستن</string>
+    <string name="overlay_ai_error_offline">حالت آفلاین روشن است.</string>
+    <string name="overlay_ai_error_not_configured">هیچ نمایه هوش مصنوعی پیکربندی نشده است.</string>
+    <string name="overlay_ai_error_local_network">این نشانی به مجوز شبکه محلی نیاز دارد.</string>
+    <string name="overlay_ai_error_invalid_endpoint">نشانی پایه نامعتبر است.</string>
+    <string name="overlay_ai_error_auth">احراز هویت ناموفق بود (%1$d). کلید API را بررسی کنید.</string>
+    <string name="overlay_ai_error_not_found">نقطه پایانی یا مدل پیدا نشد (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">محدودیت تعداد درخواست رد شد (%1$d).</string>
+    <string name="overlay_ai_error_server">خطای سرور هوش مصنوعی (%1$d).</string>
+    <string name="overlay_ai_error_http">نقطه پایانی هوش مصنوعی خطای %1$d برگرداند.</string>
+    <string name="overlay_ai_error_tls">تأیید گواهی TLS ناموفق بود.</string>
+    <string name="overlay_ai_error_timeout">مهلت درخواست به پایان رسید.</string>
+    <string name="overlay_ai_error_network">نقطه پایانی هوش مصنوعی در دسترس نیست.</string>
+    <string name="overlay_ai_error_empty">مدل پاسخ خالی برگرداند.</string>
+    <string name="overlay_ai_error_malformed">قالب پاسخ غیرمنتظره از نقطه پایانی هوش مصنوعی.</string>
+    <string name="overlay_ai_error_cancelled">درخواست لغو شد.</string>
 </resources>

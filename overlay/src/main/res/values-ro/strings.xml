@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Fișierul audio cu pronunția nu a putut fi atașat.</string>
     <string name="anki_note_write_delayed">AnkiDroid nu a confirmat încă salvarea. Aceasta se poate finaliza mai târziu.</string>
     <string name="anki_note_write_confirmed">AnkiDroid a confirmat salvarea cardului.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Explică cuvântul în context</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Analiza propoziției</string>
+    <string name="overlay_ai_regenerate">Regenerează</string>
+    <string name="overlay_ai_loading">Se procesează…</string>
+    <string name="overlay_ai_cancel">Anulează</string>
+    <string name="overlay_ai_cancel_note">Anularea oprește așteptarea; furnizorul poate taxa totuși o cerere deja trimisă.</string>
+    <string name="overlay_ai_truncated">Răspuns trunchiat (limită de tokeni atinsă).</string>
+    <string name="overlay_ai_expand">Extinde</string>
+    <string name="overlay_ai_collapse">Restrânge</string>
+    <string name="overlay_ai_error_offline">Modul offline este activ.</string>
+    <string name="overlay_ai_error_not_configured">Nu este configurat niciun profil AI.</string>
+    <string name="overlay_ai_error_local_network">Această adresă necesită permisiunea de rețea locală.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL de bază invalid.</string>
+    <string name="overlay_ai_error_auth">Autentificare eșuată (%1$d). Verifică cheia API.</string>
+    <string name="overlay_ai_error_not_found">Endpointul sau modelul nu a fost găsit (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Limită de cereri depășită (%1$d).</string>
+    <string name="overlay_ai_error_server">Eroare de server AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Endpointul AI a returnat eroarea %1$d.</string>
+    <string name="overlay_ai_error_tls">Verificarea certificatului TLS a eșuat.</string>
+    <string name="overlay_ai_error_timeout">Cererea a expirat.</string>
+    <string name="overlay_ai_error_network">Endpointul AI nu poate fi contactat.</string>
+    <string name="overlay_ai_error_empty">Modelul a returnat un răspuns gol.</string>
+    <string name="overlay_ai_error_malformed">Format de răspuns neașteptat de la endpointul AI.</string>
+    <string name="overlay_ai_error_cancelled">Cerere anulată.</string>
 </resources>

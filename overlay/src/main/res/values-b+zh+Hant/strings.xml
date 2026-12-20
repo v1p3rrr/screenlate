@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">無法附加發音音訊。</string>
     <string name="anki_note_write_delayed">AnkiDroid 尚未確認儲存，操作可能稍後完成。</string>
     <string name="anki_note_write_confirmed">AnkiDroid 已確認卡片已儲存。</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">依語境說明單字</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">句子拆解</string>
+    <string name="overlay_ai_regenerate">重新產生</string>
+    <string name="overlay_ai_loading">產生中…</string>
+    <string name="overlay_ai_cancel">取消</string>
+    <string name="overlay_ai_cancel_note">取消會停止等待；已送出的請求仍可能由供應商計費。</string>
+    <string name="overlay_ai_truncated">回覆已截斷（達到 Token 上限）。</string>
+    <string name="overlay_ai_expand">展開</string>
+    <string name="overlay_ai_collapse">收合</string>
+    <string name="overlay_ai_error_offline">離線模式已開啟。</string>
+    <string name="overlay_ai_error_not_configured">尚未設定 AI 連線設定檔。</string>
+    <string name="overlay_ai_error_local_network">此位址需要區域網路權限。</string>
+    <string name="overlay_ai_error_invalid_endpoint">基礎位址無效。</string>
+    <string name="overlay_ai_error_auth">驗證失敗（%1$d）。請檢查 API 金鑰。</string>
+    <string name="overlay_ai_error_not_found">找不到端點或模型（%1$d）。</string>
+    <string name="overlay_ai_error_rate_limited">已超過請求頻率上限（%1$d）。</string>
+    <string name="overlay_ai_error_server">AI 伺服器錯誤（%1$d）。</string>
+    <string name="overlay_ai_error_http">AI 端點回傳錯誤 %1$d。</string>
+    <string name="overlay_ai_error_tls">TLS 憑證驗證失敗。</string>
+    <string name="overlay_ai_error_timeout">請求逾時。</string>
+    <string name="overlay_ai_error_network">無法連線至 AI 端點。</string>
+    <string name="overlay_ai_error_empty">模型回傳了空白回覆。</string>
+    <string name="overlay_ai_error_malformed">AI 端點回傳了未預期的回應格式。</string>
+    <string name="overlay_ai_error_cancelled">請求已取消。</string>
 </resources>

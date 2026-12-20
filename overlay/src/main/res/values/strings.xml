@@ -273,4 +273,32 @@
     <string name="anki_pronunciation_transfer_failed">Couldn’t attach the pronunciation audio.</string>
     <string name="anki_note_write_delayed">AnkiDroid hasn’t confirmed the save yet. It may still finish.</string>
     <string name="anki_note_write_confirmed">AnkiDroid confirmed the card was saved.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Explain word in context</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Sentence breakdown</string>
+    <string name="overlay_ai_regenerate">Regenerate</string>
+    <string name="overlay_ai_loading">Thinking…</string>
+    <string name="overlay_ai_cancel">Cancel</string>
+    <string name="overlay_ai_cancel_note">Cancelling stops waiting; the provider may still bill an in-flight request.</string>
+    <string name="overlay_ai_truncated">Response truncated (token limit reached).</string>
+    <string name="overlay_ai_expand">Expand</string>
+    <string name="overlay_ai_collapse">Collapse</string>
+    <string name="overlay_ai_error_offline">Offline mode is on.</string>
+    <string name="overlay_ai_error_not_configured">No AI connection profile is configured.</string>
+    <string name="overlay_ai_error_local_network">Local network permission is required for this address.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Invalid base URL.</string>
+    <string name="overlay_ai_error_auth">Authentication failed (%1$d). Check the API key.</string>
+    <string name="overlay_ai_error_not_found">Endpoint or model not found (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Rate limit exceeded (%1$d).</string>
+    <string name="overlay_ai_error_server">AI server error (%1$d).</string>
+    <string name="overlay_ai_error_http">AI endpoint returned error %1$d.</string>
+    <string name="overlay_ai_error_tls">TLS certificate verification failed.</string>
+    <string name="overlay_ai_error_timeout">The request timed out.</string>
+    <string name="overlay_ai_error_network">AI endpoint unreachable.</string>
+    <string name="overlay_ai_error_empty">The model returned an empty reply.</string>
+    <string name="overlay_ai_error_malformed">Unexpected response format from the AI endpoint.</string>
+    <string name="overlay_ai_error_cancelled">Request cancelled.</string>
 </resources>

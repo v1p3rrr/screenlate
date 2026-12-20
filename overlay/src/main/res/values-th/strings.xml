@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">แนบเสียงอ่านไม่ได้</string>
     <string name="anki_note_write_delayed">AnkiDroid ยังไม่ยืนยันการบันทึก การบันทึกอาจเสร็จภายหลัง</string>
     <string name="anki_note_write_confirmed">AnkiDroid ยืนยันว่าบันทึกการ์ดแล้ว</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">อธิบายคำตามบริบท</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">แยกโครงสร้างประโยค</string>
+    <string name="overlay_ai_regenerate">สร้างใหม่</string>
+    <string name="overlay_ai_loading">กำลังประมวลผล…</string>
+    <string name="overlay_ai_cancel">ยกเลิก</string>
+    <string name="overlay_ai_cancel_note">การยกเลิกจะหยุดการรอ แต่ผู้ให้บริการอาจยังคิดค่าใช้จ่ายสำหรับคำขอที่ส่งไปแล้ว</string>
+    <string name="overlay_ai_truncated">คำตอบถูกตัดทอน (ถึงขีดจำกัดโทเค็น)</string>
+    <string name="overlay_ai_expand">ขยาย</string>
+    <string name="overlay_ai_collapse">ย่อ</string>
+    <string name="overlay_ai_error_offline">โหมดออฟไลน์เปิดอยู่</string>
+    <string name="overlay_ai_error_not_configured">ยังไม่ได้ตั้งค่าโปรไฟล์การเชื่อมต่อ AI</string>
+    <string name="overlay_ai_error_local_network">ที่อยู่นี้ต้องได้รับสิทธิ์เครือข่ายท้องถิ่น</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL หลักไม่ถูกต้อง</string>
+    <string name="overlay_ai_error_auth">การยืนยันตัวตนล้มเหลว (%1$d) โปรดตรวจสอบคีย์ API</string>
+    <string name="overlay_ai_error_not_found">ไม่พบปลายทางหรือโมเดล (%1$d)</string>
+    <string name="overlay_ai_error_rate_limited">เกินขีดจำกัดคำขอ (%1$d)</string>
+    <string name="overlay_ai_error_server">ข้อผิดพลาดเซิร์ฟเวอร์ AI (%1$d)</string>
+    <string name="overlay_ai_error_http">ปลายทาง AI ส่งคืนข้อผิดพลาด %1$d</string>
+    <string name="overlay_ai_error_tls">การตรวจสอบใบรับรอง TLS ล้มเหลว</string>
+    <string name="overlay_ai_error_timeout">คำขอหมดเวลา</string>
+    <string name="overlay_ai_error_network">ไม่สามารถเชื่อมต่อปลายทาง AI ได้</string>
+    <string name="overlay_ai_error_empty">โมเดลส่งคืนคำตอบว่างเปล่า</string>
+    <string name="overlay_ai_error_malformed">รูปแบบการตอบกลับไม่คาดคิดจากปลายทาง AI</string>
+    <string name="overlay_ai_error_cancelled">ยกเลิกคำขอแล้ว</string>
 </resources>

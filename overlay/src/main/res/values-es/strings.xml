@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">No se pudo adjuntar el audio de pronunciación.</string>
     <string name="anki_note_write_delayed">AnkiDroid aún no ha confirmado el guardado. Puede completarse más tarde.</string>
     <string name="anki_note_write_confirmed">AnkiDroid confirmó que se guardó la tarjeta.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">IA</string>
+    <string name="overlay_ai_button">IA</string>
+    <string name="overlay_ai_scenario_word_context">Explicar palabra en contexto</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Desglose de frase</string>
+    <string name="overlay_ai_regenerate">Regenerar</string>
+    <string name="overlay_ai_loading">Procesando…</string>
+    <string name="overlay_ai_cancel">Cancelar</string>
+    <string name="overlay_ai_cancel_note">Cancelar detiene la espera; el proveedor puede cobrar una solicitud ya enviada.</string>
+    <string name="overlay_ai_truncated">Respuesta truncada (límite de tokens alcanzado).</string>
+    <string name="overlay_ai_expand">Expandir</string>
+    <string name="overlay_ai_collapse">Contraer</string>
+    <string name="overlay_ai_error_offline">El modo sin conexión está activado.</string>
+    <string name="overlay_ai_error_not_configured">No hay ningún perfil de IA configurado.</string>
+    <string name="overlay_ai_error_local_network">Se requiere permiso de red local para esta dirección.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL base no válida.</string>
+    <string name="overlay_ai_error_auth">Error de autenticación (%1$d). Comprueba la clave API.</string>
+    <string name="overlay_ai_error_not_found">Punto de conexión o modelo no encontrado (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Límite de solicitudes superado (%1$d).</string>
+    <string name="overlay_ai_error_server">Error del servidor de IA (%1$d).</string>
+    <string name="overlay_ai_error_http">El servidor de IA devolvió el error %1$d.</string>
+    <string name="overlay_ai_error_tls">Error al verificar el certificado TLS.</string>
+    <string name="overlay_ai_error_timeout">Se agotó el tiempo de espera.</string>
+    <string name="overlay_ai_error_network">No se pudo conectar con el servidor de IA.</string>
+    <string name="overlay_ai_error_empty">El modelo devolvió una respuesta vacía.</string>
+    <string name="overlay_ai_error_malformed">Formato de respuesta inesperado del servidor de IA.</string>
+    <string name="overlay_ai_error_cancelled">Solicitud cancelada.</string>
 </resources>

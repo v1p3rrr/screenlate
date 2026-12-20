@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Impossible de joindre l’audio de prononciation.</string>
     <string name="anki_note_write_delayed">AnkiDroid n’a pas encore confirmé l’enregistrement. Il peut se terminer plus tard.</string>
     <string name="anki_note_write_confirmed">AnkiDroid a confirmé l’enregistrement de la carte.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">IA</string>
+    <string name="overlay_ai_button">IA</string>
+    <string name="overlay_ai_scenario_word_context">Expliquer le mot en contexte</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Analyse de la phrase</string>
+    <string name="overlay_ai_regenerate">Régénérer</string>
+    <string name="overlay_ai_loading">Traitement…</string>
+    <string name="overlay_ai_cancel">Annuler</string>
+    <string name="overlay_ai_cancel_note">L’annulation arrête l’attente ; le fournisseur peut tout de même facturer une requête en cours.</string>
+    <string name="overlay_ai_truncated">Réponse tronquée (limite de jetons atteinte).</string>
+    <string name="overlay_ai_expand">Agrandir</string>
+    <string name="overlay_ai_collapse">Réduire</string>
+    <string name="overlay_ai_error_offline">Le mode hors ligne est activé.</string>
+    <string name="overlay_ai_error_not_configured">Aucun profil IA n’est configuré.</string>
+    <string name="overlay_ai_error_local_network">L’autorisation réseau local est requise pour cette adresse.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL de base invalide.</string>
+    <string name="overlay_ai_error_auth">Échec d’authentification (%1$d). Vérifiez la clé API.</string>
+    <string name="overlay_ai_error_not_found">Point d’accès ou modèle introuvable (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Limite de requêtes atteinte (%1$d).</string>
+    <string name="overlay_ai_error_server">Erreur du serveur IA (%1$d).</string>
+    <string name="overlay_ai_error_http">Le serveur IA a renvoyé l’erreur %1$d.</string>
+    <string name="overlay_ai_error_tls">Échec de vérification du certificat TLS.</string>
+    <string name="overlay_ai_error_timeout">La requête a expiré.</string>
+    <string name="overlay_ai_error_network">Serveur IA inaccessible.</string>
+    <string name="overlay_ai_error_empty">Le modèle a renvoyé une réponse vide.</string>
+    <string name="overlay_ai_error_malformed">Format de réponse inattendu du serveur IA.</string>
+    <string name="overlay_ai_error_cancelled">Requête annulée.</string>
 </resources>

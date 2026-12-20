@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">לא ניתן לצרף את שמע ההגייה.</string>
     <string name="anki_note_write_delayed">AnkiDroid עדיין לא אישר את השמירה. היא עשויה להסתיים בהמשך.</string>
     <string name="anki_note_write_confirmed">AnkiDroid אישר שהכרטיס נשמר.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">הסבר מילה בהקשר</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">פירוק משפט</string>
+    <string name="overlay_ai_regenerate">יצירה מחדש</string>
+    <string name="overlay_ai_loading">מעבד…</string>
+    <string name="overlay_ai_cancel">ביטול</string>
+    <string name="overlay_ai_cancel_note">הביטול מפסיק את ההמתנה; הספק עדיין עשוי לחייב על בקשה שכבר נשלחה.</string>
+    <string name="overlay_ai_truncated">התשובה נקטעה (הושגה מגבלת האסימונים).</string>
+    <string name="overlay_ai_expand">הרחבה</string>
+    <string name="overlay_ai_collapse">צמצום</string>
+    <string name="overlay_ai_error_offline">מצב לא מקוון פעיל.</string>
+    <string name="overlay_ai_error_not_configured">לא הוגדר פרופיל חיבור.</string>
+    <string name="overlay_ai_error_local_network">כתובת זו דורשת הרשאת רשת מקומית.</string>
+    <string name="overlay_ai_error_invalid_endpoint">כתובת בסיס לא תקינה.</string>
+    <string name="overlay_ai_error_auth">האימות נכשל (%1$d). יש לבדוק את מפתח ה-API.</string>
+    <string name="overlay_ai_error_not_found">הכתובת או המודל לא נמצאו (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">חריגה ממגבלת הבקשות (%1$d).</string>
+    <string name="overlay_ai_error_server">שגיאת שרת בינה מלאכותית (%1$d).</string>
+    <string name="overlay_ai_error_http">השרת החזיר שגיאה %1$d.</string>
+    <string name="overlay_ai_error_tls">אימות תעודת TLS נכשל.</string>
+    <string name="overlay_ai_error_timeout">תם הזמן הקצוב לבקשה.</string>
+    <string name="overlay_ai_error_network">לא ניתן להגיע לשרת הבינה המלאכותית.</string>
+    <string name="overlay_ai_error_empty">המודל החזיר תשובה ריקה.</string>
+    <string name="overlay_ai_error_malformed">פורמט תגובה בלתי צפוי מהשרת.</string>
+    <string name="overlay_ai_error_cancelled">הבקשה בוטלה.</string>
 </resources>

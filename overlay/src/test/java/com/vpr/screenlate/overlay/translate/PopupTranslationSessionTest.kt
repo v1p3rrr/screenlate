@@ -15,12 +15,15 @@ class PopupTranslationSessionTest {
     }
 
     @Test
-    fun `chosen service persists and updates`() {
-        session.chosenService = TranslationService.BING
-        assertThat(session.chosenService).isEqualTo(TranslationService.BING)
+    fun `chosen service persists and updates across standard and AI choices`() {
+        session.chosenService = TranslationChoice.Standard(TranslationService.BING)
+        assertThat(session.chosenService).isEqualTo(TranslationChoice.Standard(TranslationService.BING))
 
-        session.chosenService = TranslationService.GOOGLE
-        assertThat(session.chosenService).isEqualTo(TranslationService.GOOGLE)
+        session.chosenService = TranslationChoice.Ai
+        assertThat(session.chosenService).isEqualTo(TranslationChoice.Ai)
+
+        session.chosenService = TranslationChoice.Standard(TranslationService.GOOGLE)
+        assertThat(session.chosenService).isEqualTo(TranslationChoice.Standard(TranslationService.GOOGLE))
     }
 
     @Test
@@ -41,7 +44,7 @@ class PopupTranslationSessionTest {
 
     @Test
     fun `clear resets chosen service and clears all translations`() {
-        session.chosenService = TranslationService.EDGE
+        session.chosenService = TranslationChoice.Ai
         session.setTranslation("テスト", "Test")
 
         session.clear()

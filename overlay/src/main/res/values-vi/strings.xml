@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Không thể đính kèm âm thanh phát âm.</string>
     <string name="anki_note_write_delayed">AnkiDroid chưa xác nhận đã lưu. Quá trình này có thể hoàn tất sau.</string>
     <string name="anki_note_write_confirmed">AnkiDroid đã xác nhận lưu thẻ.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Giải thích từ trong ngữ cảnh</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Phân tích câu</string>
+    <string name="overlay_ai_regenerate">Tạo lại</string>
+    <string name="overlay_ai_loading">Đang xử lý…</string>
+    <string name="overlay_ai_cancel">Hủy</string>
+    <string name="overlay_ai_cancel_note">Hủy sẽ dừng chờ; nhà cung cấp vẫn có thể tính phí cho yêu cầu đang chạy.</string>
+    <string name="overlay_ai_truncated">Phản hồi bị cắt ngắn (đạt giới hạn token).</string>
+    <string name="overlay_ai_expand">Mở rộng</string>
+    <string name="overlay_ai_collapse">Thu gọn</string>
+    <string name="overlay_ai_error_offline">Chế độ ngoại tuyến đang bật.</string>
+    <string name="overlay_ai_error_not_configured">Chưa cấu hình hồ sơ kết nối AI.</string>
+    <string name="overlay_ai_error_local_network">Địa chỉ này cần quyền truy cập mạng cục bộ.</string>
+    <string name="overlay_ai_error_invalid_endpoint">URL cơ sở không hợp lệ.</string>
+    <string name="overlay_ai_error_auth">Xác thực thất bại (%1$d). Kiểm tra khóa API.</string>
+    <string name="overlay_ai_error_not_found">Không tìm thấy điểm cuối hoặc mô hình (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Vượt quá giới hạn yêu cầu (%1$d).</string>
+    <string name="overlay_ai_error_server">Lỗi máy chủ AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Điểm cuối AI trả về lỗi %1$d.</string>
+    <string name="overlay_ai_error_tls">Xác minh chứng chỉ TLS thất bại.</string>
+    <string name="overlay_ai_error_timeout">Yêu cầu đã hết thời gian chờ.</string>
+    <string name="overlay_ai_error_network">Không thể kết nối đến điểm cuối AI.</string>
+    <string name="overlay_ai_error_empty">Mô hình trả về câu trả lời trống.</string>
+    <string name="overlay_ai_error_malformed">Định dạng phản hồi không mong đợi từ điểm cuối AI.</string>
+    <string name="overlay_ai_error_cancelled">Đã hủy yêu cầu.</string>
 </resources>

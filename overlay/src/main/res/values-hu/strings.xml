@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Nem sikerült csatolni a kiejtést.</string>
     <string name="anki_note_write_delayed">Az AnkiDroid még nem igazolta a mentést. Az később befejeződhet.</string>
     <string name="anki_note_write_confirmed">Az AnkiDroid megerősítette a kártya mentését.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">MI</string>
+    <string name="overlay_ai_button">MI</string>
+    <string name="overlay_ai_scenario_word_context">Szó magyarázata szövegkörnyezetben</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Mondatelemzés</string>
+    <string name="overlay_ai_regenerate">Újragenerálás</string>
+    <string name="overlay_ai_loading">Feldolgozás…</string>
+    <string name="overlay_ai_cancel">Mégse</string>
+    <string name="overlay_ai_cancel_note">A megszakítás leállítja a várakozást; a szolgáltató az elküldött kérést ettől még kiszámlázhatja.</string>
+    <string name="overlay_ai_truncated">A válasz csonkolva lett (tokenkorlát elérve).</string>
+    <string name="overlay_ai_expand">Kibontás</string>
+    <string name="overlay_ai_collapse">Összecsukás</string>
+    <string name="overlay_ai_error_offline">Az offline mód be van kapcsolva.</string>
+    <string name="overlay_ai_error_not_configured">Nincs beállított MI-kapcsolati profil.</string>
+    <string name="overlay_ai_error_local_network">Ehhez a címhez helyi hálózati engedély szükséges.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Érvénytelen alap URL.</string>
+    <string name="overlay_ai_error_auth">Sikertelen hitelesítés (%1$d). Ellenőrizd az API-kulcsot.</string>
+    <string name="overlay_ai_error_not_found">A végpont vagy a modell nem található (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Kérési korlát túllépve (%1$d).</string>
+    <string name="overlay_ai_error_server">MI-szerverhiba (%1$d).</string>
+    <string name="overlay_ai_error_http">Az MI-végpont %1$d hibát adott vissza.</string>
+    <string name="overlay_ai_error_tls">A TLS-tanúsítvány ellenőrzése sikertelen.</string>
+    <string name="overlay_ai_error_timeout">A kérés időtúllépés miatt megszakadt.</string>
+    <string name="overlay_ai_error_network">Az MI-végpont nem érhető el.</string>
+    <string name="overlay_ai_error_empty">A modell üres választ adott.</string>
+    <string name="overlay_ai_error_malformed">Váratlan válaszformátum az MI-végponttól.</string>
+    <string name="overlay_ai_error_cancelled">Kérés megszakítva.</string>
 </resources>

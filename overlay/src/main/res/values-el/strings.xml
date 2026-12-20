@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Δεν ήταν δυνατή η επισύναψη του ήχου προφοράς.</string>
     <string name="anki_note_write_delayed">Το AnkiDroid δεν έχει ακόμη επιβεβαιώσει την αποθήκευση. Μπορεί να ολοκληρωθεί αργότερα.</string>
     <string name="anki_note_write_confirmed">Το AnkiDroid επιβεβαίωσε την αποθήκευση της κάρτας.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Εξήγηση λέξης στο πλαίσιο</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Ανάλυση πρότασης</string>
+    <string name="overlay_ai_regenerate">Επαναδημιουργία</string>
+    <string name="overlay_ai_loading">Επεξεργασία…</string>
+    <string name="overlay_ai_cancel">Ακύρωση</string>
+    <string name="overlay_ai_cancel_note">Η ακύρωση σταματά την αναμονή· ο πάροχος μπορεί να χρεώσει ένα ήδη απεσταλμένο αίτημα.</string>
+    <string name="overlay_ai_truncated">Η απάντηση περικόπηκε (επιτεύχθηκε το όριο διακριτικών).</string>
+    <string name="overlay_ai_expand">Ανάπτυξη</string>
+    <string name="overlay_ai_collapse">Σύμπτυξη</string>
+    <string name="overlay_ai_error_offline">Η λειτουργία εκτός σύνδεσης είναι ενεργή.</string>
+    <string name="overlay_ai_error_not_configured">Δεν έχει ρυθμιστεί προφίλ σύνδεσης AI.</string>
+    <string name="overlay_ai_error_local_network">Απαιτείται άδεια τοπικού δικτύου για αυτήν τη διεύθυνση.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Μη έγκυρο βασικό URL.</string>
+    <string name="overlay_ai_error_auth">Αποτυχία ελέγχου ταυτότητας (%1$d). Ελέγξτε το κλειδί API.</string>
+    <string name="overlay_ai_error_not_found">Το τελικό σημείο ή το μοντέλο δεν βρέθηκε (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Υπέρβαση ορίου αιτημάτων (%1$d).</string>
+    <string name="overlay_ai_error_server">Σφάλμα διακομιστή AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Το τελικό σημείο AI επέστρεψε σφάλμα %1$d.</string>
+    <string name="overlay_ai_error_tls">Αποτυχία επαλήθευσης πιστοποιητικού TLS.</string>
+    <string name="overlay_ai_error_timeout">Έληξε το χρονικό όριο του αιτήματος.</string>
+    <string name="overlay_ai_error_network">Το τελικό σημείο AI δεν είναι προσβάσιμο.</string>
+    <string name="overlay_ai_error_empty">Το μοντέλο επέστρεψε κενή απάντηση.</string>
+    <string name="overlay_ai_error_malformed">Μη αναμενόμενη μορφή απάντησης από το τελικό σημείο AI.</string>
+    <string name="overlay_ai_error_cancelled">Το αίτημα ακυρώθηκε.</string>
 </resources>

@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Telaffuz sesi eklenemedi.</string>
     <string name="anki_note_write_delayed">AnkiDroid kaydı henüz onaylamadı. İşlem daha sonra tamamlanabilir.</string>
     <string name="anki_note_write_confirmed">AnkiDroid kartın kaydedildiğini onayladı.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">YZ</string>
+    <string name="overlay_ai_button">YZ</string>
+    <string name="overlay_ai_scenario_word_context">Kelimeyi bağlamda açıkla</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Cümle çözümlemesi</string>
+    <string name="overlay_ai_regenerate">Yeniden oluştur</string>
+    <string name="overlay_ai_loading">İşleniyor…</string>
+    <string name="overlay_ai_cancel">İptal</string>
+    <string name="overlay_ai_cancel_note">İptal etmek beklemeyi durdurur; sağlayıcı gönderilmiş bir isteği yine de ücretlendirebilir.</string>
+    <string name="overlay_ai_truncated">Yanıt kesildi (jeton sınırına ulaşıldı).</string>
+    <string name="overlay_ai_expand">Genişlet</string>
+    <string name="overlay_ai_collapse">Daralt</string>
+    <string name="overlay_ai_error_offline">Çevrimdışı mod açık.</string>
+    <string name="overlay_ai_error_not_configured">Yapılandırılmış yapay zekâ profili yok.</string>
+    <string name="overlay_ai_error_local_network">Bu adres için yerel ağ izni gerekiyor.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Geçersiz temel URL.</string>
+    <string name="overlay_ai_error_auth">Kimlik doğrulama başarısız (%1$d). API anahtarını kontrol edin.</string>
+    <string name="overlay_ai_error_not_found">Uç nokta veya model bulunamadı (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">İstek sınırı aşıldı (%1$d).</string>
+    <string name="overlay_ai_error_server">Yapay zekâ sunucu hatası (%1$d).</string>
+    <string name="overlay_ai_error_http">Yapay zekâ uç noktası %1$d hatası döndürdü.</string>
+    <string name="overlay_ai_error_tls">TLS sertifika doğrulaması başarısız.</string>
+    <string name="overlay_ai_error_timeout">İstek zaman aşımına uğradı.</string>
+    <string name="overlay_ai_error_network">Yapay zekâ uç noktasına ulaşılamıyor.</string>
+    <string name="overlay_ai_error_empty">Model boş yanıt döndürdü.</string>
+    <string name="overlay_ai_error_malformed">Yapay zekâ uç noktasından beklenmeyen yanıt biçimi.</string>
+    <string name="overlay_ai_error_cancelled">İstek iptal edildi.</string>
 </resources>

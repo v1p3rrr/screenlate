@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">Zvuk výslovnosti se nepodařilo připojit.</string>
     <string name="anki_note_write_delayed">AnkiDroid zatím nepotvrdil uložení. Může se ještě dokončit.</string>
     <string name="anki_note_write_confirmed">AnkiDroid potvrdil uložení karty.</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">Vysvětlit slovo v kontextu</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">Rozbor věty</string>
+    <string name="overlay_ai_regenerate">Vygenerovat znovu</string>
+    <string name="overlay_ai_loading">Zpracování…</string>
+    <string name="overlay_ai_cancel">Zrušit</string>
+    <string name="overlay_ai_cancel_note">Zrušení ukončí čekání; poskytovatel může odeslaný požadavek přesto účtovat.</string>
+    <string name="overlay_ai_truncated">Odpověď zkrácena (dosažen limit tokenů).</string>
+    <string name="overlay_ai_expand">Rozbalit</string>
+    <string name="overlay_ai_collapse">Sbalit</string>
+    <string name="overlay_ai_error_offline">Režim offline je zapnutý.</string>
+    <string name="overlay_ai_error_not_configured">Není nastaven žádný profil připojení AI.</string>
+    <string name="overlay_ai_error_local_network">Tato adresa vyžaduje oprávnění k místní síti.</string>
+    <string name="overlay_ai_error_invalid_endpoint">Neplatná základní URL.</string>
+    <string name="overlay_ai_error_auth">Ověření selhalo (%1$d). Zkontrolujte klíč API.</string>
+    <string name="overlay_ai_error_not_found">Koncový bod nebo model nenalezen (%1$d).</string>
+    <string name="overlay_ai_error_rate_limited">Překročen limit požadavků (%1$d).</string>
+    <string name="overlay_ai_error_server">Chyba serveru AI (%1$d).</string>
+    <string name="overlay_ai_error_http">Koncový bod AI vrátil chybu %1$d.</string>
+    <string name="overlay_ai_error_tls">Ověření certifikátu TLS selhalo.</string>
+    <string name="overlay_ai_error_timeout">Vypršel časový limit požadavku.</string>
+    <string name="overlay_ai_error_network">Koncový bod AI je nedostupný.</string>
+    <string name="overlay_ai_error_empty">Model vrátil prázdnou odpověď.</string>
+    <string name="overlay_ai_error_malformed">Neočekávaný formát odpovědi z koncového bodu AI.</string>
+    <string name="overlay_ai_error_cancelled">Požadavek zrušen.</string>
 </resources>

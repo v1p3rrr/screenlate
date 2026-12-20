@@ -263,4 +263,32 @@
     <string name="anki_pronunciation_transfer_failed">発音音声を添付できませんでした。</string>
     <string name="anki_note_write_delayed">AnkiDroid から保存の確認がまだ届いていません。後で完了することがあります。</string>
     <string name="anki_note_write_confirmed">AnkiDroid がカードの保存を確認しました。</string>
+
+    <!-- AI translation and popup panel -->
+    <string name="translation_service_ai">AI</string>
+    <string name="overlay_ai_button">AI</string>
+    <string name="overlay_ai_scenario_word_context">文脈で単語を解説</string>
+    <string name="overlay_ai_scenario_sentence_breakdown">文の分解</string>
+    <string name="overlay_ai_regenerate">再生成</string>
+    <string name="overlay_ai_loading">生成中…</string>
+    <string name="overlay_ai_cancel">キャンセル</string>
+    <string name="overlay_ai_cancel_note">キャンセルすると待機を終了しますが、送信済みのリクエストは課金される場合があります。</string>
+    <string name="overlay_ai_truncated">トークン上限のため応答が途中で切れました。</string>
+    <string name="overlay_ai_expand">拡大</string>
+    <string name="overlay_ai_collapse">縮小</string>
+    <string name="overlay_ai_error_offline">オフラインモードがオンです。</string>
+    <string name="overlay_ai_error_not_configured">AI 接続プロファイルが設定されていません。</string>
+    <string name="overlay_ai_error_local_network">このアドレスにはローカルネットワーク権限が必要です。</string>
+    <string name="overlay_ai_error_invalid_endpoint">ベース URL が無効です。</string>
+    <string name="overlay_ai_error_auth">認証に失敗しました（%1$d）。API キーを確認してください。</string>
+    <string name="overlay_ai_error_not_found">エンドポイントまたはモデルが見つかりません（%1$d）。</string>
+    <string name="overlay_ai_error_rate_limited">リクエスト上限に達しました（%1$d）。</string>
+    <string name="overlay_ai_error_server">AI サーバーエラー（%1$d）。</string>
+    <string name="overlay_ai_error_http">AI エンドポイントがエラー %1$d を返しました。</string>
+    <string name="overlay_ai_error_tls">TLS 証明書の検証に失敗しました。</string>
+    <string name="overlay_ai_error_timeout">リクエストがタイムアウトしました。</string>
+    <string name="overlay_ai_error_network">AI エンドポイントに接続できません。</string>
+    <string name="overlay_ai_error_empty">モデルが空の応答を返しました。</string>
+    <string name="overlay_ai_error_malformed">AI エンドポイントの応答形式が不正です。</string>
+    <string name="overlay_ai_error_cancelled">リクエストをキャンセルしました。</string>
 </resources>
