@@ -231,7 +231,7 @@
     <string name="crop_clipboard">क्लिपबोर्ड</string>
     <string name="deferred_capture_button">कैप्चर करें</string>
     <string name="deferred_back_to_original">मूल स्क्रीनशॉट पर वापस जाएं</string>
-    <string name="anki_clipboard_no_image">क्लिपबोर्ड में कोई चित्र नहीं है।</string>
+    <string name="anki_clipboard_no_image">क्लिपबोर्ड में कोई चित्र नहीं है। पहले कोई चित्र कॉपी करें, फिर दोबारा कोशिश करें।</string>
     <string name="anki_clipboard_access_denied">क्लिपबोर्ड एक्सेस अस्वीकार कर दिया गया।</string>
     <string name="audio_editor_fine_tune">सीमाओं का सूक्ष्म समायोजन</string>
     <string name="audio_editor_nudge_step">चरण</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">तातारस्तान</string>
     <string name="flag_region_ru_ba">बश्कोर्तोस्तान</string>
     <string name="anki_image_picker_launch_failed">चित्र चुनने की विंडो नहीं खुल सकी।</string>
+    <string name="anki_image_unreadable">चित्र खोला नहीं जा सका।</string>
+    <string name="anki_image_search_failed">चित्र खोज नहीं खुल सकी।</string>
+    <string name="anki_image_transfer_failed">चुना गया चित्र संलग्न नहीं हो सका।</string>
 </resources>

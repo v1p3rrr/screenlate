@@ -231,7 +231,7 @@
     <string name="crop_clipboard">剪贴板</string>
     <string name="deferred_capture_button">截取</string>
     <string name="deferred_back_to_original">返回原始截图</string>
-    <string name="anki_clipboard_no_image">剪贴板中没有图片。</string>
+    <string name="anki_clipboard_no_image">剪贴板中没有图片。 请先复制一张图片，然后重试。</string>
     <string name="anki_clipboard_access_denied">无法访问剪贴板。</string>
     <string name="audio_editor_fine_tune">微调边界</string>
     <string name="audio_editor_nudge_step">步长</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">鞑靼斯坦</string>
     <string name="flag_region_ru_ba">巴什科尔托斯坦</string>
     <string name="anki_image_picker_launch_failed">无法打开图片选择器。</string>
+    <string name="anki_image_unreadable">无法打开图片。</string>
+    <string name="anki_image_search_failed">无法打开图片搜索。</string>
+    <string name="anki_image_transfer_failed">无法附加所选图片。</string>
 </resources>

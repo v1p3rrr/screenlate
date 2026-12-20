@@ -303,29 +303,44 @@ class OverlayController(
 
     private val floatingCaptureBar = FloatingCaptureBar(service, windowManager)
     private var deferredCaptureActive = false
+    private var galleryOverLookup = false
+    private var galleryRestoreJob: Job? = null
+    private val externalImageUiActive: Boolean get() = deferredCaptureActive || galleryOverLookup
 
     private val noteImageHost = object : NoteImageHost {
         override fun setDeferredCaptureActive(active: Boolean) {
             if (deferredCaptureActive == active) return
             deferredCaptureActive = active
             if (active) {
-                bubbleMenu.dismiss()
-                textSelection.dismiss()
                 layerView.clearAll()
                 bubbleView.showCenterDot = false
-                setBubbleVisible(false)
-                popup.setConcealedForDeferred(true)
+                concealLookupForImageSource()
             } else {
                 floatingCaptureBar.dismiss()
-                if (!popup.isAudioEditorActive) {
-                    popup.hide()
-                }
+                if (!popup.isAudioEditorActive) popup.hide()
                 popup.setConcealedForDeferred(false)
                 if (shouldShowBubble()) {
                     setBubbleVisible(!popup.isAudioEditorActive)
                 } else if (attached) {
                     detachOverlay(stopRecording = !settings.bubbleVisible)
                 }
+            }
+        }
+
+        private fun concealLookupForImageSource() {
+            bubbleMenu.dismiss()
+            textSelection.dismiss()
+            setBubbleVisible(false)
+            popup.setConcealedForDeferred(true)
+        }
+
+        private fun restoreLookupAfterGallery() {
+            if (!attached || shouldShowBubble()) {
+                popup.setConcealedForDeferred(false)
+                if (attached) setBubbleVisible(!popup.isAudioEditorActive)
+            } else {
+                detachOverlay(stopRecording = !settings.bubbleVisible)
+                popup.setConcealedForDeferred(false)
             }
         }
 
@@ -340,10 +355,13 @@ class OverlayController(
             val url = "https://$domain/search?q=${android.net.Uri.encode(word)}&tbm=isch$hl"
             runCatching {
                 service.startActivity(
-                    Intent(Intent.ACTION_VIEW, android.net.Uri.parse(url))
+                    Intent(Intent.ACTION_VIEW, url.toUri())
                         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
-            }.onFailure { Log.w(TAG, "Opening Google Images failed", it.redacted()) }
+            }.onFailure {
+                Log.w(TAG, "Opening Google Images failed", it.redacted())
+                Toast.makeText(service, R.string.anki_image_search_failed, Toast.LENGTH_SHORT).show()
+            }
         }
 
         override suspend fun awaitFloatingBarAction(word: String, hasOriginal: Boolean): FloatingCaptureBar.Action =
@@ -369,14 +387,34 @@ class OverlayController(
             } catch (_: CaptureException.SecureWindow) {
                 Toast.makeText(service, R.string.overlay_error_secure, Toast.LENGTH_SHORT).show()
                 null
-            } catch (e: CaptureException) {
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
                 Log.w(TAG, "Deferred screen capture failed", e.redacted())
                 Toast.makeText(service, R.string.overlay_error_capture, Toast.LENGTH_SHORT).show()
                 null
             }
         }
 
-        override suspend fun pickFromGallery(): NoteImage? = ImagePickerCoordinator.pickImage(service)
+        override suspend fun pickFromGallery(): NoteImage? {
+            if (deferredCaptureActive) return ImagePickerCoordinator.pickImage(service)
+            galleryRestoreJob?.cancel()
+            return try {
+                if (!galleryOverLookup) {
+                    galleryOverLookup = true
+                    concealLookupForImageSource()
+                }
+                ImagePickerCoordinator.pickImage(service)
+            } finally {
+                // Keep the lookup protected until the picker's closing task gives up focus.
+                galleryRestoreJob = scope.launch {
+                    delay(GALLERY_RETURN_FOCUS_MS)
+                    currentForegroundPackage()?.let(::onForegroundApp)
+                    galleryOverLookup = false
+                    if (!deferredCaptureActive) restoreLookupAfterGallery()
+                }
+            }
+        }
 
         override suspend fun readFromClipboard(): ClipboardImageResult =
             NoteImageSources.readClipboardImage(service, windowManager)
@@ -397,7 +435,7 @@ class OverlayController(
         player = anki.player,
         lookup = lookup,
         language = { language },
-        isShowing = { popup.isShowing && !popup.isAudioEditorActive && !deferredCaptureActive },
+        isShowing = { popup.isShowing && !popup.isAudioEditorActive && !externalImageUiActive },
         noteSource = ::noteSource,
         translation = translation,
         cropEditor = CropEditor(service, windowManager),
@@ -716,11 +754,11 @@ class OverlayController(
         val size = (new.bubbleSizeDp * density).roundToInt()
         if (size != bubbleSize) resizeBubble(size)
         if (show && !attached) attachWindows()
-        if (!show && attached && (!deferredCaptureActive || !new.bubbleVisible)) {
+        if (!show && attached && (!externalImageUiActive || !new.bubbleVisible)) {
             detachOverlay(stopRecording = !new.bubbleVisible)
         }
         if (!attached) return
-        if (deferredCaptureActive) {
+        if (externalImageUiActive) {
             setBubbleVisible(false)
             return
         }
@@ -2617,6 +2655,7 @@ class OverlayController(
         const val MAX_POPUP_DP = 420f
         const val FLASH_HOLD_MS = 2500L
         const val HIDE_FRAME_MS = 48L
+        const val GALLERY_RETURN_FOCUS_MS = 250L
         const val FOCUS_PADDING_DP = 48f
         const val BAND_DELAY_MS = 300L
 

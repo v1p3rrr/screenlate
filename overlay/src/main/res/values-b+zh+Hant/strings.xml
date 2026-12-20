@@ -231,7 +231,7 @@
     <string name="crop_clipboard">剪貼簿</string>
     <string name="deferred_capture_button">擷取</string>
     <string name="deferred_back_to_original">返回原始截圖</string>
-    <string name="anki_clipboard_no_image">剪貼簿中沒有圖片。</string>
+    <string name="anki_clipboard_no_image">剪貼簿中沒有圖片。 請先複製一張圖片，再試一次。</string>
     <string name="anki_clipboard_access_denied">無法存取剪貼簿。</string>
     <string name="audio_editor_fine_tune">微調邊界</string>
     <string name="audio_editor_nudge_step">步幅</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">韃靼斯坦</string>
     <string name="flag_region_ru_ba">巴什科爾托斯坦</string>
     <string name="anki_image_picker_launch_failed">無法開啟圖片選擇器。</string>
+    <string name="anki_image_unreadable">無法開啟圖片。</string>
+    <string name="anki_image_search_failed">無法開啟圖片搜尋。</string>
+    <string name="anki_image_transfer_failed">無法附加選取的圖片。</string>
 </resources>

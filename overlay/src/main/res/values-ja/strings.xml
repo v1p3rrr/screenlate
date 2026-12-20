@@ -231,7 +231,7 @@
     <string name="crop_clipboard">クリップボード</string>
     <string name="deferred_capture_button">撮影</string>
     <string name="deferred_back_to_original">元のスクリーンショットに戻る</string>
-    <string name="anki_clipboard_no_image">クリップボードに画像がありません。</string>
+    <string name="anki_clipboard_no_image">クリップボードに画像がありません。 先に画像をコピーしてから、もう一度お試しください。</string>
     <string name="anki_clipboard_access_denied">クリップボードへのアクセスが拒否されました。</string>
     <string name="audio_editor_fine_tune">範囲の微調整</string>
     <string name="audio_editor_nudge_step">幅</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">タタールスタン</string>
     <string name="flag_region_ru_ba">バシコルトスタン</string>
     <string name="anki_image_picker_launch_failed">画像選択画面を開けませんでした。</string>
+    <string name="anki_image_unreadable">画像を開けませんでした。</string>
+    <string name="anki_image_search_failed">画像検索を開けませんでした。</string>
+    <string name="anki_image_transfer_failed">選択した画像を添付できませんでした。</string>
 </resources>

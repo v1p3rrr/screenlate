@@ -233,7 +233,7 @@
     <string name="crop_clipboard">Буфер обмена</string>
     <string name="deferred_capture_button">Снять</string>
     <string name="deferred_back_to_original">Вернуться к исходному скриншоту</string>
-    <string name="anki_clipboard_no_image">В буфере обмена нет картинки.</string>
+    <string name="anki_clipboard_no_image">В буфере обмена нет картинки. Сначала скопируйте картинку и попробуйте снова.</string>
     <string name="anki_clipboard_access_denied">Нет доступа к буферу обмена.</string>
     <string name="audio_editor_fine_tune">Точная настройка границ</string>
     <string name="audio_editor_nudge_step">Шаг</string>
@@ -257,4 +257,7 @@
     <string name="flag_region_gb_sct">Шотландия</string>
     <string name="flag_region_ru_ta">Татарстан</string>
     <string name="flag_region_ru_ba">Башкортостан</string>
+    <string name="anki_image_unreadable">Не удалось открыть изображение.</string>
+    <string name="anki_image_search_failed">Не удалось открыть поиск картинок.</string>
+    <string name="anki_image_transfer_failed">Не удалось прикрепить выбранное изображение.</string>
 </resources>

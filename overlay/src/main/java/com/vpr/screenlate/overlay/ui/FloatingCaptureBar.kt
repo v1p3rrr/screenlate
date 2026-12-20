@@ -229,7 +229,7 @@ class FloatingCaptureBar(
                 contentDesc = context.getString(R.string.crop_clipboard),
                 fg = fgColor,
                 density = density,
-            ) { session.resumeAction(Action.Clipboard, keepAttached = false) }
+            ) { session.resumeAction(Action.Clipboard, keepAttached = true) }
             root.addView(clipButton)
         }
 
@@ -247,6 +247,7 @@ class FloatingCaptureBar(
             fg = mutedFg,
             density = density,
         ) {
+            if (!session.isAwaitingAction) return@iconButton
             val loc = IntArray(2)
             root.getLocationOnScreen(loc)
             val anchor = Box(
@@ -451,13 +452,14 @@ class FloatingCaptureBar(
         private var continuation: CancellableContinuation<Action>?,
     ) {
         val isOpen: Boolean get() = active === this
+        val isAwaitingAction: Boolean get() = continuation?.isActive == true
 
         fun setContinuation(next: CancellableContinuation<Action>) {
             continuation = next
         }
 
         fun resumeAction(action: Action, keepAttached: Boolean) {
-            if (!isOpen) return
+            if (!isOpen || (action != Action.Cancel && !isAwaitingAction)) return
             val cont = continuation
             continuation = null
             if (!keepAttached) removeOnly()

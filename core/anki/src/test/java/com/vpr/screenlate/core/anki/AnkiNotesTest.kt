@@ -586,6 +586,25 @@ class AnkiNotesTest {
     }
 
     @Test
+    fun `failed picture transfer is reported and preserves the previous picture on overwrite`() = runBlocking {
+        configure {
+            it.copy(
+                duplicateBehavior = DuplicateBehavior.OVERWRITE,
+                overwriteModes = mapOf("Picture" to OverwriteMode.OVERWRITE),
+            )
+        }
+        val oldPicture = "<img src=\"old.png\">"
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", oldPicture), setOf(DECK))
+        anki.refuseMedia = true
+        val target = notes.freezeTarget(Language.JAPANESE)
+        val ready = notes.preparation(target, request.copy(screenshot = folder.newFile("selected.webp"))).prepare()
+            as NotePreparationResult.Ready
+        assertThat(ready.note.screenshotTransferFailed).isTrue()
+        assertThat(notes.write(ready.note)).isEqualTo(AddResult.Updated(7))
+        assertThat(anki.updated.single().second.last()).isEqualTo(oldPicture)
+    }
+
+    @Test
     fun `overwrite with append modes merges context fields and preserves vocabulary fields`() = runBlocking<Unit> {
         configure {
             it.copy(

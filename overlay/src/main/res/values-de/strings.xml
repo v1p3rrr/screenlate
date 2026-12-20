@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Zwischenablage</string>
     <string name="deferred_capture_button">Aufnehmen</string>
     <string name="deferred_back_to_original">Zurück zum ursprünglichen Screenshot</string>
-    <string name="anki_clipboard_no_image">Kein Bild in der Zwischenablage.</string>
+    <string name="anki_clipboard_no_image">Kein Bild in der Zwischenablage. Kopiere zuerst ein Bild und versuche es erneut.</string>
     <string name="anki_clipboard_access_denied">Zugriff auf die Zwischenablage verweigert.</string>
     <string name="audio_editor_fine_tune">Grenzen feinjustieren</string>
     <string name="audio_editor_nudge_step">Schritt</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Baschkortostan</string>
     <string name="anki_image_picker_launch_failed">Die Bildauswahl konnte nicht geöffnet werden.</string>
+    <string name="anki_image_unreadable">Das Bild konnte nicht geöffnet werden.</string>
+    <string name="anki_image_search_failed">Die Bildersuche konnte nicht geöffnet werden.</string>
+    <string name="anki_image_transfer_failed">Das ausgewählte Bild konnte nicht angehängt werden.</string>
 </resources>

@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Буфер обміну</string>
     <string name="deferred_capture_button">Зняти</string>
     <string name="deferred_back_to_original">Повернутися до початкового знімка</string>
-    <string name="anki_clipboard_no_image">У буфері обміну немає зображення.</string>
+    <string name="anki_clipboard_no_image">У буфері обміну немає зображення. Спочатку скопіюйте зображення й спробуйте знову.</string>
     <string name="anki_clipboard_access_denied">Доступ до буфера обміну відхилено.</string>
     <string name="audio_editor_fine_tune">Точне налаштування меж</string>
     <string name="audio_editor_nudge_step">Крок</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Татарстан</string>
     <string name="flag_region_ru_ba">Башкортостан</string>
     <string name="anki_image_picker_launch_failed">Не вдалося відкрити вікно вибору зображення.</string>
+    <string name="anki_image_unreadable">Не вдалося відкрити зображення.</string>
+    <string name="anki_image_search_failed">Не вдалося відкрити пошук зображень.</string>
+    <string name="anki_image_transfer_failed">Не вдалося прикріпити вибране зображення.</string>
 </resources>

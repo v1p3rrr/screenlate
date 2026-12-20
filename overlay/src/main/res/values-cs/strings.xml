@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Schránka</string>
     <string name="deferred_capture_button">Zachytit</string>
     <string name="deferred_back_to_original">Zpět na původní snímek</string>
-    <string name="anki_clipboard_no_image">Ve schránce není žádný obrázek.</string>
+    <string name="anki_clipboard_no_image">Ve schránce není žádný obrázek. Nejprve zkopírujte obrázek a zkuste to znovu.</string>
     <string name="anki_clipboard_access_denied">Přístup ke schránce byl odepřen.</string>
     <string name="audio_editor_fine_tune">Jemné doladění hranic</string>
     <string name="audio_editor_nudge_step">Krok</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstán</string>
     <string name="flag_region_ru_ba">Baškortostán</string>
     <string name="anki_image_picker_launch_failed">Výběr obrázku se nepodařilo otevřít.</string>
+    <string name="anki_image_unreadable">Obrázek se nepodařilo otevřít.</string>
+    <string name="anki_image_search_failed">Vyhledávání obrázků se nepodařilo otevřít.</string>
+    <string name="anki_image_transfer_failed">Vybraný obrázek se nepodařilo připojit.</string>
 </resources>

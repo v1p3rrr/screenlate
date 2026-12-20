@@ -5,6 +5,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 
 internal class ImagePickerLaunchException : Exception()
+internal class ImagePickerReadException : Exception()
 
 internal class ImagePickerRequest {
     val hostReady = CompletableDeferred<Unit>()

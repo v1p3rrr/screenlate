@@ -66,7 +66,7 @@ class CropEditorTest {
         assertThat(shown).hasSize(1)
 
         editor.cancel()
-        assertThat(picture.await()).isNull()
+        assertThat(picture.await()).isEqualTo(CropEditor.CropResult.Cancelled)
         assertThat(shown).isEmpty()
         assertThat(screenshot.isRecycled).isFalse()
     }
@@ -320,17 +320,106 @@ class CropEditorTest {
         val cases = listOf(
             R.string.crop_find_image to CropEditor.CropResult.SwitchToDeferred(openImageSearch = true),
             R.string.crop_another_screen to CropEditor.CropResult.SwitchToDeferred(openImageSearch = false),
-            R.string.crop_gallery to CropEditor.CropResult.PickFromGallery,
-            R.string.crop_clipboard to CropEditor.CropResult.PasteFromClipboard,
         )
         for ((labelRes, expected) in cases) {
             val result = async(start = CoroutineStart.UNDISPATCHED) {
                 editor.edit(source, null, allowAlternativeSources = true)
             }
-            button(shown.single(), labelRes).performClick()
-            assertThat(result.await()).isEqualTo(expected)
+            clickSource(shown.single(), labelRes)
+            assertThat(withTimeout(5000) { result.await() }).isEqualTo(expected)
             assertThat(shown).isEmpty()
         }
+    }
+
+    @Test
+    fun cancelledGalleryRestoresTheSameCropWindow() = runBlocking(Dispatchers.Main) {
+        val picker = CompletableDeferred<Boolean>()
+        val result = async(start = CoroutineStart.UNDISPATCHED) {
+            editor.edit(source, null, allowAlternativeSources = true, pickImage = { picker.await() })
+        }
+        val initialWindow = shown.single()
+        clickSource(initialWindow, R.string.crop_gallery)
+        kotlinx.coroutines.yield()
+        assertThat(initialWindow.visibility).isEqualTo(View.INVISIBLE)
+        picker.complete(false)
+        kotlinx.coroutines.yield()
+        assertThat(shown.single()).isSameInstanceAs(initialWindow)
+        assertThat(initialWindow.visibility).isEqualTo(View.VISIBLE)
+        assertThat(result.isActive).isTrue()
+        editor.cancel()
+        assertThat(result.await()).isEqualTo(CropEditor.CropResult.Cancelled)
+    }
+
+    @Test
+    fun failedPasteKeepsTheSameEditorOpenAndAllowsRetry() = runBlocking(Dispatchers.Main) {
+        org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 29)
+        var attempts = 0
+        val result = async(start = CoroutineStart.UNDISPATCHED) {
+            editor.edit(source, null, allowAlternativeSources = true, pasteImage = { ++attempts == 2 })
+        }
+        val initialWindow = shown.single()
+        clickSource(initialWindow, R.string.crop_clipboard)
+        kotlinx.coroutines.yield()
+        assertThat(attempts).isEqualTo(1)
+        assertThat(result.isActive).isTrue()
+        assertThat(shown.single()).isSameInstanceAs(initialWindow)
+        clickSource(initialWindow, R.string.crop_clipboard)
+        assertThat(withTimeout(5000) { result.await() }).isEqualTo(CropEditor.CropResult.ImageReplaced)
+        assertThat(shown).isEmpty()
+    }
+
+    @Test
+    fun floatingBarStaysAttachedDuringClipboardRead() = runBlocking(Dispatchers.Main) {
+        org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 29)
+        val bar = FloatingCaptureBar(context, windowManager)
+        val action = async(start = CoroutineStart.UNDISPATCHED) {
+            bar.awaitAction("fixture", hasOriginal = false, dark = false, eInk = false)
+        }
+        val initialWindow = shown.single()
+        val buttons = arrayListOf<View>()
+        initialWindow.findViewsWithText(
+            buttons, context.getString(R.string.crop_clipboard), View.FIND_VIEWS_WITH_CONTENT_DESCRIPTION,
+        )
+        buttons.single().performClick()
+        assertThat(action.await()).isEqualTo(FloatingCaptureBar.Action.Clipboard)
+        assertThat(shown.single()).isSameInstanceAs(initialWindow)
+        val retry = async(start = CoroutineStart.UNDISPATCHED) {
+            bar.awaitAction("fixture", hasOriginal = false, dark = false, eInk = false)
+        }
+        assertThat(shown.single()).isSameInstanceAs(initialWindow)
+        bar.dismiss()
+        assertThat(retry.await()).isEqualTo(FloatingCaptureBar.Action.Cancel)
+    }
+
+    @Test
+    fun cannotConfirmThePreviousPictureWhilePasteIsPending() = runBlocking(Dispatchers.Main) {
+        org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 29)
+        val paste = CompletableDeferred<Boolean>()
+        val result = async(start = CoroutineStart.UNDISPATCHED) {
+            editor.edit(source, null, allowAlternativeSources = true, pasteImage = { paste.await() })
+        }
+        val initialWindow = shown.single()
+        clickSource(initialWindow, R.string.crop_clipboard)
+        kotlinx.coroutines.yield()
+        button(initialWindow, R.string.crop_add).performClick()
+        assertThat(editor.confirm()).isFalse()
+        assertThat(result.isActive).isTrue()
+        paste.complete(false)
+        kotlinx.coroutines.yield()
+        assertThat(editor.confirm()).isTrue()
+        val confirmed = withTimeout(5000) { result.await() } as CropEditor.CropResult.Confirmed
+        confirmed.bitmap.recycle()
+    }
+
+    @Test
+    fun unreadablePreviewReturnsControlToTheNote() = runBlocking(Dispatchers.Main) {
+        val unreadable = object : com.vpr.screenlate.overlay.anki.NoteImage by source {
+            override suspend fun preview(maxWidth: Int, maxHeight: Int): Bitmap {
+                throw java.io.IOException("Test image is unreadable")
+            }
+        }
+        assertThat(editor.edit(unreadable, null)).isEqualTo(CropEditor.CropResult.ImageUnavailable)
+        assertThat(shown).isEmpty()
     }
 
     private fun findSwitch(root: View): Switch? = when (root) {
@@ -347,5 +436,9 @@ class CropEditorTest {
             else -> null
         }
         return checkNotNull(find(root)) { "No button $label" }
+    }
+
+    private fun clickSource(root: View, label: Int) {
+        assertThat((button(root, label).parent as View).performClick()).isTrue()
     }
 }

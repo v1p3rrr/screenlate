@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Presse-papiers</string>
     <string name="deferred_capture_button">Capturer</string>
     <string name="deferred_back_to_original">Revenir à la capture d’origine</string>
-    <string name="anki_clipboard_no_image">Aucune image dans le presse-papiers.</string>
+    <string name="anki_clipboard_no_image">Aucune image dans le presse-papiers. Copiez d’abord une image, puis réessayez.</string>
     <string name="anki_clipboard_access_denied">Accès au presse-papiers refusé.</string>
     <string name="audio_editor_fine_tune">Ajustement fin des bornes</string>
     <string name="audio_editor_nudge_step">Pas</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bachkortostan</string>
     <string name="anki_image_picker_launch_failed">Impossible d’ouvrir le sélecteur d’images.</string>
+    <string name="anki_image_unreadable">Impossible d’ouvrir l’image.</string>
+    <string name="anki_image_search_failed">Impossible d’ouvrir la recherche d’images.</string>
+    <string name="anki_image_transfer_failed">Impossible de joindre l’image sélectionnée.</string>
 </resources>

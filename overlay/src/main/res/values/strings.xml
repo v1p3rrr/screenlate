@@ -242,7 +242,7 @@
     <string name="crop_clipboard">Clipboard</string>
     <string name="deferred_capture_button">Capture</string>
     <string name="deferred_back_to_original">Back to original screenshot</string>
-    <string name="anki_clipboard_no_image">No image in clipboard.</string>
+    <string name="anki_clipboard_no_image">No image in clipboard. Copy an image first, then try again.</string>
     <string name="anki_clipboard_access_denied">Clipboard access was denied.</string>
     <string name="audio_editor_fine_tune">Fine-tune boundaries</string>
     <string name="audio_editor_nudge_step">Step</string>
@@ -266,4 +266,7 @@
     <string name="flag_region_gb_sct">Scotland</string>
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bashkortostan</string>
+    <string name="anki_image_unreadable">Couldn’t open the image.</string>
+    <string name="anki_image_search_failed">Couldn’t open image search.</string>
+    <string name="anki_image_transfer_failed">Couldn’t attach the selected image.</string>
 </resources>

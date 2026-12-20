@@ -9,6 +9,8 @@ import android.graphics.Matrix
 import android.media.ExifInterface
 import android.net.Uri
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.view.View
 import android.view.WindowManager
 import com.vpr.screenlate.core.common.geometry.Box
@@ -18,8 +20,13 @@ import com.vpr.screenlate.overlay.ui.OverlayWindows
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.FutureTask
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.ceil
@@ -32,6 +39,7 @@ sealed interface ClipboardImageResult {
     data class Success(val image: NoteImage) : ClipboardImageResult
     data object NoImage : ClipboardImageResult
     data object AccessDenied : ClipboardImageResult
+    data object Unreadable : ClipboardImageResult
 }
 
 /**
@@ -58,7 +66,7 @@ class FileNoteImage private constructor(
             preview?.let { if (!it.isRecycled) return it }
         }
         require(maxWidth > 0 && maxHeight > 0)
-        val decoded = withContext(Dispatchers.IO) {
+        val decoded = decodeOwned {
             val sample = computeSampleSize(width, height, maxWidth, maxHeight)
             decodeUpright(sample) ?: throw IOException("Failed to decode note image preview")
         }
@@ -76,7 +84,7 @@ class FileNoteImage private constructor(
     override suspend fun crop(selection: Box): Bitmap {
         require(listOf(selection.left, selection.top, selection.right, selection.bottom).all { it.isFinite() })
         val box = requireNotNull(selection.intersection(bounds)) { "Empty image crop" }
-        return withContext(Dispatchers.IO) {
+        return decodeOwned {
             // Subsample only when the full source is much larger than NOTE_MAX_PIXELS to bound memory.
             val maxSourceSide = (sqrt(NOTE_MAX_PIXELS.toDouble()) * 2.0).roundToInt()
             val sample = computeSampleSize(width, height, maxSourceSide, maxSourceSide)
@@ -103,6 +111,17 @@ class FileNoteImage private constructor(
         }
     }
 
+    private suspend fun decodeOwned(decode: () -> Bitmap): Bitmap {
+        var bitmap: Bitmap? = null
+        try {
+            withContext(Dispatchers.IO) { bitmap = decode() }
+            return checkNotNull(bitmap)
+        } catch (e: Exception) {
+            bitmap?.recycle()
+            throw e
+        }
+    }
+
     private fun decodeUpright(sampleSize: Int): Bitmap? {
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSize.coerceAtLeast(1) }
         val raw = BitmapFactory.decodeFile(file.path, options) ?: return null
@@ -110,9 +129,12 @@ class FileNoteImage private constructor(
         val matrix = Matrix()
         if (flipHorizontal) matrix.postScale(-1f, 1f)
         if (rotationDegrees != 0) matrix.postRotate(rotationDegrees.toFloat())
-        val oriented = Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
-        if (oriented !== raw) raw.recycle()
-        return oriented
+        var oriented: Bitmap? = null
+        return try {
+            Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true).also { oriented = it }
+        } finally {
+            if (oriented !== raw) raw.recycle()
+        }
     }
 
     override fun close() {
@@ -195,7 +217,10 @@ internal object NoteImageSources {
     private const val TAG = "NoteImageSources"
     private const val CACHE_DIR = "note-images"
     private const val MAX_IMAGE_BYTES = 50L * 1024L * 1024L
-    private const val CLIPBOARD_FOCUS_TIMEOUT_MS = 180L
+    private const val CLIPBOARD_FOCUS_TIMEOUT_MS = 400L
+    private const val CLIPBOARD_READ_TIMEOUT_MS = 5000L
+    // A provider can ignore interruption. Keep an independent worker available for the next read.
+    val imageReader = Dispatchers.IO.asExecutor()
 
     /** Image clipboard copy/paste in browsers and keyboards is practically Android 10+ (API 29+). */
     val isClipboardImageSupported: Boolean
@@ -211,6 +236,7 @@ internal object NoteImageSources {
                     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
                     var total = 0L
                     while (true) {
+                        if (Thread.currentThread().isInterrupted) return@use false
                         val read = input.read(buffer)
                         if (read < 0) break
                         total += read
@@ -247,26 +273,62 @@ internal object NoteImageSources {
         } catch (e: SecurityException) {
             Log.w(TAG, "Clipboard access denied", e.redacted())
             return ClipboardImageResult.AccessDenied
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Reading system clipboard failed", e.redacted())
+            return ClipboardImageResult.AccessDenied
         }
         if (clip == null && focusDenied) return ClipboardImageResult.AccessDenied
-        val uri = findImageUri(context, clip) ?: return ClipboardImageResult.NoImage
-        return withContext(Dispatchers.IO) {
-            var tempFile: File? = null
-            var opened: FileNoteImage? = null
-            var returned = false
-            try {
-                tempFile = copyUriToTempFile(context, uri, "clip") ?: return@withContext ClipboardImageResult.NoImage
-                opened = FileNoteImage.open(tempFile) ?: return@withContext ClipboardImageResult.NoImage
-                returned = true
-                ClipboardImageResult.Success(opened)
-            } catch (e: SecurityException) {
-                Log.w(TAG, "Clipboard image URI permission denied", e.redacted())
-                ClipboardImageResult.AccessDenied
-            } finally {
-                if (!returned) {
-                    if (opened != null) opened.close() else tempFile?.delete()
+        if (clip == null) return ClipboardImageResult.NoImage
+        return suspendCancellableCoroutine { continuation ->
+            val handler = Handler(Looper.getMainLooper())
+            val completed = AtomicBoolean()
+            lateinit var timeout: Runnable
+            val task = FutureTask {
+                val result = loadClipboardImage(context, clip)
+                handler.removeCallbacks(timeout)
+                if (completed.compareAndSet(false, true)) {
+                    continuation.resume(result) { _, discarded, _ ->
+                        (discarded as? ClipboardImageResult.Success)?.image?.close()
+                    }
+                } else {
+                    (result as? ClipboardImageResult.Success)?.image?.close()
                 }
             }
+            timeout = Runnable {
+                if (completed.compareAndSet(false, true)) {
+                    Log.w(TAG, "Clipboard image provider timed out")
+                    task.cancel(true)
+                    continuation.resume(ClipboardImageResult.Unreadable) { _, _, _ -> }
+                }
+            }
+            handler.postDelayed(timeout, CLIPBOARD_READ_TIMEOUT_MS)
+            imageReader.execute(task)
+            continuation.invokeOnCancellation {
+                completed.set(true)
+                handler.removeCallbacks(timeout)
+                task.cancel(true)
+            }
+        }
+    }
+
+    private fun loadClipboardImage(context: Context, clip: ClipData): ClipboardImageResult {
+        var tempFile: File? = null
+        return try {
+            val uri = findImageUri(context, clip) ?: return ClipboardImageResult.NoImage
+            tempFile = copyUriToTempFile(context, uri, "clip") ?: return ClipboardImageResult.Unreadable
+            val image = FileNoteImage.open(tempFile) ?: return ClipboardImageResult.Unreadable
+            tempFile = null
+            ClipboardImageResult.Success(image)
+        } catch (e: SecurityException) {
+            Log.w(TAG, "Clipboard image URI permission denied", e.redacted())
+            ClipboardImageResult.AccessDenied
+        } catch (e: Exception) {
+            Log.w(TAG, "Reading clipboard image failed", e.redacted())
+            ClipboardImageResult.Unreadable
+        } finally {
+            tempFile?.delete()
         }
     }
 

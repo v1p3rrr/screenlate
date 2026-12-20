@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Schowek</string>
     <string name="deferred_capture_button">Przechwyć</string>
     <string name="deferred_back_to_original">Wróć do pierwotnego zrzutu ekranu</string>
-    <string name="anki_clipboard_no_image">Brak obrazu w schowku.</string>
+    <string name="anki_clipboard_no_image">Brak obrazu w schowku. Najpierw skopiuj obraz i spróbuj ponownie.</string>
     <string name="anki_clipboard_access_denied">Odmówiono dostępu do schowka.</string>
     <string name="audio_editor_fine_tune">Precyzyjna regulacja granic</string>
     <string name="audio_editor_nudge_step">Krok</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Baszkortostan</string>
     <string name="anki_image_picker_launch_failed">Nie udało się otworzyć okna wyboru obrazu.</string>
+    <string name="anki_image_unreadable">Nie udało się otworzyć obrazu.</string>
+    <string name="anki_image_search_failed">Nie udało się otworzyć wyszukiwania obrazów.</string>
+    <string name="anki_image_transfer_failed">Nie udało się dołączyć wybranego obrazu.</string>
 </resources>

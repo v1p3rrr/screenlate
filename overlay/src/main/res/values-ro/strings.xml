@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Clipboard</string>
     <string name="deferred_capture_button">Capturează</string>
     <string name="deferred_back_to_original">Înapoi la captura inițială</string>
-    <string name="anki_clipboard_no_image">Nicio imagine în clipboard.</string>
+    <string name="anki_clipboard_no_image">Nicio imagine în clipboard. Copiază mai întâi o imagine și încearcă din nou.</string>
     <string name="anki_clipboard_access_denied">Accesul la clipboard a fost refuzat.</string>
     <string name="audio_editor_fine_tune">Reglaj fin al limitelor</string>
     <string name="audio_editor_nudge_step">Pas</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bașkortostan</string>
     <string name="anki_image_picker_launch_failed">Nu s-a putut deschide fereastra de selectare a imaginilor.</string>
+    <string name="anki_image_unreadable">Imaginea nu a putut fi deschisă.</string>
+    <string name="anki_image_search_failed">Nu s-a putut deschide căutarea de imagini.</string>
+    <string name="anki_image_transfer_failed">Imaginea aleasă nu a putut fi atașată.</string>
 </resources>

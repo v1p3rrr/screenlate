@@ -231,7 +231,7 @@
     <string name="crop_clipboard">לוח העתקה</string>
     <string name="deferred_capture_button">צילום</string>
     <string name="deferred_back_to_original">חזרה לצילום המסך המקורי</string>
-    <string name="anki_clipboard_no_image">אין תמונה בלוח ההעתקה.</string>
+    <string name="anki_clipboard_no_image">אין תמונה בלוח ההעתקה. יש להעתיק תמונה ולנסות שוב.</string>
     <string name="anki_clipboard_access_denied">הגישה ללוח ההעתקה נדחתה.</string>
     <string name="audio_editor_fine_tune">כוונון עדין של גבולות</string>
     <string name="audio_editor_nudge_step">צעד</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">טטרסטן</string>
     <string name="flag_region_ru_ba">בשקורטוסטן</string>
     <string name="anki_image_picker_launch_failed">לא ניתן לפתוח את חלון בחירת התמונות.</string>
+    <string name="anki_image_unreadable">לא ניתן לפתוח את התמונה.</string>
+    <string name="anki_image_search_failed">לא ניתן לפתוח את חיפוש התמונות.</string>
+    <string name="anki_image_transfer_failed">לא ניתן לצרף את התמונה שנבחרה.</string>
 </resources>

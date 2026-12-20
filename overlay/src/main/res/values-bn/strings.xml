@@ -231,7 +231,7 @@
     <string name="crop_clipboard">ক্লিপবোর্ড</string>
     <string name="deferred_capture_button">ক্যাপচার</string>
     <string name="deferred_back_to_original">মূল স্ক্রিনশটে ফিরে যান</string>
-    <string name="anki_clipboard_no_image">ক্লিপবোর্ডে কোনো ছবি নেই।</string>
+    <string name="anki_clipboard_no_image">ক্লিপবোর্ডে কোনো ছবি নেই। প্রথমে একটি ছবি কপি করে আবার চেষ্টা করুন।</string>
     <string name="anki_clipboard_access_denied">ক্লিপবোর্ডে অ্যাক্সেস প্রত্যাখ্যাত হয়েছে।</string>
     <string name="audio_editor_fine_tune">সীমা সূক্ষ্ম সমন্বয়</string>
     <string name="audio_editor_nudge_step">ধাপ</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">তাতারস্তান</string>
     <string name="flag_region_ru_ba">বাশকোরতোস্তান</string>
     <string name="anki_image_picker_launch_failed">ছবি বেছে নেওয়ার উইন্ডো খোলা যায়নি।</string>
+    <string name="anki_image_unreadable">ছবিটি খোলা যায়নি।</string>
+    <string name="anki_image_search_failed">ছবি অনুসন্ধান খোলা যায়নি।</string>
+    <string name="anki_image_transfer_failed">বেছে নেওয়া ছবিটি সংযুক্ত করা যায়নি।</string>
 </resources>

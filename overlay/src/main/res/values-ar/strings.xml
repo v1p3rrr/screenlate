@@ -231,7 +231,7 @@
     <string name="crop_clipboard">الحافظة</string>
     <string name="deferred_capture_button">التقاط</string>
     <string name="deferred_back_to_original">العودة إلى اللقطة الأصلية</string>
-    <string name="anki_clipboard_no_image">لا توجد صورة في الحافظة.</string>
+    <string name="anki_clipboard_no_image">لا توجد صورة في الحافظة. انسخ صورة أولًا، ثم أعد المحاولة.</string>
     <string name="anki_clipboard_access_denied">تم رفض الوصول إلى الحافظة.</string>
     <string name="audio_editor_fine_tune">ضبط دقيق للحدود</string>
     <string name="audio_editor_nudge_step">الخطوة</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">تتارستان</string>
     <string name="flag_region_ru_ba">باشكورتوستان</string>
     <string name="anki_image_picker_launch_failed">تعذّر فتح أداة اختيار الصور.</string>
+    <string name="anki_image_unreadable">تعذّر فتح الصورة.</string>
+    <string name="anki_image_search_failed">تعذّر فتح البحث عن الصور.</string>
+    <string name="anki_image_transfer_failed">تعذّر إرفاق الصورة المحددة.</string>
 </resources>

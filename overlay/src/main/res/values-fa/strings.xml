@@ -231,7 +231,7 @@
     <string name="crop_clipboard">کلیپ‌بورد</string>
     <string name="deferred_capture_button">گرفتن اسکرین‌شات</string>
     <string name="deferred_back_to_original">بازگشت به اسکرین‌شات اولیه</string>
-    <string name="anki_clipboard_no_image">تصویری در کلیپ‌بورد وجود ندارد.</string>
+    <string name="anki_clipboard_no_image">تصویری در کلیپ‌بورد وجود ندارد. ابتدا تصویری را کپی کنید و دوباره تلاش کنید.</string>
     <string name="anki_clipboard_access_denied">دسترسی به کلیپ‌بورد رد شد.</string>
     <string name="audio_editor_fine_tune">تنظیم دقیق مرزها</string>
     <string name="audio_editor_nudge_step">گام</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">تاتارستان</string>
     <string name="flag_region_ru_ba">باشقیرستان</string>
     <string name="anki_image_picker_launch_failed">انتخاب‌گر تصویر باز نشد.</string>
+    <string name="anki_image_unreadable">تصویر باز نشد.</string>
+    <string name="anki_image_search_failed">جستجوی تصویر باز نشد.</string>
+    <string name="anki_image_transfer_failed">پیوست کردن تصویر انتخاب‌شده ممکن نبود.</string>
 </resources>

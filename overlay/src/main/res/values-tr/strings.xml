@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Pano</string>
     <string name="deferred_capture_button">Yakala</string>
     <string name="deferred_back_to_original">İlk ekran görüntüsüne dön</string>
-    <string name="anki_clipboard_no_image">Panoda görsel yok.</string>
+    <string name="anki_clipboard_no_image">Panoda görsel yok. Önce bir görsel kopyalayıp tekrar deneyin.</string>
     <string name="anki_clipboard_access_denied">Pano erişimi reddedildi.</string>
     <string name="audio_editor_fine_tune">Sınırları ince ayarla</string>
     <string name="audio_editor_nudge_step">Adım</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tataristan</string>
     <string name="flag_region_ru_ba">Başkurdistan</string>
     <string name="anki_image_picker_launch_failed">Görsel seçici açılamadı.</string>
+    <string name="anki_image_unreadable">Görsel açılamadı.</string>
+    <string name="anki_image_search_failed">Görsel arama açılamadı.</string>
+    <string name="anki_image_transfer_failed">Seçilen görsel eklenemedi.</string>
 </resources>

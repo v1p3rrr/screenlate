@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Bộ nhớ tạm</string>
     <string name="deferred_capture_button">Chụp</string>
     <string name="deferred_back_to_original">Quay lại ảnh chụp ban đầu</string>
-    <string name="anki_clipboard_no_image">Không có hình ảnh trong bộ nhớ tạm.</string>
+    <string name="anki_clipboard_no_image">Không có hình ảnh trong bộ nhớ tạm. Hãy sao chép ảnh rồi thử lại.</string>
     <string name="anki_clipboard_access_denied">Quyền truy cập bộ nhớ tạm bị từ chối.</string>
     <string name="audio_editor_fine_tune">Tinh chỉnh ranh giới</string>
     <string name="audio_editor_nudge_step">Bước</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bashkortostan</string>
     <string name="anki_image_picker_launch_failed">Không thể mở trình chọn ảnh.</string>
+    <string name="anki_image_unreadable">Không thể mở ảnh.</string>
+    <string name="anki_image_search_failed">Không thể mở tìm kiếm hình ảnh.</string>
+    <string name="anki_image_transfer_failed">Không thể đính kèm ảnh đã chọn.</string>
 </resources>

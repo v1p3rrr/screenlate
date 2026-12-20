@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Vágólap</string>
     <string name="deferred_capture_button">Rögzítés</string>
     <string name="deferred_back_to_original">Vissza az eredeti képernyőképhez</string>
-    <string name="anki_clipboard_no_image">Nincs kép a vágólapon.</string>
+    <string name="anki_clipboard_no_image">Nincs kép a vágólapon. Előbb másolj egy képet, majd próbáld újra.</string>
     <string name="anki_clipboard_access_denied">A vágólaphoz való hozzáférés megtagadva.</string>
     <string name="audio_editor_fine_tune">Határok finomhangolása</string>
     <string name="audio_editor_nudge_step">Lépés</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatárföld</string>
     <string name="flag_region_ru_ba">Baskíria</string>
     <string name="anki_image_picker_launch_failed">Nem sikerült megnyitni a képválasztót.</string>
+    <string name="anki_image_unreadable">Nem sikerült megnyitni a képet.</string>
+    <string name="anki_image_search_failed">Nem sikerült megnyitni a képkeresőt.</string>
+    <string name="anki_image_transfer_failed">Nem sikerült csatolni a kiválasztott képet.</string>
 </resources>

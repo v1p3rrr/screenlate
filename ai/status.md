@@ -1,5 +1,11 @@
 # Status
 
+## Anki image attachment recovery and review (`codex/sentence-audio-recording`, 2026-12-20)
+
+- Empty clipboard paste explains how to retry and keeps the floating bar or crop editor. Gallery cancellation retains the same crop session. The picker temporarily conceals the underlying lookup and checks the foreground again before restoring it, including after a display resize.
+- Clipboard and Gallery reads have startup-independent completion deadlines and can retry when a provider remains blocked. An unreadable preview returns to the original screenshot or capture bar. Missing screenshot callbacks return a capture error and release late image resources. Search launch errors keep the capture bar available and display feedback.
+- An optional picture that AnkiDroid refuses is reported and an existing picture field stays intact on update. All 672 JVM tests in `overlay` and `core:anki` passed, overlay lint reported zero errors, and all 21 isolated device tests passed on API 30. The final review pass found no further confirmed defects. The affected phone remains pending.
+
 ## Floating Anki capture bar gallery report (`codex/sentence-audio-recording`, 2026-12-19)
 
 - A user reported that tapping Gallery on the floating capture bar closes the bar without showing the photo chooser. The bar is intentionally removed before the launch. If the picker reports cancellation, note preparation requests the bar again. The crop editor uses the same overlay picker, while Camera import uses the AndroidX photo picker contract.

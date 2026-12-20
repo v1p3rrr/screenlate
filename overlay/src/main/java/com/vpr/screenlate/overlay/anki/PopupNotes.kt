@@ -567,23 +567,37 @@ class PopupNotes(
                         async { translation.forNote(sentence, noteLanguage, translationSession.chosenService) }
                     }
                 }
-                fun handleClipboardResult(clipResult: ClipboardImageResult?): NoteImage? = when (clipResult) {
+                suspend fun readClipboard(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
                     is ClipboardImageResult.Success -> clipResult.image
                     ClipboardImageResult.NoImage -> {
+                        Log.d(TAG, "Clipboard has no image to paste")
                         toast(this@PopupNotes.context.getString(R.string.anki_clipboard_no_image))
                         null
                     }
                     ClipboardImageResult.AccessDenied -> {
+                        Log.w(TAG, "Clipboard image access unavailable")
                         toast(this@PopupNotes.context.getString(R.string.anki_clipboard_access_denied))
                         null
                     }
-                    null -> null
+                    ClipboardImageResult.Unreadable -> {
+                        toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
+                        null
+                    }
                 }
                 suspend fun pickFromGallery(host: NoteImageHost?): NoteImage? = try {
                     host?.pickFromGallery()
                 } catch (_: ImagePickerLaunchException) {
                     toast(this@PopupNotes.context.getString(R.string.anki_image_picker_launch_failed))
                     null
+                } catch (_: ImagePickerReadException) {
+                    toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
+                    null
+                }
+                fun enterDeferredMode(host: NoteImageHost) {
+                    if (!deferredModeEntered) {
+                        deferredModeEntered = true
+                        host.setDeferredCaptureActive(true)
+                    }
                 }
                 // The editor opens first, while the scan it shows is still on the screen.
                 if (attachments.screenshot && "screenshot" in used && cropEditor != null && (originalImage != null || imageHost != null)) {
@@ -592,10 +606,7 @@ class PopupNotes(
                     while (true) {
                         if (showingBar) {
                             val host = imageHost ?: break
-                            if (!deferredModeEntered) {
-                                deferredModeEntered = true
-                                host.setDeferredCaptureActive(true)
-                            }
+                            enterDeferredMode(host)
                             if (pendingImageSearch) {
                                 pendingImageSearch = false
                                 host.openImageSearch(noteTerm.first, noteLanguage)
@@ -609,7 +620,8 @@ class PopupNotes(
                                     }
                                 }
                                 FloatingCaptureBar.Action.Clipboard -> {
-                                    handleClipboardResult(host.readFromClipboard())?.let {
+                                    readClipboard(host)?.let {
+                                        host.dismissFloatingBar()
                                         replaceCurrentImage(it)
                                         showingBar = false
                                     }
@@ -655,7 +667,33 @@ class PopupNotes(
                                 null
                             }
                             val focus = if (isOriginal) context.focus else null
-                            when (val cropResult = cropEditor.edit(activeImage, focus, rememberControl, allowAlternativeSources = imageHost != null)) {
+                            var replacementImage: NoteImage? = null
+                            val cropResult = try {
+                                cropEditor.edit(
+                                    activeImage, focus, rememberControl,
+                                    allowAlternativeSources = imageHost != null,
+                                    pasteImage = imageHost?.let { host ->
+                                        {
+                                            replacementImage = readClipboard(host)
+                                            replacementImage != null
+                                        }
+                                    },
+                                    pickImage = imageHost?.let { host ->
+                                        {
+                                            replacementImage = pickFromGallery(host)
+                                            replacementImage != null
+                                        }
+                                    },
+                                ).also {
+                                    if (it == CropEditor.CropResult.ImageReplaced) {
+                                        replaceCurrentImage(replacementImage)
+                                        replacementImage = null
+                                    }
+                                }
+                            } finally {
+                                replacementImage?.close()
+                            }
+                            when (cropResult) {
                                 is CropEditor.CropResult.Confirmed -> {
                                     picture = cropResult.bitmap
                                     break
@@ -668,14 +706,21 @@ class PopupNotes(
                                     pendingImageSearch = cropResult.openImageSearch
                                     showingBar = true
                                 }
-                                CropEditor.CropResult.PickFromGallery -> {
-                                    val picked = pickFromGallery(imageHost)
-                                    if (picked != null) replaceCurrentImage(picked)
-                                }
-                                CropEditor.CropResult.PasteFromClipboard -> {
-                                    handleClipboardResult(imageHost?.readFromClipboard())?.let {
-                                        replaceCurrentImage(it)
+                                CropEditor.CropResult.ImageReplaced -> Unit
+                                CropEditor.CropResult.ImageUnavailable -> {
+                                    toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
+                                    if (imageHost == null) {
+                                        showState(scan, index, noteTerm, "", null)
+                                        return@prepare
                                     }
+                                    if (isOriginal) {
+                                        originalImage?.close()
+                                        originalImage = null
+                                        currentImage = null
+                                    } else {
+                                        replaceCurrentImage(originalImage)
+                                    }
+                                    showingBar = currentImage == null
                                 }
                             }
                         }
@@ -826,6 +871,7 @@ class PopupNotes(
                     deferredModeEntered = false
                 }
                 val ready = prepared ?: ensurePreparation().prepare(sentenceAudio)
+                val screenshotTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.screenshotTransferFailed == true
                 val result = when (ready) {
                     is NotePreparationResult.Ready -> {
                         val written = notes.write(ready.note,
@@ -841,10 +887,13 @@ class PopupNotes(
                 // The kind of result only: messages and fields may carry the note's text.
                 Log.i(
                     TAG,
-                    "Note: ${result.javaClass.simpleName}, picture ${screenshot != null}, audio ${clip != null}, " +
+                    "Note: ${result.javaClass.simpleName}, picture ${screenshot != null && !screenshotTransferFailed}, audio ${clip != null}, " +
                         "sentenceAudio ${sentenceAudio is SentenceAudioAttachment.Attached}, translation ${FieldTemplate.SENTENCE_TRANSLATION in values}, forced $force",
                 )
                 if (result is AddResult.Added || result is AddResult.Updated) {
+                    if (screenshotTransferFailed) {
+                        toast(this@PopupNotes.context.getString(R.string.anki_image_transfer_failed))
+                    }
                     succeeded()
                     confirmedAudio?.let { audioEditor?.confirm(it) }
                 }

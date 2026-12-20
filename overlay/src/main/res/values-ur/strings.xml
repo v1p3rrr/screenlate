@@ -231,7 +231,7 @@
     <string name="crop_clipboard">کلپ بورڈ</string>
     <string name="deferred_capture_button">کیپچر کریں</string>
     <string name="deferred_back_to_original">اصل اسکرین شاٹ پر واپس جائیں</string>
-    <string name="anki_clipboard_no_image">کلپ بورڈ میں کوئی تصویر نہیں ہے۔</string>
+    <string name="anki_clipboard_no_image">کلپ بورڈ میں کوئی تصویر نہیں ہے۔ پہلے کوئی تصویر کاپی کریں، پھر دوبارہ کوشش کریں۔</string>
     <string name="anki_clipboard_access_denied">کلپ بورڈ تک رسائی مسترد کر دی گئی۔</string>
     <string name="audio_editor_fine_tune">حدود کی باریک ترتیب</string>
     <string name="audio_editor_nudge_step">قدم</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">تاتارستان</string>
     <string name="flag_region_ru_ba">باشکورتوستان</string>
     <string name="anki_image_picker_launch_failed">تصویر منتخب کرنے کی ونڈو نہیں کھل سکی۔</string>
+    <string name="anki_image_unreadable">تصویر نہیں کھل سکی۔</string>
+    <string name="anki_image_search_failed">تصاویر کی تلاش نہیں کھل سکی۔</string>
+    <string name="anki_image_transfer_failed">منتخب تصویر منسلک نہیں ہو سکی۔</string>
 </resources>

@@ -17,6 +17,7 @@ import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * A screenshot and where it sits on the screen.
@@ -123,7 +124,16 @@ class ModernAccessibilityCapturer(
     /** The system rate-limits screenshots; Android 11 uses a longer interval than later versions. */
     private suspend fun withIntervalRetry(request: (TakeScreenshotCallback) -> Unit): Bitmap {
         repeat(2) { attempt ->
-            when (val result = takeOnce(request)) {
+            var received: Result? = null
+            val result = try {
+                withTimeoutOrNull(CALLBACK_TIMEOUT_MS) {
+                    takeOnce(request).also { received = it }
+                } ?: throw CaptureException.Failed(-1)
+            } catch (e: Exception) {
+                (received as? Result.Success)?.bitmap?.recycle()
+                throw e
+            }
+            when (result) {
                 is Result.Success -> return result.bitmap
                 is Result.Error -> when {
                     result.code == AccessibilityService.ERROR_TAKE_SCREENSHOT_INTERVAL_TIME_SHORT && attempt == 0 ->
@@ -142,10 +152,19 @@ class ModernAccessibilityCapturer(
             request(
                 object : TakeScreenshotCallback {
                     override fun onSuccess(screenshot: ScreenshotResult) {
-                        val buffer = screenshot.hardwareBuffer
-                        val bitmap = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
-                            ?.copy(Bitmap.Config.ARGB_8888, false)
-                        buffer.close()
+                        val bitmap = try {
+                            screenshot.hardwareBuffer.use { buffer ->
+                                val hardware = Bitmap.wrapHardwareBuffer(buffer, screenshot.colorSpace)
+                                try {
+                                    hardware?.copy(Bitmap.Config.ARGB_8888, false)
+                                } finally {
+                                    hardware?.recycle()
+                                }
+                            }
+                        } catch (e: Exception) {
+                            Log.w(TAG, "Reading screenshot buffer failed", e)
+                            null
+                        }
                         val result = if (bitmap != null) Result.Success(bitmap) else Result.Error(-1)
                         // A screenshot that nobody waits for any more is freed at once.
                         continuation.resume(result) { _, value, _ -> (value as? Result.Success)?.bitmap?.recycle() }
@@ -167,6 +186,7 @@ class ModernAccessibilityCapturer(
         const val TAG = "ScreenCapturer"
         const val INTERVAL_MS = 350L
         const val ANDROID_11_INTERVAL_MS = 1050L
+        const val CALLBACK_TIMEOUT_MS = 4000L
     }
 }
 

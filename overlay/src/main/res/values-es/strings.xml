@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Portapapeles</string>
     <string name="deferred_capture_button">Capturar</string>
     <string name="deferred_back_to_original">Volver a la captura original</string>
-    <string name="anki_clipboard_no_image">No hay ninguna imagen en el portapapeles.</string>
+    <string name="anki_clipboard_no_image">No hay ninguna imagen en el portapapeles. Copia primero una imagen y vuelve a intentarlo.</string>
     <string name="anki_clipboard_access_denied">Se denegó el acceso al portapapeles.</string>
     <string name="audio_editor_fine_tune">Ajuste fino de límites</string>
     <string name="audio_editor_nudge_step">Paso</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tartaristán</string>
     <string name="flag_region_ru_ba">Baskortostán</string>
     <string name="anki_image_picker_launch_failed">No se pudo abrir el selector de imágenes.</string>
+    <string name="anki_image_unreadable">No se pudo abrir la imagen.</string>
+    <string name="anki_image_search_failed">No se pudo abrir la búsqueda de imágenes.</string>
+    <string name="anki_image_transfer_failed">No se pudo adjuntar la imagen seleccionada.</string>
 </resources>

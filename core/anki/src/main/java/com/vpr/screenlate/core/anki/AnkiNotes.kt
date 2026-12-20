@@ -377,9 +377,13 @@ class AnkiNotes @Inject constructor(
 
             val values = request.values.toMutableMap()
             val used = target.markers
+            var screenshotTransferFailed = false
             if ("screenshot" in used && request.screenshot != null) {
-                copyMedia(preparation, NoteMediaRole.SCREENSHOT, request.screenshot, "screenlate_${System.currentTimeMillis()}", AnkiDroid.MediaKind.IMAGE)
-                    ?.let { values["screenshot"] = it }
+                val image = copyMedia(
+                    preparation, NoteMediaRole.SCREENSHOT, request.screenshot,
+                    "screenlate_${System.currentTimeMillis()}", AnkiDroid.MediaKind.IMAGE,
+                )
+                if (image == null) screenshotTransferFailed = true else values["screenshot"] = image
             }
             if ("audio" in used && request.audio != null) {
                 val name = "screenlate_${request.audio.file.nameWithoutExtension}"
@@ -421,6 +425,8 @@ class AnkiNotes @Inject constructor(
                     ) {
                         keptSentenceFields = true
                         existingValue
+                    } else if (screenshotTransferFailed && "screenshot" in FieldTemplate.markersIn(template)) {
+                        existingValue
                     } else {
                         val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
                         mode.apply(existingValue, fields[index])
@@ -430,7 +436,10 @@ class AnkiNotes @Inject constructor(
                 fields
             }
             if (!isCurrent(target)) return NotePreparationResult.Stopped(AddResult.ConfigurationChanged)
-            NotePreparationResult.Ready(PreparedNote(preparation, names.toList(), output.toList(), tags.toSet(), targetNote?.id, keptSentenceFields))
+            NotePreparationResult.Ready(
+                PreparedNote(preparation, names.toList(), output.toList(), tags.toSet(), targetNote?.id,
+                    keptSentenceFields, screenshotTransferFailed),
+            )
         }.getOrElse {
             if (it is CancellationException) throw it
             if (it is MediaTransferException) return NotePreparationResult.MediaFailed(it.role)

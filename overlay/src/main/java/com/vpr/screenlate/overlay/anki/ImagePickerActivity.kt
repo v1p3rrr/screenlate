@@ -15,7 +15,7 @@ import com.vpr.screenlate.core.common.redacted
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.Executors
+import java.util.concurrent.FutureTask
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -146,20 +146,27 @@ class ImagePickerActivity : Activity() {
         val id = requestId ?: run { finish(); return }
         val uri = data?.data.takeIf { resultCode == RESULT_OK }
         if (uri == null) {
-            ImagePickerCoordinator.complete(id, null)
+            if (resultCode == RESULT_OK) ImagePickerCoordinator.failRead(id)
+            else ImagePickerCoordinator.complete(id, null)
             finish()
             return
         }
         // Copy while this Activity still holds the temporary URI grant.
         copying = true
         val appContext = applicationContext
-        copyExecutor.execute {
+        val copy = FutureTask {
             val file = runCatching { NoteImageSources.copyUriToTempFile(appContext, uri, "gallery") }
                 .onFailure { Log.w(TAG, "Failed to read picked image", it.redacted()) }
                 .getOrNull()
-            ImagePickerCoordinator.complete(id, file)
-            runOnUiThread { finish() }
+            if (file == null) ImagePickerCoordinator.failRead(id) else ImagePickerCoordinator.complete(id, file)
         }
+        NoteImageSources.imageReader.execute(copy)
+        handler.postDelayed({
+            if (ImagePickerCoordinator.failRead(id)) {
+                Log.w(TAG, "Picked image provider timed out")
+            }
+            copy.cancel(true)
+        }, COPY_TIMEOUT_MS)
     }
 
     override fun onDestroy() {
@@ -176,11 +183,11 @@ class ImagePickerActivity : Activity() {
         private const val PHOTO_REQUEST = 2001
         private const val FALLBACK_REQUEST = 2002
         private const val PICKER_FOCUS_TIMEOUT_MS = 3000L
+        private const val COPY_TIMEOUT_MS = 5000L
         private const val EXTRA_REQUEST_ID = "image_picker_request_id"
         private const val STATE_ACTIVE_REQUEST = "active_request"
         private const val STATE_HOST_LOST_FOCUS = "host_lost_focus"
         private const val STATE_COPYING = "copying"
-        private val copyExecutor = Executors.newSingleThreadExecutor()
 
         fun intent(context: Context, requestId: String): Intent =
             Intent(context, ImagePickerActivity::class.java)
@@ -224,7 +231,7 @@ internal object ImagePickerCoordinator {
             }
             val selected = file ?: return null
             withContext(Dispatchers.IO) { opened = FileNoteImage.open(selected) }
-            val image = opened ?: return null
+            val image = opened ?: throw ImagePickerReadException()
             returned = true
             return image
         } finally {
@@ -267,6 +274,9 @@ internal object ImagePickerCoordinator {
     fun failLaunch(id: String) {
         pending.remove(id)?.failLaunch()
     }
+
+    fun failRead(id: String): Boolean =
+        pending.remove(id)?.result?.completeExceptionally(ImagePickerReadException()) == true
 
     fun complete(id: String, file: File?) {
         val entry = pending.remove(id)

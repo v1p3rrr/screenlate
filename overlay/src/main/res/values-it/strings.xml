@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Appunti</string>
     <string name="deferred_capture_button">Cattura</string>
     <string name="deferred_back_to_original">Torna allo screenshot originale</string>
-    <string name="anki_clipboard_no_image">Nessuna immagine negli appunti.</string>
+    <string name="anki_clipboard_no_image">Nessuna immagine negli appunti. Copia prima un’immagine, poi riprova.</string>
     <string name="anki_clipboard_access_denied">Accesso agli appunti negato.</string>
     <string name="audio_editor_fine_tune">Regolazione fine dei limiti</string>
     <string name="audio_editor_nudge_step">Passo</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Baschiria</string>
     <string name="anki_image_picker_launch_failed">Impossibile aprire il selettore di immagini.</string>
+    <string name="anki_image_unreadable">Impossibile aprire l’immagine.</string>
+    <string name="anki_image_search_failed">Impossibile aprire la ricerca di immagini.</string>
+    <string name="anki_image_transfer_failed">Impossibile allegare l’immagine selezionata.</string>
 </resources>

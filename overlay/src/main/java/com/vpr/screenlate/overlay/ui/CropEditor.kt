@@ -24,6 +24,7 @@ import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.overlay.R
 import com.vpr.screenlate.overlay.anki.NoteImage
 import com.vpr.screenlate.overlay.anki.NoteImageSources
+import java.io.IOException
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -65,16 +66,15 @@ class CropEditor(private val context: Context, private val windowManager: Window
         data class Confirmed(val bitmap: Bitmap) : CropResult
         data object Cancelled : CropResult
         data class SwitchToDeferred(val openImageSearch: Boolean) : CropResult
-        data object PickFromGallery : CropResult
-        data object PasteFromClipboard : CropResult
+        data object ImageReplaced : CropResult
+        data object ImageUnavailable : CropResult
     }
 
     private sealed interface SelectOutcome {
         data class Confirmed(val box: Box, val remember: Boolean) : SelectOutcome
         data object Cancelled : SelectOutcome
         data class SwitchToDeferred(val openImageSearch: Boolean) : SelectOutcome
-        data object PickFromGallery : SelectOutcome
-        data object PasteFromClipboard : SelectOutcome
+        data object ImageReplaced : SelectOutcome
     }
 
     private var open: Session? = null
@@ -97,20 +97,31 @@ class CropEditor(private val context: Context, private val windowManager: Window
         focus: Box?,
         remember: RememberControl? = null,
         allowAlternativeSources: Boolean = false,
+        pasteImage: (suspend () -> Boolean)? = null,
+        pickImage: (suspend () -> Boolean)? = null,
     ): CropResult {
         cancel()
         val request = generation
         val bounds = WindowMetricsCompat.screenBounds(windowManager)
-        val preview = image.preview(bounds.width(), bounds.height())
+        val preview = try {
+            image.preview(bounds.width(), bounds.height())
+        } catch (e: IOException) {
+            Log.w(TAG, "Reading note image preview failed", e.redacted())
+            return if (request == generation) CropResult.ImageUnavailable else CropResult.Cancelled
+        }
         // A scan can close while the preview is decoded. It must not open an editor afterwards.
         if (request != generation) return CropResult.Cancelled
-        return when (val outcome = select(image, preview, focus, remember, allowAlternativeSources)) {
+        return when (val outcome = select(image, preview, focus, remember, allowAlternativeSources, pasteImage, pickImage)) {
             SelectOutcome.Cancelled -> CropResult.Cancelled
             is SelectOutcome.SwitchToDeferred -> CropResult.SwitchToDeferred(outcome.openImageSearch)
-            SelectOutcome.PickFromGallery -> CropResult.PickFromGallery
-            SelectOutcome.PasteFromClipboard -> CropResult.PasteFromClipboard
+            SelectOutcome.ImageReplaced -> CropResult.ImageReplaced
             is SelectOutcome.Confirmed -> {
-                val cropped = image.crop(outcome.box)
+                val cropped = try {
+                    image.crop(outcome.box)
+                } catch (e: IOException) {
+                    Log.w(TAG, "Cropping note image failed", e.redacted())
+                    return CropResult.ImageUnavailable
+                }
                 if (outcome.remember) {
                     try {
                         remember?.onConfirm?.invoke(outcome.box)
@@ -133,8 +144,11 @@ class CropEditor(private val context: Context, private val windowManager: Window
         focus: Box?,
         remember: RememberControl?,
         allowAlternativeSources: Boolean,
+        pasteImage: (suspend () -> Boolean)?,
+        pickImage: (suspend () -> Boolean)?,
     ): SelectOutcome = coroutineScope {
         var toggleSync: ToggleSync? = null
+        var imageJob: Job? = null
         try {
             suspendCancellableCoroutine { continuation ->
                 val cropView = CropView(context, preview)
@@ -172,7 +186,7 @@ class CropEditor(private val context: Context, private val windowManager: Window
                     })
                     addView(button(R.string.crop_cancel, primary = false) { session.finish(SelectOutcome.Cancelled) })
                     addView(button(R.string.crop_add, primary = true) {
-                        if (session.isOpen) {
+                        if (session.isOpen && imageJob?.isActive != true) {
                             val shouldRemember = toggleSync?.value ?: false
                             placement?.let {
                                 session.finish(SelectOutcome.Confirmed(it.toSource(cropView.frame.toBox()), shouldRemember))
@@ -203,7 +217,22 @@ class CropEditor(private val context: Context, private val windowManager: Window
                         addView(pill)
                     }
                     if (allowAlternativeSources) {
-                        addView(sourcesRow(sessionProvider = { session }))
+                        fun action(read: (suspend () -> Boolean)?, hideEditor: Boolean): (() -> Unit)? =
+                            read?.let {
+                                {
+                                    if (session.isOpen && imageJob?.isActive != true) {
+                                        imageJob = launch {
+                                            if (hideEditor) session.setVisible(false)
+                                            try {
+                                                if (read() && session.isOpen) session.finish(SelectOutcome.ImageReplaced)
+                                            } finally {
+                                                if (hideEditor && session.isOpen) session.setVisible(true)
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        addView(sourcesRow({ session }, action(pasteImage, false), action(pickImage, true)))
                     }
                     addView(buttonsRow)
                 }
@@ -236,8 +265,9 @@ class CropEditor(private val context: Context, private val windowManager: Window
                         }
                     }
                 }
-                session = Session(root, continuation, { toggleSync?.stop() }, { placement != null }) {
-                    if (placement == null) false else {
+                session = Session(root, continuation, { toggleSync?.stop() },
+                    { placement != null && imageJob?.isActive != true }) {
+                    if (placement == null || imageJob?.isActive == true) false else {
                         buttonsRow.getChildAt(buttonsRow.childCount - 1).performClick()
                         true
                     }
@@ -256,6 +286,7 @@ class CropEditor(private val context: Context, private val windowManager: Window
                 }
             }
         } finally {
+            imageJob?.cancel()
             toggleSync?.stop()
         }
     }
@@ -278,6 +309,10 @@ class CropEditor(private val context: Context, private val windowManager: Window
     ) {
         val isOpen: Boolean get() = open === this
 
+        fun setVisible(visible: Boolean) {
+            root.visibility = if (visible) View.VISIBLE else View.INVISIBLE
+        }
+
         fun finish(result: SelectOutcome) {
             if (!isOpen) return
             open = null
@@ -287,7 +322,7 @@ class CropEditor(private val context: Context, private val windowManager: Window
         }
     }
 
-    private fun sourcesRow(sessionProvider: () -> Session): View {
+    private fun sourcesRow(sessionProvider: () -> Session, paste: (() -> Unit)?, pick: (() -> Unit)?): View {
         val density = context.resources.displayMetrics.density
         val items = buildList {
             add(Triple(R.drawable.ic_image_search, R.string.crop_find_image) {
@@ -296,13 +331,9 @@ class CropEditor(private val context: Context, private val windowManager: Window
             add(Triple(R.drawable.ic_screenshot, R.string.crop_another_screen) {
                 sessionProvider().finish(SelectOutcome.SwitchToDeferred(openImageSearch = false))
             })
-            add(Triple(R.drawable.ic_gallery, R.string.crop_gallery) {
-                sessionProvider().finish(SelectOutcome.PickFromGallery)
-            })
-            if (NoteImageSources.isClipboardImageSupported) {
-                add(Triple(R.drawable.ic_clipboard, R.string.crop_clipboard) {
-                    sessionProvider().finish(SelectOutcome.PasteFromClipboard)
-                })
+            if (pick != null) add(Triple(R.drawable.ic_gallery, R.string.crop_gallery, pick))
+            if (paste != null && NoteImageSources.isClipboardImageSupported) {
+                add(Triple(R.drawable.ic_clipboard, R.string.crop_clipboard, paste))
             }
         }
         return LinearLayout(context).apply {

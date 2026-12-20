@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Papan klip</string>
     <string name="deferred_capture_button">Tangkap</string>
     <string name="deferred_back_to_original">Kembali ke tangkapan layar awal</string>
-    <string name="anki_clipboard_no_image">Tidak ada gambar di papan klip.</string>
+    <string name="anki_clipboard_no_image">Tidak ada gambar di papan klip. Salin gambar terlebih dahulu, lalu coba lagi.</string>
     <string name="anki_clipboard_access_denied">Akses ke papan klip ditolak.</string>
     <string name="audio_editor_fine_tune">Penyesuaian halus batas</string>
     <string name="audio_editor_nudge_step">Langkah</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bashkortostan</string>
     <string name="anki_image_picker_launch_failed">Pemilih gambar tidak dapat dibuka.</string>
+    <string name="anki_image_unreadable">Gambar tidak dapat dibuka.</string>
+    <string name="anki_image_search_failed">Pencarian gambar tidak dapat dibuka.</string>
+    <string name="anki_image_transfer_failed">Gambar yang dipilih tidak dapat dilampirkan.</string>
 </resources>

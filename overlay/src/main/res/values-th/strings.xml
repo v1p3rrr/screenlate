@@ -231,7 +231,7 @@
     <string name="crop_clipboard">คลิปบอร์ด</string>
     <string name="deferred_capture_button">จับภาพ</string>
     <string name="deferred_back_to_original">กลับไปยังภาพหน้าจอเดิม</string>
-    <string name="anki_clipboard_no_image">ไม่มีรูปภาพในคลิปบอร์ด</string>
+    <string name="anki_clipboard_no_image">ไม่มีรูปภาพในคลิปบอร์ด คัดลอกรูปภาพก่อน แล้วลองอีกครั้ง</string>
     <string name="anki_clipboard_access_denied">ถูกปฏิเสธการเข้าถึงคลิปบอร์ด</string>
     <string name="audio_editor_fine_tune">ปรับขอบเขตอย่างละเอียด</string>
     <string name="audio_editor_nudge_step">ขั้น</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">ตาตาร์สถาน</string>
     <string name="flag_region_ru_ba">บัชคอร์โตสถาน</string>
     <string name="anki_image_picker_launch_failed">เปิดหน้าต่างเลือกรูปภาพไม่ได้</string>
+    <string name="anki_image_unreadable">เปิดรูปภาพไม่ได้</string>
+    <string name="anki_image_search_failed">เปิดการค้นหารูปภาพไม่ได้</string>
+    <string name="anki_image_transfer_failed">แนบรูปภาพที่เลือกไม่ได้</string>
 </resources>

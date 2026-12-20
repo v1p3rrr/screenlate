@@ -231,7 +231,7 @@
     <string name="crop_clipboard">Área de transferência</string>
     <string name="deferred_capture_button">Capturar</string>
     <string name="deferred_back_to_original">Voltar à captura original</string>
-    <string name="anki_clipboard_no_image">Nenhuma imagem na área de transferência.</string>
+    <string name="anki_clipboard_no_image">Nenhuma imagem na área de transferência. Copie primeiro uma imagem e tente de novo.</string>
     <string name="anki_clipboard_access_denied">Acesso à área de transferência negado.</string>
     <string name="audio_editor_fine_tune">Ajuste fino dos limites</string>
     <string name="audio_editor_nudge_step">Passo</string>
@@ -256,4 +256,7 @@
     <string name="flag_region_ru_ta">Tartaristão</string>
     <string name="flag_region_ru_ba">Basquiristão</string>
     <string name="anki_image_picker_launch_failed">Não foi possível abrir o seletor de imagens.</string>
+    <string name="anki_image_unreadable">Não foi possível abrir a imagem.</string>
+    <string name="anki_image_search_failed">Não foi possível abrir a pesquisa de imagens.</string>
+    <string name="anki_image_transfer_failed">Não foi possível anexar a imagem selecionada.</string>
 </resources>
