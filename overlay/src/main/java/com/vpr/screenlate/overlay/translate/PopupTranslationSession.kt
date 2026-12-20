@@ -29,6 +29,11 @@ class PopupTranslationSession {
     /** Returns the visible translation recorded for [sentence], if any. */
     fun getTranslation(sentence: String): String? = translations[sentence]
 
+    /** Clears recorded translations while keeping the user's [chosenService] intact. */
+    fun clearTranslations() {
+        translations.clear()
+    }
+
     /** Resets the session back to defaults (automatic cascade and empty cache). */
     fun clear() {
         chosenService = null

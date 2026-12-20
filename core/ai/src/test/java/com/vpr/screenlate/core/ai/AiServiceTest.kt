@@ -249,4 +249,70 @@ class AiServiceTest {
         assertThat(requestCount.get()).isEqualTo(1)
         assertThat(cache.size()).isEqualTo(0)
     }
+
+    @Test
+    fun forceRefreshRegistersInFlightSoConcurrentCallerCoalescesToSingleHttpCall() = runBlocking {
+        configureDefaultProfile()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requestCount.incrementAndGet()
+                return MockResponse.Builder()
+                    .code(200)
+                    .headersDelay(300, TimeUnit.MILLISECONDS)
+                    .body("""{"choices":[{"message":{"content":"Regenerated once"},"finish_reason":"stop"}]}""")
+                    .build()
+            }
+        }
+
+        val service = newService()
+        val scenario = settingsRepo.current().translationScenario
+        val context = sampleContext()
+
+        val regen = async { service.execute(scenario, context, forceRefresh = true) }
+        kotlinx.coroutines.delay(50)
+        val anki = async { service.execute(scenario, context, forceRefresh = false) }
+
+        val r1 = regen.await() as AiOutcome.Success
+        val r2 = anki.await() as AiOutcome.Success
+        assertThat(r1.text).isEqualTo("Regenerated once")
+        assertThat(r2.text).isEqualTo("Regenerated once")
+        assertThat(requestCount.get()).isEqualTo(1)
+    }
+
+    @Test
+    fun invalidateProfileCacheDetachesStaleInFlightCallSoUpdatedKeyStartsFreshCall() = runBlocking {
+        configureDefaultProfile()
+        secretStore.setKey("p1", "sk-old-bad")
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                requestCount.incrementAndGet()
+                val auth = request.headers["Authorization"]
+                return if (auth == "Bearer sk-old-bad") {
+                    MockResponse.Builder()
+                        .code(401)
+                        .headersDelay(300, TimeUnit.MILLISECONDS)
+                        .build()
+                } else {
+                    MockResponse.Builder()
+                        .code(200)
+                        .body("""{"choices":[{"message":{"content":"Fixed key OK"},"finish_reason":"stop"}]}""")
+                        .build()
+                }
+            }
+        }
+
+        val service = newService()
+        val scenario = settingsRepo.current().translationScenario
+        val context = sampleContext()
+
+        val stale = async { service.execute(scenario, context) }
+        kotlinx.coroutines.delay(50)
+        secretStore.setKey("p1", "sk-new-good")
+        service.invalidateProfileCache("p1")
+
+        val fresh = service.execute(scenario, context) as AiOutcome.Success
+        assertThat(fresh.text).isEqualTo("Fixed key OK")
+        assertThat(stale.await()).isEqualTo(AiOutcome.Failure(AiError.AuthFailed(401)))
+        assertThat(requestCount.get()).isEqualTo(2)
+    }
 }

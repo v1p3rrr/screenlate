@@ -87,6 +87,9 @@ class LookupPage(
         /** The regenerate button inside an AI translation result was tapped. */
         fun onRegenerateTranslation(request: Int) {}
 
+        /** The user toggled off an in-flight sentence translation request. */
+        fun onCancelTranslation() {}
+
         /** An AI scenario was chosen from the popup AI menu or regenerated in the AI panel. */
         fun onAiRun(requestId: Int, scenarioId: String, forceRefresh: Boolean) {}
 
@@ -574,6 +577,10 @@ class LookupPage(
         @JavascriptInterface
         fun onRegenerateTranslation(request: Int) =
             post { callbacks.onRegenerateTranslation(request) }
+
+        @JavascriptInterface
+        fun onCancelTranslation() =
+            post { callbacks.onCancelTranslation() }
 
         @JavascriptInterface
         fun onAiRun(requestId: Int, scenarioId: String, forceRefresh: Boolean) =

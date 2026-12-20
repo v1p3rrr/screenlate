@@ -40,6 +40,8 @@ class AiService(
 ) : AiActionDispatcher {
 
     private class SharedCall(
+        val profileId: String,
+        val generation: AiResponseCache.GenerationToken,
         val deferred: CompletableDeferred<AiOutcome>,
         val waiters: AtomicInteger,
         @Volatile var job: Job? = null,
@@ -97,20 +99,8 @@ class AiService(
             }
         }
 
-        val apiKey = secretStore.getKey(profile.id)
+        val apiKey = withContext(ioDispatcher) { secretStore.getKey(profile.id) }
         val generation = cache.captureGeneration(profile.id)
-        val effectiveTimeout = timeoutOverrideSeconds ?: profile.timeoutSeconds
-
-        if (forceRefresh) {
-            return executeDirect(
-                profile = profile,
-                apiKey = apiKey,
-                prompt = renderedPrompt,
-                timeoutSeconds = effectiveTimeout,
-                cacheKey = cacheKey,
-                generation = generation,
-            )
-        }
 
         return executeCoalesced(
             cacheKey = cacheKey,
@@ -119,6 +109,7 @@ class AiService(
             prompt = renderedPrompt,
             callerTimeoutSeconds = timeoutOverrideSeconds,
             generation = generation,
+            forceRefresh = forceRefresh,
         )
     }
 
@@ -169,30 +160,21 @@ class AiService(
 
     fun invalidateCache() {
         cache.invalidateAll()
+        synchronized(inFlightLock) {
+            inFlight.clear()
+        }
     }
 
     fun invalidateProfileCache(profileId: String) {
         cache.invalidateProfile(profileId)
-    }
-
-    private suspend fun executeDirect(
-        profile: AiProfile,
-        apiKey: String?,
-        prompt: RenderedPrompt,
-        timeoutSeconds: Int,
-        cacheKey: AiResponseCache.CacheKey,
-        generation: AiResponseCache.GenerationToken,
-    ): AiOutcome {
-        val outcome = runAdapterOnce(
-            profile = profile,
-            apiKey = apiKey,
-            prompt = prompt,
-            timeoutSeconds = timeoutSeconds,
-        )
-        if (outcome is AiOutcome.Success) {
-            cache.put(cacheKey, profile.id, outcome, generation)
+        synchronized(inFlightLock) {
+            val iter = inFlight.entries.iterator()
+            while (iter.hasNext()) {
+                if (iter.next().value.profileId == profileId) {
+                    iter.remove()
+                }
+            }
         }
-        return outcome
     }
 
     private suspend fun executeCoalesced(
@@ -202,14 +184,17 @@ class AiService(
         prompt: RenderedPrompt,
         callerTimeoutSeconds: Int?,
         generation: AiResponseCache.GenerationToken,
+        forceRefresh: Boolean,
     ): AiOutcome {
         val (shared, startedNew) = synchronized(inFlightLock) {
             val existing = inFlight[cacheKey]
-            if (existing != null && !existing.deferred.isCompleted) {
+            if (!forceRefresh && existing != null && !existing.deferred.isCompleted && existing.generation == generation) {
                 existing.waiters.incrementAndGet()
                 existing to false
             } else {
                 val created = SharedCall(
+                    profileId = profile.id,
+                    generation = generation,
                     deferred = CompletableDeferred(),
                     waiters = AtomicInteger(1),
                 )
@@ -217,26 +202,34 @@ class AiService(
                 // can time out and fall back without aborting a concurrent popup request.
                 val sharedTimeout = maxOf(profile.timeoutSeconds, callerTimeoutSeconds ?: profile.timeoutSeconds)
                 created.job = scope.launch(start = CoroutineStart.LAZY) {
-                    val outcome = try {
-                        runAdapterOnce(
+                    var outcome: AiOutcome = AiOutcome.Failure(AiError.NetworkError)
+                    try {
+                        outcome = runAdapterOnce(
                             profile = profile,
                             apiKey = apiKey,
                             prompt = prompt,
                             timeoutSeconds = sharedTimeout,
                         )
                     } catch (_: CancellationException) {
-                        AiOutcome.Failure(AiError.Cancelled)
+                        outcome = AiOutcome.Failure(AiError.Cancelled)
+                    } catch (_: Throwable) {
+                        outcome = AiOutcome.Failure(AiError.NetworkError)
                     } finally {
+                        // Populate cache BEFORE removing from inFlight so no concurrent caller
+                        // can observe a gap between inFlight removal and cache visibility.
+                        // Only the still-current call for cacheKey may write to cache, preventing
+                        // a detached or superseded call from overwriting a newer forceRefresh reply.
                         synchronized(inFlightLock) {
-                            if (inFlight[cacheKey] === created) {
+                            val isCurrent = inFlight[cacheKey] === created
+                            if (isCurrent && outcome is AiOutcome.Success) {
+                                cache.put(cacheKey, profile.id, outcome as AiOutcome.Success, generation)
+                            }
+                            if (isCurrent) {
                                 inFlight.remove(cacheKey)
                             }
                         }
+                        created.deferred.complete(outcome)
                     }
-                    if (outcome is AiOutcome.Success) {
-                        cache.put(cacheKey, profile.id, outcome, generation)
-                    }
-                    created.deferred.complete(outcome)
                 }
                 inFlight[cacheKey] = created
                 created to true
@@ -259,8 +252,10 @@ class AiService(
             val remaining = shared.waiters.decrementAndGet()
             if (remaining <= 0 && !shared.deferred.isCompleted) {
                 synchronized(inFlightLock) {
-                    if (shared.waiters.get() <= 0 && inFlight[cacheKey] === shared) {
-                        inFlight.remove(cacheKey)
+                    if (shared.waiters.get() <= 0) {
+                        if (inFlight[cacheKey] === shared) {
+                            inFlight.remove(cacheKey)
+                        }
                         shared.job?.cancel()
                     }
                 }
@@ -289,6 +284,7 @@ class AiService(
                 prompt = prompt,
                 timeoutSeconds = timeoutSeconds,
                 maxTokensOverride = maxTokensOverride,
+                isLocalNetworkPermissionMissing = isLocalNetworkPermissionMissing,
             ),
         )
         val elapsedMs = (clock() - startedAt).coerceAtLeast(0L)

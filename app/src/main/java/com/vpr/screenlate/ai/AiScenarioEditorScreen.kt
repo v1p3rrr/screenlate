@@ -73,6 +73,7 @@ fun AiScenarioEditorScreen(
     viewModel: AiSettingsViewModel = hiltViewModel(),
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val translationTarget by viewModel.translationTargetTag.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
     val context = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -247,7 +248,11 @@ fun AiScenarioEditorScreen(
                                 reading = null,
                                 sentence = "She studied languages every evening.",
                                 sourceLanguageName = "English",
-                                answerLanguageName = resolveAnswerLanguageName(current.answerLanguage, locale),
+                                answerLanguageName = if (builtInKind == BuiltInScenarioKind.TRANSLATE) {
+                                    viewModel.translationTargetLanguageName(translationTarget, locale)
+                                } else {
+                                    resolveAnswerLanguageName(current.answerLanguage, locale)
+                                },
                                 hasSentenceContext = true,
                             ),
                         )

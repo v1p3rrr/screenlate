@@ -628,9 +628,17 @@ const Popup = (() => {
         inline.title = label;
     }
 
+    function clearTranslation() {
+        if (translation !== null && translation.state === 'loading' &&
+            typeof ScreenlateBridge.onCancelTranslation === 'function') {
+            ScreenlateBridge.onCancelTranslation();
+        }
+        translation = null;
+    }
+
     function toggleTranslation() {
         if (translation !== null) {
-            translation = null;
+            clearTranslation();
         } else {
             translationRequests += 1;
             translation = { request: translationRequests, state: 'loading' };
@@ -642,7 +650,7 @@ const Popup = (() => {
     /** { enabled }: whether the translation button shows. */
     function setTranslation(config) {
         translationEnabled = Boolean(config && config.enabled);
-        if (!translationEnabled) translation = null;
+        if (!translationEnabled) clearTranslation();
         if (current) drawTranslation(current);
     }
 
@@ -772,6 +780,7 @@ const Popup = (() => {
             loading: true,
             regenerating: keepPrev,
             text: prevText,
+            renderedText: keepPrev && aiPanelState ? aiPanelState.renderedText : null,
             truncated: prevTruncated,
             error: '',
             expanded: prevExpanded,
@@ -829,14 +838,20 @@ const Popup = (() => {
         }
 
         if (hasText) {
-            if (window.AiMarkdown && typeof window.AiMarkdown.render === 'function') {
-                window.AiMarkdown.render(aiPanelContent, aiPanelState.text);
-            } else {
-                aiPanelContent.textContent = aiPanelState.text;
+            if (aiPanelState.renderedText !== aiPanelState.text) {
+                if (window.AiMarkdown && typeof window.AiMarkdown.render === 'function') {
+                    window.AiMarkdown.render(aiPanelContent, aiPanelState.text);
+                } else {
+                    aiPanelContent.textContent = aiPanelState.text;
+                }
+                aiPanelState.renderedText = aiPanelState.text;
             }
             aiPanelContent.hidden = false;
         } else {
-            aiPanelContent.replaceChildren();
+            if (aiPanelState.renderedText !== null) {
+                aiPanelContent.replaceChildren();
+                aiPanelState.renderedText = null;
+            }
             aiPanelContent.hidden = true;
         }
 
@@ -1416,6 +1431,10 @@ const Popup = (() => {
     }
 
     document.addEventListener('pointerdown', event => {
+        if (menu && menu.classList.contains('ai-menu') && event.target instanceof Element &&
+            (aiButton.contains(event.target) || event.target.closest('.action-ai'))) {
+            return;
+        }
         if ((menu || pendingAudio || pendingTranslation) && (!menu || !menu.contains(event.target))) closeMenu();
     }, true);
 
@@ -2218,10 +2237,12 @@ const Popup = (() => {
         const sameTerms = options && options.continued && first && termsKey(state) === termsKey(first);
         const preserveScroll = Boolean(options && options.refined && sameTerms);
         const same = sameTerms && state.sentence && first && state.sentence === first.sentence;
+        const sameAiContext = sameTerms && Boolean(first) && (state.sentence || '') === (first.sentence || '');
         if ((!options || !options.continued) || !same) {
-            translation = null;
-            closeAiPanel(true);
-        } else if (aiPanelState && aiPanelState.contextKey !== aiContextKey(state)) {
+            clearTranslation();
+        }
+        if ((!options || !options.continued) || !sameAiContext ||
+            (aiPanelState && aiPanelState.contextKey !== aiContextKey(state))) {
             closeAiPanel(true);
         }
         if ((!options || !options.continued) || history.length || audioWordKey(state) !== audioWordKey(current)) audioView++;
@@ -2281,7 +2302,7 @@ const Popup = (() => {
             return;
         }
         // Another word under the aim has another sentence; refined text around the same word keeps the translation.
-        if (termsKey(state) !== termsKey(current)) translation = null;
+        if (termsKey(state) !== termsKey(current)) clearTranslation();
         if (aiPanelState && aiPanelState.contextKey !== aiContextKey(state)) closeAiPanel(true);
         if (audioWordKey(state) !== audioWordKey(current)) {
             audioView++;

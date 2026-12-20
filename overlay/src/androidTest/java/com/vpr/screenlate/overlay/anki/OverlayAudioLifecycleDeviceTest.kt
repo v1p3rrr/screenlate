@@ -19,6 +19,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.AnkiAvailability
+import com.vpr.screenlate.core.ai.AiAvailability
+import com.vpr.screenlate.core.ai.AiService
+import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.ai.InMemoryAiSecretStore
 import com.vpr.screenlate.core.anki.AnkiBackend
 import com.vpr.screenlate.core.anki.AnkiDeck
 import com.vpr.screenlate.core.anki.AnkiDroid
@@ -471,7 +475,15 @@ class OverlayAudioLifecycleDeviceTest {
         }.build()
         val translationSettings = TranslationSettingsRepository(Store())
         val translator = SentenceTranslator(context, http, translationSettings)
-        val sentenceTranslation = SentenceTranslation(translator, translationSettings, appSettings)
+        val aiSettings = AiSettingsRepository(Store())
+        val aiService = AiService(
+            settingsRepository = aiSettings,
+            secretStore = InMemoryAiSecretStore(),
+            baseOkHttpClient = http,
+            isOffline = AiService.offlineCheck(appSettings),
+            isLocalNetworkPermissionMissing = { false },
+        )
+        val sentenceTranslation = SentenceTranslation(translator, translationSettings, appSettings, aiService, aiSettings, AiAvailability())
         val dictRepo = DictionaryRepository(
             EmptyDao,
             EmptyEngine,

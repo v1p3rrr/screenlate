@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
 import com.vpr.screenlate.core.anki.AnkiAvailability
+import com.vpr.screenlate.core.ai.AiAvailability
+import com.vpr.screenlate.core.ai.AiService
+import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.ai.InMemoryAiSecretStore
 import com.vpr.screenlate.core.anki.AnkiBackend
 import com.vpr.screenlate.core.anki.AnkiDeck
 import com.vpr.screenlate.core.anki.AnkiDroid
@@ -99,11 +103,19 @@ internal class LanguageTestFixture : AutoCloseable {
         val collections = OfflineAudioCollections(context)
         val audioSettings = AudioSettingsRepository(preferences, collections)
         val translationSettings = TranslationSettingsRepository(preferences)
+        val aiSettings = AiSettingsRepository(preferences)
+        val aiService = AiService(
+            settingsRepository = aiSettings,
+            secretStore = InMemoryAiSecretStore(),
+            baseOkHttpClient = client,
+            isOffline = AiService.offlineCheck(appSettings),
+            isLocalNetworkPermissionMissing = { false },
+        )
         val lookup = DictionaryLookup(repository, engine, LookupSettingsRepository(preferences)) { imports }
         return SearchViewModel(
             lookup, AnkiDroid(context), AnkiNotes(ReadOnlyAnki(), ankiSettings), AudioFinder(context, client, audioSettings, appSettings, collections),
             audioSettings, AudioPlayer(context, audioSettings, PlaybackCoordinator()),
-            SentenceTranslation(SentenceTranslator(context, client, translationSettings), translationSettings, appSettings),
+            SentenceTranslation(SentenceTranslator(context, client, translationSettings), translationSettings, appSettings, aiService, aiSettings, AiAvailability()),
             appSettings, PageAppearance(PopupAppearanceRepository(preferences), PopupFonts(context, client), appSettings, context), profiles,
             LanguageInstallation(repository, imports, catalog, bundled, models, DeviceOcr(MlKitOcrEngine(), emptySet(), models, CatalogLanguageModels(catalog), OcrModelChoices(preferences)), OverlaySettingsRepository(preferences), appSettings),
         ).also { viewModels.put("search", it) }

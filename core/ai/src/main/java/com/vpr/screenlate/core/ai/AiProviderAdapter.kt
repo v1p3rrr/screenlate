@@ -32,6 +32,7 @@ internal data class AiAdapterRequest(
     val prompt: RenderedPrompt,
     val timeoutSeconds: Int,
     val maxTokensOverride: Int? = null,
+    val isLocalNetworkPermissionMissing: (String) -> Boolean = { false },
 )
 
 /** Wire protocol adapter invoked exclusively by [AiService]. */
@@ -94,10 +95,18 @@ internal object OpenAiChatAdapter : AiProviderAdapter {
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
 
         if (!request.apiKey.isNullOrBlank()) {
-            httpRequestBuilder.header("Authorization", "Bearer ${request.apiKey}")
+            val cleanKey = request.apiKey.trim()
+            if (!AiHttpPolicy.isValidHeaderValue(cleanKey)) {
+                return AiOutcome.Failure(AiError.AuthFailed(401))
+            }
+            httpRequestBuilder.header("Authorization", "Bearer $cleanKey")
         }
 
-        return executeAdapterCall(client, httpRequestBuilder.build(), request.profile) { body ->
+        return executeAdapterCall(
+            client = client,
+            request = httpRequestBuilder.build(),
+            isLocalNetworkPermissionMissing = request.isLocalNetworkPermissionMissing,
+        ) { body ->
             parseResponse(body, request.profile)
         }
     }
@@ -208,10 +217,18 @@ internal object AnthropicMessagesAdapter : AiProviderAdapter {
             .post(payload.toString().toRequestBody(JSON_MEDIA_TYPE))
 
         if (!request.apiKey.isNullOrBlank()) {
-            httpRequestBuilder.header("x-api-key", request.apiKey)
+            val cleanKey = request.apiKey.trim()
+            if (!AiHttpPolicy.isValidHeaderValue(cleanKey)) {
+                return AiOutcome.Failure(AiError.AuthFailed(401))
+            }
+            httpRequestBuilder.header("x-api-key", cleanKey)
         }
 
-        return executeAdapterCall(client, httpRequestBuilder.build(), request.profile) { body ->
+        return executeAdapterCall(
+            client = client,
+            request = httpRequestBuilder.build(),
+            isLocalNetworkPermissionMissing = request.isLocalNetworkPermissionMissing,
+        ) { body ->
             parseResponse(body, request.profile)
         }
     }
@@ -257,16 +274,16 @@ internal object AnthropicMessagesAdapter : AiProviderAdapter {
 private suspend fun executeAdapterCall(
     client: OkHttpClient,
     request: Request,
-    profile: AiProfile,
+    isLocalNetworkPermissionMissing: (String) -> Boolean,
     parseBody: (String) -> AiOutcome,
 ): AiOutcome {
     return try {
-        AiHttpPolicy.executeWithSafeRedirects(client, request).use { response ->
+        AiHttpPolicy.executeWithSafeRedirects(client, request, isLocalNetworkPermissionMissing).use { response ->
             val code = response.code
             if (!response.isSuccessful) {
                 return AiOutcome.Failure(classifyHttpError(code))
             }
-            val body = response.body.string()
+            val body = AiHttpPolicy.readBodyCancellable(response)
             if (body.isBlank()) {
                 return AiOutcome.Failure(AiError.EmptyResponse)
             }
@@ -274,6 +291,10 @@ private suspend fun executeAdapterCall(
         }
     } catch (e: CancellationException) {
         throw e
+    } catch (_: AiHttpPolicy.LocalNetworkRedirectException) {
+        AiOutcome.Failure(AiError.LocalNetworkPermissionMissing)
+    } catch (_: AiHttpPolicy.ResponseTooLargeException) {
+        AiOutcome.Failure(AiError.MalformedResponse)
     } catch (_: OfflineModeException) {
         AiOutcome.Failure(AiError.Offline)
     } catch (_: SSLException) {

@@ -68,21 +68,43 @@ class KeystoreAiSecretStore @Inject constructor(
         corrupted
     }
 
-    override fun setKey(profileId: String, key: String) = synchronized(lock) {
-        ensureLoaded()
-        val trimmed = key.trim()
-        if (trimmed.isEmpty()) {
-            cache.remove(profileId)
-        } else {
-            cache[profileId] = trimmed
+    private enum class PersistOutcome { OK, IO_ERROR, CRYPTO_ERROR }
+
+    override fun setKey(profileId: String, key: String) {
+        synchronized(lock) {
+            ensureLoaded()
+            val previous = cache[profileId]
+            val trimmed = key.trim()
+            if (trimmed.isEmpty()) {
+                cache.remove(profileId)
+            } else {
+                cache[profileId] = trimmed
+            }
+            when (persistLocked()) {
+                PersistOutcome.OK -> Unit
+                PersistOutcome.IO_ERROR -> {
+                    if (previous == null) cache.remove(profileId) else cache[profileId] = previous
+                }
+                PersistOutcome.CRYPTO_ERROR -> {
+                    if (previous == null) cache.remove(profileId) else cache[profileId] = previous
+                    corrupted = true
+                }
+            }
         }
-        persistLocked()
     }
 
-    override fun removeKey(profileId: String) = synchronized(lock) {
-        ensureLoaded()
-        if (cache.remove(profileId) != null) {
-            persistLocked()
+    override fun removeKey(profileId: String) {
+        synchronized(lock) {
+            ensureLoaded()
+            val previous = cache.remove(profileId) ?: return
+            when (persistLocked()) {
+                PersistOutcome.OK -> Unit
+                PersistOutcome.IO_ERROR -> cache[profileId] = previous
+                PersistOutcome.CRYPTO_ERROR -> {
+                    cache[profileId] = previous
+                    corrupted = true
+                }
+            }
         }
     }
 
@@ -142,14 +164,17 @@ class KeystoreAiSecretStore @Inject constructor(
         corrupted = true
     }
 
-    private fun persistLocked() {
+    private fun persistLocked(): PersistOutcome {
         val file = storageFile
         if (cache.isEmpty()) {
-            if (file.exists()) file.delete()
+            if (file.exists() && !file.delete()) {
+                Log.e(TAG, "Failed to delete empty AI secrets file")
+                return PersistOutcome.IO_ERROR
+            }
             corrupted = false
-            return
+            return PersistOutcome.OK
         }
-        try {
+        return try {
             val secretKey = getOrCreateKey()
             val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, secretKey)
@@ -172,10 +197,13 @@ class KeystoreAiSecretStore @Inject constructor(
                 tmp.delete()
             }
             corrupted = false
+            PersistOutcome.OK
         } catch (e: GeneralSecurityException) {
             Log.e(TAG, "Failed to encrypt AI secrets", e.redacted())
+            PersistOutcome.CRYPTO_ERROR
         } catch (e: IOException) {
             Log.e(TAG, "Failed to write AI secrets file", e.redacted())
+            PersistOutcome.IO_ERROR
         }
     }
 

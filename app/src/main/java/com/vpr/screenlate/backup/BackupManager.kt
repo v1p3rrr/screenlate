@@ -8,6 +8,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.vpr.screenlate.BuildConfig
+import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
@@ -147,6 +148,7 @@ class BackupManager @Inject constructor(
     private val models: OcrModelStore,
     private val catalog: DictionaryCatalog,
     private val aiService: AiService,
+    private val aiSecretStore: AiSecretStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableState = MutableStateFlow<BackupState>(BackupState.Idle)
@@ -465,8 +467,14 @@ class BackupManager @Inject constructor(
         // E-ink mode turned off by the backup brings back the sizes it enlarged, as the switch does; sizes the backup
         // holds are written after that and win.
         if (BackupSection.GENERAL in sections && !BackupPreferences.eInk(backup) && appSettings.eInk.first()) eInkSizes.restore()
+        if (BackupSection.AI in sections) {
+            aiSecretStore.clearAll()
+            aiService.invalidateCache()
+        }
         preferences.edit { BackupPreferences.restore(it, backup, sections, languages) }
-        if (BackupSection.AI in sections) aiService.invalidateCache()
+        if (BackupSection.AI in sections) {
+            aiService.invalidateCache()
+        }
     }
 
     private fun failure(error: Throwable): BackupFailure = when (error) {

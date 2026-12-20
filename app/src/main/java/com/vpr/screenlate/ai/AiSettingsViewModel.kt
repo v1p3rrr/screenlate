@@ -11,20 +11,27 @@ import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettings
 import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
+import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.translate.TranslationLanguages
+import com.vpr.screenlate.core.translate.TranslationSettingsRepository
 import com.vpr.screenlate.settings.SettingsReset
 import com.vpr.screenlate.settings.SettingsSection
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** Live UI state for the explicit "Test connection" action on a profile form. */
 data class ConnectionTestUiState(
     val running: Boolean = false,
     val result: AiConnectionTestResult? = null,
@@ -37,6 +44,7 @@ class AiSettingsViewModel @Inject constructor(
     private val aiService: AiService,
     private val appSettings: AppSettingsRepository,
     private val settingsReset: SettingsReset,
+    private val translationSettings: TranslationSettingsRepository,
 ) : ViewModel() {
 
     val settings: StateFlow<AiSettings?> =
@@ -45,68 +53,111 @@ class AiSettingsViewModel @Inject constructor(
     val offlineMode: StateFlow<Boolean> =
         appSettings.offlineMode.stateIn(viewModelScope, SharingStarted.Eagerly, appSettings.cachedOfflineMode ?: false)
 
-    private val mutableSecretCorrupted = MutableStateFlow(secretStore.isCorrupted())
+    val translationTargetTag: StateFlow<String?> =
+        translationSettings.settings
+            .map { it.language }
+            .stateIn(viewModelScope, SharingStarted.Eagerly, translationSettings.cachedSettings?.language)
+
+    private val mutableSecretCorrupted = MutableStateFlow(false)
     val secretStoreCorrupted: StateFlow<Boolean> = mutableSecretCorrupted
+
+    private val mutableProfileKeys = MutableStateFlow<Map<String, String>>(emptyMap())
+    val profileKeys: StateFlow<Map<String, String>> = mutableProfileKeys
 
     private val mutableConnectionTest = MutableStateFlow(ConnectionTestUiState())
     val connectionTest: StateFlow<ConnectionTestUiState> = mutableConnectionTest
 
     private var testJob: Job? = null
 
-    fun getKey(profileId: String): String {
-        val key = secretStore.getKey(profileId).orEmpty()
-        mutableSecretCorrupted.value = secretStore.isCorrupted()
-        return key
+    init {
+        viewModelScope.launch {
+            settings.collect { current ->
+                refreshKeysOffMain(current?.profiles.orEmpty())
+            }
+        }
     }
 
-    fun hasKey(profileId: String): Boolean {
-        val present = secretStore.hasKey(profileId)
-        mutableSecretCorrupted.value = secretStore.isCorrupted()
-        return present
+    private suspend fun refreshKeysOffMain(profiles: List<AiProfile>) {
+        val (loaded, corrupted) = withContext(Dispatchers.IO) {
+            val map = LinkedHashMap<String, String>(profiles.size)
+            for (profile in profiles) {
+                map[profile.id] = secretStore.getKey(profile.id).orEmpty()
+            }
+            map to secretStore.isCorrupted()
+        }
+        mutableProfileKeys.value = loaded
+        mutableSecretCorrupted.value = corrupted
+    }
+
+    /** Resolves the translation target language name from [targetTag] for previewing `builtin_translate`. */
+    fun translationTargetLanguageName(targetTag: String?, appLocale: Locale): String {
+        val resolved = targetTag?.let { TranslationLanguages.of(it) }
+            ?: TranslationLanguages.defaultFor(appLocale, Language.ENGLISH)
+        return resolved.englishName
     }
 
     /**
-     * Saves [profile] and updates its Keystore secret. Invalidates cached responses for this profile
-     * only when credentials or request-affecting fields change (display-name edits preserve cache).
+     * Saves [profile] and updates its Keystore secret. Writes Keystore BEFORE DataStore so observers
+     * of the updated profile never read an absent key, and runs under [NonCancellable] so leaving
+     * the screen immediately after Save cannot drop the edit.
      */
     fun saveProfile(profile: AiProfile, apiKey: String, setActive: Boolean = false) {
         viewModelScope.launch {
-            val previous = repository.current().profiles.firstOrNull { it.id == profile.id }
-            val previousKey = secretStore.getKey(profile.id).orEmpty()
-            val trimmedKey = apiKey.trim()
+            withContext(NonCancellable) {
+                val previous = repository.current().profiles.firstOrNull { it.id == profile.id }
+                val trimmedKey = apiKey.trim()
+                val (previousKey, corrupted) = withContext(Dispatchers.IO) {
+                    val prev = secretStore.getKey(profile.id).orEmpty()
+                    if (trimmedKey.isEmpty()) {
+                        secretStore.removeKey(profile.id)
+                    } else {
+                        secretStore.setKey(profile.id, trimmedKey)
+                    }
+                    prev to secretStore.isCorrupted()
+                }
+                repository.upsertProfile(profile, setActive = setActive)
 
-            repository.upsertProfile(profile, setActive = setActive)
-            if (trimmedKey.isEmpty()) {
-                secretStore.removeKey(profile.id)
-            } else {
-                secretStore.setKey(profile.id, trimmedKey)
-            }
-            mutableSecretCorrupted.value = secretStore.isCorrupted()
+                val updatedKeys = LinkedHashMap(mutableProfileKeys.value)
+                updatedKeys[profile.id] = withContext(Dispatchers.IO) { secretStore.getKey(profile.id).orEmpty() }
+                mutableProfileKeys.value = updatedKeys
+                mutableSecretCorrupted.value = corrupted
 
-            val onlyNameChanged = previous != null &&
-                previousKey == trimmedKey &&
-                previous.copy(name = profile.name) == profile
-            if (!onlyNameChanged) {
-                aiService.invalidateProfileCache(profile.id)
+                val onlyNameChanged = previous != null &&
+                    previousKey == trimmedKey &&
+                    previous.copy(name = profile.name) == profile
+                if (!onlyNameChanged) {
+                    aiService.invalidateProfileCache(profile.id)
+                }
             }
         }
     }
 
     fun setActiveProfile(profileId: String) {
-        viewModelScope.launch { repository.setActiveProfile(profileId) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.setActiveProfile(profileId) }
+        }
     }
 
     fun deleteProfile(profileId: String) {
+        clearConnectionTest()
         viewModelScope.launch {
-            repository.deleteProfile(profileId)
-            secretStore.removeKey(profileId)
-            aiService.invalidateProfileCache(profileId)
-            mutableSecretCorrupted.value = secretStore.isCorrupted()
+            withContext(NonCancellable) {
+                repository.deleteProfile(profileId)
+                val corrupted = withContext(Dispatchers.IO) {
+                    secretStore.removeKey(profileId)
+                    secretStore.isCorrupted()
+                }
+                aiService.invalidateProfileCache(profileId)
+                val updatedKeys = LinkedHashMap(mutableProfileKeys.value)
+                updatedKeys.remove(profileId)
+                mutableProfileKeys.value = updatedKeys
+                mutableSecretCorrupted.value = corrupted
+            }
         }
     }
 
     fun testConnection(profile: AiProfile, apiKey: String) {
-        testJob?.cancel()
+        if (testJob?.isActive == true) return
         mutableConnectionTest.value = ConnectionTestUiState(running = true, result = null)
         testJob = viewModelScope.launch {
             val result = aiService.testConnection(profile, apiKey)
@@ -120,27 +171,39 @@ class AiSettingsViewModel @Inject constructor(
     }
 
     fun setAnswerLanguage(language: AiAnswerLanguage) {
-        viewModelScope.launch { repository.setAnswerLanguage(language) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.setAnswerLanguage(language) }
+        }
     }
 
     fun reorderMenuScenarios(orderedIds: List<String>) {
-        viewModelScope.launch { repository.reorderMenuScenarios(orderedIds) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.reorderMenuScenarios(orderedIds) }
+        }
     }
 
     fun setScenarioEnabled(scenarioId: String, enabled: Boolean) {
-        viewModelScope.launch { repository.setScenarioEnabled(scenarioId, enabled) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.setScenarioEnabled(scenarioId, enabled) }
+        }
     }
 
     fun saveScenario(scenario: AiScenario) {
-        viewModelScope.launch { repository.upsertScenario(scenario) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.upsertScenario(scenario) }
+        }
     }
 
     fun deleteScenario(scenarioId: String) {
-        viewModelScope.launch { repository.deleteScenario(scenarioId) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.deleteScenario(scenarioId) }
+        }
     }
 
     fun resetBuiltInScenario(kind: BuiltInScenarioKind) {
-        viewModelScope.launch { repository.resetScenario(kind) }
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.resetScenario(kind) }
+        }
     }
 
     fun resetSettings() {
@@ -149,8 +212,10 @@ class AiSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             withContext(NonCancellable) {
                 settingsReset.reset(SettingsSection.AI)
+                val corrupted = withContext(Dispatchers.IO) { secretStore.isCorrupted() }
+                mutableProfileKeys.value = emptyMap()
+                mutableSecretCorrupted.value = corrupted
             }
-            mutableSecretCorrupted.value = secretStore.isCorrupted()
         }
     }
 }

@@ -126,4 +126,35 @@ class AnthropicMessagesAdapterTest {
         val second = redirectTarget.takeRequest()
         assertThat(second.headers["x-api-key"]).isNull()
     }
+
+    @Test
+    fun invalidHeaderCharsInApiKeyFailCleanlyWithoutThrowingOrLeaking() = runBlocking {
+        val client = AiHttpPolicy.buildClient(OkHttpClient(), 10)
+        val outcome = AnthropicMessagesAdapter.execute(
+            client,
+            AiAdapterRequest(profile(), "sk-ant-bad\nsecret-value", RenderedPrompt(null, "Hi", "Hi"), 10),
+        )
+        assertThat(outcome).isEqualTo(AiOutcome.Failure(AiError.AuthFailed(401)))
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+
+    @Test
+    fun redirectToLocalNetworkWithoutPermissionIsBlocked() = runBlocking {
+        val targetUrl = redirectTarget.url("/v1/messages").toString()
+        server.enqueue(MockResponse.Builder().code(307).addHeader("Location", targetUrl).build())
+
+        val client = AiHttpPolicy.buildClient(OkHttpClient(), 10)
+        val outcome = AnthropicMessagesAdapter.execute(
+            client,
+            AiAdapterRequest(
+                profile = profile(),
+                apiKey = "sk-ant-ok",
+                prompt = RenderedPrompt(null, "Hi", "Hi"),
+                timeoutSeconds = 10,
+                isLocalNetworkPermissionMissing = { url -> url == targetUrl },
+            ),
+        )
+        assertThat(outcome).isEqualTo(AiOutcome.Failure(AiError.LocalNetworkPermissionMissing))
+        assertThat(redirectTarget.requestCount).isEqualTo(0)
+    }
 }

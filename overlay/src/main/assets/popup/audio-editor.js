@@ -1921,7 +1921,10 @@ var AudioEditor = (() => {
             subtitle.textContent = data.term ? `${data.term} · ${data.reading || ''}` : '';
         }
 
-        // Hide dictionary card content
+        // Hide dictionary card content and any open AI panel
+        if (typeof Popup !== 'undefined' && typeof Popup.closeAiPanel === 'function') {
+            Popup.closeAiPanel(false);
+        }
         const content = document.getElementById('content');
         const header = document.querySelector('.header');
         if (content) content.hidden = true;

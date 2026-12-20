@@ -76,12 +76,11 @@ import com.vpr.screenlate.core.ai.AiWireFormat
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.translate.TranslationLanguage
 import com.vpr.screenlate.core.translate.TranslationLanguages
-import com.vpr.screenlate.settings.SectionResetButton
-import com.vpr.screenlate.settings.SettingsSection
 import com.vpr.screenlate.ui.components.ConfirmDelete
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.OfflineNoticeCard
 import com.vpr.screenlate.ui.components.ReorderableColumn
+import com.vpr.screenlate.ui.components.ResetButton
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.TooltipIconButton
@@ -102,6 +101,7 @@ fun AiSettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
     val corrupted by viewModel.secretStoreCorrupted.collectAsStateWithLifecycle()
+    val profileKeys by viewModel.profileKeys.collectAsStateWithLifecycle()
     val testState by viewModel.connectionTest.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
 
@@ -112,7 +112,14 @@ fun AiSettingsScreen(
     SettingsScaffold(
         title = stringResource(R.string.ai_title),
         onBack = onBack,
-        actions = { SectionResetButton(SettingsSection.AI, onReset = viewModel::resetSettings) },
+        actions = {
+            ResetButton(
+                tooltip = stringResource(R.string.reset_section_tooltip),
+                title = stringResource(R.string.reset_section_title),
+                text = stringResource(R.string.reset_ai_text),
+                onReset = viewModel::resetSettings,
+            )
+        },
     ) { padding ->
         Column(
             modifier = Modifier
@@ -132,6 +139,7 @@ fun AiSettingsScreen(
             AnswerLanguageCard(current.answerLanguage, viewModel::setAnswerLanguage)
             ConnectionCard(
                 settings = current,
+                profileKeys = profileKeys,
                 testState = testState,
                 viewModel = viewModel,
                 onEditProfile = {
@@ -162,7 +170,7 @@ fun AiSettingsScreen(
     if (toEdit != null) {
         ProfileEditorDialog(
             initialProfile = toEdit,
-            initialKey = viewModel.getKey(toEdit.id),
+            initialKey = profileKeys[toEdit.id].orEmpty(),
             isNew = false,
             testState = testState,
             onTest = viewModel::testConnection,
@@ -179,15 +187,17 @@ fun AiSettingsScreen(
     }
 
     if (addingProfile) {
-        val defaultPreset = AiProviderPreset.OPENAI
-        val fresh = AiProfile(
-            id = UUID.randomUUID().toString(),
-            name = defaultPreset.label,
-            presetId = defaultPreset.id,
-            wireFormat = defaultPreset.wireFormat,
-            baseUrl = defaultPreset.defaultBaseUrl,
-            modelId = defaultPreset.exampleModelId,
-        )
+        val fresh = remember {
+            val defaultPreset = AiProviderPreset.OPENAI
+            AiProfile(
+                id = UUID.randomUUID().toString(),
+                name = defaultPreset.label,
+                presetId = defaultPreset.id,
+                wireFormat = defaultPreset.wireFormat,
+                baseUrl = defaultPreset.defaultBaseUrl,
+                modelId = defaultPreset.exampleModelId,
+            )
+        }
         ProfileEditorDialog(
             initialProfile = fresh,
             initialKey = "",
@@ -260,6 +270,7 @@ private fun AnswerLanguageCard(
 @Composable
 private fun ConnectionCard(
     settings: AiSettings,
+    profileKeys: Map<String, String>,
     testState: ConnectionTestUiState,
     viewModel: AiSettingsViewModel,
     onEditProfile: (AiProfile) -> Unit,
@@ -279,7 +290,7 @@ private fun ConnectionCard(
                     baseUrl = AiProviderPreset.OPENAI.defaultBaseUrl,
                     modelId = AiProviderPreset.OPENAI.exampleModelId,
                 )
-                val initialKey = remember(existing?.id) { existing?.let { viewModel.getKey(it.id) }.orEmpty() }
+                val initialKey = existing?.let { profileKeys[it.id] }.orEmpty()
                 InlineSingleProfileEditor(
                     initialProfile = initialProfile,
                     initialKey = initialKey,

@@ -201,3 +201,38 @@ test('e-ink theme keeps panel crisp and translation AI result shows regenerate a
     const regenCall = page.calls.find(c => c[0] === 'onRegenerateTranslation');
     assert.ok(regenCall);
 });
+
+test('second tap on AI button closes menu, empty-sentence OCR refinement preserves panel, and header update preserves DOM', () => {
+    Popup.render(makeState({ sentence: '' }));
+    Popup.setAiScenarios([{ id: 's1', title: 'Word helper' }]);
+    const btn = doc.getElementById('ai-action');
+
+    // Open menu
+    btn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    btn.click();
+    assert.ok(doc.querySelector('.menu.ai-menu'));
+
+    // Second tap (pointerdown + click) closes menu instead of reopening it
+    btn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    btn.click();
+    assert.equal(doc.querySelector('.menu.ai-menu'), null);
+
+    // Open panel on empty-sentence lookup and receive reply
+    btn.click();
+    doc.querySelector('.ai-menu .menu-item').click();
+    Popup.showAiResult(1, 'Single-word **reply**', false, false);
+    const strongBefore = doc.querySelector('#ai-panel-content strong');
+    assert.ok(strongBefore);
+
+    // OCR draft -> final refinement with empty sentence keeps panel open and preserves DOM node
+    Popup.render(makeState({ sentence: '', pending: false }), { continued: true, refined: true });
+    assert.equal(doc.getElementById('ai-panel').hidden, false);
+    assert.strictEqual(doc.querySelector('#ai-panel-content strong'), strongBefore);
+
+    // Toggling off loading translation emits onCancelTranslation
+    Popup.setTranslation({ enabled: true });
+    const translateBtn = doc.getElementById('translate');
+    translateBtn.click();
+    translateBtn.click();
+    assert.ok(page.calls.some(c => c[0] === 'onCancelTranslation'));
+});

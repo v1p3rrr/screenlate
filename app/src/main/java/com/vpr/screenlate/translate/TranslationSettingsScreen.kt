@@ -34,6 +34,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -144,7 +145,13 @@ private fun AiTranslationCard(
             enabled = translation.ankiField,
         )
         if (translation.ankiField && ai.ankiAutoTranslate) {
-            var timeoutText by remember(ai.ankiTimeoutSeconds) { mutableStateOf(ai.ankiTimeoutSeconds.toString()) }
+            var timeoutText by remember { mutableStateOf(ai.ankiTimeoutSeconds.toString()) }
+            var timeoutFocused by remember { mutableStateOf(false) }
+            LaunchedEffect(ai.ankiTimeoutSeconds, timeoutFocused) {
+                if (!timeoutFocused && timeoutText != ai.ankiTimeoutSeconds.toString()) {
+                    timeoutText = ai.ankiTimeoutSeconds.toString()
+                }
+            }
             OutlinedTextField(
                 value = timeoutText,
                 onValueChange = { input ->
@@ -160,7 +167,25 @@ private fun AiTranslationCard(
                 supportingText = { Text(stringResource(R.string.translation_ai_anki_timeout_hint)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .onFocusChanged { state ->
+                        val wasFocused = timeoutFocused
+                        timeoutFocused = state.isFocused
+                        if (wasFocused && !state.isFocused) {
+                            val parsed = timeoutText.toIntOrNull()
+                            if (parsed != null) {
+                                val clamped = parsed.coerceIn(
+                                    AiSettings.MIN_ANKI_TIMEOUT_SECONDS,
+                                    AiSettings.MAX_ANKI_TIMEOUT_SECONDS,
+                                )
+                                viewModel.setAiAnkiTimeoutSeconds(clamped)
+                                timeoutText = clamped.toString()
+                            } else {
+                                timeoutText = ai.ankiTimeoutSeconds.toString()
+                            }
+                        }
+                    },
             )
         }
         NavigationRow(

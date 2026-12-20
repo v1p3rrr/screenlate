@@ -335,7 +335,11 @@ class OverlayController(
                 concealLookupForImageSource()
             } else {
                 floatingCaptureBar.dismiss()
-                if (!popup.isAudioEditorActive) popup.hide()
+                if (!popup.isAudioEditorActive) {
+                    cancelAiPanelJob()
+                    cancelTranslateJob()
+                    popup.hide()
+                }
                 popup.setConcealedForDeferred(false)
                 if (shouldShowBubble()) {
                     setBubbleVisible(!popup.isAudioEditorActive)
@@ -541,6 +545,8 @@ class OverlayController(
     private val hasSentenceContextFlow = MutableStateFlow(false)
     private var aiPanelJob: Job? = null
     private var aiPanelRequestId = 0
+    private var translateJob: Job? = null
+    private var translateRequestId = 0
 
     /** Expression and reading of the word the last vibration was for. */
     private var hapticWord: Pair<String, String>? = null
@@ -674,6 +680,7 @@ class OverlayController(
         scanJob?.cancel()
         lookupJob?.cancel()
         cancelAiPanelJob()
+        cancelTranslateJob()
         popupNotes.release()
         diagnosticsHud.hide()
         releaseCurrentScanAudioContext()
@@ -976,6 +983,8 @@ class OverlayController(
             textSelection.dismiss()
             lookupDeferredByEditor = lookupJob?.isActive == true
             lookupJob?.cancel()
+            cancelAiPanelJob()
+            popup.page.closeAiPanel()
             popupNotes.cancelPendingAudio()
             scope.launch(start = CoroutineStart.UNDISPATCHED) { anki.player.stop() }
         }
@@ -1175,8 +1184,10 @@ class OverlayController(
         lookupJob?.cancel()
         lookupJob = null
         cancelAiPanelJob()
+        cancelTranslateJob()
         popup.hide()
         popupNotes.onResultsHidden()
+        popupNotes.translationSession.clear()
         layerView.setWordBoxes(emptyList())
         setShownLookup(null)
         hapticWord = null
@@ -1634,6 +1645,7 @@ class OverlayController(
         lookupJob?.cancel()
         lookupJob = null
         cancelAiPanelJob()
+        cancelTranslateJob()
         setShownLookup(null)
         hapticWord = null
         // A note still using the screenshot keeps it until it is done.
@@ -2189,10 +2201,13 @@ class OverlayController(
             // Nothing found: no popup, as with Yomitan's auto-hide. Only a missing dictionary is worth a message.
             if (results.isEmpty() && kanji == null && lookup.hasTermDictionaries(language)) {
                 if (!popup.hideLookup()) return@launch
+                cancelAiPanelJob()
+                cancelTranslateJob()
                 layerView.setWordBoxes(emptyList())
                 setShownLookup(null)
                 hapticWord = null
                 popupNotes.onResultsHidden()
+                popupNotes.translationSession.clear()
                 return@launch
             }
             val matched = PageState.matchedLength(results, kanji)
@@ -2311,11 +2326,14 @@ class OverlayController(
         // A lookup still running would draw its word over the message.
         lookupJob?.cancel()
         lookupJob = null
+        cancelAiPanelJob()
+        cancelTranslateJob()
         val (x, y) = aim ?: aimPoint()
         val anchor = Box.fromCenter(x, y, 1f, 1f)
         val view = LookupView("", 0, emptyList(), message)
         setShownLookup(null)
         popupNotes.onResultsHidden()
+        popupNotes.translationSession.clear()
         val page = if (installation || ocrModels) {
             PageState.build(service, pageTheme(), "", 0, emptyList(), message, installation = installation, ocrModels = ocrModels, language = language)
         } else {
@@ -2428,6 +2446,11 @@ class OverlayController(
     private fun cancelAiPanelJob() {
         aiPanelJob?.cancel()
         aiPanelJob = null
+    }
+
+    private fun cancelTranslateJob() {
+        translateJob?.cancel()
+        translateJob = null
     }
 
     /** The sentence around [view]'s word; null for a view of no word on screen (a message, a dictionary link). */
@@ -2678,7 +2701,9 @@ class OverlayController(
             forceRefresh: Boolean = false,
         ) {
             val sentence = shownSentence()?.text
-            scope.launch {
+            cancelTranslateJob()
+            translateRequestId = request
+            translateJob = scope.launch {
                 ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.TRANSLATE)
                 try {
                     val result = translation.translateForPopup(
@@ -2688,6 +2713,7 @@ class OverlayController(
                         explicitChoice = serviceChoice,
                         forceRefresh = forceRefresh,
                     )
+                    if (!isActive || translateRequestId != request) return@launch
                     val text = (result["text"] as? JsonPrimitive)?.contentOrNull
                     if (text != null && sentence != null) {
                         // Store every visible popup translation (standard or AI, auto or manual)
@@ -2703,6 +2729,11 @@ class OverlayController(
 
         override fun onTranslate(request: Int) {
             translateSentence(request, popupNotes.translationSession.chosenService)
+        }
+
+        override fun onCancelTranslation() {
+            cancelTranslateJob()
+            translateRequestId++
         }
 
         override fun onTranslationMenu(request: Int) {
@@ -2743,13 +2774,17 @@ class OverlayController(
                 }?.let { TranslationChoice.Standard(it) }
             }
             popupNotes.translationSession.chosenService = choice
+            // Clear cached translations while keeping chosenService intact (unless returning to auto).
             if (choice == null) {
                 popupNotes.translationSession.clear()
+            } else {
+                popupNotes.translationSession.clearTranslations()
             }
             translateSentence(request, choice)
         }
 
         override fun onRegenerateTranslation(request: Int) {
+            popupNotes.translationSession.clearTranslations()
             translateSentence(request, TranslationChoice.Ai, forceRefresh = true)
         }
 

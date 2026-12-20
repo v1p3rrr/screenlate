@@ -18,6 +18,8 @@ import com.vpr.screenlate.overlay.BubbleKeepAliveService
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Settings pages with their own reset. */
 enum class SettingsSection { BUBBLE, RECOGNITION, LOOKUP, ANKI, AUDIO, POPUP, TRANSLATION, AI, APPEARANCE, BACKGROUND }
@@ -62,7 +64,7 @@ class SettingsReset @Inject constructor(
         // without the service.
         if (SettingsSection.BACKGROUND in sections) BubbleKeepAliveService.keepAlive(context, false)
         if (SettingsSection.AI in sections) {
-            aiSecretStore.clearAll()
+            withContext(Dispatchers.IO) { aiSecretStore.clearAll() }
             aiService.invalidateCache()
         }
     }

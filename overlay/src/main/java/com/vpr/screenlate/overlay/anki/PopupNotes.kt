@@ -347,7 +347,6 @@ class PopupNotes(
         audioMenu.clear()
         audioPlayback.onResultsHidden()
         pendingAutoPlay = null
-        translationSession.clear()
     }
 
     /** The finger was lifted: a pending auto-play starts without waiting. */

@@ -52,4 +52,15 @@ class PopupTranslationSessionTest {
         assertThat(session.chosenService).isNull()
         assertThat(session.getTranslation("テスト")).isNull()
     }
+
+    @Test
+    fun `clearTranslations clears cached translations while preserving chosenService`() {
+        session.chosenService = TranslationChoice.Standard(TranslationService.GOOGLE)
+        session.setTranslation("テスト", "Test")
+
+        session.clearTranslations()
+
+        assertThat(session.chosenService).isEqualTo(TranslationChoice.Standard(TranslationService.GOOGLE))
+        assertThat(session.getTranslation("テスト")).isNull()
+    }
 }

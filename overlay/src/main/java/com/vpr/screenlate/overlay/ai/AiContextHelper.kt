@@ -9,6 +9,7 @@ import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.languageName
+import com.vpr.screenlate.core.translate.TranslationLanguages
 import com.vpr.screenlate.overlay.R
 import java.util.Locale
 
@@ -40,12 +41,14 @@ object AiContextHelper {
     /** Resolves the human-readable answer language name for `{answer_language}` in non-translation AI prompts. */
     fun resolveAnswerLanguageName(language: AiAnswerLanguage, appLocale: Locale): String = when (language) {
         AiAnswerLanguage.Interface -> {
-            val tag = appLocale.language.ifBlank { "en" }
-            Language.of(tag)?.displayName(Locale.ENGLISH)
+            val tag = appLocale.toLanguageTag()
+            TranslationLanguages.of(tag)?.englishName
+                ?: Language.of(appLocale.language)?.displayName(Locale.ENGLISH)
                 ?: appLocale.getDisplayLanguage(Locale.ENGLISH).ifBlank { "English" }
         }
         is AiAnswerLanguage.Tag -> {
-            Language.of(language.bcp47)?.displayName(Locale.ENGLISH)
+            TranslationLanguages.of(language.bcp47)?.englishName
+                ?: Language.of(language.bcp47)?.displayName(Locale.ENGLISH)
                 ?: languageName(language.bcp47, Locale.ENGLISH).ifBlank { language.bcp47 }
         }
         is AiAnswerLanguage.Custom -> language.name.trim().ifBlank { "English" }
