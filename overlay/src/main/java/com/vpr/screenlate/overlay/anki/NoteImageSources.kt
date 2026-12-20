@@ -350,10 +350,12 @@ internal object NoteImageSources {
         }
         // Briefly attach a 1×1 focusable overlay view so Android 10+ grants clipboard read access.
         val focused = CompletableDeferred<Unit>()
+        val mainHandler = Handler(Looper.getMainLooper())
         val probe = object : View(context) {
             override fun onWindowFocusChanged(hasWindowFocus: Boolean) {
                 super.onWindowFocusChanged(hasWindowFocus)
-                if (hasWindowFocus) focused.complete(Unit)
+                // Completing inline can resume Main.immediate and remove the view during focus dispatch.
+                if (hasWindowFocus) mainHandler.post { focused.complete(Unit) }
             }
         }
         val params = OverlayWindows.clipboardProbeParams()
@@ -362,7 +364,7 @@ internal object NoteImageSources {
             val gotFocus = attached && withTimeoutOrNull(CLIPBOARD_FOCUS_TIMEOUT_MS) { focused.await() } != null
             clipboard.primaryClip to !gotFocus
         } finally {
-            if (attached) runCatching { windowManager.removeViewImmediate(probe) }
+            if (attached) runCatching { windowManager.removeView(probe) }
         }
     }
 }

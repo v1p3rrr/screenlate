@@ -1,5 +1,10 @@
 # Status
 
+## Clipboard paste focus crash (2026-12-21)
+
+- On Android 17, the Dev build could crash during window focus dispatch as soon as Paste was tapped, including with an empty clipboard. The app resumed with a newly created bubble after the process restart.
+- The clipboard probe now posts its focus signal to the main queue and uses ordinary window removal. The previous probe resumed the reader inline and detached from inside the system focus callback. The device regression test drives that reentrant path. Physical verification of image and empty-clipboard paste remains pending (ANK56).
+
 ## AI integration (`features/ai-integration`, 2026-12-20)
 
 - Implemented API-backed AI integration per [2026-12-20-ai-integration.md](plans/2026-12-20-ai-integration.md) (`D1`–`D19`) with zero new third-party dependencies:
