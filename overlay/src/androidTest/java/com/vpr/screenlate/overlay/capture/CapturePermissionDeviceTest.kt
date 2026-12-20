@@ -144,6 +144,10 @@ class CapturePermissionDeviceTest {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
         val automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
+        val originalFlags = automation.serviceInfo.flags
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
         val component = android.content.ComponentName(context, LegacyCaptureAccessibilityService::class.java)
         val previousServices = secureSetting(automation, "enabled_accessibility_services")
         val previousEnabled = secureSetting(automation, "accessibility_enabled")
@@ -157,7 +161,11 @@ class CapturePermissionDeviceTest {
             }
             val capturer = LegacyMediaProjectionCapturer(service)
             val first = scope.async { capturer.capture(0, 0) { it() } }
-            clickLegacyConsentByCoordinates(automation, context)
+            if (Build.VERSION.SDK_INT >= 29) {
+                clickSystemButton(automation, setOf("android:id/button1", "com.android.systemui:id/start"))
+            } else {
+                clickLegacyConsentByCoordinates(automation, context)
+            }
             val expectedWidth = realDisplayMetrics(context).widthPixels
             val expectedHeight = realDisplayMetrics(context).heightPixels
             withTimeout(10_000) { first.await() }.bitmap.let {
@@ -173,6 +181,7 @@ class CapturePermissionDeviceTest {
             secureSetting(automation, "enabled_accessibility_services", previousServices)
             secureSetting(automation, "accessibility_enabled", previousEnabled)
             scope.cancel()
+            automation.serviceInfo = automation.serviceInfo.apply { flags = originalFlags }
         }
     }
 
@@ -187,7 +196,7 @@ class CapturePermissionDeviceTest {
         ParcelFileDescriptor.AutoCloseInputStream(automation.executeShellCommand(command))
             .bufferedReader().use { it.readText() }
 
-    /** Older emulator images and API 29 expose no usable accessibility nodes for system consent. */
+    /** Older emulator images expose no usable accessibility nodes for system consent. */
     private suspend fun clickLegacyConsentByCoordinates(automation: UiAutomation, context: Context) {
         withTimeout(10_000) {
             while (true) {

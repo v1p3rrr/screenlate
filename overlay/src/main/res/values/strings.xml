@@ -269,4 +269,6 @@
     <string name="anki_image_unreadable">Couldn’t open the image.</string>
     <string name="anki_image_search_failed">Couldn’t open image search.</string>
     <string name="anki_image_transfer_failed">Couldn’t attach the selected image.</string>
+    <string name="anki_sentence_audio_open_failed">Couldn’t open the recording for this card. Try again.</string>
+    <string name="anki_pronunciation_transfer_failed">Couldn’t attach the pronunciation audio.</string>
 </resources>

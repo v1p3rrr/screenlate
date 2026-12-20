@@ -40,6 +40,7 @@ data class ExistingNote(
 @Singleton
 class AnkiDroid @Inject constructor(@ApplicationContext private val context: Context) : AnkiBackend {
     private val api by lazy { AddContentApi(context) }
+    private val audioTransfer by lazy { AnkiAudioTransfer(mediaDirectoryPath(context)) }
 
     override fun availability(): AnkiAvailability = when {
         AddContentApi.getAnkiDroidPackageName(context) == null -> AnkiAvailability.NOT_INSTALLED
@@ -93,11 +94,18 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
      * Copies [file] into AnkiDroid's media folder. Returns the markup AnkiDroid produced for it
      * (`<img src="…">` or `[sound:…]`), or null on failure.
      */
-    override suspend fun addMedia(file: File, preferredName: String, kind: MediaKind): String? = io {
+    override suspend fun addMedia(file: File, preferredName: String, kind: MediaKind): String? =
+        if (kind == MediaKind.AUDIO) {
+            audioTransfer.copy(file) { sendMedia(it, preferredName, kind) }
+        } else {
+            io { sendMedia(file, preferredName, kind) }
+        }
+
+    private fun sendMedia(file: File, preferredName: String, kind: MediaKind): String? {
         val uri = FileProvider.getUriForFile(context, "${context.packageName}$AUTHORITY_SUFFIX", file)
-        val ankiPackage = AddContentApi.getAnkiDroidPackageName(context) ?: return@io null
+        val ankiPackage = AddContentApi.getAnkiDroidPackageName(context) ?: return null
         context.grantUriPermission(ankiPackage, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
+        return try {
             api.addMediaFromUri(uri, preferredName, kind.mimeType)
         } finally {
             context.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)

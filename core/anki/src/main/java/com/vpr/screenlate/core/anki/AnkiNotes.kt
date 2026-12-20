@@ -385,9 +385,11 @@ class AnkiNotes @Inject constructor(
                 )
                 if (image == null) screenshotTransferFailed = true else values["screenshot"] = image
             }
+            var pronunciationTransferFailed = false
             if ("audio" in used && request.audio != null) {
                 val name = "screenlate_${request.audio.file.nameWithoutExtension}"
-                copyMedia(preparation, NoteMediaRole.PRONUNCIATION, request.audio.file, name, AnkiDroid.MediaKind.AUDIO)?.let { values["audio"] = it }
+                val audio = copyMedia(preparation, NoteMediaRole.PRONUNCIATION, request.audio.file, name, AnkiDroid.MediaKind.AUDIO)
+                if (audio == null) pronunciationTransferFailed = true else values["audio"] = audio
             }
             if (request.sentenceAudio is SentenceAudioAttachment.Failed) {
                 return NotePreparationResult.MediaFailed(NoteMediaRole.SENTENCE)
@@ -417,15 +419,18 @@ class AnkiNotes @Inject constructor(
             val output = if (targetNote != null) {
                 names.mapIndexed { index, name ->
                     val template = settings.fields[name].orEmpty()
+                    val markers = FieldTemplate.markersIn(template)
                     val existingValue = targetNote.fields.getOrElse(index) { "" }
                     // Without audio update: preserve existing non-empty sentence-audio field(s) rather than writing an empty Replace value.
                     if (request.sentenceAudio !is SentenceAudioAttachment.Attached &&
-                        FieldTemplate.SENTENCE_AUDIO in FieldTemplate.markersIn(template) &&
+                        FieldTemplate.SENTENCE_AUDIO in markers &&
                         existingValue.isNotEmpty()
                     ) {
                         keptSentenceFields = true
                         existingValue
-                    } else if (screenshotTransferFailed && "screenshot" in FieldTemplate.markersIn(template)) {
+                    } else if ((screenshotTransferFailed && "screenshot" in markers) ||
+                        (pronunciationTransferFailed && "audio" in markers)
+                    ) {
                         existingValue
                     } else {
                         val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
@@ -438,7 +443,7 @@ class AnkiNotes @Inject constructor(
             if (!isCurrent(target)) return NotePreparationResult.Stopped(AddResult.ConfigurationChanged)
             NotePreparationResult.Ready(
                 PreparedNote(preparation, names.toList(), output.toList(), tags.toSet(), targetNote?.id,
-                    keptSentenceFields, screenshotTransferFailed),
+                    keptSentenceFields, screenshotTransferFailed, pronunciationTransferFailed),
             )
         }.getOrElse {
             if (it is CancellationException) throw it

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Obrázek se nepodařilo otevřít.</string>
     <string name="anki_image_search_failed">Vyhledávání obrázků se nepodařilo otevřít.</string>
     <string name="anki_image_transfer_failed">Vybraný obrázek se nepodařilo připojit.</string>
+    <string name="anki_sentence_audio_open_failed">Nahrávku pro tuto kartu se nepodařilo otevřít. Zkuste to znovu.</string>
+    <string name="anki_pronunciation_transfer_failed">Zvuk výslovnosti se nepodařilo připojit.</string>
 </resources>

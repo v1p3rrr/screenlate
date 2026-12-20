@@ -16,6 +16,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -160,6 +161,16 @@ internal class AudioEditorOperation(
         edit = initial
         phase = Phase.EDITING
         return true
+    }
+
+    fun watchOpening(timeoutMillis: Long, onTimeout: () -> Unit) {
+        scope.launch {
+            delay(timeoutMillis)
+            if (phase == Phase.OPENING) {
+                onTimeout()
+                this@AudioEditorOperation.cancel()
+            }
+        }
     }
 
     /** Only an untouched first suggestion can accept analysis from its exact source and command revision. */

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">تصویر باز نشد.</string>
     <string name="anki_image_search_failed">جستجوی تصویر باز نشد.</string>
     <string name="anki_image_transfer_failed">پیوست کردن تصویر انتخاب‌شده ممکن نبود.</string>
+    <string name="anki_sentence_audio_open_failed">ضبط این کارت باز نشد. دوباره تلاش کنید.</string>
+    <string name="anki_pronunciation_transfer_failed">پیوست کردن صدای تلفظ ممکن نبود.</string>
 </resources>

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">無法開啟圖片。</string>
     <string name="anki_image_search_failed">無法開啟圖片搜尋。</string>
     <string name="anki_image_transfer_failed">無法附加選取的圖片。</string>
+    <string name="anki_sentence_audio_open_failed">無法開啟這張卡片的錄音。請重試。</string>
+    <string name="anki_pronunciation_transfer_failed">無法附加發音音訊。</string>
 </resources>

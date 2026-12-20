@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Không thể mở ảnh.</string>
     <string name="anki_image_search_failed">Không thể mở tìm kiếm hình ảnh.</string>
     <string name="anki_image_transfer_failed">Không thể đính kèm ảnh đã chọn.</string>
+    <string name="anki_sentence_audio_open_failed">Không thể mở bản ghi cho thẻ này. Hãy thử lại.</string>
+    <string name="anki_pronunciation_transfer_failed">Không thể đính kèm âm thanh phát âm.</string>
 </resources>

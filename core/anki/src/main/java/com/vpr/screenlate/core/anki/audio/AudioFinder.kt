@@ -707,8 +707,8 @@ class AudioFinder internal constructor(
             // The system clears the cache directory when storage runs low, also while the app runs.
             directory.mkdirs()
             val file = File(directory, "${termKey}_$urlKey.$extension")
-            file.writeBytes(bytes)
-            File(directory, "${termKey}_$urlKey.meta").writeText(url)
+            publishAudioCacheFile(file) { it.writeBytes(bytes) }
+            publishAudioCacheFile(File(directory, "${termKey}_$urlKey.meta")) { it.writeText(url) }
             AudioClip(file, url, extension)
         }
         if (clip != null) {

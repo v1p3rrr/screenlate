@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Nie udało się otworzyć obrazu.</string>
     <string name="anki_image_search_failed">Nie udało się otworzyć wyszukiwania obrazów.</string>
     <string name="anki_image_transfer_failed">Nie udało się dołączyć wybranego obrazu.</string>
+    <string name="anki_sentence_audio_open_failed">Nie udało się otworzyć nagrania dla tej karty. Spróbuj ponownie.</string>
+    <string name="anki_pronunciation_transfer_failed">Nie udało się dołączyć nagrania wymowy.</string>
 </resources>

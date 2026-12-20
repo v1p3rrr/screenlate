@@ -9,6 +9,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import org.junit.Test
@@ -17,6 +18,25 @@ import org.junit.Test
 class AudioEditorOperationTest {
     private val source = AudioRange(100, 1_000)
     private val initial = AudioEdit(AudioRange(200, 400))
+
+    @Test
+    fun `opening deadline cancels a missing ready reply but never a ready attachment`() = runTest {
+        var failures = 0
+        val missing = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
+        missing.watchOpening(100) { failures++ }
+        advanceTimeBy(101)
+        assertThat(missing.result.await()).isEqualTo(AudioEditorOperation.Result.Cancelled)
+        val ready = AudioEditorOperation(this, source, initial, opening = true) { _, _ -> null }
+        try {
+            ready.watchOpening(100) { failures++ }
+            assertThat(ready.ready(source, initial)).isTrue()
+            advanceTimeBy(101)
+            assertThat(failures).isEqualTo(1)
+            assertThat(ready.result.isCompleted).isFalse()
+        } finally {
+            ready.cancel()
+        }
+    }
 
     @Test
     fun `first refinement applies once to an untouched matching source`() = runTest {

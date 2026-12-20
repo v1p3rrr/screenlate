@@ -198,13 +198,19 @@ class AudioEditorController(
         active = session
         var delivered: File? = null
         var exports: AudioExportPreparation? = null
+        var presented = false
         try {
             coroutineScope {
-                val timeline = sentenceRecorder.prepareEditor(audioContextId)
-                    ?: return@coroutineScope AudioEditorResult.Cancelled
+                val timeline = sentenceRecorder.prepareEditor(audioContextId) ?: run {
+                    showAudioOpenFailure()
+                    return@coroutineScope AudioEditorResult.Cancelled
+                }
                 if (released || session.cancelled || active !== session) return@coroutineScope AudioEditorResult.Cancelled
                 session.sampleRate = timeline.sampleRate
-                val source = timeline.source ?: return@coroutineScope AudioEditorResult.Cancelled
+                val source = timeline.source ?: run {
+                    showAudioOpenFailure()
+                    return@coroutineScope AudioEditorResult.Cancelled
+                }
                 val previous = lastConfirmed?.takeIf { it.first == audioContextId }?.second
                 val initial = previous?.takeIf { source.intersect(it.selection) == it.selection }
                     ?: sentenceRecorder.initialBounds(timeline, timeline.sampleRate)?.let(::AudioEdit)
@@ -283,10 +289,12 @@ class AudioEditorController(
                     }
                 }
                 if (!popupController.enterAudioEditor()) {
+                    showAudioOpenFailure()
                     session.operation.cancel()
                     return@coroutineScope AudioEditorResult.Cancelled
                 }
                 page.onEditorBack = { page.cancelAudioEditor(session.id) }
+                presented = true
                 onVisibilityChanged(true)
                 val labels = buildJsonObject {
                     put("audio_editor_recording_active", context.getString(R.string.audio_editor_recording_active))
@@ -396,6 +404,7 @@ class AudioEditorController(
                     put("labels", labels)
                 }
                 page.openAudioEditor(openPayload.toString())
+                session.operation.watchOpening(5000L, ::showAudioOpenFailure)
                 when (val result = session.operation.result.await()) {
                     is AudioEditorOperation.Result.Audio -> {
                         delivered = result.file
@@ -414,7 +423,7 @@ class AudioEditorController(
                 exports?.close(keep = delivered)
                 if (active === session) {
                     sentenceRecorder.stopPreview()
-                    if (!released) {
+                    if (!released && presented) {
                         page.onEditorBack = null
                         send(session) { put("closed", true) }
                         popupController.resetAudioEditorPresentation()
@@ -424,6 +433,10 @@ class AudioEditorController(
                 }
             }
         }
+    }
+
+    private fun showAudioOpenFailure() {
+        Toast.makeText(context, R.string.anki_sentence_audio_open_failed, Toast.LENGTH_SHORT).show()
     }
 
     override fun onAudioEditorCommand(payload: String) {
@@ -440,6 +453,7 @@ class AudioEditorController(
             if (operation.phase != AudioEditorOperation.Phase.OPENING || session.ready?.isActive == true) return
             session.ready = operation.scope.launch {
                 val view = sentenceRecorder.openEditor(session.contextId) ?: run {
+                    showAudioOpenFailure()
                     operation.cancel()
                     return@launch
                 }

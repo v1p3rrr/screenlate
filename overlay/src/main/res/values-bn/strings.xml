@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">ছবিটি খোলা যায়নি।</string>
     <string name="anki_image_search_failed">ছবি অনুসন্ধান খোলা যায়নি।</string>
     <string name="anki_image_transfer_failed">বেছে নেওয়া ছবিটি সংযুক্ত করা যায়নি।</string>
+    <string name="anki_sentence_audio_open_failed">এই কার্ডের রেকর্ডিং খোলা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="anki_pronunciation_transfer_failed">উচ্চারণের অডিও সংযুক্ত করা যায়নি।</string>
 </resources>

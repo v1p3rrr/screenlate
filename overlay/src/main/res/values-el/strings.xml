@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Δεν ήταν δυνατό να ανοίξει η εικόνα.</string>
     <string name="anki_image_search_failed">Δεν ήταν δυνατό να ανοίξει η αναζήτηση εικόνων.</string>
     <string name="anki_image_transfer_failed">Δεν ήταν δυνατή η επισύναψη της επιλεγμένης εικόνας.</string>
+    <string name="anki_sentence_audio_open_failed">Δεν ήταν δυνατό να ανοίξει η ηχογράφηση για αυτή την κάρτα. Δοκιμάστε ξανά.</string>
+    <string name="anki_pronunciation_transfer_failed">Δεν ήταν δυνατή η επισύναψη του ήχου προφοράς.</string>
 </resources>

@@ -17,6 +17,37 @@ import java.util.concurrent.FutureTask
 class PcmStorageCoordinatorTest {
     @get:Rule val temporary = TemporaryFolder()
 
+    @Test(timeout = 5000)
+    fun stalledPlatformStartFailsAndClosesTheLateInput() {
+        val release = CountDownLatch(1)
+        val closed = CountDownLatch(1)
+        val source = object : AudioSource {
+            override val sampleRate = 1000
+            override val channelCount = 1
+            override fun start(): Boolean { release.await(); return true }
+            override fun read(buffer: ByteArray, offset: Int, length: Int): Int = error("Unexpected late capture")
+            override fun timestampNanos(): Long? = null
+            override fun stop() = Unit
+            override fun close() { closed.countDown() }
+        }
+        val coordinator = PcmStorageCoordinator(
+            temporary.newFolder(), RecordingLimits(), PcmCoordinatorConfig(startTimeoutMillis = 100),
+        )
+        try {
+            assertThat(coordinator.start(source)).isFalse()
+            assertThat(coordinator.failureReason).isEqualTo(PcmCoordinatorFailure.SOURCE_START_FAILED)
+            coordinator.close()
+            PcmStorageCoordinator(temporary.newFolder(), RecordingLimits()).use { retry ->
+                assertThat(retry.start(FakeAudioSource())).isTrue()
+            }
+            release.countDown()
+            assertThat(closed.await(2, TimeUnit.SECONDS)).isTrue()
+        } finally {
+            release.countDown()
+            coordinator.close()
+        }
+    }
+
     @Test
     fun startCaptureWritesFramesAndAllowsScanEditorLifecycle() {
         val dir = temporary.newFolder()

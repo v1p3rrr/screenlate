@@ -9,6 +9,8 @@ import android.media.projection.MediaProjectionConfig
 import android.media.projection.MediaProjectionManager
 import android.os.Build
 import android.os.Bundle
+import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.redacted
 
 /** Hosts the system screen-capture consent and audio permission dialogs. */
 class MediaProjectionConsentActivity : Activity() {
@@ -38,6 +40,16 @@ class MediaProjectionConsentActivity : Activity() {
     }
 
     private fun checkPermissionsAndRequest() {
+        try {
+            requestNextPermission()
+        } catch (e: Exception) {
+            Log.w(TAG, "Opening capture permission failed", e.redacted())
+            requestId?.let(MediaProjectionHolder.consent::launchFailed)
+            finish()
+        }
+    }
+
+    private fun requestNextPermission() {
         val granted = checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
         when (request.nextStep(Build.VERSION.SDK_INT, granted)) {
             CapturePermissionStep.AUDIO_PERMISSION -> requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), PERMISSION_REQUEST_CODE)
@@ -54,10 +66,7 @@ class MediaProjectionConsentActivity : Activity() {
     }
 
     private fun requestMediaProjection() {
-        val manager = getSystemService(MediaProjectionManager::class.java) ?: run {
-            close()
-            return
-        }
+        val manager = checkNotNull(getSystemService(MediaProjectionManager::class.java))
         val captureIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay())
         } else {
@@ -84,7 +93,10 @@ class MediaProjectionConsentActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == REQUEST_CODE) {
-            requestId?.let { MediaProjectionHolder.consent.complete(it, data.takeIf { resultCode == RESULT_OK }) }
+            requestId?.let {
+                if (resultCode == RESULT_OK && data == null) MediaProjectionHolder.consent.launchFailed(it)
+                else MediaProjectionHolder.consent.complete(it, data.takeIf { resultCode == RESULT_OK })
+            }
             finish()
         }
     }
@@ -99,6 +111,7 @@ class MediaProjectionConsentActivity : Activity() {
 
     internal companion object {
         private const val REQUEST_CODE = 1001
+        private const val TAG = "CaptureConsentActivity"
         private const val PERMISSION_REQUEST_CODE = 1002
         private const val EXTRA_REQUEST_ID = "capture_request_id"
         private const val EXTRA_CAPTURE_AUDIO = "capture_audio"

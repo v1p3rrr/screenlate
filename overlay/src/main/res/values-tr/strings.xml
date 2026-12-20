@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Görsel açılamadı.</string>
     <string name="anki_image_search_failed">Görsel arama açılamadı.</string>
     <string name="anki_image_transfer_failed">Seçilen görsel eklenemedi.</string>
+    <string name="anki_sentence_audio_open_failed">Bu kartın kaydı açılamadı. Tekrar deneyin.</string>
+    <string name="anki_pronunciation_transfer_failed">Telaffuz sesi eklenemedi.</string>
 </resources>

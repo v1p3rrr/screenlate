@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">Nem sikerült megnyitni a képet.</string>
     <string name="anki_image_search_failed">Nem sikerült megnyitni a képkeresőt.</string>
     <string name="anki_image_transfer_failed">Nem sikerült csatolni a kiválasztott képet.</string>
+    <string name="anki_sentence_audio_open_failed">Nem sikerült megnyitni a felvételt ehhez a kártyához. Próbáld újra.</string>
+    <string name="anki_pronunciation_transfer_failed">Nem sikerült csatolni a kiejtést.</string>
 </resources>

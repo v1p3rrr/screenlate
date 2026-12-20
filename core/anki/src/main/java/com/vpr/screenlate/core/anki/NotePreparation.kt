@@ -51,6 +51,7 @@ class PreparedNote internal constructor(
     internal val updateId: Long?,
     val keepsSentenceAudioFields: Boolean,
     val screenshotTransferFailed: Boolean,
+    val pronunciationTransferFailed: Boolean,
 ) {
     internal val revision = preparation.revision
     internal val owner get() = preparation.owner

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">تصویر نہیں کھل سکی۔</string>
     <string name="anki_image_search_failed">تصاویر کی تلاش نہیں کھل سکی۔</string>
     <string name="anki_image_transfer_failed">منتخب تصویر منسلک نہیں ہو سکی۔</string>
+    <string name="anki_sentence_audio_open_failed">اس کارڈ کی ریکارڈنگ نہیں کھل سکی۔ دوبارہ کوشش کریں۔</string>
+    <string name="anki_pronunciation_transfer_failed">تلفظ کی آڈیو منسلک نہیں ہو سکی۔</string>
 </resources>

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">画像を開けませんでした。</string>
     <string name="anki_image_search_failed">画像検索を開けませんでした。</string>
     <string name="anki_image_transfer_failed">選択した画像を添付できませんでした。</string>
+    <string name="anki_sentence_audio_open_failed">このカードの録音を開けませんでした。もう一度お試しください。</string>
+    <string name="anki_pronunciation_transfer_failed">発音音声を添付できませんでした。</string>
 </resources>

@@ -17,13 +17,15 @@ class CaptureConsentTest {
         var firstId = ""
         var closed = false
         val first = async {
-            consent.request(100) { id ->
-                firstId = id
-                assertThat(consent.attach(id) { closed = true }).isTrue()
-            }
+            runCatching {
+                consent.request(100) { id ->
+                    firstId = id
+                    assertThat(consent.attach(id) { closed = true }).isTrue()
+                }
+            }.exceptionOrNull()
         }
         advanceTimeBy(101)
-        assertThat(first.await()).isNull()
+        assertThat(first.await()).isInstanceOf(CaptureException.Failed::class.java)
         assertThat(closed).isTrue()
 
         var secondId = ""
@@ -35,6 +37,17 @@ class CaptureConsentTest {
         assertThat(second.isCompleted).isFalse()
         consent.complete(secondId, "granted")
         assertThat(second.await()).isEqualTo("granted")
+    }
+
+    @Test
+    fun `a dropped launch and a rejected dialog are failures rather than cancellations`() = runTest {
+        val consent = CaptureConsent<String>()
+        val missing = runCatching { consent.request(1000, launchTimeoutMillis = 100) {} }.exceptionOrNull()
+        assertThat(missing).isInstanceOf(CaptureException.Failed::class.java)
+        assertThat(testScheduler.currentTime).isEqualTo(100L)
+        val rejected = runCatching { consent.request(100, launch = consent::launchFailed) }.exceptionOrNull()
+        assertThat(rejected).isInstanceOf(CaptureException.Failed::class.java)
+        assertThat(consent.request(100) { consent.complete(it, "retry") }).isEqualTo("retry")
     }
 
     @Test

@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">เปิดรูปภาพไม่ได้</string>
     <string name="anki_image_search_failed">เปิดการค้นหารูปภาพไม่ได้</string>
     <string name="anki_image_transfer_failed">แนบรูปภาพที่เลือกไม่ได้</string>
+    <string name="anki_sentence_audio_open_failed">เปิดเสียงบันทึกของการ์ดนี้ไม่ได้ ลองอีกครั้ง</string>
+    <string name="anki_pronunciation_transfer_failed">แนบเสียงอ่านไม่ได้</string>
 </resources>

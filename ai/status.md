@@ -1,5 +1,11 @@
 # Status
 
+## Audio capture startup and Anki attachment review (`codex/sentence-audio-recording`, 2026-12-20)
+
+- Capture consent distinguishes a missing host, launch rejection and a response deadline from user cancellation. A stalled platform input start releases the pending start for retry and closes the late input. A missing attachment startup reply restores lookup controls, and an explicitly requested recording that expired before preparation is reported.
+- AnkiDroid audio transport owns a separate staged file until its provider call returns. The caller can stop waiting before note submission and retry a sentence audio transfer without retrying a card mutation. A refused pronunciation is reported and preserves its previous field on update. Pronunciation downloads publish complete cache files atomically.
+- All 869 JVM tests in `overlay`, `core:anki` and `core:media` passed. Overlay lint reported zero errors. Emulator verification covered capture permission and projection reuse on API 29 and 30, four Opus export checks on API 30, and two localized AnkiDroid 2.25.3 round trips in a fresh API 29 test collection (byte equality, native decoding, playback, omission, replacement and retry after media refusal).
+
 ## Anki image attachment recovery and review (`codex/sentence-audio-recording`, 2026-12-20)
 
 - Empty clipboard paste explains how to retry and keeps the floating bar or crop editor. Gallery cancellation retains the same crop session. The picker temporarily conceals the underlying lookup and checks the foreground again before restoring it, including after a display resize.

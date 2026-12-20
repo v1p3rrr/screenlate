@@ -21,6 +21,7 @@ import kotlinx.coroutines.withContext
 internal object MediaProjectionHolder {
     private const val TAG = "MediaProjection"
     private const val CONSENT_TIMEOUT_MS = 30_000L
+    private const val CONSENT_LAUNCH_TIMEOUT_MS = 5000L
     private val mutex = Mutex()
     val consent = CaptureConsent<Intent>()
     private var projection: MediaProjection? = null
@@ -45,7 +46,7 @@ internal object MediaProjectionHolder {
             if (step == CapturePermissionStep.UNSUPPORTED) return@withLock null
             val data = if (step != CapturePermissionStep.COMPLETE) {
                 try {
-                    consent.request(CONSENT_TIMEOUT_MS) { id ->
+                    consent.request(CONSENT_TIMEOUT_MS, CONSENT_LAUNCH_TIMEOUT_MS) { id ->
                         app.startActivity(MediaProjectionConsentActivity.intent(app, id, request))
                     }
                 } catch (cancelled: CancellationException) {

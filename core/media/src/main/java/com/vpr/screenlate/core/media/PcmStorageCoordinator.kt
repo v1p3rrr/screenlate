@@ -3,8 +3,12 @@ package com.vpr.screenlate.core.media
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicBoolean
 
@@ -23,6 +27,7 @@ internal class PcmCoordinatorConfig(
     val maxStorageBytes: Long = PcmStorageLedger.DEFAULT_MAX_BYTES,
     val maxStorageFiles: Int = PcmStorageLedger.DEFAULT_MAX_FILES,
     val minFreeSpaceBytes: Long = 52_428_800L,
+    val startTimeoutMillis: Long = 3000L,
     val stopTimeoutMillis: Long = 2000L,
     val storageLedger: PcmStorageLedger? = null,
     val usableSpace: (File) -> Long = { it.usableSpace },
@@ -30,7 +35,7 @@ internal class PcmCoordinatorConfig(
     init {
         require(sampleRate > 0 && chunkFrames > 0 && blockFrames > 0 && queueCapacity > 0)
         require(maxStorageBytes > 0 && maxStorageFiles > 0 && minFreeSpaceBytes >= 0)
-        require(stopTimeoutMillis > 0)
+        require(startTimeoutMillis > 0 && stopTimeoutMillis > 0)
     }
 
     val frameBytes: Int get() = 2
@@ -87,11 +92,11 @@ internal class PcmStorageCoordinator(
         source = audioSource
         publish(PcmCoordinatorState.STARTING)
         try {
-            if (!audioSource.start()) {
+            val clock = startInput(audioSource)
+            if (clock == null) {
                 failStartup()
                 return@command false
             }
-            val clock = PcmClock(config.sampleRate, audioSource.timestampNanos() ?: nowNanos())
             history = PcmHistory(directory, config.chunkFrames, config.maxStorageBytes, config.maxStorageFiles,
                 storageLedger = config.storageLedger, onReleased = { directory.delete(); Unit })
             queue = PcmBlockQueue(config.blockBytes, config.queueCapacity, config.maxQueueBytes)
@@ -105,6 +110,39 @@ internal class PcmStorageCoordinator(
         } catch (_: Exception) {
             failStartup()
             false
+        }
+    }
+
+    private fun startInput(input: AudioSource): PcmClock? {
+        if (!startupSlots.tryAcquire()) return null
+        val result = CompletableFuture<PcmClock?>()
+        try {
+            Thread({
+                try {
+                    val clock = try {
+                        if (input.start()) PcmClock(config.sampleRate, input.timestampNanos() ?: nowNanos()) else null
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (!result.complete(clock)) runCatching { input.close() }
+                } finally {
+                    startupSlots.release()
+                }
+            }, "pcm-input-start").apply { isDaemon = true; start() }
+        } catch (error: Throwable) {
+            startupSlots.release()
+            throw error
+        }
+        return try {
+            result.get(config.startTimeoutMillis, TimeUnit.MILLISECONDS)
+        } catch (_: TimeoutException) {
+            // A platform call can finish after the deadline. The startup thread still owns that input.
+            if (result.cancel(false)) {
+                source = null
+                null
+            } else {
+                result.get()
+            }
         }
     }
 
@@ -380,6 +418,7 @@ internal class PcmStorageCoordinator(
 
     companion object {
         private const val SUSPEND_GAP_NANOS = 5_000_000_000L
+        private val startupSlots = Semaphore(2)
 
         fun cleanAbandonedFiles(directory: File): Int = directory.listFiles()?.count { file ->
             file.isFile && (file.name.endsWith(".pcm") || file.name.endsWith(".tmp")) && file.delete()

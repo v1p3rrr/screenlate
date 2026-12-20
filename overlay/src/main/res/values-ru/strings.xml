@@ -260,4 +260,6 @@
     <string name="anki_image_unreadable">Не удалось открыть изображение.</string>
     <string name="anki_image_search_failed">Не удалось открыть поиск картинок.</string>
     <string name="anki_image_transfer_failed">Не удалось прикрепить выбранное изображение.</string>
+    <string name="anki_sentence_audio_open_failed">Не удалось открыть запись для карточки. Попробуйте снова.</string>
+    <string name="anki_pronunciation_transfer_failed">Не удалось прикрепить запись произношения.</string>
 </resources>

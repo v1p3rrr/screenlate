@@ -259,4 +259,6 @@
     <string name="anki_image_unreadable">לא ניתן לפתוח את התמונה.</string>
     <string name="anki_image_search_failed">לא ניתן לפתוח את חיפוש התמונות.</string>
     <string name="anki_image_transfer_failed">לא ניתן לצרף את התמונה שנבחרה.</string>
+    <string name="anki_sentence_audio_open_failed">לא ניתן לפתוח את ההקלטה לכרטיס הזה. יש לנסות שוב.</string>
+    <string name="anki_pronunciation_transfer_failed">לא ניתן לצרף את שמע ההגייה.</string>
 </resources>

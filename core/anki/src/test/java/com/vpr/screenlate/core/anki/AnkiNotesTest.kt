@@ -605,6 +605,26 @@ class AnkiNotesTest {
     }
 
     @Test
+    fun `failed pronunciation transfer is reported and preserves previous audio on overwrite`() = runBlocking {
+        configure {
+            it.copy(
+                duplicateBehavior = DuplicateBehavior.OVERWRITE,
+                fields = it.fields + ("Picture" to "{audio}"),
+                overwriteModes = mapOf("Picture" to OverwriteMode.OVERWRITE),
+            )
+        }
+        val oldAudio = "[sound:old.mp3]"
+        anki.existing += ExistingNote(7, MODEL, listOf("猫", "old", "", oldAudio), setOf(DECK))
+        anki.refuseMedia = true
+        val audio = AudioClip(folder.newFile("selected.mp3"), "", "mp3")
+        val target = notes.freezeTarget(Language.JAPANESE)
+        val ready = notes.preparation(target, request.copy(audio = audio)).prepare() as NotePreparationResult.Ready
+        assertThat(ready.note.pronunciationTransferFailed).isTrue()
+        assertThat(notes.write(ready.note)).isEqualTo(AddResult.Updated(7))
+        assertThat(anki.updated.single().second.last()).isEqualTo(oldAudio)
+    }
+
+    @Test
     fun `overwrite with append modes merges context fields and preserves vocabulary fields`() = runBlocking<Unit> {
         configure {
             it.copy(

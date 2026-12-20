@@ -553,6 +553,13 @@ class PopupNotes(
                 val context = if (attachments.screenshot && "screenshot" in used) source.context(true) else frozen
                 originalImage = context.image
                 currentImage = originalImage
+                if (attachments.audio == true && FieldTemplate.SENTENCE_AUDIO in used &&
+                    (context.audioContextId == null || audioEditor == null)
+                ) {
+                    toast(this@PopupNotes.context.getString(R.string.anki_sentence_audio_open_failed))
+                    showState(scan, index, noteTerm, "", null)
+                    return@prepare
+                }
                 val needsSentenceAudio = effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && context.audioContextId != null
                 if (!needsSentenceAudio) {
                     audioLease?.close()
@@ -872,6 +879,7 @@ class PopupNotes(
                 }
                 val ready = prepared ?: ensurePreparation().prepare(sentenceAudio)
                 val screenshotTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.screenshotTransferFailed == true
+                val pronunciationTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.pronunciationTransferFailed == true
                 val result = when (ready) {
                     is NotePreparationResult.Ready -> {
                         val written = notes.write(ready.note,
@@ -887,12 +895,16 @@ class PopupNotes(
                 // The kind of result only: messages and fields may carry the note's text.
                 Log.i(
                     TAG,
-                    "Note: ${result.javaClass.simpleName}, picture ${screenshot != null && !screenshotTransferFailed}, audio ${clip != null}, " +
+                    "Note: ${result.javaClass.simpleName}, picture ${screenshot != null && !screenshotTransferFailed}, " +
+                        "audio ${clip != null && !pronunciationTransferFailed}, " +
                         "sentenceAudio ${sentenceAudio is SentenceAudioAttachment.Attached}, translation ${FieldTemplate.SENTENCE_TRANSLATION in values}, forced $force",
                 )
                 if (result is AddResult.Added || result is AddResult.Updated) {
                     if (screenshotTransferFailed) {
                         toast(this@PopupNotes.context.getString(R.string.anki_image_transfer_failed))
+                    }
+                    if (pronunciationTransferFailed) {
+                        toast(this@PopupNotes.context.getString(R.string.anki_pronunciation_transfer_failed))
                     }
                     succeeded()
                     confirmedAudio?.let { audioEditor?.confirm(it) }
