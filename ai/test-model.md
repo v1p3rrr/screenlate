@@ -876,6 +876,25 @@ the same AVD is a finding. The first run of this model records them in the run l
 | NF12 | Search updates while typing without visible lag | O | M | 2026-10-14 |
 | NF13 | PaddleOCR memory: 10 s after the last recognition "Freed the memory of large inputs: … MB" (v6 on `ja-page-light.png`: ~360 → ~35 MB; native heap in `dumpsys meminfo` back near its value before the scan); scans less than 10 s apart do not trim between them; the next scan after a trim reads the same paragraphs | F | U IdleActionTest, M | 2026-10-19 |
 
+### AI: AI integration
+
+| ID | Check | Cat | Cov | Checked |
+|---|---|---|---|---|
+| AI01 | Unconfigured state hides the popup AI button (`#ai-action`) and omits AI from the translation long-press menu | E | P popup-ai.test.mjs, I AiPopupDeviceTest | 2026-12-20 (API 30) |
+| AI02 | Configure profile via preset + custom URL/model, run Test connection against mock OpenAI and Anthropic endpoints, verify latency & auth headers | E | U AiServiceTest, OpenAiChatAdapterTest, AnthropicMessagesAdapterTest, I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI03 | Cleartext `http://` + API key shows security warning banner; keyless LAN profile succeeds without `Authorization` header | E | U AiHttpPolicyTest, I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI04 | Scenario editor inserts `{variable}` at cursor via `+` dropdown in System/User fields, warns on unknown placeholders, resets built-in prompts to default, and reorders popup scenarios | F | U AiPromptRendererTest, AiSettingsRepositoryTest, I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI05 | Translation scenario link opens `TranslationSettingsScreen` and scrolls `LanguageCard` into view | O | I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI06 | Custom free-text AI answer language propagates into `{answer_language}` while sentence translation uses `TranslationSettings` | F | U AiPromptRendererTest, I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI07 | Popup AI menu wraps long titles, scrolls at narrow widths / 200% font, and disables `{sentence}`-dependent scenarios on single-word lookups | F | P popup-ai.test.mjs, I AiPopupDeviceTest | 2026-12-20 (API 30) |
+| AI08 | Bottom AI panel renders safe DOM Markdown (`ai-markdown.js`), preserves dictionary `#content` scroll across open/expand/collapse/close, copies text, cancels in-flight requests, regenerates bypassing cache, and shows truncation notice | E | P ai-markdown.test.mjs, popup-ai.test.mjs, I AiPopupDeviceTest | 2026-12-20 (API 30) |
+| AI09 | In-memory cache hit serves instantly (0 HTTP calls verified on mock server); Offline Mode hides popup AI button and blocks all AI calls | E | U AiServiceTest, AiResponseCacheTest, I AiPopupDeviceTest | 2026-12-20 (API 30) |
+| AI10 | Translation toggles: AI-first falls back to free translators on failure (never free → AI), Anki Add reuses visible popup AI translation with 0 extra HTTP calls, and Anki AI timeout falls back to free translators | E | U SentenceTranslationTest, PopupTranslationSessionTest, AiServiceTest, I AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI11 | Light, dark, and e-ink themes + RTL text rendering (`dir="auto"`) in popup AI menu and bottom panel | F | P ai-markdown.test.mjs, popup-ai.test.mjs, I AiPopupDeviceTest | 2026-12-20 (API 30) |
+| AI12 | Backup export + restore preserves AI profiles and custom/edited prompts while excluding API keys; Keystore encrypts keys in `noBackupFilesDir/ai_secrets.bin`; `SettingsSection.AI` reset clears settings, Keystore keys, and cache | E | U BackupPreferencesTest, BackupArchiveTest, SettingsResetTest, I KeystoreAiSecretStoreDeviceTest, AiSettingsDeviceTest | 2026-12-20 (API 30) |
+| AI13 | Live cloud provider smoke test (OpenAI / Anthropic / Gemini / OpenRouter) and Android 17 `ACCESS_LOCAL_NETWORK` system permission dialog for LAN server profiles | N | D | |
+| AI14 | Physical device visual acceptance of AI settings, scenario editor, and popup AI menu/panel across portrait, landscape, 200% font, and e-ink hardware | N | D | |
+
 ## Not on the emulator
 
 Checked by the owner on the phone or not at all; listed so that nothing is forgotten.
@@ -889,6 +908,8 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 - Sentence recording physical-device portions: REC5–10, REC36, REC49, REC56 and REC70–73. Actual source capture
   policy, external TTS engines, routes/mute/lock/calls, power/thermal behavior and e-ink cannot be certified by
   the mockup or emulator alone. See the REC table for expected results and the implementation plan for the gate.
+- AI integration live/physical portions (`AI13`–`AI14`): live paid cloud provider calls, Android 17 `ACCESS_LOCAL_NETWORK`
+  system permission prompt for LAN AI servers, and physical device visual acceptance across themes and e-ink hardware.
 
 ## Run log
 
@@ -4912,3 +4933,16 @@ Partial REC42/43/44/46/47/48/50/55/79 evidence; do not promote full acceptance. 
 - Verification:
   - Host: `npm --prefix scripts/page-tests test` (`289/289` passed, incl. Android 7 syntax baseline); `./gradlew.bat testDebugUnitTest lintDebug :overlay:assembleDebugAndroidTest :core:media:assembleDebugAndroidTest :build-logic:convention:test` and `:app:lintVitalRelease` (`BUILD SUCCESSFUL`).
   - API 30 emulator (`Screenlate_API30_x86`): `AudioEditorTouchTest` (`3/3`, incl. `fineControlsAutofocusAndTargetMenuRemainUsable` with 360 dp, 320 dp, and landscape screenshots), `AudioEditorResizeTest` (`1/1`), `AudioEditorDeviceTest` (`4/4`): `OK (8 tests)` (`48.603 s`); uninstalled `com.vpr.screenlate.overlay.test`.
+
+## AI integration (`features/ai-integration`, 2026-12-20)
+
+- Implemented API-backed AI integration per `ai/plans/2026-12-20-ai-integration.md` (`D1`–`D19`) across `:core:ai`, `:core:translate`, `:overlay`, `:app`, all 27 interface locales, and docs (`docs/architecture.md`, `docs/usage.md`, `ai/backlog.md`, `ai/status.md`, `ai/test-model.md`).
+- Completed 4 rounds of independent adversarial code review targeting unintended/duplicate AI calls, secret leakage, cancellation races, and lifecycle edges (`0` CRITICAL / `0` HIGH remaining at closure).
+- Verification (host after all final code edits):
+  - `npm --prefix scripts/page-tests test`: `323/323` passed (`0` failed/skipped, including `ai-markdown.test.mjs`, `popup-ai.test.mjs`, and Android 7 WebView syntax checks).
+  - `./gradlew.bat assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease --console=plain`: `BUILD SUCCESSFUL` in `3m 20s` (`1,535` actionable tasks; JUnit totals: `app` 340, `build-logic:convention` 12, `core:ai` 41, `core:anki` 263, `core:common` 643 [3 skipped], `core:media` 192, `core:ocr` 217, `core:photos` 117, `core:translate` 48, `dictionary:api` 433 [1 skipped], `dictionary:engine-hoshidicts` 27, `overlay` 428; total `2,761` passed, `4` skipped, `0` failures/errors; zero lint errors).
+- Verification (API 30 emulator `Screenlate_API30_x86`, against local loopback mock HTTP servers without paid API calls or touching AnkiWeb):
+  - `:core:ai` `KeystoreAiSecretStoreDeviceTest`: `OK (2 tests)` (`0.197 s`) — real Android Keystore AES-256-GCM encryption in `noBackupFilesDir/ai_secrets.bin`, ciphertext verification, and `clearAll()`.
+  - `:overlay` `AiPopupDeviceTest`: `OK (2 tests)` (`1.617 s`) — `AI01`, `AI07`, `AI08`, `AI09`, `AI11` in real Android WebView + loopback server (unconfigured hidden state, `{sentence}` gating, safe Markdown rendering, `#content` scroll preservation, cancel, cache hit with 0 HTTP calls, regenerate cache bypass, offline hiding, light/dark/e-ink/RTL).
+  - `:app` `AiSettingsDeviceTest`: `OK (3 tests)` (`8.186 s`) — `AI02`, `AI03`, `AI04`, `AI05`, `AI06`, `AI10`, `AI12` (keyless LAN OpenAI + keyed Anthropic test connections, cleartext `http://` + key warning banner, Scenario Editor cursor insertion & unknown-placeholder warning, Translation target link, custom free-text `{answer_language}`, AI-first fallback + Anki popup translation reuse with 0 calls + timeout fallback, backup exclusion of API keys, and `SettingsSection.AI` reset clearing Keystore and cache).
+  - All test/debug APKs uninstalled and `Screenlate_API30_x86` powered off cleanly (`adb devices` empty). Live cloud provider smoke tests, Android 17 `ACCESS_LOCAL_NETWORK` system prompt, and physical device visual acceptance remain tracked in `AI13`–`AI14`.

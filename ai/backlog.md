@@ -26,14 +26,13 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ### 1.1. Major Features
 
-#### 1.1.1. Sending Text to AI and Third-Party Apps from Bubble Menu
-* **Primary authority:** [2026-09-29-feedback-after-0.1.4.md (Request 47)](plans/2026-09-29-feedback-after-0.1.4.md#L248-L270), [status.md](status.md#L2134).
-* **Concept:** Add a direct "Send to..." shortcut for recognized text to dispatch it to AI assistants (ChatGPT, Claude, Gemini, Copilot) or external translator apps. The system Share action is available in the bubble's text selection mode.
-* **Architecture:**
-  - Query installed handlers via `PackageManager.queryIntentActivities(Intent(ACTION_PROCESS_TEXT).setType("text/plain"), 0)` so the overlay menu shows the native app labels and icons without triggering the system text toolbar.
-  - Launch with `EXTRA_PROCESS_TEXT`, `EXTRA_PROCESS_TEXT_READONLY = true`, and `FLAG_ACTIVITY_NEW_TASK`.
-  - Fall back to standard `ACTION_SEND` (system share chooser) for apps without `ACTION_PROCESS_TEXT`.
-  - Configurable prompt templates in App Settings using markers (e.g. `{sentence}`, `{word}`, `{paragraph}`, `{reading}`) to pass formatted prompts directly into AI chats.
+#### 1.1.1. AI Integration & External App Handoff
+* **Primary authority:** [2026-12-20-ai-integration.md](plans/2026-12-20-ai-integration.md), [2026-09-29-feedback-after-0.1.4.md (Request 47)](plans/2026-09-29-feedback-after-0.1.4.md#L248-L270), [status.md](status.md#L2134).
+* **API-backed AI integration *(Implemented 2026-12-20 on `features/ai-integration`)*:**
+  - Dedicated `:core:ai` module with OpenAI-compatible and Anthropic-compatible wire adapters, cloud/local presets, Android Keystore AES-256-GCM secret storage (excluded from backups/logs/WebView), single-pass prompt renderer, zero-retry/redirect-safe HTTP gateway with in-flight deduplication and RAM-only cache, Settings → AI & scenario editor, opt-in AI sentence translation cascade & Anki reuse, and popup AI menu/bottom panel with safe DOM Markdown rendering across all 27 interface locales.
+  - Remaining manual/physical acceptance: live paid cloud provider end-to-end checks, Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow, and physical device layout/theme visual sign-off (`AI13`–`AI14` in [test-model.md](test-model.md)).
+* **Deferred v2 scope — External app handoff (`ACTION_PROCESS_TEXT` / `ACTION_SEND`):**
+  - Direct "Send to..." shortcut from the bubble menu to installed external apps via `PackageManager.queryIntentActivities(Intent(ACTION_PROCESS_TEXT).setType("text/plain"), 0)` with `ACTION_SEND` fallback and formatted prompt handoff remains deferred to v2 (system Share is currently available in the bubble's text selection mode).
 
 #### 1.1.2. Offline Word Audio Collections / Packs on Device
 * **Primary authority:** [2026-10-10-languages-implementation.md (Request 52)](plans/2026-10-10-languages-implementation.md#L474), [hosting-files.md](notes/hosting-files.md#L70-L76), [status.md](status.md#L2912).
