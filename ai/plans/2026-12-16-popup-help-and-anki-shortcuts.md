@@ -10,7 +10,7 @@
 | Short Auto preview | Play the entire selected clip when it lasts up to five seconds at the current playback speed. In Result, use kept audio and the chosen speed. In Original, use the uncut selection at 1×. Keep contextual listening for longer clips. |
 | Anki image picker | Open the system photo picker first and automatically try the system file picker when that launch fails. Ask for images only. If neither picker opens, show an error and restore the pending note's controls. |
 | Anki image source failures | Keep the floating bar or the current crop frame when Paste fails or Gallery returns without an image. Explain failed actions. Recover from an unreadable selected image or preview so the note can use another image or be added without one. Report an unsuccessful transfer to AnkiDroid and keep an existing image field on update. |
-| Anki write confirmation | After 10 seconds without a response to an attempted write, clear the busy indicator and explain that the save may still finish. Keep lookups available and prevent another write while the first is outstanding. Show the real result when it arrives. |
+| Anki write confirmation | Show a ring on the entry's Anki button while awaiting the write. Restore it only for the same language, headword, reading and sentence. After 10 seconds, clear the ring, say that the save may still finish, and allow another manual attempt. Use the normal duplicate policy on subsequent scans. |
 
 Verify missing and available attachment states, duplicate actions, last-note creation versus update, popup gestures, and the five-second threshold in Result and Original.
 
@@ -21,3 +21,5 @@ Verify missing and available attachment states, duplicate actions, last-note cre
 2026-12-20: The owner reported that Paste could hide the note's controls and requested recovery for other failed image actions and previews.
 
 2026-12-20: The owner selected a 10-second feedback deadline for an outstanding AnkiDroid write.
+
+2026-12-20: The owner clarified that the deadline must allow another manual attempt, even before the outstanding reply. The indicator follows the exact note context. A new scan uses the ordinary duplicate setting after confirmation. A fast scan after switching the bubble language must use the newly selected profile.

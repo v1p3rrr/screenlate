@@ -70,6 +70,7 @@ object PageState {
             labels = (if (kanji != null) labels(context) + kanjiLabels(context, language) else labels(context)) +
                 fallbackLabels(context, results),
             sentence = sentence,
+            noteLanguage = language.code,
             noteSourceId = noteSourceId,
             installation = installation,
             ocrModels = ocrModels,
@@ -218,6 +219,7 @@ object PageState {
         val labels: Map<String, String> = emptyMap(),
         /** The sentence around the word; a new scan result with the same word and sentence keeps the translation. */
         val sentence: String = "",
+        val noteLanguage: String? = null,
         /** The rendered source identity returned when preparing a note from a screen scan. */
         val noteSourceId: String? = null,
         /** The line above the entries of a compound's parts; empty for a word with its own entry. */

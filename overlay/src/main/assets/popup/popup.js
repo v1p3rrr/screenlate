@@ -15,6 +15,7 @@ if (!Element.prototype.replaceChildren) {
  *   theme: 'light' | 'dark',
  *   pending: boolean,              OCR is still refining the text
  *   noteWait: boolean,             ➕ waits for the final text: it is grey, and a tap asks the app for a hint
+ *   noteLanguage: string,          source language used for the note's destination
  *   engine: string,                OCR engine label, empty to hide
  *   ocrError: string,              why cloud recognition failed, empty without a failure; ⚠ opens it in the panel
  *   source: { text, matched, lang, position }, lookup text, its matched prefix length (code points), script tag
@@ -277,6 +278,7 @@ const Popup = (() => {
 
     function termsKey(state) {
         return JSON.stringify([
+            (state && state.noteLanguage),
             (state && state.message),
             (state && state.kanji && state.kanji.character),
             ((state && state.results) || []).map(r => [r.term.expression, r.term.reading]),
@@ -309,6 +311,7 @@ const Popup = (() => {
         if (state.compound) fragment.append(element('div', 'compound', state.compound));
         results.forEach((result, index) => fragment.append(entry(result, index, state.labels || {})));
         content.replaceChildren(fragment);
+        updateNoteWrite();
         // Layout is known only once the entries are in the document.
         placeDictionaryNames();
         placeInlineOcrWarning(state);
@@ -782,6 +785,8 @@ const Popup = (() => {
                 const selection = selectedText(true) || pressedSelection;
                 pressedSelection = '';
                 const data = NoteData.build(result, noteContext(selection), noteConfig.markers, true);
+                data.lookupSentence = (current && current.sentence) || '';
+                data.noteLanguage = (current && current.noteLanguage) || null;
                 add.dataset.noteRequest = request;
                 ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data), (current && current.noteSourceId) || null);
                 return request;
@@ -819,7 +824,7 @@ const Popup = (() => {
             };
             const addNote = (withScreenshot, force, withAudio) => {
                 if (current && current.noteWait) { ScreenlateBridge.onNoteWaiting(); return; }
-                setButtonState(add, 'busy');
+                add.setAttribute('data-note-preparing', '');
                 const request = preparedRequest !== null ? preparedRequest : prepareNote();
                 preparedRequest = null;
                 ScreenlateBridge.onCommitPreparedNote(request, withScreenshot, force,
@@ -827,7 +832,8 @@ const Popup = (() => {
             };
             onTapOrHold(add, held => {
                 const state = add.dataset.state;
-                if (state === 'busy') return;
+                if (add.hasAttribute('data-note-writing')) { ScreenlateBridge.onNoteWaiting(); return; }
+                if (add.hasAttribute('data-note-preparing')) return;
                 const screenshotByDefault = defaultScreenshot();
                 const hasAudio = Boolean(noteConfig.sentenceAudioEligible);
                 const hasPicture = screenshotAvailable();
@@ -1076,7 +1082,7 @@ const Popup = (() => {
         for (const button of document.querySelectorAll('[data-note-request]')) {
             if (button.dataset.noteRequest !== request) continue;
             delete button.dataset.noteRequest;
-            if (button.dataset.state === 'busy') setButtonState(button, '');
+            button.removeAttribute('data-note-preparing');
         }
     }
 
@@ -1888,6 +1894,7 @@ const Popup = (() => {
         current = state;
         if (preserveScroll && resultsKey(state) === drawnKey) {
             drawHeader(state);
+            updateNoteWrite();
             return;
         }
         // Reset the old, already laid-out view; writing after replacement forces layout before script marking.
@@ -1932,6 +1939,7 @@ const Popup = (() => {
         current = state;
         drawHeader(state);
         if (resultsKey(state) !== drawnKey) drawResults(state);
+        else updateNoteWrite();
     }
 
     function push(state) {
@@ -2181,13 +2189,39 @@ const Popup = (() => {
     }
 
     /**
-     * Marks the ➕ buttons of the current view. states: { index: 'duplicate' | 'open' | 'added' | 'busy' | 'error' | '' }.
+     * Marks the ➕ buttons of the current view. states: { index: 'duplicate' | 'open' | 'added' | 'error' | '' }.
      * 'duplicate' may be added again; 'open' is a duplicate that may not, 'added' was added during this scan: both show 📖.
      */
     function setNoteStates(states) {
         for (const [index, state] of Object.entries(states)) {
             const button = content.querySelector(`.action-add[data-index="${index}"]`);
-            if (button) setButtonState(button, state);
+            if (button) {
+                button.removeAttribute('data-note-preparing');
+                setButtonState(button, state);
+            }
+        }
+    }
+
+    let noteWrite = null;
+    function setNoteWrite(key) {
+        noteWrite = key;
+        updateNoteWrite();
+    }
+
+    function updateNoteWrite() {
+        for (const button of content.querySelectorAll('.action-add[data-index]')) {
+            const result = current && (current.results || [])[Number(button.dataset.index)];
+            const term = result && result.term;
+            const matches = term && noteWrite && noteWrite.language === current.noteLanguage &&
+                noteWrite.expression === term.expression && noteWrite.reading === (term.reading || '') &&
+                noteWrite.sentence === (current.sentence || '');
+            if (matches) {
+                button.setAttribute('data-note-writing', '');
+                button.setAttribute('aria-busy', 'true');
+            } else {
+                button.removeAttribute('data-note-writing');
+                button.removeAttribute('aria-busy');
+            }
         }
     }
 
@@ -2246,6 +2280,7 @@ const Popup = (() => {
         setAppearance,
         setActions,
         setNoteStates,
+        setNoteWrite,
         setNoteConfig,
         setTranslation,
         showTranslation,

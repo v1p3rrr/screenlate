@@ -17,6 +17,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Rule
@@ -331,6 +332,38 @@ class AnkiNotesTest {
         assertThat(writing.await()).isInstanceOf(AddResult.Added::class.java)
         assertThat(notes.isWriting).isFalse()
         assertThat(notes.write(second.note)).isInstanceOf(AddResult.Added::class.java)
+    }
+
+    @Test
+    fun `a write deadline allows a manual retry and accepts the old response separately`() = runTest {
+        configure()
+        val target = notes.freezeTarget(Language.JAPANESE)
+        val first = notes.preparation(target, request).prepare() as NotePreparationResult.Ready
+        val reply = CompletableDeferred<Unit>()
+        val late = CompletableDeferred<AddResult>()
+        anki.afterNote = { if (anki.added.size == 1) reply.await() }
+        try {
+            assertThat(notes.write(first.note, deadline = NoteWriteDeadline(10_000) { late.complete(it) }))
+                .isEqualTo(AddResult.Unconfirmed)
+            assertThat(notes.isWriting).isFalse()
+            assertThat(anki.added).hasSize(1)
+            assertThat(notes.write(first.note)).isEqualTo(AddResult.Rejected)
+            val retry = notes.preparation(target, request).prepare() as NotePreparationResult.Ready
+            assertThat(notes.write(retry.note)).isInstanceOf(AddResult.Added::class.java)
+            assertThat(anki.added).hasSize(2)
+            assertThat(late.isCompleted).isFalse()
+        } finally {
+            reply.complete(Unit)
+        }
+        assertThat(late.await()).isInstanceOf(AddResult.Added::class.java)
+    }
+
+    @Test
+    fun `an unconfigured Russian profile cannot write to the configured Japanese deck`() = runBlocking {
+        configure()
+        assertThat(notes.add(Language.RUSSIAN, request.copy(values = mapOf("expression" to "слово"))))
+            .isEqualTo(AddResult.NotConfigured)
+        assertThat(anki.added).isEmpty()
     }
 
     @Test

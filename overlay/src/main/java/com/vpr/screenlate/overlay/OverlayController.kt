@@ -280,6 +280,8 @@ class OverlayController(
     /** The language switched to last; the next scan takes it, by a tap or when the bubble leaves the dock. */
     private var activeLanguage = profiles.cachedState?.active ?: Language.JAPANESE
     private var languages = profiles.cachedState ?: LanguageProfilesState.DEFAULT
+    private var bubbleLanguageWrite: Job? = null
+    private var bubbleLanguageRevision = 0L
 
     /** The open scan's language: a switch in the hold menu applies from the next scan, or once the bubble has docked. */
     private val scanLanguage = MutableStateFlow(activeLanguage)
@@ -444,7 +446,9 @@ class OverlayController(
         audioEditor = audioEditorController,
         recordingSettings = recordingSettings,
         currentAudioContext = { currentScanAudioContextId },
-        currentNoteSourceId = { shownLookup?.noteSourceId },
+        currentNoteSourceId = {
+            shownLookup?.noteSourceId?.takeIf { scanSource is LookupSource.Photo || language == activeLanguage }
+        },
         onPreparationRetired = { mainHandler.post { if (scope.isActive) applyOutsideTapMode() } },
         onAnkiOpened = { dock(resumeVideo = false) },
         onNoteAdded = {
@@ -581,7 +585,11 @@ class OverlayController(
         }
         scope.launch { overlaySettings.settings.collect(::applySettings) }
         scope.launch { lookupSources.source.collect(::onLookupSource) }
-        scope.launch { profiles.active.collect(::onActiveLanguage) }
+        scope.launch {
+            profiles.active.collect { saved ->
+                if (bubbleLanguageWrite?.isActive != true) onActiveLanguage(profiles.cachedState?.active ?: saved)
+            }
+        }
         scope.launch {
             profiles.state.collect {
                 languages = it
@@ -706,6 +714,25 @@ class OverlayController(
         activeLanguage = new
         showGlyph()
         if (state == State.DOCKED) takeActiveLanguage()
+    }
+
+    private fun selectBubbleLanguage(language: Language) {
+        val revision = ++bubbleLanguageRevision
+        bubbleLanguageWrite?.cancel()
+        val previous = activeLanguage
+        onActiveLanguage(language)
+        bubbleLanguageWrite = scope.launch {
+            try {
+                profiles.setActive(language)
+                val saved = profiles.current().active
+                if (bubbleLanguageRevision == revision) onActiveLanguage(saved)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Saving the language selected from the bubble failed", e.redacted())
+                if (bubbleLanguageRevision == revision) onActiveLanguage(profiles.cachedState?.active ?: previous)
+            }
+        }
     }
 
     /**
@@ -1334,7 +1361,7 @@ class OverlayController(
             ) {
                 if (language != activeLanguage) {
                     Log.d(TAG, "Active language ${language.code} from the bubble menu")
-                    scope.launch { profiles.setActive(language) }
+                    selectBubbleLanguage(language)
                 }
             }
         }
@@ -1610,6 +1637,7 @@ class OverlayController(
         // The old popup's word belongs to the old screen; ➕ there would take its sentence from the new scan.
         closePopup()
         resetScan()
+        popupNotes.onClosed()
         BackgroundDiagnostics.update("scan_started") { it.copy(scanOpen = true, scanSequence = it.scanSequence + 1) }
         ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.SCANNING)
         takeActiveLanguage(warmUp = false)

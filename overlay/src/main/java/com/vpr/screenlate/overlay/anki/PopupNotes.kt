@@ -13,6 +13,7 @@ import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.NotePreparation
 import com.vpr.screenlate.core.anki.NoteRequest
+import com.vpr.screenlate.core.anki.NoteWriteDeadline
 import com.vpr.screenlate.core.anki.NotePreparationResult
 import com.vpr.screenlate.core.anki.SentenceAudioAttachment
 import com.vpr.screenlate.core.anki.audio.AudioCandidate
@@ -177,7 +178,7 @@ class PopupNotes(
     private val lookup: DictionaryLookup,
     /** The open scan's language. */
     private val language: () -> Language,
-    isShowing: () -> Boolean,
+    private val isShowing: () -> Boolean,
     private val noteSource: () -> NoteSource,
     private val translation: SentenceTranslation,
     private val cropEditor: CropEditor?,
@@ -536,6 +537,7 @@ class PopupNotes(
             }
             val state = try {
                 val data = json.decodeFromString<NoteDataDto>(noteData)
+                if (data.noteLanguage != null && data.noteLanguage != noteLanguage.code) return@prepare
                 val noteTerm = data.term.expression to data.term.reading
                 term = noteTerm
                 val target = targetAtPress ?: notes.freezeTarget(noteLanguage)
@@ -886,19 +888,21 @@ class PopupNotes(
                 val pronunciationTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.pronunciationTransferFailed == true
                 val result = when (ready) {
                     is NotePreparationResult.Ready -> {
-                        var delayed = false
-                        val written = awaitWrite(NOTE_WRITE_FEEDBACK_MS, onSlow = {
-                            delayed = true
-                            Log.w(TAG, "Waiting for AnkiDroid to confirm the note write")
-                            addingEntries -= index
-                            if (page.noteActions === this@PopupNotes) page.cancelNotePreparation(request)
-                            showState(scan, index, term, "", null)
-                            toast(this@PopupNotes.context.getString(R.string.anki_note_write_delayed))
-                        }) { onAttempt ->
-                            notes.write(ready.note, onWriteAttempt = { configurationWatch.cancel(); onAttempt() })
+                        val writeKey = buildJsonObject {
+                            put("language", noteLanguage.code)
+                            put("expression", noteTerm.first)
+                            put("reading", noteTerm.second)
+                            put("sentence", data.lookupSentence ?: context.sentence?.text.orEmpty())
                         }
-                        if (delayed && (written is AddResult.Added || written is AddResult.Updated)) {
-                            toast(this@PopupNotes.context.getString(R.string.anki_note_write_confirmed))
+                        val written = try {
+                            notes.write(ready.note, deadline = NoteWriteDeadline(NOTE_WRITE_FEEDBACK_MS, ::onLateWriteResult)) {
+                                configurationWatch.cancel()
+                                beginWrite()
+                                page.setNoteWrite(writeKey)
+                                page.cancelNotePreparation(request)
+                            }
+                        } finally {
+                            page.setNoteWrite(null)
                         }
                         if (written is AddResult.Updated && ready.note.keepsSentenceAudioFields) {
                             toast(this@PopupNotes.context.getString(R.string.anki_sentence_fields_preserved))
@@ -957,7 +961,7 @@ class PopupNotes(
                 synchronized(createdScreenshots) { createdScreenshots.toList() }.forEach { it.delete() }
                 screenshot?.delete()
             }
-            val shown = showState(scan, index, term, state, opens)
+            val shown = state?.let { showState(scan, index, term, it, opens) } == true
             if (state == "added" && shown) afterCompletion { if (scan == scanNotes.scan) onNoteAdded() }
         }
     }
@@ -994,6 +998,18 @@ class PopupNotes(
     override fun onNoteWaiting() = toast(context.getString(
         if (notes.isWriting) R.string.audio_scan_write_in_progress else R.string.overlay_note_wait,
     ))
+
+    private fun onLateWriteResult(result: AddResult) {
+        scope.launch {
+            if (result is AddResult.Added || result is AddResult.Updated) {
+                toast(context.getString(R.string.anki_note_write_confirmed))
+                if (!pendingNote.isActive && isShowing() && page.noteActions === this@PopupNotes) {
+                    duplicateJob?.cancel()
+                    duplicateJob = scope.launch { markNotes() }
+                }
+            }
+        }
+    }
 
     override fun onAudioMenu(view: Int, request: Int, expression: String, reading: String) {
         val language = language()
@@ -1163,7 +1179,7 @@ class PopupNotes(
     }
 
     /** The entry state after an add, and the notes its 📖 opens. */
-    private fun report(scan: Int, term: Pair<String, String>, result: AddResult): Pair<String, List<Long>?> =
+    private fun report(scan: Int, term: Pair<String, String>, result: AddResult): Pair<String?, List<Long>?> =
         when (result) {
             is AddResult.Added -> remember(scan, term, listOf(result.noteId))
             is AddResult.Updated -> remember(scan, term, listOf(result.noteId))
@@ -1179,6 +1195,11 @@ class PopupNotes(
             AddResult.WriteInProgress -> {
                 toast(context.getString(R.string.audio_scan_write_in_progress))
                 "" to null
+            }
+            AddResult.Unconfirmed -> {
+                Log.w(TAG, "AnkiDroid did not confirm the note write before the deadline")
+                toast(context.getString(R.string.anki_note_write_delayed))
+                null to null
             }
             is AddResult.Unavailable -> {
                 toast(
@@ -1220,6 +1241,8 @@ class PopupNotes(
 
     @Serializable
     private data class NoteDataDto(
+        val noteLanguage: String? = null,
+        val lookupSentence: String? = null,
         val values: Map<String, String>,
         val media: List<MediaRef> = emptyList(),
         val term: TermDto,

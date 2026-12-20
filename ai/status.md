@@ -1,5 +1,11 @@
 # Status
 
+## Anki write indicator and bubble language handoff (`codex/sentence-audio-recording`, 2026-12-20)
+
+- The popup marks an outstanding write by language, headword, reading and sentence. It restores the ring after a redraw, docking or rescan of the same context. After ten seconds the ring clears and a new manual save is possible while the old reply is still outstanding. There is no automatic replay. New scans apply their own duplicate checks.
+- Selecting a bubble language makes it available to the next scan immediately, before the asynchronous preference write. Requests from a stale or mismatched lookup cannot submit to the previous language's profile. An unconfigured Russian profile has no Japanese fallback.
+- All 680 Anki and overlay JVM tests and 308 page tests passed, with zero overlay lint errors. API 30 WebView verification covered the mismatched-language request, a different sentence, returning to the original sentence after scan closure, deadline and manual retry.
+
 ## Anki write confirmation deadline (`codex/sentence-audio-recording`, 2026-12-20)
 
 - After 10 seconds from the AnkiDroid write attempt, the popup clears the busy button and explains that confirmation is still pending. Lookups continue. A shared write guard prevents another submission until the provider returns. The existing note ID and popup state follow the actual late result, with a confirmation message after a delayed success.

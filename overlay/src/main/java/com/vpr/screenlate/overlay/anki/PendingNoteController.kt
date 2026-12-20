@@ -5,8 +5,6 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import com.vpr.screenlate.core.common.Language
@@ -32,25 +30,6 @@ internal class PendingNoteController(private val scope: CoroutineScope) {
         fun succeeded() = onSuccess()
         fun afterCompletion(action: () -> Unit) = onCompletedUi(action)
 
-        /** The deadline applies to feedback only. The attempted provider write keeps its owner. */
-        suspend fun <T> awaitWrite(
-            timeoutMillis: Long,
-            onSlow: suspend () -> Unit,
-            write: suspend (onAttempt: () -> Unit) -> T,
-        ): T = coroutineScope {
-            var feedback: Job? = null
-            try {
-                write {
-                    beginWrite()
-                    feedback = launch {
-                        delay(timeoutMillis)
-                        onSlow()
-                    }
-                }
-            } finally {
-                feedback?.cancel()
-            }
-        }
     }
 
     private class Running {

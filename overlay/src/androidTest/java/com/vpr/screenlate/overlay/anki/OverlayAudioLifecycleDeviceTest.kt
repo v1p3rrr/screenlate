@@ -342,7 +342,7 @@ class OverlayAudioLifecycleDeviceTest {
     }
 
     @Test
-    fun slowCardWriteClearsTheBusyButtonAndRejectsAnotherSubmission() = runBlocking {
+    fun slowCardWriteRestoresItsIndicatorAndAllowsManualRetryAfterTimeout() = runBlocking {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val realWm = context.getSystemService(WindowManager::class.java)
         val proxyWm = Proxy.newProxyInstance(WindowManager::class.java.classLoader, arrayOf(WindowManager::class.java)) { _, m, args ->
@@ -365,51 +365,65 @@ class OverlayAudioLifecycleDeviceTest {
         val response = CompletableDeferred<Unit>()
         val writes = AtomicInteger()
         val backend = FakeAnkiBackend {
-            writes.incrementAndGet()
-            entered.complete(Unit)
-            response.await()
+            if (writes.incrementAndGet() == 1) {
+                entered.complete(Unit)
+                response.await()
+            }
         }
         try {
             val notes = buildPopupNotes(context, scope, popup.page, backend, null, null, 0)
-            val data = """{"values":{"expression":"fixture"},"term":{"expression":"fixture","reading":""}}"""
+            val data = """{"values":{"expression":"fixture"},"term":{"expression":"fixture","reading":""},"noteLanguage":"ja","lookupSentence":"original sentence"}"""
+            val result = LookupResult("fixture", "fixture", term = com.vpr.screenlate.dictionary.api.model.TermEntry("fixture", ""))
+            fun pageState(sentence: String) = PageState.build(
+                context, PageTheme.DARK, "fixture", 7, listOf(result), null, sentence = sentence, language = Language.JAPANESE,
+            )
             withContext(Dispatchers.Main) {
                 popup.attach()
                 popup.show(
-                    PageState.build(context, PageTheme.DARK, "", 0, emptyList(), "-", language = Language.JAPANESE),
+                    pageState("original sentence"),
                     Box(100f, 100f, 200f, 200f), null, Box(0f, 0f, 1080f, 1920f), 900f,
                 )
                 popup.page.noteActions = notes
+                popup.page.setActions(anki = true, audio = false)
             }
             withTimeout(5000) {
                 while (withContext(Dispatchers.Main) { popup.page.evaluate("typeof Popup") } != "\"object\"") delay(20)
             }
-            val getBusy = "document.getElementById('slow-test-button').dataset.state === 'busy'"
             withContext(Dispatchers.Main) {
-                popup.page.evaluate("""
-                    const button = document.createElement('button');
-                    button.id = 'slow-test-button';
-                    button.dataset.noteRequest = 'slow-write';
-                    button.dataset.state = 'busy';
-                    document.body.append(button);
-                """.trimIndent())
+                notes.onPrepareNote("stale-language", 0, data.replace("\"ja\"", "\"ru\""))
+                notes.onCommitPreparedNote("stale-language", false, false, 0)
+            }
+            withTimeout(5000) {
+                while (withContext(Dispatchers.Main) { notes.pendingToken != null }) delay(20)
+            }
+            assertThat(writes.get()).isEqualTo(0)
+            val getBusy = "document.querySelector('.action-add').hasAttribute('data-note-writing')"
+            withContext(Dispatchers.Main) {
                 notes.onPrepareNote("slow-write", 0, data)
                 notes.onCommitPreparedNote("slow-write", false, false, 0)
             }
             withTimeout(5000) { entered.await() }
             assertThat(withContext(Dispatchers.Main) { popup.page.evaluate(getBusy) }).isEqualTo("true")
+            withContext(Dispatchers.Main) {
+                notes.onClosed()
+                popup.page.evaluate("Popup.render(${pageState("another sentence")})")
+                assertThat(popup.page.evaluate(getBusy)).isEqualTo("false")
+                popup.page.evaluate("Popup.render(${pageState("original sentence")})")
+                assertThat(popup.page.evaluate(getBusy)).isEqualTo("true")
+            }
             withTimeout(12_000) {
-                while (withContext(Dispatchers.Main) { popup.page.evaluate(getBusy) } != "false") delay(50)
+                while (withContext(Dispatchers.Main) { notes.pendingToken != null || popup.page.evaluate(getBusy) != "false" }) delay(50)
             }
             withContext(Dispatchers.Main) {
-                assertThat(notes.pendingToken).isNotNull()
+                assertThat(writes.get()).isEqualTo(1)
                 notes.onPrepareNote("second-write", 0, data)
                 notes.onCommitPreparedNote("second-write", false, true, 0)
             }
-            response.complete(Unit)
             withTimeout(5000) {
                 while (withContext(Dispatchers.Main) { notes.pendingToken != null }) delay(20)
             }
-            assertThat(writes.get()).isEqualTo(1)
+            assertThat(writes.get()).isEqualTo(2)
+            assertThat(response.isCompleted).isFalse()
         } finally {
             response.complete(Unit)
             withContext(Dispatchers.Main) { popup.release() }

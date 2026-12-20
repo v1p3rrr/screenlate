@@ -7,7 +7,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -15,49 +14,6 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PendingNoteControllerTest {
-    @Test
-    fun `a slow write reports once after submission while keeping the result and ownership`() = runTest {
-        val pending = PendingNoteController(this)
-        val attempt = CompletableDeferred<Unit>()
-        val response = CompletableDeferred<Long>()
-        var notices = 0
-        var result: Long? = null
-        pending.start {
-            result = awaitWrite(10_000L, onSlow = { notices++ }) { onAttempt ->
-                attempt.await()
-                onAttempt()
-                response.await()
-            }
-        }
-        advanceTimeBy(20_000)
-        assertThat(notices).isEqualTo(0)
-        attempt.complete(Unit)
-        runCurrent()
-        advanceTimeBy(10_000)
-        runCurrent()
-        assertThat(notices).isEqualTo(1)
-        assertThat(pending.isActive).isTrue()
-        assertThat(pending.cancelThen(checkNotNull(pending.token)) {}).isFalse()
-        assertThat(pending.start { error("Another write must wait") }).isFalse()
-        response.complete(42)
-        runCurrent()
-        assertThat(result).isEqualTo(42)
-        assertThat(pending.isActive).isFalse()
-    }
-
-    @Test
-    fun `a prompt write response cancels the feedback deadline`() = runTest {
-        val pending = PendingNoteController(this)
-        pending.start {
-            assertThat(awaitWrite(10_000L, onSlow = { error("Write already confirmed") }) { onAttempt ->
-                onAttempt()
-                true
-            }).isTrue()
-        }
-        runCurrent()
-        assertThat(pending.isActive).isFalse()
-        advanceTimeBy(10_001)
-    }
     @Test
     fun `cancel before preparation starts releases its reserved source before a queued scan`() = runTest {
         val pending = PendingNoteController(this)

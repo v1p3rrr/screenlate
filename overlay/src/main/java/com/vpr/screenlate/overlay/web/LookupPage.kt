@@ -271,6 +271,8 @@ class LookupPage(
         run("Popup.setNoteStates($json)")
     }
 
+    fun setNoteWrite(key: JsonElement?) = setPersistent("noteWrite", "Popup.setNoteWrite(${key ?: "null"})")
+
     fun cancelNotePreparation(request: String) = run("Popup.cancelNotePreparation(${JSONObject.quote(request)})")
 
     fun openAudioEditor(dataJson: String) = run("AudioEditor.open($dataJson)")

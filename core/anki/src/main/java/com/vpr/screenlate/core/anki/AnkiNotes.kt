@@ -12,9 +12,16 @@ import java.io.File
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -58,6 +65,8 @@ sealed interface AddResult {
 
     data object WriteInProgress : AddResult
 
+    data object Unconfirmed : AddResult
+
     data class Unavailable(val availability: AnkiAvailability) : AddResult
 
     /** AnkiDroid answered but did not store the note. */
@@ -65,6 +74,9 @@ sealed interface AddResult {
 
     data class Failed(val message: String) : AddResult
 }
+
+/** Stops waiting for a provider reply without cancelling or repeating the submitted mutation. */
+data class NoteWriteDeadline(val timeoutMillis: Long, val onLateResult: (AddResult) -> Unit = {})
 
 /** Effective destination and write policy captured before preparing a note's attachments. */
 class NoteTarget internal constructor(val language: Language, internal val settings: AnkiSettings) {
@@ -337,7 +349,7 @@ class AnkiNotes @Inject constructor(
     /** [onWriteAttempt] runs on the caller's dispatcher immediately before a collection mutation attempt. */
     suspend fun add(target: NoteTarget, request: NoteRequest, force: Boolean = false, onWriteAttempt: () -> Unit = {}): AddResult {
         return when (val prepared = prepare(target, request, force)) {
-            is NotePreparationResult.Ready -> write(prepared.note, onWriteAttempt)
+            is NotePreparationResult.Ready -> write(prepared.note, onWriteAttempt = onWriteAttempt)
             is NotePreparationResult.Stopped -> prepared.result
             is NotePreparationResult.MediaFailed -> AddResult.Failed("Failed to transfer note media to Anki")
         }
@@ -469,18 +481,18 @@ class AnkiNotes @Inject constructor(
     }
 
     /** Rechecks the destination, then submits this preparation once. Never retries a provider mutation. */
-    suspend fun write(note: PreparedNote, onWriteAttempt: () -> Unit = {}): AddResult {
+    suspend fun write(note: PreparedNote, deadline: NoteWriteDeadline? = null, onWriteAttempt: () -> Unit = {}): AddResult {
         currentCoroutineContext().ensureActive()
         if (note.owner !== this) return AddResult.Rejected
         if (!writeLock.tryLock()) return AddResult.WriteInProgress
         return try {
-            if (!note.claim()) AddResult.Rejected else writeClaimed(note, onWriteAttempt)
+            if (!note.claim()) AddResult.Rejected else writeClaimed(note, deadline, onWriteAttempt)
         } finally {
             writeLock.unlock()
         }
     }
 
-    private suspend fun writeClaimed(note: PreparedNote, onWriteAttempt: () -> Unit): AddResult {
+    private suspend fun writeClaimed(note: PreparedNote, deadline: NoteWriteDeadline?, onWriteAttempt: () -> Unit): AddResult {
         return runCatching {
             if (!isCurrent(note.target)) return AddResult.ConfigurationChanged
             val availability = anki.availability()
@@ -492,25 +504,44 @@ class AnkiNotes @Inject constructor(
             val decks = anki.decks()
             if (decks.none { it.id == deck }) return AddResult.NotConfigured
             if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
-            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
-                val updateId = note.updateId
-                val id = if (updateId != null) {
-                    if (!anki.updateNote(updateId, note.fields, note.tags)) return@withContext AddResult.Rejected
-                    updateId
-                } else {
-                    anki.addNote(model, deck, note.fields, note.tags) ?: return@withContext AddResult.Rejected
-                }
-                try {
-                    settingsRepository.rememberSavedNote(id)
-                } catch (_: java.io.IOException) {
-                    // The note was already saved. The shortcut is best-effort.
-                }
-                if (updateId == null) AddResult.Added(id) else AddResult.Updated(id)
+            withContext(NonCancellable) {
+                if (deadline == null) submit(note, model, deck)
+                else submitWithDeadline(note, model, deck, deadline)
             }
         }.getOrElse {
             if (it is CancellationException) throw it
             AddResult.Failed(it.message ?: it.javaClass.simpleName)
         }
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun submitWithDeadline(note: PreparedNote, model: Long, deck: Long, deadline: NoteWriteDeadline): AddResult {
+        // All attachments have already been transferred. This task only owns the submitted fields and tags.
+        val response = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
+            runCatching { submit(note, model, deck) }.getOrElse { AddResult.Failed("AnkiDroid write failed") }
+        }
+        val confirmed = withTimeoutOrNull(deadline.timeoutMillis) { response.await() }
+        if (confirmed != null) return confirmed
+        response.invokeOnCompletion { error ->
+            if (error == null) deadline.onLateResult(response.getCompleted())
+        }
+        return AddResult.Unconfirmed
+    }
+
+    private suspend fun submit(note: PreparedNote, model: Long, deck: Long): AddResult {
+        val updateId = note.updateId
+        val id = if (updateId != null) {
+            if (!anki.updateNote(updateId, note.fields, note.tags)) return AddResult.Rejected
+            updateId
+        } else {
+            anki.addNote(model, deck, note.fields, note.tags) ?: return AddResult.Rejected
+        }
+        try {
+            settingsRepository.rememberSavedNote(id)
+        } catch (_: java.io.IOException) {
+            // The note was already saved. The shortcut is best-effort.
+        }
+        return if (updateId == null) AddResult.Added(id) else AddResult.Updated(id)
     }
 
     private suspend fun beginMutation(target: NoteTarget, onWriteAttempt: () -> Unit): Boolean {

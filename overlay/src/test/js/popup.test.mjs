@@ -88,6 +88,34 @@ test('the page reports that it is ready', () => {
     assert.deepEqual(page.calls[0], ['onReady']);
 });
 
+test('the writing marker follows the exact word and sentence across redraws and only lasts until the deadline', () => {
+    Popup.setActions({ anki: true, audio: false });
+    const original = state({ noteLanguage: 'ja', sentence: '猫が好き。' });
+    const writing = () => content.querySelectorAll('.action-add[data-note-writing]');
+    Popup.render(original);
+    Popup.setNoteStates({ 0: 'duplicate_overwrite' });
+    Popup.setNoteWrite({ language: 'ja', expression: '猫', reading: 'ねこ', sentence: '猫が好き。' });
+    assert.equal(writing().length, 1);
+    assert.equal(writing()[0].dataset.icon, 'openUpdate');
+    tap(writing()[0]);
+    assert.deepEqual(page.calls.at(-1), ['onNoteWaiting']);
+    Popup.render(state({ ...original, results: [result('犬', 'いぬ')] }));
+    assert.equal(writing().length, 0);
+    Popup.render(original);
+    assert.equal(writing().length, 1);
+    Popup.update({ ...original, sentence: '猫が走った。' });
+    assert.equal(writing().length, 0);
+    Popup.setNoteStates({ 0: 'duplicate_overwrite' });
+    Popup.render({ ...original, noteLanguage: 'ru' }, { continued: true });
+    assert.equal(writing().length, 0);
+    assert.equal(content.querySelector('.action-add').getAttribute('aria-label'), 'Add');
+    Popup.render(original);
+    assert.equal(writing().length, 1);
+    Popup.setNoteWrite(null);
+    Popup.render(original);
+    assert.equal(writing().length, 0);
+});
+
 test('the card stays hidden until the first render gives it a theme', () => {
     const style = page.document.createElement('style');
     style.textContent = readFileSync(new URL('../../main/assets/popup/popup.css', import.meta.url), 'utf8');
@@ -206,7 +234,7 @@ test('a tap on the note button sends the note data', () => {
     assert.equal(JSON.parse(data).values.expression, '猫');
     assert.equal(withScreenshot, false);
     assert.equal(force, false);
-    assert.equal(add.dataset.state, 'busy');
+    assert.ok(add.hasAttribute('data-note-preparing'));
 });
 
 test('attachment chooser prepares frozen note data before showing choices and commits its token', () => {
