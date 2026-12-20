@@ -288,3 +288,32 @@ test('OCR engine badge renders compact SVG icon per kind and toggles detailed hi
     assert.equal(engineBtn.dataset.engineKind, 'app_text');
     assert.ok(engineBtn.querySelector('svg'));
 });
+
+test('AI and translate buttons are disabled while OCR refinement (noteWait) is active', () => {
+    Popup.setTranslation({ enabled: true });
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+    Popup.render(makeState({ pending: true, noteWait: true, engine: 'On-device draft', engineKind: 'draft' }));
+
+    const aiBtn = doc.getElementById('ai-action');
+    const trBtn = doc.getElementById('translate');
+    assert.equal(aiBtn.getAttribute('aria-disabled'), 'true');
+    assert.equal(trBtn.getAttribute('aria-disabled'), 'true');
+
+    aiBtn.click();
+    assert.equal(doc.querySelector('.menu.ai-menu'), null);
+    assert.deepEqual(page.calls.at(-1), ['onNoteWaiting']);
+
+    trBtn.click();
+    assert.equal(page.calls.some(c => c[0] === 'onTranslate'), false);
+    assert.deepEqual(page.calls.at(-1), ['onNoteWaiting']);
+
+    // Once final OCR arrives, both buttons become active again
+    Popup.update(makeState({ pending: false, noteWait: false, engine: 'Recognized with Lens', engineKind: 'lens' }));
+    assert.equal(aiBtn.getAttribute('aria-disabled'), 'false');
+    assert.equal(trBtn.getAttribute('aria-disabled'), 'false');
+
+    aiBtn.click();
+    assert.ok(doc.querySelector('.menu.ai-menu'));
+    trBtn.click();
+    assert.ok(page.calls.some(c => c[0] === 'onTranslate'));
+});

@@ -606,11 +606,13 @@ const Popup = (() => {
         const shown = translatable(state);
         const pressed = String(shown && translation !== null);
         const label = (state && state.labels && state.labels.translate) || 'Translate';
+        const waiting = Boolean(state && state.noteWait);
         translateButton.hidden = !shown || compact(state);
         translateButton.setAttribute('aria-pressed', pressed);
+        translateButton.setAttribute('aria-disabled', String(waiting));
         translateButton.setAttribute('aria-label', label);
         translateButton.title = label;
-        placeInlineTranslate(state, shown, pressed, label);
+        placeInlineTranslate(state, shown, pressed, label, waiting);
         translationBox.hidden = !shown || translation === null;
         if (translationBox.hidden) {
             translationBox.replaceChildren();
@@ -660,7 +662,7 @@ const Popup = (() => {
     }
 
     /** Without the header, the translation button goes to the first entry's buttons, before ⚠ and ✕. */
-    function placeInlineTranslate(state, shown, pressed, label) {
+    function placeInlineTranslate(state, shown, pressed, label, waiting) {
         const actions = content.querySelector('.entry .entry-actions');
         let inline = content.querySelector('.entry-actions > .action-translate');
         if (!shown || !compact(state) || !actions) {
@@ -678,6 +680,7 @@ const Popup = (() => {
             orderInlineButtons(actions);
         }
         inline.setAttribute('aria-pressed', pressed);
+        inline.setAttribute('aria-disabled', String(Boolean(waiting)));
         inline.title = label;
     }
 
@@ -693,6 +696,10 @@ const Popup = (() => {
         if (translation !== null) {
             clearTranslation();
         } else {
+            if (current && current.noteWait) {
+                ScreenlateBridge.onNoteWaiting();
+                return;
+            }
             translationRequests += 1;
             translation = { request: translationRequests, state: 'loading' };
             ScreenlateBridge.onTranslate(translationRequests);
@@ -748,14 +755,16 @@ const Popup = (() => {
         const shown = aiAvailable(state);
         const pressed = String(shown && aiPanelState !== null);
         const label = (state && state.labels && state.labels.ai) || 'AI';
+        const waiting = Boolean(state && state.noteWait);
         aiButton.hidden = !shown || compact(state);
         aiButton.setAttribute('aria-pressed', pressed);
+        aiButton.setAttribute('aria-disabled', String(waiting));
         aiButton.setAttribute('aria-label', label);
         aiButton.title = label;
-        placeInlineAi(state, shown, pressed, label);
+        placeInlineAi(state, shown, pressed, label, waiting);
     }
 
-    function placeInlineAi(state, shown, pressed, label) {
+    function placeInlineAi(state, shown, pressed, label, waiting) {
         const actionsEl = content.querySelector('.entry .entry-actions');
         let inline = content.querySelector('.entry-actions > .action-ai');
         if (!shown || !compact(state) || !actionsEl) {
@@ -770,12 +779,17 @@ const Popup = (() => {
             orderInlineButtons(actionsEl);
         }
         inline.setAttribute('aria-pressed', pressed);
+        inline.setAttribute('aria-disabled', String(Boolean(waiting)));
         inline.title = label;
     }
 
     function toggleAiMenu(anchor) {
         if (menu && menu.classList.contains('ai-menu')) {
             closeMenu();
+            return;
+        }
+        if (current && current.noteWait) {
+            ScreenlateBridge.onNoteWaiting();
             return;
         }
         if (!aiScenarios.length) return;
@@ -1587,6 +1601,10 @@ const Popup = (() => {
 
     function requestTranslationMenu(button) {
         if (!document.contains(button)) return;
+        if (current && current.noteWait) {
+            ScreenlateBridge.onNoteWaiting();
+            return;
+        }
         const request = ++translationRequests;
         pendingTranslation = { request, button };
         ScreenlateBridge.onTranslationMenu(request);

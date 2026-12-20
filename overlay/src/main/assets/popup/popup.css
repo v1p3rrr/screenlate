@@ -576,7 +576,11 @@ a {
     background: var(--other-deck-bg, rgba(30, 107, 53, 0.08));
 }
 
-:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_other_deck"]) {
+:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_other_deck"]),
+:root[data-note-wait="true"] #ai-action,
+:root[data-note-wait="true"] #translate,
+:root[data-note-wait="true"] .action-ai,
+:root[data-note-wait="true"] .action-translate {
     color: var(--muted);
     opacity: 0.5;
 }
