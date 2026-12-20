@@ -428,3 +428,4 @@ These capabilities are intentionally out of v1 scope, with architectural seams p
 
 - **2026-12-20:** Initial implementation plan created from owner-confirmed design decisions on `features/ai-integration` (branched from `codex/sentence-audio-recording` at `20d59cce2`).
 - **2026-12-20:** Tightened the built-in Sentence Breakdown prompt wording (`Output ONLY a compact Markdown bullet list...`, explicit `Explain in {answer_language}.` reinforcement in the user message) after small local 4B model checks showed English drift and extra intro/summary text under the original wording.
+- **2026-12-21.** The [live emulator smoke test](../test-model.md#2026-12-21-live-ai-smoke-test-with-lm-studio) verified both keyless LM Studio adapters and the popup scenarios against `google/gemma-3n-e4b`.
