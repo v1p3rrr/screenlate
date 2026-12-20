@@ -1234,7 +1234,7 @@
     <string name="ai_profile_delete_text">سيُزال %1$s ومفتاح API المحفوظ له. ستعود السيناريوهات المرتبطة به إلى الملف الافتراضي.</string>
     <string name="ai_scenario_translate">ترجمة الجملة</string>
     <string name="ai_scenario_translate_hint">يُستخدم عبر زر الترجمة والترجمة التلقائية لـ Anki عند التفعيل.</string>
-    <string name="ai_scenario_word_context">شرح الكلمة في السياق</string>
+    <string name="ai_scenario_word_context">الكلمة في السياق</string>
     <string name="ai_scenario_sentence_breakdown">تحليل الجملة</string>
     <string name="ai_scenarios_title">سيناريوهات قائمة النافذة المنبثقة</string>
     <string name="ai_scenarios_hint">اسحب المقبض لإعادة الترتيب. بدّل الظهور أو عدّل الأوامر.</string>

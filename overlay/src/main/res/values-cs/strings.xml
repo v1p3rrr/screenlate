@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">Vysvětlit slovo v kontextu</string>
+    <string name="overlay_ai_scenario_word_context">Slovo v kontextu</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Rozbor věty</string>
     <string name="overlay_ai_regenerate">Vygenerovat znovu</string>
     <string name="overlay_ai_loading">Zpracování…</string>

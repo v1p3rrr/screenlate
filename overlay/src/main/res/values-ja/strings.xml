@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">文脈で単語を解説</string>
+    <string name="overlay_ai_scenario_word_context">文脈での語義</string>
     <string name="overlay_ai_scenario_sentence_breakdown">文の分解</string>
     <string name="overlay_ai_regenerate">再生成</string>
     <string name="overlay_ai_loading">生成中…</string>

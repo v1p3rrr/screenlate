@@ -1200,7 +1200,7 @@
     <string name="ai_profile_delete_text">Профіль «%1$s» і його API-ключ буде видалено. Прив’язані сценарії перейдуть на профіль за замовчуванням.</string>
     <string name="ai_scenario_translate">Переклад речення</string>
     <string name="ai_scenario_translate_hint">Використовується кнопкою перекладу та автоперекладом Anki, коли увімкнено.</string>
-    <string name="ai_scenario_word_context">Пояснити слово в контексті</string>
+    <string name="ai_scenario_word_context">Слово в контексті</string>
     <string name="ai_scenario_sentence_breakdown">Розбір речення</string>
     <string name="ai_scenarios_title">Сценарії меню спливного вікна</string>
     <string name="ai_scenarios_hint">Перетягніть маркер для зміни порядку. Перемикайте видимість або редагуйте промпти.</string>

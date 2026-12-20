@@ -24,7 +24,8 @@ class AiPromptRendererTest {
         assertThat(rendered.systemPrompt).contains("Japanese")
         assertThat(rendered.userPrompt).isEqualTo(
             "Target word: <word>食べた</word> (dictionary form: 食べる, reading: たべる, language: Japanese)\n" +
-                "Sentence: <sentence>昨日りんごを食べた。</sentence>",
+                "Sentence: <sentence>昨日りんごを食べた。</sentence>\n" +
+                "Explain in Russian.",
         )
         assertThat(rendered.combinedText).isEqualTo("${rendered.systemPrompt}\n\n${rendered.userPrompt}")
     }
@@ -45,7 +46,7 @@ class AiPromptRendererTest {
         val rendered = AiPromptRenderer.render(scenario, context)
 
         assertThat(rendered.userPrompt).isEqualTo(
-            "Target word: <word>house</word> (language: English)\nSentence: <sentence>The house is quiet.</sentence>",
+            "Target word: <word>house</word> (language: English)\nSentence: <sentence>The house is quiet.</sentence>\nExplain in German.",
         )
         assertThat(rendered.userPrompt).doesNotContain("dictionary form:")
         assertThat(rendered.userPrompt).doesNotContain("reading:")

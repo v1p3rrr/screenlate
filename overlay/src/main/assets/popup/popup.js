@@ -512,9 +512,13 @@ const Popup = (() => {
         const wanted = Boolean(state.ocrError) && compact(state) && actions;
         if (!wanted) {
             if (inline) inline.remove();
+            syncCompactEntryLayout(actions);
             return;
         }
-        if (inline) return;
+        if (inline) {
+            syncCompactEntryLayout(actions);
+            return;
+        }
         const button = iconButton('ocr-warning', ICONS.warning, (state.labels && state.labels.ocrError) || '');
         button.classList.add('ocr-warning');
         button.addEventListener('click', showOcrError);
@@ -530,6 +534,16 @@ const Popup = (() => {
             actions.querySelector(':scope > .ocr-warning'),
         ];
         actions.prepend(...first.filter(Boolean));
+        syncCompactEntryLayout(actions);
+    }
+
+    /** Marks the first entry head as crowded when compact mode places > 4 buttons alongside the headword. */
+    function syncCompactEntryLayout(actions) {
+        if (!actions) return;
+        const head = actions.parentElement;
+        if (!head || !head.classList || !head.classList.contains('entry-head')) return;
+        const crowded = document.documentElement.dataset.compact === 'true' && actions.children.length > 4;
+        head.classList.toggle('compact-crowded', crowded);
     }
 
     // endregion
@@ -613,6 +627,7 @@ const Popup = (() => {
         let inline = content.querySelector('.entry-actions > .action-translate');
         if (!shown || !compact(state) || !actions) {
             if (inline) inline.remove();
+            syncCompactEntryLayout(actions);
             return;
         }
         if (!inline) {
@@ -707,6 +722,7 @@ const Popup = (() => {
         let inline = content.querySelector('.entry-actions > .action-ai');
         if (!shown || !compact(state) || !actionsEl) {
             if (inline) inline.remove();
+            syncCompactEntryLayout(actionsEl);
             return;
         }
         if (!inline) {
@@ -1006,7 +1022,10 @@ const Popup = (() => {
         const details = entryInfo(result, labels, links.length > 1 ? links : null);
         if (details) head.append(details);
         const buttons = actionButtons(result, index, links.length === 1 ? links[0] : null);
-        if (buttons) head.append(buttons);
+        if (buttons) {
+            head.append(buttons);
+            if (index === 0) syncCompactEntryLayout(buttons);
+        }
         article.append(head);
 
         const glossary = element('div', 'yomitan-glossary');

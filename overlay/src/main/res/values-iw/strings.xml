@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">הסבר מילה בהקשר</string>
+    <string name="overlay_ai_scenario_word_context">מילה בהקשר</string>
     <string name="overlay_ai_scenario_sentence_breakdown">פירוק משפט</string>
     <string name="overlay_ai_regenerate">יצירה מחדש</string>
     <string name="overlay_ai_loading">מעבד…</string>

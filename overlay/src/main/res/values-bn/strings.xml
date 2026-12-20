@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">প্রসঙ্গে শব্দ ব্যাখ্যা</string>
+    <string name="overlay_ai_scenario_word_context">প্রসঙ্গে শব্দ</string>
     <string name="overlay_ai_scenario_sentence_breakdown">বাক্য বিশ্লেষণ</string>
     <string name="overlay_ai_regenerate">পুনরায় তৈরি করুন</string>
     <string name="overlay_ai_loading">প্রক্রিয়াধীন…</string>

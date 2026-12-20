@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">Giải thích từ trong ngữ cảnh</string>
+    <string name="overlay_ai_scenario_word_context">Từ trong ngữ cảnh</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Phân tích câu</string>
     <string name="overlay_ai_regenerate">Tạo lại</string>
     <string name="overlay_ai_loading">Đang xử lý…</string>

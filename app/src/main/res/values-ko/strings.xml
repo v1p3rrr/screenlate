@@ -1169,7 +1169,7 @@
     <string name="ai_profile_delete_text">%1$s 프로필과 저장된 API 키가 삭제됩니다. 연결된 시나리오는 기본 프로필로 돌아갑니다.</string>
     <string name="ai_scenario_translate">문장 번역</string>
     <string name="ai_scenario_translate_hint">활성화 시 번역 버튼 및 Anki 자동 번역에 사용됩니다.</string>
-    <string name="ai_scenario_word_context">문맥 속 단어 설명</string>
+    <string name="ai_scenario_word_context">문맥 속 단어</string>
     <string name="ai_scenario_sentence_breakdown">문장 분석</string>
     <string name="ai_scenarios_title">팝업 메뉴 시나리오</string>
     <string name="ai_scenarios_hint">핸들을 끌어 순서를 바꿉니다. 표시 여부를 전환하거나 프롬프트를 편집할 수 있습니다.</string>

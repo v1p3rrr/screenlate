@@ -321,7 +321,7 @@ private fun ConnectionCard(
                         Text(
                             profile.name.ifBlank { profile.modelId },
                             style = MaterialTheme.typography.bodyLarge,
-                            maxLines = 1,
+                            maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                         Hint(profile.modelId)

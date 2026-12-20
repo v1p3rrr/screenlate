@@ -1169,7 +1169,7 @@
     <string name="ai_profile_delete_text">将删除“%1$s”及其保存的 API 密钥。绑定此配置的场景将改用默认配置。</string>
     <string name="ai_scenario_translate">句子翻译</string>
     <string name="ai_scenario_translate_hint">启用后用于翻译按钮和 Anki 自动翻译。</string>
-    <string name="ai_scenario_word_context">结合语境解释词语</string>
+    <string name="ai_scenario_word_context">语境词义</string>
     <string name="ai_scenario_sentence_breakdown">句子拆解</string>
     <string name="ai_scenarios_title">弹窗菜单场景</string>
     <string name="ai_scenarios_hint">拖动手柄调整顺序。可切换显示状态或编辑提示词。</string>

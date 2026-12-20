@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">Εξήγηση λέξης στο πλαίσιο</string>
+    <string name="overlay_ai_scenario_word_context">Λέξη στο πλαίσιο</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Ανάλυση πρότασης</string>
     <string name="overlay_ai_regenerate">Επαναδημιουργία</string>
     <string name="overlay_ai_loading">Επεξεργασία…</string>

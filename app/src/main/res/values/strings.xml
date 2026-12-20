@@ -1186,7 +1186,7 @@
     <string name="ai_profile_delete_text">%1$s and its stored API key will be removed. Scenarios bound to it will revert to the default profile.</string>
     <string name="ai_scenario_translate">Sentence translation</string>
     <string name="ai_scenario_translate_hint">Used by the translation button and Anki auto-translation when enabled.</string>
-    <string name="ai_scenario_word_context">Explain word in context</string>
+    <string name="ai_scenario_word_context">Word in context</string>
     <string name="ai_scenario_sentence_breakdown">Sentence breakdown</string>
     <string name="ai_scenarios_title">Popup menu scenarios</string>
     <string name="ai_scenarios_hint">Drag the handle to reorder. Toggle visibility or edit prompts.</string>

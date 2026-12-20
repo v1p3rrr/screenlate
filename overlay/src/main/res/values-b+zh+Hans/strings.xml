@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">结合语境解释词语</string>
+    <string name="overlay_ai_scenario_word_context">语境词义</string>
     <string name="overlay_ai_scenario_sentence_breakdown">句子拆解</string>
     <string name="overlay_ai_regenerate">重新生成</string>
     <string name="overlay_ai_loading">生成中…</string>

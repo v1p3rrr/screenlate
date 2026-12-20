@@ -1182,7 +1182,7 @@
     <string name="ai_profile_delete_text">%1$s und der gespeicherte API-Schlüssel werden entfernt. Zugeordnete Szenarien wechseln zum Standardprofil.</string>
     <string name="ai_scenario_translate">Satzübersetzung</string>
     <string name="ai_scenario_translate_hint">Wird bei Aktivierung von der Übersetzungstaste und der automatischen Anki-Übersetzung verwendet.</string>
-    <string name="ai_scenario_word_context">Wort im Kontext erklären</string>
+    <string name="ai_scenario_word_context">Wort im Kontext</string>
     <string name="ai_scenario_sentence_breakdown">Satzanalyse</string>
     <string name="ai_scenarios_title">Popup-Menü-Szenarien</string>
     <string name="ai_scenarios_hint">Zum Sortieren am Griff ziehen. Sichtbarkeit umschalten oder Prompts bearbeiten.</string>

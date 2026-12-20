@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">Jelaskan kata dalam konteks</string>
+    <string name="overlay_ai_scenario_word_context">Kata dalam konteks</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Uraian kalimat</string>
     <string name="overlay_ai_regenerate">Buat ulang</string>
     <string name="overlay_ai_loading">Memproses…</string>

@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">ШІ</string>
     <string name="overlay_ai_button">ШІ</string>
-    <string name="overlay_ai_scenario_word_context">Пояснити слово в контексті</string>
+    <string name="overlay_ai_scenario_word_context">Слово в контексті</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Розбір речення</string>
     <string name="overlay_ai_regenerate">Повторити</string>
     <string name="overlay_ai_loading">Обробка…</string>

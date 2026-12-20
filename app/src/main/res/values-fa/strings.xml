@@ -1183,7 +1183,7 @@
     <string name="ai_profile_delete_text">%1$s و کلید API ذخیره‌شده آن حذف می‌شوند. سناریوهای متصل به آن به نمایه پیش‌فرض بازمی‌گردند.</string>
     <string name="ai_scenario_translate">ترجمه جمله</string>
     <string name="ai_scenario_translate_hint">هنگام فعال بودن برای دکمه ترجمه و ترجمه خودکار Anki استفاده می‌شود.</string>
-    <string name="ai_scenario_word_context">توضیح واژه در بافت</string>
+    <string name="ai_scenario_word_context">واژه در بافت</string>
     <string name="ai_scenario_sentence_breakdown">تحلیل جمله</string>
     <string name="ai_scenarios_title">سناریوهای منوی پنجره بازشو</string>
     <string name="ai_scenarios_hint">برای مرتب‌سازی دستگیره را بکشید. نمایش را تغییر دهید یا فرمان‌ها را ویرایش کنید.</string>

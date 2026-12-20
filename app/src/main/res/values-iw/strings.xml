@@ -1196,7 +1196,7 @@
     <string name="ai_profile_delete_text">%1$s ומפתח ה-API השמור שלו יוסרו. תרחישים המשויכים אליו יחזרו לפרופיל ברירת המחדל.</string>
     <string name="ai_scenario_translate">תרגום משפט</string>
     <string name="ai_scenario_translate_hint">משמש את כפתור התרגום ותרגום אוטומטי ל-Anki כאשר מופעל.</string>
-    <string name="ai_scenario_word_context">הסבר מילה בהקשר</string>
+    <string name="ai_scenario_word_context">מילה בהקשר</string>
     <string name="ai_scenario_sentence_breakdown">פירוק משפט</string>
     <string name="ai_scenarios_title">תרחישי תפריט החלונית</string>
     <string name="ai_scenarios_hint">גרירת הידית לשינוי סדר. ניתן להחליף נראות או לערוך הנחיות.</string>

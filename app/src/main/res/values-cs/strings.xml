@@ -1200,7 +1200,7 @@
     <string name="ai_profile_delete_text">Profil %1$s a jeho uložený klíč API budou odstraněny. Navázané scénáře přejdou na výchozí profil.</string>
     <string name="ai_scenario_translate">Překlad věty</string>
     <string name="ai_scenario_translate_hint">Používá se při zapnutí tlačítkem překladu a automatickým překladem Anki.</string>
-    <string name="ai_scenario_word_context">Vysvětlit slovo v kontextu</string>
+    <string name="ai_scenario_word_context">Slovo v kontextu</string>
     <string name="ai_scenario_sentence_breakdown">Rozbor věty</string>
     <string name="ai_scenarios_title">Scénáře vyskakovací nabídky</string>
     <string name="ai_scenarios_hint">Přetažením úchytu změňte pořadí. Přepínejte viditelnost nebo upravujte prompty.</string>

@@ -1187,7 +1187,7 @@
     <string name="ai_profile_delete_text">%1$s și cheia API salvată vor fi eliminate. Scenariile asociate vor reveni la profilul implicit.</string>
     <string name="ai_scenario_translate">Traducere propoziție</string>
     <string name="ai_scenario_translate_hint">Folosit de butonul de traducere și traducerea automată Anki când sunt activate.</string>
-    <string name="ai_scenario_word_context">Explică cuvântul în context</string>
+    <string name="ai_scenario_word_context">Cuvânt în context</string>
     <string name="ai_scenario_sentence_breakdown">Analiza propoziției</string>
     <string name="ai_scenarios_title">Scenarii din meniul ferestrei</string>
     <string name="ai_scenarios_hint">Trage mânerul pentru reordonare. Comută vizibilitatea sau editează prompturile.</string>

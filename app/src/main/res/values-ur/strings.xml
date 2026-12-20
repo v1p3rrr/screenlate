@@ -1174,7 +1174,7 @@
     <string name="ai_profile_delete_text">%1$s اور اس کی API کلید ہٹا دی جائے گی۔ منسلک منظرنامے ڈیفالٹ پروفائل پر واپس آ جائیں گے۔</string>
     <string name="ai_scenario_translate">جملے کا ترجمہ</string>
     <string name="ai_scenario_translate_hint">فعال ہونے پر ترجمہ بٹن اور Anki خودکار ترجمے کے لیے استعمال ہوتا ہے۔</string>
-    <string name="ai_scenario_word_context">سیاق میں لفظ کی وضاحت</string>
+    <string name="ai_scenario_word_context">سیاق میں لفظ</string>
     <string name="ai_scenario_sentence_breakdown">جملے کا تجزیہ</string>
     <string name="ai_scenarios_title">پاپ اپ مینو منظرنامے</string>
     <string name="ai_scenarios_hint">ترتیب بدلنے کے لیے ہینڈل کھینچیں۔ نمائش بدلیں یا پرامپٹ میں ترمیم کریں۔</string>

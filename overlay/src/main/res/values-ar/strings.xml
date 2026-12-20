@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">شرح الكلمة في السياق</string>
+    <string name="overlay_ai_scenario_word_context">الكلمة في السياق</string>
     <string name="overlay_ai_scenario_sentence_breakdown">تحليل الجملة</string>
     <string name="overlay_ai_regenerate">إعادة التوليد</string>
     <string name="overlay_ai_loading">جارٍ التوليد…</string>

@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">Explică cuvântul în context</string>
+    <string name="overlay_ai_scenario_word_context">Cuvânt în context</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Analiza propoziției</string>
     <string name="overlay_ai_regenerate">Regenerează</string>
     <string name="overlay_ai_loading">Se procesează…</string>

@@ -227,8 +227,8 @@ a {
 .header {
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 4px 4px 12px;
+    gap: 2px;
+    padding: 6px 4px 4px 10px;
     flex: none;
     border-bottom: 1px solid var(--divider);
 }
@@ -248,6 +248,7 @@ a {
 .source {
     flex: 1;
     min-width: 0;
+    margin-inline-end: 4px;
     color: var(--muted);
     font-size: 0.95em;
     white-space: nowrap;
@@ -259,6 +260,18 @@ a {
     color: var(--fg);
     background: var(--matched-bg);
     border-radius: 3px;
+}
+
+.header .icon-button {
+    width: 30px;
+    height: 32px;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.header .chip {
+    -webkit-user-select: none;
+    user-select: none;
 }
 
 .icon-button {
@@ -427,6 +440,22 @@ a {
     display: flex;
     gap: 2px;
     flex-shrink: 0;
+}
+
+/* In compact mode (no header), lift crowded first-entry buttons into a slim top-right row so the headword keeps full width. */
+@media (max-width: 439px) {
+    .entry-head.compact-crowded > .entry-actions {
+        order: -1;
+        flex: 1 0 100%;
+        justify-content: flex-end;
+        margin-left: 0;
+        gap: 1px;
+    }
+
+    .entry-head.compact-crowded > .entry-actions .icon-button {
+        width: 30px;
+        height: 30px;
+    }
 }
 
 .entry-external-links {
@@ -1252,7 +1281,7 @@ button.dictionary-name {
     flex: none;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: 2px;
     padding: 4px 6px 4px 14px;
     border-bottom: 1px solid var(--divider);
 }
@@ -1261,21 +1290,21 @@ button.dictionary-name {
     flex: 1;
     min-width: 0;
     font-weight: var(--bold-weight);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
 }
 
 .ai-panel-actions {
     flex: none;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: 0;
 }
 
 .ai-panel-actions .icon-button {
-    width: 30px;
-    height: 30px;
+    width: 28px;
+    height: 28px;
 }
 
 .ai-panel-body {

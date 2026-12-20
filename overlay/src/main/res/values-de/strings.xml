@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">KI</string>
     <string name="overlay_ai_button">KI</string>
-    <string name="overlay_ai_scenario_word_context">Wort im Kontext erklären</string>
+    <string name="overlay_ai_scenario_word_context">Wort im Kontext</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Satzanalyse</string>
     <string name="overlay_ai_regenerate">Neu erzeugen</string>
     <string name="overlay_ai_loading">Wird verarbeitet…</string>

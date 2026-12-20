@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">MI</string>
     <string name="overlay_ai_button">MI</string>
-    <string name="overlay_ai_scenario_word_context">Szó magyarázata szövegkörnyezetben</string>
+    <string name="overlay_ai_scenario_word_context">Szó szövegkörnyezetben</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Mondatelemzés</string>
     <string name="overlay_ai_regenerate">Újragenerálás</string>
     <string name="overlay_ai_loading">Feldolgozás…</string>

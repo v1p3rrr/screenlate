@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">문맥 속 단어 설명</string>
+    <string name="overlay_ai_scenario_word_context">문맥 속 단어</string>
     <string name="overlay_ai_scenario_sentence_breakdown">문장 분석</string>
     <string name="overlay_ai_regenerate">다시 생성</string>
     <string name="overlay_ai_loading">생성 중…</string>

@@ -1208,7 +1208,7 @@
     <string name="ai_profile_delete_text">Profil %1$s i jego klucz API zostaną usunięte. Przypisane scenariusze wrócą do profilu domyślnego.</string>
     <string name="ai_scenario_translate">Tłumaczenie zdania</string>
     <string name="ai_scenario_translate_hint">Używane przez przycisk tłumaczenia i automatyczne tłumaczenie Anki po włączeniu.</string>
-    <string name="ai_scenario_word_context">Wyjaśnij słowo w kontekście</string>
+    <string name="ai_scenario_word_context">Słowo w kontekście</string>
     <string name="ai_scenario_sentence_breakdown">Rozbiór zdania</string>
     <string name="ai_scenarios_title">Scenariusze menu okienka</string>
     <string name="ai_scenarios_hint">Przeciągnij uchwyt, aby zmienić kolejność. Przełącz widoczność lub edytuj prompty.</string>

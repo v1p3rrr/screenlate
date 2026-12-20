@@ -1182,7 +1182,7 @@
     <string name="ai_profile_delete_text">%1$s ve kayıtlı API anahtarı kaldırılır. Bağlı senaryolar varsayılan profile döner.</string>
     <string name="ai_scenario_translate">Cümle çevirisi</string>
     <string name="ai_scenario_translate_hint">Etkinleştirildiğinde çeviri düğmesi ve Anki otomatik çevirisi tarafından kullanılır.</string>
-    <string name="ai_scenario_word_context">Kelimeyi bağlamda açıkla</string>
+    <string name="ai_scenario_word_context">Bağlamda kelime</string>
     <string name="ai_scenario_sentence_breakdown">Cümle çözümlemesi</string>
     <string name="ai_scenarios_title">Açılır pencere menü senaryoları</string>
     <string name="ai_scenarios_hint">Sıralamak için tutamacı sürükleyin. Görünürlüğü açıp kapatın veya istemleri düzenleyin.</string>

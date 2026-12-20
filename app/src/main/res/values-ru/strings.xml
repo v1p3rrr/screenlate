@@ -1209,7 +1209,7 @@
     <string name="ai_profile_delete_text">Профиль «%1$s» и его сохранённый API-ключ будут удалены. Привязанные сценарии перейдут на профиль по умолчанию.</string>
     <string name="ai_scenario_translate">Перевод предложения</string>
     <string name="ai_scenario_translate_hint">Используется кнопкой перевода и автопереводом Anki при включении.</string>
-    <string name="ai_scenario_word_context">Объяснить слово в контексте</string>
+    <string name="ai_scenario_word_context">Слово в контексте</string>
     <string name="ai_scenario_sentence_breakdown">Разбор предложения</string>
     <string name="ai_scenarios_title">Сценарии меню попапа</string>
     <string name="ai_scenarios_hint">Потяните за маркер для изменения порядка. Включайте видимость или редактируйте промпты.</string>

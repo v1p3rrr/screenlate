@@ -1195,7 +1195,7 @@
     <string name="ai_profile_delete_text">%1$s et sa clé API enregistrée seront supprimés. Les scénarios associés reviendront au profil par défaut.</string>
     <string name="ai_scenario_translate">Traduction de phrase</string>
     <string name="ai_scenario_translate_hint">Utilisé par le bouton de traduction et la traduction automatique Anki lorsqu’ils sont activés.</string>
-    <string name="ai_scenario_word_context">Expliquer le mot en contexte</string>
+    <string name="ai_scenario_word_context">Mot en contexte</string>
     <string name="ai_scenario_sentence_breakdown">Analyse de la phrase</string>
     <string name="ai_scenarios_title">Scénarios du menu contextuel</string>
     <string name="ai_scenarios_hint">Faites glisser la poignée pour réorganiser. Activez la visibilité ou modifiez les prompts.</string>

@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">IA</string>
     <string name="overlay_ai_button">IA</string>
-    <string name="overlay_ai_scenario_word_context">Explicar palavra no contexto</string>
+    <string name="overlay_ai_scenario_word_context">Palavra no contexto</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Análise da frase</string>
     <string name="overlay_ai_regenerate">Gerar novamente</string>
     <string name="overlay_ai_loading">Processando…</string>

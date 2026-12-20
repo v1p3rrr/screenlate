@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">YZ</string>
     <string name="overlay_ai_button">YZ</string>
-    <string name="overlay_ai_scenario_word_context">Kelimeyi bağlamda açıkla</string>
+    <string name="overlay_ai_scenario_word_context">Bağlamda kelime</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Cümle çözümlemesi</string>
     <string name="overlay_ai_regenerate">Yeniden oluştur</string>
     <string name="overlay_ai_loading">İşleniyor…</string>

@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">هوش مصنوعی</string>
     <string name="overlay_ai_button">هوش مصنوعی</string>
-    <string name="overlay_ai_scenario_word_context">توضیح واژه در بافت</string>
+    <string name="overlay_ai_scenario_word_context">واژه در بافت</string>
     <string name="overlay_ai_scenario_sentence_breakdown">تحلیل جمله</string>
     <string name="overlay_ai_regenerate">تولید مجدد</string>
     <string name="overlay_ai_loading">در حال پردازش…</string>

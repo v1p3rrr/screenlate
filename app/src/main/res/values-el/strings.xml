@@ -1174,7 +1174,7 @@
     <string name="ai_profile_delete_text">Το «%1$s» και το αποθηκευμένο κλειδί API θα αφαιρεθούν. Τα συνδεδεμένα σενάρια θα επιστρέψουν στο προεπιλεγμένο προφίλ.</string>
     <string name="ai_scenario_translate">Μετάφραση πρότασης</string>
     <string name="ai_scenario_translate_hint">Χρησιμοποιείται από το κουμπί μετάφρασης και την αυτόματη μετάφραση Anki όταν είναι ενεργό.</string>
-    <string name="ai_scenario_word_context">Εξήγηση λέξης στο πλαίσιο</string>
+    <string name="ai_scenario_word_context">Λέξη στο πλαίσιο</string>
     <string name="ai_scenario_sentence_breakdown">Ανάλυση πρότασης</string>
     <string name="ai_scenarios_title">Σενάρια αναδυόμενου μενού</string>
     <string name="ai_scenarios_hint">Σύρετε τη λαβή για αναδιάταξη. Εναλλάξτε την ορατότητα ή επεξεργαστείτε τις προτροπές.</string>

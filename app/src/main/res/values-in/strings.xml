@@ -1161,7 +1161,7 @@
     <string name="ai_profile_delete_text">%1$s dan kunci API tersimpannya akan dihapus. Skenario terkait akan kembali ke profil bawaan.</string>
     <string name="ai_scenario_translate">Terjemahan kalimat</string>
     <string name="ai_scenario_translate_hint">Digunakan tombol terjemahan dan terjemahan otomatis Anki saat diaktifkan.</string>
-    <string name="ai_scenario_word_context">Jelaskan kata dalam konteks</string>
+    <string name="ai_scenario_word_context">Kata dalam konteks</string>
     <string name="ai_scenario_sentence_breakdown">Uraian kalimat</string>
     <string name="ai_scenarios_title">Skenario menu sembulan</string>
     <string name="ai_scenarios_hint">Seret pegangan untuk mengurutkan. Ubah visibilitas atau sunting prompt.</string>

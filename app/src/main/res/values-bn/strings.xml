@@ -1174,7 +1174,7 @@
     <string name="ai_profile_delete_text">%1$s এবং এর API কী মুছে যাবে। যুক্ত দৃশ্যপটগুলো ডিফল্ট প্রোফাইলে ফিরে যাবে।</string>
     <string name="ai_scenario_translate">বাক্য অনুবাদ</string>
     <string name="ai_scenario_translate_hint">সক্রিয় থাকলে অনুবাদ বোতাম ও Anki স্বয়ংক্রিয় অনুবাদে ব্যবহৃত হয়।</string>
-    <string name="ai_scenario_word_context">প্রসঙ্গে শব্দ ব্যাখ্যা</string>
+    <string name="ai_scenario_word_context">প্রসঙ্গে শব্দ</string>
     <string name="ai_scenario_sentence_breakdown">বাক্য বিশ্লেষণ</string>
     <string name="ai_scenarios_title">পপআপ মেনু দৃশ্যপট</string>
     <string name="ai_scenarios_hint">ক্রম বদলাতে হ্যান্ডল টানুন। দৃশ্যমানতা বদলান বা প্রম্পট সম্পাদনা করুন।</string>

@@ -236,3 +236,26 @@ test('second tap on AI button closes menu, empty-sentence OCR refinement preserv
     translateBtn.click();
     assert.ok(page.calls.some(c => c[0] === 'onCancelTranslation'));
 });
+
+test('compact mode lifts first-entry actions into top row only when crowded (> 4 buttons)', () => {
+    Popup.setActions({ anki: true, audio: true });
+    Popup.setTranslation({ enabled: false });
+    Popup.setAiScenarios([]);
+    Popup.render(makeState({ hideSource: true }));
+
+    const head = doc.querySelector('.entry .entry-head');
+    const actions = doc.querySelector('.entry .entry-actions');
+    assert.ok(head && actions);
+    assert.equal(actions.children.length, 4); // close, copy, play, add
+    assert.equal(head.classList.contains('compact-crowded'), false);
+
+    // Enabling AI adds a 5th button -> marks head as compact-crowded
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+    assert.equal(actions.children.length, 5);
+    assert.equal(head.classList.contains('compact-crowded'), true);
+
+    // Disabling AI drops back to 4 buttons -> removes compact-crowded
+    Popup.setAiScenarios([]);
+    assert.equal(actions.children.length, 4);
+    assert.equal(head.classList.contains('compact-crowded'), false);
+});

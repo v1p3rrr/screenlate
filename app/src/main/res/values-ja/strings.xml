@@ -1169,7 +1169,7 @@
     <string name="ai_profile_delete_text">%1$s と保存された API キーを削除します。割り当てられたシナリオは既定プロファイルに戻ります。</string>
     <string name="ai_scenario_translate">文の翻訳</string>
     <string name="ai_scenario_translate_hint">有効時は翻訳ボタンと Anki 自動翻訳で使用されます。</string>
-    <string name="ai_scenario_word_context">文脈で単語を解説</string>
+    <string name="ai_scenario_word_context">文脈での語義</string>
     <string name="ai_scenario_sentence_breakdown">文の分解</string>
     <string name="ai_scenarios_title">ポップアップメニューのシナリオ</string>
     <string name="ai_scenarios_hint">ハンドルをドラッグして並べ替えます。表示切替やプロンプト編集ができます。</string>

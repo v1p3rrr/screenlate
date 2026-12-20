@@ -1174,7 +1174,7 @@
     <string name="ai_profile_delete_text">A(z) %1$s profil és mentett API-kulcsa törlődik. A hozzárendelt forgatókönyvek az alapértelmezett profilra váltanak.</string>
     <string name="ai_scenario_translate">Mondatfordítás</string>
     <string name="ai_scenario_translate_hint">Bekapcsolva a fordítás gomb és az automatikus Anki-fordítás használja.</string>
-    <string name="ai_scenario_word_context">Szó magyarázata szövegkörnyezetben</string>
+    <string name="ai_scenario_word_context">Szó szövegkörnyezetben</string>
     <string name="ai_scenario_sentence_breakdown">Mondatelemzés</string>
     <string name="ai_scenarios_title">Felugró menü forgatókönyvei</string>
     <string name="ai_scenarios_hint">Húzd a fogantyút az átrendezéshez. Kapcsold a láthatóságot vagy szerkeszd a promptokat.</string>

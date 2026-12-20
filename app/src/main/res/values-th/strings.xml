@@ -1161,7 +1161,7 @@
     <string name="ai_profile_delete_text">%1$s และคีย์ API ที่บันทึกไว้จะถูกลบ สถานการณ์ที่ผูกไว้จะกลับไปใช้โปรไฟล์เริ่มต้น</string>
     <string name="ai_scenario_translate">แปลประโยค</string>
     <string name="ai_scenario_translate_hint">ใช้โดยปุ่มแปลและการแปลอัตโนมัติของ Anki เมื่อเปิดใช้งาน</string>
-    <string name="ai_scenario_word_context">อธิบายคำตามบริบท</string>
+    <string name="ai_scenario_word_context">คำตามบริบท</string>
     <string name="ai_scenario_sentence_breakdown">แยกโครงสร้างประโยค</string>
     <string name="ai_scenarios_title">สถานการณ์ในเมนูป๊อปอัป</string>
     <string name="ai_scenarios_hint">ลากที่จับเพื่อจัดลำดับ สลับการแสดงหรือแก้ไขพรอมต์</string>

@@ -1174,7 +1174,7 @@
     <string name="ai_profile_delete_text">%1$s और उसकी API कुंजी हटा दी जाएगी। इससे जुड़े परिदृश्य डिफ़ॉल्ट प्रोफ़ाइल पर लौट जाएँगे।</string>
     <string name="ai_scenario_translate">वाक्य अनुवाद</string>
     <string name="ai_scenario_translate_hint">सक्षम होने पर अनुवाद बटन और Anki स्वतः अनुवाद में उपयोग होता है।</string>
-    <string name="ai_scenario_word_context">संदर्भ में शब्द समझाएँ</string>
+    <string name="ai_scenario_word_context">संदर्भ में शब्द</string>
     <string name="ai_scenario_sentence_breakdown">वाक्य विश्लेषण</string>
     <string name="ai_scenarios_title">पॉपअप मेनू परिदृश्य</string>
     <string name="ai_scenarios_hint">क्रम बदलने के लिए हैंडल खींचें। दृश्यता बदलें या प्रॉम्प्ट संपादित करें।</string>

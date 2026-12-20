@@ -1169,7 +1169,7 @@
     <string name="ai_profile_delete_text">%1$s và khóa API đã lưu sẽ bị xóa. Các kịch bản gắn với hồ sơ này sẽ chuyển về hồ sơ mặc định.</string>
     <string name="ai_scenario_translate">Dịch câu</string>
     <string name="ai_scenario_translate_hint">Dùng cho nút dịch và tự động dịch Anki khi được bật.</string>
-    <string name="ai_scenario_word_context">Giải thích từ trong ngữ cảnh</string>
+    <string name="ai_scenario_word_context">Từ trong ngữ cảnh</string>
     <string name="ai_scenario_sentence_breakdown">Phân tích câu</string>
     <string name="ai_scenarios_title">Kịch bản menu cửa sổ bật lên</string>
     <string name="ai_scenarios_hint">Kéo tay cầm để sắp xếp lại. Bật/tắt hiển thị hoặc chỉnh sửa lời nhắc.</string>

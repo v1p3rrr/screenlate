@@ -267,7 +267,7 @@
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
     <string name="overlay_ai_button">AI</string>
-    <string name="overlay_ai_scenario_word_context">อธิบายคำตามบริบท</string>
+    <string name="overlay_ai_scenario_word_context">คำตามบริบท</string>
     <string name="overlay_ai_scenario_sentence_breakdown">แยกโครงสร้างประโยค</string>
     <string name="overlay_ai_regenerate">สร้างใหม่</string>
     <string name="overlay_ai_loading">กำลังประมวลผล…</string>
