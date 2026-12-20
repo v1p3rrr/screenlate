@@ -38,6 +38,8 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.vpr.screenlate.R
+import com.vpr.screenlate.ai.AiScenarioEditorScreen
+import com.vpr.screenlate.ai.AiSettingsScreen
 import com.vpr.screenlate.anki.AnkiSettingsScreen
 import com.vpr.screenlate.audio.AudioSettingsScreen
 import com.vpr.screenlate.audio.SentenceAudioGuideScreen
@@ -126,7 +128,13 @@ private object LookupRoute
 private object PopupRoute
 
 @Serializable
-private object TranslationRoute
+private data class TranslationRoute(val scrollToLanguage: Boolean = false)
+
+@Serializable
+private object AiRoute
+
+@Serializable
+private data class AiScenarioEditorRoute(val scenarioId: String? = null, val duplicateFromId: String? = null)
 
 @Serializable
 private object BackgroundRoute
@@ -319,7 +327,8 @@ fun ScreenlateNavHost(
                                 SettingsPage.BACKGROUND -> BackgroundRoute
                                 SettingsPage.LOOKUP -> LookupRoute
                                 SettingsPage.POPUP -> PopupRoute
-                                SettingsPage.TRANSLATION -> TranslationRoute
+                                SettingsPage.TRANSLATION -> TranslationRoute()
+                                SettingsPage.AI -> AiRoute
                                 SettingsPage.CAMERA -> CameraSettingsRoute
                                 SettingsPage.DICTIONARIES -> DictionariesRoute()
                                 SettingsPage.ANKI -> AnkiRoute()
@@ -346,7 +355,31 @@ fun ScreenlateNavHost(
             }
             composable<LookupRoute> { LookupSettingsScreen(onBack = back) }
             composable<PopupRoute> { PopupSettingsScreen(onBack = back) }
-            composable<TranslationRoute> { TranslationSettingsScreen(onBack = back) }
+            composable<TranslationRoute> { entry ->
+                val route = entry.toRoute<TranslationRoute>()
+                TranslationSettingsScreen(
+                    onBack = back,
+                    scrollToLanguage = route.scrollToLanguage,
+                    onOpenAiSettings = { go(AiRoute) },
+                )
+            }
+            composable<AiRoute> {
+                AiSettingsScreen(
+                    onBack = back,
+                    onEditScenario = { scenarioId -> go(AiScenarioEditorRoute(scenarioId = scenarioId)) },
+                    onNewScenario = { go(AiScenarioEditorRoute()) },
+                )
+            }
+            composable<AiScenarioEditorRoute> { entry ->
+                val route = entry.toRoute<AiScenarioEditorRoute>()
+                AiScenarioEditorScreen(
+                    scenarioId = route.scenarioId,
+                    duplicateFromId = route.duplicateFromId,
+                    onBack = back,
+                    onDuplicate = { sourceId -> go(AiScenarioEditorRoute(duplicateFromId = sourceId)) },
+                    onOpenTranslationLanguage = { go(TranslationRoute(scrollToLanguage = true)) },
+                )
+            }
             composable<BackgroundRoute> { BackgroundWorkScreen(onBack = back) }
             composable<AppearanceRoute> { AppearanceScreen(themeMode, onThemeModeChange, onBack = back) }
             composable<BackupRoute> { entry ->
@@ -370,7 +403,7 @@ fun ScreenlateNavHost(
                     onBack = back,
                     onOpenBubble = { go(BubbleRoute) },
                     onOpenPopup = { go(PopupRoute) },
-                    onOpenTranslation = { go(TranslationRoute) },
+                    onOpenTranslation = { go(TranslationRoute()) },
                     onOpenRecognition = { go(RecognitionRoute()) },
                     onOpenBackground = { go(BackgroundRoute) },
                     onOpenAnki = { go(AnkiRoute()) },
@@ -400,7 +433,7 @@ fun ScreenlateNavHost(
             composable<CameraSettingsRoute> {
                 CameraSettingsScreen(onBack = back, onOpenEngines = { go(RecognitionRoute()) })
             }
-            composable<AnkiRoute> { AnkiSettingsScreen(onBack = back) }
+            composable<AnkiRoute> { AnkiSettingsScreen(onBack = back, onOpenAiSettings = { go(AiRoute) }) }
             composable<AudioRoute> {
                 AudioSettingsScreen(
                     onBack = back,

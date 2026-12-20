@@ -8,6 +8,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.vpr.screenlate.BuildConfig
+import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.language.lookupDictionaryCodes
@@ -145,6 +146,7 @@ class BackupManager @Inject constructor(
     private val profiles: LanguageProfiles,
     private val models: OcrModelStore,
     private val catalog: DictionaryCatalog,
+    private val aiService: AiService,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableState = MutableStateFlow<BackupState>(BackupState.Idle)
@@ -464,6 +466,7 @@ class BackupManager @Inject constructor(
         // holds are written after that and win.
         if (BackupSection.GENERAL in sections && !BackupPreferences.eInk(backup) && appSettings.eInk.first()) eInkSizes.restore()
         preferences.edit { BackupPreferences.restore(it, backup, sections, languages) }
+        if (BackupSection.AI in sections) aiService.invalidateCache()
     }
 
     private fun failure(error: Throwable): BackupFailure = when (error) {
@@ -513,6 +516,7 @@ class BackupManager @Inject constructor(
             BackupSection.ANKI,
             BackupSection.AUDIO,
             BackupSection.TRANSLATION,
+            BackupSection.AI,
         )
     }
 }

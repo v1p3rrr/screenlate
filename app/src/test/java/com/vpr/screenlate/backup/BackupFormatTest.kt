@@ -31,6 +31,9 @@ class BackupFormatTest {
         assertThat(BackupPreferences.sectionOf("sentence_audio_normalize")).isEqualTo(BackupSection.AUDIO)
         assertThat(BackupPreferences.sectionOf("translation_services")).isEqualTo(BackupSection.TRANSLATION)
         assertThat(BackupPreferences.sectionOf("translation_favorites")).isEqualTo(BackupSection.TRANSLATION)
+        assertThat(BackupPreferences.sectionOf("ai_profiles")).isEqualTo(BackupSection.AI)
+        assertThat(BackupPreferences.sectionOf("ai_scenarios")).isEqualTo(BackupSection.AI)
+        assertThat(BackupPreferences.sectionOf("ai_answer_language")).isEqualTo(BackupSection.AI)
         listOf(
             "e_ink_hint_seen", "update_last_check", "update_announced_tag", "sort_dictionary_id", "index_texts_decoded",
             "bundled_dictionaries_installed", "background_tip_seen", "notification_permission_asked",
@@ -356,5 +359,31 @@ class BackupFormatTest {
             booleanPreferencesKey("sentence_audio_fine_controls_open"), true,
             longPreferencesKey("sentence_audio_nudge_step_millis"), 200L,
         )
+    }
+
+    @Test
+    fun `ai backup round-trips profiles and scenarios while excluding api keys`() {
+        val secretApiKey = "sk-live-secret-never-export"
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("ai_profiles") to """[{"id":"p1","name":"OpenAI","presetId":"openai","wireFormat":"OPENAI_COMPAT","baseUrl":"https://api.openai.com/v1","modelId":"gpt-4o-mini"}]""",
+            stringPreferencesKey("ai_active_profile") to "p1",
+            stringPreferencesKey("ai_answer_language") to """{"type":"custom","name":"Esperanto"}""",
+            stringPreferencesKey("ai_scenarios") to """[{"id":"custom_1","customTitle":"Nuance","systemPrompt":"Sys","userPrompt":"{word}"}]""",
+            booleanPreferencesKey("ai_translation_default") to true,
+            booleanPreferencesKey("ai_anki_auto_translate") to true,
+            intPreferencesKey("ai_anki_timeout_sec") to 20,
+        )
+        val encoded = BackupPreferences.encode(prefs, setOf(BackupSection.AI))
+        val serialized = encoded.toString()
+        assertThat(serialized).doesNotContain(secretApiKey)
+        assertThat(serialized).doesNotContain("apiKey")
+        assertThat(serialized).doesNotContain("api_key")
+
+        val decoded = BackupPreferences.decode(encoded)
+        val target = mutablePreferencesOf()
+        BackupPreferences.restore(target, decoded, setOf(BackupSection.AI))
+        assertThat(target[stringPreferencesKey("ai_active_profile")]).isEqualTo("p1")
+        assertThat(target[intPreferencesKey("ai_anki_timeout_sec")]).isEqualTo(20)
+        assertThat(target[booleanPreferencesKey("ai_translation_default")]).isTrue()
     }
 }

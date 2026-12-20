@@ -1,5 +1,6 @@
 package com.vpr.screenlate.translate
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -22,8 +26,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,10 +40,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.ai.AiSettings
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.translate.ServiceChoice
 import com.vpr.screenlate.core.translate.TranslationLanguage
@@ -49,6 +57,7 @@ import com.vpr.screenlate.settings.SectionResetButton
 import com.vpr.screenlate.settings.SettingsSection
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.InfoButton
+import com.vpr.screenlate.ui.components.NavigationRow
 import com.vpr.screenlate.ui.components.ReorderableColumn
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
@@ -57,10 +66,27 @@ import com.vpr.screenlate.ui.components.formContent
 import com.vpr.screenlate.ui.theme.AccentDefaults
 
 /** Sentence translation: where it shows, the services in their order, the language, and a test of the services. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun TranslationSettingsScreen(onBack: () -> Unit, viewModel: TranslationSettingsViewModel = hiltViewModel()) {
+fun TranslationSettingsScreen(
+    onBack: () -> Unit,
+    scrollToLanguage: Boolean = false,
+    onOpenAiSettings: () -> Unit = {},
+    viewModel: TranslationSettingsViewModel = hiltViewModel(),
+) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val aiSettings by viewModel.aiSettings.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+    val languageBringIntoView = remember { BringIntoViewRequester() }
+    var scrolledToLanguage by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(scrollToLanguage, settings != null) {
+        if (scrollToLanguage && !scrolledToLanguage && settings != null) {
+            scrolledToLanguage = true
+            languageBringIntoView.bringIntoView()
+        }
+    }
+
     SettingsScaffold(
         stringResource(R.string.translation_title),
         onBack,
@@ -83,9 +109,65 @@ fun TranslationSettingsScreen(onBack: () -> Unit, viewModel: TranslationSettings
             }
             SentenceCard(current, viewModel)
             ServicesCard(current, viewModel)
-            LanguageCard(current, viewModel)
+            aiSettings?.takeIf { it.hasConfiguredProfile }?.let { ai ->
+                AiTranslationCard(current, ai, viewModel, onOpenAiSettings)
+            }
+            LanguageCard(
+                settings = current,
+                viewModel = viewModel,
+                modifier = Modifier.bringIntoViewRequester(languageBringIntoView),
+            )
             TestCard(current, viewModel)
         }
+    }
+}
+
+@Composable
+private fun AiTranslationCard(
+    translation: TranslationSettings,
+    ai: AiSettings,
+    viewModel: TranslationSettingsViewModel,
+    onOpenAiSettings: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.translation_ai_title)) {
+        SwitchRow(
+            label = stringResource(R.string.translation_ai_default),
+            checked = ai.translationByDefault,
+            onChange = viewModel::setAiTranslationByDefault,
+            hint = stringResource(R.string.translation_ai_default_hint),
+        )
+        SwitchRow(
+            label = stringResource(R.string.translation_ai_anki),
+            checked = ai.ankiAutoTranslate,
+            onChange = viewModel::setAiAnkiAutoTranslate,
+            hint = stringResource(R.string.translation_ai_anki_hint),
+            enabled = translation.ankiField,
+        )
+        if (translation.ankiField && ai.ankiAutoTranslate) {
+            var timeoutText by remember(ai.ankiTimeoutSeconds) { mutableStateOf(ai.ankiTimeoutSeconds.toString()) }
+            OutlinedTextField(
+                value = timeoutText,
+                onValueChange = { input ->
+                    val digits = input.filter { it.isDigit() }
+                    timeoutText = digits
+                    digits.toIntOrNull()?.let { parsed ->
+                        if (parsed in AiSettings.MIN_ANKI_TIMEOUT_SECONDS..AiSettings.MAX_ANKI_TIMEOUT_SECONDS) {
+                            viewModel.setAiAnkiTimeoutSeconds(parsed)
+                        }
+                    }
+                },
+                label = { Text(stringResource(R.string.translation_ai_anki_timeout)) },
+                supportingText = { Text(stringResource(R.string.translation_ai_anki_timeout_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        NavigationRow(
+            label = stringResource(R.string.ai_title),
+            summary = stringResource(R.string.translation_ai_open_settings_hint),
+            onClick = onOpenAiSettings,
+        )
     }
 }
 
@@ -152,12 +234,16 @@ private fun ServiceRow(choice: ServiceChoice, handle: Modifier, dragging: Boolea
 }
 
 @Composable
-private fun LanguageCard(settings: TranslationSettings, viewModel: TranslationSettingsViewModel) {
+private fun LanguageCard(
+    settings: TranslationSettings,
+    viewModel: TranslationSettingsViewModel,
+    modifier: Modifier = Modifier,
+) {
     var picking by rememberSaveable { mutableStateOf(false) }
     val locale = LocalConfiguration.current.locales[0]
     val interfaceLanguage = viewModel.interfaceLanguage()
     val chosen = settings.language?.let(TranslationLanguages::of)
-    SectionCard(title = stringResource(R.string.translation_language_title)) {
+    SectionCard(title = stringResource(R.string.translation_language_title), modifier = modifier) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier

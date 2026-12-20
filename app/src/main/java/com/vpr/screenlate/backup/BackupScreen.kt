@@ -556,6 +556,7 @@ private fun sectionTitle(section: BackupSection): Int = when (section) {
     BackupSection.ANKI -> R.string.backup_section_anki
     BackupSection.AUDIO -> R.string.backup_section_audio
     BackupSection.TRANSLATION -> R.string.backup_section_translation
+    BackupSection.AI -> R.string.backup_section_ai
     BackupSection.DICTIONARY_LIST -> R.string.backup_section_dictionary_list
     BackupSection.DICTIONARY_FILES -> R.string.backup_section_dictionary_files
 }
@@ -568,5 +569,6 @@ private fun sectionHint(section: BackupSection): Int = when (section) {
     BackupSection.ANKI -> R.string.backup_section_anki_hint
     BackupSection.AUDIO -> R.string.backup_section_audio_hint
     BackupSection.TRANSLATION -> R.string.backup_section_translation_hint
+    BackupSection.AI -> R.string.backup_section_ai_hint
     BackupSection.DICTIONARY_LIST, BackupSection.DICTIONARY_FILES, BackupSection.FONTS -> R.string.backup_section_general_hint
 }

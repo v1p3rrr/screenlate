@@ -75,6 +75,7 @@ import com.vpr.screenlate.settings.SectionResetButton
 import com.vpr.screenlate.settings.SettingsSection
 import com.vpr.screenlate.ui.components.BackButton
 import com.vpr.screenlate.ui.components.LabelWithInfo
+import com.vpr.screenlate.ui.components.NavigationRow
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.components.Segments
@@ -88,7 +89,11 @@ import com.vpr.screenlate.ui.theme.AccentDefaults
 /** Deck, note type, field templates and duplicate handling. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AnkiSettingsScreen(onBack: () -> Unit, viewModel: AnkiSettingsViewModel = hiltViewModel()) {
+fun AnkiSettingsScreen(
+    onBack: () -> Unit,
+    onOpenAiSettings: () -> Unit = {},
+    viewModel: AnkiSettingsViewModel = hiltViewModel(),
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val profiles by viewModel.shown.profiles.collectAsStateWithLifecycle()
     val shown by viewModel.shown.language.collectAsStateWithLifecycle()
@@ -142,7 +147,9 @@ fun AnkiSettingsScreen(onBack: () -> Unit, viewModel: AnkiSettingsViewModel = hi
                     modifier = Modifier.pending(state.refreshing),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    AnkiProfileEditors(state.language, state.settings.modelId) { NoteSettings(state, viewModel) }
+                    AnkiProfileEditors(state.language, state.settings.modelId) {
+                        NoteSettings(state, viewModel, onOpenAiSettings)
+                    }
                 }
                 null -> CircularProgressIndicator(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
@@ -276,7 +283,11 @@ internal fun AnkiProfileEditors(language: Language, modelId: Long?, content: @Co
 }
 
 @Composable
-private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewModel) {
+private fun NoteSettings(
+    state: AnkiScreenState,
+    viewModel: AnkiSettingsViewModel,
+    onOpenAiSettings: () -> Unit,
+) {
     val settings = state.settings
     (state.status as? AnkiStatus.Broken)?.problem?.let { problem ->
         SectionCard(title = stringResource(R.string.anki_problem_title)) {
@@ -407,6 +418,7 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
             )
         }
         val translation by viewModel.translationInNotes.collectAsStateWithLifecycle()
+        val aiConfigured by viewModel.aiConfigured.collectAsStateWithLifecycle()
         translation?.let { on ->
             SwitchRow(
                 label = stringResource(R.string.translation_anki),
@@ -414,6 +426,13 @@ private fun NoteSettings(state: AnkiScreenState, viewModel: AnkiSettingsViewMode
                 onChange = viewModel::setTranslationInNotes,
                 hint = stringResource(R.string.translation_anki_hint),
             )
+            if (aiConfigured) {
+                NavigationRow(
+                    label = stringResource(R.string.ai_title),
+                    summary = stringResource(R.string.anki_ai_settings_hint),
+                    onClick = onOpenAiSettings,
+                )
+            }
         }
         Picker(
             label = stringResource(R.string.anki_deck),

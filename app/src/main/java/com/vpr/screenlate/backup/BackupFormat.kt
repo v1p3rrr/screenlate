@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.audio.SharedAudioSettings
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.common.Language
@@ -56,6 +57,9 @@ enum class BackupSection {
 
     /** The translation button, notes, services, language and favorites. */
     TRANSLATION,
+
+    /** AI profiles (without API keys), answer language, and prompt scenarios. */
+    AI,
 
     /** Order, switches and languages of the dictionaries, and the one used for sorting. */
     DICTIONARY_LIST,
@@ -174,6 +178,7 @@ object BackupPreferences {
         key == RecordingSettingsRepository.RECORDING_ENABLED_KEY -> null
         key.startsWith("audio_") || key.startsWith("sentence_") -> BackupSection.AUDIO
         key.startsWith(TranslationSettingsRepository.KEY_PREFIX) -> BackupSection.TRANSLATION
+        key.startsWith(AiSettingsRepository.KEY_PREFIX) -> BackupSection.AI
         else -> null
     }
 

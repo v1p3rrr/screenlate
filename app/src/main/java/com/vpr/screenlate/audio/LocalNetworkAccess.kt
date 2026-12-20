@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.network.LocalNetwork
@@ -47,10 +48,18 @@ fun localNetworkAllowed(context: Context): Boolean = LocalNetwork.isAllowed(cont
 fun localNetworkMissing(context: Context, url: String): Boolean = LocalNetwork.isPermissionMissing(context, url)
 
 @HiltViewModel
-class LocalNetworkViewModel @Inject constructor(repository: AudioSettingsRepository) : ViewModel() {
-    /** URL templates of every language's audio sources on the local network. */
-    val localSources: StateFlow<List<String>?> = combine(Language.entries.map { repository.settings(it) }) { all ->
-        all.flatMap { settings -> settings.sources.filter { it.type.hasUrl && LocalNetwork.isLocalUrl(it.url) }.map { it.url } }.distinct()
+class LocalNetworkViewModel @Inject constructor(
+    repository: AudioSettingsRepository,
+    aiSettings: AiSettingsRepository,
+) : ViewModel() {
+    /** URL templates of every language's audio sources and AI profiles on the local network. */
+    private val audioLocalSources = combine(Language.entries.map { repository.settings(it) }) { all ->
+        all.flatMap { settings -> settings.sources.filter { it.type.hasUrl && LocalNetwork.isLocalUrl(it.url) }.map { it.url } }
+    }
+
+    val localSources: StateFlow<List<String>?> = combine(audioLocalSources, aiSettings.settings) { audioUrls, ai ->
+        val aiUrls = ai.profiles.map { it.baseUrl }.filter { LocalNetwork.isLocalUrl(it) }
+        (audioUrls + aiUrls).distinct()
     }
         .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

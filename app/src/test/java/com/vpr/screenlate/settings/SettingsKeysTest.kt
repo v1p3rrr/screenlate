@@ -47,6 +47,10 @@ class SettingsKeysTest {
         SettingsSection.TRANSLATION to listOf(
             "translation_button", "translation_anki", "translation_services", "translation_language", "translation_favorites",
         ),
+        SettingsSection.AI to listOf(
+            "ai_profiles", "ai_active_profile", "ai_answer_language", "ai_scenarios",
+            "ai_translation_default", "ai_anki_auto_translate", "ai_anki_timeout_sec",
+        ),
         SettingsSection.APPEARANCE to listOf(
             "theme_mode", "theme_colors", "theme_color_mode", "theme_color_preset", "theme_color_custom", "e_ink",
         ),

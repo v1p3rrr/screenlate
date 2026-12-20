@@ -2,6 +2,8 @@ package com.vpr.screenlate.translate
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.core.ai.AiSettings
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
@@ -33,6 +35,7 @@ data class TestRow(val service: TranslationService, val result: ServiceTest? = n
 @HiltViewModel
 class TranslationSettingsViewModel @Inject constructor(
     private val repository: TranslationSettingsRepository,
+    private val aiRepository: AiSettingsRepository,
     private val translator: SentenceTranslator,
     private val settingsReset: SettingsReset,
     private val appSettings: AppSettingsRepository,
@@ -47,6 +50,9 @@ class TranslationSettingsViewModel @Inject constructor(
 
     val settings: StateFlow<TranslationSettings?> =
         repository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, repository.cachedSettings)
+
+    val aiSettings: StateFlow<AiSettings?> =
+        aiRepository.settings.stateIn(viewModelScope, SharingStarted.Eagerly, aiRepository.cachedSettings)
 
     private val mutableTest = MutableStateFlow<List<TestRow>>(emptyList())
 
@@ -71,6 +77,12 @@ class TranslationSettingsViewModel @Inject constructor(
     fun setLanguage(tag: String?) = launch { repository.setLanguage(tag) }
 
     fun setFavorite(tag: String, favorite: Boolean) = launch { repository.setFavorite(tag, favorite) }
+
+    fun setAiTranslationByDefault(enabled: Boolean) = launch { aiRepository.setTranslationByDefault(enabled) }
+
+    fun setAiAnkiAutoTranslate(enabled: Boolean) = launch { aiRepository.setAnkiAutoTranslate(enabled) }
+
+    fun setAiAnkiTimeoutSeconds(seconds: Int) = launch { aiRepository.setAnkiTimeoutSeconds(seconds) }
 
     /** Asks every service that is on at once; each row fills in when its answer comes. */
     fun runTest(text: String) {

@@ -425,7 +425,50 @@ object SettingsIndex {
             page = SettingsPage.TRANSLATION,
             titleRes = R.string.translation_test_title,
             sectionRes = R.string.translation_title,
-            iconRes = R.drawable.ic_translate,        ),
+            iconRes = R.drawable.ic_translate,
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.TRANSLATION,
+            titleRes = R.string.translation_ai_default,
+            summaryRes = R.string.translation_ai_default_hint,
+            sectionRes = R.string.translation_title,
+            iconRes = R.drawable.ic_translate,
+            keywords = listOf("ai", "translation", "default"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.TRANSLATION,
+            titleRes = R.string.translation_ai_anki,
+            summaryRes = R.string.translation_ai_anki_hint,
+            sectionRes = R.string.translation_title,
+            iconRes = R.drawable.ic_translate,
+            keywords = listOf("ai", "anki", "timeout", "translation"),
+        ),
+
+        // AI
+        SettingsIndexItem(
+            page = SettingsPage.AI,
+            titleRes = R.string.ai_connection_title,
+            summaryRes = R.string.ai_connection_hint,
+            sectionRes = R.string.ai_title,
+            iconRes = R.drawable.ic_ai,
+            keywords = listOf("ai", "llm", "openai", "claude", "anthropic", "gemini", "deepseek", "ollama", "api key", "model", "endpoint"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.AI,
+            titleRes = R.string.ai_answer_language_title,
+            summaryRes = R.string.ai_answer_language_hint,
+            sectionRes = R.string.ai_title,
+            iconRes = R.drawable.ic_ai,
+            keywords = listOf("ai", "answer language", "explanation"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.AI,
+            titleRes = R.string.ai_scenarios_title,
+            summaryRes = R.string.ai_scenarios_hint,
+            sectionRes = R.string.ai_title,
+            iconRes = R.drawable.ic_ai,
+            keywords = listOf("ai", "prompts", "scenarios", "explain", "breakdown"),
+        ),
 
         // Camera
         SettingsIndexItem(

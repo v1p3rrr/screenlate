@@ -3,6 +3,7 @@ package com.vpr.screenlate.anki
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.anki.AnkiCheck
 import com.vpr.screenlate.core.anki.AnkiDeck
@@ -79,6 +80,7 @@ class AnkiSettingsViewModel @Inject constructor(
     private val settingsReset: SettingsReset,
     private val cache: AnkiConnectionCache,
     private val translationSettings: TranslationSettingsRepository,
+    private val aiSettings: AiSettingsRepository,
     private val cropAreaSettings: CropAreaRepository,
     private val recordingSettings: RecordingSettingsRepository,
     dictionaries: DictionaryRepository,
@@ -91,6 +93,9 @@ class AnkiSettingsViewModel @Inject constructor(
     /** Whether notes get `{sentence-translation}`; the Translation page has this switch too. */
     val translationInNotes: StateFlow<Boolean?> = translationSettings.settings.map { it.ankiField }
         .stateIn(viewModelScope, SharingStarted.Eagerly, translationSettings.cachedSettings?.ankiField)
+
+    val aiConfigured: StateFlow<Boolean> = aiSettings.settings.map { it.hasConfiguredProfile }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, aiSettings.cachedSettings?.hasConfiguredProfile ?: false)
 
     /** Whether screenshot cropping remembers the last confirmed region; synchronized with the crop editor toggle. */
     val rememberCropArea: StateFlow<Boolean?> = cropAreaSettings.settings.map { it.rememberArea }

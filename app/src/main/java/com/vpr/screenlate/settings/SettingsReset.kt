@@ -5,6 +5,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.vpr.screenlate.backup.BackupChoiceStore
+import com.vpr.screenlate.core.ai.AiSecretStore
+import com.vpr.screenlate.core.ai.AiService
+import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.common.Language
@@ -17,7 +20,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /** Settings pages with their own reset. */
-enum class SettingsSection { BUBBLE, RECOGNITION, LOOKUP, ANKI, AUDIO, POPUP, TRANSLATION, APPEARANCE, BACKGROUND }
+enum class SettingsSection { BUBBLE, RECOGNITION, LOOKUP, ANKI, AUDIO, POPUP, TRANSLATION, AI, APPEARANCE, BACKGROUND }
 
 /**
  * Returns settings to their defaults by removing the stored values. The dictionaries, the bundled dictionary
@@ -30,6 +33,8 @@ class SettingsReset @Inject constructor(
     private val dataStore: DataStore<Preferences>,
     private val eInkSizes: EInkSizes,
     private val audioSettings: AudioSettingsRepository,
+    private val aiSecretStore: AiSecretStore,
+    private val aiService: AiService,
 ) {
     /** Every section of every language, update announcements and the one-time hints. */
     suspend fun resetAll() = reset(SettingsSection.entries.toSet(), everything = true, language = null)
@@ -56,6 +61,10 @@ class SettingsReset @Inject constructor(
         // As the switch does: the running service stops it too, but the system may have restarted the notification
         // without the service.
         if (SettingsSection.BACKGROUND in sections) BubbleKeepAliveService.keepAlive(context, false)
+        if (SettingsSection.AI in sections) {
+            aiSecretStore.clearAll()
+            aiService.invalidateCache()
+        }
     }
 }
 
@@ -137,6 +146,7 @@ object SettingsKeys {
         key.startsWith("audio_") || key.startsWith("sentence_") -> SettingsSection.AUDIO
         key.startsWith("popup_") -> SettingsSection.POPUP
         key.startsWith(TranslationSettingsRepository.KEY_PREFIX) -> SettingsSection.TRANSLATION
+        key.startsWith(AiSettingsRepository.KEY_PREFIX) -> SettingsSection.AI
         key == "theme_mode" || key.startsWith("theme_color") || key == "e_ink" -> SettingsSection.APPEARANCE
         // What e-ink's "Make larger" changed goes with the size it belongs to, so turning e-ink off later does not
         // change a size that was reset.
