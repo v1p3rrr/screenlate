@@ -38,7 +38,13 @@ class ImagePickerActivity : Activity() {
     private val startPicker = Runnable {
         if (isFinishing || copying || activeRequest != 0) return@Runnable
         val id = requestId ?: return@Runnable
-        if (ImagePickerCoordinator.hostReady(id)) launchPicker() else close()
+        if (!ImagePickerCoordinator.hostReady(id)) {
+            Log.i(TAG, "Image picker host resumed after its request ended")
+            close()
+            return@Runnable
+        }
+        Log.i(TAG, "Image picker host ready (windowFocused=${hasWindowFocus()})")
+        launchPicker()
     }
     private val close: () -> Unit = {
         runOnUiThread {
@@ -55,10 +61,11 @@ class ImagePickerActivity : Activity() {
         super.onCreate(savedInstanceState)
         val id = requestId
         if (id == null || !ImagePickerCoordinator.attach(id, close)) {
+            Log.i(TAG, "Image picker host created without an active request")
             finish()
             return
         }
-        Log.d(TAG, "Image picker host attached")
+        Log.i(TAG, "Image picker host attached")
         activeRequest = savedInstanceState?.getInt(STATE_ACTIVE_REQUEST) ?: 0
         hostLostFocus = savedInstanceState?.getBoolean(STATE_HOST_LOST_FOCUS) ?: false
         copying = savedInstanceState?.getBoolean(STATE_COPYING) ?: false
@@ -89,7 +96,8 @@ class ImagePickerActivity : Activity() {
     }
 
     private fun markHostCovered() {
-        if (activeRequest == 0) return
+        if (activeRequest == 0 || hostLostFocus) return
+        Log.i(TAG, "Image picker host went out of focus (request $activeRequest)")
         hostLostFocus = true
         handler.removeCallbacks(checkPickerLaunch)
     }
@@ -101,6 +109,7 @@ class ImagePickerActivity : Activity() {
         if (photoPickerAvailable &&
             launch(Intent(MediaStore.ACTION_PICK_IMAGES).setType("image/*"), PHOTO_REQUEST)
         ) return
+        if (!photoPickerAvailable) Log.i(TAG, "System photo picker API unavailable")
         launchFallback()
     }
 
@@ -115,6 +124,7 @@ class ImagePickerActivity : Activity() {
     private fun launch(intent: Intent, requestCode: Int): Boolean {
         activeRequest = requestCode
         hostLostFocus = false
+        Log.i(TAG, "Launching image picker (action=${intent.action}, request=$requestCode)")
         return try {
             @Suppress("DEPRECATION")
             startActivityForResult(intent, requestCode)
@@ -154,6 +164,7 @@ class ImagePickerActivity : Activity() {
         }
         val id = requestId ?: run { finish(); return }
         val uri = data?.data.takeIf { resultCode == RESULT_OK }
+        Log.i(TAG, "Image picker returned (request=$requestCode, result=$resultCode, hasImageUri=${uri != null})")
         if (uri == null) {
             if (resultCode == RESULT_OK) ImagePickerCoordinator.failRead(id)
             else ImagePickerCoordinator.complete(id, null)
@@ -223,6 +234,7 @@ internal object ImagePickerCoordinator {
         try {
             try {
                 withContext(Dispatchers.Main.immediate) {
+                    Log.i("ImagePickerCoordinator", "Requesting image picker host")
                     context.startActivity(ImagePickerActivity.intent(context, id))
                 }
             } catch (e: CancellationException) {
@@ -243,6 +255,7 @@ internal object ImagePickerCoordinator {
             withContext(Dispatchers.IO) { opened = FileNoteImage.open(selected) }
             val image = opened ?: throw ImagePickerReadException()
             returned = true
+            Log.i("ImagePickerCoordinator", "Selected image validated")
             return image
         } finally {
             pending.remove(id, entry)
