@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Показує рухому кнопку для зчитування тексту з екрана й пошуку слів у встановлених словниках. Робить знімки екрана лише під час натискання або перетягування кнопки й надсилає їх на хмарне розпізнавання, якщо його ввімкнено.</string>
     <string name="overlay_tile_label">Кнопка Screenlate</string>
+    <string name="overlay_engine_lens">Розпізнано через Lens</string>
     <string name="overlay_engine_draft">Чернетка на пристрої</string>
-    <string name="overlay_engine_device">На пристрої (Lens недоступний)</string>
-    <string name="overlay_engine_device_only">На пристрої</string>
-    <string name="overlay_engine_offline">На пристрої (офлайн)</string>
+    <string name="overlay_engine_device">Розпізнано на пристрої (Lens недоступний)</string>
+    <string name="overlay_engine_device_only">Розпізнано на пристрої</string>
+    <string name="overlay_engine_offline">Розпізнано на пристрої (офлайн)</string>
     <string name="overlay_no_text">Текст на екрані не знайдено.</string>
     <string name="overlay_no_text_photo">Текст на фото не знайдено.</string>
     <string name="overlay_no_app_text">Цей застосунок не передає текст службам спеціальних можливостей. Розпізнавання екрана вимкнено («Лише текст застосунків» у налаштуваннях розпізнавання тексту).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Риски</string>
     <string name="overlay_kanji_grade">Клас</string>
     <string name="overlay_kanji_frequency">Частотність</string>
-    <string name="overlay_engine_app_text">Текст застосунку</string>
+    <string name="overlay_engine_app_text">Зчитано з тексту застосунку</string>
     <string name="overlay_copy">Копіювати</string>
     <string name="overlay_copy_definition">Копіювати тлумачення</string>
     <string name="overlay_copy_sentence">Копіювати речення</string>

@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">화면 텍스트를 읽고 설치된 사전에서 단어를 검색하는 플로팅 버블을 표시합니다. 버블을 탭하거나 드래그할 때만 스크린샷을 캡처하며, 활성화된 경우 클라우드 텍스트 인식으로 전송합니다.</string>
     <string name="overlay_tile_label">Screenlate 버블</string>
+    <string name="overlay_engine_lens">Lens로 인식됨</string>
     <string name="overlay_engine_draft">기기에서 임시 인식</string>
-    <string name="overlay_engine_device">기기(Lens 사용 불가)</string>
-    <string name="overlay_engine_device_only">기기</string>
-    <string name="overlay_engine_offline">기기(오프라인)</string>
+    <string name="overlay_engine_device">기기에서 인식됨(Lens 사용 불가)</string>
+    <string name="overlay_engine_device_only">기기에서 인식됨</string>
+    <string name="overlay_engine_offline">기기에서 인식됨(오프라인)</string>
 
     <string name="overlay_no_text">화면에서 텍스트를 찾지 못했습니다.</string>
     <string name="overlay_no_text_photo">사진에서 텍스트를 찾지 못했습니다.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">획수</string>
     <string name="overlay_kanji_grade">학년</string>
     <string name="overlay_kanji_frequency">빈도</string>
-    <string name="overlay_engine_app_text">앱 텍스트</string>
+    <string name="overlay_engine_app_text">앱 텍스트에서 읽음</string>
     <string name="overlay_copy">복사</string>
     <string name="overlay_copy_definition">뜻풀이 복사</string>
     <string name="overlay_copy_sentence">문장 복사</string>

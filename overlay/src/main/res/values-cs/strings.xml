@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Zobrazuje plovoucí bublinu pro čtení textu na obrazovce a vyhledávání slov v nainstalovaných slovnících. Snímky obrazovky pořizuje pouze po klepnutí nebo přetažení bubliny a při zapnutém cloudovém rozpoznávání je odesílá ke zpracování.</string>
     <string name="overlay_tile_label">Bublina Screenlate</string>
+    <string name="overlay_engine_lens">Rozpoznáno přes Lens</string>
     <string name="overlay_engine_draft">Návrh ze zařízení</string>
-    <string name="overlay_engine_device">V zařízení (Lens nedostupný)</string>
-    <string name="overlay_engine_device_only">V zařízení</string>
-    <string name="overlay_engine_offline">V zařízení (offline)</string>
+    <string name="overlay_engine_device">Rozpoznáno v zařízení (Lens nedostupný)</string>
+    <string name="overlay_engine_device_only">Rozpoznáno v zařízení</string>
+    <string name="overlay_engine_offline">Rozpoznáno v zařízení (offline)</string>
     <string name="overlay_no_text">Na obrazovce nebyl nalezen žádný text.</string>
     <string name="overlay_no_text_photo">Na fotografii nebyl nalezen žádný text.</string>
     <string name="overlay_no_app_text">Tato aplikace neposkytuje text službám usnadnění. Rozpoznávání obrazovky je vypnuto (volba „Pouze text aplikací“ v nastavení Rozpoznávání textu).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Tahy</string>
     <string name="overlay_kanji_grade">Ročník</string>
     <string name="overlay_kanji_frequency">Frekvence</string>
-    <string name="overlay_engine_app_text">Text aplikací</string>
+    <string name="overlay_engine_app_text">Načteno z textu aplikace</string>
     <string name="overlay_copy">Kopírovat</string>
     <string name="overlay_copy_definition">Kopírovat definici</string>
     <string name="overlay_copy_sentence">Kopírovat větu</string>

@@ -2,10 +2,11 @@
     <string name="overlay_service_description">Отображает плавающую кнопку для чтения текста на экране и поиска слов в установленных словарях. Делает скриншоты только при нажатии или вытягивании кнопки и отправляет их на облачное распознавание, если оно включено.</string>
     <string name="overlay_tile_label">Кнопка Screenlate</string>
 
+    <string name="overlay_engine_lens">Распознано через Lens</string>
     <string name="overlay_engine_draft">Черновик с устройства</string>
-    <string name="overlay_engine_device">На устройстве (Lens недоступен)</string>
-    <string name="overlay_engine_device_only">На устройстве</string>
-    <string name="overlay_engine_offline">На устройстве (нет сети)</string>
+    <string name="overlay_engine_device">Распознано на устройстве (Lens недоступен)</string>
+    <string name="overlay_engine_device_only">Распознано на устройстве</string>
+    <string name="overlay_engine_offline">Распознано на устройстве (нет сети)</string>
 
     <string name="overlay_no_text">Текст на экране не найден.</string>
     <string name="overlay_no_text_photo">Текст на фото не найден.</string>
@@ -66,7 +67,7 @@
     <string name="overlay_kanji_strokes">Черты</string>
     <string name="overlay_kanji_grade">Класс</string>
     <string name="overlay_kanji_frequency">Частота</string>
-    <string name="overlay_engine_app_text">Текст приложения</string>
+    <string name="overlay_engine_app_text">Считано из текста приложения</string>
     <string name="overlay_copy">Копировать</string>
     <string name="overlay_copy_definition">Копировать определение</string>
     <string name="overlay_copy_sentence">Копировать предложение</string>

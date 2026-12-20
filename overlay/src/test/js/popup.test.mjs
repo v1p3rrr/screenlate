@@ -605,7 +605,8 @@ test('updates redraw only the header when the results are the same', () => {
     Popup.update(state({ pending: false, engine: 'Lens' }));
     assert.equal(content.querySelector('article.entry'), first);
     assert.equal(page.document.getElementById('spinner').hidden, true);
-    assert.equal(page.document.getElementById('engine').textContent, 'Lens');
+    assert.equal(page.document.getElementById('engine').getAttribute('aria-label'), 'Lens');
+    assert.equal(page.document.getElementById('engine').dataset.engineKind, 'lens');
     Popup.update(state({ results: [result('好き', 'すき')] }));
     assert.notEqual(content.querySelector('article.entry'), first);
 });
@@ -1652,7 +1653,8 @@ test('an update while a link view is on top changes the first view and only the 
     assert.match(content.textContent, /犬/);
     assert.equal(page.document.documentElement.dataset.theme, 'light');
     assert.equal(page.document.getElementById('spinner').hidden, true);
-    assert.equal(page.document.getElementById('engine').textContent, 'Lens');
+    assert.equal(page.document.getElementById('engine').getAttribute('aria-label'), 'Lens');
+    assert.equal(page.document.getElementById('engine').dataset.engineKind, 'lens');
     page.document.getElementById('back').click();
     assert.equal(content.querySelectorAll('article.entry').length, 1);
     assert.match(content.textContent, /好すき/);

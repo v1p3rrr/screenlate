@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Exibe uma bolha flutuante para ler texto na tela e pesquisar palavras nos dicionários instalados. Captura telas apenas ao tocar ou arrastar a bolha, enviando-as ao reconhecimento de texto na nuvem quando ativado.</string>
     <string name="overlay_tile_label">Bolha do Screenlate</string>
+    <string name="overlay_engine_lens">Reconhecido com Lens</string>
     <string name="overlay_engine_draft">Rascunho no dispositivo</string>
-    <string name="overlay_engine_device">No dispositivo (Lens indisponível)</string>
-    <string name="overlay_engine_device_only">No dispositivo</string>
-    <string name="overlay_engine_offline">No dispositivo (offline)</string>
+    <string name="overlay_engine_device">Reconhecido no dispositivo (Lens indisponível)</string>
+    <string name="overlay_engine_device_only">Reconhecido no dispositivo</string>
+    <string name="overlay_engine_offline">Reconhecido no dispositivo (offline)</string>
 
     <string name="overlay_no_text">Nenhum texto encontrado na tela.</string>
     <string name="overlay_no_text_photo">Nenhum texto encontrado na foto.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Traços</string>
     <string name="overlay_kanji_grade">Série escolar</string>
     <string name="overlay_kanji_frequency">Frequência</string>
-    <string name="overlay_engine_app_text">Texto do app</string>
+    <string name="overlay_engine_app_text">Lido do texto do app</string>
     <string name="overlay_copy">Copiar</string>
     <string name="overlay_copy_definition">Copiar definição</string>
     <string name="overlay_copy_sentence">Copiar frase</string>

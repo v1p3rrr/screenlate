@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">স্ক্রিনের লেখা পড়তে এবং ইনস্টল করা অভিধানে শব্দ খুঁজতে একটি ভাসমান বাবল দেখায়। কেবল বাবলে ট্যাপ করলে বা টেনে আনলে স্ক্রিনশট নেয় এবং সক্রিয় থাকলে ক্লাউড শনাক্তকরণে পাঠায়।</string>
     <string name="overlay_tile_label">Screenlate বাবল</string>
+    <string name="overlay_engine_lens">Lens দিয়ে শনাক্ত করা হয়েছে</string>
     <string name="overlay_engine_draft">ডিভাইসে খসড়া</string>
-    <string name="overlay_engine_device">ডিভাইসে (Lens অনুপলব্ধ)</string>
-    <string name="overlay_engine_device_only">ডিভাইসে</string>
-    <string name="overlay_engine_offline">ডিভাইসে (অফলাইন)</string>
+    <string name="overlay_engine_device">ডিভাইসে শনাক্ত (Lens অনুপলব্ধ)</string>
+    <string name="overlay_engine_device_only">ডিভাইসে শনাক্ত করা হয়েছে</string>
+    <string name="overlay_engine_offline">ডিভাইসে শনাক্ত (অফলাইন)</string>
     <string name="overlay_no_text">স্ক্রিনে কোনো লেখা পাওয়া যায়নি।</string>
     <string name="overlay_no_text_photo">ছবিতে কোনো লেখা পাওয়া যায়নি।</string>
     <string name="overlay_no_app_text">এই অ্যাপটি অ্যাক্সেসিবিলিটি পরিষেবায় লেখা প্রকাশ করে না। স্ক্রিন শনাক্তকরণ নিষ্ক্রিয় আছে (লেখা শনাক্তকরণ সেটিংসে “শুধু অ্যাপের লেখা” চালু)।</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">স্ট্রোক</string>
     <string name="overlay_kanji_grade">শ্রেণি</string>
     <string name="overlay_kanji_frequency">পৌনঃপুনিকতা</string>
-    <string name="overlay_engine_app_text">অ্যাপের লেখা</string>
+    <string name="overlay_engine_app_text">অ্যাপের লেখা থেকে পড়া হয়েছে</string>
     <string name="overlay_copy">কপি</string>
     <string name="overlay_copy_definition">সংজ্ঞা কপি করুন</string>
     <string name="overlay_copy_sentence">বাক্য কপি করুন</string>

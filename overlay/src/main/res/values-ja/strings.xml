@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">画面上のテキストを読み取り、インストール済み辞書で語を検索するフローティングバブルを表示します。スクリーンショットはバブルのタップまたはドラッグ時のみ取得し、有効時はクラウド文字認識へ送信します。</string>
     <string name="overlay_tile_label">Screenlate バブル</string>
+    <string name="overlay_engine_lens">Lensで認識</string>
     <string name="overlay_engine_draft">端末で仮認識</string>
-    <string name="overlay_engine_device">端末（Lens 利用不可）</string>
-    <string name="overlay_engine_device_only">端末</string>
-    <string name="overlay_engine_offline">端末（オフライン）</string>
+    <string name="overlay_engine_device">端末で認識（Lens利用不可）</string>
+    <string name="overlay_engine_device_only">端末で認識</string>
+    <string name="overlay_engine_offline">端末で認識（オフライン）</string>
 
     <string name="overlay_no_text">画面上にテキストが見つかりません。</string>
     <string name="overlay_no_text_photo">写真内にテキストが見つかりません。</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">画数</string>
     <string name="overlay_kanji_grade">学年</string>
     <string name="overlay_kanji_frequency">頻度</string>
-    <string name="overlay_engine_app_text">アプリのテキスト</string>
+    <string name="overlay_engine_app_text">アプリのテキストから取得</string>
     <string name="overlay_copy">コピー</string>
     <string name="overlay_copy_definition">定義をコピー</string>
     <string name="overlay_copy_sentence">文をコピー</string>

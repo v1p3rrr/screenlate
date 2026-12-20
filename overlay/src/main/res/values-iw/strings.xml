@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">מציג בועה צפה לקריאת טקסט על המסך ולחיפוש מילים במילונים מותקנים. מצלם את המסך רק בעת הקשה על הבועה או גרירתה, ושולח לזיהוי טקסט בענן כאשר הוא מופעל.</string>
     <string name="overlay_tile_label">בועת Screenlate</string>
+    <string name="overlay_engine_lens">זוהה באמצעות Lens</string>
     <string name="overlay_engine_draft">טיוטה מהמכשיר</string>
-    <string name="overlay_engine_device">במכשיר (Lens לא זמין)</string>
-    <string name="overlay_engine_device_only">במכשיר</string>
-    <string name="overlay_engine_offline">במכשיר (ללא חיבור)</string>
+    <string name="overlay_engine_device">זוהה במכשיר (Lens לא זמין)</string>
+    <string name="overlay_engine_device_only">זוהה במכשיר</string>
+    <string name="overlay_engine_offline">זוהה במכשיר (לא מקוון)</string>
 
     <string name="overlay_no_text">לא נמצא טקסט על המסך.</string>
     <string name="overlay_no_text_photo">לא נמצא טקסט בתמונה.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">משיכות</string>
     <string name="overlay_kanji_grade">כיתה</string>
     <string name="overlay_kanji_frequency">תדירות</string>
-    <string name="overlay_engine_app_text">טקסט אפליקציות</string>
+    <string name="overlay_engine_app_text">נקרא מטקסט האפליקציה</string>
     <string name="overlay_copy">העתקה</string>
     <string name="overlay_copy_definition">העתקת הפירוש</string>
     <string name="overlay_copy_sentence">העתקת המשפט</string>

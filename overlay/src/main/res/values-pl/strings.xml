@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Wyświetla pływający dymek do odczytywania tekstu z ekranu i wyszukiwania słów w zainstalowanych słownikach. Zrzuty ekranu są wykonywane wyłącznie po dotknięciu lub przeciągnięciu dymka i przesyłane do rozpoznawania tekstu w chmurze, jeśli jest włączone.</string>
     <string name="overlay_tile_label">Dymek Screenlate</string>
+    <string name="overlay_engine_lens">Rozpoznano przez Lens</string>
     <string name="overlay_engine_draft">Wstępnie na urządzeniu</string>
-    <string name="overlay_engine_device">Na urządzeniu (Lens niedostępny)</string>
-    <string name="overlay_engine_device_only">Na urządzeniu</string>
-    <string name="overlay_engine_offline">Na urządzeniu (offline)</string>
+    <string name="overlay_engine_device">Rozpoznano na urządzeniu (Lens niedostępny)</string>
+    <string name="overlay_engine_device_only">Rozpoznano na urządzeniu</string>
+    <string name="overlay_engine_offline">Rozpoznano na urządzeniu (offline)</string>
 
     <string name="overlay_no_text">Nie znaleziono tekstu na ekranie.</string>
     <string name="overlay_no_text_photo">Nie znaleziono tekstu na zdjęciu.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Kreski</string>
     <string name="overlay_kanji_grade">Klasa</string>
     <string name="overlay_kanji_frequency">Częstość</string>
-    <string name="overlay_engine_app_text">Tekst aplikacji</string>
+    <string name="overlay_engine_app_text">Odczytano z tekstu aplikacji</string>
     <string name="overlay_copy">Kopiuj</string>
     <string name="overlay_copy_definition">Kopiuj definicję</string>
     <string name="overlay_copy_sentence">Kopiuj zdanie</string>

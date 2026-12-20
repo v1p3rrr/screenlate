@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">顯示懸浮球以讀取螢幕文字並於已安裝詞典中查詞。僅在輕觸或拖曳懸浮球時擷取截圖，並於啟用時傳送至雲端文字辨識。</string>
     <string name="overlay_tile_label">Screenlate 懸浮球</string>
+    <string name="overlay_engine_lens">透過 Lens 辨識</string>
     <string name="overlay_engine_draft">裝置端初步辨識</string>
-    <string name="overlay_engine_device">裝置（Lens 無法使用）</string>
-    <string name="overlay_engine_device_only">裝置</string>
-    <string name="overlay_engine_offline">裝置（離線）</string>
+    <string name="overlay_engine_device">已在裝置本機辨識（Lens 無法使用）</string>
+    <string name="overlay_engine_device_only">已在裝置本機辨識</string>
+    <string name="overlay_engine_offline">已在裝置本機辨識（離線）</string>
 
     <string name="overlay_no_text">螢幕上找不到文字。</string>
     <string name="overlay_no_text_photo">照片中找不到文字。</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">筆畫</string>
     <string name="overlay_kanji_grade">年級</string>
     <string name="overlay_kanji_frequency">頻率</string>
-    <string name="overlay_engine_app_text">應用程式文字</string>
+    <string name="overlay_engine_app_text">直接讀取應用程式文字</string>
     <string name="overlay_copy">複製</string>
     <string name="overlay_copy_definition">複製釋義</string>
     <string name="overlay_copy_sentence">複製句子</string>

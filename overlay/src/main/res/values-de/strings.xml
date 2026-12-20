@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Zeigt eine Blase zum Lesen von Bildschirmtext und Nachschlagen in installierten Wörterbüchern. Nimmt Screenshots nur beim Antippen oder Ziehen der Blase auf und sendet sie bei Aktivierung an die Cloud-Erkennung.</string>
     <string name="overlay_tile_label">Screenlate-Blase</string>
+    <string name="overlay_engine_lens">Mit Lens erkannt</string>
     <string name="overlay_engine_draft">Entwurf auf dem Gerät</string>
-    <string name="overlay_engine_device">Auf dem Gerät (Lens nicht verfügbar)</string>
-    <string name="overlay_engine_device_only">Auf dem Gerät</string>
-    <string name="overlay_engine_offline">Auf dem Gerät (offline)</string>
+    <string name="overlay_engine_device">Auf dem Gerät erkannt (Lens nicht verfügbar)</string>
+    <string name="overlay_engine_device_only">Auf dem Gerät erkannt</string>
+    <string name="overlay_engine_offline">Auf dem Gerät erkannt (offline)</string>
 
     <string name="overlay_no_text">Kein Text auf dem Bildschirm gefunden.</string>
     <string name="overlay_no_text_photo">Kein Text im Foto gefunden.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Striche</string>
     <string name="overlay_kanji_grade">Schulstufe</string>
     <string name="overlay_kanji_frequency">Häufigkeit</string>
-    <string name="overlay_engine_app_text">App-Text</string>
+    <string name="overlay_engine_app_text">Aus dem App-Text gelesen</string>
     <string name="overlay_copy">Kopieren</string>
     <string name="overlay_copy_definition">Definition kopieren</string>
     <string name="overlay_copy_sentence">Satz kopieren</string>

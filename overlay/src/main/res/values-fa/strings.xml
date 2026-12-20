@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">حباب شناوری برای خواندن متن روی صفحه و جستجوی واژه‌ها در واژه‌نامه‌های نصب‌شده نمایش می‌دهد. فقط هنگام ضربه یا کشیدن حباب نماگرفت می‌گیرد و در صورت فعال بودن، آن را به تشخیص ابری متن ارسال می‌کند.</string>
     <string name="overlay_tile_label">حباب Screenlate</string>
+    <string name="overlay_engine_lens">تشخیص‌داده‌شده با Lens</string>
     <string name="overlay_engine_draft">پیش‌نویس روی دستگاه</string>
-    <string name="overlay_engine_device">روی دستگاه (Lens در دسترس نیست)</string>
-    <string name="overlay_engine_device_only">روی دستگاه</string>
-    <string name="overlay_engine_offline">روی دستگاه (آفلاین)</string>
+    <string name="overlay_engine_device">تشخیص‌داده‌شده روی دستگاه (Lens در دسترس نیست)</string>
+    <string name="overlay_engine_device_only">تشخیص‌داده‌شده روی دستگاه</string>
+    <string name="overlay_engine_offline">تشخیص‌داده‌شده روی دستگاه (آفلاین)</string>
 
     <string name="overlay_no_text">متنی روی صفحه یافت نشد.</string>
     <string name="overlay_no_text_photo">متنی در عکس یافت نشد.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">خطوط</string>
     <string name="overlay_kanji_grade">پایه</string>
     <string name="overlay_kanji_frequency">بسامد</string>
-    <string name="overlay_engine_app_text">متن برنامه</string>
+    <string name="overlay_engine_app_text">خوانده‌شده از متن برنامه</string>
     <string name="overlay_copy">کپی</string>
     <string name="overlay_copy_definition">کپی تعریف</string>
     <string name="overlay_copy_sentence">کپی جمله</string>

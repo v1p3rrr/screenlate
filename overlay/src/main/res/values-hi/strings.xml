@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">स्क्रीन पर टेक्स्ट पढ़ने और इंस्टॉल किए गए शब्दकोशों में शब्द खोजने के लिए फ़्लोटिंग बबल दिखाता है। स्क्रीनशॉट केवल बबल टैप करने या खींचने पर लिए जाते हैं और सक्षम होने पर क्लाउड टेक्स्ट पहचान को भेजे जाते हैं।</string>
     <string name="overlay_tile_label">Screenlate बबल</string>
+    <string name="overlay_engine_lens">Lens द्वारा पहचाना गया</string>
     <string name="overlay_engine_draft">डिवाइस पर ड्राफ़्ट</string>
-    <string name="overlay_engine_device">डिवाइस पर (Lens अनुपलब्ध)</string>
-    <string name="overlay_engine_device_only">डिवाइस पर</string>
-    <string name="overlay_engine_offline">डिवाइस पर (ऑफ़लाइन)</string>
+    <string name="overlay_engine_device">डिवाइस पर पहचाना गया (Lens अनुपलब्ध)</string>
+    <string name="overlay_engine_device_only">डिवाइस पर पहचाना गया</string>
+    <string name="overlay_engine_offline">डिवाइस पर पहचाना गया (ऑफ़लाइन)</string>
     <string name="overlay_no_text">स्क्रीन पर कोई टेक्स्ट नहीं मिला।</string>
     <string name="overlay_no_text_photo">फ़ोटो में कोई टेक्स्ट नहीं मिला।</string>
     <string name="overlay_no_app_text">यह ऐप एक्सेसिबिलिटी सेवाओं को टेक्स्ट उपलब्ध नहीं कराता। स्क्रीन पहचान अक्षम है (टेक्स्ट पहचान सेटिंग्स में “केवल ऐप टेक्स्ट” चयनित है)।</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">स्ट्रोक</string>
     <string name="overlay_kanji_grade">ग्रेड</string>
     <string name="overlay_kanji_frequency">आवृत्ति</string>
-    <string name="overlay_engine_app_text">ऐप टेक्स्ट</string>
+    <string name="overlay_engine_app_text">ऐप के टेक्स्ट से पढ़ा गया</string>
     <string name="overlay_copy">कॉपी करें</string>
     <string name="overlay_copy_definition">परिभाषा कॉपी करें</string>
     <string name="overlay_copy_sentence">वाक्य कॉपी करें</string>

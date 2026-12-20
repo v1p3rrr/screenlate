@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Affiche une bulle flottante pour lire le texte à l’écran et rechercher les mots dans les dictionnaires installés. Prend des captures d’écran uniquement lors d’un appui ou d’un glissement de la bulle, et les envoie à la reconnaissance de texte dans le cloud lorsqu’elle est activée.</string>
     <string name="overlay_tile_label">Bulle Screenlate</string>
+    <string name="overlay_engine_lens">Reconnu avec Lens</string>
     <string name="overlay_engine_draft">Brouillon sur l’appareil</string>
-    <string name="overlay_engine_device">Sur l’appareil (Lens indisponible)</string>
-    <string name="overlay_engine_device_only">Sur l’appareil</string>
-    <string name="overlay_engine_offline">Sur l’appareil (hors ligne)</string>
+    <string name="overlay_engine_device">Reconnu sur l\'appareil (Lens indisponible)</string>
+    <string name="overlay_engine_device_only">Reconnu sur l\'appareil</string>
+    <string name="overlay_engine_offline">Reconnu sur l\'appareil (hors ligne)</string>
 
     <string name="overlay_no_text">Aucun texte trouvé à l’écran.</string>
     <string name="overlay_no_text_photo">Aucun texte trouvé sur la photo.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Traits</string>
     <string name="overlay_kanji_grade">Niveau scolaire</string>
     <string name="overlay_kanji_frequency">Fréquence</string>
-    <string name="overlay_engine_app_text">Texte de l’appli</string>
+    <string name="overlay_engine_app_text">Lu depuis le texte de l\'application</string>
     <string name="overlay_copy">Copier</string>
     <string name="overlay_copy_definition">Copier la définition</string>
     <string name="overlay_copy_sentence">Copier la phrase</string>

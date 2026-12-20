@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Afișează o bulă flotantă pentru citirea textului de pe ecran și consultarea cuvintelor în dicționarele instalate. Realizează capturi de ecran doar la atingerea sau tragerea bulei, trimițându-le către recunoașterea textului în cloud când aceasta este activată.</string>
     <string name="overlay_tile_label">Bulă Screenlate</string>
+    <string name="overlay_engine_lens">Recunoscut prin Lens</string>
     <string name="overlay_engine_draft">Preliminar pe dispozitiv</string>
-    <string name="overlay_engine_device">Pe dispozitiv (Lens indisponibil)</string>
-    <string name="overlay_engine_device_only">Pe dispozitiv</string>
-    <string name="overlay_engine_offline">Pe dispozitiv (offline)</string>
+    <string name="overlay_engine_device">Recunoscut pe dispozitiv (Lens indisponibil)</string>
+    <string name="overlay_engine_device_only">Recunoscut pe dispozitiv</string>
+    <string name="overlay_engine_offline">Recunoscut pe dispozitiv (offline)</string>
     <string name="overlay_no_text">Nu s-a găsit text pe ecran.</string>
     <string name="overlay_no_text_photo">Nu s-a găsit text în fotografie.</string>
     <string name="overlay_no_app_text">Această aplicație nu furnizează text serviciilor de accesibilitate. Recunoașterea ecranului este dezactivată (Doar textul aplicației în setările de Recunoaștere text).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Trăsături</string>
     <string name="overlay_kanji_grade">Nivel</string>
     <string name="overlay_kanji_frequency">Frecvență</string>
-    <string name="overlay_engine_app_text">Text aplicație</string>
+    <string name="overlay_engine_app_text">Citit din textul aplicației</string>
     <string name="overlay_copy">Copiază</string>
     <string name="overlay_copy_definition">Copiază definiția</string>
     <string name="overlay_copy_sentence">Copiază propoziția</string>

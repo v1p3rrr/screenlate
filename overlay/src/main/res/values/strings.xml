@@ -3,11 +3,11 @@
     <string name="notification_listener_label" translatable="false">Screenlate</string>
     <string name="overlay_service_description">Displays a floating bubble to read on-screen text and look up words in installed dictionaries. Captures screenshots only on bubble tap or drag, sending them to cloud text recognition when enabled.</string>
     <string name="overlay_tile_label">Screenlate bubble</string>
-    <string name="overlay_engine_lens" translatable="false">Lens</string>
+    <string name="overlay_engine_lens">Recognized with Lens</string>
     <string name="overlay_engine_draft">On-device draft</string>
-    <string name="overlay_engine_device">On-device (Lens unavailable)</string>
-    <string name="overlay_engine_device_only">On-device</string>
-    <string name="overlay_engine_offline">On-device (offline)</string>
+    <string name="overlay_engine_device">Recognized on device (Lens unavailable)</string>
+    <string name="overlay_engine_device_only">Recognized on device</string>
+    <string name="overlay_engine_offline">Recognized on device (offline)</string>
 
     <string name="overlay_no_text">No text found on screen.</string>
     <string name="overlay_no_text_photo">No text found in the photo.</string>
@@ -71,7 +71,7 @@
     <string name="overlay_kanji_grade">Grade</string>
     <string name="overlay_kanji_jlpt" translatable="false">JLPT</string>
     <string name="overlay_kanji_frequency">Frequency</string>
-    <string name="overlay_engine_app_text">App text</string>
+    <string name="overlay_engine_app_text">Read from app text</string>
     <string name="overlay_copy">Copy</string>
     <string name="overlay_copy_definition">Copy definition</string>
     <string name="overlay_copy_sentence">Copy sentence</string>

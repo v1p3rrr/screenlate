@@ -5,8 +5,16 @@ import com.vpr.screenlate.core.ocr.OcrEngines
 import com.vpr.screenlate.overlay.settings.SmallTextMode
 import com.vpr.screenlate.overlay.settings.TextSource
 
-/** What the popup's OCR source chip says. */
-internal enum class EngineLabel { NONE, LENS, APP_TEXT, DRAFT, DEVICE, DEVICE_OFFLINE, DEVICE_LENS_UNAVAILABLE }
+/** What the popup's OCR source badge shows and explains on tap. */
+internal enum class EngineLabel(val kind: String) {
+    NONE(""),
+    LENS("lens"),
+    APP_TEXT("app_text"),
+    DRAFT("draft"),
+    DEVICE("device"),
+    DEVICE_OFFLINE("device_offline"),
+    DEVICE_LENS_UNAVAILABLE("device_fallback"),
+}
 
 /**
  * The chip for text from [engine]. An on-device result is "unavailable" only when cloud recognition was wanted and

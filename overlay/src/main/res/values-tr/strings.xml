@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Ekrandaki metni okumak ve yüklü sözlüklerde kelime aramak için yüzen baloncuk gösterir. Yalnızca baloncuğa dokunulduğunda ya da baloncuk sürüklendiğinde ekran görüntüsü alır ve etkinken bunları bulut metin tanımaya gönderir.</string>
     <string name="overlay_tile_label">Screenlate baloncuğu</string>
+    <string name="overlay_engine_lens">Lens ile tanındı</string>
     <string name="overlay_engine_draft">Cihazda ön tanıma</string>
-    <string name="overlay_engine_device">Cihazda (Lens kullanılamıyor)</string>
-    <string name="overlay_engine_device_only">Cihazda</string>
-    <string name="overlay_engine_offline">Cihazda (çevrimdışı)</string>
+    <string name="overlay_engine_device">Cihazda tanındı (Lens kullanılamıyor)</string>
+    <string name="overlay_engine_device_only">Cihazda tanındı</string>
+    <string name="overlay_engine_offline">Cihazda tanındı (çevrimdışı)</string>
 
     <string name="overlay_no_text">Ekranda metin bulunamadı.</string>
     <string name="overlay_no_text_photo">Fotoğrafta metin bulunamadı.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Çizgi sayısı</string>
     <string name="overlay_kanji_grade">Sınıf</string>
     <string name="overlay_kanji_frequency">Sıklık</string>
-    <string name="overlay_engine_app_text">Uygulama metni</string>
+    <string name="overlay_engine_app_text">Uygulama metninden okundu</string>
     <string name="overlay_copy">Kopyala</string>
     <string name="overlay_copy_definition">Tanımı kopyala</string>
     <string name="overlay_copy_sentence">Cümleyi kopyala</string>

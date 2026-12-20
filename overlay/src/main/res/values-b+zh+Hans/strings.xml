@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">显示悬浮球以读取屏幕文字并在已安装词典中查词。仅在点按或拖动悬浮球时截屏，启用云端识别时将截图发送至云端。</string>
     <string name="overlay_tile_label">Screenlate 悬浮球</string>
+    <string name="overlay_engine_lens">通过 Lens 识别</string>
     <string name="overlay_engine_draft">设备端初步识别</string>
-    <string name="overlay_engine_device">设备（Lens 不可用）</string>
-    <string name="overlay_engine_device_only">设备</string>
-    <string name="overlay_engine_offline">设备（离线）</string>
+    <string name="overlay_engine_device">已在本地设备识别（Lens 不可用）</string>
+    <string name="overlay_engine_device_only">已在本地设备识别</string>
+    <string name="overlay_engine_offline">已在本地设备识别（离线）</string>
 
     <string name="overlay_no_text">屏幕上未找到文字。</string>
     <string name="overlay_no_text_photo">照片中未找到文字。</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">笔画</string>
     <string name="overlay_kanji_grade">年级</string>
     <string name="overlay_kanji_frequency">频率</string>
-    <string name="overlay_engine_app_text">应用文本</string>
+    <string name="overlay_engine_app_text">直接读取应用文本</string>
     <string name="overlay_copy">复制</string>
     <string name="overlay_copy_definition">复制释义</string>
     <string name="overlay_copy_sentence">复制句子</string>

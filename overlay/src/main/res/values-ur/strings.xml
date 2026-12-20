@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">اسکرین پر موجود متن پڑھنے اور انسٹال کردہ لغات میں الفاظ تلاش کرنے کے لیے فلوٹنگ ببل دکھاتا ہے۔ صرف ببل پر ٹیپ یا گھسیٹنے پر اسکرین شاٹ لیتا ہے اور فعال ہونے پر کلاؤڈ شناخت کو بھیجتا ہے۔</string>
     <string name="overlay_tile_label">Screenlate ببل</string>
+    <string name="overlay_engine_lens">Lens کے ذریعے پہچانا گیا</string>
     <string name="overlay_engine_draft">ڈیوائس پر مسودہ</string>
-    <string name="overlay_engine_device">ڈیوائس پر (Lens دستیاب نہیں)</string>
-    <string name="overlay_engine_device_only">ڈیوائس پر</string>
-    <string name="overlay_engine_offline">ڈیوائس پر (آف لائن)</string>
+    <string name="overlay_engine_device">ڈیوائس پر پہچانا گیا (Lens دستیاب نہیں)</string>
+    <string name="overlay_engine_device_only">ڈیوائس پر پہچانا گیا</string>
+    <string name="overlay_engine_offline">ڈیوائس پر پہچانا گیا (آف لائن)</string>
     <string name="overlay_no_text">اسکرین پر کوئی متن نہیں ملا۔</string>
     <string name="overlay_no_text_photo">تصویر میں کوئی متن نہیں ملا۔</string>
     <string name="overlay_no_app_text">یہ ایپ رسائی سروسز کو متن فراہم نہیں کرتی۔ اسکرین شناخت غیر فعال ہے (“متن کی شناخت” کی ترتیبات میں “صرف ایپ کا متن”)۔</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">لکیریں</string>
     <string name="overlay_kanji_grade">درجہ</string>
     <string name="overlay_kanji_frequency">تعدد</string>
-    <string name="overlay_engine_app_text">ایپ کا متن</string>
+    <string name="overlay_engine_app_text">ایپ کے متن سے پڑھا گیا</string>
     <string name="overlay_copy">کاپی</string>
     <string name="overlay_copy_definition">تعریف کاپی کریں</string>
     <string name="overlay_copy_sentence">جملہ کاپی کریں</string>

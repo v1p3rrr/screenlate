@@ -2525,13 +2525,15 @@ class OverlayController(
     private suspend fun popupStateOffMain(view: LookupView): String {
         val theme = pageTheme()
         val pending = scanJob?.isActive == true && !ocrFinal
-        val engine = engineLabel()
+        val engineStatus = engineStatus()
+        val engine = engineLabelText(engineStatus)
+        val engineKind = engineStatus.kind
         val hideSource = !settings.showSourceText
         val ocrError = ocrErrorText()
         val noteWait = noteWaitsForText(pending, aimedEngine())
         return withContext(Dispatchers.Default) {
             PageState.build(
-                service, theme, view.text, view.matched, view.results, view.message, pending, engine, hideSource, ocrError,
+                service, theme, view.text, view.matched, view.results, view.message, pending, engine, engineKind, hideSource, ocrError,
                 noteWait, view.kanji, sentenceOf(view)?.text.orEmpty(), language = language, wordPosition = view.start,
                 noteSourceId = view.noteSourceId,
             )
@@ -2539,19 +2541,21 @@ class OverlayController(
     }
 
     /** A photo's label follows the engines its text was recognized with, not the screen's setting. */
-    private fun engineLabel(): String {
+    private fun engineStatus(): EngineLabel {
         val engine = aimedEngine()
         val keptBesideCloud = keptWord() != null && ocrEngine == OcrEngineType.LENS
         val engines = (scanSource as? LookupSource.Photo)?.recognition?.settings?.engines ?: effectiveOcrEngines
-        return when (engineLabelOf(engine, ocrFinal, engines, ocrOffline, keptBesideCloud)) {
-            EngineLabel.NONE -> ""
-            EngineLabel.LENS -> service.getString(R.string.overlay_engine_lens)
-            EngineLabel.APP_TEXT -> service.getString(R.string.overlay_engine_app_text)
-            EngineLabel.DRAFT -> service.getString(R.string.overlay_engine_draft)
-            EngineLabel.DEVICE -> service.getString(R.string.overlay_engine_device_only)
-            EngineLabel.DEVICE_OFFLINE -> service.getString(R.string.overlay_engine_offline)
-            EngineLabel.DEVICE_LENS_UNAVAILABLE -> service.getString(R.string.overlay_engine_device)
-        }
+        return engineLabelOf(engine, ocrFinal, engines, ocrOffline, keptBesideCloud)
+    }
+
+    private fun engineLabelText(label: EngineLabel): String = when (label) {
+        EngineLabel.NONE -> ""
+        EngineLabel.LENS -> service.getString(R.string.overlay_engine_lens)
+        EngineLabel.APP_TEXT -> service.getString(R.string.overlay_engine_app_text)
+        EngineLabel.DRAFT -> service.getString(R.string.overlay_engine_draft)
+        EngineLabel.DEVICE -> service.getString(R.string.overlay_engine_device_only)
+        EngineLabel.DEVICE_OFFLINE -> service.getString(R.string.overlay_engine_offline)
+        EngineLabel.DEVICE_LENS_UNAVAILABLE -> service.getString(R.string.overlay_engine_device)
     }
 
     /**
@@ -2574,7 +2578,8 @@ class OverlayController(
     private fun keptWord(): LookupView? = shownLookup?.takeIf { hit == null && it.layout != null && it.layout !== layout }
 
     private fun popupState(view: LookupView): String {
-        val engineLabel = engineLabel()
+        val status = engineStatus()
+        val engineLabel = engineLabelText(status)
         val pending = scanJob?.isActive == true && !ocrFinal
         return PageState.build(
             context = service,
@@ -2585,6 +2590,7 @@ class OverlayController(
             message = view.message,
             pending = pending,
             engine = engineLabel,
+            engineKind = status.kind,
             hideSource = !settings.showSourceText,
             ocrError = ocrErrorText(),
             noteWait = noteWaitsForText(pending, aimedEngine()),

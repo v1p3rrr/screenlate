@@ -1,10 +1,11 @@
 <resources>
     <string name="overlay_service_description">Muestra una burbuja flotante para leer texto en pantalla y buscar palabras en los diccionarios instalados. Captura la pantalla únicamente al tocar o arrastrar la burbuja y envía la imagen al reconocimiento de texto en la nube cuando está activado.</string>
     <string name="overlay_tile_label">Burbuja de Screenlate</string>
+    <string name="overlay_engine_lens">Reconocido con Lens</string>
     <string name="overlay_engine_draft">Borrador en el dispositivo</string>
-    <string name="overlay_engine_device">En el dispositivo (Lens no disponible)</string>
-    <string name="overlay_engine_device_only">En el dispositivo</string>
-    <string name="overlay_engine_offline">En el dispositivo (sin conexión)</string>
+    <string name="overlay_engine_device">Reconocido en el dispositivo (Lens no disponible)</string>
+    <string name="overlay_engine_device_only">Reconocido en el dispositivo</string>
+    <string name="overlay_engine_offline">Reconocido en el dispositivo (sin conexión)</string>
 
     <string name="overlay_no_text">No se encontró texto en pantalla.</string>
     <string name="overlay_no_text_photo">No se encontró texto en la foto.</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Trazos</string>
     <string name="overlay_kanji_grade">Grado escolar</string>
     <string name="overlay_kanji_frequency">Frecuencia</string>
-    <string name="overlay_engine_app_text">Texto de la app</string>
+    <string name="overlay_engine_app_text">Leído del texto de la aplicación</string>
     <string name="overlay_copy">Copiar</string>
     <string name="overlay_copy_definition">Copiar definición</string>
     <string name="overlay_copy_sentence">Copiar frase</string>

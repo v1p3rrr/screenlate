@@ -42,6 +42,7 @@ object PageState {
         message: String?,
         pending: Boolean = false,
         engine: String = "",
+        engineKind: String = "",
         hideSource: Boolean = false,
         ocrError: String = "",
         noteWait: Boolean = false,
@@ -58,6 +59,7 @@ object PageState {
             pending = pending,
             noteWait = noteWait,
             engine = engine,
+            engineKind = engineKind,
             ocrError = ocrError,
             hideSource = hideSource,
             source = SourceDto(
@@ -216,6 +218,8 @@ object PageState {
         /** ➕ is grey and only explains itself until the scan's final text (`noteWaitsForText`). */
         val noteWait: Boolean = false,
         val engine: String = "",
+        /** Icon category for the OCR source badge (`lens`, `app_text`, `draft`, `device`, `device_offline`, `device_fallback`). */
+        val engineKind: String = "",
         /** Why cloud recognition failed for this scan, shown behind ⚠; empty without a failure. */
         val ocrError: String = "",
         /** The popup starts with the first entry instead of the recognized text (see `Popup` in popup.js). */

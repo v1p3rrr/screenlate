@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Εμφανίζει αιωρούμενη φυσαλίδα για ανάγνωση κειμένου στην οθόνη και εύρεση λέξεων στα εγκατεστημένα λεξικά. Λαμβάνει στιγμιότυπα οθόνης μόνο με πάτημα ή σύρσιμο της φυσαλίδας και τα αποστέλλει στην αναγνώριση κειμένου στο cloud όταν είναι ενεργή.</string>
     <string name="overlay_tile_label">Φυσαλίδα Screenlate</string>
+    <string name="overlay_engine_lens">Αναγνωρίστηκε με Lens</string>
     <string name="overlay_engine_draft">Προσχέδιο στη συσκευή</string>
-    <string name="overlay_engine_device">Στη συσκευή (Lens μη διαθέσιμο)</string>
-    <string name="overlay_engine_device_only">Στη συσκευή</string>
-    <string name="overlay_engine_offline">Στη συσκευή (εκτός σύνδεσης)</string>
+    <string name="overlay_engine_device">Αναγνωρίστηκε στη συσκευή (το Lens δεν είναι διαθέσιμο)</string>
+    <string name="overlay_engine_device_only">Αναγνωρίστηκε στη συσκευή</string>
+    <string name="overlay_engine_offline">Αναγνωρίστηκε στη συσκευή (εκτός σύνδεσης)</string>
     <string name="overlay_no_text">Δεν βρέθηκε κείμενο στην οθόνη.</string>
     <string name="overlay_no_text_photo">Δεν βρέθηκε κείμενο στη φωτογραφία.</string>
     <string name="overlay_no_app_text">Αυτή η εφαρμογή δεν παρέχει κείμενο στις υπηρεσίες προσβασιμότητας. Η αναγνώριση οθόνης είναι ανενεργή («Μόνο κείμενο εφαρμογών» στις ρυθμίσεις Αναγνώρισης κειμένου).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Πινελιές</string>
     <string name="overlay_kanji_grade">Βαθμίδα</string>
     <string name="overlay_kanji_frequency">Συχνότητα</string>
-    <string name="overlay_engine_app_text">Κείμενο εφαρμογών</string>
+    <string name="overlay_engine_app_text">Αναγνώστηκε από το κείμενο εφαρμογής</string>
     <string name="overlay_copy">Αντιγραφή</string>
     <string name="overlay_copy_definition">Αντιγραφή ορισμού</string>
     <string name="overlay_copy_sentence">Αντιγραφή πρότασης</string>

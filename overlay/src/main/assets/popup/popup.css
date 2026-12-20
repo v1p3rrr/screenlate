@@ -340,6 +340,41 @@ a {
     font-weight: var(--bold-weight);
 }
 
+.engine-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 20px;
+    margin-inline: 2px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.engine-badge[hidden] {
+    display: none;
+}
+
+.engine-badge[data-engine-kind="draft"] {
+    border-style: dashed;
+    opacity: 0.78;
+}
+
+.engine-badge svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+}
+
+:root[data-theme="eink"] .engine-badge {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--fg);
+    opacity: 1;
+}
+
 /* Sentence translation: the translation button and the block under the header */
 
 .icon-button[aria-pressed="true"] {

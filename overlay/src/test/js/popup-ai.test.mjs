@@ -259,3 +259,32 @@ test('compact mode lifts first-entry actions into top row only when crowded (> 4
     assert.equal(actions.children.length, 4);
     assert.equal(head.classList.contains('compact-crowded'), false);
 });
+
+test('OCR engine badge renders compact SVG icon per kind and toggles detailed hint on tap', () => {
+    const engineBtn = doc.getElementById('engine');
+    Popup.render(makeState({ engine: 'On-device draft', engineKind: 'draft', pending: true }));
+    assert.equal(engineBtn.hidden, false);
+    assert.equal(engineBtn.dataset.engineKind, 'draft');
+    assert.ok(engineBtn.querySelector('svg'));
+    assert.equal(doc.getElementById('spinner').hidden, false);
+
+    // Tapping badge shows detailed tooltip hint; second tap dismisses it
+    engineBtn.click();
+    const hint = doc.querySelector('.popup-icon-hint');
+    assert.ok(hint);
+    assert.equal(hint.textContent, 'On-device draft');
+    engineBtn.click();
+    assert.equal(doc.querySelector('.popup-icon-hint'), null);
+
+    // Updating to Lens swaps icon kind and hides spinner
+    Popup.update(makeState({ engine: 'Recognized with Lens', engineKind: 'lens', pending: false }));
+    assert.equal(engineBtn.dataset.engineKind, 'lens');
+    assert.equal(doc.getElementById('spinner').hidden, true);
+    engineBtn.click();
+    assert.equal(doc.querySelector('.popup-icon-hint').textContent, 'Recognized with Lens');
+
+    // App text uses app_text icon kind
+    Popup.render(makeState({ engine: 'Read from app text', engineKind: 'app_text', pending: false }));
+    assert.equal(engineBtn.dataset.engineKind, 'app_text');
+    assert.ok(engineBtn.querySelector('svg'));
+});

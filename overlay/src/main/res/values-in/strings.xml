@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Menampilkan gelembung mengambang untuk membaca teks di layar dan mencari kata di kamus terpasang. Mengambil tangkapan layar hanya saat gelembung diketuk atau diseret, lalu mengirimnya ke pengenalan teks cloud jika diaktifkan.</string>
     <string name="overlay_tile_label">Gelembung Screenlate</string>
+    <string name="overlay_engine_lens">Dikenali dengan Lens</string>
     <string name="overlay_engine_draft">Draf di perangkat</string>
-    <string name="overlay_engine_device">Di perangkat (Lens tidak tersedia)</string>
-    <string name="overlay_engine_device_only">Di perangkat</string>
-    <string name="overlay_engine_offline">Di perangkat (luring)</string>
+    <string name="overlay_engine_device">Dikenali di perangkat (Lens tidak tersedia)</string>
+    <string name="overlay_engine_device_only">Dikenali di perangkat</string>
+    <string name="overlay_engine_offline">Dikenali di perangkat (offline)</string>
     <string name="overlay_no_text">Tidak ada teks ditemukan di layar.</string>
     <string name="overlay_no_text_photo">Tidak ada teks ditemukan di foto.</string>
     <string name="overlay_no_app_text">Aplikasi ini tidak menyediakan teks ke layanan aksesibilitas. Pengenalan layar dinonaktifkan (Hanya teks aplikasi di pengaturan Pengenalan teks).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Goresan</string>
     <string name="overlay_kanji_grade">Tingkat</string>
     <string name="overlay_kanji_frequency">Frekuensi</string>
-    <string name="overlay_engine_app_text">Teks aplikasi</string>
+    <string name="overlay_engine_app_text">Dibaca dari teks aplikasi</string>
     <string name="overlay_copy">Salin</string>
     <string name="overlay_copy_definition">Salin definisi</string>
     <string name="overlay_copy_sentence">Salin kalimat</string>

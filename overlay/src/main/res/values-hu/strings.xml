@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">Lebegő buborékot jelenít meg a képernyőn lévő szöveg olvasásához és a szavak telepített szótárakban való kikereséséhez. Képernyőképet csak a buborék megérintésekor vagy húzásakor készít, és engedélyezés esetén felhőalapú szövegfelismerésre küldi.</string>
     <string name="overlay_tile_label">Screenlate buborék</string>
+    <string name="overlay_engine_lens">Lens felismeréssel</string>
     <string name="overlay_engine_draft">Eszközön (vázlat)</string>
-    <string name="overlay_engine_device">Eszközön (Lens nem elérhető)</string>
-    <string name="overlay_engine_device_only">Eszközön</string>
-    <string name="overlay_engine_offline">Eszközön (offline)</string>
+    <string name="overlay_engine_device">Eszközön felismerve (a Lens nem elérhető)</string>
+    <string name="overlay_engine_device_only">Eszközön felismerve</string>
+    <string name="overlay_engine_offline">Eszközön felismerve (offline)</string>
     <string name="overlay_no_text">Nem található szöveg a képernyőn.</string>
     <string name="overlay_no_text_photo">Nem található szöveg a fotón.</string>
     <string name="overlay_no_app_text">Ez az alkalmazás nem tesz közzé szöveget a kisegítő szolgáltatások számára. A képernyőfelismerés le van tiltva („Csak alkalmazásszöveg” a Szövegfelismerés beállításaiban).</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">Vonások</string>
     <string name="overlay_kanji_grade">Fokozat</string>
     <string name="overlay_kanji_frequency">Gyakoriság</string>
-    <string name="overlay_engine_app_text">Alkalmazásszöveg</string>
+    <string name="overlay_engine_app_text">Az alkalmazás szövegéből olvasva</string>
     <string name="overlay_copy">Másolás</string>
     <string name="overlay_copy_definition">Jelentés másolása</string>
     <string name="overlay_copy_sentence">Mondat másolása</string>

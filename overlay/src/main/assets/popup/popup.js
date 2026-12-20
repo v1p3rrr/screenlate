@@ -143,6 +143,9 @@ const Popup = (() => {
         picture: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.5" cy="8.5" r="1.5" fill="currentColor"/><path d="M21 16l-5-5-5 5-2-2-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
         waveform: '<svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M4 12h1.5M8 8v8M12 5v14M16 8v8M18.5 12H20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
         check: '<svg class="add-menu-check" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M3.2 8.4l3 3 6.6-6.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        engineDevice: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="0.6" fill="currentColor" stroke="none"/><path d="M10 3v2M14 3v2M10 19v2M14 19v2M3 10h2M3 14h2M19 10h2M19 14h2"/></svg>',
+        engineLens: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.7 4 4 0 0 0 6.5 18z"/></svg>',
+        engineAppText: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M12 9v7"/></svg>',
     };
 
     const history = [];
@@ -212,6 +215,13 @@ const Popup = (() => {
     document.getElementById('info-close').addEventListener('click', hideInfo);
     ocrErrorButton.innerHTML = ICONS.warning;
     ocrErrorButton.addEventListener('click', showOcrError);
+    engine.addEventListener('click', () => {
+        if (menu && menu.classList.contains('popup-icon-hint') && menu.dataset.hintFor === 'engine') {
+            closeMenu();
+            return;
+        }
+        showIconHint(engine, 'engine');
+    });
     translateButton.innerHTML = ICONS.translate;
     onTapOrHold(translateButton, held => {
         if (held) requestTranslationMenu(translateButton);
@@ -271,6 +281,22 @@ const Popup = (() => {
             (state.results || []).length > 0;
     }
 
+    function resolveEngineKind(state) {
+        if (state && state.engineKind) return state.engineKind;
+        const label = (state && state.engine) || '';
+        if (!label) return '';
+        if (/\blens\b/i.test(label) && !/unavailable/i.test(label)) return 'lens';
+        if (/app text/i.test(label)) return 'app_text';
+        if (/draft/i.test(label)) return 'draft';
+        return 'device';
+    }
+
+    function engineIcon(kind) {
+        if (kind === 'lens') return ICONS.engineLens;
+        if (kind === 'app_text') return ICONS.engineAppText;
+        return ICONS.engineDevice;
+    }
+
     function drawHeader(state) {
         document.documentElement.dataset.theme = state.theme || 'light';
         document.documentElement.dataset.compact = String(compact(state));
@@ -278,8 +304,20 @@ const Popup = (() => {
         applyColors();
         backButton.hidden = history.length === 0;
         spinner.hidden = !state.pending;
-        engine.hidden = !state.engine;
-        engine.textContent = state.engine || '';
+        const hasEngine = Boolean(state.engine);
+        engine.hidden = !hasEngine;
+        if (hasEngine) {
+            const kind = resolveEngineKind(state);
+            engine.dataset.engineKind = kind;
+            engine.setAttribute('aria-label', state.engine);
+            engine.title = state.engine;
+            engine.innerHTML = engineIcon(kind);
+        } else {
+            delete engine.dataset.engineKind;
+            engine.removeAttribute('aria-label');
+            engine.title = '';
+            engine.replaceChildren();
+        }
         ocrErrorButton.hidden = !state.ocrError;
         ocrErrorButton.title = (state.labels && state.labels.ocrError) || '';
         placeInlineOcrWarning(state);
@@ -1585,12 +1623,13 @@ const Popup = (() => {
         return button;
     }
 
-    function showIconHint(button) {
+    function showIconHint(button, hintFor) {
         const label = button.getAttribute('aria-label') || button.getAttribute('title');
         if (!label || !button.isConnected) return;
         closeMenu();
         const hint = element('div', 'menu popup-icon-hint', label);
         hint.setAttribute('role', 'status');
+        if (hintFor) hint.dataset.hintFor = hintFor;
         menu = hint;
         document.body.append(hint);
         positionMenu(button);
@@ -2268,8 +2307,8 @@ const Popup = (() => {
 
         if (preserveScroll && history.length) {
             // A pushed view stays on top; update its root state and propagate header status.
-            const { theme, pending, noteWait, engine, ocrError, noteSourceId } = state;
-            const status = { theme, pending, noteWait, engine, ocrError, noteSourceId };
+            const { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId } = state;
+            const status = { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId };
             history[0].state = state;
             for (let i = 1; i < history.length; i++) history[i].state = { ...history[i].state, ...status };
             current = { ...current, ...status };
@@ -2312,8 +2351,8 @@ const Popup = (() => {
      */
     function update(state) {
         if (history.length) {
-            const { theme, pending, noteWait, engine, ocrError, noteSourceId } = state;
-            const status = { theme, pending, noteWait, engine, ocrError, noteSourceId };
+            const { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId } = state;
+            const status = { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId };
             history[0].state = state;
             for (let i = 1; i < history.length; i++) history[i].state = { ...history[i].state, ...status };
             current = { ...current, ...status };

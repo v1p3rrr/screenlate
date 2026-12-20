@@ -2,10 +2,11 @@
 <resources>
     <string name="overlay_service_description">แสดงปุ่มลอยเพื่ออ่านข้อความบนหน้าจอและค้นหาคำในพจนานุกรมที่ติดตั้งไว้ จับภาพหน้าจอเฉพาะเมื่อแตะหรือลากปุ่มลอย และส่งไปยังการรู้จำข้อความบนคลาวด์เมื่อเปิดใช้งาน</string>
     <string name="overlay_tile_label">ปุ่มลอย Screenlate</string>
+    <string name="overlay_engine_lens">รู้จำด้วย Lens</string>
     <string name="overlay_engine_draft">บนอุปกรณ์ (เบื้องต้น)</string>
-    <string name="overlay_engine_device">บนอุปกรณ์ (Lens ไม่พร้อมใช้งาน)</string>
-    <string name="overlay_engine_device_only">บนอุปกรณ์</string>
-    <string name="overlay_engine_offline">บนอุปกรณ์ (ออฟไลน์)</string>
+    <string name="overlay_engine_device">รู้จำบนอุปกรณ์ (Lens ไม่พร้อมใช้งาน)</string>
+    <string name="overlay_engine_device_only">รู้จำบนอุปกรณ์</string>
+    <string name="overlay_engine_offline">รู้จำบนอุปกรณ์ (ออฟไลน์)</string>
     <string name="overlay_no_text">ไม่พบข้อความบนหน้าจอ</string>
     <string name="overlay_no_text_photo">ไม่พบข้อความในรูปภาพ</string>
     <string name="overlay_no_app_text">แอปนี้ไม่เปิดเผยข้อความต่อบริการการช่วยการเข้าถึง การรู้จำหน้าจอถูกปิดอยู่ (“ข้อความของแอปเท่านั้น” ในการตั้งค่าการรู้จำข้อความ)</string>
@@ -65,7 +66,7 @@
     <string name="overlay_kanji_strokes">จำนวนขีด</string>
     <string name="overlay_kanji_grade">ระดับชั้น</string>
     <string name="overlay_kanji_frequency">ความถี่</string>
-    <string name="overlay_engine_app_text">ข้อความของแอป</string>
+    <string name="overlay_engine_app_text">อ่านจากข้อความของแอป</string>
     <string name="overlay_copy">คัดลอก</string>
     <string name="overlay_copy_definition">คัดลอกคำนิยาม</string>
     <string name="overlay_copy_sentence">คัดลอกประโยค</string>
