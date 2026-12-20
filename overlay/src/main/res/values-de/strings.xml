@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Das Modell gab eine leere Antwort zurück.</string>
     <string name="overlay_ai_error_malformed">Unerwartetes Antwortformat des KI-Endpunkts.</string>
     <string name="overlay_ai_error_cancelled">Anfrage abgebrochen.</string>
+    <string name="overlay_ai_prompt_copied">Prompt kopiert</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt kopiert; App wird geöffnet…</string>
+    <string name="overlay_ai_app_unavailable">Ausgewählte App ist nicht verfügbar.</string>
+    <string name="overlay_ai_share_title">KI-Prompt senden</string>
 </resources>

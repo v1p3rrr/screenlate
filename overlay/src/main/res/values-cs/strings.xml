@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Model vrátil prázdnou odpověď.</string>
     <string name="overlay_ai_error_malformed">Neočekávaný formát odpovědi z koncového bodu AI.</string>
     <string name="overlay_ai_error_cancelled">Požadavek zrušen.</string>
+    <string name="overlay_ai_prompt_copied">Prompt zkopírován</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt zkopírován; otevírání aplikace…</string>
+    <string name="overlay_ai_app_unavailable">Vybraná aplikace není dostupná.</string>
+    <string name="overlay_ai_share_title">Odeslat AI prompt</string>
 </resources>

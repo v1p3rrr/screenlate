@@ -83,6 +83,8 @@ import com.vpr.screenlate.dictionary.api.model.KanjiResult
 import com.vpr.screenlate.dictionary.api.model.LookupResult
 import com.vpr.screenlate.dictionary.api.settings.LookupSettings
 import com.vpr.screenlate.overlay.ai.AiContextHelper
+import com.vpr.screenlate.overlay.ai.AiExternalHandoff
+import com.vpr.screenlate.overlay.ai.HandoffResult
 import com.vpr.screenlate.overlay.anki.NoteContext
 import com.vpr.screenlate.overlay.anki.NoteSource
 import com.vpr.screenlate.core.common.network.GoogleDomains
@@ -638,11 +640,29 @@ class OverlayController(
                     appSettings.offlineMode,
                     hasSentenceContextFlow,
                 ) { aiSettings, offline, hasSentence ->
-                    aiServices.availability.availableMenuScenarios(aiSettings, offline, hasSentence).map { scenario ->
-                        LookupPage.AiMenuItem(
-                            id = scenario.id,
-                            title = AiContextHelper.scenarioTitle(service, scenario),
-                        )
+                    val scenarios = aiServices.availability.availableMenuScenarios(aiSettings, offline, hasSentence)
+                    withContext(Dispatchers.IO) {
+                        scenarios.map { scenario ->
+                            val effective = aiSettings.effectiveTarget(scenario.target)
+                            val externalApp = aiSettings.resolveExternalApp(effective)
+                            val (targetKind, targetLabel, iconUri) = when (effective) {
+                                is com.vpr.screenlate.core.ai.AiTargetRef.ExternalApp -> Triple(
+                                    "app",
+                                    externalApp?.label,
+                                    externalApp?.packageName?.let { AiExternalHandoff.loadAppIconDataUri(service, it) },
+                                )
+                                com.vpr.screenlate.core.ai.AiTargetRef.ShareSheet -> Triple("share", null, null)
+                                com.vpr.screenlate.core.ai.AiTargetRef.CopyPrompt -> Triple("copy", null, null)
+                                else -> Triple("", null, null)
+                            }
+                            LookupPage.AiMenuItem(
+                                id = scenario.id,
+                                title = AiContextHelper.scenarioTitle(service, scenario),
+                                targetKind = targetKind,
+                                targetLabel = targetLabel,
+                                iconDataUri = iconUri,
+                            )
+                        }
                     }
                 }.distinctUntilChanged().collect { popup.page.setAiScenarios(it) }
             }
@@ -2804,47 +2824,139 @@ class OverlayController(
             val reading = firstTerm?.reading?.ifBlank { null }
             val currentLang = language
             val appLocale = service.resources.configuration.locales[0]
-            cancelAiPanelJob()
-            aiPanelRequestId = requestId
-            aiPanelJob = scope.launch {
+            scope.launch {
                 val aiSettings = aiServices.settings.current()
                 val scenario = aiSettings.scenarios.firstOrNull { it.id == scenarioId }
                 if (scenario == null) {
                     popup.page.showAiError(requestId, service.getString(R.string.overlay_ai_error_not_configured))
                     return@launch
                 }
-                val context = AiContextHelper.buildPromptContext(
+                val context = buildScenarioPromptContext(
+                    scenario = scenario,
+                    aiSettings = aiSettings,
                     word = matchedWord,
                     headword = headword,
                     reading = reading,
                     sentence = sentenceObj?.text,
                     sourceLanguage = currentLang,
-                    answerLanguage = aiSettings.answerLanguage,
                     appLocale = appLocale,
                     wordStartOffset = sentenceObj?.prefix?.length,
                 )
-                val dispatched = aiServices.dispatcher.dispatch(
-                    scenario = scenario,
-                    context = context,
-                    forceRefresh = forceRefresh,
-                )
-                if (!isActive || aiPanelRequestId != requestId) return@launch
-                when (dispatched) {
-                    is AiDispatchOutcome.InPopup -> when (val outcome = dispatched.outcome) {
-                        is AiOutcome.Success -> popup.page.showAiResult(
-                            requestId = requestId,
-                            text = outcome.text,
-                            truncated = outcome.truncated,
-                            fromCache = outcome.fromCache,
+                if (aiSettings.isExternalTarget(scenario.target)) {
+                    val dispatched = aiServices.dispatcher.dispatch(
+                        scenario = scenario,
+                        context = context,
+                        forceRefresh = false,
+                    )
+                    if (dispatched is AiDispatchOutcome.Handoff) {
+                        val result = AiExternalHandoff.dispatchHandoff(
+                            context = service,
+                            target = dispatched.target,
+                            externalApp = dispatched.externalApp,
+                            promptText = dispatched.promptText,
+                            onDockForExternal = { dock(resumeVideo = false) },
                         )
-                        is AiOutcome.Failure -> {
-                            if (outcome.error !is AiError.Cancelled) {
-                                popup.page.showAiError(requestId, SentenceTranslation.aiErrorText(service, outcome.error))
+                        if (result == HandoffResult.AppUnavailable) {
+                            Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                    return@launch
+                }
+                cancelAiPanelJob()
+                aiPanelRequestId = requestId
+                aiPanelJob = scope.launch {
+                    val dispatched = aiServices.dispatcher.dispatch(
+                        scenario = scenario,
+                        context = context,
+                        forceRefresh = forceRefresh,
+                    )
+                    if (!isActive || aiPanelRequestId != requestId) return@launch
+                    when (dispatched) {
+                        is AiDispatchOutcome.InPopup -> when (val outcome = dispatched.outcome) {
+                            is AiOutcome.Success -> popup.page.showAiResult(
+                                requestId = requestId,
+                                text = outcome.text,
+                                truncated = outcome.truncated,
+                                fromCache = outcome.fromCache,
+                            )
+                            is AiOutcome.Failure -> {
+                                if (outcome.error !is AiError.Cancelled) {
+                                    popup.page.showAiError(requestId, SentenceTranslation.aiErrorText(service, outcome.error))
+                                }
+                            }
+                        }
+                        is AiDispatchOutcome.Handoff -> {
+                            popup.page.closeAiPanel()
+                            val result = AiExternalHandoff.dispatchHandoff(
+                                context = service,
+                                target = dispatched.target,
+                                externalApp = dispatched.externalApp,
+                                promptText = dispatched.promptText,
+                                onDockForExternal = { dock(resumeVideo = false) },
+                            )
+                            if (result == HandoffResult.AppUnavailable) {
+                                Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
                 }
             }
+        }
+
+        override fun onAiCopyPrompt(scenarioId: String) {
+            val aiServices = ai ?: return
+            val view = shownLookup ?: return
+            val sentenceObj = sentenceOf(view)
+            val matchedWord = sentenceObj?.body?.ifBlank { null } ?: matchedPrefix(view.text, view.matched)
+            val firstTerm = view.results.firstOrNull()?.term
+            val headword = firstTerm?.expression ?: view.kanji?.character
+            val reading = firstTerm?.reading?.ifBlank { null }
+            val currentLang = language
+            val appLocale = service.resources.configuration.locales[0]
+            scope.launch {
+                val aiSettings = aiServices.settings.current()
+                val scenario = aiSettings.scenarios.firstOrNull { it.id == scenarioId } ?: return@launch
+                val context = buildScenarioPromptContext(
+                    scenario = scenario,
+                    aiSettings = aiSettings,
+                    word = matchedWord,
+                    headword = headword,
+                    reading = reading,
+                    sentence = sentenceObj?.text,
+                    sourceLanguage = currentLang,
+                    appLocale = appLocale,
+                    wordStartOffset = sentenceObj?.prefix?.length,
+                )
+                val rendered = com.vpr.screenlate.core.ai.AiPromptRenderer.render(scenario, context)
+                AiExternalHandoff.copyPrompt(service, rendered.externalText)
+            }
+        }
+
+        private suspend fun buildScenarioPromptContext(
+            scenario: com.vpr.screenlate.core.ai.AiScenario,
+            aiSettings: com.vpr.screenlate.core.ai.AiSettings,
+            word: String,
+            headword: String?,
+            reading: String?,
+            sentence: String?,
+            sourceLanguage: Language,
+            appLocale: java.util.Locale,
+            wordStartOffset: Int?,
+        ): com.vpr.screenlate.core.ai.AiPromptContext {
+            val base = AiContextHelper.buildPromptContext(
+                word = word,
+                headword = headword,
+                reading = reading,
+                sentence = sentence,
+                sourceLanguage = sourceLanguage,
+                answerLanguage = aiSettings.answerLanguage,
+                appLocale = appLocale,
+                wordStartOffset = wordStartOffset,
+            )
+            if (scenario.builtInKind != com.vpr.screenlate.core.ai.BuiltInScenarioKind.TRANSLATE) return base
+            val trSettings = translation.settings.current()
+            val transTarget = translation.translator.target(trSettings, sourceLanguage).englishName
+            return base.copy(answerLanguageName = transTarget)
         }
 
         override fun onAiCancel(requestId: Int) {

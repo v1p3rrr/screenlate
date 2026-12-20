@@ -1126,11 +1126,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Hồ sơ kết nối, ngôn ngữ trả lời và kịch bản lời nhắc.</string>
+    <string name="settings_ai_summary">Hồ sơ API, ứng dụng ngoài, ngôn ngữ trả lời và lời nhắc.</string>
     <string name="reset_ai_text">Hồ sơ kết nối AI, khóa API đã lưu, ngôn ngữ trả lời và kịch bản lời nhắc sẽ được đặt lại về mặc định.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Hồ sơ kết nối, ngôn ngữ trả lời và kịch bản lời nhắc. Không bao gồm khóa API.</string>
-    <string name="ai_offline_notice">Chế độ ngoại tuyến đang bật. Yêu cầu AI bị chặn.</string>
+    <string name="ai_offline_notice">Chế độ ngoại tuyến đang bật. Yêu cầu API bị chặn; sao chép lời nhắc và ứng dụng ngoài vẫn hoạt động.</string>
     <string name="ai_keystore_corrupted">Không thể giải mã các khóa API đã lưu nên đã xóa. Hãy nhập lại khóa API.</string>
     <string name="ai_answer_language_title">Ngôn ngữ trả lời AI</string>
     <string name="ai_answer_language_hint">Ngôn ngữ dùng cho giải thích và kịch bản tùy chỉnh. Dịch câu dùng cài đặt Dịch.</string>
@@ -1179,8 +1179,7 @@
     <string name="ai_scenario_new_title">Kịch bản mới</string>
     <string name="ai_scenario_copy_title">%1$s (bản sao)</string>
     <string name="ai_scenario_title_label">Tiêu đề</string>
-    <string name="ai_scenario_profile_label">Hồ sơ kết nối</string>
-    <string name="ai_target_default">Hồ sơ mặc định</string>
+    <string name="ai_target_default">Mặc định</string>
     <string name="ai_target_default_named">Mặc định (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Dịch câu luôn sử dụng ngôn ngữ đích trong cài đặt Dịch.</string>
     <string name="ai_open_translation_language">Mở ngôn ngữ dịch</string>
@@ -1220,4 +1219,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 giây (mặc định 15 giây). Chuyển sang dịch vụ tiêu chuẩn nếu vượt quá.</string>
     <string name="translation_ai_open_settings_hint">Cấu hình hồ sơ kết nối và lời nhắc dịch.</string>
     <string name="anki_ai_settings_hint">Cấu hình dịch bằng AI và lời nhắc.</string>
+    <string name="ai_use_as_default">Dùng làm mặc định</string>
+    <string name="ai_external_apps_title">Ứng dụng ngoài &amp; sao chép lời nhắc</string>
+    <string name="ai_external_apps_hint">Mở lời nhắc trong ứng dụng đã cài hoặc sao chép mà không cần khóa API.</string>
+    <string name="ai_external_app_add">Thêm ứng dụng</string>
+    <string name="ai_external_app_picker_title">Chọn ứng dụng</string>
+    <string name="ai_external_apps_search">Tìm ứng dụng</string>
+    <string name="ai_external_apps_show_all">Hiển thị tất cả ứng dụng</string>
+    <string name="ai_external_apps_show_all_hint">Ứng dụng không hỗ trợ chia sẻ văn bản sẽ dùng sao chép và mở.</string>
+    <string name="ai_external_apps_empty">Không tìm thấy ứng dụng phù hợp.</string>
+    <string name="ai_external_app_delete_title">Xóa ứng dụng?</string>
+    <string name="ai_external_app_delete_text">%1$s sẽ bị xóa. Các kịch bản gắn với ứng dụng này sẽ quay về đích mặc định.</string>
+    <string name="ai_external_delivery_title">Cách gửi</string>
+    <string name="ai_external_delivery_auto">Tự động</string>
+    <string name="ai_external_delivery_auto_hint">Thử Xử lý văn bản, rồi Chia sẻ, cuối cùng sao chép và mở.</string>
+    <string name="ai_external_delivery_process_text">Xử lý văn bản</string>
+    <string name="ai_external_delivery_process_text_hint">Gửi qua tác vụ chọn văn bản của Android.</string>
+    <string name="ai_external_delivery_send">Chia sẻ</string>
+    <string name="ai_external_delivery_send_hint">Gửi qua tính năng chia sẻ văn bản của Android.</string>
+    <string name="ai_external_delivery_copy_open">Sao chép &amp; mở</string>
+    <string name="ai_external_delivery_copy_open_hint">Sao chép lời nhắc vào khay nhớ tạm rồi mở ứng dụng.</string>
+    <string name="ai_target_share_sheet">Bảng chia sẻ hệ thống</string>
+    <string name="ai_target_share_sheet_hint">Chọn ứng dụng mỗi lần qua trình chia sẻ Android.</string>
+    <string name="ai_target_copy_prompt">Sao chép lời nhắc</string>
+    <string name="ai_target_copy_prompt_hint">Sao chép lời nhắc đã tạo để dán ở bất cứ đâu.</string>
+    <string name="ai_scenario_target_label">Đích</string>
+    <string name="ai_scenario_translate_external_hint">Đích ngoài xuất hiện trong menu AI của cửa sổ bật lên và không dùng cho dịch tự động hay Anki.</string>
+    <string name="ai_preview_external_label">Lời nhắc gửi tới ứng dụng / khay nhớ tạm</string>
+    <string name="tips_popup_ai_title">Tác vụ AI</string>
+    <string name="tips_popup_ai_body">Chạm nút lấp lánh trên cửa sổ bật lên để chạy lời nhắc từ hoặc câu qua API, ứng dụng đã cài hoặc sao chép. Nhấn giữ bất kỳ kịch bản nào trong menu để sao chép ngay lời nhắc đã tạo mà không gọi API.</string>
+    <string name="tips_popup_ocr_badges_title">Biểu tượng nguồn nhận dạng</string>
+    <string name="tips_popup_ocr_badges_body">Biểu tượng nhỏ ở đầu cửa sổ cho biết văn bản được đọc bằng cách nào. Chạm vào để xem nguồn cụ thể.</string>
+    <string name="tips_engine_device_short">Nhận dạng trên thiết bị</string>
+    <string name="tips_engine_cloud_short">Nhận dạng trên đám mây</string>
+    <string name="tips_engine_app_text_short">Đọc từ văn bản ứng dụng</string>
+    <string name="tips_engine_device_detail">Trên thiết bị: nhận dạng ngoại tuyến trên điện thoại; không gửi dữ liệu qua mạng.</string>
+    <string name="tips_engine_draft_detail">Bản nháp trên thiết bị: kết quả ngoại tuyến nhanh trong khi đám mây tinh chỉnh văn bản; Anki, dịch và AI sẽ chờ hoàn tất.</string>
+    <string name="tips_engine_cloud_detail">Đám mây: nhận dạng trên đám mây; chính xác hơn với phông chữ cách điệu, dùng mạng.</string>
+    <string name="tips_engine_app_text_detail">Văn bản ứng dụng: đọc trực tiếp từ ứng dụng không cần chụp màn hình hay OCR; tức thì và chính xác khi được hỗ trợ.</string>
 </resources>

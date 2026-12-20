@@ -301,4 +301,8 @@
     <string name="overlay_ai_error_empty">The model returned an empty reply.</string>
     <string name="overlay_ai_error_malformed">Unexpected response format from the AI endpoint.</string>
     <string name="overlay_ai_error_cancelled">Request cancelled.</string>
+    <string name="overlay_ai_prompt_copied">Prompt copied</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copied; opening app…</string>
+    <string name="overlay_ai_app_unavailable">Selected app is unavailable.</string>
+    <string name="overlay_ai_share_title">Send AI prompt</string>
 </resources>

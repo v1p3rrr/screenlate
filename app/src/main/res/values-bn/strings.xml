@@ -1131,11 +1131,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">সংযোগ প্রোফাইল, উত্তরের ভাষা ও প্রম্পট দৃশ্যপট।</string>
+    <string name="settings_ai_summary">API প্রোফাইল, বাহ্যিক অ্যাপ, উত্তরের ভাষা ও প্রম্পট।</string>
     <string name="reset_ai_text">AI সংযোগ প্রোফাইল, সংরক্ষিত API কী, উত্তরের ভাষা এবং প্রম্পট দৃশ্যপট ডিফল্টে রিসেট হবে।</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">সংযোগ প্রোফাইল, উত্তরের ভাষা ও প্রম্পট দৃশ্যপট। API কী অন্তর্ভুক্ত নয়।</string>
-    <string name="ai_offline_notice">অফলাইন মোড চালু আছে। AI অনুরোধ ব্লক করা হয়েছে।</string>
+    <string name="ai_offline_notice">অফলাইন মোড চালু আছে। API অনুরোধ বন্ধ; প্রম্পট কপি ও বাহ্যিক অ্যাপ কাজ করবে।</string>
     <string name="ai_keystore_corrupted">সংরক্ষিত API কী ডিক্রিপ্ট করা যায়নি এবং মুছে ফেলা হয়েছে। আবার API কী লিখুন।</string>
     <string name="ai_answer_language_title">AI উত্তরের ভাষা</string>
     <string name="ai_answer_language_hint">ব্যাখ্যা ও কাস্টম দৃশ্যপটের ভাষা। বাক্য অনুবাদে অনুবাদ সেটিংস ব্যবহৃত হয়।</string>
@@ -1184,8 +1184,7 @@
     <string name="ai_scenario_new_title">নতুন দৃশ্যপট</string>
     <string name="ai_scenario_copy_title">%1$s (কপি)</string>
     <string name="ai_scenario_title_label">শিরোনাম</string>
-    <string name="ai_scenario_profile_label">সংযোগ প্রোফাইল</string>
-    <string name="ai_target_default">ডিফল্ট প্রোফাইল</string>
+    <string name="ai_target_default">ডিফল্ট</string>
     <string name="ai_target_default_named">ডিফল্ট (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">বাক্য অনুবাদ সর্বদা অনুবাদ সেটিংসের লক্ষ্য ভাষা ব্যবহার করে।</string>
     <string name="ai_open_translation_language">অনুবাদ ভাষা খুলুন</string>
@@ -1225,4 +1224,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 সে. (ডিফল্ট 15 সে.)। অতিক্রম করলে সাধারণ পরিষেবা ব্যবহৃত হয়।</string>
     <string name="translation_ai_open_settings_hint">সংযোগ প্রোফাইল ও অনুবাদ প্রম্পট কনফিগার করুন।</string>
     <string name="anki_ai_settings_hint">AI অনুবাদ ও প্রম্পট কনফিগার করুন।</string>
+    <string name="ai_use_as_default">ডিফল্ট হিসেবে ব্যবহার করুন</string>
+    <string name="ai_external_apps_title">বাহ্যিক অ্যাপ ও প্রম্পট কপি</string>
+    <string name="ai_external_apps_hint">API কী ছাড়াই ইনস্টল করা অ্যাপে প্রম্পট খুলুন বা কপি করুন।</string>
+    <string name="ai_external_app_add">অ্যাপ যোগ করুন</string>
+    <string name="ai_external_app_picker_title">অ্যাপ নির্বাচন করুন</string>
+    <string name="ai_external_apps_search">অ্যাপ খুঁজুন</string>
+    <string name="ai_external_apps_show_all">সব অ্যাপ দেখান</string>
+    <string name="ai_external_apps_show_all_hint">টেক্সট শেয়ারিং ছাড়া অ্যাপগুলো কপি করে খুলবে।</string>
+    <string name="ai_external_apps_empty">কোনো মিল থাকা অ্যাপ পাওয়া যায়নি।</string>
+    <string name="ai_external_app_delete_title">অ্যাপ সরাবেন?</string>
+    <string name="ai_external_app_delete_text">%1$s সরানো হবে। এর সাথে যুক্ত দৃশ্যগুলো ডিফল্ট লক্ষ্যে ফিরে যাবে।</string>
+    <string name="ai_external_delivery_title">পাঠানোর পদ্ধতি</string>
+    <string name="ai_external_delivery_auto">স্বয়ংক্রিয়</string>
+    <string name="ai_external_delivery_auto_hint">প্রথমে টেক্সট প্রসেস, পরে শেয়ার, শেষে কপি ও ওপেন চেষ্টা করবে।</string>
+    <string name="ai_external_delivery_process_text">টেক্সট প্রসেস</string>
+    <string name="ai_external_delivery_process_text_hint">Android টেক্সট সিলেকশন অ্যাকশনের মাধ্যমে পাঠান।</string>
+    <string name="ai_external_delivery_send">শেয়ার</string>
+    <string name="ai_external_delivery_send_hint">Android টেক্সট শেয়ারের মাধ্যমে পাঠান।</string>
+    <string name="ai_external_delivery_copy_open">কপি ও ওপেন</string>
+    <string name="ai_external_delivery_copy_open_hint">ক্লিপবোর্ডে প্রম্পট কপি করে অ্যাপটি খুলুন।</string>
+    <string name="ai_target_share_sheet">সিস্টেম শেয়ার মেনু</string>
+    <string name="ai_target_share_sheet_hint">প্রতিবার Android শেয়ার থেকে অ্যাপ বেছে নিন।</string>
+    <string name="ai_target_copy_prompt">প্রম্পট কপি করুন</string>
+    <string name="ai_target_copy_prompt_hint">যেকোনো জায়গায় পেস্ট করতে তৈরি প্রম্পট কপি করুন।</string>
+    <string name="ai_scenario_target_label">লক্ষ্য</string>
+    <string name="ai_scenario_translate_external_hint">বাহ্যিক লক্ষ্যগুলো পপআপ AI মেনুতে দেখা যায় এবং স্বয়ংক্রিয় অনুবাদ বা Anki-তে ব্যবহৃত হয় না।</string>
+    <string name="ai_preview_external_label">অ্যাপ / ক্লিপবোর্ডে পাঠানো প্রম্পট</string>
+    <string name="tips_popup_ai_title">AI ক্রিয়া</string>
+    <string name="tips_popup_ai_body">API, ইনস্টল করা অ্যাপ বা কপির মাধ্যমে শব্দ বা বাক্যের প্রম্পট চালাতে পপআপের তারকা বোতামে ট্যাপ করুন। API কল না করেই প্রম্পট কপি করতে মেনুর যেকোনো দৃশ্য চেপে ধরে রাখুন।</string>
+    <string name="tips_popup_ocr_badges_title">শনাক্তকরণ উৎসের ব্যাজ</string>
+    <string name="tips_popup_ocr_badges_body">পপআপ হেডারের ছোট আইকনটি দেখায় টেক্সট কীভাবে পড়া হয়েছে। সঠিক উৎস দেখতে এতে ট্যাপ করুন।</string>
+    <string name="tips_engine_device_short">ডিভাইসে শনাক্ত</string>
+    <string name="tips_engine_cloud_short">ক্লাউডে শনাক্ত</string>
+    <string name="tips_engine_app_text_short">অ্যাপ টেক্সট থেকে পড়া</string>
+    <string name="tips_engine_device_detail">ডিভাইসে: আপনার ফোনে অফলাইনে শনাক্ত; নেটওয়ার্কে কিছু পাঠানো হয় না।</string>
+    <string name="tips_engine_draft_detail">ডিভাইস খসড়া: ক্লাউড শনাক্তকরণ টেক্সট পরিমার্জন করার সময় দ্রুত অফলাইন ফলাফল দেখানো হয়; পরিমার্জন শেষ না হওয়া পর্যন্ত Anki, অনুবাদ ও AI অপেক্ষা করে।</string>
+    <string name="tips_engine_cloud_detail">ক্লাউড: ক্লাউড শনাক্তকরণ ব্যবহার করে; স্টাইলাইজড ফন্টে বেশি নির্ভুল, নেটওয়ার্ক ব্যবহার করে।</string>
+    <string name="tips_engine_app_text_detail">অ্যাপ টেক্সট: স্ক্রিনশট বা OCR ছাড়াই সরাসরি অ্যাপ থেকে পড়া; সমর্থিত হলে তাৎক্ষণিক ও নির্ভুল।</string>
 </resources>

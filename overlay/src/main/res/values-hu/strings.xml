@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">A modell üres választ adott.</string>
     <string name="overlay_ai_error_malformed">Váratlan válaszformátum az MI-végponttól.</string>
     <string name="overlay_ai_error_cancelled">Kérés megszakítva.</string>
+    <string name="overlay_ai_prompt_copied">Prompt másolva</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt másolva; alkalmazás megnyitása…</string>
+    <string name="overlay_ai_app_unavailable">A kiválasztott alkalmazás nem érhető el.</string>
+    <string name="overlay_ai_share_title">AI-prompt küldése</string>
 </resources>

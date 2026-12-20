@@ -204,9 +204,36 @@ data class AiProfile(
     }
 }
 
+/** How a rendered prompt is handed off to a user-selected installed Android app. */
+@Serializable
+enum class AiExternalDeliveryMode {
+    /** Try `ACTION_PROCESS_TEXT`, then `ACTION_SEND`, then copy prompt + open app. */
+    AUTO,
+
+    /** Send via `ACTION_PROCESS_TEXT` (`text/plain`). */
+    PROCESS_TEXT,
+
+    /** Send via `ACTION_SEND` (`text/plain`). */
+    SEND,
+
+    /** Copy prompt to clipboard and launch the app's main activity. */
+    COPY_AND_OPEN,
+}
+
+/** A user-selected installed Android app configured as an external AI prompt destination. */
+@Serializable
+data class AiExternalApp(
+    val id: String,
+    val packageName: String,
+    val label: String,
+    val delivery: AiExternalDeliveryMode = AiExternalDeliveryMode.AUTO,
+) {
+    val isConfigured: Boolean
+        get() = packageName.isNotBlank()
+}
+
 /**
- * Execution target bound to an [AiScenario]. Polymorphic to allow future external-app handoff targets
- * without changing scenario storage or editor contracts.
+ * Execution target bound to an [AiScenario] or selected as the global default destination.
  */
 @Serializable
 sealed interface AiTargetRef {
@@ -217,6 +244,18 @@ sealed interface AiTargetRef {
     @Serializable
     @SerialName("api_profile")
     data class ApiProfile(val profileId: String) : AiTargetRef
+
+    @Serializable
+    @SerialName("external_app")
+    data class ExternalApp(val appId: String) : AiTargetRef
+
+    @Serializable
+    @SerialName("share_sheet")
+    data object ShareSheet : AiTargetRef
+
+    @Serializable
+    @SerialName("copy_prompt")
+    data object CopyPrompt : AiTargetRef
 }
 
 /** Built-in scenario identifiers with fixed localized titles and resettable English prompt templates. */
@@ -264,17 +303,19 @@ sealed interface AiAnswerLanguage {
 data class AiSettings(
     val profiles: List<AiProfile> = emptyList(),
     val activeProfileId: String? = null,
+    val externalApps: List<AiExternalApp> = emptyList(),
+    val defaultTarget: AiTargetRef = AiTargetRef.Default,
     val answerLanguage: AiAnswerLanguage = AiAnswerLanguage.Interface,
     val scenarios: List<AiScenario> = AiBuiltInPrompts.defaultScenarios(),
     val translationByDefault: Boolean = false,
     val ankiAutoTranslate: Boolean = false,
     val ankiTimeoutSeconds: Int = DEFAULT_ANKI_TIMEOUT_SECONDS,
 ) {
-    /** Globally active default profile, or null when no profiles exist. */
+    /** Globally active API profile, or null when no API profiles exist. */
     val activeProfile: AiProfile?
         get() = activeProfileId?.let { id -> profiles.firstOrNull { it.id == id } } ?: profiles.firstOrNull()
 
-    /** Whether at least one saved profile has a usable base URL and model ID. */
+    /** Whether at least one saved API profile has a usable base URL and model ID. */
     val hasConfiguredProfile: Boolean
         get() = profiles.any { it.isConfigured }
 
@@ -283,17 +324,54 @@ data class AiSettings(
         get() = scenarios.firstOrNull { it.builtInKind == BuiltInScenarioKind.TRANSLATE }
             ?: AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.TRANSLATE)
 
-    /** Scenarios shown in the popup AI menu (excludes sentence translation). */
+    /** Scenarios shown in the popup AI menu (excludes sentence translation unless bound externally). */
     val menuScenarios: List<AiScenario>
         get() = scenarios.filter { it.isPopupMenuScenario }
 
     /**
-     * Resolves the profile bound to [target]. Never falls back across different profiles so a missing
-     * bound profile cannot silently spend quota on another provider.
+     * Resolves the concrete target for [target], expanding [AiTargetRef.Default] to [defaultTarget]
+     * (or to [activeProfile] for backward compatibility with profile-only settings).
      */
-    fun resolveProfile(target: AiTargetRef): AiProfile? = when (target) {
-        AiTargetRef.Default -> activeProfile
-        is AiTargetRef.ApiProfile -> profiles.firstOrNull { it.id == target.profileId }
+    fun effectiveTarget(target: AiTargetRef): AiTargetRef {
+        val chosen = if (target == AiTargetRef.Default) defaultTarget else target
+        return if (chosen == AiTargetRef.Default) {
+            activeProfile?.let { AiTargetRef.ApiProfile(it.id) } ?: AiTargetRef.Default
+        } else {
+            chosen
+        }
+    }
+
+    /** True when [target] resolves to a non-API handoff target (external app, share sheet, or copy). */
+    fun isExternalTarget(target: AiTargetRef): Boolean = when (effectiveTarget(target)) {
+        is AiTargetRef.ExternalApp, AiTargetRef.ShareSheet, AiTargetRef.CopyPrompt -> true
+        AiTargetRef.Default, is AiTargetRef.ApiProfile -> false
+    }
+
+    /**
+     * Resolves the API profile bound to [target], or null when [target] resolves to an external
+     * handoff or unconfigured destination. Never falls back across different API profiles.
+     */
+    fun resolveProfile(target: AiTargetRef): AiProfile? = when (val effective = effectiveTarget(target)) {
+        is AiTargetRef.ApiProfile -> profiles.firstOrNull { it.id == effective.profileId }
+        else -> null
+    }
+
+    /** Resolves the saved external app bound to [target], or null for other targets. */
+    fun resolveExternalApp(target: AiTargetRef): AiExternalApp? = when (val effective = effectiveTarget(target)) {
+        is AiTargetRef.ExternalApp -> externalApps.firstOrNull { it.id == effective.appId }
+        else -> null
+    }
+
+    /**
+     * Whether [target] can execute right now. API profiles require `!offline` and configured fields;
+     * local handoff targets (external apps, share sheet, copy prompt) do not use Screenlate's network.
+     */
+    fun isTargetReady(target: AiTargetRef, offline: Boolean): Boolean = when (val effective = effectiveTarget(target)) {
+        is AiTargetRef.ApiProfile -> !offline && profiles.firstOrNull { it.id == effective.profileId }?.isConfigured == true
+        is AiTargetRef.ExternalApp -> externalApps.any { it.id == effective.appId && it.isConfigured }
+        AiTargetRef.ShareSheet -> true
+        AiTargetRef.CopyPrompt -> true
+        AiTargetRef.Default -> false
     }
 
     companion object {

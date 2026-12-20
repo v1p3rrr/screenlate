@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">মডেল খালি উত্তর দিয়েছে।</string>
     <string name="overlay_ai_error_malformed">AI এন্ডপয়েন্ট থেকে অপ্রত্যাশিত উত্তরের ফরম্যাট।</string>
     <string name="overlay_ai_error_cancelled">অনুরোধ বাতিল হয়েছে।</string>
+    <string name="overlay_ai_prompt_copied">প্রম্পট কপি করা হয়েছে</string>
+    <string name="overlay_ai_prompt_copied_opening">প্রম্পট কপি হয়েছে; অ্যাপ খোলা হচ্ছে…</string>
+    <string name="overlay_ai_app_unavailable">নির্বাচিত অ্যাপটি উপলব্ধ নয়।</string>
+    <string name="overlay_ai_share_title">AI প্রম্পট পাঠান</string>
 </resources>

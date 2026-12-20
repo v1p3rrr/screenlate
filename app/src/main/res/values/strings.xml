@@ -1143,11 +1143,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Connection profiles, answer language, and prompt scenarios.</string>
+    <string name="settings_ai_summary">API profiles, external apps, answer language, and prompts.</string>
     <string name="reset_ai_text">AI connection profiles, stored API keys, answer language, and prompt scenarios are reset to their defaults.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Connection profiles, answer language, and prompt scenarios. API keys are not included.</string>
-    <string name="ai_offline_notice">Offline mode is on. AI requests are blocked.</string>
+    <string name="ai_offline_notice">Offline mode is on. API requests are blocked; prompt copy and external apps still work.</string>
     <string name="ai_keystore_corrupted">Saved API keys could not be decrypted and were cleared. Enter your API key again.</string>
     <string name="ai_answer_language_title">AI answer language</string>
     <string name="ai_answer_language_hint">Language used for explanations and custom scenarios. Sentence translation uses Translation settings.</string>
@@ -1196,8 +1196,7 @@
     <string name="ai_scenario_new_title">New scenario</string>
     <string name="ai_scenario_copy_title">%1$s (copy)</string>
     <string name="ai_scenario_title_label">Title</string>
-    <string name="ai_scenario_profile_label">Connection profile</string>
-    <string name="ai_target_default">Default profile</string>
+    <string name="ai_target_default">Default</string>
     <string name="ai_target_default_named">Default (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Sentence translation always uses the target language configured in Translation settings.</string>
     <string name="ai_open_translation_language">Open translation language</string>
@@ -1237,4 +1236,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 s (default 15 s). Falls back to standard services if exceeded.</string>
     <string name="translation_ai_open_settings_hint">Configure connection profiles and translation prompt.</string>
     <string name="anki_ai_settings_hint">Configure AI translation and prompts.</string>
+    <string name="ai_use_as_default">Use as default</string>
+    <string name="ai_external_apps_title">External apps &amp; prompt copy</string>
+    <string name="ai_external_apps_hint">Open prompts in an installed app or copy them without an API key.</string>
+    <string name="ai_external_app_add">Add app</string>
+    <string name="ai_external_app_picker_title">Choose app</string>
+    <string name="ai_external_apps_search">Search apps</string>
+    <string name="ai_external_apps_show_all">Show all apps</string>
+    <string name="ai_external_apps_show_all_hint">Apps without text sharing use copy and open.</string>
+    <string name="ai_external_apps_empty">No matching apps found.</string>
+    <string name="ai_external_app_delete_title">Remove app?</string>
+    <string name="ai_external_app_delete_text">%1$s will be removed. Scenarios bound to it will revert to the default target.</string>
+    <string name="ai_external_delivery_title">Delivery method</string>
+    <string name="ai_external_delivery_auto">Auto</string>
+    <string name="ai_external_delivery_auto_hint">Try Process text, then Share, then copy and open.</string>
+    <string name="ai_external_delivery_process_text">Process text</string>
+    <string name="ai_external_delivery_process_text_hint">Send via Android text selection action.</string>
+    <string name="ai_external_delivery_send">Share</string>
+    <string name="ai_external_delivery_send_hint">Send via Android Share text intent.</string>
+    <string name="ai_external_delivery_copy_open">Copy &amp; open</string>
+    <string name="ai_external_delivery_copy_open_hint">Copy the prompt to the clipboard and open the app.</string>
+    <string name="ai_target_share_sheet">System share sheet</string>
+    <string name="ai_target_share_sheet_hint">Pick an app each time using Android Share.</string>
+    <string name="ai_target_copy_prompt">Copy prompt</string>
+    <string name="ai_target_copy_prompt_hint">Copy the rendered prompt to paste anywhere.</string>
+    <string name="ai_scenario_target_label">Target</string>
+    <string name="ai_scenario_translate_external_hint">External targets appear in the popup AI menu and are not used for automatic translation or Anki.</string>
+    <string name="ai_preview_external_label">Prompt sent to app / clipboard</string>
+    <string name="tips_popup_ai_title">AI actions</string>
+    <string name="tips_popup_ai_body">Tap the sparkle button in the popup to run word or sentence prompts via your API, open an installed app, or copy the prompt. Hold any scenario in the menu to copy its rendered prompt directly without calling the API.</string>
+    <string name="tips_popup_ocr_badges_title">Recognition source badges</string>
+    <string name="tips_popup_ocr_badges_body">The compact icon in the popup header shows how the text was read. Tap it to see the exact source.</string>
+    <string name="tips_engine_device_short">Recognized on device</string>
+    <string name="tips_engine_cloud_short">Recognized in the cloud</string>
+    <string name="tips_engine_app_text_short">Read from app text</string>
+    <string name="tips_engine_device_detail">On-device: recognized offline on your phone; nothing is sent over the network.</string>
+    <string name="tips_engine_draft_detail">On-device draft: quick offline result shown while cloud recognition refines the text; Anki, translation, and AI wait until refinement finishes.</string>
+    <string name="tips_engine_cloud_detail">Cloud: recognized by cloud recognition; higher accuracy on stylized fonts, uses network.</string>
+    <string name="tips_engine_app_text_detail">App text: read directly from the app without a screenshot or OCR; instant and exact when supported.</string>
 </resources>

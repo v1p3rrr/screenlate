@@ -1131,11 +1131,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Προφίλ σύνδεσης, γλώσσα απάντησης και σενάρια προτροπών.</string>
+    <string name="settings_ai_summary">Προφίλ API, εξωτερικές εφαρμογές, γλώσσα απάντησης και προτροπές.</string>
     <string name="reset_ai_text">Τα προφίλ σύνδεσης AI, τα αποθηκευμένα κλειδιά API, η γλώσσα απάντησης και τα σενάρια προτροπών επαναφέρονται στις προεπιλογές.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Προφίλ σύνδεσης, γλώσσα απάντησης και σενάρια προτροπών. Τα κλειδιά API δεν περιλαμβάνονται.</string>
-    <string name="ai_offline_notice">Η λειτουργία εκτός σύνδεσης είναι ενεργή. Τα αιτήματα AI αποκλείονται.</string>
+    <string name="ai_offline_notice">Η λειτουργία εκτός σύνδεσης είναι ενεργή. Τα αιτήματα API αποκλείονται· η αντιγραφή προτροπής και οι εξωτερικές εφαρμογές λειτουργούν.</string>
     <string name="ai_keystore_corrupted">Δεν ήταν δυνατή η αποκρυπτογράφηση των αποθηκευμένων κλειδιών API και διαγράφηκαν. Εισαγάγετε ξανά το κλειδί API.</string>
     <string name="ai_answer_language_title">Γλώσσα απάντησης AI</string>
     <string name="ai_answer_language_hint">Γλώσσα για εξηγήσεις και προσαρμοσμένα σενάρια. Η μετάφραση πρότασης χρησιμοποιεί τις ρυθμίσεις Μετάφρασης.</string>
@@ -1184,8 +1184,7 @@
     <string name="ai_scenario_new_title">Νέο σενάριο</string>
     <string name="ai_scenario_copy_title">%1$s (αντίγραφο)</string>
     <string name="ai_scenario_title_label">Τίτλος</string>
-    <string name="ai_scenario_profile_label">Προφίλ σύνδεσης</string>
-    <string name="ai_target_default">Προεπιλεγμένο προφίλ</string>
+    <string name="ai_target_default">Προεπιλογή</string>
     <string name="ai_target_default_named">Προεπιλογή (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Η μετάφραση πρότασης χρησιμοποιεί πάντα τη γλώσσα-στόχο των ρυθμίσεων Μετάφρασης.</string>
     <string name="ai_open_translation_language">Άνοιγμα γλώσσας μετάφρασης</string>
@@ -1225,4 +1224,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 δ (προεπιλογή 15 δ). Αν ξεπεραστεί, χρησιμοποιούνται οι τυπικές υπηρεσίες.</string>
     <string name="translation_ai_open_settings_hint">Ρύθμιση προφίλ σύνδεσης και προτροπής μετάφρασης.</string>
     <string name="anki_ai_settings_hint">Ρύθμιση μετάφρασης AI και προτροπών.</string>
+    <string name="ai_use_as_default">Χρήση ως προεπιλογή</string>
+    <string name="ai_external_apps_title">Εξωτερικές εφαρμογές &amp; αντιγραφή προτροπής</string>
+    <string name="ai_external_apps_hint">Ανοίξτε προτροπές σε εγκατεστημένη εφαρμογή ή αντιγράψτε τις χωρίς κλειδί API.</string>
+    <string name="ai_external_app_add">Προσθήκη εφαρμογής</string>
+    <string name="ai_external_app_picker_title">Επιλογή εφαρμογής</string>
+    <string name="ai_external_apps_search">Αναζήτηση εφαρμογών</string>
+    <string name="ai_external_apps_show_all">Εμφάνιση όλων των εφαρμογών</string>
+    <string name="ai_external_apps_show_all_hint">Οι εφαρμογές χωρίς κοινή χρήση κειμένου χρησιμοποιούν αντιγραφή και άνοιγμα.</string>
+    <string name="ai_external_apps_empty">Δεν βρέθηκαν αντίστοιχες εφαρμογές.</string>
+    <string name="ai_external_app_delete_title">Αφαίρεση εφαρμογής;</string>
+    <string name="ai_external_app_delete_text">Η εφαρμογή %1$s θα αφαιρεθεί. Τα σενάρια που συνδέονται με αυτή θα επανέλθουν στον προεπιλεγμένο προορισμό.</string>
+    <string name="ai_external_delivery_title">Μέθοδος αποστολής</string>
+    <string name="ai_external_delivery_auto">Αυτόματα</string>
+    <string name="ai_external_delivery_auto_hint">Δοκιμή Επεξεργασίας κειμένου, έπειτα Κοινή χρήση, τέλος αντιγραφή και άνοιγμα.</string>
+    <string name="ai_external_delivery_process_text">Επεξεργασία κειμένου</string>
+    <string name="ai_external_delivery_process_text_hint">Αποστολή μέσω ενέργειας επιλογής κειμένου του Android.</string>
+    <string name="ai_external_delivery_send">Κοινή χρήση</string>
+    <string name="ai_external_delivery_send_hint">Αποστολή μέσω κοινής χρήσης κειμένου του Android.</string>
+    <string name="ai_external_delivery_copy_open">Αντιγραφή &amp; άνοιγμα</string>
+    <string name="ai_external_delivery_copy_open_hint">Αντιγραφή της προτροπής στο πρόχειρο και άνοιγμα της εφαρμογής.</string>
+    <string name="ai_target_share_sheet">Μενού κοινής χρήσης συστήματος</string>
+    <string name="ai_target_share_sheet_hint">Επιλέξτε εφαρμογή κάθε φορά μέσω κοινής χρήσης Android.</string>
+    <string name="ai_target_copy_prompt">Αντιγραφή προτροπής</string>
+    <string name="ai_target_copy_prompt_hint">Αντιγραφή της έτοιμης προτροπής για επικόλληση οπουδήποτε.</string>
+    <string name="ai_scenario_target_label">Προορισμός</string>
+    <string name="ai_scenario_translate_external_hint">Οι εξωτερικοί προορισμοί εμφανίζονται στο μενού AI του αναδυόμενου παραθύρου και δεν χρησιμοποιούνται για αυτόματη μετάφραση ή Anki.</string>
+    <string name="ai_preview_external_label">Προτροπή προς εφαρμογή / πρόχειρο</string>
+    <string name="tips_popup_ai_title">Ενέργειες AI</string>
+    <string name="tips_popup_ai_body">Πατήστε το κουμπί αστεριών στο αναδυόμενο παράθυρο για προτροπές λέξεων ή προτάσεων μέσω API, εγκατεστημένης εφαρμογής ή αντιγραφής. Κρατήστε πατημένο οποιοδήποτε σενάριο στο μενού για άμεση αντιγραφή χωρίς κλήση API.</string>
+    <string name="tips_popup_ocr_badges_title">Εικονίδια πηγής αναγνώρισης</string>
+    <string name="tips_popup_ocr_badges_body">Το μικρό εικονίδιο στην κεφαλίδα του παραθύρου δείχνει πώς διαβάστηκε το κείμενο. Πατήστε το για την ακριβή πηγή.</string>
+    <string name="tips_engine_device_short">Αναγνώριση στη συσκευή</string>
+    <string name="tips_engine_cloud_short">Αναγνώριση στο cloud</string>
+    <string name="tips_engine_app_text_short">Ανάγνωση από κείμενο εφαρμογής</string>
+    <string name="tips_engine_device_detail">Στη συσκευή: αναγνώριση εκτός σύνδεσης στο τηλέφωνό σας· τίποτα δεν αποστέλλεται στο δίκτυο.</string>
+    <string name="tips_engine_draft_detail">Πρόχειρο συσκευής: γρήγορο αποτέλεσμα εκτός σύνδεσης όσο η αναγνώριση cloud βελτιώνει το κείμενο· Anki, μετάφραση και AI περιμένουν να ολοκληρωθεί.</string>
+    <string name="tips_engine_cloud_detail">Cloud: αναγνώριση μέσω cloud· μεγαλύτερη ακρίβεια σε καλλιτεχνικές γραμματοσειρές, χρησιμοποιεί δίκτυο.</string>
+    <string name="tips_engine_app_text_detail">Κείμενο εφαρμογής: ανάγνωση απευθείας από την εφαρμογή χωρίς στιγμιότυπο ή OCR· άμεσο και ακριβές όταν υποστηρίζεται.</string>
 </resources>

@@ -1166,11 +1166,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">ИИ</string>
-    <string name="settings_ai_summary">Профили подключения, язык ответов и сценарии промптов.</string>
+    <string name="settings_ai_summary">API-профили, внешние приложения, язык ответов и промпты.</string>
     <string name="reset_ai_text">Профили подключения ИИ, сохранённые API-ключи, язык ответов и сценарии промптов будут сброшены к значениям по умолчанию.</string>
     <string name="backup_section_ai">ИИ</string>
     <string name="backup_section_ai_hint">Профили подключения, язык ответов и сценарии промптов. API-ключи не включаются.</string>
-    <string name="ai_offline_notice">Включён офлайн-режим. Запросы к ИИ заблокированы.</string>
+    <string name="ai_offline_notice">Автономный режим включён. Запросы к API заблокированы; копирование промпта и внешние приложения продолжают работать.</string>
     <string name="ai_keystore_corrupted">Не удалось расшифровать сохранённые API-ключи, они очищены. Введите API-ключ заново.</string>
     <string name="ai_answer_language_title">Язык ответов ИИ</string>
     <string name="ai_answer_language_hint">Язык для пояснений и пользовательских сценариев. Для перевода предложения используется язык из настроек перевода.</string>
@@ -1219,8 +1219,7 @@
     <string name="ai_scenario_new_title">Новый сценарий</string>
     <string name="ai_scenario_copy_title">%1$s (копия)</string>
     <string name="ai_scenario_title_label">Название</string>
-    <string name="ai_scenario_profile_label">Профиль подключения</string>
-    <string name="ai_target_default">Профиль по умолчанию</string>
+    <string name="ai_target_default">По умолчанию</string>
     <string name="ai_target_default_named">По умолчанию (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Перевод предложения всегда использует целевой язык из настроек перевода.</string>
     <string name="ai_open_translation_language">Открыть язык перевода</string>
@@ -1260,4 +1259,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 с (по умолчанию 15 с). При превышении используются стандартные сервисы.</string>
     <string name="translation_ai_open_settings_hint">Настройка профилей подключения и промпта перевода.</string>
     <string name="anki_ai_settings_hint">Настройка перевода через ИИ и промптов.</string>
+    <string name="ai_use_as_default">Использовать по умолчанию</string>
+    <string name="ai_external_apps_title">Внешние приложения и копирование</string>
+    <string name="ai_external_apps_hint">Открывайте промпты в установленном приложении или копируйте их без API-ключа.</string>
+    <string name="ai_external_app_add">Добавить приложение</string>
+    <string name="ai_external_app_picker_title">Выбор приложения</string>
+    <string name="ai_external_apps_search">Поиск приложений</string>
+    <string name="ai_external_apps_show_all">Показать все приложения</string>
+    <string name="ai_external_apps_show_all_hint">Приложения без приёма текста откроются с копированием промпта.</string>
+    <string name="ai_external_apps_empty">Подходящие приложения не найдены.</string>
+    <string name="ai_external_app_delete_title">Удалить приложение?</string>
+    <string name="ai_external_app_delete_text">Приложение %1$s будет удалено из списка. Привязанные к нему сценарии вернутся к цели по умолчанию.</string>
+    <string name="ai_external_delivery_title">Способ передачи</string>
+    <string name="ai_external_delivery_auto">Авто</string>
+    <string name="ai_external_delivery_auto_hint">Сначала «Обработка текста», затем «Поделиться», иначе скопировать и открыть.</string>
+    <string name="ai_external_delivery_process_text">Обработка текста</string>
+    <string name="ai_external_delivery_process_text_hint">Передать через действие выделенного текста Android.</string>
+    <string name="ai_external_delivery_send">Поделиться</string>
+    <string name="ai_external_delivery_send_hint">Передать через стандартное «Поделиться текстом» Android.</string>
+    <string name="ai_external_delivery_copy_open">Скопировать и открыть</string>
+    <string name="ai_external_delivery_copy_open_hint">Скопировать промпт в буфер обмена и открыть приложение.</string>
+    <string name="ai_target_share_sheet">Системное «Поделиться»</string>
+    <string name="ai_target_share_sheet_hint">Выбирать приложение каждый раз через меню Android.</string>
+    <string name="ai_target_copy_prompt">Копировать промпт</string>
+    <string name="ai_target_copy_prompt_hint">Скопировать готовый промпт для вставки куда угодно.</string>
+    <string name="ai_scenario_target_label">Куда отправлять</string>
+    <string name="ai_scenario_translate_external_hint">Внешние цели отображаются в меню ИИ попапа и не используются для автоперевода и Anki.</string>
+    <string name="ai_preview_external_label">Текст, отправляемый в приложение / буфер</string>
+    <string name="tips_popup_ai_title">Действия ИИ</string>
+    <string name="tips_popup_ai_body">Нажмите на кнопку со звёздочкой в попапе, чтобы запустить сценарий для слова или предложения через API, внешнее приложение или копирование. Удерживайте любой пункт в меню, чтобы сразу скопировать готовый промпт без вызова API.</string>
+    <string name="tips_popup_ocr_badges_title">Значки источника распознавания</string>
+    <string name="tips_popup_ocr_badges_body">Небольшой значок в шапке попапа показывает, как был считан текст. Нажмите на него, чтобы увидеть точный источник.</string>
+    <string name="tips_engine_device_short">Распознано на устройстве</string>
+    <string name="tips_engine_cloud_short">Распознано в облаке</string>
+    <string name="tips_engine_app_text_short">Считано из текста приложения</string>
+    <string name="tips_engine_device_detail">На устройстве: распознано офлайн локальной моделью; скриншот никуда не отправляется.</string>
+    <string name="tips_engine_draft_detail">Черновик с устройства: быстрый офлайн-результат, пока облачное распознавание уточняет текст; Anki, перевод и ИИ ждут завершения.</string>
+    <string name="tips_engine_cloud_detail">Облако: облачное распознавание; выше точность на сложных шрифтах, использует сеть.</string>
+    <string name="tips_engine_app_text_detail">Текст приложения: считано напрямую из интерфейса без скриншота и OCR; мгновенно и без ошибок, если приложение отдаёт текст.</string>
 </resources>

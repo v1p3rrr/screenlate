@@ -1126,11 +1126,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">연결 프로필, 답변 언어 및 프롬프트 시나리오.</string>
+    <string name="settings_ai_summary">API 프로필, 외부 앱, 답변 언어 및 프롬프트.</string>
     <string name="reset_ai_text">AI 연결 프로필, 저장된 API 키, 답변 언어 및 프롬프트 시나리오가 기본값으로 재설정됩니다.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">연결 프로필, 답변 언어 및 프롬프트 시나리오. API 키는 포함되지 않습니다.</string>
-    <string name="ai_offline_notice">오프라인 모드가 켜져 있습니다. AI 요청이 차단됩니다.</string>
+    <string name="ai_offline_notice">오프라인 모드가 켜져 있습니다. API 요청은 차단되지만 프롬프트 복사와 외부 앱 연동은 작동합니다.</string>
     <string name="ai_keystore_corrupted">저장된 API 키를 복호화할 수 없어 지워졌습니다. API 키를 다시 입력해 주세요.</string>
     <string name="ai_answer_language_title">AI 답변 언어</string>
     <string name="ai_answer_language_hint">설명 및 사용자 시나리오에 사용하는 언어입니다. 문장 번역은 번역 설정을 따릅니다.</string>
@@ -1179,8 +1179,7 @@
     <string name="ai_scenario_new_title">새 시나리오</string>
     <string name="ai_scenario_copy_title">%1$s (복사본)</string>
     <string name="ai_scenario_title_label">제목</string>
-    <string name="ai_scenario_profile_label">연결 프로필</string>
-    <string name="ai_target_default">기본 프로필</string>
+    <string name="ai_target_default">기본값</string>
     <string name="ai_target_default_named">기본 (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">문장 번역은 항상 번역 설정에 지정된 대상 언어를 사용합니다.</string>
     <string name="ai_open_translation_language">번역 언어 열기</string>
@@ -1220,4 +1219,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60초 (기본 15초). 초과 시 표준 서비스를 사용합니다.</string>
     <string name="translation_ai_open_settings_hint">연결 프로필과 번역 프롬프트를 구성합니다.</string>
     <string name="anki_ai_settings_hint">AI 번역 및 프롬프트를 구성합니다.</string>
+    <string name="ai_use_as_default">기본값으로 사용</string>
+    <string name="ai_external_apps_title">외부 앱 및 프롬프트 복사</string>
+    <string name="ai_external_apps_hint">API 키 없이 설치된 앱에서 프롬프트를 열거나 복사합니다.</string>
+    <string name="ai_external_app_add">앱 추가</string>
+    <string name="ai_external_app_picker_title">앱 선택</string>
+    <string name="ai_external_apps_search">앱 검색</string>
+    <string name="ai_external_apps_show_all">모든 앱 표시</string>
+    <string name="ai_external_apps_show_all_hint">텍스트 공유가 없는 앱은 복사 후 열기를 사용합니다.</string>
+    <string name="ai_external_apps_empty">일치하는 앱이 없습니다.</string>
+    <string name="ai_external_app_delete_title">앱을 제거할까요?</string>
+    <string name="ai_external_app_delete_text">%1$s 앱이 제거됩니다. 연결된 시나리오는 기본 대상으로 돌아갑니다.</string>
+    <string name="ai_external_delivery_title">전달 방식</string>
+    <string name="ai_external_delivery_auto">자동</string>
+    <string name="ai_external_delivery_auto_hint">텍스트 처리, 공유, 복사 후 열기 순으로 시도합니다.</string>
+    <string name="ai_external_delivery_process_text">텍스트 처리</string>
+    <string name="ai_external_delivery_process_text_hint">Android 텍스트 선택 동작으로 보냅니다.</string>
+    <string name="ai_external_delivery_send">공유</string>
+    <string name="ai_external_delivery_send_hint">Android 텍스트 공유로 보냅니다.</string>
+    <string name="ai_external_delivery_copy_open">복사 후 열기</string>
+    <string name="ai_external_delivery_copy_open_hint">프롬프트를 클립보드에 복사하고 앱을 엽니다.</string>
+    <string name="ai_target_share_sheet">시스템 공유 시트</string>
+    <string name="ai_target_share_sheet_hint">매번 Android 공유 메뉴에서 앱을 선택합니다.</string>
+    <string name="ai_target_copy_prompt">프롬프트 복사</string>
+    <string name="ai_target_copy_prompt_hint">생성된 프롬프트를 복사해 어디에나 붙여넣습니다.</string>
+    <string name="ai_scenario_target_label">대상</string>
+    <string name="ai_scenario_translate_external_hint">외부 대상은 팝업 AI 메뉴에 표시되며 자동 번역이나 Anki에는 사용되지 않습니다.</string>
+    <string name="ai_preview_external_label">앱 / 클립보드로 보내는 프롬프트</string>
+    <string name="tips_popup_ai_title">AI 작업</string>
+    <string name="tips_popup_ai_body">팝업의 반짝이 버튼을 눌러 API, 설치된 앱 또는 복사로 단어·문장 프롬프트를 실행하세요. 메뉴에서 시나리오를 길게 누르면 API 호출 없이 완성된 프롬프트를 바로 복사합니다.</string>
+    <string name="tips_popup_ocr_badges_title">인식 출처 아이콘</string>
+    <string name="tips_popup_ocr_badges_body">팝업 상단의 작은 아이콘은 텍스트를 읽은 방식을 보여줍니다. 탭하면 정확한 출처가 표시됩니다.</string>
+    <string name="tips_engine_device_short">기기에서 인식됨</string>
+    <string name="tips_engine_cloud_short">클라우드에서 인식됨</string>
+    <string name="tips_engine_app_text_short">앱 텍스트에서 읽음</string>
+    <string name="tips_engine_device_detail">기기 내: 휴대폰에서 오프라인으로 인식하며 네트워크로 전송되지 않습니다.</string>
+    <string name="tips_engine_draft_detail">기기 임시 결과: 클라우드 인식이 텍스트를 다듬는 동안 오프라인 결과를 먼저 표시합니다. Anki, 번역, AI는 완료될 때까지 대기합니다.</string>
+    <string name="tips_engine_cloud_detail">클라우드: 클라우드 인식을 사용합니다. 장식 글꼴에서 정확도가 높으며 네트워크를 사용합니다.</string>
+    <string name="tips_engine_app_text_detail">앱 텍스트: 스크린샷이나 OCR 없이 앱에서 직접 읽습니다. 지원되는 앱에서는 즉시 정확하게 인식합니다.</string>
 </resources>

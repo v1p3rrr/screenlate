@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">המודל החזיר תשובה ריקה.</string>
     <string name="overlay_ai_error_malformed">פורמט תגובה בלתי צפוי מהשרת.</string>
     <string name="overlay_ai_error_cancelled">הבקשה בוטלה.</string>
+    <string name="overlay_ai_prompt_copied">ההנחיה הועתקה</string>
+    <string name="overlay_ai_prompt_copied_opening">ההנחיה הועתקה; פותח אפליקציה…</string>
+    <string name="overlay_ai_app_unavailable">האפליקציה שנבחרה אינה זמינה.</string>
+    <string name="overlay_ai_share_title">שליחת הנחיית AI</string>
 </resources>

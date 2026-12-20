@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Mô hình trả về câu trả lời trống.</string>
     <string name="overlay_ai_error_malformed">Định dạng phản hồi không mong đợi từ điểm cuối AI.</string>
     <string name="overlay_ai_error_cancelled">Đã hủy yêu cầu.</string>
+    <string name="overlay_ai_prompt_copied">Đã sao chép lời nhắc</string>
+    <string name="overlay_ai_prompt_copied_opening">Đã sao chép lời nhắc; đang mở ứng dụng…</string>
+    <string name="overlay_ai_app_unavailable">Ứng dụng đã chọn không khả dụng.</string>
+    <string name="overlay_ai_share_title">Gửi lời nhắc AI</string>
 </resources>

@@ -1152,11 +1152,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">IA</string>
-    <string name="settings_ai_summary">Profili di connessione, lingua delle risposte e scenari dei prompt.</string>
+    <string name="settings_ai_summary">Profili API, app esterne, lingua delle risposte e prompt.</string>
     <string name="reset_ai_text">I profili di connessione IA, le chiavi API salvate, la lingua delle risposte e gli scenari dei prompt vengono ripristinati ai valori predefiniti.</string>
     <string name="backup_section_ai">IA</string>
     <string name="backup_section_ai_hint">Profili di connessione, lingua delle risposte e scenari dei prompt. Le chiavi API non sono incluse.</string>
-    <string name="ai_offline_notice">La modalità offline è attiva. Le richieste IA sono bloccate.</string>
+    <string name="ai_offline_notice">Modalità offline attiva. Le richieste API sono bloccate; copia prompt e app esterne funzionano ancora.</string>
     <string name="ai_keystore_corrupted">Impossibile decifrare le chiavi API salvate; sono state rimosse. Inserisci di nuovo la chiave API.</string>
     <string name="ai_answer_language_title">Lingua risposte IA</string>
     <string name="ai_answer_language_hint">Lingua usata per spiegazioni e scenari personalizzati. La traduzione delle frasi usa le impostazioni di Traduzione.</string>
@@ -1205,8 +1205,7 @@
     <string name="ai_scenario_new_title">Nuovo scenario</string>
     <string name="ai_scenario_copy_title">%1$s (copia)</string>
     <string name="ai_scenario_title_label">Titolo</string>
-    <string name="ai_scenario_profile_label">Profilo di connessione</string>
-    <string name="ai_target_default">Profilo predefinito</string>
+    <string name="ai_target_default">Predefinito</string>
     <string name="ai_target_default_named">Predefinito (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">La traduzione delle frasi usa sempre la lingua di destinazione delle impostazioni di Traduzione.</string>
     <string name="ai_open_translation_language">Apri lingua di traduzione</string>
@@ -1246,4 +1245,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 s (predefinito 15 s). Oltre il limite usa i servizi standard.</string>
     <string name="translation_ai_open_settings_hint">Configura profili di connessione e prompt di traduzione.</string>
     <string name="anki_ai_settings_hint">Configura traduzione IA e prompt.</string>
+    <string name="ai_use_as_default">Usa come predefinito</string>
+    <string name="ai_external_apps_title">App esterne e copia prompt</string>
+    <string name="ai_external_apps_hint">Apri i prompt in un\'app installata o copiali senza chiave API.</string>
+    <string name="ai_external_app_add">Aggiungi app</string>
+    <string name="ai_external_app_picker_title">Scegli app</string>
+    <string name="ai_external_apps_search">Cerca app</string>
+    <string name="ai_external_apps_show_all">Mostra tutte le app</string>
+    <string name="ai_external_apps_show_all_hint">Le app senza condivisione testo usano copia e apri.</string>
+    <string name="ai_external_apps_empty">Nessuna app corrispondente trovata.</string>
+    <string name="ai_external_app_delete_title">Rimuovere l\'app?</string>
+    <string name="ai_external_app_delete_text">%1$s verrà rimossa. Gli scenari associati torneranno alla destinazione predefinita.</string>
+    <string name="ai_external_delivery_title">Metodo di invio</string>
+    <string name="ai_external_delivery_auto">Automatico</string>
+    <string name="ai_external_delivery_auto_hint">Prova Elabora testo, poi Condividi, infine copia e apri.</string>
+    <string name="ai_external_delivery_process_text">Elabora testo</string>
+    <string name="ai_external_delivery_process_text_hint">Invia tramite l\'azione di selezione testo di Android.</string>
+    <string name="ai_external_delivery_send">Condividi</string>
+    <string name="ai_external_delivery_send_hint">Invia tramite la condivisione testo di Android.</string>
+    <string name="ai_external_delivery_copy_open">Copia e apri</string>
+    <string name="ai_external_delivery_copy_open_hint">Copia il prompt negli appunti e apre l\'app.</string>
+    <string name="ai_target_share_sheet">Condivisione di sistema</string>
+    <string name="ai_target_share_sheet_hint">Scegli un\'app ogni volta con la condivisione Android.</string>
+    <string name="ai_target_copy_prompt">Copia prompt</string>
+    <string name="ai_target_copy_prompt_hint">Copia il prompt pronto per incollarlo ovunque.</string>
+    <string name="ai_scenario_target_label">Destinazione</string>
+    <string name="ai_scenario_translate_external_hint">Le destinazioni esterne appaiono nel menu IA del popup e non vengono usate per la traduzione automatica o Anki.</string>
+    <string name="ai_preview_external_label">Prompt inviato all\'app / agli appunti</string>
+    <string name="tips_popup_ai_title">Azioni IA</string>
+    <string name="tips_popup_ai_body">Tocca il pulsante stella nel popup per eseguire prompt su parole o frasi tramite API, un\'app installata o copia. Tieni premuto qualsiasi scenario nel menu per copiare subito il prompt senza chiamare l\'API.</string>
+    <string name="tips_popup_ocr_badges_title">Icone della fonte di riconoscimento</string>
+    <string name="tips_popup_ocr_badges_body">L\'icona compatta nell\'intestazione del popup mostra come è stato letto il testo. Toccala per vedere la fonte esatta.</string>
+    <string name="tips_engine_device_short">Riconosciuto sul dispositivo</string>
+    <string name="tips_engine_cloud_short">Riconosciuto nel cloud</string>
+    <string name="tips_engine_app_text_short">Letto dal testo dell\'app</string>
+    <string name="tips_engine_device_detail">Sul dispositivo: riconosciuto offline sul telefono; nulla viene inviato in rete.</string>
+    <string name="tips_engine_draft_detail">Bozza sul dispositivo: risultato offline rapido mentre il riconoscimento cloud rifinisce il testo; Anki, traduzione e IA attendono il completamento.</string>
+    <string name="tips_engine_cloud_detail">Cloud: riconosciuto nel cloud; maggiore precisione sui font stilizzati, usa la rete.</string>
+    <string name="tips_engine_app_text_detail">Testo dell\'app: letto direttamente dall\'app senza screenshot né OCR; istantaneo ed esatto quando supportato.</string>
 </resources>

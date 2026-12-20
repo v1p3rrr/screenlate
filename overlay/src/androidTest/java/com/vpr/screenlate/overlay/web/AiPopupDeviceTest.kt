@@ -72,6 +72,9 @@ class AiPopupDeviceTest {
         override fun onAiCancel(requestId: Int) {
             events += "aiCancel:$requestId"
         }
+        override fun onAiCopyPrompt(scenarioId: String) {
+            events += "aiCopy:$scenarioId"
+        }
     }
 
     @Before
@@ -316,6 +319,81 @@ class AiPopupDeviceTest {
             scope.cancel()
             root.deleteRecursively()
         }
+    }
+
+    @Test
+    fun ai15_ai16_externalAppMenuIconHandoffCopyOnHoldOcrBadgeAndNoteWaitLock() = onMain {
+        val pngDataUri =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        val draftJson = PageState.build(
+            context = context,
+            theme = PageTheme.DARK,
+            text = "食べる",
+            matched = 3,
+            results = sampleResults(),
+            message = null,
+            sentence = "毎日りんごを食べる。",
+            language = Language.JAPANESE,
+            engine = "On-device draft",
+            engineKind = "draft",
+            pending = true,
+            noteWait = true,
+        )
+        page.render(draftJson)
+        awaitValue("document.getElementById('content').children.length > 0", "true")
+
+        // AI16: compact OCR engine badge renders dashed draft chip and localized tooltip on tap
+        assertThat(evaluate("document.getElementById('engine').dataset.engineKind")).isEqualTo("\"draft\"")
+        assertThat(evaluate("document.getElementById('engine').querySelector('svg') !== null")).isEqualTo("true")
+        evaluate("document.getElementById('engine').click()")
+        awaitValue("Boolean(document.querySelector('.popup-icon-hint'))", "true")
+        assertThat(evaluate("document.querySelector('.popup-icon-hint').textContent")).isEqualTo("\"On-device draft\"")
+
+        // AI16: noteWait disables #ai-action while refinement is in progress
+        page.setAiScenarios(
+            listOf(
+                LookupPage.AiMenuItem("s_app", "Sentence breakdown", "app", "Assistant", pngDataUri),
+                LookupPage.AiMenuItem("s_copy", "Copy scenario", "copy"),
+            ),
+        )
+        awaitValue("document.getElementById('ai-action').hidden", "false")
+        assertThat(evaluate("document.getElementById('ai-action').getAttribute('aria-disabled')")).isEqualTo("\"true\"")
+        evaluate("document.getElementById('ai-action').click()")
+        assertThat(evaluate("document.querySelector('.menu.ai-menu') === null")).isEqualTo("true")
+
+        // Once refinement completes, AI menu opens with real app PNG icon and dispatches handoff without opening panel
+        val finalJson = PageState.build(
+            context = context,
+            theme = PageTheme.DARK,
+            text = "食べる",
+            matched = 3,
+            results = sampleResults(),
+            message = null,
+            sentence = "毎日りんごを食べる。",
+            language = Language.JAPANESE,
+            engine = "Recognized with Lens",
+            engineKind = "lens",
+            pending = false,
+            noteWait = false,
+        )
+        page.update(finalJson)
+        awaitValue("document.getElementById('engine').dataset.engineKind", "\"lens\"")
+        assertThat(evaluate("document.getElementById('ai-action').getAttribute('aria-disabled')")).isEqualTo("\"false\"")
+
+        evaluate("document.getElementById('ai-action').click()")
+        awaitValue("Boolean(document.querySelector('.menu.ai-menu'))", "true")
+        assertThat(evaluate("document.querySelector('.ai-menu .ai-menu-app-icon').getAttribute('src')"))
+            .isEqualTo("\"$pngDataUri\"")
+        assertThat(evaluate("document.querySelector('.ai-menu .menu-detail').textContent"))
+            .isEqualTo("\"Assistant\"")
+
+        val runsBefore = events.count { it.startsWith("aiRun:") }
+        evaluate("document.querySelector('.ai-menu .menu-item[data-scenario-id=\"s_app\"]').click()")
+        withTimeout(TIMEOUT_MS) {
+            while (events.count { it.startsWith("aiRun:") } <= runsBefore) delay(POLL_MS)
+        }
+        assertThat(events.last { it.startsWith("aiRun:") }).endsWith(":s_app:false")
+        assertThat(evaluate("document.getElementById('ai-panel').hidden")).isEqualTo("true")
     }
 
     private class LoopbackAiServer {

@@ -1126,11 +1126,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">連線設定檔、回答語言與提示詞情境。</string>
+    <string name="settings_ai_summary">API 設定檔、外部應用程式、回覆語言與提示詞。</string>
     <string name="reset_ai_text">AI 連線設定檔、已儲存的 API 金鑰、回答語言與提示詞情境將重設為預設值。</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">連線設定檔、回答語言與提示詞情境。不包含 API 金鑰。</string>
-    <string name="ai_offline_notice">離線模式已開啟。AI 請求已遭封鎖。</string>
+    <string name="ai_offline_notice">離線模式已開啟。已封鎖 API 請求，複製提示詞與外部應用程式仍可使用。</string>
     <string name="ai_keystore_corrupted">無法解密已儲存的 API 金鑰，已將其清除。請重新輸入 API 金鑰。</string>
     <string name="ai_answer_language_title">AI 回答語言</string>
     <string name="ai_answer_language_hint">用於說明與自訂情境的語言。句子翻譯使用翻譯設定中的目標語言。</string>
@@ -1179,8 +1179,7 @@
     <string name="ai_scenario_new_title">新情境</string>
     <string name="ai_scenario_copy_title">%1$s（複本）</string>
     <string name="ai_scenario_title_label">標題</string>
-    <string name="ai_scenario_profile_label">連線設定檔</string>
-    <string name="ai_target_default">預設設定檔</string>
+    <string name="ai_target_default">預設</string>
     <string name="ai_target_default_named">預設（%1$s）</string>
     <string name="ai_scenario_translate_language_hint">句子翻譯始終使用翻譯設定中的目標語言。</string>
     <string name="ai_open_translation_language">開啟翻譯語言設定</string>
@@ -1220,4 +1219,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 秒（預設 15 秒）。逾時後改用標準服務。</string>
     <string name="translation_ai_open_settings_hint">設定連線設定檔與翻譯提示詞。</string>
     <string name="anki_ai_settings_hint">設定 AI 翻譯與提示詞。</string>
+    <string name="ai_use_as_default">設為預設</string>
+    <string name="ai_external_apps_title">外部應用程式與複製提示詞</string>
+    <string name="ai_external_apps_hint">在已安裝的應用程式中開啟提示詞，或無需 API 金鑰直接複製。</string>
+    <string name="ai_external_app_add">新增應用程式</string>
+    <string name="ai_external_app_picker_title">選擇應用程式</string>
+    <string name="ai_external_apps_search">搜尋應用程式</string>
+    <string name="ai_external_apps_show_all">顯示全部應用程式</string>
+    <string name="ai_external_apps_show_all_hint">不支援文字分享的應用程式會使用複製並開啟。</string>
+    <string name="ai_external_apps_empty">找不到相符的應用程式。</string>
+    <string name="ai_external_app_delete_title">移除應用程式？</string>
+    <string name="ai_external_app_delete_text">將移除 %1$s。綁定至該應用的情境將回復為預設目標。</string>
+    <string name="ai_external_delivery_title">傳遞方式</string>
+    <string name="ai_external_delivery_auto">自動</string>
+    <string name="ai_external_delivery_auto_hint">依序嘗試文字處理、分享，最後複製並開啟。</string>
+    <string name="ai_external_delivery_process_text">文字處理</string>
+    <string name="ai_external_delivery_process_text_hint">透過 Android 選取文字動作傳送。</string>
+    <string name="ai_external_delivery_send">分享</string>
+    <string name="ai_external_delivery_send_hint">透過 Android 文字分享傳送。</string>
+    <string name="ai_external_delivery_copy_open">複製並開啟</string>
+    <string name="ai_external_delivery_copy_open_hint">將提示詞複製到剪貼簿並開啟應用程式。</string>
+    <string name="ai_target_share_sheet">系統分享選單</string>
+    <string name="ai_target_share_sheet_hint">每次透過 Android 分享選單選擇應用程式。</string>
+    <string name="ai_target_copy_prompt">複製提示詞</string>
+    <string name="ai_target_copy_prompt_hint">複製產生的提示詞以貼上到任意位置。</string>
+    <string name="ai_scenario_target_label">目標</string>
+    <string name="ai_scenario_translate_external_hint">外部目標會顯示在彈窗 AI 選單中，不會用於自動翻譯或 Anki。</string>
+    <string name="ai_preview_external_label">傳送到應用程式 / 剪貼簿的提示詞</string>
+    <string name="tips_popup_ai_title">AI 操作</string>
+    <string name="tips_popup_ai_body">點擊彈窗中的星形按鈕，即可透過 API、外部應用程式或複製提示詞執行詞彙或句子情境。長按選單中的任一情境可直接複製產生的提示詞，不呼叫 API。</string>
+    <string name="tips_popup_ocr_badges_title">辨識來源圖示</string>
+    <string name="tips_popup_ocr_badges_body">彈窗頂部的小圖示顯示文字的讀取方式。點擊可查看確切來源。</string>
+    <string name="tips_engine_device_short">裝置端辨識</string>
+    <string name="tips_engine_cloud_short">雲端辨識</string>
+    <string name="tips_engine_app_text_short">從應用程式文字讀取</string>
+    <string name="tips_engine_device_detail">裝置端：在手機上離線辨識，不會透過網路傳送任何內容。</string>
+    <string name="tips_engine_draft_detail">裝置端草稿：雲端辨識精修文字期間先顯示離線結果；Anki、翻譯與 AI 會等待精修完成。</string>
+    <string name="tips_engine_cloud_detail">雲端：透過雲端辨識；對藝術字體準確度較高，需要網路。</string>
+    <string name="tips_engine_app_text_detail">應用程式文字：直接從應用程式讀取，無需截圖或 OCR；支援時即時且精準。</string>
 </resources>

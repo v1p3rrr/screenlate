@@ -1153,11 +1153,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">בינה מלאכותית</string>
-    <string name="settings_ai_summary">פרופילי חיבור, שפת תשובה ותרחישי הנחיות.</string>
+    <string name="settings_ai_summary">פרופילי API, אפליקציות חיצוניות, שפת תשובה והנחיות.</string>
     <string name="reset_ai_text">פרופילי חיבור, מפתחות API שמורים, שפת תשובה ותרחישי הנחיות יאופסו לברירת המחדל.</string>
     <string name="backup_section_ai">בינה מלאכותית</string>
     <string name="backup_section_ai_hint">פרופילי חיבור, שפת תשובה ותרחישי הנחיות. מפתחות API אינם כלולים.</string>
-    <string name="ai_offline_notice">מצב לא מקוון פעיל. בקשות בינה מלאכותית חסומות.</string>
+    <string name="ai_offline_notice">מצב לא מקוון פועל. בקשות API חסומות; העתקת הנחיה ואפליקציות חיצוניות עדיין פועלות.</string>
     <string name="ai_keystore_corrupted">לא ניתן לפענח מפתחות API שמורים והם נוקו. יש להזין את מפתח ה-API מחדש.</string>
     <string name="ai_answer_language_title">שפת תשובת בינה מלאכותית</string>
     <string name="ai_answer_language_hint">שפה להסברים ולתרחישים מותאמים. תרגום משפטים משתמש בהגדרות התרגום.</string>
@@ -1206,8 +1206,7 @@
     <string name="ai_scenario_new_title">תרחיש חדש</string>
     <string name="ai_scenario_copy_title">%1$s (עותק)</string>
     <string name="ai_scenario_title_label">כותרת</string>
-    <string name="ai_scenario_profile_label">פרופיל חיבור</string>
-    <string name="ai_target_default">פרופיל ברירת מחדל</string>
+    <string name="ai_target_default">ברירת מחדל</string>
     <string name="ai_target_default_named">ברירת מחדל (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">תרגום משפטים משתמש תמיד בשפת היעד שבהגדרות התרגום.</string>
     <string name="ai_open_translation_language">פתיחת שפת התרגום</string>
@@ -1247,4 +1246,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 שניות (ברירת מחדל 15 שניות). בחריגה נעשה שימוש בשירותים הרגילים.</string>
     <string name="translation_ai_open_settings_hint">הגדרת פרופילי חיבור והנחיית תרגום.</string>
     <string name="anki_ai_settings_hint">הגדרת תרגום בינה מלאכותית והנחיות.</string>
+    <string name="ai_use_as_default">השתמש כברירת מחדל</string>
+    <string name="ai_external_apps_title">אפליקציות חיצוניות והעתקת הנחיה</string>
+    <string name="ai_external_apps_hint">פתח הנחיות באפליקציה מותקנת או העתק אותן ללא מפתח API.</string>
+    <string name="ai_external_app_add">הוסף אפליקציה</string>
+    <string name="ai_external_app_picker_title">בחר אפליקציה</string>
+    <string name="ai_external_apps_search">חפש אפליקציות</string>
+    <string name="ai_external_apps_show_all">הצג את כל האפליקציות</string>
+    <string name="ai_external_apps_show_all_hint">אפליקציות ללא שיתוף טקסט משתמשות בהעתקה ופתיחה.</string>
+    <string name="ai_external_apps_empty">לא נמצאו אפליקציות תואמות.</string>
+    <string name="ai_external_app_delete_title">להסיר אפליקציה?</string>
+    <string name="ai_external_app_delete_text">%1$s יוסר. תרחישים המשויכים אליו יחזרו ליעד ברירת המחדל.</string>
+    <string name="ai_external_delivery_title">שיטת העברה</string>
+    <string name="ai_external_delivery_auto">אוטומטי</string>
+    <string name="ai_external_delivery_auto_hint">נסה עיבוד טקסט, אחר כך שיתוף, ולבסוף העתקה ופתיחה.</string>
+    <string name="ai_external_delivery_process_text">עיבוד טקסט</string>
+    <string name="ai_external_delivery_process_text_hint">שלח דרך פעולת בחירת הטקסט של Android.</string>
+    <string name="ai_external_delivery_send">שיתוף</string>
+    <string name="ai_external_delivery_send_hint">שלח דרך שיתוף הטקסט של Android.</string>
+    <string name="ai_external_delivery_copy_open">העתקה ופתיחה</string>
+    <string name="ai_external_delivery_copy_open_hint">העתק את ההנחיה ללוח ופתח את האפליקציה.</string>
+    <string name="ai_target_share_sheet">תפריט השיתוף של המערכת</string>
+    <string name="ai_target_share_sheet_hint">בחר אפליקציה בכל פעם דרך השיתוף של Android.</string>
+    <string name="ai_target_copy_prompt">העתק הנחיה</string>
+    <string name="ai_target_copy_prompt_hint">העתק את ההנחיה המוכנה להדבקה בכל מקום.</string>
+    <string name="ai_scenario_target_label">יעד</string>
+    <string name="ai_scenario_translate_external_hint">יעדים חיצוניים מופיעים בתפריט ה-AI בחלונית ואינם משמשים לתרגום אוטומטי או ל-Anki.</string>
+    <string name="ai_preview_external_label">הנחיה הנשלחת לאפליקציה / ללוח</string>
+    <string name="tips_popup_ai_title">פעולות AI</string>
+    <string name="tips_popup_ai_body">הקש על כפתור הניצוץ בחלונית כדי להריץ הנחיות למילה או משפט דרך API, אפליקציה מותקנת או העתקה. לחיצה ארוכה על כל תרחיש בתפריט תעתיק את ההנחיה המוכנה ישירות ללא קריאת API.</string>
+    <string name="tips_popup_ocr_badges_title">סמלי מקור הזיהוי</string>
+    <string name="tips_popup_ocr_badges_body">הסמל הקטן בכותרת החלונית מראה כיצד הטקסט נקרא. הקש עליו כדי לראות את המקור המדויק.</string>
+    <string name="tips_engine_device_short">זוהה במכשיר</string>
+    <string name="tips_engine_cloud_short">זוהה בענן</string>
+    <string name="tips_engine_app_text_short">נקרא מטקסט האפליקציה</string>
+    <string name="tips_engine_device_detail">במכשיר: זוהה במצב לא מקוון בטלפון; דבר לא נשלח ברשת.</string>
+    <string name="tips_engine_draft_detail">טיוטה במכשיר: תוצאה מהירה לא מקוונת בזמן שזיהוי הענן משפר את הטקסט; Anki, תרגום ו-AI ממתינים לסיום.</string>
+    <string name="tips_engine_cloud_detail">ענן: זוהה בענן; דיוק גבוה יותר בגופנים מעוצבים, משתמש ברשת.</string>
+    <string name="tips_engine_app_text_detail">טקסט אפליקציה: נקרא ישירות מהאפליקציה ללא צילום מסך או OCR; מיידי ומדויק כשהאפליקציה תומכת בכך.</string>
 </resources>

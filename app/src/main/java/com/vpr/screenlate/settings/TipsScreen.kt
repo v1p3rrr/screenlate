@@ -3,17 +3,23 @@ package com.vpr.screenlate.settings
 import android.os.Build
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -27,6 +33,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -34,6 +44,7 @@ import com.vpr.screenlate.R
 import com.vpr.screenlate.anki.AnkiHelpButton
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
+import com.vpr.screenlate.ui.theme.LocalEInk
 import com.vpr.screenlate.yomitan.YomitanHelpButton
 import com.vpr.screenlate.overlay.R as OverlayR
 
@@ -44,6 +55,7 @@ enum class TipTarget(@param:StringRes val labelRes: Int) {
     BUBBLE(R.string.bubble_title),
     POPUP(R.string.popup_settings_title),
     TRANSLATION(R.string.translation_title),
+    AI(R.string.ai_title),
     RECOGNITION(R.string.recognition_title),
     BACKGROUND(R.string.background_title),
     ANKI(R.string.anki_title),
@@ -63,6 +75,7 @@ data class TipItem(
     val visual: TipVisual,
     val target: TipTarget? = null,
     val hasAnkiHelp: Boolean = false,
+    val hasEngineLegend: Boolean = false,
 )
 
 data class TipSection(
@@ -123,6 +136,19 @@ object TipsCatalog {
                     titleRes = R.string.tips_popup_translate_hold_title,
                     bodyRes = R.string.tips_popup_translate_hold_body,
                     visual = TipVisual.Badge(TipBadge.TRANSLATE_HOLD),
+                ),
+                TipItem(
+                    titleRes = R.string.tips_popup_ai_title,
+                    bodyRes = R.string.tips_popup_ai_body,
+                    visual = TipVisual.Icon(R.drawable.ic_ai),
+                    target = TipTarget.AI,
+                ),
+                TipItem(
+                    titleRes = R.string.tips_popup_ocr_badges_title,
+                    bodyRes = R.string.tips_popup_ocr_badges_body,
+                    visual = TipVisual.Icon(R.drawable.ic_engine_device),
+                    target = TipTarget.RECOGNITION,
+                    hasEngineLegend = true,
                 ),
                 TipItem(
                     titleRes = R.string.tips_popup_collapse_title,
@@ -248,6 +274,7 @@ fun TipsScreen(
     onOpenPopup: () -> Unit,
     onOpenTranslation: () -> Unit,
     onOpenRecognition: () -> Unit,
+    onOpenAi: () -> Unit = {},
     onOpenBackground: () -> Unit = {},
     onOpenAnki: () -> Unit = {},
     onOpenAudio: () -> Unit = {},
@@ -275,6 +302,7 @@ fun TipsScreen(
                                     TipTarget.BUBBLE -> onOpenBubble()
                                     TipTarget.POPUP -> onOpenPopup()
                                     TipTarget.TRANSLATION -> onOpenTranslation()
+                                    TipTarget.AI -> onOpenAi()
                                     TipTarget.RECOGNITION -> onOpenRecognition()
                                     TipTarget.BACKGROUND -> onOpenBackground()
                                     TipTarget.ANKI -> onOpenAnki()
@@ -325,6 +353,7 @@ private fun TipRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             if (item.hasAnkiHelp) PopupIconGuide()
+            if (item.hasEngineLegend) EngineBadgeLegend()
             item.target?.let { target ->
                 TextButton(
                     onClick = { onNavigate(target) },
@@ -359,12 +388,86 @@ private fun PopupIconGuide() {
         PopupIconLine(R.drawable.ic_add, OverlayR.string.overlay_add_note_action)
         PopupIconLine(R.drawable.ic_volume_up, OverlayR.string.overlay_play_audio)
         PopupIconLine(R.drawable.ic_translate, R.string.tips_more_translation_title)
+        PopupIconLine(R.drawable.ic_ai, R.string.tips_popup_ai_title)
+        PopupIconLine(R.drawable.ic_engine_device, R.string.tips_engine_device_short)
+        PopupIconLine(R.drawable.ic_engine_cloud, R.string.tips_engine_cloud_short)
+        PopupIconLine(R.drawable.ic_engine_app_text, R.string.tips_engine_app_text_short)
         PopupIconLine(R.drawable.ic_arrow_back, R.string.action_back)
         PopupIconLine(R.drawable.ic_close, OverlayR.string.overlay_close)
         PopupIconLine(R.drawable.ic_warning, OverlayR.string.overlay_ocr_error_title)
         PopupIconLine(R.drawable.ic_popup_copy, OverlayR.string.overlay_copy_sentence)
         PopupIconLine(R.drawable.ic_popup_copy, OverlayR.string.overlay_copy_definition)
         PopupIconLine(R.drawable.ic_search, R.string.tips_more_external_title)
+    }
+}
+
+@Composable
+private fun EngineBadgeLegend() {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier.padding(top = 4.dp),
+    ) {
+        EngineBadgeLegendLine(R.drawable.ic_engine_device, dashed = false, label = R.string.tips_engine_device_detail)
+        EngineBadgeLegendLine(R.drawable.ic_engine_device, dashed = true, label = R.string.tips_engine_draft_detail)
+        EngineBadgeLegendLine(R.drawable.ic_engine_cloud, dashed = false, label = R.string.tips_engine_cloud_detail)
+        EngineBadgeLegendLine(R.drawable.ic_engine_app_text, dashed = false, label = R.string.tips_engine_app_text_detail)
+    }
+}
+
+@Composable
+private fun EngineBadgeLegendLine(
+    @DrawableRes icon: Int,
+    dashed: Boolean,
+    @StringRes label: Int,
+) {
+    val eInk = LocalEInk.current
+    val borderColor = if (eInk) Color.Black else MaterialTheme.colorScheme.outline
+    val bgColor = if (eInk) Color.White else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+    val iconTint = if (eInk) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
+    Row(
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .width(26.dp)
+                .height(20.dp)
+                .background(bgColor, RoundedCornerShape(5.dp))
+                .then(
+                    if (dashed) {
+                        Modifier
+                    } else {
+                        Modifier.border(1.dp, borderColor, RoundedCornerShape(5.dp))
+                    },
+                ),
+        ) {
+            if (dashed) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawRoundRect(
+                        color = borderColor,
+                        cornerRadius = CornerRadius(5.dp.toPx(), 5.dp.toPx()),
+                        style = Stroke(
+                            width = 1.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(floatArrayOf(5f, 3.5f)),
+                        ),
+                    )
+                }
+            }
+            Icon(
+                painterResource(icon),
+                contentDescription = null,
+                tint = iconTint,
+                modifier = Modifier.size(14.dp),
+            )
+        }
+        Text(
+            stringResource(label),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
+        )
     }
 }
 

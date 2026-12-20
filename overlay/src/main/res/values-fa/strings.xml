@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">مدل پاسخ خالی برگرداند.</string>
     <string name="overlay_ai_error_malformed">قالب پاسخ غیرمنتظره از نقطه پایانی هوش مصنوعی.</string>
     <string name="overlay_ai_error_cancelled">درخواست لغو شد.</string>
+    <string name="overlay_ai_prompt_copied">پرامپت کپی شد</string>
+    <string name="overlay_ai_prompt_copied_opening">پرامپت کپی شد؛ در حال باز کردن برنامه…</string>
+    <string name="overlay_ai_app_unavailable">برنامه انتخاب‌شده در دسترس نیست.</string>
+    <string name="overlay_ai_share_title">ارسال پرامپت هوش مصنوعی</string>
 </resources>

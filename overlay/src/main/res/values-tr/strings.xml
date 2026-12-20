@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Model boş yanıt döndürdü.</string>
     <string name="overlay_ai_error_malformed">Yapay zekâ uç noktasından beklenmeyen yanıt biçimi.</string>
     <string name="overlay_ai_error_cancelled">İstek iptal edildi.</string>
+    <string name="overlay_ai_prompt_copied">İstem kopyalandı</string>
+    <string name="overlay_ai_prompt_copied_opening">İstem kopyalandı; uygulama açılıyor…</string>
+    <string name="overlay_ai_app_unavailable">Seçilen uygulama kullanılamıyor.</string>
+    <string name="overlay_ai_share_title">Yapay zeka istemi gönder</string>
 </resources>

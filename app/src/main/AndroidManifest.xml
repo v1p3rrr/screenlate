@@ -15,11 +15,19 @@
     <!-- The app installs and works without a camera; the Camera page then says there is none. -->
     <uses-feature android:name="android.hardware.camera.any" android:required="false" />
 
-    <!-- Lists launcher apps for "hide the bubble in these apps". -->
+    <!-- Lists launcher apps for "hide the bubble in these apps" and text targets for external AI prompt handoff. -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.SEND" />
+            <data android:mimeType="text/plain" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.PROCESS_TEXT" />
+            <data android:mimeType="text/plain" />
         </intent>
         <!-- Phone makers' startup and background settings, opened from Background work (StartupScreens). -->
         <package android:name="com.hihonor.systemmanager" />

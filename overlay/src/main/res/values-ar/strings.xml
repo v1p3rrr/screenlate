@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">أعاد النموذج رداً فارغاً.</string>
     <string name="overlay_ai_error_malformed">تنسيق استجابة غير متوقع من نقطة نهاية الذكاء الاصطناعي.</string>
     <string name="overlay_ai_error_cancelled">أُلغي الطلب.</string>
+    <string name="overlay_ai_prompt_copied">تم نسخ المطالبة</string>
+    <string name="overlay_ai_prompt_copied_opening">تم نسخ المطالبة؛ جارٍ فتح التطبيق…</string>
+    <string name="overlay_ai_app_unavailable">التطبيق المحدد غير متاح.</string>
+    <string name="overlay_ai_share_title">إرسال مطالبة الذكاء الاصطناعي</string>
 </resources>

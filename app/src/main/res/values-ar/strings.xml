@@ -1191,11 +1191,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">الذكاء الاصطناعي</string>
-    <string name="settings_ai_summary">ملفات الاتصال ولغة الإجابة وسيناريوهات الأوامر.</string>
+    <string name="settings_ai_summary">ملفات API والتطبيقات الخارجية ولغة الإجابة والمطالبات.</string>
     <string name="reset_ai_text">تُعاد ملفات اتصال الذكاء الاصطناعي ومفاتيح API المحفوظة ولغة الإجابة وسيناريوهات الأوامر إلى الإعدادات الافتراضية.</string>
     <string name="backup_section_ai">الذكاء الاصطناعي</string>
     <string name="backup_section_ai_hint">ملفات الاتصال ولغة الإجابة وسيناريوهات الأوامر. لا تُضمّن مفاتيح API.</string>
-    <string name="ai_offline_notice">وضع عدم الاتصال مفعّل. طلبات الذكاء الاصطناعي محظورة.</string>
+    <string name="ai_offline_notice">وضع عدم الاتصال مفعّل. طلبات API محظورة؛ نسخ المطالبة والتطبيقات الخارجية لا تزال تعمل.</string>
     <string name="ai_keystore_corrupted">تعذّر فك تشفير مفاتيح API المحفوظة فتم مسحها. أدخل مفتاح API مجدداً.</string>
     <string name="ai_answer_language_title">لغة إجابة الذكاء الاصطناعي</string>
     <string name="ai_answer_language_hint">اللغة المستخدمة للشروحات والسيناريوهات المخصصة. تستخدم ترجمة الجمل إعدادات الترجمة.</string>
@@ -1244,8 +1244,7 @@
     <string name="ai_scenario_new_title">سيناريو جديد</string>
     <string name="ai_scenario_copy_title">%1$s (نسخة)</string>
     <string name="ai_scenario_title_label">العنوان</string>
-    <string name="ai_scenario_profile_label">ملف الاتصال</string>
-    <string name="ai_target_default">الملف الافتراضي</string>
+    <string name="ai_target_default">الافتراضي</string>
     <string name="ai_target_default_named">الافتراضي (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">تستخدم ترجمة الجمل دائماً لغة الهدف المحددة في إعدادات الترجمة.</string>
     <string name="ai_open_translation_language">فتح لغة الترجمة</string>
@@ -1285,4 +1284,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 ثانية (الافتراضي 15 ث). تُستخدم الخدمات القياسية عند التجاوز.</string>
     <string name="translation_ai_open_settings_hint">إعداد ملفات الاتصال وأمر الترجمة.</string>
     <string name="anki_ai_settings_hint">إعداد ترجمة الذكاء الاصطناعي والأوامر.</string>
+    <string name="ai_use_as_default">استخدام كافتراضي</string>
+    <string name="ai_external_apps_title">التطبيقات الخارجية ونسخ المطالبة</string>
+    <string name="ai_external_apps_hint">افتح المطالبات في تطبيق مثبّت أو انسخها بدون مفتاح API.</string>
+    <string name="ai_external_app_add">إضافة تطبيق</string>
+    <string name="ai_external_app_picker_title">اختر تطبيقًا</string>
+    <string name="ai_external_apps_search">البحث في التطبيقات</string>
+    <string name="ai_external_apps_show_all">إظهار جميع التطبيقات</string>
+    <string name="ai_external_apps_show_all_hint">التطبيقات التي لا تدعم مشاركة النص تستخدم النسخ والفتح.</string>
+    <string name="ai_external_apps_empty">لم يتم العثور على تطبيقات مطابقة.</string>
+    <string name="ai_external_app_delete_title">إزالة التطبيق؟</string>
+    <string name="ai_external_app_delete_text">ستتم إزالة %1$s. ستعود السيناريوهات المرتبطة به إلى الوجهة الافتراضية.</string>
+    <string name="ai_external_delivery_title">طريقة الإرسال</string>
+    <string name="ai_external_delivery_auto">تلقائي</string>
+    <string name="ai_external_delivery_auto_hint">جرّب معالجة النص، ثم المشاركة، ثم النسخ والفتح.</string>
+    <string name="ai_external_delivery_process_text">معالجة النص</string>
+    <string name="ai_external_delivery_process_text_hint">الإرسال عبر إجراء تحديد النص في Android.</string>
+    <string name="ai_external_delivery_send">مشاركة</string>
+    <string name="ai_external_delivery_send_hint">الإرسال عبر مشاركة النص في Android.</string>
+    <string name="ai_external_delivery_copy_open">نسخ وفتح</string>
+    <string name="ai_external_delivery_copy_open_hint">انسخ المطالبة إلى الحافظة وافتح التطبيق.</string>
+    <string name="ai_target_share_sheet">قائمة المشاركة في النظام</string>
+    <string name="ai_target_share_sheet_hint">اختر تطبيقًا في كل مرة عبر مشاركة Android.</string>
+    <string name="ai_target_copy_prompt">نسخ المطالبة</string>
+    <string name="ai_target_copy_prompt_hint">انسخ المطالبة الجاهزة للصقها في أي مكان.</string>
+    <string name="ai_scenario_target_label">الوجهة</string>
+    <string name="ai_scenario_translate_external_hint">تظهر الوجهات الخارجية في قائمة الذكاء الاصطناعي المنبثقة ولا تُستخدم للترجمة التلقائية أو Anki.</string>
+    <string name="ai_preview_external_label">المطالبة المرسلة إلى التطبيق / الحافظة</string>
+    <string name="tips_popup_ai_title">إجراءات الذكاء الاصطناعي</string>
+    <string name="tips_popup_ai_body">اضغط على زر النجمة في النافذة المنبثقة لتشغيل مطالبات الكلمات أو الجمل عبر API أو فتح تطبيق مثبّت أو نسخ المطالبة. اضغط مطولًا على أي سيناريو في القائمة لنسخ المطالبة الجاهزة مباشرة دون استدعاء API.</string>
+    <string name="tips_popup_ocr_badges_title">شارات مصدر التعرف</string>
+    <string name="tips_popup_ocr_badges_body">توضح الأيقونة الصغيرة في رأس النافذة المنبثقة كيفية قراءة النص. اضغط عليها لمعرفة المصدر الدقيق.</string>
+    <string name="tips_engine_device_short">تم التعرف على الجهاز</string>
+    <string name="tips_engine_cloud_short">تم التعرف في السحابة</string>
+    <string name="tips_engine_app_text_short">قراءة من نص التطبيق</string>
+    <string name="tips_engine_device_detail">على الجهاز: تعرّف دون اتصال على هاتفك؛ لا يُرسل شيء عبر الشبكة.</string>
+    <string name="tips_engine_draft_detail">مسودة على الجهاز: نتيجة سريعة دون اتصال تظهر بينما يحسّن التعرف السحابي النص؛ ينتظر Anki والترجمة والذكاء الاصطناعي حتى يكتمل التحسين.</string>
+    <string name="tips_engine_cloud_detail">السحابة: تم التعرف عبر السحابة؛ دقة أعلى مع الخطوط المزخرفة ويستخدم الشبكة.</string>
+    <string name="tips_engine_app_text_detail">نص التطبيق: يُقرأ مباشرة من التطبيق دون لقطة شاشة أو OCR؛ فوري ودقيق عند دعمه.</string>
 </resources>

@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Το μοντέλο επέστρεψε κενή απάντηση.</string>
     <string name="overlay_ai_error_malformed">Μη αναμενόμενη μορφή απάντησης από το τελικό σημείο AI.</string>
     <string name="overlay_ai_error_cancelled">Το αίτημα ακυρώθηκε.</string>
+    <string name="overlay_ai_prompt_copied">Η προτροπή αντιγράφηκε</string>
+    <string name="overlay_ai_prompt_copied_opening">Η προτροπή αντιγράφηκε· άνοιγμα εφαρμογής…</string>
+    <string name="overlay_ai_app_unavailable">Η επιλεγμένη εφαρμογή δεν είναι διαθέσιμη.</string>
+    <string name="overlay_ai_share_title">Αποστολή προτροπής AI</string>
 </resources>

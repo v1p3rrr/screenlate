@@ -1157,11 +1157,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">ШІ</string>
-    <string name="settings_ai_summary">Профілі підключення, мова відповідей і сценарії промптів.</string>
+    <string name="settings_ai_summary">API-профілі, зовнішні застосунки, мова відповідей і промпти.</string>
     <string name="reset_ai_text">Профілі підключення ШІ, збережені API-ключі, мову відповідей і сценарії промптів буде скинуто до значень за замовчуванням.</string>
     <string name="backup_section_ai">ШІ</string>
     <string name="backup_section_ai_hint">Профілі підключення, мова відповідей і сценарії промптів. API-ключі не включаються.</string>
-    <string name="ai_offline_notice">Увімкнено офлайн-режим. Запити до ШІ заблоковано.</string>
+    <string name="ai_offline_notice">Офлайн-режим увімкнено. Запити до API заблоковано; копіювання промпту й зовнішні застосунки працюють.</string>
     <string name="ai_keystore_corrupted">Не вдалося розшифрувати збережені API-ключі, їх очищено. Введіть API-ключ повторно.</string>
     <string name="ai_answer_language_title">Мова відповідей ШІ</string>
     <string name="ai_answer_language_hint">Мова пояснень і власних сценаріїв. Для перекладу речень використовується мова з налаштувань перекладу.</string>
@@ -1210,8 +1210,7 @@
     <string name="ai_scenario_new_title">Новий сценарій</string>
     <string name="ai_scenario_copy_title">%1$s (копія)</string>
     <string name="ai_scenario_title_label">Назва</string>
-    <string name="ai_scenario_profile_label">Профіль підключення</string>
-    <string name="ai_target_default">Профіль за замовчуванням</string>
+    <string name="ai_target_default">За замовчуванням</string>
     <string name="ai_target_default_named">За замовчуванням (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Переклад речень завжди використовує цільову мову з налаштувань перекладу.</string>
     <string name="ai_open_translation_language">Відкрити мову перекладу</string>
@@ -1251,4 +1250,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 с (за замовчуванням 15 с). У разі перевищення використовуються стандартні сервіси.</string>
     <string name="translation_ai_open_settings_hint">Налаштування профілів підключення та промпта перекладу.</string>
     <string name="anki_ai_settings_hint">Налаштування перекладу через ШІ та промптів.</string>
+    <string name="ai_use_as_default">Використовувати за замовчуванням</string>
+    <string name="ai_external_apps_title">Зовнішні застосунки та копіювання</string>
+    <string name="ai_external_apps_hint">Відкривайте промпти у встановленому застосунку або копіюйте їх без API-ключа.</string>
+    <string name="ai_external_app_add">Додати застосунок</string>
+    <string name="ai_external_app_picker_title">Вибір застосунку</string>
+    <string name="ai_external_apps_search">Пошук застосунків</string>
+    <string name="ai_external_apps_show_all">Показати всі застосунки</string>
+    <string name="ai_external_apps_show_all_hint">Застосунки без приймання тексту відкриватимуться з копіюванням промпту.</string>
+    <string name="ai_external_apps_empty">Відповідних застосунків не знайдено.</string>
+    <string name="ai_external_app_delete_title">Видалити застосунок?</string>
+    <string name="ai_external_app_delete_text">Застосунок %1$s буде видалено зі списку. Прив\'язані сценарії повернуться до цілі за замовчуванням.</string>
+    <string name="ai_external_delivery_title">Спосіб передавання</string>
+    <string name="ai_external_delivery_auto">Авто</string>
+    <string name="ai_external_delivery_auto_hint">Спочатку «Обробка тексту», далі «Поділитися», інакше скопіювати й відкрити.</string>
+    <string name="ai_external_delivery_process_text">Обробка тексту</string>
+    <string name="ai_external_delivery_process_text_hint">Передати через дію виділення тексту Android.</string>
+    <string name="ai_external_delivery_send">Поділитися</string>
+    <string name="ai_external_delivery_send_hint">Передати через стандартне «Поділитися текстом» Android.</string>
+    <string name="ai_external_delivery_copy_open">Скопіювати й відкрити</string>
+    <string name="ai_external_delivery_copy_open_hint">Скопіювати промпт у буфер обміну та відкрити застосунок.</string>
+    <string name="ai_target_share_sheet">Системне «Поділитися»</string>
+    <string name="ai_target_share_sheet_hint">Вибирати застосунок щоразу через меню Android.</string>
+    <string name="ai_target_copy_prompt">Копіювати промпт</string>
+    <string name="ai_target_copy_prompt_hint">Скопіювати готовий промпт для вставлення будь-куди.</string>
+    <string name="ai_scenario_target_label">Куди надсилати</string>
+    <string name="ai_scenario_translate_external_hint">Зовнішні цілі з\'являються в меню ШІ попапу й не використовуються для автоперекладу та Anki.</string>
+    <string name="ai_preview_external_label">Текст, що надсилається в застосунок / буфер</string>
+    <string name="tips_popup_ai_title">Дії ШІ</string>
+    <string name="tips_popup_ai_body">Торкніться кнопки із зірочкою в попапі, щоб запустити сценарій для слова чи речення через API, зовнішній застосунок або копіювання. Утримуйте будь-який пункт у меню, щоб одразу скопіювати готовий промпт без виклику API.</string>
+    <string name="tips_popup_ocr_badges_title">Значки джерела розпізнавання</string>
+    <string name="tips_popup_ocr_badges_body">Невеликий значок у шапці попапу показує, як було зчитано текст. Торкніться його, щоб побачити точне джерело.</string>
+    <string name="tips_engine_device_short">Розпізнано на пристрої</string>
+    <string name="tips_engine_cloud_short">Розпізнано в хмарі</string>
+    <string name="tips_engine_app_text_short">Зчитано з тексту застосунку</string>
+    <string name="tips_engine_device_detail">На пристрої: розпізнано офлайн локальною моделлю; скриншот нікуди не надсилається.</string>
+    <string name="tips_engine_draft_detail">Чернетка з пристрою: швидкий офлайн-результат, доки хмарне розпізнавання уточнює текст; Anki, переклад і ШІ чекають завершення.</string>
+    <string name="tips_engine_cloud_detail">Хмара: хмарне розпізнавання; вища точність на складних шрифтах, використовує мережу.</string>
+    <string name="tips_engine_app_text_detail">Текст застосунку: зчитано напряму з інтерфейсу без скриншота й OCR; миттєво й точно, якщо застосунок віддає текст.</string>
 </resources>

@@ -5,12 +5,15 @@ import javax.inject.Singleton
 
 /**
  * Centralized availability policy for AI actions in the popup and translation cascade.
- * Decouples UI visibility from specific transport mechanisms so future external-app targets
- * can plug into [AiTargetRef] without rewriting popup visibility logic.
+ * Supports API profiles as well as external-app, share-sheet, and copy-prompt targets.
  */
 @Singleton
 class AiAvailability @Inject constructor() {
-    /** Whether AI sentence translation is ready to run (online with a configured bound or active profile). */
+    /**
+     * Whether AI sentence translation is ready for automatic/Anki/in-popup translation.
+     * Strictly requires an online configured API profile — external handoff targets never enter
+     * the translation cascade or Anki auto-translation.
+     */
     fun isAiTranslationAvailable(settings: AiSettings, offline: Boolean): Boolean {
         if (offline) return false
         return settings.resolveProfile(settings.translationScenario.target)?.isConfigured == true
@@ -18,18 +21,25 @@ class AiAvailability @Inject constructor() {
 
     /**
      * Enabled popup AI menu scenarios applicable to the current lookup context.
-     * Excludes sentence translation and hides `{sentence}`-dependent scenarios when no surrounding
-     * sentence context exists.
+     * Hides `{sentence}`-dependent scenarios when no surrounding sentence context exists.
+     * Includes the built-in translation scenario only when it resolves to an external handoff
+     * target (since API translation lives on the popup translation button).
      */
     fun availableMenuScenarios(
         settings: AiSettings,
         offline: Boolean,
         hasSentenceContext: Boolean,
     ): List<AiScenario> {
-        if (offline) return emptyList()
-        return settings.menuScenarios.filter { scenario ->
+        val candidates = buildList {
+            val translate = settings.translationScenario
+            if (settings.isExternalTarget(translate.target)) {
+                add(translate)
+            }
+            addAll(settings.menuScenarios)
+        }
+        return candidates.filter { scenario ->
             scenario.enabled &&
-                settings.resolveProfile(scenario.target)?.isConfigured == true &&
+                settings.isTargetReady(scenario.target, offline) &&
                 (hasSentenceContext || !AiTemplateVariables.referencesSentence(scenario))
         }
     }

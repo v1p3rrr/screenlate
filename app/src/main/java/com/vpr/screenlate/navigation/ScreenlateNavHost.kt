@@ -405,6 +405,7 @@ fun ScreenlateNavHost(
                     onOpenPopup = { go(PopupRoute) },
                     onOpenTranslation = { go(TranslationRoute()) },
                     onOpenRecognition = { go(RecognitionRoute()) },
+                    onOpenAi = { go(AiRoute) },
                     onOpenBackground = { go(BackgroundRoute) },
                     onOpenAnki = { go(AnkiRoute()) },
                     onOpenAudio = { go(AudioRoute()) },

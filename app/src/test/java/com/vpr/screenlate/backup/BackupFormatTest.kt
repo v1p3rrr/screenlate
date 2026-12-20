@@ -32,6 +32,8 @@ class BackupFormatTest {
         assertThat(BackupPreferences.sectionOf("translation_services")).isEqualTo(BackupSection.TRANSLATION)
         assertThat(BackupPreferences.sectionOf("translation_favorites")).isEqualTo(BackupSection.TRANSLATION)
         assertThat(BackupPreferences.sectionOf("ai_profiles")).isEqualTo(BackupSection.AI)
+        assertThat(BackupPreferences.sectionOf("ai_external_apps")).isEqualTo(BackupSection.AI)
+        assertThat(BackupPreferences.sectionOf("ai_default_target")).isEqualTo(BackupSection.AI)
         assertThat(BackupPreferences.sectionOf("ai_scenarios")).isEqualTo(BackupSection.AI)
         assertThat(BackupPreferences.sectionOf("ai_answer_language")).isEqualTo(BackupSection.AI)
         listOf(
@@ -367,6 +369,8 @@ class BackupFormatTest {
         val prefs = mutablePreferencesOf(
             stringPreferencesKey("ai_profiles") to """[{"id":"p1","name":"OpenAI","presetId":"openai","wireFormat":"OPENAI_COMPAT","baseUrl":"https://api.openai.com/v1","modelId":"gpt-4o-mini"}]""",
             stringPreferencesKey("ai_active_profile") to "p1",
+            stringPreferencesKey("ai_external_apps") to """[{"id":"ext1","packageName":"com.example.assistant","label":"Assistant","delivery":"AUTO"}]""",
+            stringPreferencesKey("ai_default_target") to """{"type":"external_app","appId":"ext1"}""",
             stringPreferencesKey("ai_answer_language") to """{"type":"custom","name":"Esperanto"}""",
             stringPreferencesKey("ai_scenarios") to """[{"id":"custom_1","customTitle":"Nuance","systemPrompt":"Sys","userPrompt":"{word}"}]""",
             booleanPreferencesKey("ai_translation_default") to true,
@@ -383,6 +387,8 @@ class BackupFormatTest {
         val target = mutablePreferencesOf()
         BackupPreferences.restore(target, decoded, setOf(BackupSection.AI))
         assertThat(target[stringPreferencesKey("ai_active_profile")]).isEqualTo("p1")
+        assertThat(target[stringPreferencesKey("ai_external_apps")]).contains("com.example.assistant")
+        assertThat(target[stringPreferencesKey("ai_default_target")]).contains("ext1")
         assertThat(target[intPreferencesKey("ai_anki_timeout_sec")]).isEqualTo(20)
         assertThat(target[booleanPreferencesKey("ai_translation_default")]).isTrue()
     }

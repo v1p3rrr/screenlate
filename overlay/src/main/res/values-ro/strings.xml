@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Modelul a returnat un răspuns gol.</string>
     <string name="overlay_ai_error_malformed">Format de răspuns neașteptat de la endpointul AI.</string>
     <string name="overlay_ai_error_cancelled">Cerere anulată.</string>
+    <string name="overlay_ai_prompt_copied">Prompt copiat</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copiat; se deschide aplicația…</string>
+    <string name="overlay_ai_app_unavailable">Aplicația selectată nu este disponibilă.</string>
+    <string name="overlay_ai_share_title">Trimite prompt AI</string>
 </resources>

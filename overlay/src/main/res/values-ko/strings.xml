@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">모델이 빈 응답을 반환했습니다.</string>
     <string name="overlay_ai_error_malformed">AI 엔드포인트 응답 형식이 예상과 다릅니다.</string>
     <string name="overlay_ai_error_cancelled">요청이 취소되었습니다.</string>
+    <string name="overlay_ai_prompt_copied">프롬프트가 복사되었습니다</string>
+    <string name="overlay_ai_prompt_copied_opening">프롬프트가 복사되었습니다. 앱을 여는 중…</string>
+    <string name="overlay_ai_app_unavailable">선택한 앱을 사용할 수 없습니다.</string>
+    <string name="overlay_ai_share_title">AI 프롬프트 보내기</string>
 </resources>

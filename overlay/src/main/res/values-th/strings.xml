@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">โมเดลส่งคืนคำตอบว่างเปล่า</string>
     <string name="overlay_ai_error_malformed">รูปแบบการตอบกลับไม่คาดคิดจากปลายทาง AI</string>
     <string name="overlay_ai_error_cancelled">ยกเลิกคำขอแล้ว</string>
+    <string name="overlay_ai_prompt_copied">คัดลอกพรอมต์แล้ว</string>
+    <string name="overlay_ai_prompt_copied_opening">คัดลอกพรอมต์แล้ว กำลังเปิดแอป…</string>
+    <string name="overlay_ai_app_unavailable">แอปที่เลือกไม่พร้อมใช้งาน</string>
+    <string name="overlay_ai_share_title">ส่งพรอมต์ AI</string>
 </resources>

@@ -1126,11 +1126,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">连接配置、回答语言与提示词场景。</string>
+    <string name="settings_ai_summary">API 配置、外部应用、回复语言和提示词。</string>
     <string name="reset_ai_text">AI 连接配置、已保存的 API 密钥、回答语言和提示词场景将重置为默认值。</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">连接配置、回答语言和提示词场景。不包含 API 密钥。</string>
-    <string name="ai_offline_notice">离线模式已开启。AI 请求已被阻止。</string>
+    <string name="ai_offline_notice">离线模式已开启。API 请求已阻止，复制提示词和外部应用仍可用。</string>
     <string name="ai_keystore_corrupted">无法解密已保存的 API 密钥，已将其清除。请重新输入 API 密钥。</string>
     <string name="ai_answer_language_title">AI 回答语言</string>
     <string name="ai_answer_language_hint">用于解释和自定义场景的语言。句子翻译使用翻译设置中的目标语言。</string>
@@ -1179,8 +1179,7 @@
     <string name="ai_scenario_new_title">新建场景</string>
     <string name="ai_scenario_copy_title">%1$s（副本）</string>
     <string name="ai_scenario_title_label">标题</string>
-    <string name="ai_scenario_profile_label">连接配置</string>
-    <string name="ai_target_default">默认配置</string>
+    <string name="ai_target_default">默认</string>
     <string name="ai_target_default_named">默认（%1$s）</string>
     <string name="ai_scenario_translate_language_hint">句子翻译始终使用翻译设置中配置的目标语言。</string>
     <string name="ai_open_translation_language">打开翻译语言设置</string>
@@ -1220,4 +1219,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 秒（默认 15 秒）。超时后改用标准服务。</string>
     <string name="translation_ai_open_settings_hint">配置连接配置和翻译提示词。</string>
     <string name="anki_ai_settings_hint">配置 AI 翻译和提示词。</string>
+    <string name="ai_use_as_default">设为默认</string>
+    <string name="ai_external_apps_title">外部应用与复制提示词</string>
+    <string name="ai_external_apps_hint">在已安装的应用中打开提示词，或无需 API 密钥直接复制。</string>
+    <string name="ai_external_app_add">添加应用</string>
+    <string name="ai_external_app_picker_title">选择应用</string>
+    <string name="ai_external_apps_search">搜索应用</string>
+    <string name="ai_external_apps_show_all">显示全部应用</string>
+    <string name="ai_external_apps_show_all_hint">不支持文本共享的应用会使用复制并打开。</string>
+    <string name="ai_external_apps_empty">未找到匹配的应用。</string>
+    <string name="ai_external_app_delete_title">移除应用？</string>
+    <string name="ai_external_app_delete_text">将移除 %1$s。绑定到它的场景将恢复为默认目标。</string>
+    <string name="ai_external_delivery_title">传递方式</string>
+    <string name="ai_external_delivery_auto">自动</string>
+    <string name="ai_external_delivery_auto_hint">依次尝试文本处理、分享，最后复制并打开。</string>
+    <string name="ai_external_delivery_process_text">文本处理</string>
+    <string name="ai_external_delivery_process_text_hint">通过 Android 选中文本操作发送。</string>
+    <string name="ai_external_delivery_send">分享</string>
+    <string name="ai_external_delivery_send_hint">通过 Android 文本分享发送。</string>
+    <string name="ai_external_delivery_copy_open">复制并打开</string>
+    <string name="ai_external_delivery_copy_open_hint">将提示词复制到剪贴板并打开应用。</string>
+    <string name="ai_target_share_sheet">系统分享面板</string>
+    <string name="ai_target_share_sheet_hint">每次通过 Android 分享菜单选择应用。</string>
+    <string name="ai_target_copy_prompt">复制提示词</string>
+    <string name="ai_target_copy_prompt_hint">复制生成的提示词以便粘贴到任意位置。</string>
+    <string name="ai_scenario_target_label">目标</string>
+    <string name="ai_scenario_translate_external_hint">外部目标会显示在弹窗 AI 菜单中，不会用于自动翻译或 Anki。</string>
+    <string name="ai_preview_external_label">发送到应用 / 剪贴板的提示词</string>
+    <string name="tips_popup_ai_title">AI 操作</string>
+    <string name="tips_popup_ai_body">点击弹窗中的星形按钮，即可通过 API、外部应用或复制提示词来运行词语或句子场景。长按菜单中的任意场景可直接复制生成的提示词，不调用 API。</string>
+    <string name="tips_popup_ocr_badges_title">识别来源图标</string>
+    <string name="tips_popup_ocr_badges_body">弹窗顶部的小图标表示文本的获取方式。点击可查看具体来源。</string>
+    <string name="tips_engine_device_short">设备端识别</string>
+    <string name="tips_engine_cloud_short">云端识别</string>
+    <string name="tips_engine_app_text_short">从应用文本读取</string>
+    <string name="tips_engine_device_detail">设备端：在手机上离线识别，不会通过网络发送任何内容。</string>
+    <string name="tips_engine_draft_detail">设备端草稿：云端识别精修文本期间先显示离线结果；Anki、翻译和 AI 会等待精修完成。</string>
+    <string name="tips_engine_cloud_detail">云端：通过云端识别；对艺术字体准确度更高，需要网络。</string>
+    <string name="tips_engine_app_text_detail">应用文本：直接从应用读取，无需截图或 OCR；支持时即刻且准确。</string>
 </resources>

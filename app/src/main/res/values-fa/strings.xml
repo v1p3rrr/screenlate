@@ -1140,11 +1140,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">هوش مصنوعی</string>
-    <string name="settings_ai_summary">نمایه‌های اتصال، زبان پاسخ و سناریوهای فرمان.</string>
+    <string name="settings_ai_summary">نمایه‌های API، برنامه‌های خارجی، زبان پاسخ و پرامپت‌ها.</string>
     <string name="reset_ai_text">نمایه‌های اتصال هوش مصنوعی، کلیدهای API ذخیره‌شده، زبان پاسخ و سناریوهای فرمان به مقادیر پیش‌فرض بازنشانی می‌شوند.</string>
     <string name="backup_section_ai">هوش مصنوعی</string>
     <string name="backup_section_ai_hint">نمایه‌های اتصال، زبان پاسخ و سناریوهای فرمان. کلیدهای API شامل نمی‌شوند.</string>
-    <string name="ai_offline_notice">حالت آفلاین روشن است. درخواست‌های هوش مصنوعی مسدود می‌شوند.</string>
+    <string name="ai_offline_notice">حالت آفلاین روشن است. درخواست‌های API مسدودند؛ کپی پرامپت و برنامه‌های خارجی همچنان کار می‌کنند.</string>
     <string name="ai_keystore_corrupted">رمزگشایی کلیدهای API ذخیره‌شده ناموفق بود و پاک شدند. کلید API را دوباره وارد کنید.</string>
     <string name="ai_answer_language_title">زبان پاسخ هوش مصنوعی</string>
     <string name="ai_answer_language_hint">زبان مورد استفاده برای توضیحات و سناریوهای سفارشی. ترجمه جمله از تنظیمات ترجمه پیروی می‌کند.</string>
@@ -1193,8 +1193,7 @@
     <string name="ai_scenario_new_title">سناریوی جدید</string>
     <string name="ai_scenario_copy_title">%1$s (رونوشت)</string>
     <string name="ai_scenario_title_label">عنوان</string>
-    <string name="ai_scenario_profile_label">نمایه اتصال</string>
-    <string name="ai_target_default">نمایه پیش‌فرض</string>
+    <string name="ai_target_default">پیش‌فرض</string>
     <string name="ai_target_default_named">پیش‌فرض (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">ترجمه جمله همیشه از زبان مقصد تنظیمات ترجمه استفاده می‌کند.</string>
     <string name="ai_open_translation_language">باز کردن زبان ترجمه</string>
@@ -1234,4 +1233,42 @@
     <string name="translation_ai_anki_timeout_hint">۳ تا ۶۰ ثانیه (پیش‌فرض ۱۵ ثانیه). در صورت تجاوز از سرویس‌های استاندارد استفاده می‌شود.</string>
     <string name="translation_ai_open_settings_hint">پیکربندی نمایه‌های اتصال و فرمان ترجمه.</string>
     <string name="anki_ai_settings_hint">پیکربندی ترجمه هوش مصنوعی و فرمان‌ها.</string>
+    <string name="ai_use_as_default">استفاده به‌عنوان پیش‌فرض</string>
+    <string name="ai_external_apps_title">برنامه‌های خارجی و کپی پرامپت</string>
+    <string name="ai_external_apps_hint">پرامپت‌ها را در برنامه‌ای نصب‌شده باز کنید یا بدون کلید API کپی کنید.</string>
+    <string name="ai_external_app_add">افزودن برنامه</string>
+    <string name="ai_external_app_picker_title">انتخاب برنامه</string>
+    <string name="ai_external_apps_search">جستجوی برنامه‌ها</string>
+    <string name="ai_external_apps_show_all">نمایش همه برنامه‌ها</string>
+    <string name="ai_external_apps_show_all_hint">برنامه‌های بدون اشتراک متن از کپی و باز کردن استفاده می‌کنند.</string>
+    <string name="ai_external_apps_empty">هیچ برنامه مطابقی پیدا نشد.</string>
+    <string name="ai_external_app_delete_title">حذف برنامه؟</string>
+    <string name="ai_external_app_delete_text">%1$s حذف خواهد شد. سناریوهای متصل به آن به مقصد پیش‌فرض بازمی‌گردند.</string>
+    <string name="ai_external_delivery_title">روش ارسال</string>
+    <string name="ai_external_delivery_auto">خودکار</string>
+    <string name="ai_external_delivery_auto_hint">ابتدا پردازش متن، سپس اشتراک‌گذاری و در نهایت کپی و باز کردن.</string>
+    <string name="ai_external_delivery_process_text">پردازش متن</string>
+    <string name="ai_external_delivery_process_text_hint">ارسال از طریق اکشن انتخاب متن اندروید.</string>
+    <string name="ai_external_delivery_send">اشتراک‌گذاری</string>
+    <string name="ai_external_delivery_send_hint">ارسال از طریق اشتراک متن اندروید.</string>
+    <string name="ai_external_delivery_copy_open">کپی و باز کردن</string>
+    <string name="ai_external_delivery_copy_open_hint">پرامپت را در کلیپ‌بورد کپی و برنامه را باز می‌کند.</string>
+    <string name="ai_target_share_sheet">منوی اشتراک‌گذاری سیستم</string>
+    <string name="ai_target_share_sheet_hint">هر بار با اشتراک‌گذاری اندروید یک برنامه انتخاب کنید.</string>
+    <string name="ai_target_copy_prompt">کپی پرامپت</string>
+    <string name="ai_target_copy_prompt_hint">پرامپت آماده را برای چسباندن در هر جا کپی کنید.</string>
+    <string name="ai_scenario_target_label">مقصد</string>
+    <string name="ai_scenario_translate_external_hint">مقصدهای خارجی در منوی هوش مصنوعی پنجره ظاهر می‌شوند و برای ترجمه خودکار یا Anki استفاده نمی‌شوند.</string>
+    <string name="ai_preview_external_label">پرامپت ارسالی به برنامه / کلیپ‌بورد</string>
+    <string name="tips_popup_ai_title">عملیات هوش مصنوعی</string>
+    <string name="tips_popup_ai_body">روی دکمه ستاره در پنجره بزنید تا پرامپت‌های واژه یا جمله را با API، برنامه نصب‌شده یا کپی اجرا کنید. با نگه داشتن هر سناریو در منو، پرامپت آماده بدون فراخوانی API کپی می‌شود.</string>
+    <string name="tips_popup_ocr_badges_title">نشان‌های منبع تشخیص متن</string>
+    <string name="tips_popup_ocr_badges_body">آیکون کوچک در بالای پنجره نشان می‌دهد متن چگونه خوانده شده است. برای دیدن منبع دقیق روی آن بزنید.</string>
+    <string name="tips_engine_device_short">تشخیص روی دستگاه</string>
+    <string name="tips_engine_cloud_short">تشخیص در ابر</string>
+    <string name="tips_engine_app_text_short">خوانده‌شده از متن برنامه</string>
+    <string name="tips_engine_device_detail">روی دستگاه: تشخیص آفلاین روی گوشی؛ هیچ داده‌ای از طریق شبکه ارسال نمی‌شود.</string>
+    <string name="tips_engine_draft_detail">پیش‌نویس روی دستگاه: نتیجه سریع آفلاین تا زمانی که تشخیص ابری متن را دقیق‌تر کند؛ Anki، ترجمه و هوش مصنوعی تا پایان منتظر می‌مانند.</string>
+    <string name="tips_engine_cloud_detail">ابر: تشخیص ابری؛ دقت بیشتر در فونت‌های تزئینی، از شبکه استفاده می‌کند.</string>
+    <string name="tips_engine_app_text_detail">متن برنامه: خواندن مستقیم از برنامه بدون اسکرین‌شات یا OCR؛ در صورت پشتیبانی فوری و دقیق است.</string>
 </resources>

@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">मॉडल ने खाली उत्तर लौटाया।</string>
     <string name="overlay_ai_error_malformed">AI एंडपॉइंट से अप्रत्याशित उत्तर प्रारूप।</string>
     <string name="overlay_ai_error_cancelled">अनुरोध रद्द किया गया।</string>
+    <string name="overlay_ai_prompt_copied">प्रॉम्प्ट कॉपी किया गया</string>
+    <string name="overlay_ai_prompt_copied_opening">प्रॉम्प्ट कॉपी किया गया; ऐप खुल रहा है…</string>
+    <string name="overlay_ai_app_unavailable">चयनित ऐप उपलब्ध नहीं है।</string>
+    <string name="overlay_ai_share_title">AI प्रॉम्प्ट भेजें</string>
 </resources>

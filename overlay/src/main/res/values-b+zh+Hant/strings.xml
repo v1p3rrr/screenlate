@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">模型回傳了空白回覆。</string>
     <string name="overlay_ai_error_malformed">AI 端點回傳了未預期的回應格式。</string>
     <string name="overlay_ai_error_cancelled">請求已取消。</string>
+    <string name="overlay_ai_prompt_copied">已複製提示詞</string>
+    <string name="overlay_ai_prompt_copied_opening">已複製提示詞，正在開啟應用程式…</string>
+    <string name="overlay_ai_app_unavailable">所選應用程式無法使用。</string>
+    <string name="overlay_ai_share_title">傳送 AI 提示詞</string>
 </resources>

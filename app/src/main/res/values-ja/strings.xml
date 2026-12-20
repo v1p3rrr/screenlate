@@ -1126,11 +1126,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">接続プロファイル、回答言語、プロンプトシナリオ。</string>
+    <string name="settings_ai_summary">APIプロファイル、外部アプリ、回答言語、プロンプト。</string>
     <string name="reset_ai_text">AI 接続プロファイル、保存された API キー、回答言語、プロンプトシナリオを初期値に戻します。</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">接続プロファイル、回答言語、プロンプトシナリオ。API キーは含まれません。</string>
-    <string name="ai_offline_notice">オフラインモードがオンです。AI リクエストはブロックされます。</string>
+    <string name="ai_offline_notice">オフラインモードが有効です。APIリクエストはブロックされますが、プロンプトのコピーや外部アプリ連携は利用できます。</string>
     <string name="ai_keystore_corrupted">保存された API キーを復号できなかったため消去しました。API キーを再入力してください。</string>
     <string name="ai_answer_language_title">AI 回答言語</string>
     <string name="ai_answer_language_hint">解説やカスタムシナリオに使用する言語です。文の翻訳は翻訳設定の言語を使用します。</string>
@@ -1179,8 +1179,7 @@
     <string name="ai_scenario_new_title">新しいシナリオ</string>
     <string name="ai_scenario_copy_title">%1$s（コピー）</string>
     <string name="ai_scenario_title_label">タイトル</string>
-    <string name="ai_scenario_profile_label">接続プロファイル</string>
-    <string name="ai_target_default">既定プロファイル</string>
+    <string name="ai_target_default">デフォルト</string>
     <string name="ai_target_default_named">既定（%1$s）</string>
     <string name="ai_scenario_translate_language_hint">文の翻訳は常に翻訳設定の翻訳先言語を使用します。</string>
     <string name="ai_open_translation_language">翻訳先言語を開く</string>
@@ -1220,4 +1219,42 @@
     <string name="translation_ai_anki_timeout_hint">3〜60 秒（初期値 15 秒）。超過時は標準サービスを使用します。</string>
     <string name="translation_ai_open_settings_hint">接続プロファイルと翻訳プロンプトを設定します。</string>
     <string name="anki_ai_settings_hint">AI 翻訳とプロンプトを設定します。</string>
+    <string name="ai_use_as_default">デフォルトとして使用</string>
+    <string name="ai_external_apps_title">外部アプリとプロンプトのコピー</string>
+    <string name="ai_external_apps_hint">APIキーなしで、インストール済みアプリでプロンプトを開くかコピーします。</string>
+    <string name="ai_external_app_add">アプリを追加</string>
+    <string name="ai_external_app_picker_title">アプリを選択</string>
+    <string name="ai_external_apps_search">アプリを検索</string>
+    <string name="ai_external_apps_show_all">すべてのアプリを表示</string>
+    <string name="ai_external_apps_show_all_hint">テキスト共有非対応のアプリはコピーして開きます。</string>
+    <string name="ai_external_apps_empty">一致するアプリが見つかりません。</string>
+    <string name="ai_external_app_delete_title">アプリを削除しますか？</string>
+    <string name="ai_external_app_delete_text">%1$s を削除します。割り当てられていたシナリオはデフォルトに戻ります。</string>
+    <string name="ai_external_delivery_title">送信方法</string>
+    <string name="ai_external_delivery_auto">自動</string>
+    <string name="ai_external_delivery_auto_hint">テキスト処理、共有、コピーして開くの順に試します。</string>
+    <string name="ai_external_delivery_process_text">テキスト処理</string>
+    <string name="ai_external_delivery_process_text_hint">Androidのテキスト選択アクションで送信します。</string>
+    <string name="ai_external_delivery_send">共有</string>
+    <string name="ai_external_delivery_send_hint">Androidのテキスト共有で送信します。</string>
+    <string name="ai_external_delivery_copy_open">コピーして開く</string>
+    <string name="ai_external_delivery_copy_open_hint">プロンプトをクリップボードにコピーしてアプリを開きます。</string>
+    <string name="ai_target_share_sheet">システムの共有シート</string>
+    <string name="ai_target_share_sheet_hint">毎回Androidの共有メニューからアプリを選びます。</string>
+    <string name="ai_target_copy_prompt">プロンプトをコピー</string>
+    <string name="ai_target_copy_prompt_hint">作成されたプロンプトをコピーしてどこにでも貼り付けられます。</string>
+    <string name="ai_scenario_target_label">送信先</string>
+    <string name="ai_scenario_translate_external_hint">外部の送信先はポップアップのAIメニューに表示され、自動翻訳やAnkiには使用されません。</string>
+    <string name="ai_preview_external_label">アプリ / クリップボードに送るプロンプト</string>
+    <string name="tips_popup_ai_title">AIアクション</string>
+    <string name="tips_popup_ai_body">ポップアップの星ボタンを押すと、API・外部アプリ・コピーで単語や文のプロンプトを実行できます。メニュー内のシナリオを長押しすると、APIを呼ばずに作成済みプロンプトを直接コピーできます。</string>
+    <string name="tips_popup_ocr_badges_title">認識ソースのアイコン</string>
+    <string name="tips_popup_ocr_badges_body">ポップアップ上部の小さなアイコンはテキストの読み取り方法を示します。タップすると詳しいソースが表示されます。</string>
+    <string name="tips_engine_device_short">端末内で認識</string>
+    <string name="tips_engine_cloud_short">クラウドで認識</string>
+    <string name="tips_engine_app_text_short">アプリのテキストから取得</string>
+    <string name="tips_engine_device_detail">端末内：スマホ上でオフライン認識します。ネットワークには送信されません。</string>
+    <string name="tips_engine_draft_detail">端末内下書き：クラウド認識で精度を高める間、先にオフライン結果を表示します。Anki・翻訳・AIは完了まで待機します。</string>
+    <string name="tips_engine_cloud_detail">クラウド：クラウド認識を使用します。装飾フォントの精度が高い代わりに通信を行います。</string>
+    <string name="tips_engine_app_text_detail">アプリテキスト：スクリーンショットやOCRなしでアプリから直接取得します。対応アプリでは瞬時かつ正確です。</string>
 </resources>

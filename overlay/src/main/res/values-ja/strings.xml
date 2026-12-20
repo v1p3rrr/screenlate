@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">モデルが空の応答を返しました。</string>
     <string name="overlay_ai_error_malformed">AI エンドポイントの応答形式が不正です。</string>
     <string name="overlay_ai_error_cancelled">リクエストをキャンセルしました。</string>
+    <string name="overlay_ai_prompt_copied">プロンプトをコピーしました</string>
+    <string name="overlay_ai_prompt_copied_opening">プロンプトをコピーしました。アプリを開いています…</string>
+    <string name="overlay_ai_app_unavailable">選択したアプリを利用できません。</string>
+    <string name="overlay_ai_share_title">AIプロンプトを送信</string>
 </resources>

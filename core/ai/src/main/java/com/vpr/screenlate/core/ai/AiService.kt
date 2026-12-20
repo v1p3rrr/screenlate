@@ -56,14 +56,39 @@ class AiService(
         context: AiPromptContext,
         forceRefresh: Boolean,
         timeoutOverrideSeconds: Int?,
-    ): AiDispatchOutcome = AiDispatchOutcome.InPopup(
-        execute(
-            scenario = scenario,
-            context = context,
-            forceRefresh = forceRefresh,
-            timeoutOverrideSeconds = timeoutOverrideSeconds,
-        ),
-    )
+    ): AiDispatchOutcome {
+        val settings = settingsRepository.current()
+        val effective = settings.effectiveTarget(scenario.target)
+        return when (effective) {
+            is AiTargetRef.ExternalApp -> {
+                val app = settings.resolveExternalApp(effective)
+                    ?.takeIf { it.isConfigured }
+                    ?: return AiDispatchOutcome.InPopup(AiOutcome.Failure(AiError.NotConfigured))
+                val rendered = AiPromptRenderer.render(scenario, context)
+                AiDispatchOutcome.Handoff(
+                    target = effective,
+                    externalApp = app,
+                    promptText = rendered.externalText,
+                )
+            }
+            AiTargetRef.ShareSheet, AiTargetRef.CopyPrompt -> {
+                val rendered = AiPromptRenderer.render(scenario, context)
+                AiDispatchOutcome.Handoff(
+                    target = effective,
+                    externalApp = null,
+                    promptText = rendered.externalText,
+                )
+            }
+            AiTargetRef.Default, is AiTargetRef.ApiProfile -> AiDispatchOutcome.InPopup(
+                execute(
+                    scenario = scenario,
+                    context = context,
+                    forceRefresh = forceRefresh,
+                    timeoutOverrideSeconds = timeoutOverrideSeconds,
+                ),
+            )
+        }
+    }
 
     suspend fun execute(
         scenario: AiScenario,
@@ -222,7 +247,7 @@ class AiService(
                         synchronized(inFlightLock) {
                             val isCurrent = inFlight[cacheKey] === created
                             if (isCurrent && outcome is AiOutcome.Success) {
-                                cache.put(cacheKey, profile.id, outcome as AiOutcome.Success, generation)
+                                cache.put(cacheKey, profile.id, outcome, generation)
                             }
                             if (isCurrent) {
                                 inFlight.remove(cacheKey)

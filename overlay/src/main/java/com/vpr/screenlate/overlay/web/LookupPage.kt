@@ -96,6 +96,9 @@ class LookupPage(
         /** The user cancelled or closed an in-flight AI panel request. */
         fun onAiCancel(requestId: Int) {}
 
+        /** Long-pressing an AI scenario in the popup menu copies its rendered prompt to clipboard. */
+        fun onAiCopyPrompt(scenarioId: String) {}
+
         /** A dictionary header was tapped to collapse or expand its definitions. */
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) {}
     }
@@ -247,8 +250,20 @@ class LookupPage(
     /** Shows or hides the sentence translation button. */
     fun setTranslation(enabled: Boolean) = setPersistent("translation", "Popup.setTranslation({enabled: $enabled})")
 
-    /** Items for the popup AI scenario menu; an empty list hides the AI button. */
-    data class AiMenuItem(val id: String, val title: String)
+    /**
+     * Items for the popup AI scenario menu; an empty list hides the AI button.
+     *
+     * @property targetKind empty for API execution in popup; `"app"`, `"share"`, or `"copy"` for handoff targets.
+     * @property targetLabel optional short destination label (e.g. external app name).
+     * @property iconDataUri optional `data:image/png;base64,...` icon for an external app target.
+     */
+    data class AiMenuItem(
+        val id: String,
+        val title: String,
+        val targetKind: String = "",
+        val targetLabel: String? = null,
+        val iconDataUri: String? = null,
+    )
 
     /** Sets the enabled applicable AI menu scenarios; an empty list hides the popup AI button. */
     fun setAiScenarios(items: List<AiMenuItem>) {
@@ -258,6 +273,10 @@ class LookupPage(
                     buildJsonObject {
                         put("id", item.id)
                         put("title", item.title)
+                        if (item.targetKind.isNotEmpty()) put("targetKind", item.targetKind)
+                        item.targetLabel?.takeIf { it.isNotBlank() }?.let { put("targetLabel", it) }
+                        item.iconDataUri?.takeIf { it.startsWith("data:image/png;base64,") }
+                            ?.let { put("iconDataUri", it) }
                     },
                 )
             }
@@ -589,6 +608,10 @@ class LookupPage(
         @JavascriptInterface
         fun onAiCancel(requestId: Int) =
             post { callbacks.onAiCancel(requestId) }
+
+        @JavascriptInterface
+        fun onAiCopyPrompt(scenarioId: String) =
+            post { callbacks.onAiCopyPrompt(scenarioId) }
 
         @JavascriptInterface
         fun onCopy(text: String) = post { callbacks.onCopy(text) }

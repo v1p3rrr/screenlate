@@ -894,6 +894,9 @@ the same AVD is a finding. The first run of this model records them in the run l
 | AI12 | Backup export + restore preserves AI profiles and custom/edited prompts while excluding API keys; Keystore encrypts keys in `noBackupFilesDir/ai_secrets.bin`; `SettingsSection.AI` reset clears settings, Keystore keys, and cache | E | U BackupPreferencesTest, BackupArchiveTest, SettingsResetTest, I KeystoreAiSecretStoreDeviceTest, AiSettingsDeviceTest | 2026-12-20 (API 30) |
 | AI13 | Live cloud provider smoke test (OpenAI / Anthropic / Gemini / OpenRouter) and Android 17 `ACCESS_LOCAL_NETWORK` system permission dialog for LAN server profiles | N | D | |
 | AI14 | Physical device visual acceptance of AI settings, scenario editor, and popup AI menu/panel across portrait, landscape, 200% font, and e-ink hardware | N | D | |
+| AI15 | External AI targets (`ExternalApp`, `ShareSheet`, `CopyPrompt`) work with 0 API profiles and in Offline Mode, never enter automatic translation or Anki, render real app icons in Settings, Scenario Editor, and `.ai-menu`, dispatch without opening `#ai-panel`, and copy prompt on long-press of any menu item | N | U AiAvailabilityTest, AiServiceTest, AiSettingsRepositoryTest, AiPromptRendererTest, P popup-ai.test.mjs, I AiPopupDeviceTest, AiSettingsDeviceTest | |
+| AI16 | Popup header OCR source icon badge (`.engine-badge`: chip, dashed draft chip + spinner, cloud, framed T) shows localized tap tooltip, keeps source preview visible, and disables/dims `#ai-action` and `#translate` while `noteWait` refinement is active | N | P popup.test.mjs, popup-ai.test.mjs, I AiPopupDeviceTest | |
+| AI17 | Tips & gestures screen displays AI actions (linking to `AiRoute`), Recognition source badges with the 4-icon legend, and updated expandable popup icon list across light, dark, and e-ink themes | N | U TipsCatalogTest, TranslationsTest, I AiSettingsDeviceTest | |
 
 ## Not on the emulator
 

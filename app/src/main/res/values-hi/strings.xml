@@ -1131,11 +1131,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">कनेक्शन प्रोफ़ाइल, उत्तर भाषा और प्रॉम्प्ट परिदृश्य।</string>
+    <string name="settings_ai_summary">API प्रोफ़ाइल, बाहरी ऐप, उत्तर की भाषा और प्रॉम्प्ट।</string>
     <string name="reset_ai_text">AI कनेक्शन प्रोफ़ाइल, सहेजी गई API कुंजियाँ, उत्तर भाषा और प्रॉम्प्ट परिदृश्य डिफ़ॉल्ट पर रीसेट हो जाएँगे।</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">कनेक्शन प्रोफ़ाइल, उत्तर भाषा और प्रॉम्प्ट परिदृश्य। API कुंजियाँ शामिल नहीं हैं।</string>
-    <string name="ai_offline_notice">ऑफ़लाइन मोड चालू है। AI अनुरोध अवरुद्ध हैं।</string>
+    <string name="ai_offline_notice">ऑफ़लाइन मोड चालू है। API अनुरोध अवरुद्ध हैं; प्रॉम्प्ट कॉपी और बाहरी ऐप अभी भी काम करते हैं।</string>
     <string name="ai_keystore_corrupted">सहेजी गई API कुंजियाँ डिक्रिप्ट नहीं हो सकीं और हटा दी गईं। अपनी API कुंजी फिर से दर्ज करें।</string>
     <string name="ai_answer_language_title">AI उत्तर भाषा</string>
     <string name="ai_answer_language_hint">व्याख्या और कस्टम परिदृश्यों की भाषा। वाक्य अनुवाद के लिए अनुवाद सेटिंग्स का उपयोग होता है।</string>
@@ -1184,8 +1184,7 @@
     <string name="ai_scenario_new_title">नया परिदृश्य</string>
     <string name="ai_scenario_copy_title">%1$s (प्रति)</string>
     <string name="ai_scenario_title_label">शीर्षक</string>
-    <string name="ai_scenario_profile_label">कनेक्शन प्रोफ़ाइल</string>
-    <string name="ai_target_default">डिफ़ॉल्ट प्रोफ़ाइल</string>
+    <string name="ai_target_default">डिफ़ॉल्ट</string>
     <string name="ai_target_default_named">डिफ़ॉल्ट (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">वाक्य अनुवाद हमेशा अनुवाद सेटिंग्स की लक्ष्य भाषा का उपयोग करता है।</string>
     <string name="ai_open_translation_language">अनुवाद भाषा खोलें</string>
@@ -1225,4 +1224,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 से. (डिफ़ॉल्ट 15 से.)। अधिक होने पर मानक सेवाओं का उपयोग होता है।</string>
     <string name="translation_ai_open_settings_hint">कनेक्शन प्रोफ़ाइल और अनुवाद प्रॉम्प्ट कॉन्फ़िगर करें।</string>
     <string name="anki_ai_settings_hint">AI अनुवाद और प्रॉम्प्ट कॉन्फ़िगर करें।</string>
+    <string name="ai_use_as_default">डिफ़ॉल्ट के रूप में उपयोग करें</string>
+    <string name="ai_external_apps_title">बाहरी ऐप और प्रॉम्प्ट कॉपी</string>
+    <string name="ai_external_apps_hint">बिना API कुंजी के इंस्टॉल ऐप में प्रॉम्प्ट खोलें या कॉपी करें।</string>
+    <string name="ai_external_app_add">ऐप जोड़ें</string>
+    <string name="ai_external_app_picker_title">ऐप चुनें</string>
+    <string name="ai_external_apps_search">ऐप खोजें</string>
+    <string name="ai_external_apps_show_all">सभी ऐप दिखाएं</string>
+    <string name="ai_external_apps_show_all_hint">टेक्स्ट शेयरिंग के बिना ऐप कॉपी और खोलें का उपयोग करते हैं।</string>
+    <string name="ai_external_apps_empty">कोई मिलता-जुलता ऐप नहीं मिला।</string>
+    <string name="ai_external_app_delete_title">ऐप हटाएं?</string>
+    <string name="ai_external_app_delete_text">%1$s को हटा दिया जाएगा। इससे जुड़े परिदृश्य डिफ़ॉल्ट लक्ष्य पर लौट जाएंगे।</string>
+    <string name="ai_external_delivery_title">भेजने का तरीका</string>
+    <string name="ai_external_delivery_auto">स्वचालित</string>
+    <string name="ai_external_delivery_auto_hint">पहले टेक्स्ट प्रोसेस, फिर शेयर, फिर कॉपी और खोलें आज़माएं।</string>
+    <string name="ai_external_delivery_process_text">टेक्स्ट प्रोसेस</string>
+    <string name="ai_external_delivery_process_text_hint">Android टेक्स्ट चयन क्रिया के माध्यम से भेजें।</string>
+    <string name="ai_external_delivery_send">शेयर</string>
+    <string name="ai_external_delivery_send_hint">Android टेक्स्ट शेयर के माध्यम से भेजें।</string>
+    <string name="ai_external_delivery_copy_open">कॉपी और खोलें</string>
+    <string name="ai_external_delivery_copy_open_hint">प्रॉम्प्ट को क्लिपबोर्ड पर कॉपी करें और ऐप खोलें।</string>
+    <string name="ai_target_share_sheet">सिस्टम शेयर शीट</string>
+    <string name="ai_target_share_sheet_hint">हर बार Android शेयर से एक ऐप चुनें।</string>
+    <string name="ai_target_copy_prompt">प्रॉम्प्ट कॉपी करें</string>
+    <string name="ai_target_copy_prompt_hint">कहीं भी पेस्ट करने के लिए तैयार प्रॉम्प्ट कॉपी करें।</string>
+    <string name="ai_scenario_target_label">लक्ष्य</string>
+    <string name="ai_scenario_translate_external_hint">बाहरी लक्ष्य पॉपअप AI मेनू में दिखाई देते हैं और स्वचालित अनुवाद या Anki के लिए उपयोग नहीं किए जाते।</string>
+    <string name="ai_preview_external_label">ऐप / क्लिपबोर्ड पर भेजा गया प्रॉम्प्ट</string>
+    <string name="tips_popup_ai_title">AI क्रियाएँ</string>
+    <string name="tips_popup_ai_body">अपने API, इंस्टॉल ऐप या कॉपी के ज़रिए शब्द या वाक्य प्रॉम्प्ट चलाने के लिए पॉपअप में स्पार्कल बटन टैप करें। बिना API कॉल किए तैयार प्रॉम्प्ट कॉपी करने के लिए मेनू में किसी भी परिदृश्य को दबाए रखें।</string>
+    <string name="tips_popup_ocr_badges_title">पहचान स्रोत बैज</string>
+    <string name="tips_popup_ocr_badges_body">पॉपअप हेडर का छोटा आइकन दिखाता है कि टेक्स्ट कैसे पढ़ा गया। सटीक स्रोत देखने के लिए उस पर टैप करें।</string>
+    <string name="tips_engine_device_short">डिवाइस पर पहचाना गया</string>
+    <string name="tips_engine_cloud_short">क्लाउड में पहचाना गया</string>
+    <string name="tips_engine_app_text_short">ऐप टेक्स्ट से पढ़ा गया</string>
+    <string name="tips_engine_device_detail">डिवाइस पर: आपके फ़ोन पर ऑफ़लाइन पहचाना गया; नेटवर्क पर कुछ भी नहीं भेजा जाता।</string>
+    <string name="tips_engine_draft_detail">डिवाइस ड्राफ़्ट: जब क्लाउड पहचान टेक्स्ट को सटीक बना रही हो तब तेज़ ऑफ़लाइन परिणाम दिखता है; Anki, अनुवाद और AI पूरा होने तक प्रतीक्षा करते हैं।</string>
+    <string name="tips_engine_cloud_detail">क्लाउड: क्लाउड पहचान द्वारा पढ़ा गया; स्टाइलाइज़्ड फ़ॉन्ट पर अधिक सटीक, नेटवर्क उपयोग करता है।</string>
+    <string name="tips_engine_app_text_detail">ऐप टेक्स्ट: स्क्रीनशॉट या OCR के बिना सीधे ऐप से पढ़ा गया; समर्थित होने पर तुरंत और सटीक।</string>
 </resources>

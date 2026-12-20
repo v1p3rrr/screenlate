@@ -1118,11 +1118,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Profil koneksi, bahasa jawaban, dan skenario prompt.</string>
+    <string name="settings_ai_summary">Profil API, aplikasi eksternal, bahasa jawaban, dan prompt.</string>
     <string name="reset_ai_text">Profil koneksi AI, kunci API tersimpan, bahasa jawaban, dan skenario prompt diatur ulang ke bawaan.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Profil koneksi, bahasa jawaban, dan skenario prompt. Kunci API tidak disertakan.</string>
-    <string name="ai_offline_notice">Mode luring aktif. Permintaan AI diblokir.</string>
+    <string name="ai_offline_notice">Mode offline aktif. Permintaan API diblokir; salin prompt dan aplikasi eksternal tetap berfungsi.</string>
     <string name="ai_keystore_corrupted">Kunci API tersimpan tidak dapat didekripsi dan telah dihapus. Masukkan kembali kunci API Anda.</string>
     <string name="ai_answer_language_title">Bahasa jawaban AI</string>
     <string name="ai_answer_language_hint">Bahasa untuk penjelasan dan skenario kustom. Terjemahan kalimat mengikuti pengaturan Terjemahan.</string>
@@ -1171,8 +1171,7 @@
     <string name="ai_scenario_new_title">Skenario baru</string>
     <string name="ai_scenario_copy_title">%1$s (salinan)</string>
     <string name="ai_scenario_title_label">Judul</string>
-    <string name="ai_scenario_profile_label">Profil koneksi</string>
-    <string name="ai_target_default">Profil bawaan</string>
+    <string name="ai_target_default">Default</string>
     <string name="ai_target_default_named">Bawaan (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Terjemahan kalimat selalu menggunakan bahasa tujuan di pengaturan Terjemahan.</string>
     <string name="ai_open_translation_language">Buka bahasa terjemahan</string>
@@ -1212,4 +1211,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 dtk (bawaan 15 dtk). Beralih ke layanan standar jika terlampaui.</string>
     <string name="translation_ai_open_settings_hint">Atur profil koneksi dan prompt terjemahan.</string>
     <string name="anki_ai_settings_hint">Atur terjemahan AI dan prompt.</string>
+    <string name="ai_use_as_default">Gunakan sebagai default</string>
+    <string name="ai_external_apps_title">Aplikasi eksternal &amp; salin prompt</string>
+    <string name="ai_external_apps_hint">Buka prompt di aplikasi terpasang atau salin tanpa kunci API.</string>
+    <string name="ai_external_app_add">Tambah aplikasi</string>
+    <string name="ai_external_app_picker_title">Pilih aplikasi</string>
+    <string name="ai_external_apps_search">Cari aplikasi</string>
+    <string name="ai_external_apps_show_all">Tampilkan semua aplikasi</string>
+    <string name="ai_external_apps_show_all_hint">Aplikasi tanpa berbagi teks memakai salin &amp; buka.</string>
+    <string name="ai_external_apps_empty">Tidak ada aplikasi yang cocok.</string>
+    <string name="ai_external_app_delete_title">Hapus aplikasi?</string>
+    <string name="ai_external_app_delete_text">%1$s akan dihapus. Skenario yang terikat dengannya akan kembali ke target default.</string>
+    <string name="ai_external_delivery_title">Metode pengiriman</string>
+    <string name="ai_external_delivery_auto">Otomatis</string>
+    <string name="ai_external_delivery_auto_hint">Coba Proses teks, lalu Bagikan, lalu salin &amp; buka.</string>
+    <string name="ai_external_delivery_process_text">Proses teks</string>
+    <string name="ai_external_delivery_process_text_hint">Kirim melalui aksi pilihan teks Android.</string>
+    <string name="ai_external_delivery_send">Bagikan</string>
+    <string name="ai_external_delivery_send_hint">Kirim melalui berbagi teks Android.</string>
+    <string name="ai_external_delivery_copy_open">Salin &amp; buka</string>
+    <string name="ai_external_delivery_copy_open_hint">Salin prompt ke papan klip lalu buka aplikasi.</string>
+    <string name="ai_target_share_sheet">Menu bagikan sistem</string>
+    <string name="ai_target_share_sheet_hint">Pilih aplikasi setiap kali lewat fitur Bagikan Android.</string>
+    <string name="ai_target_copy_prompt">Salin prompt</string>
+    <string name="ai_target_copy_prompt_hint">Salin prompt yang sudah jadi untuk ditempel di mana saja.</string>
+    <string name="ai_scenario_target_label">Target</string>
+    <string name="ai_scenario_translate_external_hint">Target eksternal muncul di menu AI popup dan tidak digunakan untuk terjemahan otomatis atau Anki.</string>
+    <string name="ai_preview_external_label">Prompt yang dikirim ke aplikasi / papan klip</string>
+    <string name="tips_popup_ai_title">Tindakan AI</string>
+    <string name="tips_popup_ai_body">Ketuk tombol bintang di popup untuk menjalankan prompt kata atau kalimat lewat API, aplikasi terpasang, atau salin prompt. Tahan skenario mana pun di menu untuk menyalin prompt jadi tanpa memanggil API.</string>
+    <string name="tips_popup_ocr_badges_title">Ikon sumber pengenalan</string>
+    <string name="tips_popup_ocr_badges_body">Ikon ringkas di header popup menunjukkan cara teks dibaca. Ketuk untuk melihat sumber pastinya.</string>
+    <string name="tips_engine_device_short">Dikenali di perangkat</string>
+    <string name="tips_engine_cloud_short">Dikenali di cloud</string>
+    <string name="tips_engine_app_text_short">Dibaca dari teks aplikasi</string>
+    <string name="tips_engine_device_detail">Di perangkat: dikenali secara offline di ponsel Anda; tidak ada data yang dikirim ke jaringan.</string>
+    <string name="tips_engine_draft_detail">Draf di perangkat: hasil offline cepat saat pengenalan cloud menyempurnakan teks; Anki, terjemahan, dan AI menunggu hingga selesai.</string>
+    <string name="tips_engine_cloud_detail">Cloud: dikenali lewat cloud; lebih akurat pada font bergaya, menggunakan jaringan.</string>
+    <string name="tips_engine_app_text_detail">Teks aplikasi: dibaca langsung dari aplikasi tanpa tangkapan layar atau OCR; instan dan tepat bila didukung.</string>
 </resources>

@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Model zwrócił pustą odpowiedź.</string>
     <string name="overlay_ai_error_malformed">Nieoczekiwany format odpowiedzi punktu końcowego AI.</string>
     <string name="overlay_ai_error_cancelled">Żądanie anulowane.</string>
+    <string name="overlay_ai_prompt_copied">Skopiowano prompt</string>
+    <string name="overlay_ai_prompt_copied_opening">Skopiowano prompt; otwieranie aplikacji…</string>
+    <string name="overlay_ai_app_unavailable">Wybrana aplikacja jest niedostępna.</string>
+    <string name="overlay_ai_share_title">Wyślij prompt AI</string>
 </resources>

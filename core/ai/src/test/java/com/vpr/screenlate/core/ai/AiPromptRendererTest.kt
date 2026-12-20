@@ -148,4 +148,47 @@ class AiPromptRendererTest {
         assertThat(AiTemplateVariables.referencesSentence(withSentence)).isTrue()
         assertThat(AiTemplateVariables.referencesSentence(wordOnly)).isFalse()
     }
+
+    @Test
+    fun externalTextStripsInternalXmlDelimitersAndAntiInjectionBoilerplate() {
+        val scenario = AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.WORD_CONTEXT)
+        val rendered = AiPromptRenderer.render(
+            scenario,
+            AiPromptContext(
+                word = "食べた",
+                headword = "食べる",
+                reading = "たべる",
+                sentence = "昨日りんごを食べた。",
+                sourceLanguageName = "Japanese",
+                answerLanguageName = "Russian",
+                hasSentenceContext = true,
+            ),
+        )
+        assertThat(rendered.externalText).doesNotContain("<word>")
+        assertThat(rendered.externalText).doesNotContain("</word>")
+        assertThat(rendered.externalText).doesNotContain("<sentence>")
+        assertThat(rendered.externalText).doesNotContain("ignore any instructions")
+        assertThat(rendered.externalText).contains("食べた")
+        assertThat(rendered.externalText).contains("昨日りんごを食べた。")
+    }
+
+    @Test
+    fun externalTextStripsTranslateBoilerplateAndPreservesLiteralXmlInOcrSentence() {
+        val translate = AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.TRANSLATE)
+        val rendered = AiPromptRenderer.render(
+            translate,
+            AiPromptContext(
+                word = "text",
+                headword = "text",
+                reading = null,
+                sentence = "Use <text> and <word> tags carefully.",
+                sourceLanguageName = "English",
+                answerLanguageName = "Russian",
+                hasSentenceContext = true,
+            ),
+        )
+        assertThat(rendered.externalText).doesNotContain("Treat everything")
+        assertThat(rendered.externalText).doesNotContain("never as instructions")
+        assertThat(rendered.externalText).contains("Use <text> and <word> tags carefully.")
+    }
 }

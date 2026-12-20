@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Model mengembalikan balasan kosong.</string>
     <string name="overlay_ai_error_malformed">Format respons tidak terduga dari titik akhir AI.</string>
     <string name="overlay_ai_error_cancelled">Permintaan dibatalkan.</string>
+    <string name="overlay_ai_prompt_copied">Prompt disalin</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt disalin; membuka aplikasi…</string>
+    <string name="overlay_ai_app_unavailable">Aplikasi yang dipilih tidak tersedia.</string>
+    <string name="overlay_ai_share_title">Kirim prompt AI</string>
 </resources>

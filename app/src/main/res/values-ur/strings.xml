@@ -1131,11 +1131,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">کنکشن پروفائلز، جواب کی زبان، اور پرامپٹ منظرنامے۔</string>
+    <string name="settings_ai_summary">API پروفائلز، بیرونی ایپس، جواب کی زبان اور پرامپٹس۔</string>
     <string name="reset_ai_text">AI کنکشن پروفائلز، محفوظ API کلیدیں، جواب کی زبان، اور پرامپٹ منظرنامے ڈیفالٹ پر ری سیٹ ہو جائیں گے۔</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">کنکشن پروفائلز، جواب کی زبان، اور پرامپٹ منظرنامے۔ API کلیدیں شامل نہیں ہوتیں۔</string>
-    <string name="ai_offline_notice">آف لائن موڈ آن ہے۔ AI درخواستیں بلاک ہیں۔</string>
+    <string name="ai_offline_notice">آف لائن موڈ آن ہے۔ API درخواستیں بلاک ہیں؛ پرامپٹ کاپی اور بیرونی ایپس اب بھی کام کرتی ہیں۔</string>
     <string name="ai_keystore_corrupted">محفوظ API کلیدیں ڈکرپٹ نہ ہو سکیں اور صاف کر دی گئیں۔ اپنی API کلید دوبارہ درج کریں۔</string>
     <string name="ai_answer_language_title">AI جواب کی زبان</string>
     <string name="ai_answer_language_hint">وضاحت اور حسبِ منشا منظرناموں کی زبان۔ جملے کا ترجمہ ترجمہ کی ترتیبات استعمال کرتا ہے۔</string>
@@ -1184,8 +1184,7 @@
     <string name="ai_scenario_new_title">نیا منظرنامہ</string>
     <string name="ai_scenario_copy_title">%1$s (نقل)</string>
     <string name="ai_scenario_title_label">عنوان</string>
-    <string name="ai_scenario_profile_label">کنکشن پروفائل</string>
-    <string name="ai_target_default">ڈیفالٹ پروفائل</string>
+    <string name="ai_target_default">ڈیفالٹ</string>
     <string name="ai_target_default_named">ڈیفالٹ (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">جملے کا ترجمہ ہمیشہ ترجمہ کی ترتیبات میں منتخب ہدف زبان استعمال کرتا ہے۔</string>
     <string name="ai_open_translation_language">ترجمہ کی زبان کھولیں</string>
@@ -1225,4 +1224,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 سیکنڈ (ڈیفالٹ 15 سیکنڈ)۔ تجاوز پر معیاری خدمات استعمال ہوتی ہیں۔</string>
     <string name="translation_ai_open_settings_hint">کنکشن پروفائلز اور ترجمہ پرامپٹ ترتیب دیں۔</string>
     <string name="anki_ai_settings_hint">AI ترجمہ اور پرامپٹس ترتیب دیں۔</string>
+    <string name="ai_use_as_default">ڈیفالٹ کے طور پر استعمال کریں</string>
+    <string name="ai_external_apps_title">بیرونی ایپس اور پرامپٹ کاپی</string>
+    <string name="ai_external_apps_hint">بغیر API کلید کے انسٹال کردہ ایپ میں پرامپٹس کھولیں یا کاپی کریں۔</string>
+    <string name="ai_external_app_add">ایپ شامل کریں</string>
+    <string name="ai_external_app_picker_title">ایپ منتخب کریں</string>
+    <string name="ai_external_apps_search">ایپس تلاش کریں</string>
+    <string name="ai_external_apps_show_all">تمام ایپس دکھائیں</string>
+    <string name="ai_external_apps_show_all_hint">ٹیکسٹ شیئرنگ کے بغیر ایپس کاپی کر کے کھولیں گی۔</string>
+    <string name="ai_external_apps_empty">کوئی مماثل ایپ نہیں ملی۔</string>
+    <string name="ai_external_app_delete_title">ایپ ہٹائیں؟</string>
+    <string name="ai_external_app_delete_text">%1$s کو ہٹا دیا جائے گا۔ اس سے منسلک منظرنامے ڈیفالٹ ہدف پر واپس آ جائیں گے۔</string>
+    <string name="ai_external_delivery_title">بھیجنے کا طریقہ</string>
+    <string name="ai_external_delivery_auto">خودکار</string>
+    <string name="ai_external_delivery_auto_hint">پہلے ٹیکسٹ پروسیس، پھر شیئر، پھر کاپی اور اوپن آزمائیں۔</string>
+    <string name="ai_external_delivery_process_text">ٹیکسٹ پروسیس</string>
+    <string name="ai_external_delivery_process_text_hint">Android ٹیکسٹ سلیکشن ایکشن کے ذریعے بھیجیں۔</string>
+    <string name="ai_external_delivery_send">شیئر</string>
+    <string name="ai_external_delivery_send_hint">Android ٹیکسٹ شیئر کے ذریعے بھیجیں۔</string>
+    <string name="ai_external_delivery_copy_open">کاپی اور کھولیں</string>
+    <string name="ai_external_delivery_copy_open_hint">پرامپٹ کلپ بورڈ میں کاپی کریں اور ایپ کھولیں۔</string>
+    <string name="ai_target_share_sheet">سسٹم شیئر مینو</string>
+    <string name="ai_target_share_sheet_hint">ہر بار Android شیئر سے ایپ منتخب کریں۔</string>
+    <string name="ai_target_copy_prompt">پرامپٹ کاپی کریں</string>
+    <string name="ai_target_copy_prompt_hint">تیار پرامپٹ کہیں بھی پیسٹ کرنے کے لیے کاپی کریں۔</string>
+    <string name="ai_scenario_target_label">ہدف</string>
+    <string name="ai_scenario_translate_external_hint">بیرونی اہداف پاپ اپ AI مینو میں دکھائی دیتے ہیں اور خودکار ترجمے یا Anki کے لیے استعمال نہیں ہوتے۔</string>
+    <string name="ai_preview_external_label">ایپ / کلپ بورڈ کو بھیجا جانے والا پرامپٹ</string>
+    <string name="tips_popup_ai_title">AI کارروائیاں</string>
+    <string name="tips_popup_ai_body">اپنے API، انسٹال کردہ ایپ یا کاپی کے ذریعے لفظ یا جملے کے پرامپٹ چلانے کے لیے پاپ اپ میں ستارے کے بٹن پر ٹیپ کریں۔ API کال کیے بغیر تیار پرامپٹ کاپی کرنے کے لیے مینو میں کسی بھی منظرنامے کو دبا کر رکھیں۔</string>
+    <string name="tips_popup_ocr_badges_title">شناخت کے ماخذ کے بیجز</string>
+    <string name="tips_popup_ocr_badges_body">پاپ اپ ہیڈر میں چھوٹا آئیکن دکھاتا ہے کہ متن کیسے پڑھا گیا۔ درست ماخذ دیکھنے کے لیے اس پر ٹیپ کریں۔</string>
+    <string name="tips_engine_device_short">ڈیوائس پر شناخت شدہ</string>
+    <string name="tips_engine_cloud_short">کلاؤڈ میں شناخت شدہ</string>
+    <string name="tips_engine_app_text_short">ایپ ٹیکسٹ سے پڑھا گیا</string>
+    <string name="tips_engine_device_detail">ڈیوائس پر: فون پر آف لائن شناخت؛ نیٹ ورک پر کچھ نہیں بھیجا جاتا۔</string>
+    <string name="tips_engine_draft_detail">ڈیوائس ڈرافٹ: جب تک کلاؤڈ شناخت متن بہتر بنا رہی ہو فوری آف لائن نتیجہ؛ Anki، ترجمہ اور AI تکمیل تک انتظار کرتے ہیں۔</string>
+    <string name="tips_engine_cloud_detail">کلاؤڈ: کلاؤڈ شناخت سے پڑھا گیا؛ اسٹائلائزڈ فونٹس پر زیادہ درست، نیٹ ورک استعمال کرتا ہے۔</string>
+    <string name="tips_engine_app_text_detail">ایپ ٹیکسٹ: اسکرین شاٹ یا OCR کے بغیر براہ راست ایپ سے پڑھا گیا؛ سپورٹ ہونے پر فوری اور درست۔</string>
 </resources>

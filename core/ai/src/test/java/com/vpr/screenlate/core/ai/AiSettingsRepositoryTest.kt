@@ -129,4 +129,58 @@ class AiSettingsRepositoryTest {
         assertThat(settings.resolveProfile(AiTargetRef.ApiProfile("p1"))).isEqualTo(p1)
         assertThat(settings.resolveProfile(AiTargetRef.ApiProfile("missing"))).isNull()
     }
+
+    @Test
+    fun externalAppCrudAndDeleteRevertsDefaultAndBoundScenarios() = runTest {
+        val repo = AiSettingsRepository(MemoryDataStore())
+        val app = AiExternalApp(
+            id = "ext_1",
+            packageName = "com.example.assistant",
+            label = "Assistant",
+            delivery = AiExternalDeliveryMode.SEND,
+        )
+        repo.upsertExternalApp(app, setDefault = true)
+        val wordScenario = repo.current().scenarios.first { it.builtInKind == BuiltInScenarioKind.WORD_CONTEXT }
+        repo.upsertScenario(wordScenario.copy(target = AiTargetRef.ExternalApp("ext_1")))
+
+        val loaded = repo.current()
+        assertThat(loaded.externalApps).containsExactly(app)
+        assertThat(loaded.defaultTarget).isEqualTo(AiTargetRef.ExternalApp("ext_1"))
+        assertThat(loaded.resolveExternalApp(AiTargetRef.Default)).isEqualTo(app)
+        assertThat(loaded.resolveProfile(AiTargetRef.Default)).isNull()
+
+        repo.deleteExternalApp("ext_1")
+        val afterDelete = repo.current()
+        assertThat(afterDelete.externalApps).isEmpty()
+        assertThat(afterDelete.defaultTarget).isEqualTo(AiTargetRef.Default)
+        assertThat(afterDelete.scenarios.first { it.id == wordScenario.id }.target).isEqualTo(AiTargetRef.Default)
+    }
+
+    @Test
+    fun defaultTargetSupportsShareSheetAndCopyPrompt() = runTest {
+        val repo = AiSettingsRepository(MemoryDataStore())
+        repo.setDefaultTarget(AiTargetRef.CopyPrompt)
+        assertThat(repo.current().defaultTarget).isEqualTo(AiTargetRef.CopyPrompt)
+        assertThat(repo.current().isTargetReady(AiTargetRef.Default, offline = true)).isTrue()
+
+        repo.setDefaultTarget(AiTargetRef.ShareSheet)
+        assertThat(repo.current().defaultTarget).isEqualTo(AiTargetRef.ShareSheet)
+    }
+
+    @Test
+    fun deletingDefaultExternalAppFallsBackToRemainingExternalAppBeforeProfile() = runTest {
+        val repo = AiSettingsRepository(MemoryDataStore())
+        repo.upsertExternalApp(
+            AiExternalApp("ext_1", "com.example.one", "One", AiExternalDeliveryMode.AUTO),
+            setDefault = true,
+        )
+        repo.upsertExternalApp(
+            AiExternalApp("ext_2", "com.example.two", "Two", AiExternalDeliveryMode.SEND),
+            setDefault = false,
+        )
+        assertThat(repo.current().defaultTarget).isEqualTo(AiTargetRef.ExternalApp("ext_1"))
+
+        repo.deleteExternalApp("ext_1")
+        assertThat(repo.current().defaultTarget).isEqualTo(AiTargetRef.ExternalApp("ext_2"))
+    }
 }

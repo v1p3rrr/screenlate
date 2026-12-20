@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">模型返回了空回复。</string>
     <string name="overlay_ai_error_malformed">AI 接口返回了意外的响应格式。</string>
     <string name="overlay_ai_error_cancelled">请求已取消。</string>
+    <string name="overlay_ai_prompt_copied">已复制提示词</string>
+    <string name="overlay_ai_prompt_copied_opening">已复制提示词，正在打开应用…</string>
+    <string name="overlay_ai_app_unavailable">所选应用不可用。</string>
+    <string name="overlay_ai_share_title">发送 AI 提示词</string>
 </resources>

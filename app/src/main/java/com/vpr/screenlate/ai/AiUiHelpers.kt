@@ -7,8 +7,11 @@ import androidx.compose.ui.text.input.TextFieldValue
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.ai.AiAnswerLanguage
 import com.vpr.screenlate.core.ai.AiError
+import com.vpr.screenlate.core.ai.AiExternalDeliveryMode
 import com.vpr.screenlate.core.ai.AiPresetGroup
 import com.vpr.screenlate.core.ai.AiScenario
+import com.vpr.screenlate.core.ai.AiSettings
+import com.vpr.screenlate.core.ai.AiTargetRef
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.translate.TranslationLanguages
 import java.util.Locale
@@ -47,6 +50,44 @@ fun presetGroupTitleRes(group: AiPresetGroup): Int = when (group) {
     AiPresetGroup.AGGREGATORS -> R.string.ai_preset_group_aggregators
     AiPresetGroup.LOCAL -> R.string.ai_preset_group_local
     AiPresetGroup.CUSTOM -> R.string.ai_preset_group_custom
+}
+
+@StringRes
+fun externalDeliveryLabelRes(mode: AiExternalDeliveryMode): Int = when (mode) {
+    AiExternalDeliveryMode.AUTO -> R.string.ai_external_delivery_auto
+    AiExternalDeliveryMode.PROCESS_TEXT -> R.string.ai_external_delivery_process_text
+    AiExternalDeliveryMode.SEND -> R.string.ai_external_delivery_send
+    AiExternalDeliveryMode.COPY_AND_OPEN -> R.string.ai_external_delivery_copy_open
+}
+
+@StringRes
+fun externalDeliveryHintRes(mode: AiExternalDeliveryMode): Int = when (mode) {
+    AiExternalDeliveryMode.AUTO -> R.string.ai_external_delivery_auto_hint
+    AiExternalDeliveryMode.PROCESS_TEXT -> R.string.ai_external_delivery_process_text_hint
+    AiExternalDeliveryMode.SEND -> R.string.ai_external_delivery_send_hint
+    AiExternalDeliveryMode.COPY_AND_OPEN -> R.string.ai_external_delivery_copy_open_hint
+}
+
+/** Human-readable destination label for [target] resolved against [settings]. */
+fun targetDisplayLabel(context: Context, target: AiTargetRef, settings: AiSettings): String {
+    fun concreteLabel(ref: AiTargetRef): String? = when (ref) {
+        AiTargetRef.Default -> null
+        is AiTargetRef.ApiProfile -> settings.profiles.firstOrNull { it.id == ref.profileId }
+            ?.let { it.name.ifBlank { it.modelId } }
+        is AiTargetRef.ExternalApp -> settings.externalApps.firstOrNull { it.id == ref.appId }?.label
+        AiTargetRef.ShareSheet -> context.getString(R.string.ai_target_share_sheet)
+        AiTargetRef.CopyPrompt -> context.getString(R.string.ai_target_copy_prompt)
+    }
+    val defaultName = concreteLabel(settings.effectiveTarget(AiTargetRef.Default))
+    val defaultLabel = if (defaultName != null) {
+        context.getString(R.string.ai_target_default_named, defaultName)
+    } else {
+        context.getString(R.string.ai_target_default)
+    }
+    return when (target) {
+        AiTargetRef.Default -> defaultLabel
+        else -> concreteLabel(target) ?: defaultLabel
+    }
 }
 
 /** Resolves the English or user-supplied language name substituted into `{answer_language}`. */

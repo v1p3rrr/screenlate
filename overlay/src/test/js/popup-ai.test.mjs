@@ -317,3 +317,39 @@ test('AI and translate buttons are disabled while OCR refinement (noteWait) is a
     trBtn.click();
     assert.ok(page.calls.some(c => c[0] === 'onTranslate'));
 });
+
+test('AI menu renders external app icon badge, dispatches handoff without opening panel, and copies prompt on hold', async () => {
+    const pngDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    Popup.render(makeState());
+    Popup.setAiScenarios([
+        { id: 's_api', title: 'Word in context' },
+        { id: 's_app', title: 'Sentence breakdown', targetKind: 'app', targetLabel: 'Assistant', iconDataUri: pngDataUri },
+        { id: 's_copy', title: 'Copy scenario', targetKind: 'copy' },
+    ]);
+
+    const aiBtn = doc.getElementById('ai-action');
+    aiBtn.click();
+    const rows = Array.from(doc.querySelectorAll('.ai-menu .menu-item'));
+    assert.equal(rows.length, 3);
+    assert.equal(rows[0].querySelector('.ai-menu-target'), null);
+    const appImg = rows[1].querySelector('.ai-menu-app-icon');
+    assert.ok(appImg);
+    assert.equal(appImg.getAttribute('src'), pngDataUri);
+    assert.equal(rows[1].querySelector('.menu-detail').textContent, 'Assistant');
+    assert.ok(rows[2].querySelector('.ai-menu-target svg'));
+
+    // Tapping an external target dispatches onAiRun WITHOUT opening the bottom AI panel
+    rows[1].click();
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+    const runCall = page.calls.find(c => c[0] === 'onAiRun' && c[2] === 's_app');
+    assert.ok(runCall);
+
+    // Holding any scenario (even API) emits onAiCopyPrompt without firing onAiRun
+    aiBtn.click();
+    const apiRow = doc.querySelector('.ai-menu .menu-item[data-scenario-id="s_api"]');
+    apiRow.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 460));
+    apiRow.dispatchEvent(new page.window.Event('pointerup', { bubbles: true }));
+    assert.ok(page.calls.some(c => c[0] === 'onAiCopyPrompt' && c[1] === 's_api'));
+    assert.equal(page.calls.some(c => c[0] === 'onAiRun' && c[2] === 's_api'), false);
+});

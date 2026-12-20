@@ -1157,11 +1157,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Profily připojení, jazyk odpovědí a scénáře promptů.</string>
+    <string name="settings_ai_summary">API profily, externí aplikace, jazyk odpovědí a prompty.</string>
     <string name="reset_ai_text">Profily připojení AI, uložené klíče API, jazyk odpovědí a scénáře promptů budou obnoveny na výchozí hodnoty.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Profily připojení, jazyk odpovědí a scénáře promptů. Klíče API nejsou zahrnuty.</string>
-    <string name="ai_offline_notice">Režim offline je zapnutý. Požadavky AI jsou blokovány.</string>
+    <string name="ai_offline_notice">Režim offline je zapnutý. Požadavky API jsou blokovány; kopírování promptu a externí aplikace fungují.</string>
     <string name="ai_keystore_corrupted">Uložené klíče API se nepodařilo dešifrovat a byly smazány. Zadejte klíč API znovu.</string>
     <string name="ai_answer_language_title">Jazyk odpovědí AI</string>
     <string name="ai_answer_language_hint">Jazyk pro vysvětlení a vlastní scénáře. Překlad vět používá nastavení Překladu.</string>
@@ -1210,8 +1210,7 @@
     <string name="ai_scenario_new_title">Nový scénář</string>
     <string name="ai_scenario_copy_title">%1$s (kopie)</string>
     <string name="ai_scenario_title_label">Název</string>
-    <string name="ai_scenario_profile_label">Profil připojení</string>
-    <string name="ai_target_default">Výchozí profil</string>
+    <string name="ai_target_default">Výchozí</string>
     <string name="ai_target_default_named">Výchozí (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Překlad vět vždy používá cílový jazyk z nastavení Překladu.</string>
     <string name="ai_open_translation_language">Otevřít jazyk překladu</string>
@@ -1251,4 +1250,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 s (výchozí 15 s). Při překročení se použijí standardní služby.</string>
     <string name="translation_ai_open_settings_hint">Nastavit profily připojení a prompt překladu.</string>
     <string name="anki_ai_settings_hint">Nastavit překlad AI a prompty.</string>
+    <string name="ai_use_as_default">Použít jako výchozí</string>
+    <string name="ai_external_apps_title">Externí aplikace a kopírování promptu</string>
+    <string name="ai_external_apps_hint">Otevřete prompty v nainstalované aplikaci nebo je zkopírujte bez API klíče.</string>
+    <string name="ai_external_app_add">Přidat aplikaci</string>
+    <string name="ai_external_app_picker_title">Vybrat aplikaci</string>
+    <string name="ai_external_apps_search">Hledat aplikace</string>
+    <string name="ai_external_apps_show_all">Zobrazit všechny aplikace</string>
+    <string name="ai_external_apps_show_all_hint">Aplikace bez sdílení textu použijí zkopírování a otevření.</string>
+    <string name="ai_external_apps_empty">Nebyly nalezeny žádné odpovídající aplikace.</string>
+    <string name="ai_external_app_delete_title">Odebrat aplikaci?</string>
+    <string name="ai_external_app_delete_text">Aplikace %1$s bude odebrána. Scénáře na ni navázané se vrátí k výchozímu cíli.</string>
+    <string name="ai_external_delivery_title">Způsob předání</string>
+    <string name="ai_external_delivery_auto">Automaticky</string>
+    <string name="ai_external_delivery_auto_hint">Zkusit Zpracovat text, poté Sdílet, nakonec zkopírovat a otevřít.</string>
+    <string name="ai_external_delivery_process_text">Zpracovat text</string>
+    <string name="ai_external_delivery_process_text_hint">Odeslat přes akci výběru textu systému Android.</string>
+    <string name="ai_external_delivery_send">Sdílet</string>
+    <string name="ai_external_delivery_send_hint">Odeslat přes sdílení textu systému Android.</string>
+    <string name="ai_external_delivery_copy_open">Zkopírovat a otevřít</string>
+    <string name="ai_external_delivery_copy_open_hint">Zkopírovat prompt do schránky a otevřít aplikaci.</string>
+    <string name="ai_target_share_sheet">Systémové sdílení</string>
+    <string name="ai_target_share_sheet_hint">Vyberte aplikaci pokaždé přes sdílení Androidu.</string>
+    <string name="ai_target_copy_prompt">Zkopírovat prompt</string>
+    <string name="ai_target_copy_prompt_hint">Zkopírovat sestavený prompt pro vložení kamkoli.</string>
+    <string name="ai_scenario_target_label">Cíl</string>
+    <string name="ai_scenario_translate_external_hint">Externí cíle se zobrazují v AI nabídce okna a nepoužívají se pro automatický překlad ani Anki.</string>
+    <string name="ai_preview_external_label">Prompt odeslaný do aplikace / schránky</string>
+    <string name="tips_popup_ai_title">Akce AI</string>
+    <string name="tips_popup_ai_body">Klepnutím na tlačítko jiskry v okně spustíte prompty pro slova či věty přes API, v nainstalované aplikaci nebo zkopírováním. Podržením libovolného scénáře v nabídce zkopírujete hotový prompt bez volání API.</string>
+    <string name="tips_popup_ocr_badges_title">Ikony zdroje rozpoznávání</string>
+    <string name="tips_popup_ocr_badges_body">Malá ikona v záhlaví okna ukazuje, jak byl text přečten. Klepnutím zobrazíte přesný zdroj.</string>
+    <string name="tips_engine_device_short">Rozpoznáno v zařízení</string>
+    <string name="tips_engine_cloud_short">Rozpoznáno v cloudu</string>
+    <string name="tips_engine_app_text_short">Načteno z textu aplikace</string>
+    <string name="tips_engine_device_detail">V zařízení: rozpoznáno offline v telefonu; nic se neodesílá po síti.</string>
+    <string name="tips_engine_draft_detail">Návrh v zařízení: rychlý offline výsledek, zatímco cloud text zpřesňuje; Anki, překlad a AI čekají na dokončení.</string>
+    <string name="tips_engine_cloud_detail">Cloud: rozpoznáno v cloudu; vyšší přesnost u stylizovaných písem, využívá síť.</string>
+    <string name="tips_engine_app_text_detail">Text aplikace: přečteno přímo z aplikace bez snímku obrazovky či OCR; okamžité a přesné, pokud to aplikace podporuje.</string>
 </resources>

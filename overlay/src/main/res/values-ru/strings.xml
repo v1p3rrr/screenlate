@@ -293,4 +293,8 @@
     <string name="overlay_ai_error_empty">Модель вернула пустой ответ.</string>
     <string name="overlay_ai_error_malformed">Неожиданный формат ответа сервера ИИ.</string>
     <string name="overlay_ai_error_cancelled">Запрос отменён.</string>
+    <string name="overlay_ai_prompt_copied">Промпт скопирован</string>
+    <string name="overlay_ai_prompt_copied_opening">Промпт скопирован; открываю приложение…</string>
+    <string name="overlay_ai_app_unavailable">Выбранное приложение недоступно.</string>
+    <string name="overlay_ai_share_title">Отправить AI-промпт</string>
 </resources>

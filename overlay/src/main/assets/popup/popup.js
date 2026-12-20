@@ -146,6 +146,7 @@ const Popup = (() => {
         engineDevice: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><rect x="10" y="10" width="4" height="4" rx="0.6" fill="currentColor" stroke="none"/><path d="M10 3v2M14 3v2M10 19v2M14 19v2M3 10h2M3 14h2M19 10h2M19 14h2"/></svg>',
         engineLens: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 18h10.5a4 4 0 0 0 .8-7.9A5.5 5.5 0 0 0 7.2 8.7 4 4 0 0 0 6.5 18z"/></svg>',
         engineAppText: '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M8 9h8M12 9v7"/></svg>',
+        externalOpen: '<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 14L20 4M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     };
 
     const history = [];
@@ -804,16 +805,61 @@ const Popup = (() => {
         scroll.addEventListener('scroll', syncCue, { passive: true });
         const list = element('div', 'add-menu-actions');
         for (const scenario of aiScenarios) {
-            const row = element('button', 'menu-item');
+            const row = element('button', 'menu-item ai-menu-row');
             row.type = 'button';
             row.dataset.scenarioId = scenario.id;
+            if (scenario.targetKind) row.dataset.targetKind = scenario.targetKind;
+            const textCol = element('span', 'ai-menu-text');
             const titleSpan = element('span', 'menu-label', scenario.title);
             titleSpan.dir = 'auto';
-            row.append(titleSpan);
-            row.addEventListener('click', event => {
-                event.stopPropagation();
+            textCol.append(titleSpan);
+            if (scenario.targetLabel) {
+                const detailSpan = element('span', 'menu-detail', scenario.targetLabel);
+                detailSpan.dir = 'auto';
+                textCol.append(detailSpan);
+            }
+            row.append(textCol);
+            if (scenario.targetKind) {
+                const trail = element('span', 'ai-menu-target');
+                trail.setAttribute('aria-hidden', 'true');
+                if (scenario.targetKind === 'app') {
+                    if (scenario.iconDataUri && scenario.iconDataUri.startsWith('data:image/png;base64,')) {
+                        const img = document.createElement('img');
+                        img.className = 'ai-menu-app-icon';
+                        img.src = scenario.iconDataUri;
+                        img.alt = '';
+                        trail.append(img);
+                    }
+                    const extIcon = element('span', 'ai-menu-badge-icon');
+                    extIcon.innerHTML = ICONS.externalOpen;
+                    trail.append(extIcon);
+                } else if (scenario.targetKind === 'share') {
+                    const extIcon = element('span', 'ai-menu-badge-icon');
+                    extIcon.innerHTML = ICONS.externalOpen;
+                    trail.append(extIcon);
+                } else if (scenario.targetKind === 'copy') {
+                    const copyIcon = element('span', 'ai-menu-badge-icon');
+                    copyIcon.innerHTML = ICONS.copy;
+                    trail.append(copyIcon);
+                }
+                row.append(trail);
+            }
+            onTapOrHold(row, held => {
                 closeMenu(true);
-                runAiScenario(scenario, false);
+                if (held) {
+                    if (typeof ScreenlateBridge.onAiCopyPrompt === 'function') {
+                        ScreenlateBridge.onAiCopyPrompt(scenario.id);
+                    }
+                    return;
+                }
+                if (scenario.targetKind) {
+                    const req = ++aiRequestId;
+                    if (typeof ScreenlateBridge.onAiRun === 'function') {
+                        ScreenlateBridge.onAiRun(req, scenario.id, false);
+                    }
+                } else {
+                    runAiScenario(scenario, false);
+                }
             });
             list.append(row);
         }
@@ -1689,22 +1735,35 @@ const Popup = (() => {
         buttonsWithHoldMenu.add(button);
         let timer = null;
         let held = false;
+        let moved = false;
+        let startX = 0;
+        let startY = 0;
         let pointerActive = false;
         let lastPointerUpAt = 0;
-        button.addEventListener('pointerdown', () => {
+        button.addEventListener('pointerdown', event => {
             pointerActive = true;
             held = false;
+            moved = false;
+            startX = event.clientX || 0;
+            startY = event.clientY || 0;
             timer = setTimeout(() => {
                 held = true;
                 action(true);
             }, HOLD_MS);
         });
         const cancel = () => clearTimeout(timer);
+        button.addEventListener('pointermove', event => {
+            if (!pointerActive || moved) return;
+            if (Math.hypot((event.clientX || 0) - startX, (event.clientY || 0) - startY) > 8) {
+                moved = true;
+                cancel();
+            }
+        });
         button.addEventListener('pointerup', () => {
             cancel();
             pointerActive = false;
             lastPointerUpAt = Date.now();
-            if (!held) action(false);
+            if (!held && !moved) action(false);
         });
         button.addEventListener('pointerleave', () => { cancel(); pointerActive = false; });
         button.addEventListener('pointercancel', () => { cancel(); pointerActive = false; });
@@ -1712,7 +1771,7 @@ const Popup = (() => {
         button.addEventListener('click', () => {
             const fromPointer = pointerActive || (Date.now() - lastPointerUpAt < 500);
             lastPointerUpAt = 0;
-            if (!fromPointer && !held) action(false);
+            if (!fromPointer && !held && !moved) action(false);
         });
     }
 

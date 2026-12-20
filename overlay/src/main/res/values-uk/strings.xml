@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Модель повернула порожню відповідь.</string>
     <string name="overlay_ai_error_malformed">Неочікуваний формат відповіді сервера ШІ.</string>
     <string name="overlay_ai_error_cancelled">Запит скасовано.</string>
+    <string name="overlay_ai_prompt_copied">Промпт скопійовано</string>
+    <string name="overlay_ai_prompt_copied_opening">Промпт скопійовано; відкриваю застосунок…</string>
+    <string name="overlay_ai_app_unavailable">Вибраний застосунок недоступний.</string>
+    <string name="overlay_ai_share_title">Надіслати AI-промпт</string>
 </resources>

@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Il modello ha restituito una risposta vuota.</string>
     <string name="overlay_ai_error_malformed">Formato di risposta imprevisto dall’endpoint IA.</string>
     <string name="overlay_ai_error_cancelled">Richiesta annullata.</string>
+    <string name="overlay_ai_prompt_copied">Prompt copiato</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copiato; apertura app…</string>
+    <string name="overlay_ai_app_unavailable">L\'app selezionata non è disponibile.</string>
+    <string name="overlay_ai_share_title">Invia prompt IA</string>
 </resources>

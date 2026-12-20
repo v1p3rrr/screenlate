@@ -65,6 +65,8 @@ import com.vpr.screenlate.audio.localNetworkMissing
 import com.vpr.screenlate.audio.rememberLocalNetworkAsk
 import com.vpr.screenlate.core.ai.AiAnswerLanguage
 import com.vpr.screenlate.core.ai.AiConnectionTestResult
+import com.vpr.screenlate.core.ai.AiExternalApp
+import com.vpr.screenlate.core.ai.AiExternalDeliveryMode
 import com.vpr.screenlate.core.ai.AiHttpPolicy
 import com.vpr.screenlate.core.ai.AiPresetGroup
 import com.vpr.screenlate.core.ai.AiProfile
@@ -108,6 +110,9 @@ fun AiSettingsScreen(
     var editingProfile by remember { mutableStateOf<AiProfile?>(null) }
     var addingProfile by remember { mutableStateOf(false) }
     var deletingProfile by remember { mutableStateOf<AiProfile?>(null) }
+    var pickingExternalApp by remember { mutableStateOf(false) }
+    var editingExternalApp by remember { mutableStateOf<AiExternalApp?>(null) }
+    var deletingExternalApp by remember { mutableStateOf<AiExternalApp?>(null) }
 
     SettingsScaffold(
         title = stringResource(R.string.ai_title),
@@ -151,6 +156,13 @@ fun AiSettingsScreen(
                     addingProfile = true
                 },
                 onDeleteProfile = { deletingProfile = it },
+            )
+            ExternalAppsCard(
+                settings = current,
+                onSelectDefault = viewModel::setDefaultTarget,
+                onAddApp = { pickingExternalApp = true },
+                onEditApp = { editingExternalApp = it },
+                onDeleteApp = { deletingExternalApp = it },
             )
             SentenceTranslationScenarioCard(
                 settings = current,
@@ -205,7 +217,8 @@ fun AiSettingsScreen(
             testState = testState,
             onTest = viewModel::testConnection,
             onSave = { profile, key ->
-                viewModel.saveProfile(profile, key, setActive = settings?.profiles.isNullOrEmpty())
+                val noDefaultYet = settings?.effectiveTarget(AiTargetRef.Default) == AiTargetRef.Default
+                viewModel.saveProfile(profile, key, setActive = settings?.profiles.isNullOrEmpty() && noDefaultYet)
                 addingProfile = false
                 viewModel.clearConnectionTest()
             },
@@ -222,6 +235,45 @@ fun AiSettingsScreen(
             text = stringResource(R.string.ai_profile_delete_text, profile.name.ifBlank { profile.modelId }),
             onDelete = { viewModel.deleteProfile(profile.id) },
             onDismiss = { deletingProfile = null },
+        )
+    }
+
+    if (pickingExternalApp) {
+        val existingPkgs = settings?.externalApps?.mapTo(HashSet()) { it.packageName }.orEmpty()
+        AiExternalAppPickerDialog(
+            existingPackages = existingPkgs,
+            onSelect = { option ->
+                val existing = settings?.externalApps?.firstOrNull { it.packageName == option.packageName }
+                val app = AiExternalApp(
+                    id = existing?.id ?: "ext_${UUID.randomUUID()}",
+                    packageName = option.packageName,
+                    label = option.label,
+                    delivery = existing?.delivery ?: AiExternalDeliveryMode.AUTO,
+                )
+                viewModel.saveExternalApp(app)
+                pickingExternalApp = false
+            },
+            onDismiss = { pickingExternalApp = false },
+        )
+    }
+
+    editingExternalApp?.let { app ->
+        ExternalAppDeliveryDialog(
+            app = app,
+            onSave = { mode ->
+                viewModel.saveExternalApp(app.copy(delivery = mode))
+                editingExternalApp = null
+            },
+            onDismiss = { editingExternalApp = null },
+        )
+    }
+
+    deletingExternalApp?.let { app ->
+        ConfirmDelete(
+            title = stringResource(R.string.ai_external_app_delete_title),
+            text = stringResource(R.string.ai_external_app_delete_text, app.label),
+            onDelete = { viewModel.deleteExternalApp(app.id) },
+            onDismiss = { deletingExternalApp = null },
         )
     }
 }
@@ -277,10 +329,32 @@ private fun ConnectionCard(
     onAddProfile: () -> Unit,
     onDeleteProfile: (AiProfile) -> Unit,
 ) {
+    val effectiveDefault = settings.effectiveTarget(AiTargetRef.Default)
     SectionCard(title = stringResource(R.string.ai_connection_title)) {
         Hint(stringResource(R.string.ai_connection_hint))
         if (settings.profiles.size <= 1) {
             val existing = settings.profiles.firstOrNull()
+            if (existing != null && (settings.externalApps.isNotEmpty() || effectiveDefault !is AiTargetRef.ApiProfile)) {
+                val isDefault = effectiveDefault == AiTargetRef.ApiProfile(existing.id)
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable { viewModel.setDefaultTarget(AiTargetRef.ApiProfile(existing.id)) }
+                        .padding(vertical = 2.dp),
+                ) {
+                    RadioButton(
+                        selected = isDefault,
+                        onClick = { viewModel.setDefaultTarget(AiTargetRef.ApiProfile(existing.id)) },
+                        colors = AccentDefaults.radioButtonColors(),
+                    )
+                    Text(
+                        stringResource(R.string.ai_use_as_default),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
             key(existing?.id ?: "new") {
                 val initialProfile = existing ?: AiProfile(
                     id = remember { UUID.randomUUID().toString() },
@@ -297,24 +371,30 @@ private fun ConnectionCard(
                     isSaved = existing != null,
                     testState = testState,
                     onTest = viewModel::testConnection,
-                    onSave = { profile, apiKey -> viewModel.saveProfile(profile, apiKey, setActive = true) },
+                    onSave = { profile, apiKey ->
+                        viewModel.saveProfile(
+                            profile,
+                            apiKey,
+                            setActive = existing == null && effectiveDefault == AiTargetRef.Default,
+                        )
+                    },
                     onDelete = existing?.let { p -> { onDeleteProfile(p) } },
                     onAddAnother = if (existing != null) onAddProfile else null,
                 )
             }
         } else {
             settings.profiles.forEach { profile ->
-                val active = profile.id == settings.activeProfileId
+                val active = effectiveDefault == AiTargetRef.ApiProfile(profile.id)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable { viewModel.setActiveProfile(profile.id) }
+                        .clickable { viewModel.setDefaultTarget(AiTargetRef.ApiProfile(profile.id)) }
                         .padding(vertical = 4.dp),
                 ) {
                     RadioButton(
                         selected = active,
-                        onClick = { viewModel.setActiveProfile(profile.id) },
+                        onClick = { viewModel.setDefaultTarget(AiTargetRef.ApiProfile(profile.id)) },
                         colors = AccentDefaults.radioButtonColors(),
                     )
                     Column(modifier = Modifier.weight(1f).padding(end = 4.dp)) {
@@ -477,7 +557,7 @@ private fun ProfileFormFields(state: ProfileFormState) {
                 ) {
                     Text(
                         selectedPreset?.label ?: state.presetId,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -717,10 +797,117 @@ private fun ProfileEditorDialog(
 }
 
 @Composable
+private fun ExternalAppsCard(
+    settings: AiSettings,
+    onSelectDefault: (AiTargetRef) -> Unit,
+    onAddApp: () -> Unit,
+    onEditApp: (AiExternalApp) -> Unit,
+    onDeleteApp: (AiExternalApp) -> Unit,
+) {
+    val effectiveDefault = settings.effectiveTarget(AiTargetRef.Default)
+    SectionCard(title = stringResource(R.string.ai_external_apps_title)) {
+        Hint(stringResource(R.string.ai_external_apps_hint))
+        settings.externalApps.forEach { app ->
+            val selected = effectiveDefault == AiTargetRef.ExternalApp(app.id)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelectDefault(AiTargetRef.ExternalApp(app.id)) }
+                    .padding(vertical = 4.dp),
+            ) {
+                RadioButton(
+                    selected = selected,
+                    onClick = { onSelectDefault(AiTargetRef.ExternalApp(app.id)) },
+                    colors = AccentDefaults.radioButtonColors(),
+                )
+                InstalledAppIcon(app.packageName, size = 28.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        app.label,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Hint(stringResource(externalDeliveryLabelRes(app.delivery)))
+                }
+                TooltipIconButton(
+                    icon = R.drawable.ic_edit,
+                    tooltip = stringResource(R.string.ai_action_edit),
+                    onClick = { onEditApp(app) },
+                )
+                TooltipIconButton(
+                    icon = R.drawable.ic_delete,
+                    tooltip = stringResource(R.string.action_delete),
+                    onClick = { onDeleteApp(app) },
+                )
+            }
+        }
+        OutlinedButton(
+            onClick = onAddApp,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.ai_external_app_add))
+        }
+        HorizontalDivider()
+        BuiltInExternalTargetRow(
+            selected = effectiveDefault == AiTargetRef.ShareSheet,
+            icon = R.drawable.ic_open_in_new,
+            title = stringResource(R.string.ai_target_share_sheet),
+            hint = stringResource(R.string.ai_target_share_sheet_hint),
+            onClick = { onSelectDefault(AiTargetRef.ShareSheet) },
+        )
+        BuiltInExternalTargetRow(
+            selected = effectiveDefault == AiTargetRef.CopyPrompt,
+            icon = R.drawable.ic_content_copy,
+            title = stringResource(R.string.ai_target_copy_prompt),
+            hint = stringResource(R.string.ai_target_copy_prompt_hint),
+            onClick = { onSelectDefault(AiTargetRef.CopyPrompt) },
+        )
+    }
+}
+
+@Composable
+private fun BuiltInExternalTargetRow(
+    selected: Boolean,
+    icon: Int,
+    title: String,
+    hint: String,
+    onClick: () -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+    ) {
+        RadioButton(
+            selected = selected,
+            onClick = onClick,
+            colors = AccentDefaults.radioButtonColors(),
+        )
+        Icon(
+            painter = painterResource(icon),
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(22.dp),
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Hint(hint)
+        }
+    }
+}
+
+@Composable
 private fun SentenceTranslationScenarioCard(
     settings: AiSettings,
     onEdit: () -> Unit,
 ) {
+    val context = LocalContext.current
     val scenario = settings.translationScenario
     SectionCard(title = stringResource(R.string.ai_scenario_translate)) {
         Hint(stringResource(R.string.ai_scenario_translate_hint))
@@ -733,7 +920,7 @@ private fun SentenceTranslationScenarioCard(
                     stringResource(R.string.ai_scenario_translate),
                     style = MaterialTheme.typography.bodyLarge,
                 )
-                Hint(targetSubtitle(scenario.target, settings))
+                TargetSubtitleRow(scenario.target, settings, targetDisplayLabel(context, scenario.target, settings))
             }
             TooltipIconButton(
                 icon = R.drawable.ic_edit,
@@ -762,7 +949,9 @@ private fun MenuScenariosCard(
         ) { scenario, handle, dragging ->
             ScenarioRow(
                 title = scenarioDisplayTitle(context, scenario),
-                subtitle = targetSubtitle(scenario.target, settings),
+                target = scenario.target,
+                settings = settings,
+                subtitle = targetDisplayLabel(context, scenario.target, settings),
                 enabled = scenario.enabled,
                 handle = handle,
                 dragging = dragging,
@@ -783,6 +972,8 @@ private fun MenuScenariosCard(
 @Composable
 private fun ScenarioRow(
     title: String,
+    target: AiTargetRef,
+    settings: AiSettings,
     subtitle: String,
     enabled: Boolean,
     handle: Modifier,
@@ -812,7 +1003,7 @@ private fun ScenarioRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Hint(subtitle)
+                TargetSubtitleRow(target, settings, subtitle)
             }
             TooltipIconButton(
                 icon = R.drawable.ic_edit,
@@ -829,18 +1020,17 @@ private fun ScenarioRow(
 }
 
 @Composable
-private fun targetSubtitle(target: AiTargetRef, settings: AiSettings): String = when (target) {
-    AiTargetRef.Default -> {
-        val activeName = settings.activeProfile?.let { it.name.ifBlank { it.modelId } }
-        if (activeName != null) {
-            stringResource(R.string.ai_target_default_named, activeName)
-        } else {
-            stringResource(R.string.ai_target_default)
-        }
-    }
-    is AiTargetRef.ApiProfile -> {
-        val bound = settings.profiles.firstOrNull { it.id == target.profileId }
-        bound?.let { it.name.ifBlank { it.modelId } } ?: stringResource(R.string.ai_target_default)
+private fun TargetSubtitleRow(
+    target: AiTargetRef,
+    settings: AiSettings,
+    subtitle: String,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        TargetLeadingIcon(target = target, settings = settings, size = 16.dp)
+        Hint(subtitle)
     }
 }
 

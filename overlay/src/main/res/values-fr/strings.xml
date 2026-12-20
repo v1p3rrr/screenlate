@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">Le modèle a renvoyé une réponse vide.</string>
     <string name="overlay_ai_error_malformed">Format de réponse inattendu du serveur IA.</string>
     <string name="overlay_ai_error_cancelled">Requête annulée.</string>
+    <string name="overlay_ai_prompt_copied">Prompt copié</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copié ; ouverture de l\'application…</string>
+    <string name="overlay_ai_app_unavailable">L\'application sélectionnée n\'est pas disponible.</string>
+    <string name="overlay_ai_share_title">Envoyer le prompt IA</string>
 </resources>

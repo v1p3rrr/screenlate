@@ -455,6 +455,14 @@ object SettingsIndex {
         ),
         SettingsIndexItem(
             page = SettingsPage.AI,
+            titleRes = R.string.ai_external_apps_title,
+            summaryRes = R.string.ai_external_apps_hint,
+            sectionRes = R.string.ai_title,
+            iconRes = R.drawable.ic_ai,
+            keywords = listOf("ai", "external", "app", "share", "copy", "prompt", "intent"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.AI,
             titleRes = R.string.ai_answer_language_title,
             summaryRes = R.string.ai_answer_language_hint,
             sectionRes = R.string.ai_title,

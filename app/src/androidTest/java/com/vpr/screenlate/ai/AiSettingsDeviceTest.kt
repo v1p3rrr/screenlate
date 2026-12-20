@@ -20,10 +20,13 @@ import com.vpr.screenlate.core.ai.AiAnswerLanguage
 import com.vpr.screenlate.core.ai.AiAvailability
 import com.vpr.screenlate.core.ai.AiBuiltInPrompts
 import com.vpr.screenlate.core.ai.AiConnectionTestResult
+import com.vpr.screenlate.core.ai.AiExternalApp
+import com.vpr.screenlate.core.ai.AiExternalDeliveryMode
 import com.vpr.screenlate.core.ai.AiProfile
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettings
 import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.ai.AiTargetRef
 import com.vpr.screenlate.core.ai.AiWireFormat
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.ai.KeystoreAiSecretStore
@@ -40,6 +43,7 @@ import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.settings.EInkSizes
 import com.vpr.screenlate.settings.SettingsReset
 import com.vpr.screenlate.settings.SettingsSection
+import com.vpr.screenlate.settings.TipsScreen
 import com.vpr.screenlate.ui.theme.ScreenlateTheme
 import java.io.BufferedReader
 import java.io.File
@@ -329,6 +333,104 @@ class AiSettingsDeviceTest {
         assertThat(restored.profiles.first().name).isEqualTo("Loopback")
         assertThat(restored.answerLanguage).isEqualTo(AiAnswerLanguage.Custom("Simple English (B1)"))
         assertThat(secrets.getKey("p1")).isNull()
+    }
+
+    @Test
+    fun ai15_externalAppsAndCopyPromptConfigureWithoutApiProfileAndPersist() {
+        val prefs = PreferenceDataStoreFactory.create(scope = scope) { File(root, "s4.preferences_pb") }
+        val appSettings = AppSettingsRepository(prefs)
+        val aiSettings = AiSettingsRepository(prefs)
+        val secrets = KeystoreAiSecretStore(isolatedContext)
+        val aiService = AiService(
+            settingsRepository = aiSettings,
+            secretStore = secrets,
+            isOffline = AiService.offlineCheck(appSettings),
+            baseOkHttpClient = OkHttpClient(),
+            isLocalNetworkPermissionMissing = { false },
+        )
+        val reset = SettingsReset(
+            isolatedContext,
+            prefs,
+            EInkSizes(appSettings, OverlaySettingsRepository(prefs), PopupAppearanceRepository(prefs)),
+            AudioSettingsRepository(prefs, OfflineAudioCollections(isolatedContext)),
+            secrets,
+            aiService,
+        )
+        val viewModel = AiSettingsViewModel(
+            aiSettings,
+            secrets,
+            aiService,
+            appSettings,
+            reset,
+            TranslationSettingsRepository(prefs),
+        )
+        runBlocking {
+            aiSettings.upsertExternalApp(
+                AiExternalApp(
+                    id = "ext_1",
+                    packageName = baseContext.packageName,
+                    label = "Sample Assistant",
+                    delivery = AiExternalDeliveryMode.AUTO,
+                ),
+                setDefault = true,
+            )
+        }
+
+        compose.setContent {
+            ScreenlateTheme {
+                AiSettingsScreen(onBack = {}, onEditScenario = {}, onNewScenario = {}, viewModel = viewModel)
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText(baseContext.getString(R.string.ai_external_apps_title))
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText("Sample Assistant")
+            .performScrollTo()
+            .assertIsDisplayed()
+
+        // Switch global default to Copy prompt directly from External apps card
+        compose.onNodeWithText(baseContext.getString(R.string.ai_target_copy_prompt))
+            .performScrollTo()
+            .performClick()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            runBlocking { aiSettings.current().defaultTarget == AiTargetRef.CopyPrompt }
+        }
+    }
+
+    @Test
+    fun ai17_tipsScreenDisplaysAiActionsAndOcrBadgeLegendAndNavigatesToAi() {
+        var openedAi = false
+        compose.setContent {
+            ScreenlateTheme {
+                TipsScreen(
+                    onBack = {},
+                    onOpenBubble = {},
+                    onOpenPopup = {},
+                    onOpenTranslation = {},
+                    onOpenRecognition = {},
+                    onOpenAi = { openedAi = true },
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText(baseContext.getString(R.string.tips_popup_ai_title))
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText(baseContext.getString(R.string.ai_title))
+            .performScrollTo()
+            .performClick()
+        assertThat(openedAi).isTrue()
+
+        compose.onNodeWithText(baseContext.getString(R.string.tips_popup_ocr_badges_title))
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText(baseContext.getString(R.string.tips_engine_device_detail))
+            .performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithText(baseContext.getString(R.string.tips_engine_cloud_detail))
+            .performScrollTo()
+            .assertIsDisplayed()
     }
 
     private class LoopbackMockServer {

@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">ماڈل نے خالی جواب دیا۔</string>
     <string name="overlay_ai_error_malformed">AI اینڈ پوائنٹ سے غیر متوقع جواب فارمیٹ۔</string>
     <string name="overlay_ai_error_cancelled">درخواست منسوخ ہو گئی۔</string>
+    <string name="overlay_ai_prompt_copied">پرامپٹ کاپی ہو گیا</string>
+    <string name="overlay_ai_prompt_copied_opening">پرامپٹ کاپی ہو گیا؛ ایپ کھولی جا رہی ہے…</string>
+    <string name="overlay_ai_app_unavailable">منتخب کردہ ایپ دستیاب نہیں ہے۔</string>
+    <string name="overlay_ai_share_title">AI پرامپٹ بھیجیں</string>
 </resources>

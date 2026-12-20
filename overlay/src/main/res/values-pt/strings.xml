@@ -292,4 +292,8 @@
     <string name="overlay_ai_error_empty">O modelo retornou uma resposta vazia.</string>
     <string name="overlay_ai_error_malformed">Formato de resposta inesperado do endpoint de IA.</string>
     <string name="overlay_ai_error_cancelled">Solicitação cancelada.</string>
+    <string name="overlay_ai_prompt_copied">Prompt copiado</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copiado; abrindo app…</string>
+    <string name="overlay_ai_app_unavailable">O app selecionado não está disponível.</string>
+    <string name="overlay_ai_share_title">Enviar prompt de IA</string>
 </resources>

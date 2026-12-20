@@ -64,4 +64,49 @@ class AiAvailabilityTest {
         assertThat(availability.isPopupAiVisible(settings, offline = false, hasSentenceContext = false)).isFalse()
         assertThat(availability.isPopupAiVisible(settings, offline = false, hasSentenceContext = true)).isTrue()
     }
+
+    @Test
+    fun externalAppDefaultWorksWithoutApiProfileAndNeverEnablesAutoTranslation() {
+        val externalApp = AiExternalApp(
+            id = "ext_1",
+            packageName = "com.example.chat",
+            label = "Chat App",
+            delivery = AiExternalDeliveryMode.AUTO,
+        )
+        val settings = AiSettings(
+            externalApps = listOf(externalApp),
+            defaultTarget = AiTargetRef.ExternalApp("ext_1"),
+        )
+
+        assertThat(availability.isAiTranslationAvailable(settings, offline = false)).isFalse()
+        val scenarios = availability.availableMenuScenarios(settings, offline = false, hasSentenceContext = true)
+        assertThat(scenarios.map { it.id }).containsExactly(
+            BuiltInScenarioKind.TRANSLATE.scenarioId,
+            BuiltInScenarioKind.WORD_CONTEXT.scenarioId,
+            BuiltInScenarioKind.SENTENCE_BREAKDOWN.scenarioId,
+        ).inOrder()
+        assertThat(availability.isPopupAiVisible(settings, offline = true, hasSentenceContext = true)).isTrue()
+    }
+
+    @Test
+    fun copyPromptTargetRemainsAvailableInOfflineModeWhileApiScenariosHide() {
+        val copyScenario = AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.WORD_CONTEXT)
+            .copy(target = AiTargetRef.CopyPrompt)
+        val apiScenario = AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.SENTENCE_BREAKDOWN)
+            .copy(target = AiTargetRef.Default)
+        val settings = AiSettings(
+            profiles = listOf(configuredProfile),
+            activeProfileId = configuredProfile.id,
+            defaultTarget = AiTargetRef.ApiProfile(configuredProfile.id),
+            scenarios = listOf(
+                AiBuiltInPrompts.defaultScenario(BuiltInScenarioKind.TRANSLATE),
+                copyScenario,
+                apiScenario,
+            ),
+        )
+
+        val offlineScenarios = availability.availableMenuScenarios(settings, offline = true, hasSentenceContext = true)
+        assertThat(offlineScenarios.map { it.id }).containsExactly(BuiltInScenarioKind.WORD_CONTEXT.scenarioId)
+        assertThat(availability.isAiTranslationAvailable(settings, offline = true)).isFalse()
+    }
 }

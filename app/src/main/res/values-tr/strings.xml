@@ -1139,11 +1139,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">Yapay Zekâ</string>
-    <string name="settings_ai_summary">Bağlantı profilleri, yanıt dili ve istem senaryoları.</string>
+    <string name="settings_ai_summary">API profilleri, harici uygulamalar, yanıt dili ve istemler.</string>
     <string name="reset_ai_text">Yapay zekâ bağlantı profilleri, kayıtlı API anahtarları, yanıt dili ve istem senaryoları varsayılan değerlere sıfırlanır.</string>
     <string name="backup_section_ai">Yapay Zekâ</string>
     <string name="backup_section_ai_hint">Bağlantı profilleri, yanıt dili ve istem senaryoları. API anahtarları dahil edilmez.</string>
-    <string name="ai_offline_notice">Çevrimdışı mod açık. Yapay zekâ istekleri engellenir.</string>
+    <string name="ai_offline_notice">Çevrimdışı mod açık. API istekleri engellendi; istem kopyalama ve harici uygulamalar çalışmaya devam eder.</string>
     <string name="ai_keystore_corrupted">Kayıtlı API anahtarları çözülemedi ve temizlendi. API anahtarınızı yeniden girin.</string>
     <string name="ai_answer_language_title">Yapay zekâ yanıt dili</string>
     <string name="ai_answer_language_hint">Açıklamalar ve özel senaryolar için kullanılan dil. Cümle çevirisi Çeviri ayarlarını kullanır.</string>
@@ -1192,8 +1192,7 @@
     <string name="ai_scenario_new_title">Yeni senaryo</string>
     <string name="ai_scenario_copy_title">%1$s (kopya)</string>
     <string name="ai_scenario_title_label">Başlık</string>
-    <string name="ai_scenario_profile_label">Bağlantı profili</string>
-    <string name="ai_target_default">Varsayılan profil</string>
+    <string name="ai_target_default">Varsayılan</string>
     <string name="ai_target_default_named">Varsayılan (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Cümle çevirisi her zaman Çeviri ayarlarındaki hedef dili kullanır.</string>
     <string name="ai_open_translation_language">Çeviri dilini aç</string>
@@ -1233,4 +1232,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 sn (varsayılan 15 sn). Aşılırsa standart hizmetler kullanılır.</string>
     <string name="translation_ai_open_settings_hint">Bağlantı profillerini ve çeviri istemini yapılandırın.</string>
     <string name="anki_ai_settings_hint">Yapay zekâ çevirisini ve istemleri yapılandırın.</string>
+    <string name="ai_use_as_default">Varsayılan olarak kullan</string>
+    <string name="ai_external_apps_title">Harici uygulamalar ve istem kopyalama</string>
+    <string name="ai_external_apps_hint">API anahtarı olmadan istemleri yüklü bir uygulamada açın veya kopyalayın.</string>
+    <string name="ai_external_app_add">Uygulama ekle</string>
+    <string name="ai_external_app_picker_title">Uygulama seç</string>
+    <string name="ai_external_apps_search">Uygulama ara</string>
+    <string name="ai_external_apps_show_all">Tüm uygulamaları göster</string>
+    <string name="ai_external_apps_show_all_hint">Metin paylaşımı olmayan uygulamalar kopyala ve aç kullanır.</string>
+    <string name="ai_external_apps_empty">Eşleşen uygulama bulunamadı.</string>
+    <string name="ai_external_app_delete_title">Uygulama kaldırılsın mı?</string>
+    <string name="ai_external_app_delete_text">%1$s kaldırılacak. Buna bağlı senaryolar varsayılan hedefe dönecek.</string>
+    <string name="ai_external_delivery_title">Gönderim yöntemi</string>
+    <string name="ai_external_delivery_auto">Otomatik</string>
+    <string name="ai_external_delivery_auto_hint">Önce Metin işleme, sonra Paylaş, ardından kopyala ve aç dener.</string>
+    <string name="ai_external_delivery_process_text">Metin işleme</string>
+    <string name="ai_external_delivery_process_text_hint">Android metin seçimi eylemiyle gönder.</string>
+    <string name="ai_external_delivery_send">Paylaş</string>
+    <string name="ai_external_delivery_send_hint">Android metin paylaşımıyla gönder.</string>
+    <string name="ai_external_delivery_copy_open">Kopyala ve aç</string>
+    <string name="ai_external_delivery_copy_open_hint">İstemi panoya kopyalar ve uygulamayı açar.</string>
+    <string name="ai_target_share_sheet">Sistem paylaşım menüsü</string>
+    <string name="ai_target_share_sheet_hint">Her seferinde Android Paylaş ile bir uygulama seçin.</string>
+    <string name="ai_target_copy_prompt">İstemi kopyala</string>
+    <string name="ai_target_copy_prompt_hint">Hazır istemi istediğiniz yere yapıştırmak için kopyalayın.</string>
+    <string name="ai_scenario_target_label">Hedef</string>
+    <string name="ai_scenario_translate_external_hint">Harici hedefler açılır yapay zeka menüsünde görünür; otomatik çeviri veya Anki için kullanılmaz.</string>
+    <string name="ai_preview_external_label">Uygulamaya / panoya gönderilen istem</string>
+    <string name="tips_popup_ai_title">Yapay zeka eylemleri</string>
+    <string name="tips_popup_ai_body">API, yüklü bir uygulama veya kopyalama ile kelime ya da cümle istemleri çalıştırmak için açılır penceredeki kıvılcım düğmesine dokunun. API çağırmadan hazır istemi kopyalamak için menüdeki herhangi bir senaryoya basılı tutun.</string>
+    <string name="tips_popup_ocr_badges_title">Tanıma kaynağı simgeleri</string>
+    <string name="tips_popup_ocr_badges_body">Açılır pencere başlığındaki küçük simge metnin nasıl okunduğunu gösterir. Kesin kaynağı görmek için dokunun.</string>
+    <string name="tips_engine_device_short">Cihazda tanındı</string>
+    <string name="tips_engine_cloud_short">Bulutta tanındı</string>
+    <string name="tips_engine_app_text_short">Uygulama metninden okundu</string>
+    <string name="tips_engine_device_detail">Cihazda: telefonda çevrimdışı tanınır; ağ üzerinden hiçbir şey gönderilmez.</string>
+    <string name="tips_engine_draft_detail">Cihaz taslağı: bulut tanıma metni netleştirirken gösterilen hızlı çevrimdışı sonuç; Anki, çeviri ve yapay zeka tamamlanmasını bekler.</string>
+    <string name="tips_engine_cloud_detail">Bulut: bulut tanıma ile okundu; süslü yazı tiplerinde daha doğru, ağ kullanır.</string>
+    <string name="tips_engine_app_text_detail">Uygulama metni: ekran görüntüsü veya OCR olmadan doğrudan uygulamadan okunur; desteklendiğinde anında ve kesin.</string>
 </resources>

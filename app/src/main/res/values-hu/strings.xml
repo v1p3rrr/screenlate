@@ -1131,11 +1131,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">MI</string>
-    <string name="settings_ai_summary">Kapcsolati profilok, válasznyelv és promptforgatókönyvek.</string>
+    <string name="settings_ai_summary">API-profilok, külső alkalmazások, válasznyelv és promptok.</string>
     <string name="reset_ai_text">Az MI-kapcsolati profilok, mentett API-kulcsok, a válasznyelv és a promptforgatókönyvek visszaállnak az alapértékekre.</string>
     <string name="backup_section_ai">MI</string>
     <string name="backup_section_ai_hint">Kapcsolati profilok, válasznyelv és promptforgatókönyvek. Az API-kulcsok nem kerülnek bele.</string>
-    <string name="ai_offline_notice">Az offline mód be van kapcsolva. Az MI-kérések tiltva vannak.</string>
+    <string name="ai_offline_notice">Az offline mód be van kapcsolva. Az API-kérések tiltva vannak; a prompt másolása és a külső alkalmazások továbbra is működnek.</string>
     <string name="ai_keystore_corrupted">A mentett API-kulcsokat nem sikerült visszafejteni, ezért törlődtek. Add meg újra az API-kulcsot.</string>
     <string name="ai_answer_language_title">MI válasznyelv</string>
     <string name="ai_answer_language_hint">Magyarázatokhoz és egyéni forgatókönyvekhez használt nyelv. A mondatfordítás a Fordítás beállításait használja.</string>
@@ -1184,8 +1184,7 @@
     <string name="ai_scenario_new_title">Új forgatókönyv</string>
     <string name="ai_scenario_copy_title">%1$s (másolat)</string>
     <string name="ai_scenario_title_label">Cím</string>
-    <string name="ai_scenario_profile_label">Kapcsolati profil</string>
-    <string name="ai_target_default">Alapértelmezett profil</string>
+    <string name="ai_target_default">Alapértelmezett</string>
     <string name="ai_target_default_named">Alapértelmezett (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">A mondatfordítás mindig a Fordítás beállításaiban megadott célnyelvet használja.</string>
     <string name="ai_open_translation_language">Fordítási nyelv megnyitása</string>
@@ -1225,4 +1224,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 mp (alapértelmezett 15 mp). Túllépéskor a szabványos szolgáltatások lépnek életbe.</string>
     <string name="translation_ai_open_settings_hint">Kapcsolati profilok és fordítási prompt beállítása.</string>
     <string name="anki_ai_settings_hint">MI-fordítás és promptok beállítása.</string>
+    <string name="ai_use_as_default">Használat alapértelmezettként</string>
+    <string name="ai_external_apps_title">Külső alkalmazások és prompt másolása</string>
+    <string name="ai_external_apps_hint">Nyissa meg a promptokat telepített alkalmazásban vagy másolja őket API-kulcs nélkül.</string>
+    <string name="ai_external_app_add">Alkalmazás hozzáadása</string>
+    <string name="ai_external_app_picker_title">Alkalmazás választása</string>
+    <string name="ai_external_apps_search">Alkalmazások keresése</string>
+    <string name="ai_external_apps_show_all">Összes alkalmazás megjelenítése</string>
+    <string name="ai_external_apps_show_all_hint">A szövegmegosztás nélküli alkalmazások a másolás és megnyitás módot használják.</string>
+    <string name="ai_external_apps_empty">Nem található megfelelő alkalmazás.</string>
+    <string name="ai_external_app_delete_title">Alkalmazás eltávolítása?</string>
+    <string name="ai_external_app_delete_text">A(z) %1$s eltávolításra kerül. A hozzá kötött sablonok visszaállnak az alapértelmezett célra.</string>
+    <string name="ai_external_delivery_title">Átadás módja</string>
+    <string name="ai_external_delivery_auto">Automatikus</string>
+    <string name="ai_external_delivery_auto_hint">Először Szövegfeldolgozás, majd Megosztás, végül másolás és megnyitás.</string>
+    <string name="ai_external_delivery_process_text">Szövegfeldolgozás</string>
+    <string name="ai_external_delivery_process_text_hint">Küldés az Android szövegkijelölési műveletével.</string>
+    <string name="ai_external_delivery_send">Megosztás</string>
+    <string name="ai_external_delivery_send_hint">Küldés az Android szövegmegosztással.</string>
+    <string name="ai_external_delivery_copy_open">Másolás és megnyitás</string>
+    <string name="ai_external_delivery_copy_open_hint">A prompt vágólapra másolása és az alkalmazás megnyitása.</string>
+    <string name="ai_target_share_sheet">Rendszer megosztási menü</string>
+    <string name="ai_target_share_sheet_hint">Válasszon alkalmazást minden alkalommal az Android megosztással.</string>
+    <string name="ai_target_copy_prompt">Prompt másolása</string>
+    <string name="ai_target_copy_prompt_hint">A kész prompt másolása bárhová történő beillesztéshez.</string>
+    <string name="ai_scenario_target_label">Cél</string>
+    <string name="ai_scenario_translate_external_hint">A külső célok a felugró AI menüben jelennek meg, és nem használhatók automatikus fordításhoz vagy Ankihoz.</string>
+    <string name="ai_preview_external_label">Alkalmazásba / vágólapra küldött prompt</string>
+    <string name="tips_popup_ai_title">AI műveletek</string>
+    <string name="tips_popup_ai_body">Koppintson a szikra gombra a felugró ablakban szó- vagy mondatpromptok futtatásához API-n, telepített alkalmazáson vagy másoláson keresztül. Tartsa lenyomva a menü bármely sablonját a kész prompt közvetlen másolásához API-hívás nélkül.</string>
+    <string name="tips_popup_ocr_badges_title">Felismerési forrás jelvényei</string>
+    <string name="tips_popup_ocr_badges_body">A felugró ablak fejlécében lévő kis ikon mutatja, hogyan lett beolvasva a szöveg. Koppintson rá a pontos forrásért.</string>
+    <string name="tips_engine_device_short">Eszközön felismerve</string>
+    <string name="tips_engine_cloud_short">Felhőben felismerve</string>
+    <string name="tips_engine_app_text_short">Alkalmazás szövegéből olvasva</string>
+    <string name="tips_engine_device_detail">Eszközön: offline felismerés a telefonon; semmi sem kerül elküldésre a hálózaton.</string>
+    <string name="tips_engine_draft_detail">Eszközön készült vázlat: gyors offline eredmény, amíg a felhős felismerés pontosítja a szöveget; az Anki, a fordítás és az AI megvárja a végét.</string>
+    <string name="tips_engine_cloud_detail">Felhő: felhős felismerés; pontosabb díszes betűtípusoknál, hálózatot használ.</string>
+    <string name="tips_engine_app_text_detail">Alkalmazás szövege: közvetlenül az alkalmazásból olvasva képernyőkép és OCR nélkül; azonnali és pontos, ha támogatott.</string>
 </resources>

@@ -45,8 +45,17 @@ class AiSettingsRepository @Inject constructor(
                 current + sanitized
             }
             prefs[PROFILES] = json.encodeToString(updated)
+            val hadExplicitNonApiDefault = readDefaultTargetRaw(prefs).let {
+                it is AiTargetRef.ExternalApp || it is AiTargetRef.ShareSheet || it is AiTargetRef.CopyPrompt
+            }
             if (setActive || prefs[ACTIVE_PROFILE] == null || updated.size == 1) {
                 prefs[ACTIVE_PROFILE] = sanitized.id
+                if (setActive || !hadExplicitNonApiDefault) {
+                    prefs[DEFAULT_TARGET] = json.encodeToString(
+                        AiTargetRef.serializer(),
+                        AiTargetRef.ApiProfile(sanitized.id),
+                    )
+                }
             }
         }
     }
@@ -56,6 +65,96 @@ class AiSettingsRepository @Inject constructor(
             val profiles = readProfiles(prefs)
             if (profiles.any { it.id == profileId }) {
                 prefs[ACTIVE_PROFILE] = profileId
+                prefs[DEFAULT_TARGET] = json.encodeToString(
+                    AiTargetRef.serializer(),
+                    AiTargetRef.ApiProfile(profileId),
+                )
+            }
+        }
+    }
+
+    /** Adds or updates a saved external AI app, optionally making it the global default destination. */
+    suspend fun upsertExternalApp(app: AiExternalApp, setDefault: Boolean = false) {
+        val sanitized = sanitizeExternalApp(app)
+        if (!sanitized.isConfigured) return
+        dataStore.edit { prefs ->
+            val current = readExternalApps(prefs)
+            val existingByPkg = current.firstOrNull { it.id == sanitized.id || it.packageName == sanitized.packageName }
+            val resolved = if (existingByPkg != null) sanitized.copy(id = existingByPkg.id) else sanitized
+            val updated = if (existingByPkg != null) {
+                current.map { if (it.id == existingByPkg.id) resolved else it }
+            } else {
+                current + resolved
+            }
+            prefs[EXTERNAL_APPS] = json.encodeToString(updated)
+            val noApiProfiles = readProfiles(prefs).isEmpty()
+            val hasDefault = readDefaultTargetRaw(prefs) != AiTargetRef.Default
+            if (setDefault || (noApiProfiles && !hasDefault)) {
+                prefs[DEFAULT_TARGET] = json.encodeToString(
+                    AiTargetRef.serializer(),
+                    AiTargetRef.ExternalApp(resolved.id),
+                )
+            }
+        }
+    }
+
+    /**
+     * Removes [appId] from saved external apps, updates [DEFAULT_TARGET] if it pointed to [appId],
+     * and reverts any scenario explicitly bound to [appId] back to [AiTargetRef.Default].
+     */
+    suspend fun deleteExternalApp(appId: String) {
+        dataStore.edit { prefs ->
+            val remaining = readExternalApps(prefs).filterNot { it.id == appId }
+            if (remaining.isEmpty()) {
+                prefs.remove(EXTERNAL_APPS)
+            } else {
+                prefs[EXTERNAL_APPS] = json.encodeToString(remaining)
+            }
+            if (readDefaultTargetRaw(prefs) == AiTargetRef.ExternalApp(appId)) {
+                val fallbackTarget: AiTargetRef? = remaining.firstOrNull()?.let { AiTargetRef.ExternalApp(it.id) }
+                    ?: (prefs[ACTIVE_PROFILE]?.takeIf { id -> readProfiles(prefs).any { it.id == id } }
+                        ?: readProfiles(prefs).firstOrNull()?.id)?.let { AiTargetRef.ApiProfile(it) }
+                if (fallbackTarget != null) {
+                    prefs[DEFAULT_TARGET] = json.encodeToString(AiTargetRef.serializer(), fallbackTarget)
+                } else {
+                    prefs.remove(DEFAULT_TARGET)
+                }
+            }
+            val currentScenarios = readScenarios(prefs)
+            val rebound = currentScenarios.map { scenario ->
+                if (scenario.target == AiTargetRef.ExternalApp(appId)) {
+                    scenario.copy(target = AiTargetRef.Default)
+                } else {
+                    scenario
+                }
+            }
+            if (rebound != currentScenarios) {
+                prefs[SCENARIOS] = json.encodeToString(rebound)
+            }
+        }
+    }
+
+    /** Sets the global default AI execution target (API profile, external app, share sheet, or copy). */
+    suspend fun setDefaultTarget(target: AiTargetRef) {
+        dataStore.edit { prefs ->
+            when (target) {
+                AiTargetRef.Default -> prefs.remove(DEFAULT_TARGET)
+                is AiTargetRef.ApiProfile -> {
+                    val profiles = readProfiles(prefs)
+                    if (profiles.any { it.id == target.profileId }) {
+                        prefs[ACTIVE_PROFILE] = target.profileId
+                        prefs[DEFAULT_TARGET] = json.encodeToString(AiTargetRef.serializer(), target)
+                    }
+                }
+                is AiTargetRef.ExternalApp -> {
+                    val apps = readExternalApps(prefs)
+                    if (apps.any { it.id == target.appId }) {
+                        prefs[DEFAULT_TARGET] = json.encodeToString(AiTargetRef.serializer(), target)
+                    }
+                }
+                AiTargetRef.ShareSheet, AiTargetRef.CopyPrompt -> {
+                    prefs[DEFAULT_TARGET] = json.encodeToString(AiTargetRef.serializer(), target)
+                }
             }
         }
     }
@@ -70,11 +169,23 @@ class AiSettingsRepository @Inject constructor(
             if (remaining.isEmpty()) {
                 prefs.remove(PROFILES)
                 prefs.remove(ACTIVE_PROFILE)
+                if (readDefaultTargetRaw(prefs) == AiTargetRef.ApiProfile(profileId)) {
+                    prefs.remove(DEFAULT_TARGET)
+                }
             } else {
                 prefs[PROFILES] = json.encodeToString(remaining)
                 val currentActive = prefs[ACTIVE_PROFILE]
-                if (currentActive == profileId || remaining.none { it.id == currentActive }) {
-                    prefs[ACTIVE_PROFILE] = remaining.first().id
+                val nextActive = if (currentActive == null || currentActive == profileId || remaining.none { it.id == currentActive }) {
+                    remaining.first().id
+                } else {
+                    currentActive
+                }
+                prefs[ACTIVE_PROFILE] = nextActive
+                if (readDefaultTargetRaw(prefs) == AiTargetRef.ApiProfile(profileId)) {
+                    prefs[DEFAULT_TARGET] = json.encodeToString(
+                        AiTargetRef.serializer(),
+                        AiTargetRef.ApiProfile(nextActive),
+                    )
                 }
             }
             val currentScenarios = readScenarios(prefs)
@@ -210,6 +321,8 @@ class AiSettingsRepository @Inject constructor(
         val storedActive = prefs[ACTIVE_PROFILE]
         val activeProfileId = storedActive?.takeIf { id -> profiles.any { it.id == id } }
             ?: profiles.firstOrNull()?.id
+        val externalApps = readExternalApps(prefs)
+        val defaultTarget = resolveStoredDefaultTarget(readDefaultTargetRaw(prefs), profiles, activeProfileId, externalApps)
         val answerLanguage = readAnswerLanguage(prefs)
         val scenarios = readScenarios(prefs)
         val ankiTimeout = (prefs[ANKI_TIMEOUT_SEC] ?: AiSettings.DEFAULT_ANKI_TIMEOUT_SECONDS)
@@ -217,6 +330,8 @@ class AiSettingsRepository @Inject constructor(
         return AiSettings(
             profiles = profiles,
             activeProfileId = activeProfileId,
+            externalApps = externalApps,
+            defaultTarget = defaultTarget,
             answerLanguage = answerLanguage,
             scenarios = scenarios,
             translationByDefault = prefs[TRANSLATION_DEFAULT] ?: false,
@@ -224,6 +339,51 @@ class AiSettingsRepository @Inject constructor(
             ankiTimeoutSeconds = ankiTimeout,
         )
     }
+
+    private fun readExternalApps(prefs: Preferences): List<AiExternalApp> {
+        val raw = prefs[EXTERNAL_APPS] ?: return emptyList()
+        return runCatching {
+            json.parseToJsonElement(raw).jsonArray.mapNotNull { item ->
+                (item as? JsonObject)?.let {
+                    runCatching { sanitizeExternalApp(json.decodeFromJsonElement<AiExternalApp>(it)) }
+                        .getOrNull()
+                        ?.takeIf { app -> app.isConfigured }
+                }
+            }.distinctBy { it.id }
+        }.getOrElse {
+            Log.w(TAG, "Stored AI external apps are unreadable, ignoring", it.redacted())
+            emptyList()
+        }
+    }
+
+    private fun readDefaultTargetRaw(prefs: Preferences): AiTargetRef {
+        val raw = prefs[DEFAULT_TARGET] ?: return AiTargetRef.Default
+        return runCatching { json.decodeFromString(AiTargetRef.serializer(), raw) }
+            .getOrElse {
+                Log.w(TAG, "Stored AI default target is unreadable, using default", it.redacted())
+                AiTargetRef.Default
+            }
+    }
+
+    private fun resolveStoredDefaultTarget(
+        stored: AiTargetRef,
+        profiles: List<AiProfile>,
+        activeProfileId: String?,
+        externalApps: List<AiExternalApp>,
+    ): AiTargetRef = when (stored) {
+        is AiTargetRef.ApiProfile -> if (profiles.any { it.id == stored.profileId }) stored
+            else activeProfileId?.let { AiTargetRef.ApiProfile(it) } ?: AiTargetRef.Default
+        is AiTargetRef.ExternalApp -> if (externalApps.any { it.id == stored.appId }) stored
+            else activeProfileId?.let { AiTargetRef.ApiProfile(it) } ?: AiTargetRef.Default
+        AiTargetRef.ShareSheet, AiTargetRef.CopyPrompt -> stored
+        AiTargetRef.Default -> activeProfileId?.let { AiTargetRef.ApiProfile(it) } ?: AiTargetRef.Default
+    }
+
+    private fun sanitizeExternalApp(app: AiExternalApp): AiExternalApp = app.copy(
+        id = app.id.trim(),
+        packageName = app.packageName.trim(),
+        label = app.label.trim().ifEmpty { app.packageName.trim() },
+    )
 
     private fun readProfiles(prefs: Preferences): List<AiProfile> {
         val raw = prefs[PROFILES] ?: return emptyList()
@@ -306,6 +466,8 @@ class AiSettingsRepository @Inject constructor(
 
         val PROFILES = stringPreferencesKey("${KEY_PREFIX}profiles")
         val ACTIVE_PROFILE = stringPreferencesKey("${KEY_PREFIX}active_profile")
+        val EXTERNAL_APPS = stringPreferencesKey("${KEY_PREFIX}external_apps")
+        val DEFAULT_TARGET = stringPreferencesKey("${KEY_PREFIX}default_target")
         val ANSWER_LANGUAGE = stringPreferencesKey("${KEY_PREFIX}answer_language")
         val SCENARIOS = stringPreferencesKey("${KEY_PREFIX}scenarios")
         val TRANSLATION_DEFAULT = booleanPreferencesKey("${KEY_PREFIX}translation_default")
@@ -321,6 +483,8 @@ class AiSettingsRepository @Inject constructor(
         fun clearPreferences(prefs: MutablePreferences) {
             prefs.remove(PROFILES)
             prefs.remove(ACTIVE_PROFILE)
+            prefs.remove(EXTERNAL_APPS)
+            prefs.remove(DEFAULT_TARGET)
             prefs.remove(ANSWER_LANGUAGE)
             prefs.remove(SCENARIOS)
             prefs.remove(TRANSLATION_DEFAULT)

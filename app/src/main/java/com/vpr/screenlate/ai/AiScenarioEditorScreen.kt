@@ -15,6 +15,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -184,12 +185,14 @@ fun AiScenarioEditorScreen(
                     }
                 }
 
-                if (current.profiles.isNotEmpty()) {
-                    ProfileTargetPicker(
-                        selected = target,
-                        settings = current,
-                        onSelect = { target = it },
-                    )
+                TargetPicker(
+                    selected = target,
+                    settings = current,
+                    onSelect = { target = it },
+                )
+
+                if (builtInKind == BuiltInScenarioKind.TRANSLATE && current.isExternalTarget(target)) {
+                    Hint(stringResource(R.string.ai_scenario_translate_external_hint))
                 }
 
                 PromptTemplateField(
@@ -256,20 +259,29 @@ fun AiScenarioEditorScreen(
                                 hasSentenceContext = true,
                             ),
                         )
-                        rendered.systemPrompt?.let { sys ->
+                        if (current.isExternalTarget(target)) {
                             Text(
-                                stringResource(R.string.ai_system_prompt_label),
+                                stringResource(R.string.ai_preview_external_label),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                             )
-                            Text(sys, style = MaterialTheme.typography.bodySmall)
+                            Text(rendered.externalText, style = MaterialTheme.typography.bodySmall)
+                        } else {
+                            rendered.systemPrompt?.let { sys ->
+                                Text(
+                                    stringResource(R.string.ai_system_prompt_label),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                                Text(sys, style = MaterialTheme.typography.bodySmall)
+                            }
+                            Text(
+                                stringResource(R.string.ai_user_prompt_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Text(rendered.userPrompt, style = MaterialTheme.typography.bodySmall)
                         }
-                        Text(
-                            stringResource(R.string.ai_user_prompt_label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(rendered.userPrompt, style = MaterialTheme.typography.bodySmall)
                     }
                 }
 
@@ -350,26 +362,18 @@ fun AiScenarioEditorScreen(
 }
 
 @Composable
-private fun ProfileTargetPicker(
+private fun TargetPicker(
     selected: AiTargetRef,
     settings: AiSettings,
     onSelect: (AiTargetRef) -> Unit,
 ) {
+    val context = LocalContext.current
     var expanded by remember { mutableStateOf(false) }
-    val activeName = settings.activeProfile?.let { it.name.ifBlank { it.modelId } }
-    val defaultLabel = if (activeName != null) {
-        stringResource(R.string.ai_target_default_named, activeName)
-    } else {
-        stringResource(R.string.ai_target_default)
-    }
-    val selectedLabel = when (selected) {
-        AiTargetRef.Default -> defaultLabel
-        is AiTargetRef.ApiProfile -> settings.profiles.firstOrNull { it.id == selected.profileId }
-            ?.let { it.name.ifBlank { it.modelId } } ?: defaultLabel
-    }
+    val defaultLabel = targetDisplayLabel(context, AiTargetRef.Default, settings)
+    val selectedLabel = targetDisplayLabel(context, selected, settings)
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(stringResource(R.string.ai_scenario_profile_label), style = MaterialTheme.typography.labelLarge)
+        Text(stringResource(R.string.ai_scenario_target_label), style = MaterialTheme.typography.labelLarge)
         Box {
             OutlinedButton(
                 onClick = { expanded = true },
@@ -377,40 +381,100 @@ private fun ProfileTargetPicker(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    TargetLeadingIcon(target = selected, settings = settings, size = 20.dp)
                     Text(
                         selectedLabel,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
+                        modifier = Modifier.weight(1f),
                     )
                     Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(20.dp))
                 }
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 DropdownMenuItem(
-                    text = { Text(defaultLabel) },
+                    leadingIcon = if (settings.isExternalTarget(AiTargetRef.Default)) {
+                        { TargetLeadingIcon(target = AiTargetRef.Default, settings = settings, size = 20.dp) }
+                    } else {
+                        null
+                    },
+                    text = { Text(defaultLabel, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                     onClick = {
                         expanded = false
                         onSelect(AiTargetRef.Default)
                     },
                 )
-                settings.profiles.forEach { profile ->
-                    DropdownMenuItem(
-                        text = {
-                            Column {
-                                Text(profile.name.ifBlank { profile.modelId })
-                                Hint(profile.modelId)
-                            }
-                        },
-                        onClick = {
-                            expanded = false
-                            onSelect(AiTargetRef.ApiProfile(profile.id))
-                        },
-                    )
+                if (settings.profiles.isNotEmpty()) {
+                    HorizontalDivider()
+                    settings.profiles.forEach { profile ->
+                        DropdownMenuItem(
+                            text = {
+                                Column {
+                                    Text(
+                                        profile.name.ifBlank { profile.modelId },
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Hint(profile.modelId)
+                                }
+                            },
+                            onClick = {
+                                expanded = false
+                                onSelect(AiTargetRef.ApiProfile(profile.id))
+                            },
+                        )
+                    }
                 }
+                if (settings.externalApps.isNotEmpty()) {
+                    HorizontalDivider()
+                    settings.externalApps.forEach { app ->
+                        DropdownMenuItem(
+                            leadingIcon = { InstalledAppIcon(app.packageName, size = 24.dp) },
+                            text = {
+                                Column {
+                                    Text(app.label, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Hint(stringResource(externalDeliveryLabelRes(app.delivery)))
+                                }
+                            },
+                            onClick = {
+                                expanded = false
+                                onSelect(AiTargetRef.ExternalApp(app.id))
+                            },
+                        )
+                    }
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_open_in_new),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    text = { Text(stringResource(R.string.ai_target_share_sheet)) },
+                    onClick = {
+                        expanded = false
+                        onSelect(AiTargetRef.ShareSheet)
+                    },
+                )
+                DropdownMenuItem(
+                    leadingIcon = {
+                        Icon(
+                            painterResource(R.drawable.ic_content_copy),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    },
+                    text = { Text(stringResource(R.string.ai_target_copy_prompt)) },
+                    onClick = {
+                        expanded = false
+                        onSelect(AiTargetRef.CopyPrompt)
+                    },
+                )
             }
         }
     }

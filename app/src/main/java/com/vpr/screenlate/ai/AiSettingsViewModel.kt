@@ -4,12 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.ai.AiAnswerLanguage
 import com.vpr.screenlate.core.ai.AiConnectionTestResult
+import com.vpr.screenlate.core.ai.AiExternalApp
 import com.vpr.screenlate.core.ai.AiProfile
 import com.vpr.screenlate.core.ai.AiScenario
 import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettings
 import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.ai.AiTargetRef
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
@@ -135,6 +137,24 @@ class AiSettingsViewModel @Inject constructor(
     fun setActiveProfile(profileId: String) {
         viewModelScope.launch {
             withContext(NonCancellable) { repository.setActiveProfile(profileId) }
+        }
+    }
+
+    fun saveExternalApp(app: AiExternalApp, setDefault: Boolean = false) {
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.upsertExternalApp(app, setDefault = setDefault) }
+        }
+    }
+
+    fun deleteExternalApp(appId: String) {
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.deleteExternalApp(appId) }
+        }
+    }
+
+    fun setDefaultTarget(target: AiTargetRef) {
+        viewModelScope.launch {
+            withContext(NonCancellable) { repository.setDefaultTarget(target) }
         }
     }
 

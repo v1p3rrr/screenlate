@@ -315,4 +315,30 @@ class AiServiceTest {
         assertThat(stale.await()).isEqualTo(AiOutcome.Failure(AiError.AuthFailed(401)))
         assertThat(requestCount.get()).isEqualTo(2)
     }
+
+    @Test
+    fun dispatchExternalAndCopyTargetsMakeZeroHttpCallsEvenOffline() = runBlocking {
+        val extApp = AiExternalApp(
+            id = "ext_1",
+            packageName = "com.example.chat",
+            label = "Chat",
+            delivery = AiExternalDeliveryMode.AUTO,
+        )
+        settingsRepo.upsertExternalApp(extApp, setDefault = true)
+
+        val service = newService(offline = { true })
+        val scenario = settingsRepo.current().scenarios.first { it.builtInKind == BuiltInScenarioKind.WORD_CONTEXT }
+        val handoff = service.dispatch(scenario, sampleContext())
+        assertThat(handoff).isInstanceOf(AiDispatchOutcome.Handoff::class.java)
+        val cast = handoff as AiDispatchOutcome.Handoff
+        assertThat(cast.target).isEqualTo(AiTargetRef.ExternalApp("ext_1"))
+        assertThat(cast.externalApp).isEqualTo(extApp)
+        assertThat(cast.promptText).doesNotContain("<sentence>")
+        assertThat(requestCount.get()).isEqualTo(0)
+
+        val copyOutcome = service.dispatch(scenario.copy(target = AiTargetRef.CopyPrompt), sampleContext())
+        assertThat(copyOutcome).isInstanceOf(AiDispatchOutcome.Handoff::class.java)
+        assertThat((copyOutcome as AiDispatchOutcome.Handoff).target).isEqualTo(AiTargetRef.CopyPrompt)
+        assertThat(requestCount.get()).isEqualTo(0)
+    }
 }

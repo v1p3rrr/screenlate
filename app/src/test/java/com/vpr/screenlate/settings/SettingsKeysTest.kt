@@ -48,7 +48,8 @@ class SettingsKeysTest {
             "translation_button", "translation_anki", "translation_services", "translation_language", "translation_favorites",
         ),
         SettingsSection.AI to listOf(
-            "ai_profiles", "ai_active_profile", "ai_answer_language", "ai_scenarios",
+            "ai_profiles", "ai_active_profile", "ai_external_apps", "ai_default_target",
+            "ai_answer_language", "ai_scenarios",
             "ai_translation_default", "ai_anki_auto_translate", "ai_anki_timeout_sec",
         ),
         SettingsSection.APPEARANCE to listOf(

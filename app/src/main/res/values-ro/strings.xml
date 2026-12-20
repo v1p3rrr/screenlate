@@ -1144,11 +1144,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">Profiluri de conexiune, limba răspunsurilor și scenarii de prompt.</string>
+    <string name="settings_ai_summary">Profiluri API, aplicații externe, limba răspunsului și prompturi.</string>
     <string name="reset_ai_text">Profilurile de conexiune AI, cheile API salvate, limba răspunsurilor și scenariile de prompt sunt resetate la valorile implicite.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Profiluri de conexiune, limba răspunsurilor și scenarii de prompt. Cheile API nu sunt incluse.</string>
-    <string name="ai_offline_notice">Modul offline este activ. Cererile AI sunt blocate.</string>
+    <string name="ai_offline_notice">Modul offline este activ. Cererile API sunt blocate; copierea promptului și aplicațiile externe funcționează în continuare.</string>
     <string name="ai_keystore_corrupted">Cheile API salvate nu au putut fi decriptate și au fost șterse. Introdu din nou cheia API.</string>
     <string name="ai_answer_language_title">Limba răspunsurilor AI</string>
     <string name="ai_answer_language_hint">Limba folosită pentru explicații și scenarii personalizate. Traducerea propozițiilor folosește setările de Traducere.</string>
@@ -1197,8 +1197,7 @@
     <string name="ai_scenario_new_title">Scenariu nou</string>
     <string name="ai_scenario_copy_title">%1$s (copie)</string>
     <string name="ai_scenario_title_label">Titlu</string>
-    <string name="ai_scenario_profile_label">Profil de conexiune</string>
-    <string name="ai_target_default">Profil implicit</string>
+    <string name="ai_target_default">Implicit</string>
     <string name="ai_target_default_named">Implicit (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Traducerea propozițiilor folosește întotdeauna limba țintă din setările de Traducere.</string>
     <string name="ai_open_translation_language">Deschide limba de traducere</string>
@@ -1238,4 +1237,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 s (implicit 15 s). Dacă se depășește, se folosesc serviciile standard.</string>
     <string name="translation_ai_open_settings_hint">Configurează profilurile de conexiune și promptul de traducere.</string>
     <string name="anki_ai_settings_hint">Configurează traducerea AI și prompturile.</string>
+    <string name="ai_use_as_default">Folosește ca implicit</string>
+    <string name="ai_external_apps_title">Aplicații externe și copiere prompt</string>
+    <string name="ai_external_apps_hint">Deschide prompturile într-o aplicație instalată sau copiază-le fără cheie API.</string>
+    <string name="ai_external_app_add">Adaugă aplicație</string>
+    <string name="ai_external_app_picker_title">Alege aplicația</string>
+    <string name="ai_external_apps_search">Caută aplicații</string>
+    <string name="ai_external_apps_show_all">Arată toate aplicațiile</string>
+    <string name="ai_external_apps_show_all_hint">Aplicațiile fără partajare text folosesc copiere și deschidere.</string>
+    <string name="ai_external_apps_empty">Nu s-au găsit aplicații potrivite.</string>
+    <string name="ai_external_app_delete_title">Elimini aplicația?</string>
+    <string name="ai_external_app_delete_text">%1$s va fi eliminată. Scenariile asociate vor reveni la destinația implicită.</string>
+    <string name="ai_external_delivery_title">Metodă de trimitere</string>
+    <string name="ai_external_delivery_auto">Automat</string>
+    <string name="ai_external_delivery_auto_hint">Încearcă Procesare text, apoi Partajare, apoi copiere și deschidere.</string>
+    <string name="ai_external_delivery_process_text">Procesare text</string>
+    <string name="ai_external_delivery_process_text_hint">Trimite prin acțiunea de selecție text Android.</string>
+    <string name="ai_external_delivery_send">Partajare</string>
+    <string name="ai_external_delivery_send_hint">Trimite prin partajarea de text Android.</string>
+    <string name="ai_external_delivery_copy_open">Copiere și deschidere</string>
+    <string name="ai_external_delivery_copy_open_hint">Copiază promptul în clipboard și deschide aplicația.</string>
+    <string name="ai_target_share_sheet">Meniu partajare sistem</string>
+    <string name="ai_target_share_sheet_hint">Alege o aplicație de fiecare dată prin partajarea Android.</string>
+    <string name="ai_target_copy_prompt">Copiază promptul</string>
+    <string name="ai_target_copy_prompt_hint">Copiază promptul generat pentru a-l lipi oriunde.</string>
+    <string name="ai_scenario_target_label">Destinație</string>
+    <string name="ai_scenario_translate_external_hint">Destinațiile externe apar în meniul AI al ferestrei și nu sunt folosite pentru traducerea automată sau Anki.</string>
+    <string name="ai_preview_external_label">Prompt trimis către aplicație / clipboard</string>
+    <string name="tips_popup_ai_title">Acțiuni AI</string>
+    <string name="tips_popup_ai_body">Atinge butonul cu scântei din fereastră pentru a rula prompturi de cuvinte sau propoziții prin API, o aplicație instalată sau copiere. Ține apăsat pe orice scenariu din meniu pentru a copia direct promptul fără a apela API-ul.</string>
+    <string name="tips_popup_ocr_badges_title">Pictograme sursă recunoaștere</string>
+    <string name="tips_popup_ocr_badges_body">Pictograma compactă din antetul ferestrei arată cum a fost citit textul. Atinge-o pentru a vedea sursa exactă.</string>
+    <string name="tips_engine_device_short">Recunoscut pe dispozitiv</string>
+    <string name="tips_engine_cloud_short">Recunoscut în cloud</string>
+    <string name="tips_engine_app_text_short">Citit din textul aplicației</string>
+    <string name="tips_engine_device_detail">Pe dispozitiv: recunoscut offline pe telefon; nimic nu este trimis în rețea.</string>
+    <string name="tips_engine_draft_detail">Ciornă pe dispozitiv: rezultat offline rapid afișat în timp ce recunoașterea cloud rafinează textul; Anki, traducerea și AI așteaptă finalizarea.</string>
+    <string name="tips_engine_cloud_detail">Cloud: recunoscut în cloud; acuratețe mai mare pe fonturi stilizate, folosește rețeaua.</string>
+    <string name="tips_engine_app_text_detail">Text aplicație: citit direct din aplicație fără captură sau OCR; instantaneu și exact când este acceptat.</string>
 </resources>

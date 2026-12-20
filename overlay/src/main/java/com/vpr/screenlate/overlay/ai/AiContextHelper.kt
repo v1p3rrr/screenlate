@@ -58,7 +58,7 @@ object AiContextHelper {
     fun scenarioTitle(context: Context, scenario: AiScenario): String = when (scenario.builtInKind) {
         BuiltInScenarioKind.WORD_CONTEXT -> context.getString(R.string.overlay_ai_scenario_word_context)
         BuiltInScenarioKind.SENTENCE_BREAKDOWN -> context.getString(R.string.overlay_ai_scenario_sentence_breakdown)
-        BuiltInScenarioKind.TRANSLATE -> context.getString(R.string.translation_service_ai)
+        BuiltInScenarioKind.TRANSLATE -> context.getString(R.string.overlay_translate)
         null -> scenario.customTitle
     }
 

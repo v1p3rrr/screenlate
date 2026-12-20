@@ -1118,11 +1118,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">โปรไฟล์การเชื่อมต่อ ภาษาคำตอบ และสถานการณ์พรอมต์</string>
+    <string name="settings_ai_summary">โปรไฟล์ API แอปภายนอก ภาษาคำตอบ และพรอมต์</string>
     <string name="reset_ai_text">โปรไฟล์การเชื่อมต่อ AI คีย์ API ที่บันทึกไว้ ภาษาคำตอบ และสถานการณ์พรอมต์จะถูกรีเซ็ตเป็นค่าเริ่มต้น</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">โปรไฟล์การเชื่อมต่อ ภาษาคำตอบ และสถานการณ์พรอมต์ ไม่รวมคีย์ API</string>
-    <string name="ai_offline_notice">โหมดออฟไลน์เปิดอยู่ คำขอ AI ถูกบล็อก</string>
+    <string name="ai_offline_notice">โหมดออฟไลน์เปิดอยู่ คำขอ API ถูกบล็อก แต่การคัดลอกพรอมต์และแอปภายนอกยังใช้งานได้</string>
     <string name="ai_keystore_corrupted">ไม่สามารถถอดรหัสคีย์ API ที่บันทึกไว้ได้จึงถูกล้างแล้ว โปรดกรอกคีย์ API อีกครั้ง</string>
     <string name="ai_answer_language_title">ภาษาคำตอบ AI</string>
     <string name="ai_answer_language_hint">ภาษาที่ใช้สำหรับคำอธิบายและสถานการณ์กำหนดเอง การแปลประโยคใช้การตั้งค่าการแปล</string>
@@ -1171,8 +1171,7 @@
     <string name="ai_scenario_new_title">สถานการณ์ใหม่</string>
     <string name="ai_scenario_copy_title">%1$s (สำเนา)</string>
     <string name="ai_scenario_title_label">ชื่อเรื่อง</string>
-    <string name="ai_scenario_profile_label">โปรไฟล์การเชื่อมต่อ</string>
-    <string name="ai_target_default">โปรไฟล์เริ่มต้น</string>
+    <string name="ai_target_default">ค่าเริ่มต้น</string>
     <string name="ai_target_default_named">เริ่มต้น (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">การแปลประโยคใช้ภาษาปลายทางในการตั้งค่าการแปลเสมอ</string>
     <string name="ai_open_translation_language">เปิดภาษาการแปล</string>
@@ -1212,4 +1211,42 @@
     <string name="translation_ai_anki_timeout_hint">3–60 วินาที (ค่าเริ่มต้น 15 วินาที) หากเกินจะใช้บริการมาตรฐาน</string>
     <string name="translation_ai_open_settings_hint">ตั้งค่าโปรไฟล์การเชื่อมต่อและพรอมต์การแปล</string>
     <string name="anki_ai_settings_hint">ตั้งค่าการแปลด้วย AI และพรอมต์</string>
+    <string name="ai_use_as_default">ใช้เป็นค่าเริ่มต้น</string>
+    <string name="ai_external_apps_title">แอปภายนอกและคัดลอกพรอมต์</string>
+    <string name="ai_external_apps_hint">เปิดพรอมต์ในแอปที่ติดตั้งไว้หรือคัดลอกโดยไม่ต้องใช้คีย์ API</string>
+    <string name="ai_external_app_add">เพิ่มแอป</string>
+    <string name="ai_external_app_picker_title">เลือกแอป</string>
+    <string name="ai_external_apps_search">ค้นหาแอป</string>
+    <string name="ai_external_apps_show_all">แสดงแอปทั้งหมด</string>
+    <string name="ai_external_apps_show_all_hint">แอปที่ไม่รองรับการแชร์ข้อความจะใช้วิธีคัดลอกแล้วเปิด</string>
+    <string name="ai_external_apps_empty">ไม่พบแอปที่ตรงกัน</string>
+    <string name="ai_external_app_delete_title">นำแอปออกหรือไม่?</string>
+    <string name="ai_external_app_delete_text">%1$s จะถูกนำออก และสถานการณ์ที่ผูกไว้จะกลับไปใช้ปลายทางเริ่มต้น</string>
+    <string name="ai_external_delivery_title">วิธีส่งข้อความ</string>
+    <string name="ai_external_delivery_auto">อัตโนมัติ</string>
+    <string name="ai_external_delivery_auto_hint">ลองประมวลผลข้อความก่อน ตามด้วยแชร์ แล้วค่อยคัดลอกและเปิด</string>
+    <string name="ai_external_delivery_process_text">ประมวลผลข้อความ</string>
+    <string name="ai_external_delivery_process_text_hint">ส่งผ่านคำสั่งเลือกข้อความของ Android</string>
+    <string name="ai_external_delivery_send">แชร์</string>
+    <string name="ai_external_delivery_send_hint">ส่งผ่านการแชร์ข้อความของ Android</string>
+    <string name="ai_external_delivery_copy_open">คัดลอกแล้วเปิด</string>
+    <string name="ai_external_delivery_copy_open_hint">คัดลอกพรอมต์ไปยังคลิปบอร์ดแล้วเปิดแอป</string>
+    <string name="ai_target_share_sheet">หน้าต่างแชร์ของระบบ</string>
+    <string name="ai_target_share_sheet_hint">เลือกแอปทุกครั้งผ่านหน้าต่างแชร์ของ Android</string>
+    <string name="ai_target_copy_prompt">คัดลอกพรอมต์</string>
+    <string name="ai_target_copy_prompt_hint">คัดลอกพรอมต์ที่สร้างแล้วเพื่อนำไปวางที่ใดก็ได้</string>
+    <string name="ai_scenario_target_label">ปลายทาง</string>
+    <string name="ai_scenario_translate_external_hint">ปลายทางภายนอกจะแสดงในเมนู AI ของป๊อปอัป และจะไม่ใช้สำหรับการแปลอัตโนมัติหรือ Anki</string>
+    <string name="ai_preview_external_label">พรอมต์ที่ส่งไปยังแอป / คลิปบอร์ด</string>
+    <string name="tips_popup_ai_title">การทำงานของ AI</string>
+    <string name="tips_popup_ai_body">แตะปุ่มประกายดาวในป๊อปอัปเพื่อเรียกใช้พรอมต์คำหรือประโยคผ่าน API แอปที่ติดตั้ง หรือคัดลอก กดค้างที่สถานการณ์ใดก็ได้ในเมนูเพื่อคัดลอกพรอมต์ทันทีโดยไม่เรียก API</string>
+    <string name="tips_popup_ocr_badges_title">ไอคอนแหล่งที่มาของการรู้จำ</string>
+    <string name="tips_popup_ocr_badges_body">ไอคอนขนาดเล็กที่ส่วนหัวของป๊อปอัปแสดงวิธีอ่านข้อความ แตะเพื่อดูแหล่งที่มาอย่างละเอียด</string>
+    <string name="tips_engine_device_short">รู้จำบนอุปกรณ์</string>
+    <string name="tips_engine_cloud_short">รู้จำผ่านคลาวด์</string>
+    <string name="tips_engine_app_text_short">อ่านจากข้อความของแอป</string>
+    <string name="tips_engine_device_detail">บนอุปกรณ์: รู้จำแบบออฟไลน์บนโทรศัพท์ ไม่มีการส่งข้อมูลผ่านเครือข่าย</string>
+    <string name="tips_engine_draft_detail">ฉบับร่างบนอุปกรณ์: แสดงผลออฟไลน์อย่างรวดเร็วระหว่างที่คลาวด์กำลังปรับความแม่นยำ Anki การแปล และ AI จะรอจนกว่าจะเสร็จ</string>
+    <string name="tips_engine_cloud_detail">คลาวด์: รู้จำผ่านคลาวด์ แม่นยำกว่ากับฟอนต์ที่มีลวดลาย ใช้เครือข่าย</string>
+    <string name="tips_engine_app_text_detail">ข้อความแอป: อ่านตรงจากแอปโดยไม่ต้องจับภาพหน้าจอหรือ OCR รวดเร็วและแม่นยำเมื่อรองรับ</string>
 </resources>
