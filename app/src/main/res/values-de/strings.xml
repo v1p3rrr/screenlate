@@ -1270,4 +1270,12 @@
     <string name="tips_engine_draft_detail">Geräte-Entwurf: schnelles Offline-Ergebnis, während die Cloud-Erkennung den Text verfeinert; Anki, Übersetzung und KI warten bis zum Abschluss.</string>
     <string name="tips_engine_cloud_detail">Cloud: über Cloud-Erkennung gelesen; höhere Genauigkeit bei stilisierten Schriften, nutzt Netzwerk.</string>
     <string name="tips_engine_app_text_detail">App-Text: direkt aus der App ohne Screenshot oder OCR gelesen; sofort und exakt, sofern unterstützt.</string>
+    <string name="ai_external_app_not_installed">Nicht installiert</string>
+    <string name="problems_ai_external_apps_missing">Konfigurierte externe KI-App ist nicht mehr installiert:</string>
+    <string name="problems_open_ai">KI-Einstellungen öffnen</string>
+    <string name="problems_translator_app_missing">Die ausgewählte externe Übersetzer-App (%1$s) ist nicht mehr installiert. Für Satzübersetzungen werden integrierte Dienste verwendet.</string>
+    <string name="problems_open_translation">Übersetzungseinstellungen öffnen</string>
+    <string name="translation_external_app_title">Externe Übersetzer-App</string>
+    <string name="translation_external_app_hint">Beim Tippen eine installierte Übersetzer-App öffnen statt im Popup zu übersetzen. Anki-Notizen nutzen weiterhin integrierte Dienste oder KI.</string>
+    <string name="translation_external_app_none">Aus</string>
 </resources>

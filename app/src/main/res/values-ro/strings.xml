@@ -1275,4 +1275,12 @@
     <string name="tips_engine_draft_detail">Ciornă pe dispozitiv: rezultat offline rapid afișat în timp ce recunoașterea cloud rafinează textul; Anki, traducerea și AI așteaptă finalizarea.</string>
     <string name="tips_engine_cloud_detail">Cloud: recunoscut în cloud; acuratețe mai mare pe fonturi stilizate, folosește rețeaua.</string>
     <string name="tips_engine_app_text_detail">Text aplicație: citit direct din aplicație fără captură sau OCR; instantaneu și exact când este acceptat.</string>
+    <string name="ai_external_app_not_installed">Neinstalată</string>
+    <string name="problems_ai_external_apps_missing">Aplicația externă de IA configurată nu mai este instalată:</string>
+    <string name="problems_open_ai">Deschide setările IA</string>
+    <string name="problems_translator_app_missing">Aplicația externă de traducere selectată (%1$s) nu mai este instalată. Traducerea propozițiilor va folosi serviciile integrate.</string>
+    <string name="problems_open_translation">Deschide setările de traducere</string>
+    <string name="translation_external_app_title">Aplicație externă de traducere</string>
+    <string name="translation_external_app_hint">Deschide o aplicație de traducere instalată la atingere în loc să traducă în fereastra pop-up. Notele Anki folosesc în continuare serviciile integrate sau IA.</string>
+    <string name="translation_external_app_none">Oprit</string>
 </resources>

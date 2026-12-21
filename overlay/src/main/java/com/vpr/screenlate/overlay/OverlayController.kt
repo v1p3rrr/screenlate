@@ -142,6 +142,7 @@ import com.vpr.screenlate.overlay.ui.TextSelectionModel
 import com.vpr.screenlate.overlay.ui.TextSelectionOverlay
 import com.vpr.screenlate.overlay.ui.WindowMetricsCompat
 import com.vpr.screenlate.overlay.web.LookupPage
+import com.vpr.screenlate.overlay.translate.ExternalTranslatorApps
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.overlay.translate.TranslationChoice
 import com.vpr.screenlate.overlay.web.PageState
@@ -545,6 +546,7 @@ class OverlayController(
     private var lookupJob: Job? = null
     private var shownLookup: LookupView? = null
     private val hasSentenceContextFlow = MutableStateFlow(false)
+    private val aiMenuRefreshTick = MutableStateFlow(0)
     private var aiPanelJob: Job? = null
     private var aiPanelRequestId = 0
     private var translateJob: Job? = null
@@ -639,18 +641,25 @@ class OverlayController(
                     aiServices.settings.settings,
                     appSettings.offlineMode,
                     hasSentenceContextFlow,
-                ) { aiSettings, offline, hasSentence ->
+                    aiMenuRefreshTick,
+                ) { aiSettings, offline, hasSentence, _ ->
                     val scenarios = aiServices.availability.availableMenuScenarios(aiSettings, offline, hasSentence)
                     withContext(Dispatchers.IO) {
-                        scenarios.map { scenario ->
+                        scenarios.mapNotNull { scenario ->
                             val effective = aiSettings.effectiveTarget(scenario.target)
                             val externalApp = aiSettings.resolveExternalApp(effective)
                             val (targetKind, targetLabel, iconUri) = when (effective) {
-                                is com.vpr.screenlate.core.ai.AiTargetRef.ExternalApp -> Triple(
-                                    "app",
-                                    externalApp?.label,
-                                    externalApp?.packageName?.let { AiExternalHandoff.loadAppIconDataUri(service, it) },
-                                )
+                                is com.vpr.screenlate.core.ai.AiTargetRef.ExternalApp -> {
+                                    val pkg = externalApp?.packageName
+                                    if (pkg.isNullOrBlank() || !AiExternalHandoff.isAppInstalled(service, pkg)) {
+                                        return@mapNotNull null
+                                    }
+                                    Triple(
+                                        "app",
+                                        externalApp.label,
+                                        AiExternalHandoff.loadAppIconDataUri(service, pkg),
+                                    )
+                                }
                                 com.vpr.screenlate.core.ai.AiTargetRef.ShareSheet -> Triple("share", null, null)
                                 com.vpr.screenlate.core.ai.AiTargetRef.CopyPrompt -> Triple("copy", null, null)
                                 else -> Triple("", null, null)
@@ -1689,6 +1698,7 @@ class OverlayController(
     /** Reads the lookup source of this moment: the screen, a photo's stored text, or nothing on the Camera page. */
     private fun startScan(flashLines: Boolean, fromDock: Boolean = false) {
         if (!attached || service.getSystemService(PowerManager::class.java)?.isInteractive == false) return
+        aiMenuRefreshTick.value += 1
         if (popupNotes.retainsContext) {
             val token = popupNotes.pendingToken ?: return
             val intent = { startScan(flashLines, fromDock) }
@@ -2725,6 +2735,7 @@ class OverlayController(
             request: Int,
             serviceChoice: TranslationChoice?,
             forceRefresh: Boolean = false,
+            allowExternalApp: Boolean = false,
         ) {
             val sentence = shownSentence()?.text
             cancelTranslateJob()
@@ -2732,6 +2743,25 @@ class OverlayController(
             translateJob = scope.launch {
                 ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.TRANSLATE)
                 try {
+                    if (allowExternalApp && serviceChoice == null && !sentence.isNullOrBlank()) {
+                        val extPkg = translation.settings.current().externalAppPackage
+                        if (extPkg != null) {
+                            val installed = withContext(Dispatchers.IO) { AiExternalHandoff.isAppInstalled(service, extPkg) }
+                            if (!isActive || translateRequestId != request) return@launch
+                            if (installed) {
+                                val result = ExternalTranslatorApps.launch(
+                                    context = service,
+                                    packageName = extPkg,
+                                    sentence = sentence,
+                                    onDockForExternal = {
+                                        popup.page.clearTranslation(request)
+                                        dock(resumeVideo = false)
+                                    },
+                                )
+                                if (result == HandoffResult.Launched) return@launch
+                            }
+                        }
+                    }
                     val result = translation.translateForPopup(
                         context = service,
                         sentence = sentence,
@@ -2754,7 +2784,8 @@ class OverlayController(
         }
 
         override fun onTranslate(request: Int) {
-            translateSentence(request, popupNotes.translationSession.chosenService)
+            val chosen = popupNotes.translationSession.chosenService
+            translateSentence(request, chosen, allowExternalApp = chosen == null)
         }
 
         override fun onCancelTranslation() {
@@ -2766,6 +2797,16 @@ class OverlayController(
             scope.launch {
                 val aiAvailable = translation.isAiAvailable()
                 val aiDetail = if (aiAvailable) translation.aiMenuDetail() else null
+                val externalApps = withContext(Dispatchers.IO) {
+                    ExternalTranslatorApps.queryInstalled(service).map { app ->
+                        LookupPage.TranslationMenuItem(
+                            id = "${ExternalTranslatorApps.MENU_ID_PREFIX}${app.packageName}",
+                            label = app.label,
+                            iconDataUri = AiExternalHandoff.loadAppIconDataUri(service, app.packageName),
+                            external = true,
+                        )
+                    }
+                }
                 val items = buildList {
                     add(
                         LookupPage.TranslationMenuItem(
@@ -2786,12 +2827,28 @@ class OverlayController(
                     for (svc in TranslationService.entries) {
                         add(LookupPage.TranslationMenuItem(svc.name.lowercase(), svc.label))
                     }
+                    addAll(externalApps)
                 }
                 popup.page.showTranslationMenu(request, items)
             }
         }
 
         override fun onSelectTranslationService(request: Int, serviceId: String) {
+            if (serviceId.startsWith(ExternalTranslatorApps.MENU_ID_PREFIX)) {
+                val pkg = serviceId.removePrefix(ExternalTranslatorApps.MENU_ID_PREFIX)
+                val sentence = shownSentence()?.text.orEmpty()
+                if (sentence.isBlank()) return
+                val result = ExternalTranslatorApps.launch(
+                    context = service,
+                    packageName = pkg,
+                    sentence = sentence,
+                    onDockForExternal = { dock(resumeVideo = false) },
+                )
+                if (result == HandoffResult.AppUnavailable) {
+                    Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
+                }
+                return
+            }
             val choice: TranslationChoice? = when {
                 serviceId.equals("auto", ignoreCase = true) -> null
                 serviceId.equals("ai", ignoreCase = true) -> TranslationChoice.Ai

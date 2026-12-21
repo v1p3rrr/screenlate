@@ -1262,4 +1262,12 @@
     <string name="tips_engine_draft_detail">ڈیوائس ڈرافٹ: جب تک کلاؤڈ شناخت متن بہتر بنا رہی ہو فوری آف لائن نتیجہ؛ Anki، ترجمہ اور AI تکمیل تک انتظار کرتے ہیں۔</string>
     <string name="tips_engine_cloud_detail">کلاؤڈ: کلاؤڈ شناخت سے پڑھا گیا؛ اسٹائلائزڈ فونٹس پر زیادہ درست، نیٹ ورک استعمال کرتا ہے۔</string>
     <string name="tips_engine_app_text_detail">ایپ ٹیکسٹ: اسکرین شاٹ یا OCR کے بغیر براہ راست ایپ سے پڑھا گیا؛ سپورٹ ہونے پر فوری اور درست۔</string>
+    <string name="ai_external_app_not_installed">انسٹال نہیں ہے</string>
+    <string name="problems_ai_external_apps_missing">ترتیب دی گئی بیرونی AI ایپ اب انسٹال نہیں ہے:</string>
+    <string name="problems_open_ai">AI ترتیبات کھولیں</string>
+    <string name="problems_translator_app_missing">منتخب بیرونی مترجم ایپ (%1$s) اب انسٹال نہیں ہے۔ جملوں کے ترجمے کے لیے بلٹ اِن سروسز استعمال ہوں گی۔</string>
+    <string name="problems_open_translation">ترجمہ کی ترتیبات کھولیں</string>
+    <string name="translation_external_app_title">بیرونی مترجم ایپ</string>
+    <string name="translation_external_app_hint">پاپ اپ میں ترجمہ کرنے کے بجائے ٹیپ کرنے پر انسٹال شدہ مترجم ایپ کھولیں۔ Anki نوٹس بدستور بلٹ اِن سروسز یا AI استعمال کرتے ہیں۔</string>
+    <string name="translation_external_app_none">بند</string>
 </resources>

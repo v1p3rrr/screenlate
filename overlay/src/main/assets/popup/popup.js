@@ -715,6 +715,13 @@ const Popup = (() => {
         if (current) drawTranslation(current);
     }
 
+    function clearTranslationForRequest(request) {
+        if (translation !== null && translation.request === request) {
+            translation = null;
+            if (current) drawTranslation(current);
+        }
+    }
+
     /**
      * The answer to onTranslate(request): { text, service, sentence } or { error }; an answer to an older request is
      * dropped. The copy button copies the sentence and the translation on two lines.
@@ -1377,9 +1384,29 @@ const Popup = (() => {
         menu = element('div', 'menu');
         menuDismiss = onDismiss;
         for (const item of items) {
-            const row = element('button', 'menu-item');
-            row.append(element('span', 'menu-label', item.label));
-            if (item.detail) row.append(element('span', 'menu-detail', item.detail));
+            const row = element('button', item.external ? 'menu-item ai-menu-row' : 'menu-item');
+            if (item.external) {
+                const textCol = element('span', 'ai-menu-text');
+                textCol.append(element('span', 'menu-label', item.label));
+                if (item.detail) textCol.append(element('span', 'menu-detail', item.detail));
+                row.append(textCol);
+                const trail = element('span', 'ai-menu-target');
+                trail.setAttribute('aria-hidden', 'true');
+                if (item.iconDataUri && item.iconDataUri.startsWith('data:image/png;base64,')) {
+                    const img = document.createElement('img');
+                    img.className = 'ai-menu-app-icon';
+                    img.src = item.iconDataUri;
+                    img.alt = '';
+                    trail.append(img);
+                }
+                const extIcon = element('span', 'ai-menu-badge-icon');
+                extIcon.innerHTML = ICONS.externalOpen;
+                trail.append(extIcon);
+                row.append(trail);
+            } else {
+                row.append(element('span', 'menu-label', item.label));
+                if (item.detail) row.append(element('span', 'menu-detail', item.detail));
+            }
             if (item.disabled || !item.action) {
                 row.disabled = true;
             } else {
@@ -1656,14 +1683,20 @@ const Popup = (() => {
         ScreenlateBridge.onTranslationMenu(request);
     }
 
-    /** Shows the translation service options: [{ id, label, detail? }]. */
+    /** Shows the translation service options: [{ id, label, detail?, iconDataUri?, external? }]. */
     function showTranslationMenu(request, items) {
         const pending = pendingTranslation;
         if (!pending || pending.request !== request) return;
         const rows = (items || []).map(item => ({
             label: item.label,
             detail: item.detail,
+            iconDataUri: item.iconDataUri,
+            external: Boolean(item.external),
             action: () => {
+                if (item.external) {
+                    ScreenlateBridge.onSelectTranslationService(0, item.id);
+                    return;
+                }
                 translationRequests += 1;
                 translation = { request: translationRequests, state: 'loading' };
                 drawTranslation(current);
@@ -2793,6 +2826,7 @@ const Popup = (() => {
         setNoteConfig,
         setTranslation,
         showTranslation,
+        clearTranslation: clearTranslationForRequest,
         setAiScenarios,
         showAiResult,
         showAiError,

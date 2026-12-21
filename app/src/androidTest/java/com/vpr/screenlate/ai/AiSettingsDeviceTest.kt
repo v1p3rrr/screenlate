@@ -34,8 +34,10 @@ import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.translate.SentenceTranslator
 import com.vpr.screenlate.core.translate.TranslationSettingsRepository
+import com.vpr.screenlate.translate.TranslationSettingsViewModel
 import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import com.vpr.screenlate.overlay.settings.PopupAppearanceRepository
 import com.vpr.screenlate.overlay.translate.PopupTranslationSession
@@ -429,6 +431,88 @@ class AiSettingsDeviceTest {
             .performScrollTo()
             .assertIsDisplayed()
         compose.onNodeWithText(baseContext.getString(R.string.tips_engine_cloud_detail))
+            .performScrollTo()
+            .assertIsDisplayed()
+    }
+
+    @Test
+    fun ai18_uninstalledExternalAiAppShowsWarningAndTranslationDefaultIsMutuallyExclusive() {
+        val prefs = PreferenceDataStoreFactory.create(scope = scope) { File(root, "s5.preferences_pb") }
+        val appSettings = AppSettingsRepository(prefs)
+        val aiSettings = AiSettingsRepository(prefs)
+        val translationSettings = TranslationSettingsRepository(prefs)
+        val secrets = KeystoreAiSecretStore(isolatedContext)
+        val aiService = AiService(
+            settingsRepository = aiSettings,
+            secretStore = secrets,
+            isOffline = AiService.offlineCheck(appSettings),
+            baseOkHttpClient = OkHttpClient(),
+            isLocalNetworkPermissionMissing = { false },
+        )
+        val reset = SettingsReset(
+            isolatedContext,
+            prefs,
+            EInkSizes(appSettings, OverlaySettingsRepository(prefs), PopupAppearanceRepository(prefs)),
+            AudioSettingsRepository(prefs, OfflineAudioCollections(isolatedContext)),
+            secrets,
+            aiService,
+        )
+        val aiViewModel = AiSettingsViewModel(
+            aiSettings,
+            secrets,
+            aiService,
+            appSettings,
+            reset,
+            translationSettings,
+        )
+        val translationViewModel = TranslationSettingsViewModel(
+            repository = translationSettings,
+            aiRepository = aiSettings,
+            translator = SentenceTranslator(isolatedContext, OkHttpClient(), translationSettings),
+            settingsReset = reset,
+            appSettings = appSettings,
+            profiles = LanguageProfiles(prefs),
+        )
+        runBlocking {
+            aiSettings.upsertExternalApp(
+                AiExternalApp(
+                    id = "ext_gone",
+                    packageName = "com.example.definitely.uninstalled.app",
+                    label = "Removed Assistant",
+                    delivery = AiExternalDeliveryMode.AUTO,
+                ),
+                setDefault = true,
+            )
+            aiSettings.setTranslationByDefault(true)
+        }
+
+        // Selecting an external translator turns off AI default; turning AI default back on clears external translator
+        translationViewModel.setExternalAppPackage("com.deepl.mobiletranslator")
+        compose.waitUntil(timeoutMillis = 5_000) {
+            runBlocking {
+                translationSettings.current().externalAppPackage == "com.deepl.mobiletranslator" &&
+                    !aiSettings.current().translationByDefault
+            }
+        }
+        translationViewModel.setAiTranslationByDefault(true)
+        compose.waitUntil(timeoutMillis = 5_000) {
+            runBlocking {
+                translationSettings.current().externalAppPackage == null &&
+                    aiSettings.current().translationByDefault
+            }
+        }
+
+        // Uninstalled external AI app displays the red "Not installed" warning in AI settings
+        compose.setContent {
+            ScreenlateTheme {
+                AiSettingsScreen(onBack = {}, onEditScenario = {}, onNewScenario = {}, viewModel = aiViewModel)
+            }
+        }
+        val notInstalledText = baseContext.getString(R.string.ai_external_app_not_installed)
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText(notInstalledText).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.onNodeWithText(notInstalledText)
             .performScrollTo()
             .assertIsDisplayed()
     }

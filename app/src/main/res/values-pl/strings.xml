@@ -1296,4 +1296,12 @@
     <string name="tips_engine_draft_detail">Szkic z urządzenia: szybki wynik offline, gdy rozpoznawanie w chmurze dopracowuje tekst; Anki, tłumaczenie i AI czekają na zakończenie.</string>
     <string name="tips_engine_cloud_detail">Chmura: rozpoznawanie w chmurze; wyższa dokładność dla stylizowanych czcionek, wymaga sieci.</string>
     <string name="tips_engine_app_text_detail">Tekst aplikacji: odczytany bezpośrednio z aplikacji bez zrzutu ekranu i OCR; natychmiastowy i dokładny, gdy obsługiwany.</string>
+    <string name="ai_external_app_not_installed">Niezainstalowana</string>
+    <string name="problems_ai_external_apps_missing">Skonfigurowana zewnętrzna aplikacja AI nie jest już zainstalowana:</string>
+    <string name="problems_open_ai">Otwórz ustawienia AI</string>
+    <string name="problems_translator_app_missing">Wybrana zewnętrzna aplikacja tłumacząca (%1$s) nie jest już zainstalowana. Tłumaczenie zdań użyje wbudowanych usług.</string>
+    <string name="problems_open_translation">Otwórz ustawienia tłumaczenia</string>
+    <string name="translation_external_app_title">Zewnętrzna aplikacja tłumacząca</string>
+    <string name="translation_external_app_hint">Po stuknięciu otwiera zainstalowaną aplikację tłumaczącą zamiast tłumaczyć w oknie. Notatki Anki nadal używają wbudowanych usług lub AI.</string>
+    <string name="translation_external_app_none">Wyłączone</string>
 </resources>

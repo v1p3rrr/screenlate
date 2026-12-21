@@ -1288,4 +1288,12 @@
     <string name="tips_engine_draft_detail">Чернетка з пристрою: швидкий офлайн-результат, доки хмарне розпізнавання уточнює текст; Anki, переклад і ШІ чекають завершення.</string>
     <string name="tips_engine_cloud_detail">Хмара: хмарне розпізнавання; вища точність на складних шрифтах, використовує мережу.</string>
     <string name="tips_engine_app_text_detail">Текст застосунку: зчитано напряму з інтерфейсу без скриншота й OCR; миттєво й точно, якщо застосунок віддає текст.</string>
+    <string name="ai_external_app_not_installed">Не встановлено</string>
+    <string name="problems_ai_external_apps_missing">Налаштований зовнішній застосунок ШІ більше не встановлено:</string>
+    <string name="problems_open_ai">Відкрити налаштування ШІ</string>
+    <string name="problems_translator_app_missing">Вибраний зовнішній застосунок-перекладач (%1$s) більше не встановлено. Переклад речень використовуватиме вбудовані сервіси.</string>
+    <string name="problems_open_translation">Відкрити налаштування перекладу</string>
+    <string name="translation_external_app_title">Зовнішній застосунок-перекладач</string>
+    <string name="translation_external_app_hint">Відкривати встановлений перекладач при натисканні замість перекладу у вікні. Нотатки Anki й надалі використовують вбудовані сервіси або ШІ.</string>
+    <string name="translation_external_app_none">Вимк.</string>
 </resources>

@@ -1257,4 +1257,12 @@
     <string name="tips_engine_draft_detail">裝置端草稿：雲端辨識精修文字期間先顯示離線結果；Anki、翻譯與 AI 會等待精修完成。</string>
     <string name="tips_engine_cloud_detail">雲端：透過雲端辨識；對藝術字體準確度較高，需要網路。</string>
     <string name="tips_engine_app_text_detail">應用程式文字：直接從應用程式讀取，無需截圖或 OCR；支援時即時且精準。</string>
+    <string name="ai_external_app_not_installed">未安裝</string>
+    <string name="problems_ai_external_apps_missing">已設定的外部 AI 應用程式已解除安裝：</string>
+    <string name="problems_open_ai">開啟 AI 設定</string>
+    <string name="problems_translator_app_missing">所選的外部翻譯應用程式（%1$s）已解除安裝。句子翻譯將改用內建服務。</string>
+    <string name="problems_open_translation">開啟翻譯設定</string>
+    <string name="translation_external_app_title">外部翻譯應用程式</string>
+    <string name="translation_external_app_hint">點擊時開啟已安裝的翻譯應用程式，而不在彈窗內翻譯。Anki 筆記仍使用內建服務或 AI。</string>
+    <string name="translation_external_app_none">關閉</string>
 </resources>

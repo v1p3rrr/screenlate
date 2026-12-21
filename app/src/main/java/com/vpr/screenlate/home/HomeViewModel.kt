@@ -5,6 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.webkit.WebViewCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.vpr.screenlate.core.ai.AiSettings
+import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.ai.AiTargetRef
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.AnkiProblem
 import com.vpr.screenlate.core.anki.AnkiStatus
@@ -21,6 +24,7 @@ import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.core.ocr.model.InstalledOcrModel
 import com.vpr.screenlate.core.ocr.model.OcrModelStore
+import com.vpr.screenlate.core.translate.TranslationSettingsRepository
 import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
@@ -32,9 +36,11 @@ import com.vpr.screenlate.dictionary.api.imports.DictionaryReset
 import com.vpr.screenlate.dictionary.api.imports.ImportTask
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
+import com.vpr.screenlate.overlay.ai.AiExternalHandoff
 import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import com.vpr.screenlate.overlay.install.LanguageInstallation
 import com.vpr.screenlate.overlay.install.InstallationStatus
+import com.vpr.screenlate.overlay.translate.ExternalTranslatorApps
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -157,6 +163,32 @@ sealed interface HomeProblem {
 
     /** Keep-alive notification is enabled, but app notifications are blocked or revoked. */
     data object KeepAliveNotifications : HomeProblem
+
+    /** One or more actively used external AI apps are no longer installed. */
+    data class MissingExternalAiApps(val labels: List<String>) : HomeProblem
+
+    /** The selected external translator app is no longer installed. */
+    data class MissingExternalTranslator(val label: String) : HomeProblem
+}
+
+/**
+ * Labels of saved external AI apps that are actively used (as the global default target or bound to an enabled
+ * scenario) and are no longer installed.
+ */
+internal fun findMissingUsedExternalAiApps(
+    settings: AiSettings,
+    isInstalled: (String) -> Boolean,
+): List<String> {
+    val usedAppIds = linkedSetOf<String>()
+    (settings.effectiveTarget(AiTargetRef.Default) as? AiTargetRef.ExternalApp)?.let { usedAppIds += it.appId }
+    settings.scenarios.forEach { scenario ->
+        if (!scenario.enabled) return@forEach
+        (settings.effectiveTarget(scenario.target) as? AiTargetRef.ExternalApp)?.let { usedAppIds += it.appId }
+    }
+    return usedAppIds.mapNotNull { appId ->
+        val app = settings.externalApps.firstOrNull { it.id == appId } ?: return@mapNotNull null
+        app.label.takeIf { !isInstalled(app.packageName) }
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -178,6 +210,8 @@ class HomeViewModel @Inject constructor(
     private val installs: LanguageInstallation,
     private val models: OcrModelStore,
     private val appSettings: AppSettingsRepository,
+    private val aiSettings: AiSettingsRepository,
+    private val translationSettings: TranslationSettingsRepository,
 ) : ViewModel() {
     val offlineMode: StateFlow<Boolean> = appSettings.offlineMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), appSettings.cachedOfflineMode ?: false)
@@ -323,6 +357,26 @@ class HomeViewModel @Inject constructor(
             found += audioFailureCards(audio.recentFailures(), order.map { it to audioSettings.current(it).wordSources() }, languages.several)
             checkWebViewVersion(context)?.let {
                 found += HomeProblem.OutdatedWebView(it)
+            }
+            val currentAi = aiSettings.current()
+            val currentTranslation = translationSettings.current()
+            val (missingAiApps, missingTranslator) = withContext(Dispatchers.IO) {
+                val aiMissing = findMissingUsedExternalAiApps(currentAi) { pkg ->
+                    AiExternalHandoff.isAppInstalled(context, pkg)
+                }
+                val extPkg = currentTranslation.externalAppPackage
+                val translatorMissing = if (extPkg != null && !AiExternalHandoff.isAppInstalled(context, extPkg)) {
+                    ExternalTranslatorApps.displayName(context, extPkg)
+                } else {
+                    null
+                }
+                aiMissing to translatorMissing
+            }
+            if (missingAiApps.isNotEmpty()) {
+                found += HomeProblem.MissingExternalAiApps(missingAiApps)
+            }
+            if (missingTranslator != null) {
+                found += HomeProblem.MissingExternalTranslator(missingTranslator)
             }
             checked.value = found
         }

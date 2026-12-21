@@ -45,7 +45,8 @@ class SettingsKeysTest {
             OverlaySettingsRepository.VIDEO_AUTO_RESUME_TOUCHED_KEY,
         ),
         SettingsSection.TRANSLATION to listOf(
-            "translation_button", "translation_anki", "translation_services", "translation_language", "translation_favorites",
+            "translation_button", "translation_anki", "translation_services", "translation_language",
+            "translation_favorites", "translation_external_app",
         ),
         SettingsSection.AI to listOf(
             "ai_profiles", "ai_active_profile", "ai_external_apps", "ai_default_target",

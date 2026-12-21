@@ -1322,4 +1322,12 @@
     <string name="tips_engine_draft_detail">مسودة على الجهاز: نتيجة سريعة دون اتصال تظهر بينما يحسّن التعرف السحابي النص؛ ينتظر Anki والترجمة والذكاء الاصطناعي حتى يكتمل التحسين.</string>
     <string name="tips_engine_cloud_detail">السحابة: تم التعرف عبر السحابة؛ دقة أعلى مع الخطوط المزخرفة ويستخدم الشبكة.</string>
     <string name="tips_engine_app_text_detail">نص التطبيق: يُقرأ مباشرة من التطبيق دون لقطة شاشة أو OCR؛ فوري ودقيق عند دعمه.</string>
+    <string name="ai_external_app_not_installed">غير مثبّت</string>
+    <string name="problems_ai_external_apps_missing">تطبيق الذكاء الاصطناعي الخارجي المُعدّ لم يعد مثبّتًا:</string>
+    <string name="problems_open_ai">فتح إعدادات الذكاء الاصطناعي</string>
+    <string name="problems_translator_app_missing">تطبيق المترجم الخارجي المحدد (%1$s) لم يعد مثبّتًا. ستستخدم ترجمة الجمل الخدمات المدمجة.</string>
+    <string name="problems_open_translation">فتح إعدادات الترجمة</string>
+    <string name="translation_external_app_title">تطبيق مترجم خارجي</string>
+    <string name="translation_external_app_hint">فتح تطبيق مترجم مثبّت عند النقر بدلًا من الترجمة داخل النافذة المنبثقة. تواصل بطاقات Anki استخدام الخدمات المدمجة أو الذكاء الاصطناعي.</string>
+    <string name="translation_external_app_none">متوقف</string>
 </resources>

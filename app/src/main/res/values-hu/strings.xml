@@ -1262,4 +1262,12 @@
     <string name="tips_engine_draft_detail">Eszközön készült vázlat: gyors offline eredmény, amíg a felhős felismerés pontosítja a szöveget; az Anki, a fordítás és az AI megvárja a végét.</string>
     <string name="tips_engine_cloud_detail">Felhő: felhős felismerés; pontosabb díszes betűtípusoknál, hálózatot használ.</string>
     <string name="tips_engine_app_text_detail">Alkalmazás szövege: közvetlenül az alkalmazásból olvasva képernyőkép és OCR nélkül; azonnali és pontos, ha támogatott.</string>
+    <string name="ai_external_app_not_installed">Nincs telepítve</string>
+    <string name="problems_ai_external_apps_missing">A beállított külső AI alkalmazás már nincs telepítve:</string>
+    <string name="problems_open_ai">AI beállítások megnyitása</string>
+    <string name="problems_translator_app_missing">A kiválasztott külső fordítóalkalmazás (%1$s) már nincs telepítve. A mondatfordítás a beépített szolgáltatásokat használja.</string>
+    <string name="problems_open_translation">Fordítási beállítások megnyitása</string>
+    <string name="translation_external_app_title">Külső fordítóalkalmazás</string>
+    <string name="translation_external_app_hint">Koppintáskor telepített fordítóalkalmazást nyit meg a felugró ablakbeli fordítás helyett. Az Anki-jegyzetek továbbra is beépített szolgáltatásokat vagy AI-t használnak.</string>
+    <string name="translation_external_app_none">Ki</string>
 </resources>

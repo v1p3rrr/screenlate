@@ -1271,4 +1271,12 @@
     <string name="tips_engine_draft_detail">پیش‌نویس روی دستگاه: نتیجه سریع آفلاین تا زمانی که تشخیص ابری متن را دقیق‌تر کند؛ Anki، ترجمه و هوش مصنوعی تا پایان منتظر می‌مانند.</string>
     <string name="tips_engine_cloud_detail">ابر: تشخیص ابری؛ دقت بیشتر در فونت‌های تزئینی، از شبکه استفاده می‌کند.</string>
     <string name="tips_engine_app_text_detail">متن برنامه: خواندن مستقیم از برنامه بدون اسکرین‌شات یا OCR؛ در صورت پشتیبانی فوری و دقیق است.</string>
+    <string name="ai_external_app_not_installed">نصب نشده است</string>
+    <string name="problems_ai_external_apps_missing">برنامه خارجی هوش مصنوعی تنظیم‌شده دیگر نصب نیست:</string>
+    <string name="problems_open_ai">باز کردن تنظیمات هوش مصنوعی</string>
+    <string name="problems_translator_app_missing">برنامه مترجم خارجی انتخاب‌شده (%1$s) دیگر نصب نیست. ترجمه جملات از سرویس‌های داخلی استفاده خواهد کرد.</string>
+    <string name="problems_open_translation">باز کردن تنظیمات ترجمه</string>
+    <string name="translation_external_app_title">برنامه مترجم خارجی</string>
+    <string name="translation_external_app_hint">به‌جای ترجمه در پنجره بازشو، با ضربه یک برنامه مترجم نصب‌شده را باز کند. یادداشت‌های Anki همچنان از سرویس‌های داخلی یا هوش مصنوعی استفاده می‌کنند.</string>
+    <string name="translation_external_app_none">خاموش</string>
 </resources>

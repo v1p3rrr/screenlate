@@ -1283,4 +1283,12 @@
     <string name="tips_engine_draft_detail">Bozza sul dispositivo: risultato offline rapido mentre il riconoscimento cloud rifinisce il testo; Anki, traduzione e IA attendono il completamento.</string>
     <string name="tips_engine_cloud_detail">Cloud: riconosciuto nel cloud; maggiore precisione sui font stilizzati, usa la rete.</string>
     <string name="tips_engine_app_text_detail">Testo dell\'app: letto direttamente dall\'app senza screenshot né OCR; istantaneo ed esatto quando supportato.</string>
+    <string name="ai_external_app_not_installed">Non installata</string>
+    <string name="problems_ai_external_apps_missing">L’app IA esterna configurata non è più installata:</string>
+    <string name="problems_open_ai">Apri impostazioni IA</string>
+    <string name="problems_translator_app_missing">L’app di traduzione esterna selezionata (%1$s) non è più installata. La traduzione delle frasi userà i servizi integrati.</string>
+    <string name="problems_open_translation">Apri impostazioni traduzione</string>
+    <string name="translation_external_app_title">App di traduzione esterna</string>
+    <string name="translation_external_app_hint">Apre un’app di traduzione installata al tocco invece di tradurre nel popup. Le note Anki continuano a usare i servizi integrati o l’IA.</string>
+    <string name="translation_external_app_none">Disattivato</string>
 </resources>

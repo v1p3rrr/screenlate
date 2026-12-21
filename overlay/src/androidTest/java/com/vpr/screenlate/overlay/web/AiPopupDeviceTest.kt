@@ -75,6 +75,15 @@ class AiPopupDeviceTest {
         override fun onAiCopyPrompt(scenarioId: String) {
             events += "aiCopy:$scenarioId"
         }
+        override fun onTranslate(request: Int) {
+            events += "translate:$request"
+        }
+        override fun onTranslationMenu(request: Int) {
+            events += "transMenu:$request"
+        }
+        override fun onSelectTranslationService(request: Int, serviceId: String) {
+            events += "selectTrans:$request:$serviceId"
+        }
     }
 
     @Before
@@ -394,6 +403,71 @@ class AiPopupDeviceTest {
         }
         assertThat(events.last { it.startsWith("aiRun:") }).endsWith(":s_app:false")
         assertThat(evaluate("document.getElementById('ai-panel').hidden")).isEqualTo("true")
+    }
+
+    @Test
+    fun ai18_translationMenuExternalAppIconAndClearTranslation() = onMain {
+        val pngDataUri =
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII="
+        page.setTranslation(enabled = true)
+        page.render(
+            PageState.build(
+                context = context,
+                theme = PageTheme.DARK,
+                text = "食べる",
+                matched = 3,
+                results = sampleResults(),
+                message = null,
+                sentence = "毎日りんごを食べる。",
+                language = Language.JAPANESE,
+            ),
+        )
+        awaitValue("document.getElementById('content').children.length > 0", "true")
+
+        val menusBefore = events.count { it.startsWith("transMenu:") }
+        evaluate("document.getElementById('translate').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+        withTimeout(TIMEOUT_MS) {
+            while (events.count { it.startsWith("transMenu:") } <= menusBefore) delay(POLL_MS)
+        }
+        evaluate("document.getElementById('translate').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))")
+        val menuReq = events.last { it.startsWith("transMenu:") }.substringAfter(':').toInt()
+
+        page.showTranslationMenu(
+            request = menuReq,
+            items = listOf(
+                LookupPage.TranslationMenuItem(id = "BING", label = "Bing"),
+                LookupPage.TranslationMenuItem(
+                    id = "ext:com.deepl.mobiletranslator",
+                    label = "DeepL",
+                    iconDataUri = pngDataUri,
+                    external = true,
+                ),
+            ),
+        )
+        awaitValue("Boolean(document.querySelector('.menu .ai-menu-app-icon'))", "true")
+        assertThat(evaluate("document.querySelector('.menu .ai-menu-app-icon').getAttribute('src')"))
+            .isEqualTo("\"$pngDataUri\"")
+
+        val selectsBefore = events.count { it.startsWith("selectTrans:") }
+        evaluate("document.querySelectorAll('.menu .menu-item')[1].click()")
+        withTimeout(TIMEOUT_MS) {
+            while (events.count { it.startsWith("selectTrans:") } <= selectsBefore) delay(POLL_MS)
+        }
+        assertThat(events.last { it.startsWith("selectTrans:") }).isEqualTo("selectTrans:0:ext:com.deepl.mobiletranslator")
+        assertThat(evaluate("document.getElementById('translation').hidden")).isEqualTo("true")
+
+        // Single tap opens loading UI; clearTranslation(req) clears it cleanly on external launch
+        val translatesBefore = events.count { it.startsWith("translate:") }
+        evaluate("document.getElementById('translate').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }))")
+        evaluate("document.getElementById('translate').dispatchEvent(new PointerEvent('pointerup', { bubbles: true }))")
+        withTimeout(TIMEOUT_MS) {
+            while (events.count { it.startsWith("translate:") } <= translatesBefore) delay(POLL_MS)
+        }
+        val req = events.last { it.startsWith("translate:") }.substringAfter(':').toInt()
+        awaitValue("document.getElementById('translation').hidden", "false")
+        page.clearTranslation(req)
+        awaitValue("document.getElementById('translation').hidden", "true")
+        assertThat(evaluate("document.getElementById('translate').getAttribute('aria-pressed')")).isEqualTo("\"false\"")
     }
 
     private class LoopbackAiServer {

@@ -37,7 +37,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -58,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.audio.LocalNetworkAllowButton
@@ -78,6 +81,7 @@ import com.vpr.screenlate.core.ai.AiWireFormat
 import com.vpr.screenlate.core.ai.BuiltInScenarioKind
 import com.vpr.screenlate.core.translate.TranslationLanguage
 import com.vpr.screenlate.core.translate.TranslationLanguages
+import com.vpr.screenlate.overlay.ai.AiExternalHandoff
 import com.vpr.screenlate.ui.components.ConfirmDelete
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.OfflineNoticeCard
@@ -91,6 +95,8 @@ import com.vpr.screenlate.ui.theme.AccentDefaults
 import java.text.Collator
 import java.util.Locale
 import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** AI settings: answer language, provider connection profiles, sentence translation prompt, and popup scenarios. */
 @Composable
@@ -106,6 +112,23 @@ fun AiSettingsScreen(
     val profileKeys by viewModel.profileKeys.collectAsStateWithLifecycle()
     val testState by viewModel.connectionTest.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
+
+    var resumeTick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumeTick++
+        onPauseOrDispose { }
+    }
+    val installedExternalApps by produceState<Map<String, Boolean>>(
+        initialValue = emptyMap(),
+        settings?.externalApps,
+        resumeTick,
+    ) {
+        val apps = settings?.externalApps.orEmpty()
+        value = withContext(Dispatchers.IO) {
+            apps.associate { it.packageName to AiExternalHandoff.isAppInstalled(context, it.packageName) }
+        }
+    }
 
     var editingProfile by remember { mutableStateOf<AiProfile?>(null) }
     var addingProfile by remember { mutableStateOf(false) }
@@ -159,6 +182,8 @@ fun AiSettingsScreen(
             )
             ExternalAppsCard(
                 settings = current,
+                installedMap = installedExternalApps,
+                refreshKey = resumeTick,
                 onSelectDefault = viewModel::setDefaultTarget,
                 onAddApp = { pickingExternalApp = true },
                 onEditApp = { editingExternalApp = it },
@@ -799,6 +824,8 @@ private fun ProfileEditorDialog(
 @Composable
 private fun ExternalAppsCard(
     settings: AiSettings,
+    installedMap: Map<String, Boolean>,
+    refreshKey: Int,
     onSelectDefault: (AiTargetRef) -> Unit,
     onAddApp: () -> Unit,
     onEditApp: (AiExternalApp) -> Unit,
@@ -809,6 +836,7 @@ private fun ExternalAppsCard(
         Hint(stringResource(R.string.ai_external_apps_hint))
         settings.externalApps.forEach { app ->
             val selected = effectiveDefault == AiTargetRef.ExternalApp(app.id)
+            val missing = installedMap[app.packageName] == false
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -822,7 +850,7 @@ private fun ExternalAppsCard(
                     onClick = { onSelectDefault(AiTargetRef.ExternalApp(app.id)) },
                     colors = AccentDefaults.radioButtonColors(),
                 )
-                InstalledAppIcon(app.packageName, size = 28.dp)
+                InstalledAppIcon(app.packageName, size = 28.dp, refreshKey = refreshKey)
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
                         app.label,
@@ -831,6 +859,13 @@ private fun ExternalAppsCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Hint(stringResource(externalDeliveryLabelRes(app.delivery)))
+                    if (missing) {
+                        Text(
+                            stringResource(R.string.ai_external_app_not_installed),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
                 TooltipIconButton(
                     icon = R.drawable.ic_edit,

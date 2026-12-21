@@ -1284,4 +1284,12 @@
     <string name="tips_engine_draft_detail">טיוטה במכשיר: תוצאה מהירה לא מקוונת בזמן שזיהוי הענן משפר את הטקסט; Anki, תרגום ו-AI ממתינים לסיום.</string>
     <string name="tips_engine_cloud_detail">ענן: זוהה בענן; דיוק גבוה יותר בגופנים מעוצבים, משתמש ברשת.</string>
     <string name="tips_engine_app_text_detail">טקסט אפליקציה: נקרא ישירות מהאפליקציה ללא צילום מסך או OCR; מיידי ומדויק כשהאפליקציה תומכת בכך.</string>
+    <string name="ai_external_app_not_installed">לא מותקן</string>
+    <string name="problems_ai_external_apps_missing">אפליקציית ה-AI החיצונית שהוגדרה אינה מותקנת עוד:</string>
+    <string name="problems_open_ai">פתח הגדרות AI</string>
+    <string name="problems_translator_app_missing">אפליקציית התרגום החיצונית שנבחרה (%1$s) אינה מותקנת עוד. תרגום משפטים ישתמש בשירותים המובנים.</string>
+    <string name="problems_open_translation">פתח הגדרות תרגום</string>
+    <string name="translation_external_app_title">אפליקציית תרגום חיצונית</string>
+    <string name="translation_external_app_hint">פותח אפליקציית תרגום מותקנת בהקשה במקום לתרגם בחלונית. רשומות Anki ממשיכות להשתמש בשירותים מובנים או ב-AI.</string>
+    <string name="translation_external_app_none">כבוי</string>
 </resources>

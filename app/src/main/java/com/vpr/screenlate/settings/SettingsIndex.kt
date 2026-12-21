@@ -416,6 +416,14 @@ object SettingsIndex {
         ),
         SettingsIndexItem(
             page = SettingsPage.TRANSLATION,
+            titleRes = R.string.translation_external_app_title,
+            summaryRes = R.string.translation_external_app_hint,
+            sectionRes = R.string.translation_title,
+            iconRes = R.drawable.ic_translate,
+            keywords = listOf("deepl", "papago", "yandex", "external", "app"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.TRANSLATION,
             titleRes = R.string.translation_language_title,
             sectionRes = R.string.translation_title,
             iconRes = R.drawable.ic_translate,

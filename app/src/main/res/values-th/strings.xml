@@ -1249,4 +1249,12 @@
     <string name="tips_engine_draft_detail">ฉบับร่างบนอุปกรณ์: แสดงผลออฟไลน์อย่างรวดเร็วระหว่างที่คลาวด์กำลังปรับความแม่นยำ Anki การแปล และ AI จะรอจนกว่าจะเสร็จ</string>
     <string name="tips_engine_cloud_detail">คลาวด์: รู้จำผ่านคลาวด์ แม่นยำกว่ากับฟอนต์ที่มีลวดลาย ใช้เครือข่าย</string>
     <string name="tips_engine_app_text_detail">ข้อความแอป: อ่านตรงจากแอปโดยไม่ต้องจับภาพหน้าจอหรือ OCR รวดเร็วและแม่นยำเมื่อรองรับ</string>
+    <string name="ai_external_app_not_installed">ไม่ได้ติดตั้ง</string>
+    <string name="problems_ai_external_apps_missing">แอป AI ภายนอกที่ตั้งค่าไว้ไม่ได้ติดตั้งอยู่อีกต่อไป:</string>
+    <string name="problems_open_ai">เปิดการตั้งค่า AI</string>
+    <string name="problems_translator_app_missing">แอปแปลภาษาภายนอกที่เลือก (%1$s) ไม่ได้ติดตั้งอยู่อีกต่อไป การแปลประโยคจะใช้บริการในตัวแทน</string>
+    <string name="problems_open_translation">เปิดการตั้งค่าการแปล</string>
+    <string name="translation_external_app_title">แอปแปลภาษาภายนอก</string>
+    <string name="translation_external_app_hint">เปิดแอปแปลภาษาที่ติดตั้งไว้เมื่อแตะแทนการแปลในป๊อปอัป โน้ต Anki ยังคงใช้บริการในตัวหรือ AI</string>
+    <string name="translation_external_app_none">ปิด</string>
 </resources>

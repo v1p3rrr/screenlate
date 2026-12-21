@@ -1249,4 +1249,12 @@
     <string name="tips_engine_draft_detail">Draf di perangkat: hasil offline cepat saat pengenalan cloud menyempurnakan teks; Anki, terjemahan, dan AI menunggu hingga selesai.</string>
     <string name="tips_engine_cloud_detail">Cloud: dikenali lewat cloud; lebih akurat pada font bergaya, menggunakan jaringan.</string>
     <string name="tips_engine_app_text_detail">Teks aplikasi: dibaca langsung dari aplikasi tanpa tangkapan layar atau OCR; instan dan tepat bila didukung.</string>
+    <string name="ai_external_app_not_installed">Tidak terpasang</string>
+    <string name="problems_ai_external_apps_missing">Aplikasi AI eksternal yang dikonfigurasi sudah tidak terpasang:</string>
+    <string name="problems_open_ai">Buka pengaturan AI</string>
+    <string name="problems_translator_app_missing">Aplikasi penerjemah eksternal yang dipilih (%1$s) sudah tidak terpasang. Terjemahan kalimat akan menggunakan layanan bawaan.</string>
+    <string name="problems_open_translation">Buka pengaturan terjemahan</string>
+    <string name="translation_external_app_title">Aplikasi penerjemah eksternal</string>
+    <string name="translation_external_app_hint">Buka aplikasi penerjemah terpasang saat diketuk alih-alih menerjemahkan di popup. Catatan Anki tetap menggunakan layanan bawaan atau AI.</string>
+    <string name="translation_external_app_none">Mati</string>
 </resources>

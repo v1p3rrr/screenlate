@@ -1262,4 +1262,12 @@
     <string name="tips_engine_draft_detail">Πρόχειρο συσκευής: γρήγορο αποτέλεσμα εκτός σύνδεσης όσο η αναγνώριση cloud βελτιώνει το κείμενο· Anki, μετάφραση και AI περιμένουν να ολοκληρωθεί.</string>
     <string name="tips_engine_cloud_detail">Cloud: αναγνώριση μέσω cloud· μεγαλύτερη ακρίβεια σε καλλιτεχνικές γραμματοσειρές, χρησιμοποιεί δίκτυο.</string>
     <string name="tips_engine_app_text_detail">Κείμενο εφαρμογής: ανάγνωση απευθείας από την εφαρμογή χωρίς στιγμιότυπο ή OCR· άμεσο και ακριβές όταν υποστηρίζεται.</string>
+    <string name="ai_external_app_not_installed">Δεν έχει εγκατασταθεί</string>
+    <string name="problems_ai_external_apps_missing">Η ρυθμισμένη εξωτερική εφαρμογή AI δεν είναι πλέον εγκατεστημένη:</string>
+    <string name="problems_open_ai">Άνοιγμα ρυθμίσεων AI</string>
+    <string name="problems_translator_app_missing">Η επιλεγμένη εξωτερική εφαρμογή μετάφρασης (%1$s) δεν είναι πλέον εγκατεστημένη. Η μετάφραση προτάσεων θα χρησιμοποιεί τις ενσωματωμένες υπηρεσίες.</string>
+    <string name="problems_open_translation">Άνοιγμα ρυθμίσεων μετάφρασης</string>
+    <string name="translation_external_app_title">Εξωτερική εφαρμογή μετάφρασης</string>
+    <string name="translation_external_app_hint">Άνοιγμα εγκατεστημένης εφαρμογής μετάφρασης με πάτημα αντί για μετάφραση στο αναδυόμενο. Οι σημειώσεις Anki συνεχίζουν να χρησιμοποιούν ενσωματωμένες υπηρεσίες ή AI.</string>
+    <string name="translation_external_app_none">Ανενεργό</string>
 </resources>

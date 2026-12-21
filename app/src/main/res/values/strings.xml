@@ -1274,4 +1274,12 @@
     <string name="tips_engine_draft_detail">On-device draft: quick offline result shown while cloud recognition refines the text; Anki, translation, and AI wait until refinement finishes.</string>
     <string name="tips_engine_cloud_detail">Cloud: recognized by cloud recognition; higher accuracy on stylized fonts, uses network.</string>
     <string name="tips_engine_app_text_detail">App text: read directly from the app without a screenshot or OCR; instant and exact when supported.</string>
+    <string name="ai_external_app_not_installed">Not installed</string>
+    <string name="problems_ai_external_apps_missing">Configured external AI app is no longer installed:</string>
+    <string name="problems_open_ai">Open AI settings</string>
+    <string name="problems_translator_app_missing">Selected external translator app (%1$s) is no longer installed. Sentence translation will use built-in services.</string>
+    <string name="problems_open_translation">Open translation settings</string>
+    <string name="translation_external_app_title">External translator app</string>
+    <string name="translation_external_app_hint">Open an installed translator app on tap instead of translating in the popup. Anki notes still use built-in services or AI.</string>
+    <string name="translation_external_app_none">Off</string>
 </resources>

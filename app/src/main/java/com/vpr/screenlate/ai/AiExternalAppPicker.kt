@@ -67,6 +67,10 @@ private object AppIconBitmapCache {
 
     fun load(context: Context, packageName: String, sizePx: Int = 96): ImageBitmap? {
         if (packageName.isBlank()) return null
+        if (!AiExternalHandoff.isAppInstalled(context, packageName)) {
+            cache.remove(packageName)
+            return null
+        }
         cache.get(packageName)?.let { return it }
         val drawable = runCatching { context.packageManager.getApplicationIcon(packageName) }.getOrNull()
             ?: return null
@@ -88,9 +92,10 @@ fun InstalledAppIcon(
     packageName: String,
     modifier: Modifier = Modifier,
     size: Dp = 24.dp,
+    refreshKey: Int = 0,
 ) {
     val context = LocalContext.current
-    val icon by produceState<ImageBitmap?>(initialValue = null, packageName) {
+    val icon by produceState<ImageBitmap?>(initialValue = null, packageName, refreshKey) {
         value = withContext(Dispatchers.IO) {
             AppIconBitmapCache.load(context, packageName)
         }

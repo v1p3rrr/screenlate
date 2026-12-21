@@ -1270,4 +1270,12 @@
     <string name="tips_engine_draft_detail">Cihaz taslağı: bulut tanıma metni netleştirirken gösterilen hızlı çevrimdışı sonuç; Anki, çeviri ve yapay zeka tamamlanmasını bekler.</string>
     <string name="tips_engine_cloud_detail">Bulut: bulut tanıma ile okundu; süslü yazı tiplerinde daha doğru, ağ kullanır.</string>
     <string name="tips_engine_app_text_detail">Uygulama metni: ekran görüntüsü veya OCR olmadan doğrudan uygulamadan okunur; desteklendiğinde anında ve kesin.</string>
+    <string name="ai_external_app_not_installed">Yüklü değil</string>
+    <string name="problems_ai_external_apps_missing">Yapılandırılan harici yapay zeka uygulaması artık yüklü değil:</string>
+    <string name="problems_open_ai">Yapay zeka ayarlarını aç</string>
+    <string name="problems_translator_app_missing">Seçili harici çeviri uygulaması (%1$s) artık yüklü değil. Cümle çevirisi yerleşik hizmetleri kullanacak.</string>
+    <string name="problems_open_translation">Çeviri ayarlarını aç</string>
+    <string name="translation_external_app_title">Harici çeviri uygulaması</string>
+    <string name="translation_external_app_hint">Açılır pencerede çevirmek yerine dokunulduğunda yüklü bir çeviri uygulamasını açar. Anki notları yerleşik hizmetleri veya yapay zekayı kullanmaya devam eder.</string>
+    <string name="translation_external_app_none">Kapalı</string>
 </resources>

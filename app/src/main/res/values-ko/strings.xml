@@ -1257,4 +1257,12 @@
     <string name="tips_engine_draft_detail">기기 임시 결과: 클라우드 인식이 텍스트를 다듬는 동안 오프라인 결과를 먼저 표시합니다. Anki, 번역, AI는 완료될 때까지 대기합니다.</string>
     <string name="tips_engine_cloud_detail">클라우드: 클라우드 인식을 사용합니다. 장식 글꼴에서 정확도가 높으며 네트워크를 사용합니다.</string>
     <string name="tips_engine_app_text_detail">앱 텍스트: 스크린샷이나 OCR 없이 앱에서 직접 읽습니다. 지원되는 앱에서는 즉시 정확하게 인식합니다.</string>
+    <string name="ai_external_app_not_installed">설치되지 않음</string>
+    <string name="problems_ai_external_apps_missing">설정한 외부 AI 앱이 더 이상 설치되어 있지 않습니다:</string>
+    <string name="problems_open_ai">AI 설정 열기</string>
+    <string name="problems_translator_app_missing">선택한 외부 번역 앱(%1$s)이 더 이상 설치되어 있지 않습니다. 문장 번역에는 내장 서비스가 사용됩니다.</string>
+    <string name="problems_open_translation">번역 설정 열기</string>
+    <string name="translation_external_app_title">외부 번역 앱</string>
+    <string name="translation_external_app_hint">팝업에서 번역하는 대신 탭할 때 설치된 번역 앱을 엽니다. Anki 노트는 계속 내장 서비스 또는 AI를 사용합니다.</string>
+    <string name="translation_external_app_none">끄기</string>
 </resources>

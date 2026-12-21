@@ -298,6 +298,8 @@ fun ScreenlateNavHost(
                     onOpenLanguages = { go(LanguagesRoute) },
                     onOpenOcrModels = { language -> go(RecognitionRoute(ocrModels = language.code)) },
                     onOpenTips = { go(TipsRoute) },
+                    onOpenAi = { go(AiRoute) },
+                    onOpenTranslation = { go(TranslationRoute()) },
                 )
             }
             composable<LanguagesRoute> {

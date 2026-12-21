@@ -31,6 +31,8 @@ data class ServiceChoice(val service: TranslationService, val enabled: Boolean =
  * @property services the cascade: the first enabled service translates, the next ones take over when it fails.
  * @property language BCP 47 tag of the language translations go into; null follows the interface language.
  * @property favorites tags starred in the language list.
+ * @property externalAppPackage package name of a supported installed translator app used for popup single-tap translation,
+ *   or null to use the built-in cascade / AI translation. Never used for Anki auto-translation.
  */
 data class TranslationSettings(
     val button: Boolean = false,
@@ -38,6 +40,7 @@ data class TranslationSettings(
     val services: List<ServiceChoice> = DEFAULT_SERVICES,
     val language: String? = null,
     val favorites: Set<String> = emptySet(),
+    val externalAppPackage: String? = null,
 ) {
     val enabledServices: List<TranslationService> get() = services.filter { it.enabled }.map { it.service }
 
@@ -87,12 +90,21 @@ class TranslationSettingsRepository @Inject constructor(private val dataStore: D
         }
     }
 
+    /** Null uses the built-in translation cascade (or AI if enabled). */
+    suspend fun setExternalAppPackage(packageName: String?) {
+        val clean = packageName?.trim()?.ifEmpty { null }
+        dataStore.edit { prefs ->
+            if (clean == null) prefs.remove(EXTERNAL_APP) else prefs[EXTERNAL_APP] = clean
+        }
+    }
+
     private fun read(prefs: Preferences) = TranslationSettings(
         button = prefs[BUTTON] ?: DEFAULT.button,
         ankiField = prefs[ANKI] ?: true,
         services = readServices(prefs),
         language = prefs[LANGUAGE]?.takeIf { TranslationLanguages.of(it) != null },
         favorites = prefs[FAVORITES].orEmpty(),
+        externalAppPackage = prefs[EXTERNAL_APP]?.trim()?.ifEmpty { null },
     )
 
     /**
@@ -124,6 +136,7 @@ class TranslationSettingsRepository @Inject constructor(private val dataStore: D
         private val SERVICES = stringPreferencesKey("${KEY_PREFIX}services")
         private val LANGUAGE = stringPreferencesKey("${KEY_PREFIX}language")
         private val FAVORITES = stringSetPreferencesKey("${KEY_PREFIX}favorites")
+        private val EXTERNAL_APP = stringPreferencesKey("${KEY_PREFIX}external_app")
 
         private val json = Json { ignoreUnknownKeys = true }
 

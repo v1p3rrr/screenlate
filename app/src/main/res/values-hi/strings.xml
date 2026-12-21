@@ -1262,4 +1262,12 @@
     <string name="tips_engine_draft_detail">डिवाइस ड्राफ़्ट: जब क्लाउड पहचान टेक्स्ट को सटीक बना रही हो तब तेज़ ऑफ़लाइन परिणाम दिखता है; Anki, अनुवाद और AI पूरा होने तक प्रतीक्षा करते हैं।</string>
     <string name="tips_engine_cloud_detail">क्लाउड: क्लाउड पहचान द्वारा पढ़ा गया; स्टाइलाइज़्ड फ़ॉन्ट पर अधिक सटीक, नेटवर्क उपयोग करता है।</string>
     <string name="tips_engine_app_text_detail">ऐप टेक्स्ट: स्क्रीनशॉट या OCR के बिना सीधे ऐप से पढ़ा गया; समर्थित होने पर तुरंत और सटीक।</string>
+    <string name="ai_external_app_not_installed">इंस्टॉल नहीं है</string>
+    <string name="problems_ai_external_apps_missing">कॉन्फ़िगर किया गया बाहरी AI ऐप अब इंस्टॉल नहीं है:</string>
+    <string name="problems_open_ai">AI सेटिंग्स खोलें</string>
+    <string name="problems_translator_app_missing">चयनित बाहरी अनुवाद ऐप (%1$s) अब इंस्टॉल नहीं है। वाक्य अनुवाद में अंतर्निहित सेवाओं का उपयोग होगा।</string>
+    <string name="problems_open_translation">अनुवाद सेटिंग्स खोलें</string>
+    <string name="translation_external_app_title">बाहरी अनुवाद ऐप</string>
+    <string name="translation_external_app_hint">पॉपअप में अनुवाद करने के बजाय टैप करने पर इंस्टॉल किया गया अनुवाद ऐप खोलें। Anki नोट्स अब भी अंतर्निहित सेवाओं या AI का उपयोग करते हैं।</string>
+    <string name="translation_external_app_none">बंद</string>
 </resources>

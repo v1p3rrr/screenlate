@@ -1257,4 +1257,12 @@
     <string name="tips_engine_draft_detail">Bản nháp trên thiết bị: kết quả ngoại tuyến nhanh trong khi đám mây tinh chỉnh văn bản; Anki, dịch và AI sẽ chờ hoàn tất.</string>
     <string name="tips_engine_cloud_detail">Đám mây: nhận dạng trên đám mây; chính xác hơn với phông chữ cách điệu, dùng mạng.</string>
     <string name="tips_engine_app_text_detail">Văn bản ứng dụng: đọc trực tiếp từ ứng dụng không cần chụp màn hình hay OCR; tức thì và chính xác khi được hỗ trợ.</string>
+    <string name="ai_external_app_not_installed">Chưa cài đặt</string>
+    <string name="problems_ai_external_apps_missing">Ứng dụng AI bên ngoài đã cấu hình không còn được cài đặt:</string>
+    <string name="problems_open_ai">Mở cài đặt AI</string>
+    <string name="problems_translator_app_missing">Ứng dụng dịch bên ngoài đã chọn (%1$s) không còn được cài đặt. Dịch câu sẽ dùng các dịch vụ tích hợp.</string>
+    <string name="problems_open_translation">Mở cài đặt dịch</string>
+    <string name="translation_external_app_title">Ứng dụng dịch bên ngoài</string>
+    <string name="translation_external_app_hint">Mở ứng dụng dịch đã cài đặt khi chạm thay vì dịch trong cửa sổ bật lên. Ghi chú Anki vẫn dùng dịch vụ tích hợp hoặc AI.</string>
+    <string name="translation_external_app_none">Tắt</string>
 </resources>

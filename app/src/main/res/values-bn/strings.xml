@@ -1262,4 +1262,12 @@
     <string name="tips_engine_draft_detail">ডিভাইস খসড়া: ক্লাউড শনাক্তকরণ টেক্সট পরিমার্জন করার সময় দ্রুত অফলাইন ফলাফল দেখানো হয়; পরিমার্জন শেষ না হওয়া পর্যন্ত Anki, অনুবাদ ও AI অপেক্ষা করে।</string>
     <string name="tips_engine_cloud_detail">ক্লাউড: ক্লাউড শনাক্তকরণ ব্যবহার করে; স্টাইলাইজড ফন্টে বেশি নির্ভুল, নেটওয়ার্ক ব্যবহার করে।</string>
     <string name="tips_engine_app_text_detail">অ্যাপ টেক্সট: স্ক্রিনশট বা OCR ছাড়াই সরাসরি অ্যাপ থেকে পড়া; সমর্থিত হলে তাৎক্ষণিক ও নির্ভুল।</string>
+    <string name="ai_external_app_not_installed">ইনস্টল করা নেই</string>
+    <string name="problems_ai_external_apps_missing">কনফিগার করা বহিরাগত AI অ্যাপটি আর ইনস্টল করা নেই:</string>
+    <string name="problems_open_ai">AI সেটিংস খুলুন</string>
+    <string name="problems_translator_app_missing">নির্বাচিত বহিরাগত অনুবাদক অ্যাপ (%1$s) আর ইনস্টল করা নেই। বাক্য অনুবাদে বিল্ট-ইন পরিষেবা ব্যবহৃত হবে।</string>
+    <string name="problems_open_translation">অনুবাদ সেটিংস খুলুন</string>
+    <string name="translation_external_app_title">বহিরাগত অনুবাদক অ্যাপ</string>
+    <string name="translation_external_app_hint">পপআপে অনুবাদ না করে ট্যাপ করলে ইনস্টল করা অনুবাদক অ্যাপ খুলুন। Anki নোটে এখনও বিল্ট-ইন পরিষেবা বা AI ব্যবহৃত হয়।</string>
+    <string name="translation_external_app_none">বন্ধ</string>
 </resources>

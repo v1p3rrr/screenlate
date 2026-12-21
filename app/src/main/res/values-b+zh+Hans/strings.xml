@@ -1257,4 +1257,12 @@
     <string name="tips_engine_draft_detail">设备端草稿：云端识别精修文本期间先显示离线结果；Anki、翻译和 AI 会等待精修完成。</string>
     <string name="tips_engine_cloud_detail">云端：通过云端识别；对艺术字体准确度更高，需要网络。</string>
     <string name="tips_engine_app_text_detail">应用文本：直接从应用读取，无需截图或 OCR；支持时即刻且准确。</string>
+    <string name="ai_external_app_not_installed">未安装</string>
+    <string name="problems_ai_external_apps_missing">已配置的外部 AI 应用已卸载：</string>
+    <string name="problems_open_ai">打开 AI 设置</string>
+    <string name="problems_translator_app_missing">所选外部翻译应用（%1$s）已卸载。句子翻译将改用内置服务。</string>
+    <string name="problems_open_translation">打开翻译设置</string>
+    <string name="translation_external_app_title">外部翻译应用</string>
+    <string name="translation_external_app_hint">点击时打开已安装的翻译应用，而不在弹窗内翻译。Anki 笔记仍使用内置服务或 AI。</string>
+    <string name="translation_external_app_none">关闭</string>
 </resources>

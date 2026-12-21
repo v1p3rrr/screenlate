@@ -353,3 +353,56 @@ test('AI menu renders external app icon badge, dispatches handoff without openin
     assert.ok(page.calls.some(c => c[0] === 'onAiCopyPrompt' && c[1] === 's_api'));
     assert.equal(page.calls.some(c => c[0] === 'onAiRun' && c[2] === 's_api'), false);
 });
+
+test('translation menu renders external translator app icon, launches without loading state, and clearTranslation clears pending tap', async () => {
+    const pngDataUri = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    Popup.setTranslation({ enabled: true });
+    Popup.render(makeState());
+
+    const translateBtn = doc.getElementById('translate');
+    // Hold translate button to request the translation service menu
+    translateBtn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    await new Promise(resolve => setTimeout(resolve, 460));
+    translateBtn.dispatchEvent(new page.window.Event('pointerup', { bubbles: true }));
+    const menuCall = page.calls.find(c => c[0] === 'onTranslationMenu');
+    assert.ok(menuCall);
+    const menuReq = menuCall[1];
+
+    // Open translation service menu with a built-in service and an external translator app
+    Popup.showTranslationMenu(menuReq, [
+        { id: 'BING', label: 'Bing', active: true },
+        { id: 'ext:com.deepl.mobiletranslator', label: 'DeepL', external: true, iconDataUri: pngDataUri },
+    ]);
+    const rows = Array.from(doc.querySelectorAll('.menu .menu-item'));
+    assert.equal(rows.length, 2);
+    const extRow = rows[1];
+    assert.equal(extRow.classList.contains('ai-menu-row'), true);
+    const icon = extRow.querySelector('.ai-menu-app-icon');
+    assert.ok(icon);
+    assert.equal(icon.getAttribute('src'), pngDataUri);
+    assert.ok(extRow.querySelector('.ai-menu-target svg'));
+
+    // Picking an external translator app emits onSelectTranslationService(0, id) and does NOT enter loading state
+    extRow.click();
+    assert.deepEqual(page.calls.at(-1), ['onSelectTranslationService', 0, 'ext:com.deepl.mobiletranslator']);
+    assert.equal(doc.getElementById('translation').hidden, true);
+    assert.equal(translateBtn.getAttribute('aria-pressed'), 'false');
+
+    // Single tap enters loading state; clearTranslation(req) clears it cleanly when handed off externally
+    translateBtn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
+    translateBtn.dispatchEvent(new page.window.Event('pointerup', { bubbles: true }));
+    const req = page.calls.find(c => c[0] === 'onTranslate')[1];
+    assert.equal(doc.getElementById('translation').hidden, false);
+    assert.equal(translateBtn.getAttribute('aria-pressed'), 'true');
+
+    // Stale clearTranslation is ignored
+    Popup.clearTranslation(req + 99);
+    assert.equal(doc.getElementById('translation').hidden, false);
+
+    // Matching clearTranslation clears loading UI without firing onCancelTranslation
+    const cancelsBefore = page.calls.filter(c => c[0] === 'onCancelTranslation').length;
+    Popup.clearTranslation(req);
+    assert.equal(doc.getElementById('translation').hidden, true);
+    assert.equal(translateBtn.getAttribute('aria-pressed'), 'false');
+    assert.equal(page.calls.filter(c => c[0] === 'onCancelTranslation').length, cancelsBefore);
+});

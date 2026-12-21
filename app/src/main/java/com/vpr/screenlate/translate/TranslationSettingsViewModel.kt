@@ -78,7 +78,19 @@ class TranslationSettingsViewModel @Inject constructor(
 
     fun setFavorite(tag: String, favorite: Boolean) = launch { repository.setFavorite(tag, favorite) }
 
-    fun setAiTranslationByDefault(enabled: Boolean) = launch { aiRepository.setTranslationByDefault(enabled) }
+    fun setExternalAppPackage(packageName: String?) = launch {
+        repository.setExternalAppPackage(packageName)
+        if (packageName != null) {
+            aiRepository.setTranslationByDefault(false)
+        }
+    }
+
+    fun setAiTranslationByDefault(enabled: Boolean) = launch {
+        aiRepository.setTranslationByDefault(enabled)
+        if (enabled) {
+            repository.setExternalAppPackage(null)
+        }
+    }
 
     fun setAiAnkiAutoTranslate(enabled: Boolean) = launch { aiRepository.setAnkiAutoTranslate(enabled) }
 

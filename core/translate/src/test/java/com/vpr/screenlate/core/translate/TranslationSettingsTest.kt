@@ -22,6 +22,19 @@ class TranslationSettingsTest {
             .containsExactly(TranslationService.BING, TranslationService.GOOGLE, TranslationService.EDGE).inOrder()
         assertThat(settings.language).isNull()
         assertThat(settings.favorites).isEmpty()
+        assertThat(settings.externalAppPackage).isNull()
+    }
+
+    @Test
+    fun `external translator app package persists and clears`() = runBlocking<Unit> {
+        repository.setExternalAppPackage("com.deepl.mobiletranslator")
+        assertThat(repository.current().externalAppPackage).isEqualTo("com.deepl.mobiletranslator")
+        repository.setExternalAppPackage("   ")
+        assertThat(repository.current().externalAppPackage).isNull()
+        repository.setExternalAppPackage("ru.yandex.translate")
+        assertThat(repository.current().externalAppPackage).isEqualTo("ru.yandex.translate")
+        repository.setExternalAppPackage(null)
+        assertThat(repository.current().externalAppPackage).isNull()
     }
 
     @Test

@@ -1297,4 +1297,12 @@
     <string name="tips_engine_draft_detail">Черновик с устройства: быстрый офлайн-результат, пока облачное распознавание уточняет текст; Anki, перевод и ИИ ждут завершения.</string>
     <string name="tips_engine_cloud_detail">Облако: облачное распознавание; выше точность на сложных шрифтах, использует сеть.</string>
     <string name="tips_engine_app_text_detail">Текст приложения: считано напрямую из интерфейса без скриншота и OCR; мгновенно и без ошибок, если приложение отдаёт текст.</string>
+    <string name="ai_external_app_not_installed">Не установлено</string>
+    <string name="problems_ai_external_apps_missing">Настроенное внешнее приложение ИИ больше не установлено:</string>
+    <string name="problems_open_ai">Открыть настройки ИИ</string>
+    <string name="problems_translator_app_missing">Выбранное внешнее приложение-переводчик (%1$s) больше не установлено. Для перевода предложений будут использоваться встроенные сервисы.</string>
+    <string name="problems_open_translation">Открыть настройки перевода</string>
+    <string name="translation_external_app_title">Внешнее приложение-переводчик</string>
+    <string name="translation_external_app_hint">Открывать установленный переводчик по нажатию вместо перевода в окне. Заметки Anki по-прежнему используют встроенные сервисы или ИИ.</string>
+    <string name="translation_external_app_none">Выкл</string>
 </resources>

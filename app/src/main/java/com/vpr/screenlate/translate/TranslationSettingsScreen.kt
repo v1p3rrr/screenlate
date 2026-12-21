@@ -22,13 +22,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -42,10 +45,13 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
+import com.vpr.screenlate.ai.InstalledAppIcon
 import com.vpr.screenlate.core.ai.AiSettings
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.translate.ServiceChoice
@@ -53,6 +59,8 @@ import com.vpr.screenlate.core.translate.TranslationLanguage
 import com.vpr.screenlate.core.translate.TranslationLanguages
 import com.vpr.screenlate.core.translate.TranslationService
 import com.vpr.screenlate.core.translate.TranslationSettings
+import com.vpr.screenlate.overlay.translate.ExternalTranslatorApps
+import com.vpr.screenlate.overlay.translate.InstalledTranslatorApp
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.settings.SectionResetButton
 import com.vpr.screenlate.settings.SettingsSection
@@ -65,6 +73,8 @@ import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.components.formContent
 import com.vpr.screenlate.ui.theme.AccentDefaults
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** Sentence translation: where it shows, the services in their order, the language, and a test of the services. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -78,8 +88,31 @@ fun TranslationSettingsScreen(
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val aiSettings by viewModel.aiSettings.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+    val context = LocalContext.current
     val languageBringIntoView = remember { BringIntoViewRequester() }
     var scrolledToLanguage by rememberSaveable { mutableStateOf(false) }
+    var resumeTick by remember { mutableIntStateOf(0) }
+    LifecycleResumeEffect(Unit) {
+        resumeTick++
+        onPauseOrDispose { }
+    }
+    val externalState by produceState<Pair<List<InstalledTranslatorApp>, String?>>(
+        initialValue = emptyList<InstalledTranslatorApp>() to null,
+        resumeTick,
+        settings?.externalAppPackage,
+    ) {
+        val selectedPkg = settings?.externalAppPackage
+        value = withContext(Dispatchers.IO) {
+            val installed = ExternalTranslatorApps.queryInstalled(context)
+            val missingLabel = if (selectedPkg != null && installed.none { it.packageName == selectedPkg }) {
+                ExternalTranslatorApps.displayName(context, selectedPkg)
+            } else {
+                null
+            }
+            installed to missingLabel
+        }
+    }
+    val (installedExternalApps, missingExternalLabel) = externalState
 
     LaunchedEffect(scrollToLanguage, settings != null) {
         if (scrollToLanguage && !scrolledToLanguage && settings != null) {
@@ -110,6 +143,15 @@ fun TranslationSettingsScreen(
             }
             SentenceCard(current, viewModel)
             ServicesCard(current, viewModel)
+            if (installedExternalApps.isNotEmpty() || current.externalAppPackage != null) {
+                ExternalTranslatorCard(
+                    selectedPackage = current.externalAppPackage,
+                    installedApps = installedExternalApps,
+                    missingLabel = missingExternalLabel,
+                    refreshKey = resumeTick,
+                    onSelect = viewModel::setExternalAppPackage,
+                )
+            }
             aiSettings?.takeIf { it.hasConfiguredProfile }?.let { ai ->
                 AiTranslationCard(current, ai, viewModel, onOpenAiSettings)
             }
@@ -119,6 +161,92 @@ fun TranslationSettingsScreen(
                 modifier = Modifier.bringIntoViewRequester(languageBringIntoView),
             )
             TestCard(current, viewModel)
+        }
+    }
+}
+
+@Composable
+private fun ExternalTranslatorCard(
+    selectedPackage: String?,
+    installedApps: List<InstalledTranslatorApp>,
+    missingLabel: String?,
+    refreshKey: Int,
+    onSelect: (String?) -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.translation_external_app_title)) {
+        Hint(stringResource(R.string.translation_external_app_hint))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable { onSelect(null) }
+                .padding(vertical = 4.dp),
+        ) {
+            RadioButton(
+                selected = selectedPackage == null,
+                onClick = { onSelect(null) },
+                colors = AccentDefaults.radioButtonColors(),
+            )
+            Text(
+                stringResource(R.string.translation_external_app_none),
+                style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        installedApps.forEach { app ->
+            val selected = selectedPackage == app.packageName
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelect(app.packageName) }
+                    .padding(vertical = 4.dp),
+            ) {
+                RadioButton(
+                    selected = selected,
+                    onClick = { onSelect(app.packageName) },
+                    colors = AccentDefaults.radioButtonColors(),
+                )
+                InstalledAppIcon(app.packageName, size = 28.dp, refreshKey = refreshKey)
+                Text(
+                    app.label,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+        if (selectedPackage != null && missingLabel != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+            ) {
+                RadioButton(
+                    selected = true,
+                    onClick = {},
+                    colors = AccentDefaults.radioButtonColors(),
+                )
+                InstalledAppIcon(selectedPackage, size = 28.dp, refreshKey = refreshKey)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        missingLabel,
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        stringResource(R.string.ai_external_app_not_installed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
         }
     }
 }

@@ -1288,7 +1288,7 @@ button.dictionary-name {
     text-align: start;
 }
 
-.ai-menu .ai-menu-row {
+.menu-item.ai-menu-row {
     flex-direction: row;
     align-items: center;
     gap: 10px;

@@ -298,8 +298,17 @@ class LookupPage(
     /** The answer to [Callbacks.onTranslate]: `{text, service, sentence}` or `{error}`. */
     fun showTranslation(request: Int, result: JsonElement) = run("Popup.showTranslation($request, $result)")
 
+    /** Clears an in-flight translation loading indicator (e.g. after launching an external translator app). */
+    fun clearTranslation(request: Int) = run("Popup.clearTranslation($request)")
+
     /** Items for the translation menu shown when holding the translation button. */
-    data class TranslationMenuItem(val id: String, val label: String, val detail: String? = null)
+    data class TranslationMenuItem(
+        val id: String,
+        val label: String,
+        val detail: String? = null,
+        val iconDataUri: String? = null,
+        val external: Boolean = false,
+    )
 
     /** Fills the menu opened by holding the translation button; [items] is a list of services. */
     fun showTranslationMenu(request: Int, items: List<TranslationMenuItem>) {
@@ -310,6 +319,8 @@ class LookupPage(
                         put("id", item.id)
                         put("label", item.label)
                         if (item.detail != null) put("detail", item.detail)
+                        if (item.iconDataUri != null) put("iconDataUri", item.iconDataUri)
+                        if (item.external) put("external", true)
                     },
                 )
             }

@@ -1257,4 +1257,12 @@
     <string name="tips_engine_draft_detail">端末内下書き：クラウド認識で精度を高める間、先にオフライン結果を表示します。Anki・翻訳・AIは完了まで待機します。</string>
     <string name="tips_engine_cloud_detail">クラウド：クラウド認識を使用します。装飾フォントの精度が高い代わりに通信を行います。</string>
     <string name="tips_engine_app_text_detail">アプリテキスト：スクリーンショットやOCRなしでアプリから直接取得します。対応アプリでは瞬時かつ正確です。</string>
+    <string name="ai_external_app_not_installed">未インストール</string>
+    <string name="problems_ai_external_apps_missing">設定された外部 AI アプリがインストールされていません:</string>
+    <string name="problems_open_ai">AI 設定を開く</string>
+    <string name="problems_translator_app_missing">選択された外部翻訳アプリ（%1$s）がインストールされていません。文翻訳には内蔵サービスが使われます。</string>
+    <string name="problems_open_translation">翻訳設定を開く</string>
+    <string name="translation_external_app_title">外部翻訳アプリ</string>
+    <string name="translation_external_app_hint">ポップアップ内で翻訳する代わりに、タップでインストール済みの翻訳アプリを開きます。Anki ノートは引き続き内蔵サービスまたは AI を使用します。</string>
+    <string name="translation_external_app_none">オフ</string>
 </resources>

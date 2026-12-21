@@ -1283,4 +1283,12 @@
     <string name="tips_engine_draft_detail">Borrador en el dispositivo: resultado rápido sin conexión mientras el reconocimiento en la nube refina el texto; Anki, traducción e IA esperan a que termine.</string>
     <string name="tips_engine_cloud_detail">Nube: reconocido en la nube; mayor precisión en fuentes estilizadas, usa red.</string>
     <string name="tips_engine_app_text_detail">Texto de la app: leído directamente de la app sin captura ni OCR; instantáneo y exacto cuando es compatible.</string>
+    <string name="ai_external_app_not_installed">No instalada</string>
+    <string name="problems_ai_external_apps_missing">La aplicación externa de IA configurada ya no está instalada:</string>
+    <string name="problems_open_ai">Abrir ajustes de IA</string>
+    <string name="problems_translator_app_missing">La aplicación de traducción externa seleccionada (%1$s) ya no está instalada. La traducción de frases usará los servicios integrados.</string>
+    <string name="problems_open_translation">Abrir ajustes de traducción</string>
+    <string name="translation_external_app_title">Aplicación de traducción externa</string>
+    <string name="translation_external_app_hint">Abre una aplicación de traducción instalada al tocar en lugar de traducir en la ventana emergente. Las notas de Anki siguen usando servicios integrados o IA.</string>
+    <string name="translation_external_app_none">Desactivado</string>
 </resources>

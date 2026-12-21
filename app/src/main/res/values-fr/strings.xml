@@ -1283,4 +1283,12 @@
     <string name="tips_engine_draft_detail">Brouillon sur l\'appareil : résultat hors ligne rapide affiché pendant que la reconnaissance cloud affine le texte ; Anki, la traduction et l\'IA attendent la fin.</string>
     <string name="tips_engine_cloud_detail">Cloud : reconnu dans le cloud ; meilleure précision sur les polices stylisées, utilise le réseau.</string>
     <string name="tips_engine_app_text_detail">Texte de l\'app : lu directement depuis l\'application sans capture ni OCR ; instantané et exact si pris en charge.</string>
+    <string name="ai_external_app_not_installed">Non installée</string>
+    <string name="problems_ai_external_apps_missing">L’application d’IA externe configurée n’est plus installée :</string>
+    <string name="problems_open_ai">Ouvrir les paramètres IA</string>
+    <string name="problems_translator_app_missing">L’application de traduction externe sélectionnée (%1$s) n’est plus installée. La traduction de phrases utilisera les services intégrés.</string>
+    <string name="problems_open_translation">Ouvrir les paramètres de traduction</string>
+    <string name="translation_external_app_title">Application de traduction externe</string>
+    <string name="translation_external_app_hint">Ouvre une application de traduction installée au toucher au lieu de traduire dans la fenêtre contextuelle. Les notes Anki utilisent toujours les services intégrés ou l’IA.</string>
+    <string name="translation_external_app_none">Désactivé</string>
 </resources>
