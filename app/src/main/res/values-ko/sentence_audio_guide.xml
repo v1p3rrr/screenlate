@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">녹음 시작하기</string>
     <string name="sentence_guide_record_body">단어를 찾기 전에 버블을 길게 눌러 녹음을 시작하거나 오디오 설정의 스위치를 켭니다. Android 권한을 허용합니다. 버블의 점은 녹음 중이라는 표시입니다.</string>
     <string name="sentence_guide_lookup_title">단어 찾기</string>
-    <string name="sentence_guide_lookup_body">버블을 자막에 끌어다 놓고 단어 옆의 추가를 누릅니다. 편집기가 기본으로 열리지 않으면 추가를 길게 눌러 오디오를 선택합니다. 이미지도 선택했다면 먼저 잘라냅니다. 자동 일시정지는 오디오 설정에 있습니다.</string>
+    <string name="sentence_guide_lookup_body">자막에서 단어를 찾습니다. 오디오가 기본으로 켜져 있으면 추가를 누릅니다. 꺼져 있으면 추가를 길게 누르고 오디오를 켠 뒤 메뉴에서 추가를 누릅니다. 이미지를 첨부한다면 먼저 잘라냅니다. 동영상 자동 일시정지는 오디오 설정에 있습니다.</string>
     <string name="sentence_guide_refresh_title">나머지 문장 녹음하기</string>
     <string name="sentence_guide_refresh_body">편집기와 녹음을 켠 채로 영상을 재생합니다. 문장이 끝나면 새로 고침을 누르고 오른쪽 핸들을 움직여 새 소리를 포함합니다.</string>
     <string name="sentence_guide_cut_title">멈춘 구간 잘라내기</string>

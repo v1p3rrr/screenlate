@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Spusťte nahrávání</string>
     <string name="sentence_guide_record_body">Před hledáním slova podržte bublinu a spusťte nahrávání nebo použijte přepínač v nastavení zvuku. Udělte oprávnění Androidu. Tečka ukazuje, že probíhá nahrávání.</string>
     <string name="sentence_guide_lookup_title">Vyhledejte slovo</string>
-    <string name="sentence_guide_lookup_body">Přetáhněte bublinu na titulky a klepněte na Přidat. Pokud se editor normálně neotvírá, Přidat podržte a vyberte zvuk. Nejprve ořízněte volitelný obrázek. Nastavení zvuku obsahuje automatické pozastavení videa.</string>
+    <string name="sentence_guide_lookup_body">Vyhledejte slovo v titulcích. Je-li zvuk ve výchozím nastavení zapnutý, klepněte na Přidat. Jinak Přidat podržte, zapněte zvuk a v nabídce klepněte na Přidat. Pokud přikládáte obrázek, nejprve jej ořízněte. Automatické pozastavení videa je v nastavení zvuku.</string>
     <string name="sentence_guide_refresh_title">Nahrajte zbytek věty</string>
     <string name="sentence_guide_refresh_body">Nahrávejte dál s otevřeným editorem. Pusťte video, počkejte na konec věty a klepněte na Obnovit. Pravým úchytem rozšiřte výběr o nový zvuk.</string>
     <string name="sentence_guide_cut_title">Vystřihněte pauzu</string>

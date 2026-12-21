@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Aufnahme starten</string>
     <string name="sentence_guide_record_body">Halte vor der Suche die Blase gedrückt und starte die Satzaufnahme oder aktiviere sie unter Audio. Erteile Android die Freigabe. Der Punkt zeigt die laufende Aufnahme an.</string>
     <string name="sentence_guide_lookup_title">Wort nachschlagen</string>
-    <string name="sentence_guide_lookup_body">Ziehe die Blase über die Untertitel und tippe beim Wort auf Hinzufügen. Ist der Editor standardmäßig aus, halte Hinzufügen gedrückt und wähle Audio. Schneide das optionale Bild zuerst zu. Die automatische Videopause steht unter Audio.</string>
+    <string name="sentence_guide_lookup_body">Schlage ein Wort in den Untertiteln nach. Ist Audio standardmäßig aktiviert, tippe auf Hinzufügen. Halte sonst Hinzufügen gedrückt, aktiviere Audio und tippe im Menü auf Hinzufügen. Schneide ein angehängtes Bild zuerst zu. Die automatische Videopause findest du unter Audio.</string>
     <string name="sentence_guide_refresh_title">Satz zu Ende aufnehmen</string>
     <string name="sentence_guide_refresh_body">Lass Aufnahme und Editor geöffnet. Setze das Video fort, warte das Satzende ab und tippe auf Aktualisieren. Ziehe den rechten Griff über den neuen Ton.</string>
     <string name="sentence_guide_cut_title">Pause herausschneiden</string>

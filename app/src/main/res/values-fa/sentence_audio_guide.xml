@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">شروع ضبط</string>
     <string name="sentence_guide_record_body">پیش از جست‌وجوی واژه، حباب را نگه دارید و ضبط را شروع کنید یا از کلید تنظیمات صدا استفاده کنید. مجوزهای Android را بدهید. نقطه روی حباب یعنی ضبط در جریان است.</string>
     <string name="sentence_guide_lookup_title">جست‌وجوی واژه</string>
-    <string name="sentence_guide_lookup_body">حباب را روی زیرنویس بکشید و «افزودن» را بزنید. اگر ویرایشگر خودکار باز نمی‌شود، «افزودن» را نگه دارید و صدا را انتخاب کنید. اگر تصویر هم انتخاب شده، اول آن را برش دهید. توقف خودکار در تنظیمات صداست.</string>
+    <string name="sentence_guide_lookup_body">واژه‌ای را در زیرنویس جستجو کنید. اگر صدا به‌طور پیش‌فرض فعال است، «افزودن» را بزنید. در غیر این صورت «افزودن» را نگه دارید، صدا را فعال کنید و در منو «افزودن» را بزنید. تصویر پیوست را ابتدا برش دهید. توقف خودکار ویدیو در تنظیمات صداست.</string>
     <string name="sentence_guide_refresh_title">ضبط ادامهٔ جمله</string>
     <string name="sentence_guide_refresh_body">ویرایشگر را باز و ضبط را روشن نگه دارید. ویدیو را پخش کنید، تا پایان جمله صبر کنید و «تازه‌سازی» را بزنید. دستگیرهٔ راست را بکشید تا صدای تازه در محدوده قرار گیرد.</string>
     <string name="sentence_guide_cut_title">بریدن مکث</string>

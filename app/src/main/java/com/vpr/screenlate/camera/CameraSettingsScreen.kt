@@ -32,6 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.R
@@ -80,8 +81,7 @@ data class CameraReading(val highAccuracy: Boolean, val engines: OcrEngines)
  */
 data class PendingLimits(val limits: HistoryLimits, val excess: Int, val close: Boolean = false)
 
-/** [CLOSE]: the limits typed before leaving are stored, and the page may close. */
-enum class CameraSettingsEvent { SAVE_FAILED, CHANGE_FAILED, CLOSE }
+enum class CameraSettingsEvent { SAVE_FAILED, CHANGE_FAILED }
 
 @HiltViewModel
 class CameraSettingsViewModel @Inject constructor(
@@ -104,6 +104,10 @@ class CameraSettingsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
     private val mutablePending = MutableStateFlow<PendingLimits?>(null)
     val pending = mutablePending.asStateFlow()
+
+    private val mutableCloseRequested = MutableStateFlow(false)
+    /** Stays pending until the screen can close after storing the limits. */
+    val closeRequested = mutableCloseRequested.asStateFlow()
 
     /** Grows when a typed limit is not taken, so that its field shows the stored one again. */
     private val mutableResets = MutableStateFlow(0)
@@ -146,8 +150,8 @@ class CameraSettingsViewModel @Inject constructor(
     fun setLimits(limits: HistoryLimits) = submit(limits, close = false)
 
     /**
-     * Stores [limits], typed but not stored yet, before the page closes ([CameraSettingsEvent.CLOSE]). Limits that
-     * would delete photos ask first; the page closes after Delete and stays after Cancel.
+     * Stores typed [limits] before requesting a close. Limits that would delete photos ask first. The page closes
+     * after Delete and stays after Cancel.
      */
     fun close(limits: HistoryLimits) = submit(limits, close = true)
 
@@ -169,7 +173,7 @@ class CameraSettingsViewModel @Inject constructor(
                         }
                     }
                 }
-                if (!stored) mutableResets.update() else if (close && !asking) messages.send(CameraSettingsEvent.CLOSE)
+                if (!stored) mutableResets.update() else if (close && !asking) mutableCloseRequested.value = true
             }
         }
     }
@@ -182,7 +186,7 @@ class CameraSettingsViewModel @Inject constructor(
                 preferences.setLimits(pending.limits)
                 history.trim(pending.limits)
             }
-            if (!stored) mutableResets.update() else if (pending.close) messages.send(CameraSettingsEvent.CLOSE)
+            if (!stored) mutableResets.update() else if (pending.close) mutableCloseRequested.value = true
         }
     }
 
@@ -244,16 +248,19 @@ fun CameraSettingsScreen(onBack: () -> Unit, onOpenEngines: () -> Unit, viewMode
         }
     }
     BackHandler(enabled = typing, onBack = leave)
+    val closeRequested by viewModel.closeRequested.collectAsStateWithLifecycle()
     val closePage by rememberUpdatedState(onBack)
+    if (closeRequested) {
+        LifecycleResumeEffect(Unit) {
+            closePage()
+            onPauseOrDispose {}
+        }
+    }
     LaunchedEffect(viewModel, context) {
         viewModel.events.collect { event ->
             val text = when (event) {
                 CameraSettingsEvent.SAVE_FAILED -> R.string.camera_save_history_failed
                 CameraSettingsEvent.CHANGE_FAILED -> R.string.history_change_failed
-                CameraSettingsEvent.CLOSE -> {
-                    closePage()
-                    return@collect
-                }
             }
             Toast.makeText(context, text, Toast.LENGTH_SHORT).show()
         }

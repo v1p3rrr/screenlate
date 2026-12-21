@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Bloco nas Configurações rápidas e ocultação</string>
     <string name="tips_bubble_hide_body">Adicione o bloco do Screenlate às Configurações rápidas do Android para mostrar ou ocultar a bolha (segure para abrir o app). A bolha também pode se ocultar automaticamente em apps escolhidos.</string>
     <string name="tips_popup_anki_hold_title">Segurar ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Conforme as configurações do Anki (onde você pode alterar o comportamento padrão), adiciona uma nota com ou sem captura recortada. Em uma nota existente (📖), abre opções para ver, atualizar ou adicionar mesmo assim.</string>
+    <string name="tips_popup_anki_hold_body">Mantenha ➕ pressionado para ver as opções de imagem. Mantenha 📖 pressionado para ver as ações da nota existente.</string>
     <string name="tips_popup_audio_hold_title">Segurar 🔊 (Áudio)</string>
     <string name="tips_popup_audio_hold_body">Lista as gravações encontradas nas fontes de áudio configuradas para escolher qual reproduzir.</string>
     <string name="tips_popup_translate_hold_title">Segurar botão de tradução</string>
-    <string name="tips_popup_translate_hold_body">Abre um menu para traduzir a frase com um serviço específico.</string>
+    <string name="tips_popup_translate_hold_body">Escolha um serviço de tradução ou um app de tradução instalado.</string>
     <string name="tips_popup_collapse_title">Recolher dicionários</string>
     <string name="tips_popup_collapse_body">Toque no nome de um dicionário para recolher ou expandir suas definições em todas as entradas. O estado é lembrado.</string>
     <string name="tips_popup_freq_title">Frequências e +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Botões de ícone de links externos</string>
     <string name="tips_more_external_body">Desativados por padrão. Adicionam botões de ícone no pop-up para buscar a palavra no Google Imagens e, para japonês, também no JPDB, Nadeshiko e Immersion Kit.</string>
     <string name="tips_more_translation_title">Tradução de frases</string>
-    <string name="tips_more_translation_body">Desativado por padrão. Adiciona um botão gratuito de tradução de frase no pop-up e {sentence-translation} opcional para notas do Anki.</string>
+    <string name="tips_more_translation_body">Ative a tradução de frases no pop-up. Use {sentence-translation} nos modelos do Anki.</string>
     <string name="tips_more_popup_options_title">Opções do pop-up</string>
     <string name="tips_more_popup_options_body">Desativado por padrão. Botões para copiar definições, ocultação automática (após adicionar, fora da palavra, toque fora) e cores de acento tonal ou tons.</string>
     <string name="tips_more_other_apps_title">De outros apps</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Reconhecimento de texto</string>
     <string name="tips_more_recognition_body">Se texto pequeno, fundos complexos ou telas e-ink forem mal reconhecidos, confira nas configurações de Reconhecimento de texto os motores, o reforço e os modos de texto de apps.</string>
     <string name="tips_bubble_hold_body_audio">Segure a bolha para alternar entre até 3 idiomas favoritos, copiar o parágrafo sob a mira, selecionar o texto reconhecido, iniciar/parar a gravação de áudio da frase ou abrir o Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">Conforme as configurações do Anki (onde você pode alterar o comportamento padrão), permite escolher captura recortada, áudio da frase ou sem anexos. Em uma nota existente (📖), abre opções para ver, atualizar ou adicionar mesmo assim.</string>
+    <string name="tips_popup_anki_hold_body_audio">Mantenha ➕ pressionado para ver as opções de imagem e áudio da frase. Mantenha 📖 pressionado para ver as ações da nota existente.</string>
     <string name="tips_more_sentence_audio_body">Desativada por padrão. Captura a reprodução do dispositivo em um buffer com editor de onda no pop-up para {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Gravação de áudio da frase</string>
     <string name="tips_more_video_auto_pause_title">Pausa automática de vídeo</string>

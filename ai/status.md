@@ -1,5 +1,18 @@
 # Status
 
+## Camera history and settings copy (2026-12-22)
+
+- Fixed reopening the already current saved photo from the live camera. History retains a completed selection until the route can return its result to Camera.
+- Review also fixed lost closure after saving camera history limits and incoming images landing behind a restored Camera child screen.
+- Updated 16 verified settings and guide keys across all 27 locales. Checked XML and placeholders. Full Gradle verification and 330 page tests passed. The isolated API 30 shared-image navigation test passed. The revised history navigation instrumented test was assembled.
+
+
+## Minified Dev delivery for the resilience review (2026-12-21)
+
+- Built from commit `1cc6b8b49` using the existing ARM64 Dev profile with diagnostics. R8 and `:app:assembleRelease` succeeded.
+- The APK is `testdata/local-research/builds/screenlate-dev-1cc6b8b4-min.apk`, package `com.vpr.screenlate.debug`, version `1.2.0-1cc6b8b4-min` (10200). APK signature v2 matches the preceding Dev delivery. ZIP alignment passed.
+- Size is 36122845 bytes. SHA-256 is A8AA5E892F6536AB7004DB100776B482A2E7BCFCB99BD9AB9F4ADFF5823587FC. R8 mappings are saved alongside the APK.
+
 ## Edge-case & resilience FMEA audit (`features/ai-integration`, 2026-12-21)
 
 - **Consolidated adversarial review complete.** Reviewed the six batches against `c21f79c9b`, corrected verified regressions, and repeated the review. The final pass found no new serious defects in the diff. The [findings register](notes/resilience-audit-findings.md#consolidated-review-against-c21f79c9b) records the fixes.

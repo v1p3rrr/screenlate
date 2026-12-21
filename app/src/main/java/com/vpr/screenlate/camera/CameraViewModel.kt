@@ -180,7 +180,14 @@ class CameraViewModel @Inject constructor(
     }
 
     fun backToPhoto() {
-        if (state.value.busy) return
+        if (!state.value.busy) leaveLivePreview()
+    }
+
+    /** A history selection returns to its photo even when it was already current. */
+    internal fun showHistoryPhoto() = leaveLivePreview()
+
+    private fun leaveLivePreview() {
+        if (!state.value.takingNew) return
         savedState[NEW_PHOTO] = false
         mutableState.value = state.value.copy(takingNew = false)
         publish()

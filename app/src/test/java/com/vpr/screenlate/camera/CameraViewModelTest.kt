@@ -246,6 +246,23 @@ class CameraViewModelTest {
     }
 
     @Test
+    fun reopeningTheCurrentHistoryPhotoLeavesTheLiveCamera() = runTest {
+        documents.current.value = photo().copy(saved = true)
+        advanceUntilIdle()
+        model.newPhoto()
+        assertThat(model.state.value.live).isTrue()
+
+        val opened = history.open(1)
+        advanceUntilIdle()
+
+        assertThat(opened?.id).isEqualTo(1)
+        // The current document does not change. The history route must explicitly request its display.
+        model.showHistoryPhoto()
+        assertThat(model.state.value.photo?.id).isEqualTo(1)
+        assertThat(model.state.value.live).isFalse()
+    }
+
+    @Test
     fun lateViewportCannotAttachThePreviousPhoto() = runTest {
         documents.current.value = photo()
         advanceUntilIdle()

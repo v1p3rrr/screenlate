@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">开始录音</string>
     <string name="sentence_guide_record_body">查词前长按悬浮球并开始句子录音，也可在音频设置中开启。授予 Android 所需权限。悬浮球上的圆点表示正在录音。</string>
     <string name="sentence_guide_lookup_title">查找单词</string>
-    <string name="sentence_guide_lookup_body">将悬浮球拉到字幕上，选词后点按添加。如果默认不打开编辑器，长按添加并选择音频。若同时选择图片，先裁剪图片。可在音频设置中启用视频自动暂停。</string>
+    <string name="sentence_guide_lookup_body">查询字幕中的单词。如果音频默认开启，点按添加。否则长按添加，开启音频，再点按菜单中的添加。若要附加图片，请先裁剪。可在音频设置中启用视频自动暂停。</string>
     <string name="sentence_guide_refresh_title">录完句子</string>
     <string name="sentence_guide_refresh_body">保持录音和编辑器开启，继续播放视频。等整句播完后点按刷新。新录音出现在波形右侧，拖动右侧手柄将它纳入选区。</string>
     <string name="sentence_guide_cut_title">剪去停顿</string>

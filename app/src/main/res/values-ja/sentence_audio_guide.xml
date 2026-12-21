@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">録音を開始する</string>
     <string name="sentence_guide_record_body">単語を調べる前にバブルを長押しして録音を開始するか、音声設定で有効にします。Androidの許可を与えます。バブルの点は録音中の印です。</string>
     <string name="sentence_guide_lookup_title">単語を調べる</string>
-    <string name="sentence_guide_lookup_body">バブルを字幕まで引き出し、単語の追加ボタンを押します。エディターが自動で開かない場合は追加を長押しして録音音声を選びます。画像も選んだ場合は先に切り抜きます。動画の自動一時停止は音声設定にあります。</string>
+    <string name="sentence_guide_lookup_body">字幕の単語を調べます。既定で音声がオンなら、追加をタップします。オフなら追加を長押しし、音声をオンにしてメニューの追加をタップします。画像を添付する場合は先に切り抜きます。動画の自動一時停止は音声設定にあります。</string>
     <string name="sentence_guide_refresh_title">文の残りを録音する</string>
     <string name="sentence_guide_refresh_body">エディターを開いたまま動画を再生し、文が終わったら更新を押します。波形の右側に新しい音声が現れます。右のハンドルを動かして選択範囲に入れます。</string>
     <string name="sentence_guide_cut_title">間の無音をカットする</string>

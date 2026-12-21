@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">התחלת ההקלטה</string>
     <string name="sentence_guide_record_body">לפני חיפוש מילה לוחצים לחיצה ארוכה על הבועה ומפעילים הקלטה, או משתמשים במתג בהגדרות השמע. מאשרים את הרשאות Android. הנקודה מסמנת שההקלטה פעילה.</string>
     <string name="sentence_guide_lookup_title">חיפוש מילה</string>
-    <string name="sentence_guide_lookup_body">גוררים את הבועה אל הכתוביות ולוחצים על הוספה. אם העורך לא נפתח כברירת מחדל, לוחצים לחיצה ארוכה על הוספה ובוחרים שמע. אם נבחרה תמונה, חותכים אותה תחילה. אפשר להפעיל השהיה אוטומטית בהגדרות השמע.</string>
+    <string name="sentence_guide_lookup_body">מחפשים מילה בכתוביות. אם השמע מופעל כברירת מחדל, לוחצים על הוספה. אחרת לוחצים לחיצה ארוכה על הוספה, מפעילים שמע ולוחצים על הוספה בתפריט. אם מצרפים תמונה, חותכים אותה תחילה. השהיית וידאו אוטומטית נמצאת בהגדרות השמע.</string>
     <string name="sentence_guide_refresh_title">הקלטת המשך המשפט</string>
     <string name="sentence_guide_refresh_body">משאירים את העורך פתוח ואת ההקלטה פעילה. ממשיכים לנגן את הסרטון עד לסוף המשפט ולוחצים על רענון. גוררים את הידית הימנית כדי לכלול את השמע החדש.</string>
     <string name="sentence_guide_cut_title">חיתוך ההפסקה</string>

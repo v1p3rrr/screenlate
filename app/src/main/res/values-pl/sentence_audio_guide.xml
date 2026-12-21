@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Rozpocznij nagrywanie</string>
     <string name="sentence_guide_record_body">Przed wyszukiwaniem przytrzymaj dymek i uruchom nagrywanie albo użyj przełącznika w ustawieniach dźwięku. Udziel zgód Androida. Kropka oznacza trwające nagrywanie.</string>
     <string name="sentence_guide_lookup_title">Sprawdź słowo</string>
-    <string name="sentence_guide_lookup_body">Przeciągnij dymek na napisy i naciśnij Dodaj. Jeśli edytor nie otwiera się domyślnie, przytrzymaj Dodaj i wybierz dźwięk. Zaznaczony obraz przytnij najpierw. Automatyczna pauza jest dostępna w ustawieniach dźwięku.</string>
+    <string name="sentence_guide_lookup_body">Wyszukaj słowo w napisach. Jeśli dźwięk jest domyślnie włączony, naciśnij Dodaj. W przeciwnym razie przytrzymaj Dodaj, włącz dźwięk i naciśnij Dodaj w menu. Jeśli dołączasz obraz, przytnij go najpierw. Automatyczna pauza filmu jest dostępna w ustawieniach dźwięku.</string>
     <string name="sentence_guide_refresh_title">Nagraj resztę zdania</string>
     <string name="sentence_guide_refresh_body">Zostaw otwarty edytor i włączone nagrywanie. Wznów film, poczekaj na koniec zdania i naciśnij Odśwież. Przeciągnij prawy uchwyt, aby objąć nowy fragment.</string>
     <string name="sentence_guide_cut_title">Wytnij pauzę</string>

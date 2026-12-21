@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Плитка в шторці та приховування</string>
     <string name="tips_bubble_hide_body">Додайте плитку Screenlate у швидкі налаштування Android для показу чи приховування кнопки (утримання відкриває додаток). Кнопку також можна приховувати у вибраних додатках.</string>
     <string name="tips_popup_anki_hold_title">Утримання ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Залежно від налаштувань Anki (де можна перевизначити дію за замовчуванням) додає картку з обрізаним знімком екрана або без нього. Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
+    <string name="tips_popup_anki_hold_body">Утримуйте ➕, щоб відкрити параметри зображення. Утримуйте 📖, щоб відкрити дії з наявною нотаткою.</string>
     <string name="tips_popup_audio_hold_title">Утримання 🔊 (Аудіо)</string>
     <string name="tips_popup_audio_hold_body">Показує список записів, знайдених у налаштованих джерелах аудіо, щоб вибрати потрібний.</string>
     <string name="tips_popup_translate_hold_title">Утримання кнопки перекладу</string>
-    <string name="tips_popup_translate_hold_body">Відкриває список сервісів для перекладу речення вибраним перекладачем.</string>
+    <string name="tips_popup_translate_hold_body">Виберіть сервіс перекладу або встановлений застосунок-перекладач.</string>
     <string name="tips_popup_collapse_title">Згортання словників</string>
     <string name="tips_popup_collapse_body">Натискання на плашку з назвою словника згортає або розгортає його визначення в усіх статтях. Стан запам’ятовується.</string>
     <string name="tips_popup_freq_title">Частотність і +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Кнопки-іконки зовнішніх посилань</string>
     <string name="tips_more_external_body">Вимкнені за замовчуванням. Додають у спливне вікно компактні кнопки-іконки пошуку слова в Google Картинках, а для японської — ще в JPDB, Nadeshiko та Immersion Kit.</string>
     <string name="tips_more_translation_title">Переклад речень</string>
-    <string name="tips_more_translation_body">Вимкнений за замовчуванням. Додає кнопку безплатного перекладу речення у спливне вікно та маркер {sentence-translation} для карток Anki.</string>
+    <string name="tips_more_translation_body">Увімкніть переклад речень у спливному вікні. У шаблонах Anki використовуйте {sentence-translation}.</string>
     <string name="tips_more_popup_options_title">Опції спливного вікна</string>
     <string name="tips_more_popup_options_body">Вимкнені за замовчуванням. Кнопки копіювання визначень, автоприховування (після додавання, при виході зі слова, дотик поза вікном) та кольори наголосів чи тонів.</string>
     <string name="tips_more_other_apps_title">З інших додатків</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Розпізнавання тексту</string>
     <string name="tips_more_recognition_body">Якщо дрібний текст, складне тло або екрани e-ink розпізнаються погано, перевірте налаштування розпізнавання тексту: рушії, підсилення дрібного тексту та режими тексту додатків.</string>
     <string name="tips_bubble_hold_body_audio">Утримання кнопки відкриває меню: перемикання до 3 обраних мов, копіювання абзацу під прицілом, виділення розпізнаного тексту, запуск і зупинка запису аудіо речень, перехід у Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">Залежно від налаштувань Anki (де можна перевизначити дію за замовчуванням) пропонує додати картку з обрізаним знімком екрана, аудіо речення або без вкладень. Для наявної картки (📖) відкриває перегляд, оновлення або повторне додавання.</string>
+    <string name="tips_popup_anki_hold_body_audio">Утримуйте ➕, щоб відкрити параметри зображення й аудіо речення. Утримуйте 📖, щоб відкрити дії з наявною нотаткою.</string>
     <string name="tips_more_sentence_audio_body">Вимкнено за замовчуванням. Записує відтворення з пристрою у буфер із редактором хвилі у спливному вікні для {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Запис аудіо речень</string>
     <string name="tips_more_video_auto_pause_title">Автопауза відео</string>

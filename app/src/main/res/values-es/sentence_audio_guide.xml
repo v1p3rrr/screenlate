@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Inicia la grabación</string>
     <string name="sentence_guide_record_body">Antes de buscar una palabra, mantén pulsada la burbuja y activa la grabación o usa el interruptor de Audio. Concede los permisos de Android. El punto indica que se está grabando.</string>
     <string name="sentence_guide_lookup_title">Busca una palabra</string>
-    <string name="sentence_guide_lookup_body">Arrastra la burbuja a los subtítulos y pulsa Añadir junto a la palabra. Si el editor no se abre por defecto, mantén pulsado Añadir y elige audio. Si elegiste una imagen, recórtala primero. Puedes activar la pausa automática en Audio.</string>
+    <string name="sentence_guide_lookup_body">Busca una palabra de los subtítulos. Si el audio está activado por defecto, pulsa Añadir. Si no, mantén pulsado Añadir, activa el audio y pulsa Añadir en el menú. Si adjuntas una imagen, recórtala primero. La pausa automática del vídeo se configura en Audio.</string>
     <string name="sentence_guide_refresh_title">Graba el resto de la frase</string>
     <string name="sentence_guide_refresh_body">Deja abiertos el editor y la grabación. Reanuda el vídeo, espera a que acabe la frase y pulsa Actualizar. Arrastra el extremo derecho para incluir el sonido nuevo.</string>
     <string name="sentence_guide_cut_title">Corta la pausa</string>

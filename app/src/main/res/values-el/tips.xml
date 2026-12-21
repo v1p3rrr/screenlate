@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Πλακίδιο Γρήγορων ρυθμίσεων και απόκρυψη</string>
     <string name="tips_bubble_hide_body">Προσθέστε το πλακίδιο Screenlate στις Γρήγορες ρυθμίσεις του Android για εμφάνιση ή απόκρυψη της φούσκας (παρατεταμένο πάτημα ανοίγει την εφαρμογή). Η φούσκα μπορεί επίσης να κρύβεται αυτόματα σε επιλεγμένες εφαρμογές.</string>
     <string name="tips_popup_anki_hold_title">Παρατεταμένο πάτημα ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Ανάλογα με τις ρυθμίσεις Anki (όπου μπορείτε να αλλάξετε την προεπιλεγμένη συμπεριφορά), προσθέτει σημείωση με ή χωρίς περικομμένο στιγμιότυπο. Σε υπάρχουσα σημείωση (📖) ανοίγει προβολή, ενημέρωση ή προσθήκη ούτως ή άλλως.</string>
+    <string name="tips_popup_anki_hold_body">Πατήστε παρατεταμένα το ➕ για επιλογές εικόνας. Πατήστε παρατεταμένα το 📖 για ενέργειες στην υπάρχουσα σημείωση.</string>
     <string name="tips_popup_audio_hold_title">Παρατεταμένο πάτημα 🔊 (Ήχος)</string>
     <string name="tips_popup_audio_hold_body">Εμφανίζει λίστα ηχογραφήσεων από τις ρυθμισμένες πηγές ήχου για να επιλέξετε ποια θα αναπαραχθεί.</string>
     <string name="tips_popup_translate_hold_title">Παρατεταμένο πάτημα κουμπιού μετάφρασης</string>
-    <string name="tips_popup_translate_hold_body">Ανοίγει μενού για μετάφραση της πρότασης με συγκεκριμένη υπηρεσία μετάφρασης.</string>
+    <string name="tips_popup_translate_hold_body">Επιλέξτε μια υπηρεσία μετάφρασης ή μια εγκατεστημένη εφαρμογή μετάφρασης.</string>
     <string name="tips_popup_collapse_title">Σύμπτυξη λεξικών</string>
     <string name="tips_popup_collapse_body">Πατήστε την ετικέτα ονόματος ενός λεξικού για σύμπτυξη ή ανάπτυξη των ορισμών του σε όλα τα λήμματα. Η κατάσταση απομνημονεύεται.</string>
     <string name="tips_popup_freq_title">Συχνότητες και +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Κουμπιά εικονιδίων εξωτερικών συνδέσμων</string>
     <string name="tips_more_external_body">Ανενεργά από προεπιλογή. Προσθέτουν κουμπιά εικονιδίων στο αναδυόμενο παράθυρο για αναζήτηση στις Εικόνες Google και, για τα Ιαπωνικά, σε JPDB, Nadeshiko και Immersion Kit.</string>
     <string name="tips_more_translation_title">Μετάφραση πρότασης</string>
-    <string name="tips_more_translation_body">Ανενεργή από προεπιλογή. Προσθέτει δωρεάν κουμπί μετάφρασης πρότασης στο αναδυόμενο παράθυρο και προαιρετικό {sentence-translation} για σημειώσεις Anki.</string>
+    <string name="tips_more_translation_body">Ενεργοποιήστε τη μετάφραση προτάσεων στο αναδυόμενο παράθυρο. Χρησιμοποιήστε το {sentence-translation} στα πρότυπα Anki.</string>
     <string name="tips_more_popup_options_title">Επιλογές αναδυόμενου παραθύρου</string>
     <string name="tips_more_popup_options_body">Ανενεργές από προεπιλογή. Κουμπιά αντιγραφής ορισμών, αυτόματη απόκρυψη (μετά από προσθήκη, εκτός λέξης, πάτημα έξω) και χρώματα τόνων.</string>
     <string name="tips_more_other_apps_title">Από άλλες εφαρμογές</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Αναγνώριση κειμένου</string>
     <string name="tips_more_recognition_body">Αν μικρό κείμενο, σύνθετο φόντο ή οθόνες e-ink αναγνωρίζονται δύσκολα, ελέγξτε τις ρυθμίσεις Αναγνώρισης κειμένου για μηχανές, ενίσχυση και λειτουργίες κειμένου εφαρμογών.</string>
     <string name="tips_bubble_hold_body_audio">Κρατήστε πατημένη τη φούσκα για εναλλαγή έως 3 αγαπημένων γλωσσών, αντιγραφή της παραγράφου στο στόχαστρο, επιλογή αναγνωρισμένου κειμένου, έναρξη/διακοπή εγγραφής ήχου πρότασης ή άνοιγμα του Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">Ανάλογα με τις ρυθμίσεις Anki (όπου μπορείτε να αλλάξετε την προεπιλεγμένη συμπεριφορά), επιτρέπει επιλογή περικομμένου στιγμιότυπου, ήχου πρότασης ή προσθήκης χωρίς συνημμένα. Σε υπάρχουσα σημείωση (📖) ανοίγει προβολή, ενημέρωση ή προσθήκη ούτως ή άλλως.</string>
+    <string name="tips_popup_anki_hold_body_audio">Πατήστε παρατεταμένα το ➕ για επιλογές εικόνας και ήχου πρότασης. Πατήστε παρατεταμένα το 📖 για ενέργειες στην υπάρχουσα σημείωση.</string>
     <string name="tips_more_sentence_audio_body">Ανενεργή από προεπιλογή. Καταγράφει την αναπαραγωγή της συσκευής σε προσωρινή μνήμη με επεξεργαστή κυματομορφής στο αναδυόμενο παράθυρο για το {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Εγγραφή ήχου πρότασης</string>
     <string name="tips_more_video_auto_pause_title">Αυτόματη παύση βίντεο</string>

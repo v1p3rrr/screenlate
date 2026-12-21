@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Bắt đầu ghi âm</string>
     <string name="sentence_guide_record_body">Trước khi tra từ, nhấn giữ bong bóng và bật ghi âm hoặc dùng công tắc trong phần Âm thanh. Cho phép các quyền Android. Dấu chấm trên bong bóng báo đang ghi.</string>
     <string name="sentence_guide_lookup_title">Tra một từ</string>
-    <string name="sentence_guide_lookup_body">Kéo bong bóng đến phụ đề rồi nhấn Thêm. Nếu trình sửa không tự mở, nhấn giữ Thêm và chọn âm thanh. Nếu có chọn ảnh, hãy cắt ảnh trước. Có thể bật tự tạm dừng video trong cài đặt Âm thanh.</string>
+    <string name="sentence_guide_lookup_body">Tra một từ trong phụ đề. Nếu âm thanh được bật mặc định, nhấn Thêm. Nếu không, nhấn giữ Thêm, bật âm thanh rồi nhấn Thêm trong menu. Nếu đính kèm ảnh, hãy cắt ảnh trước. Tùy chọn tự tạm dừng video nằm trong cài đặt Âm thanh.</string>
     <string name="sentence_guide_refresh_title">Ghi phần còn lại của câu</string>
     <string name="sentence_guide_refresh_body">Giữ trình sửa mở và tiếp tục ghi. Phát tiếp video, chờ hết câu rồi nhấn Làm mới. Kéo tay nắm bên phải để lấy cả phần âm thanh mới.</string>
     <string name="sentence_guide_cut_title">Cắt khoảng dừng</string>

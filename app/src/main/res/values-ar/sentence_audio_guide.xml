@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">بدء التسجيل</string>
     <string name="sentence_guide_record_body">قبل البحث عن كلمة، اضغط مطولًا على الفقاعة وابدأ التسجيل، أو فعّله في إعدادات الصوت. امنح أذونات Android. تشير النقطة إلى أن التسجيل جارٍ.</string>
     <string name="sentence_guide_lookup_title">البحث عن كلمة</string>
-    <string name="sentence_guide_lookup_body">اسحب الفقاعة إلى الترجمة واضغط «إضافة» عند الكلمة. إذا لم يُفتح المحرر تلقائيًا، اضغط مطولًا على «إضافة» واختر الصوت. اقتصص الصورة أولًا إذا اخترتها. يمكن تفعيل الإيقاف التلقائي للفيديو من إعدادات الصوت.</string>
+    <string name="sentence_guide_lookup_body">ابحث عن كلمة في الترجمة النصية. إذا كان الصوت مفعّلًا افتراضيًا، اضغط «إضافة». وإلا فاضغط مطولًا على «إضافة» وفعّل الصوت ثم اضغط «إضافة» في القائمة. اقتصّ أي صورة مرفقة أولًا. يمكن تفعيل الإيقاف التلقائي للفيديو من إعدادات الصوت.</string>
     <string name="sentence_guide_refresh_title">تسجيل بقية الجملة</string>
     <string name="sentence_guide_refresh_body">اترك المحرر مفتوحًا والتسجيل جاريًا. استأنف الفيديو وانتظر نهاية الجملة ثم اضغط «تحديث». اسحب المقبض الأيمن ليشمل الصوت الجديد.</string>
     <string name="sentence_guide_cut_title">قص فترة التوقف</string>

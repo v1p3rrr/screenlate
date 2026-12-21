@@ -63,6 +63,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -112,7 +113,7 @@ data class PhotoHistoryState(
     val busy: Boolean = false,
 )
 
-enum class PhotoHistoryEvent { OPENED, OPEN_FAILED, SAVE_FAILED, DELETE_FAILED }
+enum class PhotoHistoryEvent { OPEN_FAILED, SAVE_FAILED, DELETE_FAILED }
 
 /** The history page: opening a saved photo as the current one, and selecting photos to delete. */
 @HiltViewModel
@@ -121,11 +122,13 @@ class PhotoHistoryViewModel @Inject constructor(
     private val documents: PhotoDocuments,
     private val preferences: CameraPreferences,
     profiles: LanguageProfiles,
+    private val savedState: SavedStateHandle,
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(PhotoHistoryState())
     val state = mutableState.asStateFlow()
     private val messages = Channel<PhotoHistoryEvent>(Channel.BUFFERED)
     val events = messages.receiveAsFlow()
+    internal val openedPhoto = savedState.getStateFlow(OPENED_PHOTO, false)
     val languages: StateFlow<LanguageProfilesState?> = profiles.state.map<LanguageProfilesState, LanguageProfilesState?> { it }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
@@ -149,7 +152,7 @@ class PhotoHistoryViewModel @Inject constructor(
      */
     fun tap(id: Long) {
         val value = state.value
-        if (value.busy) return
+        if (value.busy || openedPhoto.value) return
         if (value.selected.isNotEmpty()) return toggle(id)
         mutableState.value = value.copy(busy = true)
         viewModelScope.launch {
@@ -215,7 +218,11 @@ class PhotoHistoryViewModel @Inject constructor(
                 messages.send(PhotoHistoryEvent.SAVE_FAILED)
                 return
             }
-            messages.send(if (history.open(id) != null) PhotoHistoryEvent.OPENED else PhotoHistoryEvent.OPEN_FAILED)
+            if (history.open(id) == null) {
+                messages.send(PhotoHistoryEvent.OPEN_FAILED)
+            } else {
+                savedState[OPENED_PHOTO] = true
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -226,7 +233,10 @@ class PhotoHistoryViewModel @Inject constructor(
         }
     }
 
-    private companion object { const val TAG = "PhotoHistory" }
+    private companion object {
+        const val TAG = "PhotoHistory"
+        const val OPENED_PHOTO = "openedPhoto"
+    }
 }
 
 /** The saved photos, newest first; opening one returns to the Camera page with it. */
@@ -242,7 +252,6 @@ fun PhotoHistoryScreen(onBack: () -> Unit, viewModel: PhotoHistoryViewModel = hi
     LaunchedEffect(viewModel, resources) {
         viewModel.events.collect { event ->
             when (event) {
-                PhotoHistoryEvent.OPENED -> onBack()
                 PhotoHistoryEvent.OPEN_FAILED -> snackbar.showSnackbar(resources.getString(R.string.camera_photo_unreadable))
                 PhotoHistoryEvent.SAVE_FAILED -> snackbar.showSnackbar(resources.getString(R.string.camera_save_history_failed))
                 PhotoHistoryEvent.DELETE_FAILED -> snackbar.showSnackbar(resources.getString(R.string.history_change_failed))

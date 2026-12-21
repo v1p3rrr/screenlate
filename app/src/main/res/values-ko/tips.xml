@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">빠른 설정 타일 및 숨기기</string>
     <string name="tips_bubble_hide_body">Android 빠른 설정에 Screenlate 타일을 추가해 버블을 표시하거나 숨길 수 있습니다(길게 누르면 앱 열기). 선택한 앱에서 자동 숨기기도 가능합니다.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 길게 누르기 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Anki 설정(기본 동작 변경 가능)에 따라 자른 스크린샷을 포함하거나 첨부 없이 노트를 추가합니다. 기존 노트(📖)에서는 보기, 업데이트 또는 강제 추가 옵션을 엽니다.</string>
+    <string name="tips_popup_anki_hold_body">➕를 길게 눌러 이미지 옵션을 엽니다. 📖를 길게 눌러 기존 노트의 작업 메뉴를 엽니다.</string>
     <string name="tips_popup_audio_hold_title">🔊 길게 누르기 (오디오)</string>
     <string name="tips_popup_audio_hold_body">설정한 오디오 소스에서 찾은 녹음 목록을 표시해 재생할 음성을 선택할 수 있습니다.</string>
     <string name="tips_popup_translate_hold_title">번역 버튼 길게 누르기</string>
-    <string name="tips_popup_translate_hold_body">특정 번역 서비스를 선택해 문장을 번역하는 메뉴를 엽니다.</string>
+    <string name="tips_popup_translate_hold_body">번역 서비스 또는 설치된 번역 앱을 선택합니다.</string>
     <string name="tips_popup_collapse_title">사전 접기</string>
     <string name="tips_popup_collapse_body">사전 이름 칩을 탭하면 모든 항목에서 해당 사전의 뜻풀이를 접거나 펼칩니다. 상태는 기억됩니다.</string>
     <string name="tips_popup_freq_title">빈도 및 +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">외부 링크 아이콘 버튼</string>
     <string name="tips_more_external_body">기본값은 꺼짐입니다. 팝업에 Google 이미지 검색 아이콘 버튼을 추가하며, 일본어의 경우 JPDB, Nadeshiko, Immersion Kit 버튼도 추가합니다.</string>
     <string name="tips_more_translation_title">문장 번역</string>
-    <string name="tips_more_translation_body">기본값은 꺼짐입니다. 팝업에 무료 문장 번역 버튼과 Anki 노트용 {sentence-translation}을 추가합니다.</string>
+    <string name="tips_more_translation_body">팝업에서 문장 번역을 켭니다. Anki 템플릿에는 {sentence-translation}을 사용합니다.</string>
     <string name="tips_more_popup_options_title">팝업 옵션</string>
     <string name="tips_more_popup_options_body">기본값은 꺼짐입니다. 뜻풀이 복사 버튼, 자동 숨김(추가 후, 단어 이탈 시, 바깥 탭), 피치 악센트 또는 성조 색상을 설정합니다.</string>
     <string name="tips_more_other_apps_title">다른 앱에서</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">텍스트 인식</string>
     <string name="tips_more_recognition_body">작은 글자, 복잡한 배경 또는 전자잉크 화면에서 인식이 잘 안 되면 텍스트 인식 설정에서 엔진, 작은 글자 보정, 앱 텍스트 모드를 확인하세요.</string>
     <string name="tips_bubble_hold_body_audio">버블을 길게 누르면 즐겨찾는 언어(최대 3개) 전환, 조준점 아래 문단 복사, 인식된 텍스트 선택, 문장 오디오 녹음 시작/중지, Screenlate 열기 메뉴가 나타납니다.</string>
-    <string name="tips_popup_anki_hold_body_audio">Anki 설정(기본 동작 변경 가능)에 따라 자른 스크린샷 또는 문장 오디오 첨부 여부를 선택해 노트를 추가합니다. 기존 노트(📖)에서는 보기, 업데이트 또는 강제 추가 옵션을 엽니다.</string>
+    <string name="tips_popup_anki_hold_body_audio">➕를 길게 눌러 이미지 및 문장 오디오 옵션을 엽니다. 📖를 길게 눌러 기존 노트의 작업 메뉴를 엽니다.</string>
     <string name="tips_more_sentence_audio_body">기본값은 꺼짐입니다. 기기 재생 오디오를 버퍼에 녹음하고 팝업 내 파형 편집기로 다듬어 {sentence-audio}에 첨부합니다.</string>
     <string name="tips_more_sentence_audio_title">문장 오디오 녹음</string>
     <string name="tips_more_video_auto_pause_title">동영상 자동 일시정지</string>

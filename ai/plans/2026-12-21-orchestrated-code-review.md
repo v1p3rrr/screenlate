@@ -156,4 +156,6 @@ Assign models by cognitive bottleneck rather than running maximum effort everywh
 
 ## Changelog
 
+- 2026-12-22: Follow-up on the Dev build. Reproduce the intermittent return from camera history, review similar navigation paths, and fix confirmed issues. Review English settings and guide copy against the implementation, then update confirmed corrections across all locales. Verify, publish the branch commit, and build a minified Dev APK.
+
 - 2026-12-21: Created refreshed post-FMEA code review plan superseding `2026-12-07-orchestrated-code-review.md`: updated for `features/ai-integration` (AI integration, external AI/translator handoff, offline word audio, dictionary integrity & mirrors, on-screen text selection, redesigned `➕` menu & alternative note images), assumed all 6 FMEA fix batches in `ai/notes/resilience-audit-findings.md` land first, split into 8 Full-Depth units + 3 Light Regression & Seam Sweep units across 2 sequential quota-safe waves, removed Claude and Gemini Carbon, adopted `Gemini Helium` (replacing `Hydrogen`) + `Gemini 4 Neon` as default with `GPT 6` (`Luna`/`Terra`/`Sol`) alternative for ChatGPT/Codex environments.

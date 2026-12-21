@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Lancer l’enregistrement</string>
     <string name="sentence_guide_record_body">Avant la recherche, appuyez longuement sur la bulle et lancez l’enregistrement, ou utilisez le bouton dans Audio. Accordez les autorisations Android. Le point indique que la capture est active.</string>
     <string name="sentence_guide_lookup_title">Rechercher un mot</string>
-    <string name="sentence_guide_lookup_body">Tirez la bulle sur les sous-titres, puis touchez Ajouter. Si l’éditeur ne s’ouvre pas par défaut, appuyez longtemps sur Ajouter et choisissez l’audio. Recadrez d’abord l’image éventuelle. La pause automatique se règle dans Audio.</string>
+    <string name="sentence_guide_lookup_body">Recherchez un mot dans les sous-titres. Si l’audio est activé par défaut, touchez Ajouter. Sinon, maintenez Ajouter, activez l’audio et touchez Ajouter dans le menu. Recadrez d’abord l’image jointe. La pause automatique des vidéos se règle dans Audio.</string>
     <string name="sentence_guide_refresh_title">Enregistrer la fin de la phrase</string>
     <string name="sentence_guide_refresh_body">Laissez l’éditeur et l’enregistrement actifs. Relancez la vidéo, attendez la fin de la phrase et touchez Actualiser. Étendez la sélection vers la droite pour inclure le nouveau son.</string>
     <string name="sentence_guide_cut_title">Couper la pause</string>

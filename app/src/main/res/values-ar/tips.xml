@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">مربّع الإعدادات السريعة والإخفاء</string>
     <string name="tips_bubble_hide_body">أضف مربّع Screenlate إلى الإعدادات السريعة في Android لإظهار الفقاعة أو إخفائها (الضغط المطوّل يفتح التطبيق). يمكن أيضاً إخفاء الفقاعة تلقائياً في تطبيقات محددة.</string>
     <string name="tips_popup_anki_hold_title">الضغط المطوّل على ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">بحسب إعدادات Anki (حيث يمكنك تغيير السلوك الافتراضي للإضافة)، يضيف ملحوظة بلقطة شاشة مقصوصة أو بدونها. عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
+    <string name="tips_popup_anki_hold_body">اضغط مطولًا على ➕ لعرض خيارات الصور. اضغط مطولًا على 📖 لعرض إجراءات الملاحظة الحالية.</string>
     <string name="tips_popup_audio_hold_title">الضغط المطوّل على 🔊 (الصوت)</string>
     <string name="tips_popup_audio_hold_body">يعرض قائمة التسجيلات التي عُثر عليها في مصادر الصوت المُعدّة لاختيار التسجيل المراد تشغيله.</string>
     <string name="tips_popup_translate_hold_title">الضغط المطوّل على زر الترجمة</string>
-    <string name="tips_popup_translate_hold_body">يفتح قائمة لترجمة الجملة باستخدام خدمة ترجمة محددة.</string>
+    <string name="tips_popup_translate_hold_body">اختر خدمة ترجمة أو تطبيق ترجمة مثبّتًا.</string>
     <string name="tips_popup_collapse_title">طيّ القواميس</string>
     <string name="tips_popup_collapse_body">اضغط على اسم القاموس لطيّ تعريفاته أو توسيعها في جميع المداخل. يتم حفظ الحالة.</string>
     <string name="tips_popup_freq_title">التكرارات و +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">أزرار أيقونات الروابط الخارجية</string>
     <string name="tips_more_external_body">معطّلة افتراضياً. تضيف أزرار أيقونات في النافذة المنبثقة للبحث عن الكلمة في صور Google، ولليابانية أيضاً في JPDB وNadeshiko وImmersion Kit.</string>
     <string name="tips_more_translation_title">ترجمة الجمل</string>
-    <string name="tips_more_translation_body">معطّلة افتراضياً. تضيف زر ترجمة مجانية للجملة في النافذة المنبثقة و{sentence-translation} اختيارياً لملحوظات Anki.</string>
+    <string name="tips_more_translation_body">فعّل ترجمة الجمل في النافذة المنبثقة. استخدم {sentence-translation} في قوالب Anki.</string>
     <string name="tips_more_popup_options_title">خيارات النافذة المنبثقة</string>
     <string name="tips_more_popup_options_body">معطّلة افتراضياً. أزرار نسخ التعريفات، والإخفاء التلقائي (بعد الإضافة، عند مغادرة الكلمة، بالضغط خارجها)، وألوان النبرة أو النغمات.</string>
     <string name="tips_more_other_apps_title">من تطبيقات أخرى</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">التعرّف على النص</string>
     <string name="tips_more_recognition_body">إذا كان التعرّف على الخط الصغير أو الخلفيات المزدحمة أو شاشات الحبر الإلكتروني ضعيفاً، فراجع إعدادات التعرّف على النص للمحركات وتعزيز النص الصغير وأوضاع نص التطبيقات.</string>
     <string name="tips_bubble_hold_body_audio">اضغط مطولاً على الفقاعة للتبديل بين ما يصل إلى 3 لغات مميّزة بنجمة، أو نسخ الفقرة تحت التصويب، أو تحديد النص المتعرَّف عليه، أو بدء/إيقاف تسجيل صوت الجملة، أو فتح Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">بحسب إعدادات Anki (حيث يمكنك تغيير السلوك الافتراضي للإضافة)، يتيح اختيار لقطة شاشة مقصوصة أو تسجيل صوت الجملة أو الإضافة دون مرفقات. عند وجود ملحوظة (📖)، يفتح خيارات العرض أو التحديث أو الإضافة رغم التكرار.</string>
+    <string name="tips_popup_anki_hold_body_audio">اضغط مطولًا على ➕ لعرض خيارات الصور وصوت الجملة. اضغط مطولًا على 📖 لعرض إجراءات الملاحظة الحالية.</string>
     <string name="tips_more_sentence_audio_body">معطّل افتراضياً. يسجّل صوت التشغيل على الجهاز في مخزن مؤقت مع محرر موجة صوتية داخل النافذة المنبثقة لحقل {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">تسجيل صوت الجمل</string>
     <string name="tips_more_video_auto_pause_title">إيقاف الفيديو مؤقتاً تلقائياً</string>

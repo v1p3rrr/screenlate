@@ -137,43 +137,41 @@ class CameraSettingsViewModelTest {
     }
 
     @Test
-    fun closingStoresATypedLimitBeforeThePageCloses() = runTest {
+    fun aStoredLimitLeavesTheCloseRequestAvailableAfterTheObserverReturns() = runTest {
+        assertThat(model.closeRequested.value).isFalse()
         model.close(HistoryLimits(count = 20))
         advanceUntilIdle()
         assertThat(preferences.history.first().limits).isEqualTo(HistoryLimits(count = 20))
-        assertThat(model.events.first()).isEqualTo(CameraSettingsEvent.CLOSE)
+        assertThat(model.closeRequested.first()).isTrue()
+        assertThat(model.closeRequested.first()).isTrue()
     }
 
     @Test
     fun closingWithAStoredLimitClosesAtOnce() = runTest {
         model.close(HistoryLimits())
         advanceUntilIdle()
-        assertThat(model.events.first()).isEqualTo(CameraSettingsEvent.CLOSE)
+        assertThat(model.closeRequested.value).isTrue()
     }
 
     @Test
     fun closingWithALimitThatDeletesPhotosAsksAndClosesAfterDelete() = runTest {
         history.excess = 3
-        val events = mutableListOf<CameraSettingsEvent>()
-        backgroundScope.launch { model.events.collect { events += it } }
         model.close(HistoryLimits(count = 1))
         advanceUntilIdle()
         runCurrent()
         assertThat(model.pending.value).isEqualTo(PendingLimits(HistoryLimits(count = 1), 3, close = true))
-        assertThat(events).isEmpty()
+        assertThat(model.closeRequested.value).isFalse()
         model.confirmLimits()
         advanceUntilIdle()
         runCurrent()
         assertThat(preferences.history.first().limits).isEqualTo(HistoryLimits(count = 1))
         assertThat(history.trimmed).containsExactly(HistoryLimits(count = 1))
-        assertThat(events).containsExactly(CameraSettingsEvent.CLOSE)
+        assertThat(model.closeRequested.value).isTrue()
     }
 
     @Test
     fun closingWithALimitThatDeletesPhotosStaysAfterCancel() = runTest {
         history.excess = 3
-        val events = mutableListOf<CameraSettingsEvent>()
-        backgroundScope.launch { model.events.collect { events += it } }
         model.close(HistoryLimits(count = 1))
         advanceUntilIdle()
         model.cancelLimits()
@@ -181,7 +179,7 @@ class CameraSettingsViewModelTest {
         runCurrent()
         assertThat(model.resets.value).isEqualTo(1)
         assertThat(preferences.history.first().limits).isEqualTo(HistoryLimits())
-        assertThat(events).isEmpty()
+        assertThat(model.closeRequested.value).isFalse()
     }
 
     /** A field stores its limit when it loses focus, also when the page closes and its model is cleared at once. */
@@ -202,6 +200,7 @@ class CameraSettingsViewModelTest {
         advanceUntilIdle()
         runCurrent()
         assertThat(events).containsExactly(CameraSettingsEvent.CHANGE_FAILED)
+        assertThat(model.closeRequested.value).isFalse()
         assertThat(model.resets.value).isEqualTo(1)
     }
 

@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Riquadro Impostazioni rapide e nascondi</string>
     <string name="tips_bubble_hide_body">Aggiungi il riquadro di Screenlate alle Impostazioni rapide di Android per mostrare o nascondere la bolla (tieni premuto per aprire l’app). La bolla può anche nascondersi automaticamente in app scelte.</string>
     <string name="tips_popup_anki_hold_title">Tieni premuto ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">A seconda delle impostazioni Anki (dove puoi cambiare il comportamento predefinito), aggiunge una nota con o senza schermata ritagliata. Su una nota esistente (📖), apre le opzioni per visualizzare, aggiornare o aggiungere comunque.</string>
+    <string name="tips_popup_anki_hold_body">Tieni premuto ➕ per le opzioni delle immagini. Tieni premuto 📖 per le azioni sulla nota esistente.</string>
     <string name="tips_popup_audio_hold_title">Tieni premuto 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Mostra l’elenco delle registrazioni trovate nelle fonti audio configurate per scegliere quale riprodurre.</string>
     <string name="tips_popup_translate_hold_title">Tieni premuto il pulsante di traduzione</string>
-    <string name="tips_popup_translate_hold_body">Apre un menu per tradurre la frase con un servizio di traduzione specifico.</string>
+    <string name="tips_popup_translate_hold_body">Scegli un servizio di traduzione o un’app di traduzione installata.</string>
     <string name="tips_popup_collapse_title">Comprimi dizionari</string>
     <string name="tips_popup_collapse_body">Tocca il nome di un dizionario per comprimerne o espanderne le definizioni in tutte le voci. Lo stato viene ricordato.</string>
     <string name="tips_popup_freq_title">Frequenze e +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Pulsanti icona di collegamenti esterni</string>
     <string name="tips_more_external_body">Disattivati per impostazione predefinita. Aggiungono pulsanti icona nel popup per cercare la parola su Google Immagini e, per il giapponese, su JPDB, Nadeshiko e Immersion Kit.</string>
     <string name="tips_more_translation_title">Traduzione della frase</string>
-    <string name="tips_more_translation_body">Disattivata per impostazione predefinita. Aggiunge un pulsante di traduzione gratuita nel popup e {sentence-translation} opzionale per le note Anki.</string>
+    <string name="tips_more_translation_body">Attiva la traduzione delle frasi nel popup. Usa {sentence-translation} nei modelli Anki.</string>
     <string name="tips_more_popup_options_title">Opzioni popup</string>
     <string name="tips_more_popup_options_body">Disattivate per impostazione predefinita. Pulsanti per copiare le definizioni, scomparsa automatica (dopo l’aggiunta, fuori dalla parola, tocco esterno) e colori degli accenti o dei toni.</string>
     <string name="tips_more_other_apps_title">Da altre app</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Riconoscimento testo</string>
     <string name="tips_more_recognition_body">Se testo piccolo, sfondi complessi o schermi e-ink vengono riconosciuti male, controlla le impostazioni di Riconoscimento testo per motori, potenziamento e modalità testo delle app.</string>
     <string name="tips_bubble_hold_body_audio">Tieni premuta la bolla per cambiare tra fino a 3 lingue preferite, copiare il paragrafo sotto la mira, selezionare il testo riconosciuto, avviare o fermare la registrazione audio della frase oppure aprire Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">A seconda delle impostazioni Anki (dove puoi cambiare il comportamento predefinito), consente di scegliere schermata ritagliata, audio della frase o senza allegati. Su una nota esistente (📖), apre le opzioni per visualizzare, aggiornare o aggiungere comunque.</string>
+    <string name="tips_popup_anki_hold_body_audio">Tieni premuto ➕ per le opzioni delle immagini e dell’audio della frase. Tieni premuto 📖 per le azioni sulla nota esistente.</string>
     <string name="tips_more_sentence_audio_body">Disattivata per impostazione predefinita. Registra la riproduzione del dispositivo in un buffer con editor della forma d’onda nel popup per {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Registrazione audio delle frasi</string>
     <string name="tips_more_video_auto_pause_title">Pausa video automatica</string>

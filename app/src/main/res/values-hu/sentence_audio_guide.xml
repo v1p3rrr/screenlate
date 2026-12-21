@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Felvétel indítása</string>
     <string name="sentence_guide_record_body">Keresés előtt tartsa lenyomva a buborékot, és indítsa el a felvételt, vagy használja a Hang beállításainál lévő kapcsolót. Adja meg az Android-engedélyeket. A pont a folyamatban lévő felvételt jelzi.</string>
     <string name="sentence_guide_lookup_title">Szó keresése</string>
-    <string name="sentence_guide_lookup_body">Húzza a buborékot a feliratra, és koppintson a Hozzáadás gombra. Ha nem nyílik meg automatikusan a szerkesztő, tartsa lenyomva a gombot, és válassza a hangot. Először vágja meg a képet, ha kiválasztotta. Az automatikus szünet a Hang beállításainál érhető el.</string>
+    <string name="sentence_guide_lookup_body">Keressen ki egy szót a feliratból. Ha a hang alapértelmezés szerint be van kapcsolva, koppintson a Hozzáadás gombra. Egyébként tartsa lenyomva a Hozzáadás gombot, kapcsolja be a hangot, majd koppintson a Hozzáadásra a menüben. Először vágja meg a csatolt képet. A videó automatikus szüneteltetése a Hang beállításainál érhető el.</string>
     <string name="sentence_guide_refresh_title">A mondat végének rögzítése</string>
     <string name="sentence_guide_refresh_body">Hagyja nyitva a szerkesztőt, és folytassa a felvételt. Indítsa újra a lejátszást, várja meg a mondat végét, majd frissítsen. Húzza jobbra a fogantyút az új hang kijelöléséhez.</string>
     <string name="sentence_guide_cut_title">A szünet kivágása</string>

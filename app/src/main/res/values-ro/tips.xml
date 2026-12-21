@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Setări rapide și ascundere</string>
     <string name="tips_bubble_hide_body">Adaugă dala Screenlate în Setările rapide Android pentru a afișa sau ascunde bula (ține apăsat pentru a deschide aplicația). Bula se poate ascunde automat și în aplicațiile alese.</string>
     <string name="tips_popup_anki_hold_title">Ține apăsat ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">În funcție de setările Anki (unde poți schimba comportamentul implicit), adaugă o notă cu sau fără captură decupată. Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
+    <string name="tips_popup_anki_hold_body">Ține apăsat ➕ pentru opțiunile de imagine. Ține apăsat 📖 pentru acțiunile notei existente.</string>
     <string name="tips_popup_audio_hold_title">Ține apăsat 🔊 (Audio)</string>
     <string name="tips_popup_audio_hold_body">Afișează lista înregistrărilor găsite în sursele audio configurate pentru a alege pe care să o redai.</string>
     <string name="tips_popup_translate_hold_title">Ține apăsat butonul de traducere</string>
-    <string name="tips_popup_translate_hold_body">Deschide un meniu pentru a traduce propoziția cu un anumit serviciu de traducere.</string>
+    <string name="tips_popup_translate_hold_body">Alege un serviciu de traducere sau o aplicație de traducere instalată.</string>
     <string name="tips_popup_collapse_title">Restrângerea dicționarelor</string>
     <string name="tips_popup_collapse_body">Atinge eticheta cu numele dicționarului pentru a restrânge sau extinde definițiile sale în toate intrările. Starea este reținută.</string>
     <string name="tips_popup_freq_title">Frecvențe și +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Butoane pictogramă pentru linkuri externe</string>
     <string name="tips_more_external_body">Dezactivate implicit. Adaugă butoane pictogramă în fereastra pop-up pentru căutarea cuvântului în Google Imagini și, pentru japoneză, în JPDB, Nadeshiko și Immersion Kit.</string>
     <string name="tips_more_translation_title">Traducerea propoziției</string>
-    <string name="tips_more_translation_body">Dezactivată implicit. Adaugă un buton gratuit de traducere a propoziției în fereastra pop-up și {sentence-translation} opțional pentru notele Anki.</string>
+    <string name="tips_more_translation_body">Activează traducerea propozițiilor în fereastra pop-up. Folosește {sentence-translation} în șabloanele Anki.</string>
     <string name="tips_more_popup_options_title">Opțiuni pop-up</string>
     <string name="tips_more_popup_options_body">Dezactivate implicit. Butoane pentru copierea definițiilor, ascundere automată (după adăugare, în afara cuvântului, atingere în afară) și culori pentru accent sau tonuri.</string>
     <string name="tips_more_other_apps_title">Din alte aplicații</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Recunoașterea textului</string>
     <string name="tips_more_recognition_body">Dacă textul mic, fundalurile încărcate sau ecranele e-ink sunt recunoscute slab, verifică în setările de Recunoaștere text motoarele, amplificarea și modurile de text al aplicațiilor.</string>
     <string name="tips_bubble_hold_body_audio">Ține apăsată bula pentru a comuta între până la 3 limbi favorite, a copia paragraful de sub țintă, a selecta textul recunoscut, a porni/opri înregistrarea audio a propoziției ori a deschide Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">În funcție de setările Anki (unde poți schimba comportamentul implicit), permite alegerea între captură decupată, audio al propoziției sau fără atașamente. Pe o notă existentă (📖), deschide opțiunile de vizualizare, actualizare sau adăugare oricum.</string>
+    <string name="tips_popup_anki_hold_body_audio">Ține apăsat ➕ pentru opțiunile de imagine și audio pentru propoziție. Ține apăsat 📖 pentru acțiunile notei existente.</string>
     <string name="tips_more_sentence_audio_body">Dezactivată implicit. Înregistrează redarea dispozitivului într-un buffer cu editor de undă în fereastra pop-up pentru {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Înregistrare audio a propoziției</string>
     <string name="tips_more_video_auto_pause_title">Pauză automată video</string>

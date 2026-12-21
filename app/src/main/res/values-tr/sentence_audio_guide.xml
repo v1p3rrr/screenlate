@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Kaydı başlatın</string>
     <string name="sentence_guide_record_body">Sözcük aramadan önce balonu basılı tutup kaydı başlatın ya da Ses ayarındaki anahtarı kullanın. Android izinlerini verin. Nokta, kaydın sürdüğünü gösterir.</string>
     <string name="sentence_guide_lookup_title">Sözcüğe bakın</string>
-    <string name="sentence_guide_lookup_body">Balonu altyazıya çekin ve Ekle’ye dokunun. Düzenleyici varsayılan olarak kapalıysa Ekle’yi basılı tutup sesi seçin. İsteğe bağlı görseli önce kırpın. Otomatik duraklatma Ses ayarlarındadır.</string>
+    <string name="sentence_guide_lookup_body">Altyazıda bir sözcüğe bakın. Ses varsayılan olarak açıksa Ekle’ye dokunun. Değilse Ekle’yi basılı tutun, sesi açın ve menüde Ekle’ye dokunun. Görsel ekliyorsanız önce kırpın. Videoyu otomatik duraklatma Ses ayarlarındadır.</string>
     <string name="sentence_guide_refresh_title">Cümlenin kalanını kaydedin</string>
     <string name="sentence_guide_refresh_body">Düzenleyici açık ve kayıt çalışır durumda kalsın. Videoyu oynatın, cümlenin bitmesini bekleyin ve Yenile’ye dokunun. Yeni sesi dahil etmek için sağ tutamacı sürükleyin.</string>
     <string name="sentence_guide_cut_title">Duraklamayı kesin</string>

@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Hızlı Ayarlar kutucuğu ve gizleme</string>
     <string name="tips_bubble_hide_body">Baloncuğu göstermek veya gizlemek için Android Hızlı Ayarlar’a Screenlate kutucuğunu ekleyin (uygulamayı açmak için basılı tutun). Baloncuk seçili uygulamalarda da otomatik gizlenebilir.</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 basılı tutun (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsüyle veya görselsiz not ekler. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
+    <string name="tips_popup_anki_hold_body">Görsel seçenekleri için ➕ simgesini basılı tutun. Mevcut notla ilgili işlemler için 📖 simgesini basılı tutun.</string>
     <string name="tips_popup_audio_hold_title">🔊 basılı tutun (Ses)</string>
     <string name="tips_popup_audio_hold_body">Yapılandırılmış ses kaynaklarında bulunan kayıtları listeler ve çalınacak kaydı seçmenizi sağlar.</string>
     <string name="tips_popup_translate_hold_title">Çeviri düğmesini basılı tutun</string>
-    <string name="tips_popup_translate_hold_body">Cümleyi belirli bir çeviri hizmetiyle çevirmek için menü açar.</string>
+    <string name="tips_popup_translate_hold_body">Bir çeviri hizmeti veya yüklü bir çeviri uygulaması seçin.</string>
     <string name="tips_popup_collapse_title">Sözlükleri daraltın</string>
     <string name="tips_popup_collapse_body">Tüm maddelerde tanımlarını daraltmak veya genişletmek için sözlük adı etiketine dokunun. Durum hatırlanır.</string>
     <string name="tips_popup_freq_title">Sıklıklar ve +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Harici bağlantı simge düğmeleri</string>
     <string name="tips_more_external_body">Varsayılan olarak kapalıdır. Açılır pencereye kelimeyi Google Görseller’de, Japonca için ayrıca JPDB, Nadeshiko ve Immersion Kit’te arayan simge düğmeleri ekler.</string>
     <string name="tips_more_translation_title">Cümle çevirisi</string>
-    <string name="tips_more_translation_body">Varsayılan olarak kapalıdır. Açılır pencereye ücretsiz cümle çevirisi düğmesi ve Anki notları için isteğe bağlı {sentence-translation} ekler.</string>
+    <string name="tips_more_translation_body">Açılır pencerede cümle çevirisini açın. Anki şablonlarında {sentence-translation} kullanın.</string>
     <string name="tips_more_popup_options_title">Açılır pencere seçenekleri</string>
     <string name="tips_more_popup_options_body">Varsayılan olarak kapalıdır. Tanım kopyalama düğmeleri, otomatik gizleme (ekleme sonrası, kelime dışı, dışarı dokunma) ve perde vurgusu veya ton renkleri.</string>
     <string name="tips_more_other_apps_title">Diğer uygulamalardan</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Metin tanıma</string>
     <string name="tips_more_recognition_body">Küçük metinler, karmaşık arka planlar veya e-ink ekranlar kötü tanınıyorsa motorlar, küçük metin güçlendirme ve uygulama metni modları için Metin tanıma ayarlarına bakın.</string>
     <string name="tips_bubble_hold_body_audio">En fazla 3 yıldızlı dil arasında geçiş yapmak, hedef altındaki paragrafı kopyalamak, tanınan metni seçmek, cümle sesi kaydını başlatıp durdurmak ya da Screenlate’i açmak için baloncuğu basılı tutun.</string>
-    <string name="tips_popup_anki_hold_body_audio">Anki ayarlarına bağlı olarak (varsayılan ekleme davranışını buradan değiştirebilirsiniz) kırpılmış ekran görüntüsü, cümle sesi veya eksiz ekleme seçeneklerini sunar. Mevcut bir notta (📖) görüntüleme, güncelleme veya yine de ekleme seçeneklerini açar.</string>
+    <string name="tips_popup_anki_hold_body_audio">Görsel ve cümle sesi seçenekleri için ➕ simgesini basılı tutun. Mevcut notla ilgili işlemler için 📖 simgesini basılı tutun.</string>
     <string name="tips_more_sentence_audio_body">Varsayılan olarak kapalıdır. Cihazda çalınan sesi {sentence-audio} için açılır pencere içi dalga formu düzenleyicisiyle arabelleğe kaydeder.</string>
     <string name="tips_more_sentence_audio_title">Cümle sesi kaydı</string>
     <string name="tips_more_video_auto_pause_title">Otomatik video duraklatma</string>

@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Inicie a gravação</string>
     <string name="sentence_guide_record_body">Antes de consultar uma palavra, pressione a bolha e inicie a gravação ou use a opção em Áudio. Conceda as permissões do Android. O ponto mostra que a gravação está ativa.</string>
     <string name="sentence_guide_lookup_title">Consulte uma palavra</string>
-    <string name="sentence_guide_lookup_body">Puxe a bolha sobre as legendas e toque em Adicionar. Se o editor não abrir por padrão, pressione Adicionar e escolha áudio. Recorte primeiro a imagem opcional. A pausa automática fica nas configurações de Áudio.</string>
+    <string name="sentence_guide_lookup_body">Pesquise uma palavra nas legendas. Se o áudio estiver ativado por padrão, toque em Adicionar. Caso contrário, mantenha Adicionar pressionado, ative o áudio e toque em Adicionar no menu. Se anexar uma imagem, recorte-a primeiro. A pausa automática de vídeos fica nas configurações de Áudio.</string>
     <string name="sentence_guide_refresh_title">Grave o resto da frase</string>
     <string name="sentence_guide_refresh_body">Mantenha o editor e a gravação ativos. Retome o vídeo, deixe a frase terminar e toque em Atualizar. Arraste a alça direita para incluir o áudio novo.</string>
     <string name="sentence_guide_cut_title">Corte a pausa</string>

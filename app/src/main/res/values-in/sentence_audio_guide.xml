@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Mulai merekam</string>
     <string name="sentence_guide_record_body">Sebelum mencari kata, tekan lama gelembung dan mulai merekam, atau gunakan sakelar di Audio. Berikan izin Android. Titik di gelembung menandakan rekaman berjalan.</string>
     <string name="sentence_guide_lookup_title">Cari kata</string>
-    <string name="sentence_guide_lookup_body">Tarik gelembung ke takarir dan ketuk Tambah. Jika editor tidak terbuka secara bawaan, tekan lama Tambah dan pilih audio. Potong gambar terlebih dahulu jika dipilih. Jeda video otomatis tersedia di pengaturan Audio.</string>
+    <string name="sentence_guide_lookup_body">Cari kata di takarir. Jika audio aktif secara bawaan, ketuk Tambah. Jika tidak, tekan lama Tambah, aktifkan audio, lalu ketuk Tambah di menu. Potong gambar terlebih dahulu jika dilampirkan. Jeda video otomatis tersedia di pengaturan Audio.</string>
     <string name="sentence_guide_refresh_title">Rekam sisa kalimat</string>
     <string name="sentence_guide_refresh_body">Biarkan editor terbuka dan rekaman berjalan. Lanjutkan video, tunggu kalimat selesai, lalu ketuk Segarkan. Geser pegangan kanan untuk menyertakan suara baru.</string>
     <string name="sentence_guide_cut_title">Potong jeda</string>

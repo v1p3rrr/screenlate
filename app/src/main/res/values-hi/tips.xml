@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">त्वरित सेटिंग्स टाइल और छिपाना</string>
     <string name="tips_bubble_hide_body">बबल दिखाने या छिपाने के लिए Android त्वरित सेटिंग्स में Screenlate टाइल जोड़ें (ऐप खोलने के लिए दबाए रखें)। चुने हुए ऐप्स में बबल अपने आप छिप भी सकता है।</string>
     <string name="tips_popup_anki_hold_title">➕ / 📖 दबाए रखें (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Anki सेटिंग्स (जहाँ आप डिफ़ॉल्ट व्यवहार बदल सकते हैं) के आधार पर क्रॉप किए गए स्क्रीनशॉट के साथ या बिना नोट जोड़ता है। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
+    <string name="tips_popup_anki_hold_body">चित्र के विकल्पों के लिए ➕ दबाकर रखें। मौजूदा नोट की कार्रवाइयों के लिए 📖 दबाकर रखें।</string>
     <string name="tips_popup_audio_hold_title">🔊 दबाए रखें (ऑडियो)</string>
     <string name="tips_popup_audio_hold_body">कॉन्फ़िगर किए गए ऑडियो स्रोतों में मिली रिकॉर्डिंग की सूची दिखाता है ताकि आप चुन सकें कि किसे चलाना है।</string>
     <string name="tips_popup_translate_hold_title">अनुवाद बटन दबाए रखें</string>
-    <string name="tips_popup_translate_hold_body">किसी विशिष्ट अनुवाद सेवा से वाक्य का अनुवाद करने के लिए मेनू खोलता है।</string>
+    <string name="tips_popup_translate_hold_body">कोई अनुवाद सेवा या इंस्टॉल किया गया अनुवाद ऐप चुनें।</string>
     <string name="tips_popup_collapse_title">शब्दकोश समेटें</string>
     <string name="tips_popup_collapse_body">सभी प्रविष्टियों में उसकी परिभाषाएँ समेटने या फैलाने के लिए शब्दकोश नाम चिप पर टैप करें। स्थिति याद रखी जाती है।</string>
     <string name="tips_popup_freq_title">आवृत्तियाँ और +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">बाहरी लिंक आइकन बटन</string>
     <string name="tips_more_external_body">डिफ़ॉल्ट रूप से बंद। Google छवियों में और जापानी के लिए JPDB, Nadeshiko व Immersion Kit में शब्द खोजने के आइकन बटन पॉप-अप में जोड़ता है।</string>
     <string name="tips_more_translation_title">वाक्य अनुवाद</string>
-    <string name="tips_more_translation_body">डिफ़ॉल्ट रूप से बंद। पॉप-अप में निःशुल्क वाक्य अनुवाद बटन और Anki नोट्स के लिए वैकल्पिक {sentence-translation} जोड़ता है।</string>
+    <string name="tips_more_translation_body">पॉपअप में वाक्य का अनुवाद चालू करें। Anki टेम्प्लेट में {sentence-translation} का उपयोग करें।</string>
     <string name="tips_more_popup_options_title">पॉप-अप विकल्प</string>
     <string name="tips_more_popup_options_body">डिफ़ॉल्ट रूप से बंद। परिभाषा कॉपी बटन, ऑटो-छिपाना (जोड़ने के बाद, शब्द से हटने पर, बाहर टैप) और पिच एक्सेंट या टोन रंग।</string>
     <string name="tips_more_other_apps_title">अन्य ऐप्स से</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">टेक्स्ट पहचान</string>
     <string name="tips_more_recognition_body">यदि छोटा टेक्स्ट, व्यस्त पृष्ठभूमि या ई-इंक स्क्रीन ठीक से नहीं पहचाने जाते, तो इंजन, छोटे टेक्स्ट बूस्ट और ऐप टेक्स्ट मोड के लिए टेक्स्ट पहचान सेटिंग्स देखें।</string>
     <string name="tips_bubble_hold_body_audio">अधिकतम 3 पसंदीदा भाषाओं के बीच स्विच करने, निशाने के नीचे का पैराग्राफ़ कॉपी करने, पहचाना गया टेक्स्ट चुनने, वाक्य ऑडियो रिकॉर्डिंग शुरू/बंद करने, या Screenlate खोलने के लिए बबल दबाए रखें।</string>
-    <string name="tips_popup_anki_hold_body_audio">Anki सेटिंग्स (जहाँ आप डिफ़ॉल्ट व्यवहार बदल सकते हैं) के आधार पर क्रॉप किए गए स्क्रीनशॉट, वाक्य ऑडियो या बिना अटैचमेंट के जोड़ने के विकल्प खोलता है। मौजूदा नोट (📖) पर देखने, अपडेट करने या फिर भी जोड़ने के विकल्प खुलते हैं।</string>
+    <string name="tips_popup_anki_hold_body_audio">चित्र और वाक्य के ऑडियो के विकल्पों के लिए ➕ दबाकर रखें। मौजूदा नोट की कार्रवाइयों के लिए 📖 दबाकर रखें।</string>
     <string name="tips_more_sentence_audio_body">डिफ़ॉल्ट रूप से बंद। {sentence-audio} के लिए पॉप-अप वेवफ़ॉर्म एडिटर के साथ डिवाइस प्लेबैक को रोलिंग बफ़र में रिकॉर्ड करता है।</string>
     <string name="tips_more_sentence_audio_title">वाक्य ऑडियो रिकॉर्डिंग</string>
     <string name="tips_more_video_auto_pause_title">वीडियो ऑटो-पॉज़</string>

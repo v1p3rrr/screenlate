@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Pornește înregistrarea</string>
     <string name="sentence_guide_record_body">Înainte să cauți un cuvânt, ține apăsată bula și pornește înregistrarea sau folosește comutatorul din Audio. Acordă permisiunile Android. Punctul indică înregistrarea activă.</string>
     <string name="sentence_guide_lookup_title">Caută un cuvânt</string>
-    <string name="sentence_guide_lookup_body">Trage bula peste subtitrări și apasă Adaugă. Dacă editorul nu se deschide implicit, ține apăsat Adaugă și alege sunetul. Decupează mai întâi imaginea opțională. Pauza automată este disponibilă în setările Audio.</string>
+    <string name="sentence_guide_lookup_body">Caută un cuvânt din subtitrări. Dacă sunetul este activat implicit, apasă Adaugă. În caz contrar, ține apăsat Adaugă, activează sunetul și apasă Adaugă în meniu. Dacă atașezi o imagine, decupeaz-o mai întâi. Pauza video automată este disponibilă în setările Audio.</string>
     <string name="sentence_guide_refresh_title">Înregistrează restul propoziției</string>
     <string name="sentence_guide_refresh_body">Lasă editorul deschis și înregistrarea pornită. Reia videoclipul, așteaptă sfârșitul propoziției și apasă Reîmprospătează. Trage mânerul din dreapta pentru a include sunetul nou.</string>
     <string name="sentence_guide_cut_title">Elimină pauza</string>

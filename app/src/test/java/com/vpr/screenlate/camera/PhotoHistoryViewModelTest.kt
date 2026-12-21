@@ -1,5 +1,6 @@
 package com.vpr.screenlate.camera
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
@@ -25,6 +26,7 @@ import org.junit.Test
 @OptIn(ExperimentalCoroutinesApi::class)
 class PhotoHistoryViewModelTest {
     private val store = ViewModelStore()
+    private val savedState = SavedStateHandle()
     private val documents = CurrentPhoto()
     private val history = FakeHistory(documents.current)
     private lateinit var preferences: CameraPreferences
@@ -35,7 +37,7 @@ class PhotoHistoryViewModelTest {
         Dispatchers.setMain(StandardTestDispatcher())
         preferences = cameraPreferences()
         history.entries.value = listOf(entry(3), entry(2))
-        model = PhotoHistoryViewModel(history, documents, preferences, LanguageProfiles(MemoryStore()))
+        model = PhotoHistoryViewModel(history, documents, preferences, LanguageProfiles(MemoryStore()), savedState)
         store.put("history", model)
     }
 
@@ -53,7 +55,22 @@ class PhotoHistoryViewModelTest {
         advanceUntilIdle()
         assertThat(model.state.value.asking).isNull()
         assertThat(history.opened).containsExactly(2L)
-        assertThat(model.events.first()).isEqualTo(PhotoHistoryEvent.OPENED)
+        assertThat(model.openedPhoto.value).isTrue()
+    }
+
+    @Test
+    fun reopeningTheCurrentPhotoKeepsTheResultUntilNavigationCanHandleIt() = runTest {
+        documents.current.value = photo(2).copy(saved = true)
+        model.tap(2)
+        advanceUntilIdle()
+        assertThat(model.openedPhoto.value).isTrue()
+
+        val restored = PhotoHistoryViewModel(history, documents, preferences, LanguageProfiles(MemoryStore()), savedState)
+        store.put("history", restored)
+        assertThat(restored.openedPhoto.value).isTrue()
+        restored.tap(3)
+        advanceUntilIdle()
+        assertThat(history.opened).containsExactly(2L)
     }
 
     @Test
@@ -116,7 +133,7 @@ class PhotoHistoryViewModelTest {
                 emitAll(documents.current)
             }
         }
-        model = PhotoHistoryViewModel(history, slow, preferences, LanguageProfiles(MemoryStore()))
+        model = PhotoHistoryViewModel(history, slow, preferences, LanguageProfiles(MemoryStore()), savedState)
         store.put("history", model)
         model.tap(2)
         advanceUntilIdle()
@@ -129,7 +146,7 @@ class PhotoHistoryViewModelTest {
         val failing = object : PhotoDocuments by documents {
             override val current = flow<PhotoDocument?> { throw IOException("Disk error") }
         }
-        model = PhotoHistoryViewModel(history, failing, preferences, LanguageProfiles(MemoryStore()))
+        model = PhotoHistoryViewModel(history, failing, preferences, LanguageProfiles(MemoryStore()), savedState)
         store.put("history", model)
         advanceUntilIdle()
         model.tap(2)

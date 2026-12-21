@@ -4,6 +4,12 @@
 [Camera Photo Lookup plan](../plans/2026-10-25-camera-lookup.md). The decision table in that plan is authoritative.
 This note records existing-code facts and traps, not additional product decisions.
 
+## History return and incoming images
+
+The live camera can retain the previous photo while taking a new one. `PhotoStore.open()` leaves the current document unchanged when reopening that photo. The History view model retains successful opens until its entry is current. The route places the result in the Camera back-stack entry's saved-state handle, and Camera consumes it to leave the live preview. The entry's handle and the Hilt view model's handle are distinct.
+
+Camera settings retain close requests after storing history limits and close when their entry resumes. A shared image selects the Camera tab and reveals its root even when the saved tab stack contains History or Camera settings.
+
 ## Checkpoint and starting state
 
 - Branch: `features/camera-lookup`, from `origin/languages/main` at `d1977c62`.

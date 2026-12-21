@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">เริ่มบันทึกเสียง</string>
     <string name="sentence_guide_record_body">ก่อนค้นคำ ให้แตะลูกบอลค้างไว้แล้วเริ่มบันทึก หรือเปิดสวิตช์ในการตั้งค่าเสียง อนุญาตสิทธิ์ของ Android จุดบนลูกบอลแสดงว่ากำลังบันทึก</string>
     <string name="sentence_guide_lookup_title">ค้นคำ</string>
-    <string name="sentence_guide_lookup_body">ลากลูกบอลไปที่คำบรรยายแล้วแตะเพิ่ม หากตัวแก้ไขไม่เปิดโดยอัตโนมัติ ให้แตะเพิ่มค้างไว้แล้วเลือกเสียง หากเลือกภาพด้วย ให้ครอบตัดก่อน ตั้งค่าหยุดวิดีโออัตโนมัติได้ในเมนูเสียง</string>
+    <string name="sentence_guide_lookup_body">ค้นหาคำในคำบรรยาย ถ้าเปิดเสียงไว้เป็นค่าเริ่มต้น ให้แตะเพิ่ม มิฉะนั้นให้กดเพิ่มค้างไว้ เปิดเสียง แล้วแตะเพิ่มในเมนู หากแนบภาพ ให้ครอบตัดภาพก่อน ตั้งค่าหยุดวิดีโออัตโนมัติได้ในการตั้งค่าเสียง</string>
     <string name="sentence_guide_refresh_title">บันทึกประโยคที่เหลือ</string>
     <string name="sentence_guide_refresh_body">เปิดตัวแก้ไขและบันทึกเสียงต่อ เล่นวิดีโอต่อจนจบประโยค แล้วแตะรีเฟรช ลากขอบขวาให้ครอบคลุมเสียงใหม่</string>
     <string name="sentence_guide_cut_title">ตัดช่วงหยุด</string>

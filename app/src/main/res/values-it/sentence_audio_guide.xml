@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Avvia la registrazione</string>
     <string name="sentence_guide_record_body">Prima di cercare una parola, tieni premuta la bolla e avvia la registrazione oppure usa l’interruttore in Audio. Concedi i permessi di Android. Il punto indica che la registrazione è attiva.</string>
     <string name="sentence_guide_lookup_title">Cerca una parola</string>
-    <string name="sentence_guide_lookup_body">Trascina la bolla sui sottotitoli e premi Aggiungi. Se l’editor è disattivato per impostazione predefinita, tieni premuto Aggiungi e scegli l’audio. Ritaglia prima l’eventuale immagine. La pausa automatica è nelle impostazioni Audio.</string>
+    <string name="sentence_guide_lookup_body">Cerca una parola nei sottotitoli. Se l’audio è attivo per impostazione predefinita, tocca Aggiungi. Altrimenti tieni premuto Aggiungi, attiva l’audio e tocca Aggiungi nel menu. Ritaglia prima l’eventuale immagine. La pausa automatica dei video si trova nelle impostazioni Audio.</string>
     <string name="sentence_guide_refresh_title">Registra il resto della frase</string>
     <string name="sentence_guide_refresh_body">Lascia aperto l’editor e continua a registrare. Riavvia il video, aspetta la fine della frase e premi Aggiorna. Sposta a destra il limite per includere il nuovo audio.</string>
     <string name="sentence_guide_cut_title">Taglia la pausa</string>

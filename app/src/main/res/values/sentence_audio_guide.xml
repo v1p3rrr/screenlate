@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">Start recording</string>
     <string name="sentence_guide_record_body">Before looking up a word, hold the bubble and choose Start recording sentences, or use the switch under Audio. Allow the Android permissions. The dot on the bubble shows that capture is running. Recording uses eligible playback from the device.</string>
     <string name="sentence_guide_lookup_title">Look up a word and tap Add</string>
-    <string name="sentence_guide_lookup_body">Pull the bubble over the subtitles and select a word. Tap Add to open the editor. If the editor is off by default, hold Add and choose audio. If you also choose a picture, crop it first. Video auto-pause is available in Audio settings.</string>
+    <string name="sentence_guide_lookup_body">Look up a word in the subtitles. If audio is on by default, tap Add. Otherwise hold Add, enable audio and tap Add in the menu. Crop any attached picture first. Video auto-pause is in Audio settings.</string>
     <string name="sentence_guide_refresh_title">Record the rest of the sentence</string>
     <string name="sentence_guide_refresh_body">If the video paused mid-sentence, keep the editor and recording open. Tap Play in the source app and let the speaker finish. Tap Refresh to show the new sound on the waveform, then drag the right handle to include it.</string>
     <string name="sentence_guide_cut_title">Cut the pause</string>

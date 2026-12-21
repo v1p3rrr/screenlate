@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">ไทล์การตั้งค่าด่วนและการซ่อน</string>
     <string name="tips_bubble_hide_body">เพิ่มไทล์ Screenlate ในการตั้งค่าด่วนของ Android เพื่อแสดงหรือซ่อนลูกบอล (กดค้างเพื่อเปิดแอป) และตั้งค่าซ่อนอัตโนมัติในแอปที่เลือกได้</string>
     <string name="tips_popup_anki_hold_title">กดค้าง ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">ขึ้นอยู่กับการตั้งค่า Anki (ซึ่งคุณสามารถเปลี่ยนค่าเริ่มต้นได้) เพื่อเพิ่มโน้ตแบบมีหรือไม่มีภาพหน้าจอที่ครอป สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
+    <string name="tips_popup_anki_hold_body">กด ➕ ค้างไว้เพื่อดูตัวเลือกภาพ กด 📖 ค้างไว้เพื่อดูการดำเนินการกับโน้ตที่มีอยู่</string>
     <string name="tips_popup_audio_hold_title">กดค้าง 🔊 (เสียง)</string>
     <string name="tips_popup_audio_hold_body">แสดงรายการไฟล์เสียงที่พบจากแหล่งเสียงที่ตั้งค่าไว้เพื่อเลือกเล่นรายการที่ต้องการ</string>
     <string name="tips_popup_translate_hold_title">กดค้างปุ่มแปล</string>
-    <string name="tips_popup_translate_hold_body">เปิดเมนูเพื่อเลือกบริการแปลภาษาที่ต้องการสำหรับประโยคนี้</string>
+    <string name="tips_popup_translate_hold_body">เลือกบริการแปลหรือแอปแปลภาษาที่ติดตั้งไว้</string>
     <string name="tips_popup_collapse_title">ย่อพจนานุกรม</string>
     <string name="tips_popup_collapse_body">แตะป้ายชื่อพจนานุกรมเพื่อย่อหรือขยายคำนิยามในทุกรายการ โดยระบบจะจำสถานะไว้</string>
     <string name="tips_popup_freq_title">ความถี่และ +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">ปุ่มไอคอนลิงก์ภายนอก</string>
     <string name="tips_more_external_body">ปิดไว้โดยค่าเริ่มต้น เพิ่มปุ่มไอคอนในป๊อปอัปเพื่อค้นหาคำใน Google ค้นรูป และสำหรับภาษาญี่ปุ่นยังมี JPDB, Nadeshiko และ Immersion Kit</string>
     <string name="tips_more_translation_title">การแปลประโยค</string>
-    <string name="tips_more_translation_body">ปิดไว้โดยค่าเริ่มต้น เพิ่มปุ่มแปลประโยคฟรีในป๊อปอัปและตัวเลือก {sentence-translation} สำหรับโน้ต Anki</string>
+    <string name="tips_more_translation_body">เปิดการแปลประโยคในป๊อปอัป ใช้ {sentence-translation} ในเทมเพลต Anki</string>
     <string name="tips_more_popup_options_title">ตัวเลือกป๊อปอัป</string>
     <string name="tips_more_popup_options_body">ปิดไว้โดยค่าเริ่มต้น ปุ่มคัดลอกคำนิยาม การซ่อนอัตโนมัติ (หลังเพิ่ม ออกนอกคำ แตะด้านนอก) และสีระดับเสียงหรือวรรณยุกต์</string>
     <string name="tips_more_other_apps_title">จากแอปอื่น</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">การรู้จำข้อความ</string>
     <string name="tips_more_recognition_body">หากข้อความขนาดเล็ก พื้นหลังซับซ้อน หรือหน้าจอ e-ink รู้จำได้ไม่ดี ให้ตรวจสอบตัวเลือกเอนจิน การเสริมตัวอักษรเล็ก และโหมดข้อความแอปในการตั้งค่าการรู้จำข้อความ</string>
     <string name="tips_bubble_hold_body_audio">กดลูกบอลค้างไว้เพื่อสลับภาษาที่ติดดาวได้สูงสุด 3 ภาษา คัดลอกย่อหน้าใต้จุดเล็ง เลือกข้อความที่รู้จำได้ เริ่มหรือหยุดบันทึกเสียงประโยค หรือเปิด Screenlate</string>
-    <string name="tips_popup_anki_hold_body_audio">ขึ้นอยู่กับการตั้งค่า Anki (ซึ่งคุณสามารถเปลี่ยนค่าเริ่มต้นได้) โดยเลือกแนบภาพหน้าจอที่ครอป เสียงประโยค หรือไม่แนบไฟล์ได้ สำหรับโน้ตที่มีอยู่ (📖) จะเปิดเมนูดู อัปเดต หรือเพิ่มซ้ำ</string>
+    <string name="tips_popup_anki_hold_body_audio">กด ➕ ค้างไว้เพื่อดูตัวเลือกภาพและเสียงประโยค กด 📖 ค้างไว้เพื่อดูการดำเนินการกับโน้ตที่มีอยู่</string>
     <string name="tips_more_sentence_audio_body">ปิดไว้โดยค่าเริ่มต้น บันทึกเสียงที่เล่นบนอุปกรณ์ลงบัฟเฟอร์พร้อมตัวแก้ไขคลื่นเสียงในป๊อปอัปสำหรับ {sentence-audio}</string>
     <string name="tips_more_sentence_audio_title">การบันทึกเสียงประโยค</string>
     <string name="tips_more_video_auto_pause_title">หยุดวิดีโอชั่วคราวอัตโนมัติ</string>

@@ -15,11 +15,11 @@
     <string name="tips_bubble_hide_title">Dlaždice Rychlého nastavení a skrytí</string>
     <string name="tips_bubble_hide_body">Přidejte dlaždici Screenlate do Rychlého nastavení Androidu pro zobrazení či skrytí bubliny (podržením otevřete aplikaci). Bublinu lze také automaticky skrýt ve vybraných aplikacích.</string>
     <string name="tips_popup_anki_hold_title">Podržení ➕ / 📖 (Anki)</string>
-    <string name="tips_popup_anki_hold_body">Podle nastavení Anki (kde lze změnit výchozí chování) přidá poznámku s oříznutým snímkem obrazovky nebo bez něj. U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
+    <string name="tips_popup_anki_hold_body">Podržením ➕ otevřete možnosti obrázku. Podržením 📖 otevřete akce pro existující poznámku.</string>
     <string name="tips_popup_audio_hold_title">Podržení 🔊 (Zvuk)</string>
     <string name="tips_popup_audio_hold_body">Zobrazí seznam nahrávek nalezených v nastavených zdrojích zvuku, abyste si mohli vybrat.</string>
     <string name="tips_popup_translate_hold_title">Podržení tlačítka překladu</string>
-    <string name="tips_popup_translate_hold_body">Otevře nabídku pro překlad věty konkrétní překladovou službou.</string>
+    <string name="tips_popup_translate_hold_body">Vyberte překladatelskou službu nebo nainstalovanou překladovou aplikaci.</string>
     <string name="tips_popup_collapse_title">Sbalení slovníků</string>
     <string name="tips_popup_collapse_body">Klepnutím na štítek s názvem slovníku sbalíte nebo rozbalíte jeho definice u všech hesel. Stav se pamatuje.</string>
     <string name="tips_popup_freq_title">Frekvence a +N</string>
@@ -33,7 +33,7 @@
     <string name="tips_more_external_title">Ikony externích odkazů</string>
     <string name="tips_more_external_body">Ve výchozím nastavení vypnuto. Přidají do vyskakovacího okna tlačítka s ikonami pro vyhledání slova v Obrázcích Google a pro japonštinu také v JPDB, Nadeshiko a Immersion Kit.</string>
     <string name="tips_more_translation_title">Překlad vět</string>
-    <string name="tips_more_translation_body">Ve výchozím nastavení vypnuto. Přidá bezplatné tlačítko překladu věty do vyskakovacího okna a volitelný zástupný text {sentence-translation} pro poznámky Anki.</string>
+    <string name="tips_more_translation_body">Zapněte překlad vět ve vyskakovacím okně. V šablonách Anki použijte {sentence-translation}.</string>
     <string name="tips_more_popup_options_title">Možnosti vyskakovacího okna</string>
     <string name="tips_more_popup_options_body">Ve výchozím nastavení vypnuto. Tlačítka pro kopírování definic, automatické skrytí (po přidání, mimo slovo, klepnutí mimo) a barvy přízvuku či tónů.</string>
     <string name="tips_more_other_apps_title">Z jiných aplikací</string>
@@ -41,7 +41,7 @@
     <string name="tips_more_recognition_title">Rozpoznávání textu</string>
     <string name="tips_more_recognition_body">Pokud se drobný text, složité pozadí nebo displeje e-ink rozpoznávají špatně, zkontrolujte v nastavení Rozpoznávání textu enginy, zesílení drobného textu a režimy textu aplikací.</string>
     <string name="tips_bubble_hold_body_audio">Podržením bubliny můžete přepínat až mezi 3 oblíbenými jazyky, zkopírovat odstavec pod zaměřením, vybrat rozpoznaný text, spustit či zastavit záznam audia věty nebo otevřít Screenlate.</string>
-    <string name="tips_popup_anki_hold_body_audio">Podle nastavení Anki (kde lze změnit výchozí chování) umožní zvolit oříznutý snímek obrazovky, audio věty nebo přidání bez příloh. U existující poznámky (📖) otevře zobrazení, aktualizaci nebo opakované přidání.</string>
+    <string name="tips_popup_anki_hold_body_audio">Podržením ➕ otevřete možnosti obrázku a zvuku věty. Podržením 📖 otevřete akce pro existující poznámku.</string>
     <string name="tips_more_sentence_audio_body">Ve výchozím nastavení vypnuto. Zaznamenává přehrávání ze zařízení do vyrovnávací paměti s editorem vlny ve vyskakovacím okně pro {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">Záznam audia věty</string>
     <string name="tips_more_video_auto_pause_title">Automatické pozastavení videa</string>

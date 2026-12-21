@@ -11,7 +11,7 @@
     <string name="sentence_guide_record_title">開始錄音</string>
     <string name="sentence_guide_record_body">查詞前長按懸浮球並開始句子錄音，也可在音訊設定中開啟。授予 Android 所需權限。懸浮球上的圓點表示正在錄音。</string>
     <string name="sentence_guide_lookup_title">查找單字</string>
-    <string name="sentence_guide_lookup_body">將懸浮球拉到字幕上，選字後點選新增。如果預設不開啟編輯器，長按新增並選擇音訊。有選取圖片時，先裁剪圖片。影片自動暫停可在音訊設定開啟。</string>
+    <string name="sentence_guide_lookup_body">查詢字幕中的單字。如果音訊預設開啟，請點選新增。否則長按新增，開啟音訊，再點選選單中的新增。若要附加圖片，請先裁剪。影片自動暫停可在音訊設定開啟。</string>
     <string name="sentence_guide_refresh_title">錄完句子</string>
     <string name="sentence_guide_refresh_body">保持錄音和編輯器開啟，繼續播放影片。句子播完後點選重新整理。新的聲音會出現在波形右側，拖曳右側控點將它納入選取範圍。</string>
     <string name="sentence_guide_cut_title">剪去停頓</string>

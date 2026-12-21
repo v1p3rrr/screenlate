@@ -29,6 +29,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -51,7 +52,9 @@ import com.vpr.screenlate.bubble.BubbleSettingsScreen
 import com.vpr.screenlate.bubble.HiddenAppsScreen
 import com.vpr.screenlate.camera.CameraScreen
 import com.vpr.screenlate.camera.CameraSettingsScreen
+import com.vpr.screenlate.camera.CameraViewModel
 import com.vpr.screenlate.camera.PhotoHistoryScreen
+import com.vpr.screenlate.camera.PhotoHistoryViewModel
 import com.vpr.screenlate.core.common.settings.ThemeMode
 import com.vpr.screenlate.debug.ImageViewerScreen
 import com.vpr.screenlate.debug.OcrTestScreen
@@ -167,6 +170,8 @@ private object CameraRoute
 @Serializable
 private object CameraHistoryRoute
 
+private const val HISTORY_PHOTO_RESULT = "historyPhotoResult"
+
 @Serializable
 private object CameraSettingsRoute
 
@@ -270,7 +275,11 @@ fun ScreenlateNavHost(
     val barShown = !inFirstRun && (entry?.let(::showsBar) ?: (start == HomeRoute))
     // The Camera page imports the image when it opens; during the first run it waits until the user goes there.
     LaunchedEffect(cameraRequests) {
-        if (cameraRequests > 0 && barShown) select(Tab.CAMERA)
+        if (cameraRequests > 0 && barShown) {
+            if (tab != Tab.CAMERA) select(Tab.CAMERA)
+            // A tab switch can restore history or settings above the Camera page that imports the image.
+            navController.popBackStack(CameraRoute::class, inclusive = false)
+        }
     }
     // One Scaffold for every page: the NavHost is not recreated when the bar shows or hides.
     Scaffold(
@@ -425,14 +434,41 @@ fun ScreenlateNavHost(
                     initialQuery = entry.toRoute<SearchRoute>().query,
                 )
             }
-            composable<CameraRoute> {
+            composable<CameraRoute> { cameraEntry ->
+                val camera: CameraViewModel = hiltViewModel()
+                LaunchedEffect(cameraEntry, camera) {
+                    cameraEntry.savedStateHandle.getStateFlow(HISTORY_PHOTO_RESULT, false).collect { opened ->
+                        if (opened) {
+                            camera.showHistoryPhoto()
+                            cameraEntry.savedStateHandle[HISTORY_PHOTO_RESULT] = false
+                        }
+                    }
+                }
                 CameraScreen(onOpenDictionaries = { language -> inSettings(DictionariesRoute(language.code)) },
                     onOpenModels = { language -> inSettings(RecognitionRoute(ocrModels = language.code)) },
                     onOpenLanguages = { inSettings(LanguagesRoute) },
                     onOpenHistory = { go(CameraHistoryRoute) },
-                    onOpenSettings = { go(CameraSettingsRoute) })
+                    onOpenSettings = { go(CameraSettingsRoute) },
+                    viewModel = camera,
+                )
             }
-            composable<CameraHistoryRoute> { PhotoHistoryScreen(onBack = back) }
+            composable<CameraHistoryRoute> { historyEntry ->
+                val history: PhotoHistoryViewModel = hiltViewModel()
+                val openedPhoto by history.openedPhoto.collectAsStateWithLifecycle()
+                val current = entry === historyEntry
+                LaunchedEffect(openedPhoto, current) {
+                    // Keep the result while another tab is on top or the activity is paused.
+                    if (openedPhoto && navController.currentBackStackEntry === historyEntry) {
+                        navController.previousBackStackEntry?.takeIf { it.destination.hasRoute<CameraRoute>() }
+                            ?.savedStateHandle?.set(HISTORY_PHOTO_RESULT, true)
+                        navController.popBackStack()
+                    }
+                }
+                PhotoHistoryScreen(
+                    onBack = { if (navController.currentBackStackEntry === historyEntry) navController.popBackStack() },
+                    viewModel = history,
+                )
+            }
             composable<CameraSettingsRoute> {
                 CameraSettingsScreen(onBack = back, onOpenEngines = { go(RecognitionRoute()) })
             }
