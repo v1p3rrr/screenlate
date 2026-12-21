@@ -565,11 +565,11 @@ const Popup = (() => {
         orderInlineButtons(actions);
     }
 
-    /** The translation button, AI button, then ⚠, then ✕ at the start of the first entry's buttons, whichever came first. */
+    /** The AI button, translation button, then ⚠, then ✕ at the start of the first entry's buttons, matching header order. */
     function orderInlineButtons(actions) {
         const first = [
-            actions.querySelector(':scope > .action-translate'),
             actions.querySelector(':scope > .action-ai'),
+            actions.querySelector(':scope > .action-translate'),
             actions.querySelector(':scope > .ocr-warning'),
         ];
         actions.prepend(...first.filter(Boolean));
