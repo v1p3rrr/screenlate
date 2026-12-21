@@ -607,11 +607,14 @@ class DictionaryImportsTest {
     }
 
     @Test
-    fun `resume keys preserve expected revision while dropping planned route and checksums`() {
-        assertThat(DictionaryImports.RESUME_KEYS).contains(DictionaryImportWorker.KEY_EXPECTED_REVISION)
-        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_ROUTE)
-        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SHA256)
-        assertThat(DictionaryImports.RESUME_KEYS).doesNotContain(DictionaryImportWorker.KEY_EXPECTED_SIZE)
+    fun `resume keys preserve expected revision, planned route and checksums`() {
+        assertThat(DictionaryImports.RESUME_KEYS).containsAtLeast(
+            DictionaryImportWorker.KEY_EXPECTED_REVISION,
+            DictionaryImportWorker.KEY_ROUTE,
+            DictionaryImportWorker.KEY_EXPECTED_SHA256,
+            DictionaryImportWorker.KEY_EXPECTED_SIZE,
+            DictionaryImportWorker.KEY_ALLOW_ROUTE_FALLBACK,
+        )
     }
 
     @Test

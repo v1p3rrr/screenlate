@@ -53,7 +53,7 @@ class PaddleOcrEngine @Inject constructor() : ModelOcrEngine {
         recognizer = null
     }
 
-    private class Loaded<T : AutoCloseable>(val directory: String, val version: String, val value: T)
+    private class Loaded<T : AutoCloseable>(val directory: String, val version: String, val generation: Long, val value: T)
 
     private class Detector(val network: MnnNetwork, val thresholds: DetectionThresholds) : AutoCloseable {
         override fun close() = network.close()
@@ -114,12 +114,12 @@ class PaddleOcrEngine @Inject constructor() : ModelOcrEngine {
         load: (InstalledOcrModel) -> T,
     ): T {
         val directory = model.directory.path
-        current?.takeIf { it.directory == directory && it.version == model.version }?.let { return it.value }
+        current?.takeIf { it.directory == directory && it.version == model.version && it.generation == model.generation }?.let { return it.value }
         current?.value?.close()
         store(null)
         val value = load(model)
         Log.i(TAG, "Loaded ${model.id} ${model.version}")
-        store(Loaded(directory, model.version, value))
+        store(Loaded(directory, model.version, model.generation, value))
         return value
     }
 

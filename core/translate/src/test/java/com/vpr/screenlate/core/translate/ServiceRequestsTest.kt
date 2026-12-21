@@ -167,4 +167,26 @@ class ServiceRequestsTest {
         assertThat(withTimeoutOrNull(200) { bing.translate("b", "ja", "ru") }).isEqualTo("Привет")
         assertThat(pages.get()).isEqualTo(1)
     }
+
+    @Test
+    fun `translation response honors declared charset within the byte limit`() = runBlocking<Unit> {
+        routes["/translate_a/single"] = {
+            val answer = """[[["café","coffee",null,null,3]],null,"en"]"""
+            MockResponse.Builder()
+                .addHeader("Content-Type", "application/json; charset=ISO-8859-1")
+                .body(okio.Buffer().write(answer.toByteArray(Charsets.ISO_8859_1)))
+                .build()
+        }
+        assertThat(GoogleTranslator(client).translate("coffee", "en", "fr")).isEqualTo("café")
+    }
+
+    @Test
+    fun `oversized HTTP 200 translation response fails with BAD_ANSWER`() = runBlocking<Unit> {
+        val oversized = "a".repeat(2 * 1024 * 1024)
+        routes["/translate_a/single"] = { json(oversized) }
+        val error = assertThrows(TranslationException::class.java) {
+            runBlocking { GoogleTranslator(client).translate("a", "ja", "ru") }
+        }
+        assertThat(error.error.kind).isEqualTo(TranslationError.Kind.BAD_ANSWER)
+    }
 }

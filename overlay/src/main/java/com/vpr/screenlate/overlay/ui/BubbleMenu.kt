@@ -149,7 +149,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     fun dismiss() {
         val view = window ?: return
         window = null
-        context.unregisterReceiver(screenOff)
+        runCatching { context.unregisterReceiver(screenOff) }
         runCatching { windowManager.removeView(view) }
     }
 

@@ -1,4 +1,5 @@
 import com.vpr.screenlate.buildlogic.ScreenlateSdk
+import com.vpr.screenlate.buildlogic.enableNioDesugaring
 
 // This module links the GPL-3.0 hoshidicts library. Keep GPL code confined here so it can be swapped out.
 plugins {
@@ -29,6 +30,8 @@ android {
         }
     }
 }
+
+enableNioDesugaring()
 
 dependencies {
     implementation(project(":dictionary:api"))

@@ -16,6 +16,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -94,7 +95,7 @@ class YomitanImportViewModel @Inject constructor(
         val profile = loaded.settings.profiles[loaded.profile]
         viewModelScope.launch {
             mutableState.value = try {
-                SettingsImportState.Done(profile.name, importer.apply(profile, loaded.sections))
+                SettingsImportState.Done(profile.name, withContext(NonCancellable) { importer.apply(profile, loaded.sections) })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

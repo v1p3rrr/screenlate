@@ -20,6 +20,8 @@ internal object PcmAudioEncoder {
     private const val STARTUP_MILLIS = 30_000L
     private const val QUIET_AMPLITUDE = 0.02f
 
+    data class EncodeResult(val isQuiet: Boolean, val isDigitalSilence: Boolean)
+
     fun encode(
         input: InputStream,
         frames: Long,
@@ -29,7 +31,7 @@ internal object PcmAudioEncoder {
         normalizeGain: Float? = null,
         speed: Float = PlaybackSpeeds.DEFAULT,
         checkActive: () -> Unit = {},
-    ): Boolean {
+    ): EncodeResult {
         require(frames > 0 && sampleRate > 0)
         require(speed.isFinite() && speed in PlaybackSpeeds.MIN..PlaybackSpeeds.MAX) {
             "Unsupported playback speed: $speed"
@@ -121,7 +123,10 @@ internal object PcmAudioEncoder {
                     PcmEncoder.Drain.FINISHED -> {
                         if (!inputDone || rawSubmitted != frames || submitted == 0L) throw IOException("Audio encoder ended before all input")
                         checkActive()
-                        return maxAmplitude < QUIET_AMPLITUDE
+                        return EncodeResult(
+                            isQuiet = maxAmplitude < QUIET_AMPLITUDE,
+                            isDigitalSilence = maxAmplitude == 0f,
+                        )
                     }
                 }
             }

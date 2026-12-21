@@ -1270,4 +1270,11 @@
     <string name="translation_external_app_title">Külső fordítóalkalmazás</string>
     <string name="translation_external_app_hint">Koppintáskor telepített fordítóalkalmazást nyit meg a felugró ablakbeli fordítás helyett. Az Anki-jegyzetek továbbra is beépített szolgáltatásokat vagy AI-t használnak.</string>
     <string name="translation_external_app_none">Ki</string>
+    <string name="backup_cancel_imports_title">Megszakítja az aktív letöltéseket?</string>
+    <string name="backup_cancel_imports_message">A biztonsági mentés visszaállítása előtt az aktív szótár- vagy felismerőmodell-letöltések megszakadnak.</string>
+    <string name="backup_cancel_imports_confirm">Letöltések megszakítása és visszaállítás</string>
+    <string name="audio_pack_other_busy">Egy másik nyelv hanggyűjteményének letöltése vagy importálása jelenleg folyamatban van.</string>
+    <string name="language_setup_offline_mode">Az offline mód be van kapcsolva. A folytatáshoz kapcsolja ki, vagy törölje a letöltések kijelölését.</string>
+    <string name="language_setup_no_network">Nincs internetkapcsolat. A folytatáshoz csatlakozzon hálózathoz, vagy törölje a letöltések kijelölését.</string>
+    <string name="sentence_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
 </resources>

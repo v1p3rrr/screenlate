@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">پرامپت کپی شد؛ در حال باز کردن برنامه…</string>
     <string name="overlay_ai_app_unavailable">برنامه انتخاب‌شده در دسترس نیست.</string>
     <string name="overlay_ai_share_title">ارسال پرامپت هوش مصنوعی</string>
+    <string name="webview_unavailable_title">WebView در دسترس نیست</string>
+    <string name="webview_unavailable_message">Android System WebView در حال به‌روزرسانی است یا غیرفعال شده است. لحظه‌ای صبر کنید و دوباره امتحان کنید یا آن را در تنظیمات سیستم فعال کنید.</string>
+    <string name="overlay_recording_failed_source_start">شروع ضبط صدای پخش ممکن نشد.</string>
+    <string name="overlay_recording_failed_source_read">ضبط صدای پخش قطع شد.</string>
+    <string name="overlay_recording_failed_source_stop">ضبط صدای پخش به‌درستی متوقف نشد.</string>
+    <string name="overlay_recording_failed_queue_overflow">ضبط جمله متوقف شد زیرا نوشتن صدا به اندازه کافی سریع نبود.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">ضبط جمله به دلیل وقفه در دریافت صدا متوقف شد.</string>
+    <string name="overlay_recording_failed_storage_quota">ضبط جمله متوقف شد: به سقف فضای ذخیره‌سازی رسید.</string>
+    <string name="overlay_recording_failed_storage_io">ضبط جمله متوقف شد: نوشتن صدا در حافظه ممکن نشد.</string>
+    <string name="overlay_recording_failed_playback_stop">هنگام توقف صدای تلفظ، شروع ضبط جمله ممکن نشد.</string>
+    <string name="audio_editor_blocked_capture_warning">صدایی ضبط نشد — ممکن است این برنامه ضبط صدای پخش را مسدود کرده باشد.</string>
+    <string name="overlay_recording_audio_permission_blocked">مجوز ضبط صدا مسدود شده است. آن را در تنظیمات برنامه فعال کنید.</string>
 </resources>

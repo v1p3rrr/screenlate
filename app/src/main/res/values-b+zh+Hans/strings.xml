@@ -1265,4 +1265,11 @@
     <string name="translation_external_app_title">外部翻译应用</string>
     <string name="translation_external_app_hint">点击时打开已安装的翻译应用，而不在弹窗内翻译。Anki 笔记仍使用内置服务或 AI。</string>
     <string name="translation_external_app_none">关闭</string>
+    <string name="backup_cancel_imports_title">取消正在进行的下载？</string>
+    <string name="backup_cancel_imports_message">恢复备份前将取消正在进行的词典或识别模型下载。</string>
+    <string name="backup_cancel_imports_confirm">取消下载并恢复</string>
+    <string name="audio_pack_other_busy">正在下载或导入其他语言的音频合集。</string>
+    <string name="language_setup_offline_mode">已启用离线模式。请关闭离线模式或取消勾选下载项后继续。</string>
+    <string name="language_setup_no_network">无网络连接。请连接网络或取消勾选下载项后继续。</string>
+    <string name="sentence_recording_audio_permission_blocked">录音权限已被阻止。请在应用设置中开启。</string>
 </resources>

@@ -28,6 +28,7 @@ import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.dictionary.api.catalog.ASSET_URL_PREFIX
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ALLOW_ROUTE_FALLBACK
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_ARCHIVE
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_CANCELLED
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.KEY_CONNECTION_LOST
@@ -355,6 +356,7 @@ class DictionaryImports constructor(
         expectedSha256: String? = null,
         expectedSize: Long? = null,
         expectedRevision: String? = null,
+        allowRouteFallback: Boolean = false,
     ) = enqueueDownload(
         workDataOf(
             KEY_SOURCE to SOURCE_URL,
@@ -362,6 +364,7 @@ class DictionaryImports constructor(
             KEY_INDEX_URL to indexUrl,
             KEY_NAME to name,
             KEY_REPLACE_ID to (replaces ?: -1L),
+            KEY_ALLOW_ROUTE_FALLBACK to allowRouteFallback,
             // A dictionary the worker builds from the download looks its entry up.
             KEY_ENTRY_ID to entry?.id,
             KEY_ROUTE to route?.name,
@@ -460,6 +463,16 @@ class DictionaryImports constructor(
         Log.i(LOG_TAG, "Task $id cancelled by the user")
         preferences.edit { it[CANCELLED] = it[CANCELLED].orEmpty() + id.toString() }
         runs.cancel(id)
+    }
+
+    /** Cancels active non-bundled network downloads (e.g. when Forced Offline Mode is enabled). */
+    suspend fun cancelNetworkDownloads() {
+        val works = workManager.getWorkInfosByTagFlow(TAG).first()
+        works.filter { work ->
+            !work.state.isFinished &&
+                work.tagValue(SOURCE_TAG_PREFIX) in DOWNLOAD_SOURCES &&
+                work.constraints.requiredNetworkType != NetworkType.NOT_REQUIRED
+        }.forEach { cancel(it.id) }
     }
 
     /** Cancels [id] and waits for its running step before its language's files are deleted. */
@@ -573,6 +586,9 @@ class DictionaryImports constructor(
         }
         Log.i(LOG_TAG, "All tasks cancelled in ${System.currentTimeMillis() - started} ms")
     }
+
+    /** Waits for the current import's commit and delays further commits while [block] replaces installed files. */
+    suspend fun <T> withImportsPaused(block: suspend () -> T): T = importLock.withLock { block() }
 
     /** Runs a worker's [block], counted for [cancelAll]. */
     internal suspend fun <T> tracked(block: suspend () -> T): T {
@@ -746,6 +762,10 @@ class DictionaryImports constructor(
             KEY_INDEX_URL,
             KEY_NAME,
             KEY_REPLACE_ID,
+            KEY_ALLOW_ROUTE_FALLBACK,
+            KEY_ROUTE,
+            KEY_EXPECTED_SHA256,
+            KEY_EXPECTED_SIZE,
             KEY_EXPECTED_REVISION,
             KEY_ENTRY_ID,
             KEY_ARCHIVE,

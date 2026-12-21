@@ -83,7 +83,14 @@ class MediaProjectionConsentActivity : Activity() {
             if (grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
                 checkPermissionsAndRequest()
             } else {
-                requestId?.let { MediaProjectionHolder.consent.complete(it, null) }
+                val permanentlyDenied = !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+                requestId?.let { id ->
+                    if (permanentlyDenied) {
+                        MediaProjectionHolder.consent.fail(id, CaptureException.AudioPermissionBlocked())
+                    } else {
+                        MediaProjectionHolder.consent.complete(id, null)
+                    }
+                }
                 finish()
             }
         }

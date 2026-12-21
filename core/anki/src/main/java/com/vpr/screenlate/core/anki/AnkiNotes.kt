@@ -93,6 +93,9 @@ sealed interface AnkiStatus {
     /** Anki export was never set up; nothing to warn about. */
     data object NotConfigured : AnkiStatus
 
+    /** AnkiDroid did not answer transiently; retryable, not a broken configuration. */
+    data object NoAnswer : AnkiStatus
+
     data class Broken(val problem: AnkiProblem) : AnkiStatus
 }
 
@@ -171,10 +174,12 @@ class AnkiNotes @Inject constructor(
         }
         val fields = anki.fields(modelId)
         synchronized(fieldCache) { if (fields.isEmpty()) fieldCache.remove(modelId) else fieldCache[modelId] = fields }
-        if (fields.isEmpty()) return AnkiStatus.Broken(AnkiProblem.MODEL_MISSING)
+        if (fields.isEmpty()) {
+            return if (anki.models().isEmpty()) AnkiStatus.NoAnswer else AnkiStatus.Broken(AnkiProblem.MODEL_MISSING)
+        }
         val decks = anki.decks()
-        // An empty list means AnkiDroid did not answer, not that every deck is gone.
-        if (decks.isNotEmpty() && decks.none { it.id == settings.deckId }) return AnkiStatus.Broken(AnkiProblem.DECK_MISSING)
+        if (decks.isEmpty()) return AnkiStatus.NoAnswer
+        if (decks.none { it.id == settings.deckId }) return AnkiStatus.Broken(AnkiProblem.DECK_MISSING)
         if (settings.fields.keys != fields.toSet()) return AnkiStatus.Broken(AnkiProblem.FIELDS_CHANGED)
         return AnkiStatus.Ready
     }
@@ -379,7 +384,21 @@ class AnkiNotes @Inject constructor(
         return runCatching {
             val names = anki.fields(modelId)
             synchronized(fieldCache) { if (names.isEmpty()) fieldCache.remove(modelId) else fieldCache[modelId] = names }
-            if (names.isEmpty() || settings.fields.keys != names.toSet() || anki.decks().none { it.id == deckId }) {
+            if (names.isEmpty()) {
+                return if (anki.models().isEmpty()) {
+                    NotePreparationResult.Stopped(AddResult.Failed("AnkiDroid did not answer"))
+                } else {
+                    NotePreparationResult.Stopped(AddResult.NotConfigured)
+                }
+            }
+            if (settings.fields.keys != names.toSet()) {
+                return NotePreparationResult.Stopped(AddResult.NotConfigured)
+            }
+            val decks = anki.decks()
+            if (decks.isEmpty()) {
+                return NotePreparationResult.Stopped(AddResult.Failed("AnkiDroid did not answer"))
+            }
+            if (decks.none { it.id == deckId }) {
                 return NotePreparationResult.Stopped(AddResult.NotConfigured)
             }
             val existing = if (settings.duplicateCheck && !force) {
@@ -500,8 +519,11 @@ class AnkiNotes @Inject constructor(
             val settings = note.target.settings
             val model = checkNotNull(settings.modelId)
             val deck = checkNotNull(settings.deckId)
-            if (anki.fields(model) != note.names) return AddResult.NotConfigured
+            val fields = anki.fields(model)
+            if (fields.isEmpty() && anki.models().isEmpty()) return AddResult.Failed("AnkiDroid did not answer")
+            if (fields != note.names) return AddResult.NotConfigured
             val decks = anki.decks()
+            if (decks.isEmpty()) return AddResult.Failed("AnkiDroid did not answer")
             if (decks.none { it.id == deck }) return AddResult.NotConfigured
             if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
             withContext(NonCancellable) {

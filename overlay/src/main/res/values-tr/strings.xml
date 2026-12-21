@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">İstem kopyalandı; uygulama açılıyor…</string>
     <string name="overlay_ai_app_unavailable">Seçilen uygulama kullanılamıyor.</string>
     <string name="overlay_ai_share_title">Yapay zeka istemi gönder</string>
+    <string name="webview_unavailable_title">WebView kullanılamıyor</string>
+    <string name="webview_unavailable_message">Android System WebView güncelleniyor veya devre dışı. Bir süre bekleyip tekrar deneyin ya da sistem ayarlarından etkinleştirin.</string>
+    <string name="overlay_recording_failed_source_start">Oynatma sesi yakalama başlatılamadı.</string>
+    <string name="overlay_recording_failed_source_read">Oynatma sesi yakalama kesintiye uğradı.</string>
+    <string name="overlay_recording_failed_source_stop">Oynatma sesi yakalama düzgün durdurulamadı.</string>
+    <string name="overlay_recording_failed_queue_overflow">Ses yeterince hızlı yazılamadığı için cümle kaydı durduruldu.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Ses yakalama boşluğu nedeniyle cümle kaydı durduruldu.</string>
+    <string name="overlay_recording_failed_storage_quota">Cümle kaydı durduruldu: depolama sınırına ulaşıldı.</string>
+    <string name="overlay_recording_failed_storage_io">Cümle kaydı durduruldu: ses depolama alanına yazılamadı.</string>
+    <string name="overlay_recording_failed_playback_stop">Telaffuz sesi durdurulurken cümle kaydı başlatılamadı.</string>
+    <string name="audio_editor_blocked_capture_warning">Ses yakalanmadı — bu uygulama oynatma kaydını engelliyor olabilir.</string>
+    <string name="overlay_recording_audio_permission_blocked">Ses kaydı izni engellendi. Uygulama ayarlarından etkinleştirin.</string>
 </resources>

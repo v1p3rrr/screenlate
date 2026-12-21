@@ -2,6 +2,17 @@ package com.vpr.screenlate.overlay.capture
 
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.geometry.Box
+import com.vpr.screenlate.core.ocr.OcrEngineType
+import com.vpr.screenlate.core.ocr.OcrPage
+import kotlin.coroutines.Continuation
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class AccessibilityTextTest {
@@ -161,4 +172,82 @@ class AccessibilityTextTest {
 
         assertThat(appTextLines(text, " ").map { it.rightToLeft }).containsExactly(true, false, true).inOrder()
     }
+
+    @Test
+    fun `read budget stops after max visited nodes cap`() {
+        val budget = AccessibilityReadBudget(
+            deadlineMs = 10_000L,
+            maxVisitedNodes = 1500,
+            maxTextNodes = 200,
+            isActive = { true },
+            clock = { 0L },
+        )
+        var visited = 0
+        while (budget.canVisitNode()) {
+            visited++
+            if (visited > 2000) break
+        }
+        assertThat(visited).isEqualTo(1500)
+        assertThat(budget.stoppedReason).isEqualTo("max_visited_nodes")
+    }
+
+    @Test
+    fun `read budget stops on max text nodes, timeout, and mid-read cancellation`() {
+        val textCap = AccessibilityReadBudget(deadlineMs = 10_000L, maxTextNodes = 200, clock = { 0L })
+        var textCount = 0
+        while (textCap.canReadTextNode()) textCount++
+        assertThat(textCount).isEqualTo(200)
+        assertThat(textCap.stoppedReason).isEqualTo("max_text_nodes")
+
+        var now = 0L
+        val timed = AccessibilityReadBudget(deadlineMs = 1500L, clock = { now })
+        assertThat(timed.canContinue()).isTrue()
+        now = 1501L
+        assertThat(timed.canContinue()).isFalse()
+        assertThat(timed.stoppedReason).isEqualTo("timeout")
+
+        var active = true
+        val cancelled = AccessibilityReadBudget(deadlineMs = 10_000L, isActive = { active }, clock = { 0L })
+        assertThat(cancelled.canVisitNode()).isTrue()
+        active = false
+        assertThat(cancelled.canVisitNode()).isFalse()
+        assertThat(cancelled.stoppedReason).isEqualTo("cancelled")
+    }
+    @Test
+    fun textNodeCapPreventsTheNextChildFetch() {
+        val budget = AccessibilityReadBudget(deadlineMs = 10L, maxTextNodes = 1, clock = { 0L })
+        assertThat(budget.canVisitNode()).isTrue()
+        assertThat(budget.canReadTextNode()).isTrue()
+        assertThat(budget.canContinue()).isTrue()
+        assertThat(budget.canVisitNode()).isFalse()
+        assertThat(budget.stoppedReason).isEqualTo("max_text_nodes")
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun timeoutDoesNotWaitForAnUninterruptibleReadOrStartAnother() = runTest {
+        val runner = AccessibilityReadRunner(backgroundScope, StandardTestDispatcher(testScheduler), timeoutMs = 20L)
+        lateinit var finish: Continuation<Unit>
+        var cancelled = false
+        val first = async {
+            runner.read { active ->
+                suspendCoroutine { finish = it }
+                cancelled = !active()
+                null
+            }
+        }
+        runCurrent()
+        advanceTimeBy(20)
+        runCurrent()
+        assertThat(first.isCompleted).isTrue()
+        assertThat(first.await()).isNull()
+
+        assertThat(runner.read { error("Previous read still has the worker") }).isNull()
+        finish.resume(Unit)
+        runCurrent()
+        assertThat(cancelled).isTrue()
+        val page = OcrPage(1, 1, emptyList(), OcrEngineType.ACCESSIBILITY)
+        assertThat(runner.read { page }).isSameInstanceAs(page)
+    }
+
 }

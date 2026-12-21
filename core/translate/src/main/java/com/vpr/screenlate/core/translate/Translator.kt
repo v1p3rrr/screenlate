@@ -64,6 +64,13 @@ internal fun Response.successBody(): String {
         code == HTTP_UNAUTHORIZED || code == HTTP_TOO_MANY_REQUESTS -> throw TranslationException(TranslationError.Kind.LIMITED, code)
         !isSuccessful -> throw TranslationException(TranslationError.Kind.HTTP_STATUS, code)
     }
+    if (body.contentLength() > MAX_TRANSLATION_BODY_BYTES) {
+        badAnswer("body too large")
+    }
+    val source = body.source()
+    if (source.request(MAX_TRANSLATION_BODY_BYTES + 1)) {
+        badAnswer("body too large")
+    }
     return body.string()
 }
 
@@ -132,3 +139,4 @@ internal const val BROWSER_USER_AGENT =
 
 private const val HTTP_UNAUTHORIZED = 401
 private const val HTTP_TOO_MANY_REQUESTS = 429
+private const val MAX_TRANSLATION_BODY_BYTES = 512L * 1024

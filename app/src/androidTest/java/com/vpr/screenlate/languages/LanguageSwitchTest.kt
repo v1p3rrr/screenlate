@@ -60,7 +60,13 @@ class LanguageSwitchTest {
         val imports = DictionaryImports(context, storage, preferences)
         val profiles = LanguageProfiles(preferences)
         val bundled = BundledDictionaries(context, preferences)
-        val files = LanguageFiles(repository, bundled, OcrModelStore(isolatedContext), catalog, profiles, imports)
+        val files = LanguageFiles(
+            repository, bundled, OcrModelStore(isolatedContext), catalog, profiles, imports,
+            listOfflineAudio = { emptyList() },
+            removeOfflineAudio = { error("No offline audio collection expected") },
+            hasActiveOfflineAudio = { false },
+            cancelOfflineAudio = {},
+        )
         val switch = LanguageSwitch(profiles, files, repository, bundled, imports, catalog)
         val manager = WorkManager.getInstance(context)
         val entries = catalog.localCatalog().entries

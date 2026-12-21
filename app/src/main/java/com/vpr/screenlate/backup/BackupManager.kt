@@ -21,8 +21,10 @@ import com.vpr.screenlate.core.ocr.model.OcrModelStore
 import com.vpr.screenlate.core.translate.TranslationSettingsRepository
 import com.vpr.screenlate.dictionary.api.FrequencySort
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.dictionary.api.registry.DictionaryStorage
+import com.vpr.screenlate.dictionary.api.registry.StatesUpdate
 import com.vpr.screenlate.dictionary.api.registry.keptTermDictionaries
 import com.vpr.screenlate.overlay.fonts.FontBackup
 import com.vpr.screenlate.overlay.fonts.InstalledFont
@@ -43,6 +45,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 sealed interface BackupState {
@@ -136,8 +140,8 @@ data class RestoreSummary(
  * the screen does not stop it.
  */
 @Singleton
-class BackupManager @Inject constructor(
-    @ApplicationContext private val context: Context,
+class BackupManager internal constructor(
+    private val context: Context,
     private val preferences: DataStore<Preferences>,
     private val dictionaries: DictionaryRepository,
     private val storage: DictionaryStorage,
@@ -149,13 +153,62 @@ class BackupManager @Inject constructor(
     private val catalog: DictionaryCatalog,
     private val aiService: AiService,
     private val aiSecretStore: AiSecretStore,
+    private val cancelActiveImports: suspend () -> Unit,
+    private val restoreWhileImportsPaused: suspend (suspend () -> RestoreSummary) -> RestoreSummary = { it() },
 ) {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        preferences: DataStore<Preferences>,
+        dictionaries: DictionaryRepository,
+        storage: DictionaryStorage,
+        fonts: PopupFonts,
+        appSettings: AppSettingsRepository,
+        eInkSizes: EInkSizes,
+        profiles: LanguageProfiles,
+        models: OcrModelStore,
+        catalog: DictionaryCatalog,
+        aiService: AiService,
+        aiSecretStore: AiSecretStore,
+        imports: DictionaryImports,
+    ) : this(
+        context = context,
+        preferences = preferences,
+        dictionaries = dictionaries,
+        storage = storage,
+        fonts = fonts,
+        appSettings = appSettings,
+        eInkSizes = eInkSizes,
+        profiles = profiles,
+        models = models,
+        catalog = catalog,
+        aiService = aiService,
+        aiSecretStore = aiSecretStore,
+        cancelActiveImports = { imports.cancelAll() },
+        restoreWhileImportsPaused = { block -> imports.withImportsPaused(block) },
+    )
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val mutableState = MutableStateFlow<BackupState>(BackupState.Idle)
     val state: StateFlow<BackupState> = mutableState
+    private val operation = Mutex()
     private var job: Job? = null
 
     private val busy: Boolean get() = job?.isActive == true
+
+    /** Removes abandoned font staging directories between backup operations. */
+    suspend fun cleanupStagedFonts() = runWhenIdle {
+        context.cacheDir.listFiles().orEmpty()
+            .filter { it.isDirectory && it.name.startsWith(FONT_STAGING_PREFIX) }
+            .forEach { it.deleteRecursively() }
+    }
+
+    /** Runs an operation that needs exclusive access to backup state. */
+    suspend fun runWhenIdle(block: suspend () -> Unit) {
+        job?.join()
+        operation.withLock { block() }
+    }
+
+    private fun launchOperation(block: suspend () -> Unit): Job = scope.launch { operation.withLock { block() } }
 
     fun reset() {
         if (!busy) mutableState.value = BackupState.Idle
@@ -201,11 +254,12 @@ class BackupManager @Inject constructor(
      */
     fun create(uri: Uri, sections: Set<BackupSection>, fontIds: Set<String>, dictionaryTitles: Set<String>, languages: Set<String>) {
         if (busy) return
-        job = scope.launch {
+        job = launchOperation {
             mutableState.value = BackupState.Working(restoring = false, progress = null)
             val result = runCatching {
                 val chosen = Language.entries.filterTo(linkedSetOf()) { it.code in languages }
-                val installed = dictionaries.getAll().filter { it.sourceLanguage == null || it.sourceLanguage in languages }
+                val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
+                val installed = dictionaries.getAll().filter { it.sourceLanguage == null || it.sourceLanguage in resourceCodes }
                 val sortIds = chosen.associateWith { dictionaries.sortDictionaryId(it).first() }
                 fun title(id: Long?) = FrequencySort.titleForId(id) ?: installed.firstOrNull { it.id == id }?.title
                 val withFiles = if (BackupSection.DICTIONARY_FILES in sections) {
@@ -224,7 +278,7 @@ class BackupManager @Inject constructor(
                     }
                 }
                 val modelLanguages = modelLanguages()
-                val chosenModels = models.models.value.filter { model -> modelLanguages(model.id).any { it in languages } }
+                val chosenModels = models.models.value.filter { model -> modelLanguages(model.id).any { it in resourceCodes } }
                 val settings = TranslationSettingsRepository.withButton(preferences.data.first()).toMutablePreferences()
                 val profile = profiles.current()
                 val limited = BackupLanguages.limited(profile, chosen)
@@ -236,7 +290,7 @@ class BackupManager @Inject constructor(
                         sections = BackupSection.entries.filter { it in included },
                         languages = profile.turnedOn.filter { it in chosen }.map { it.code },
                         models = chosenModels.map { model ->
-                            BackupModel(model.id, model.version, model.engine, modelLanguages(model.id).filter { it in languages }, model.bytes)
+                            BackupModel(model.id, model.version, model.engine, modelLanguages(model.id).filter { it in resourceCodes }, model.bytes)
                         },
                     ),
                     settings = BackupPreferences.encode(settings, included, chosen),
@@ -259,12 +313,15 @@ class BackupManager @Inject constructor(
                         .filter { it.value.id in withFiles }
                         .associate { it.index to storage.directoryOf(it.value) },
                 )
-                val total = BackupArchive.size(contents)
-                if (total > 0) mutableState.value = BackupState.Working(restoring = false, progress = 0f)
-                val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("No output")
-                output.use {
-                    BackupArchive.write(it, contents) { written ->
-                        if (total > 0) mutableState.value = BackupState.Working(false, written.toFloat() / total)
+                val hold = models.holdModels(chosenModels) ?: error("Recognition models changed while preparing the backup")
+                hold.use {
+                    val total = BackupArchive.size(contents)
+                    if (total > 0) mutableState.value = BackupState.Working(restoring = false, progress = 0f)
+                    val output = context.contentResolver.openOutputStream(uri, "wt") ?: error("No output")
+                    output.use {
+                        BackupArchive.write(it, contents) { written ->
+                            if (total > 0) mutableState.value = BackupState.Working(false, written.toFloat() / total)
+                        }
                     }
                 }
                 BackupState.Created(bytes = size(uri) ?: 0, dictionaries = withFiles.size)
@@ -281,7 +338,7 @@ class BackupManager @Inject constructor(
     fun open(uri: Uri): Boolean {
         if (busy) return false
         mutableState.value = BackupState.Working(restoring = true, progress = null)
-        job = scope.launch {
+        job = launchOperation {
             mutableState.value = runCatching {
                 val head = context.contentResolver.openInputStream(uri)?.use { BackupArchive.readHead(it) } ?: error("No input")
                 val backupFonts = head.fontIndex?.let { index ->
@@ -325,13 +382,24 @@ class BackupManager @Inject constructor(
      * Replaces the chosen [sections] with the backup's, for the shared settings and those of the [languages] (codes);
      * of its fonts and dictionaries, [fontIds] and the files of the dictionaries at [dictionaryIndices] in its list are
      * added or replace the same ones. The languages' recognition models are installed unless the same version is.
+     * When [cancelImports] is true, active dictionary/model imports are cancelled and awaited idle before restoring.
      */
-    fun restore(uri: Uri, sections: Set<BackupSection>, fontIds: Set<String>, dictionaryIndices: Set<Int>, languages: Set<String>) {
+    fun restore(
+        uri: Uri,
+        sections: Set<BackupSection>,
+        fontIds: Set<String>,
+        dictionaryIndices: Set<Int>,
+        languages: Set<String>,
+        cancelImports: Boolean = false,
+        affectsImports: Boolean = false,
+    ) {
         if (busy) return
-        job = scope.launch {
+        job = launchOperation {
             mutableState.value = BackupState.Working(restoring = true, progress = null)
             mutableState.value = runCatching {
-                BackupState.Restored(restoreFrom(uri, sections, fontIds, dictionaryIndices, languages))
+                if (cancelImports) cancelActiveImports()
+                val readBackup: suspend () -> RestoreSummary = { restoreFrom(uri, sections, fontIds, dictionaryIndices, languages) }
+                BackupState.Restored(if (affectsImports) restoreWhileImportsPaused(readBackup) else readBackup())
             }.getOrElse { error ->
                 Log.w(TAG, "Restoring the backup failed", error.redacted())
                 BackupState.Failed(failure(error))
@@ -347,25 +415,40 @@ class BackupManager @Inject constructor(
         languages: Set<String>,
     ): RestoreSummary {
         val total = size(uri)
+        val input = context.contentResolver.openInputStream(uri) ?: error("No input")
+        return input.use { restoreFromStream(it, total, sections, fontIds, dictionaryIndices, languages) }
+    }
+
+    internal suspend fun restoreFromStream(
+        input: InputStream,
+        total: Long?,
+        sections: Set<BackupSection>,
+        fontIds: Set<String>,
+        dictionaryIndices: Set<Int>,
+        languages: Set<String>,
+    ): RestoreSummary {
         val chosen = Language.entries.filterTo(linkedSetOf()) { it.code in languages }
-        val fontDirectory = File(context.cacheDir, "backup-fonts-${UUID.randomUUID()}").apply { mkdirs() }
+        val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
+        val fontDirectory = File(context.cacheDir, "$FONT_STAGING_PREFIX${UUID.randomUUID()}").apply { mkdirs() }
         val staging = mutableMapOf<Int, File>()
+        val completedDictionaries = linkedSetOf<Int>()
         val modelStaging = mutableMapOf<String, File>()
         var wantedModels = emptyMap<String, BackupModel>()
         val restoredFiles = mutableListOf<String>()
         val failed = mutableListOf<String>()
         var fontCount: Int? = null
-        val turnedOnBefore = profiles.current().turnedOn
         try {
-            val input = context.contentResolver.openInputStream(uri) ?: error("No input")
+            val turnedOnBefore = profiles.current().turnedOn
+            // Phase 1: stream fonts, models and dictionaries into staging directories only; no persistent state
+            // (Room, DataStore, Keystore, fonts, models) is touched until the archive finishes reading cleanly.
             var list = BackupDictionaryList(emptyList())
-            val head = Counting(input) { read ->
+            val counted = Counting(input) { read ->
                 if (total != null && total > 0) mutableState.value = BackupState.Working(true, read.toFloat() / total)
-            }.use { counted ->
-                BackupArchive.read(
+            }
+            val head = BackupArchive.read(
                     counted,
                     dictionaryFiles = BackupSection.DICTIONARY_FILES in sections && dictionaryIndices.isNotEmpty(),
-                    models = languages.isNotEmpty(),
+                    models = resourceCodes.isNotEmpty(),
                     reader = object : BackupArchive.Reader {
                         override suspend fun font(name: String, input: InputStream) {
                             if (BackupSection.FONTS !in sections) return
@@ -389,31 +472,22 @@ class BackupManager @Inject constructor(
                         }
 
                         override suspend fun dictionaryDone(index: Int) {
-                            val directory = staging.remove(index) ?: return
-                            // The dictionary list comes before any file, so it is known here.
-                            val dictionary = list.dictionaries.getOrNull(index)
-                            if (dictionary == null) {
-                                directory.deleteRecursively()
-                                return
+                            if (index !in staging) return
+                            if (list.dictionaries.getOrNull(index) == null) {
+                                staging.remove(index)?.deleteRecursively()
+                            } else {
+                                completedDictionaries += index
                             }
-                            runCatching { dictionaries.restore(dictionary.toEntity(directory = ""), directory) }
-                                .onSuccess { restoredFiles += dictionary.title }
-                                .onFailure {
-                                    Log.w(TAG, "Restoring a dictionary failed", it.redacted())
-                                    failed += dictionary.title
-                                    directory.deleteRecursively()
-                                }
                         }
                     },
                     onHead = { head ->
                         list = head.dictionaries
                         wantedModels = head.manifest.models
-                            .filter { model -> model.languages.any { it in languages } && models.model(model.id)?.version != model.version }
+                            .filter { model -> model.languages.any { it in resourceCodes } && models.model(model.id)?.version != model.version }
                             .associateBy { it.id }
-                        restoreSettings(head, sections, chosen)
                     },
-                )
-            }
+            )
+            // Phase 2: commit staged assets, dictionary list and settings in order.
             if (BackupSection.FONTS in sections) fontCount = fonts.restore(fontDirectory, fontIds)
             var modelCount = 0
             for ((id, directory) in modelStaging.entries.toList()) {
@@ -426,23 +500,41 @@ class BackupManager @Inject constructor(
                         failed += id
                     }
             }
+            for (index in completedDictionaries) {
+                val directory = staging.remove(index) ?: continue
+                val dictionary = list.dictionaries.getOrNull(index)
+                if (dictionary == null) {
+                    directory.deleteRecursively()
+                    continue
+                }
+                runCatching { dictionaries.restore(dictionary.toEntity(directory = ""), directory) }
+                    .onSuccess { restoredFiles += dictionary.title }
+                    .onFailure {
+                        Log.w(TAG, "Restoring a dictionary failed", it.redacted())
+                        failed += dictionary.title
+                        directory.deleteRecursively()
+                    }
+            }
             var missing = emptyList<String>()
             var keptOn = emptyList<String>()
             if (BackupSection.DICTIONARY_LIST in sections) {
-                val installed = dictionaries.getAll()
-                val entries = head.dictionaries.dictionaries.filter { it.sourceLanguage == null || it.sourceLanguage in languages }
-                val outcome = BackupDictionaries.applyList(installed, entries)
-                val sortIds = chosen.associateWith { language ->
-                    head.dictionaries.sortDictionary(language)?.let {
-                        FrequencySort.idForTitle(it) ?: BackupDictionaries.match(outcome.updated, it)?.id
+                val entries = head.dictionaries.dictionaries.filter { it.sourceLanguage == null || it.sourceLanguage in resourceCodes }
+                val turnedOnAfter = if (BackupSection.GENERAL in sections) (turnedOnBefore + chosen).distinct() else turnedOnBefore
+                val (listMissing, listKeptOn) = dictionaries.updateStates { installed ->
+                    val outcome = BackupDictionaries.applyList(installed, entries)
+                    val sortIds = chosen.associateWith { language ->
+                        head.dictionaries.sortDictionary(language)?.let {
+                            FrequencySort.idForTitle(it) ?: BackupDictionaries.match(outcome.updated, it)?.id
+                        }
                     }
+                    val kept = keptTermDictionaries(installed, outcome.updated, turnedOnAfter, storage::hasFiles).mapTo(hashSetOf()) { it.id }
+                    val updated = outcome.updated.map { if (it.id in kept) it.copy(enabled = true) else it }
+                    StatesUpdate(updated, sortIds) to (outcome.missing to outcome.updated.filter { it.id in kept }.map { it.title })
                 }
-                val languages = profiles.current().turnedOn
-                val kept = keptTermDictionaries(installed, outcome.updated, languages, storage::hasFiles).mapTo(hashSetOf()) { it.id }
-                dictionaries.applyStates(outcome.updated.map { if (it.id in kept) it.copy(enabled = true) else it }, sortIds)
-                missing = outcome.missing
-                keptOn = outcome.updated.filter { it.id in kept }.map { it.title }
+                missing = listMissing
+                keptOn = listKeptOn
             }
+            restoreSettings(head, sections, chosen)
             return RestoreSummary(
                 settings = sections.filter { it in PREFERENCE_SECTIONS && it in head.manifest.sections },
                 fonts = fontCount,
@@ -511,6 +603,7 @@ class BackupManager @Inject constructor(
 
     companion object {
         private const val TAG = "Backup"
+        private const val FONT_STAGING_PREFIX = "backup-fonts-"
         private const val REPORT_STEP = 1L shl 20
 
         private val PROFILE_KEYS = listOf(LanguageProfiles.TURNED_ON, LanguageProfiles.ACTIVE, LanguageProfiles.STARRED, LanguageProfiles.FLAGS)

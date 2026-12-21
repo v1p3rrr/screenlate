@@ -2,6 +2,9 @@ package com.vpr.screenlate.overlay
 
 import androidx.annotation.MainThread
 import com.vpr.screenlate.core.common.Language
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Global control bridge for sentence audio recording runtime actions.
@@ -12,7 +15,14 @@ object SentenceRecordingControl {
 
     var stopRecordingAction: (() -> Unit)? = null
 
+    private val _audioPermissionBlocked = MutableStateFlow(false)
+    val audioPermissionBlocked: StateFlow<Boolean> = _audioPermissionBlocked.asStateFlow()
+
     val isAvailable: Boolean get() = startRecordingAction != null
+
+    fun setAudioPermissionBlocked(blocked: Boolean) {
+        _audioPermissionBlocked.value = blocked
+    }
 
     @MainThread
     fun startRecording(language: Language): Boolean {

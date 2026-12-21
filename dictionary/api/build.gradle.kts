@@ -1,3 +1,5 @@
+import com.vpr.screenlate.buildlogic.enableNioDesugaring
+
 plugins {
     alias(libs.plugins.screenlate.android.library)
     alias(libs.plugins.screenlate.hilt)
@@ -8,6 +10,8 @@ plugins {
 android {
     namespace = "com.vpr.screenlate.dictionary.api"
 }
+
+enableNioDesugaring()
 
 dependencies {
     api(project(":core:common"))

@@ -39,10 +39,19 @@ class NetworkStatus internal constructor(
     internal companion object {
         private const val TAG = "NetworkStatus"
 
+        internal fun hasValidatedInternet(hasInternet: Boolean, hasValidated: Boolean): Boolean =
+            hasInternet && hasValidated
+
         private fun checkSystemOnline(context: Context): Boolean {
             val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
             val capabilities = manager.activeNetwork?.let(manager::getNetworkCapabilities)
-            if (capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true) return true
+            if (capabilities != null && hasValidatedInternet(
+                    hasInternet = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET),
+                    hasValidated = capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED),
+                )
+            ) {
+                return true
+            }
             Log.i(TAG, "Offline: ${reason(manager, capabilities)}")
             return false
         }
@@ -55,6 +64,8 @@ class NetworkStatus internal constructor(
                 blocked -> "the system blocks this app's traffic"
                 capabilities == null && dataSaver -> "no network for this app, Data Saver is on"
                 capabilities == null -> "no active network for this app"
+                capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) ->
+                    "the active network is not validated"
                 else -> "the active network has no internet access"
             }
         }

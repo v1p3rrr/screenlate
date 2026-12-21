@@ -70,8 +70,8 @@ internal class TextSelectionOverlay(private val context: Context, private val wi
     fun dismiss() {
         val view = window ?: return
         window = null
-        context.unregisterReceiver(screenOff)
-        if (Build.VERSION.SDK_INT >= 33) view.unregisterBack()
+        runCatching { context.unregisterReceiver(screenOff) }
+        if (Build.VERSION.SDK_INT >= 33) runCatching { view.unregisterBack() }
         runCatching { windows.removeView(view) }
         view.onDismiss()
     }
@@ -124,18 +124,14 @@ internal class TextSelectionOverlay(private val context: Context, private val wi
             setPadding(margin, 0, margin, 0)
         }
         private val copy = action(R.string.overlay_copy) {
-            val text = selection?.let { model.extractText(it) }.orEmpty()
-            if (text.isNotEmpty()) {
-                dismiss()
-                onCopy(text)
-            }
+            dispatchSelectionAction(selection?.let { model.extractText(it) }.orEmpty(), ::dismiss, onCopy)
         }.apply {
             setTypeface(typeface, android.graphics.Typeface.BOLD)
             if (ColorUtils.calculateContrast(accent, surface) >= 4.5) setTextColor(accent)
         }
         private val selectAll = action(R.string.overlay_selection_select_all) { select(SelectionRange(0, model.chars.lastIndex)) }
         private val share = action(R.string.overlay_selection_share) {
-            selection?.let { model.extractText(it) }?.takeIf(String::isNotEmpty)?.let(onShare)
+            dispatchSelectionAction(selection?.let { model.extractText(it) }.orEmpty(), ::dismiss, onShare)
         }
         private val close = ImageButton(context, null, android.R.attr.borderlessButtonStyle).apply {
             setImageResource(R.drawable.ic_close_small)
@@ -406,4 +402,10 @@ internal class TextSelectionOverlay(private val context: Context, private val wi
             }
         }
     }
+}
+
+internal fun dispatchSelectionAction(text: String, dismiss: () -> Unit, action: (String) -> Unit) {
+    if (text.isEmpty()) return
+    dismiss()
+    action(text)
 }

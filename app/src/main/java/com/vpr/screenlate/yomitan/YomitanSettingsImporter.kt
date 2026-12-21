@@ -116,10 +116,16 @@ class YomitanSettingsImporter @Inject constructor(
         )
     }
 
-    /** Text size and [language]'s custom CSS; an empty custom CSS in the profile keeps the current one. */
+    /** Text size and [language]'s custom CSS; an empty or oversized custom CSS in the profile keeps the current one. */
     private suspend fun applyAppearance(profile: YomitanSettings.Profile, language: Language): AppearanceOutcome {
         profile.fontSize?.let { appearance.setFontSize(it) }
-        val css = profile.customPopupCss
+        val rawCss = profile.customPopupCss
+        val css = if (rawCss != null && rawCss.encodeToByteArray().size > MAX_CUSTOM_CSS_BYTES) {
+            Log.w(TAG, "Skipping oversized imported custom CSS (${rawCss.length} chars)")
+            null
+        } else {
+            rawCss
+        }
         css?.let { appearance.setCustomCss(language, it) }
         return AppearanceOutcome(
             fontSize = profile.fontSize?.coerceIn(PopupAppearance.MIN_FONT_SIZE, PopupAppearance.MAX_FONT_SIZE),
@@ -228,3 +234,4 @@ class YomitanSettingsImporter @Inject constructor(
 }
 
 private const val TAG = "YomitanImport"
+internal const val MAX_CUSTOM_CSS_BYTES = 256 * 1024

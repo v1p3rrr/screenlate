@@ -376,6 +376,11 @@ private fun ConfirmBar(state: LanguageSetupState, enabled: Boolean, onConfirm: (
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                 )
+                state.blockedByOffline -> Text(
+                    stringResource(if (state.offlineMode) R.string.language_setup_offline_mode else R.string.language_setup_no_network),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 state.downloads.isNotEmpty() -> Hint(stringResource(R.string.language_setup_after_import, size(state.totals.installedBytes)))
             }
         }

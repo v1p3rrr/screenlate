@@ -1265,4 +1265,11 @@
     <string name="translation_external_app_title">外部翻訳アプリ</string>
     <string name="translation_external_app_hint">ポップアップ内で翻訳する代わりに、タップでインストール済みの翻訳アプリを開きます。Anki ノートは引き続き内蔵サービスまたは AI を使用します。</string>
     <string name="translation_external_app_none">オフ</string>
+    <string name="backup_cancel_imports_title">進行中のダウンロードをキャンセルしますか？</string>
+    <string name="backup_cancel_imports_message">バックアップを復元する前に、進行中の辞書または認識モデルのダウンロードがキャンセルされます。</string>
+    <string name="backup_cancel_imports_confirm">キャンセルして復元</string>
+    <string name="audio_pack_other_busy">別の言語の音声コレクションをダウンロードまたはインポートしています。</string>
+    <string name="language_setup_offline_mode">オフラインモードが有効です。続行するにはオフラインモードを無効にするか、ダウンロードの選択を外してください。</string>
+    <string name="language_setup_no_network">インターネットに接続されていません。続行するにはネットワークに接続するか、ダウンロードの選択を外してください。</string>
+    <string name="sentence_recording_audio_permission_blocked">録音の権限がブロックされています。アプリ設定で有効にしてください。</string>
 </resources>

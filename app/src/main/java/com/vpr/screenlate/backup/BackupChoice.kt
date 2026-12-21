@@ -63,13 +63,18 @@ data class BackupChoice(
      */
     fun offersLanguages(listed: List<BackupFile>): Boolean = listed.size > 1 || listed.any { (it.bytes ?: 0) > 0 }
 
+    /** The codes of the [listed] languages that are taken, without fallback dictionary codes. */
+    fun selectedLanguages(listed: List<BackupFile>): Set<String> {
+        val codes = listed.map { it.key }
+        return if (offersLanguages(listed)) languages.chosen(codes) else codes.toSet()
+    }
+
     /**
      * The codes of the [listed] languages that are taken, with the codes of the dictionaries they read where these
      * differ (sh for Croatian and Serbian, cs for Slovak, which falls back to Czech's).
      */
     fun chosenLanguages(listed: List<BackupFile>): Set<String> {
-        val codes = listed.map { it.key }
-        val chosen = if (offersLanguages(listed)) languages.chosen(codes) else codes.toSet()
+        val chosen = selectedLanguages(listed)
         return chosen + chosen.flatMap { Language.of(it)?.lookupDictionaryCodes.orEmpty() }
     }
 

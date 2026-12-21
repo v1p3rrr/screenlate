@@ -574,7 +574,7 @@ class SentenceRecorder internal constructor(
     val isPreviewPlaying: Boolean get() = previewPlayer?.isPlaying == true
     val previewPosition: Long get() = previewPlayer?.currentFrame ?: 0L
 
-    data class ExportOutcome(val isQuiet: Boolean)
+    data class ExportOutcome(val isQuiet: Boolean, val isDigitalSilence: Boolean = false)
 
     suspend fun export(
         edit: AudioEdit,
@@ -623,7 +623,7 @@ class SentenceRecorder internal constructor(
                         outputFrames = splicePlan.outputFrames,
                     )
                 }
-                ExportOutcome(result.isQuiet)
+                ExportOutcome(isQuiet = result.isQuiet, isDigitalSilence = result.isDigitalSilence)
             } catch (cancelled: CancellationException) {
                 outputFile.delete()
                 throw cancelled

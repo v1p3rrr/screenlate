@@ -510,10 +510,34 @@ JNIEXPORT void JNICALL Java_com_vpr_screenlate_dictionary_engine_hoshidicts_Hosh
     jobjectArray pitch_paths, jobjectArray kanji_paths) {
   try {
     DictionaryQuery query;
-    for (const auto& path : to_strings(env, term_paths)) query.add_term_dict(path);
-    for (const auto& path : to_strings(env, frequency_paths)) query.add_freq_dict(path);
-    for (const auto& path : to_strings(env, pitch_paths)) query.add_pitch_dict(path);
-    for (const auto& path : to_strings(env, kanji_paths)) query.add_kanji_dict(path);
+    for (const auto& path : to_strings(env, term_paths)) {
+      try {
+        query.add_term_dict(path);
+      } catch (const std::exception&) {
+        __android_log_write(ANDROID_LOG_WARN, "HoshidictsNative", "Skipping a term dictionary");
+      }
+    }
+    for (const auto& path : to_strings(env, frequency_paths)) {
+      try {
+        query.add_freq_dict(path);
+      } catch (const std::exception&) {
+        __android_log_write(ANDROID_LOG_WARN, "HoshidictsNative", "Skipping a frequency dictionary");
+      }
+    }
+    for (const auto& path : to_strings(env, pitch_paths)) {
+      try {
+        query.add_pitch_dict(path);
+      } catch (const std::exception&) {
+        __android_log_write(ANDROID_LOG_WARN, "HoshidictsNative", "Skipping a pitch dictionary");
+      }
+    }
+    for (const auto& path : to_strings(env, kanji_paths)) {
+      try {
+        query.add_kanji_dict(path);
+      } catch (const std::exception&) {
+        __android_log_write(ANDROID_LOG_WARN, "HoshidictsNative", "Skipping a kanji dictionary");
+      }
+    }
     std::vector<std::unique_ptr<screenlate_language::FormOfTable>> tables;
     std::vector<std::unique_ptr<screenlate_language::HeadwordList>> headword_lists;
     for (const auto& path : to_strings(env, term_paths)) {

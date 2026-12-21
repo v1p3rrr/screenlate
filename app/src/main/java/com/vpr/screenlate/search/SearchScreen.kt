@@ -1,6 +1,7 @@
 package com.vpr.screenlate.search
 
 import android.content.Intent
+import android.view.View
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,8 +14,11 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -31,6 +35,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -39,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -132,6 +138,9 @@ fun SearchScreen(
 
     fun currentPage(): DisplayedSearch? = holder.displayed?.takeIf(::isCurrent)
 
+    var webViewAvailable by remember { mutableStateOf(true) }
+    var rendererEpoch by remember { mutableIntStateOf(0) }
+
     val page = remember {
         LookupPage(
             context,
@@ -152,10 +161,16 @@ fun SearchScreen(
                 }
 
                 override fun onOpenUrl(url: String) {
-                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                    guardSearchCallback(currentPage() != null) {
+                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) }
+                    }
                 }
 
-                override fun onCopy(text: String, html: String?) = PageState.copy(context, text, html)
+                override fun onCopy(text: String, html: String?) {
+                    guardSearchCallback(currentPage() != null) {
+                        PageState.copy(context, text, html)
+                    }
+                }
 
                 override fun onKanji(character: String) {
                     val shown = currentPage() ?: return
@@ -172,11 +187,25 @@ fun SearchScreen(
                 override fun media(dictionary: String, path: String): ByteArray? =
                     runBlocking { viewModel.dictionaryLookup.media(dictionary, path, viewModel.language.value) }
 
-                override fun onToggleDictionary(dictionary: String, collapsed: Boolean) =
-                    viewModel.setDictionaryCollapsed(dictionary, collapsed)
+                override fun onToggleDictionary(dictionary: String, collapsed: Boolean) {
+                    guardSearchCallback(currentPage() != null) {
+                        viewModel.setDictionaryCollapsed(dictionary, collapsed)
+                    }
+                }
+
+                override fun onRendererReset(available: Boolean) {
+                    holder.displayed = null
+                    holder.notes.onClosed()
+                    webViewAvailable = available
+                    if (available) rendererEpoch++
+                }
             },
             embedded = true,
-        ).also { holder.page = it }
+            isOffline = viewModel.isOffline,
+        ).also {
+            holder.page = it
+            webViewAvailable = it.webViewAvailable
+        }
     }
     remember {
         PopupNotes(
@@ -220,10 +249,13 @@ fun SearchScreen(
         page.setStyles(Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), viewModel.styles(language)))
     }
     LaunchedEffect(Unit) { viewModel.appearance.collect { page.setAppearance(it) } }
-    LaunchedEffect(language, results, query.trim()) {
+    LaunchedEffect(language, results, query.trim(), rendererEpoch) {
         if (holder.displayed?.results?.language?.let { it != language } == true) {
             holder.displayed = null
             holder.notes.onClosed()
+        }
+        if (query.isNotBlank() && !webViewAvailable) {
+            webViewAvailable = page.prepare()
         }
         val current = results ?: return@LaunchedEffect
         val next = DisplayedSearch(current, (++holder.nextSourceId).toString())
@@ -233,8 +265,13 @@ fun SearchScreen(
         holder.notes.refreshActions()
         if (!isCurrent(next)) return@LaunchedEffect
         holder.displayed = next
-        page.render(rendered)
-        holder.notes.onResultsShown(current.results)
+        if (page.prepare()) {
+            webViewAvailable = true
+            page.render(rendered)
+            holder.notes.onResultsShown(current.results)
+        } else {
+            webViewAvailable = false
+        }
     }
     // A theme change restyles the page and keeps the view shown, e.g. a kanji opened from the results.
     var styledTheme by remember { mutableStateOf(theme) }
@@ -291,14 +328,27 @@ fun SearchScreen(
                 ) { Text(stringResource(OverlayR.string.installation_open), textAlign = TextAlign.Center) }
             }
             Box(modifier = Modifier.fillMaxSize()) {
-                // The page stays alive while hidden so the next search renders without a reload.
-                AndroidView(
-                    factory = { page.container },
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(if (query.isNotBlank() && holder.displayed?.results?.language == language) 1f else 0f),
-                )
-                if (query.isBlank()) EmptySearch()
+                if (!webViewAvailable) {
+                    WebViewUnavailable(
+                        onRetry = {
+                            if (page.prepare()) {
+                                webViewAvailable = true
+                                rendererEpoch++
+                            }
+                        },
+                    )
+                } else {
+                    val showPage = shouldShowSearchPage(query, holder.displayed?.results?.language, language, webViewAvailable)
+                    // The page stays alive while hidden so the next search renders without a reload.
+                    AndroidView(
+                        factory = { page.container },
+                        update = { it.visibility = if (showPage) View.VISIBLE else View.GONE },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(if (showPage) 1f else 0f),
+                    )
+                    if (query.isBlank()) EmptySearch()
+                }
             }
         }
     }
@@ -341,12 +391,40 @@ private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesS
     }
 }
 
+@Composable
+private fun WebViewUnavailable(onRetry: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+    ) {
+        Text(
+            stringResource(OverlayR.string.webview_unavailable_title),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(OverlayR.string.webview_unavailable_message),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Button(onClick = onRetry) {
+            Text(stringResource(OverlayR.string.audio_editor_retry))
+        }
+    }
+}
+
 /** Shown instead of an empty page before anything is typed. */
 @Composable
 private fun EmptySearch() {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .pointerInput(Unit) {}
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -396,4 +474,15 @@ private suspend fun state(context: android.content.Context, theme: PageTheme, re
 internal class DisplayedSearch(val results: SearchResults, val sourceId: String) {
     fun matches(current: SearchResults?, language: Language, query: String): Boolean =
         results === current && results.language == language && results.text == query.trim()
+}
+
+internal fun shouldShowSearchPage(
+    query: String,
+    displayedLanguage: Language?,
+    activeLanguage: Language,
+    webViewAvailable: Boolean,
+): Boolean = webViewAvailable && query.isNotBlank() && displayedLanguage == activeLanguage
+
+internal inline fun guardSearchCallback(hasCurrentPage: Boolean, action: () -> Unit) {
+    if (hasCurrentPage) action()
 }

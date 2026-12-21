@@ -82,6 +82,7 @@ fun CameraScreen(
     val resources = LocalResources.current
     val snackbar = remember { SnackbarHostState() }
     var confirmingClose by remember { mutableStateOf(false) }
+    var confirmingNewPhoto by remember { mutableStateOf(false) }
     var flashAvailable by remember { mutableStateOf(false) }
     var languageMenu by remember { mutableStateOf(false) }
     var toolbarMenu by remember { mutableStateOf(false) }
@@ -92,7 +93,7 @@ fun CameraScreen(
     }
     val importImage = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     // Read here, not inside SideEffect: reads there do not recompose the page when a menu opens.
-    val obscured = confirmingClose || state.askingImport || languageMenu || toolbarMenu || warning || blocked != null
+    val obscured = confirmingClose || confirmingNewPhoto || state.askingImport || languageMenu || toolbarMenu || warning || blocked != null
     SideEffect { viewModel.setObscured(obscured) }
     DisposableEffect(viewModel) { onDispose { viewModel.setObscured(false) } }
     // The page is the bubble's source from the start of its entry, frames before it resumes, so that a pull-out
@@ -135,9 +136,28 @@ fun CameraScreen(
     BackHandler(state.takingNew && state.photo != null) { viewModel.backToPhoto() }
     if (confirmingClose) {
         UnsavedPhotoDialog(
-            onSave = { viewModel.closePhoto(save = true) },
-            onDelete = { viewModel.closePhoto() },
+            onSave = {
+                confirmingClose = false
+                viewModel.closePhoto(save = true)
+            },
+            onDelete = {
+                confirmingClose = false
+                viewModel.closePhoto()
+            },
             onDismiss = { confirmingClose = false },
+        )
+    }
+    if (confirmingNewPhoto) {
+        UnsavedPhotoDialog(
+            onSave = {
+                confirmingNewPhoto = false
+                viewModel.newPhoto(saveCurrent = true)
+            },
+            onDelete = {
+                confirmingNewPhoto = false
+                viewModel.closePhoto()
+            },
+            onDismiss = { confirmingNewPhoto = false },
         )
     }
     if (state.askingImport) {
@@ -180,7 +200,9 @@ fun CameraScreen(
         if (state.live) {
             if (flashAvailable) add(CameraAction(flash.icon, stringResource(flash.label), !state.busy) { viewModel.session.flash.value = flash.next })
         } else if (photo != null) {
-            add(CameraAction(R.drawable.ic_photo_camera, stringResource(R.string.camera_new_photo), !state.busy, run = viewModel::newPhoto))
+            add(CameraAction(R.drawable.ic_photo_camera, stringResource(R.string.camera_new_photo), !state.busy) {
+                if (closingAsks(photo)) confirmingNewPhoto = true else viewModel.newPhoto()
+            })
             add(CameraAction(R.drawable.ic_rotate_right, stringResource(R.string.camera_rotate), !state.busy, inMenu = true,
                 run = viewModel::rotatePhoto))
             // A photo read whole once more, by tiles; not while it is being recognized.

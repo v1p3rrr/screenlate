@@ -17,7 +17,7 @@ internal class AnkiStatusCache(
         entry?.takeIf { it.language == language && clock() - it.at < ttlMs }?.let { return it.status }
         val request = ++revision
         return read(language).also { status ->
-            if (revision == request) entry = Entry(language, status, clock())
+            if (revision == request && status != AnkiStatus.NoAnswer) entry = Entry(language, status, clock())
         }
     }
 

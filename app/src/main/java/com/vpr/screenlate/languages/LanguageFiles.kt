@@ -1,5 +1,8 @@
 package com.vpr.screenlate.languages
 
+import com.vpr.screenlate.audio.OfflineAudioWork
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.languageName
 import com.vpr.screenlate.core.common.log.Log
@@ -87,6 +90,7 @@ data class LanguageLeftovers(
     val dictionaries: List<DictionaryEntity>,
     val models: List<LeftoverModel>,
     val sizes: Map<Long, Long>,
+    val offlineAudio: List<OfflineAudioCollection> = emptyList(),
 ) {
     /** The languages that can be turned on with these files: Croatian and Serbian for "sh", none for an unsupported code. */
     val languages: List<Language> get() = Language.of(code)?.let(::listOf) ?: Language.withDictionaries(code)
@@ -94,7 +98,9 @@ data class LanguageLeftovers(
     /** Null until every dictionary's size is known. */
     val bytes: Long?
         get() = dictionaries.map { sizes[it.id] }.takeIf { it.all { size -> size != null } }
-            ?.sumOf { it!! }?.plus(models.sumOf { it.bytes })
+            ?.sumOf { it!! }
+            ?.plus(models.sumOf { it.bytes })
+            ?.plus(offlineAudio.sumOf { it.bytes })
 }
 
 /**
@@ -137,14 +143,45 @@ internal fun leftoverCards(
  * Dictionaries without a language serve every language and never count.
  */
 @Singleton
-class LanguageFiles @Inject constructor(
+class LanguageFiles internal constructor(
     private val repository: DictionaryRepository,
     private val bundled: BundledDictionaries,
     private val store: OcrModelStore,
     private val catalog: DictionaryCatalog,
     private val profiles: LanguageProfiles,
-    private val imports: DictionaryImports,
+    private val imports: DictionaryImports?,
+    private val listOfflineAudio: suspend () -> List<OfflineAudioCollection>,
+    private val removeOfflineAudio: suspend (String) -> Unit,
+    private val hasActiveOfflineAudio: suspend (Language) -> Boolean,
+    private val cancelOfflineAudio: suspend (Language) -> Unit,
+    private val listImportTasks: suspend () -> List<ImportTask> = { imports?.tasks?.first().orEmpty() },
+    private val localCatalog: () -> Catalog = { catalog.localCatalog() },
 ) {
+    @Inject
+    constructor(
+        repository: DictionaryRepository,
+        bundled: BundledDictionaries,
+        store: OcrModelStore,
+        catalog: DictionaryCatalog,
+        profiles: LanguageProfiles,
+        imports: DictionaryImports,
+        offlineAudio: OfflineAudioCollections,
+        offlineAudioWork: OfflineAudioWork,
+    ) : this(
+        repository = repository,
+        bundled = bundled,
+        store = store,
+        catalog = catalog,
+        profiles = profiles,
+        imports = imports,
+        listOfflineAudio = {
+            offlineAudio.refresh()
+            offlineAudio.installed.value.map { it.collection }
+        },
+        removeOfflineAudio = offlineAudio::remove,
+        hasActiveOfflineAudio = offlineAudioWork::hasActiveForLanguage,
+        cancelOfflineAudio = offlineAudioWork::cancelForLanguage,
+    )
     /** The dictionaries [language] reads, also those another entry of its dictionaries shares. */
     suspend fun dictionaries(language: Language): List<DictionaryEntity> =
         repository.getAll().filter { it.sourceLanguage == language.dictionaryCode }
@@ -156,7 +193,7 @@ class LanguageFiles @Inject constructor(
     private suspend fun models(codes: Set<String>): List<InstalledOcrModel> {
         if (store.models.value.isEmpty()) return emptyList()
         val others = profiles.state.first().turnedOn.map { it.code } - codes
-        val entries = withContext(Dispatchers.IO) { catalog.localCatalog() }.entries
+        val entries = withContext(Dispatchers.IO) { localCatalog() }.entries
         val ids = codes.flatMapTo(hashSetOf()) { modelsOnlyFor(it, others, entries) }
         return store.models.value.filter { it.id in ids }
     }
@@ -167,6 +204,9 @@ class LanguageFiles @Inject constructor(
         return fileCodes(language.code, kept) to kept
     }
 
+    private suspend fun offlineAudioPacks(codes: Set<String>): List<OfflineAudioCollection> =
+        listOfflineAudio().filter { it.language.code in codes }
+
     /**
      * The languages not in [turnedOn] that still have files, ordered by name: supported ones first, then codes this
      * version does not support.
@@ -175,14 +215,23 @@ class LanguageFiles @Inject constructor(
         val dictionaries = repository.getAll().filter { dictionary ->
             dictionary.sourceLanguage != null && turnedOn.none { dictionary.isReadBy(it) }
         }
-        val entries = withContext(Dispatchers.IO) { catalog.localCatalog() }.entries
+        val entries = withContext(Dispatchers.IO) { localCatalog() }.entries
         val sizes = repository.sizes(dictionaries)
         val locale = Locale.getDefault()
         val collator = Collator.getInstance(locale)
         val models = withContext(Dispatchers.IO) { leftoverCards(turnedOn, entries, store.models.value, locale) }
-        val codes = (dictionaries.mapNotNull { it.sourceLanguage } + models.keys).distinct()
+        val audioByCode = listOfflineAudio()
+            .filter { it.language !in turnedOn }
+            .groupBy { leftoverCode(it.language.code, turnedOn) }
+        val codes = (dictionaries.mapNotNull { it.sourceLanguage } + models.keys + audioByCode.keys).distinct()
         return codes.map { code ->
-            LanguageLeftovers(code, dictionaries.filter { it.sourceLanguage == code }, models[code].orEmpty(), sizes)
+            LanguageLeftovers(
+                code = code,
+                dictionaries = dictionaries.filter { it.sourceLanguage == code },
+                models = models[code].orEmpty(),
+                sizes = sizes,
+                offlineAudio = audioByCode[code].orEmpty(),
+            )
         }.sortedWith(
             compareBy<LanguageLeftovers> { it.languages.isEmpty() }
                 .thenBy(collator) { languageName(it.code, locale) },
@@ -193,14 +242,17 @@ class LanguageFiles @Inject constructor(
     suspend fun isEmpty(language: Language): Boolean {
         val (codes, kept) = codesOf(language)
         val installed = dictionaries(codes, kept)
-        if (installed.isNotEmpty() || models(codes).isNotEmpty()) return false
-        return downloadsOf(codes, imports.tasks.first(), withContext(Dispatchers.IO) { catalog.localCatalog() }, installed, bundled.language).isEmpty()
+        if (installed.isNotEmpty() || models(codes).isNotEmpty() || offlineAudioPacks(codes).isNotEmpty()) return false
+        if (codes.mapNotNull(Language::of).any { hasActiveOfflineAudio(it) }) return false
+        return downloadsOf(codes, listImportTasks(), withContext(Dispatchers.IO) { localCatalog() }, installed, bundled.language).isEmpty()
     }
 
     /** The bytes the language's files take on disk. */
     suspend fun size(language: Language): Long {
         val (codes, kept) = codesOf(language)
-        return repository.sizes(dictionaries(codes, kept)).values.sum() + withContext(Dispatchers.IO) { models(codes).sumOf { it.bytes } }
+        return repository.sizes(dictionaries(codes, kept)).values.sum() +
+            withContext(Dispatchers.IO) { models(codes).sumOf { it.bytes } } +
+            offlineAudioPacks(codes).sumOf { it.bytes }
     }
 
     /** Deletes [language]'s files as the leftover cards' delete does. */
@@ -222,12 +274,12 @@ class LanguageFiles @Inject constructor(
      */
     private suspend fun delete(codes: Set<String>, kept: Collection<Language>) {
         val installed = dictionaries(codes, kept)
-        val catalog = withContext(Dispatchers.IO) { catalog.localCatalog() }
-        val tasks = imports.tasks.first()
+        val catalog = withContext(Dispatchers.IO) { localCatalog() }
+        val tasks = listImportTasks()
         val downloads = downloadsOf(codes, tasks, catalog, installed, bundled.language)
-        downloads.forEach { imports.cancelAndAwait(it.id) }
+        downloads.forEach { imports?.cancelAndAwait(it.id) }
         // Stopped downloads keep what they got for a resume.
-        tasks.filter { it.resumable && it.language in codes }.forEach { imports.dismiss(it.id) }
+        tasks.filter { it.resumable && it.language in codes }.forEach { imports?.dismiss(it.id) }
         // An import may have registered a dictionary just before cancellation; include it in the deletion.
         val dictionaries = dictionaries(codes, kept)
         dictionaries.forEach { dictionary ->
@@ -236,10 +288,13 @@ class LanguageFiles @Inject constructor(
         }
         val models = models(codes)
         store.delete(models.map { it.id })
+        codes.mapNotNull(Language::of).forEach { cancelOfflineAudio(it) }
+        val audioPacks = offlineAudioPacks(codes)
+        audioPacks.forEach { removeOfflineAudio(it.id) }
         Log.i(
             TAG,
             "Deleted the files of ${codes.joinToString()}: ${dictionaries.size} dictionaries, ${models.size} models, " +
-                "${downloads.size} downloads cancelled",
+                "${audioPacks.size} audio collections, ${downloads.size} downloads cancelled",
         )
     }
 

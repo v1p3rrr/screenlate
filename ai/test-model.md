@@ -917,6 +917,13 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 
 ## Run log
 
+### 2026-12-21, six-batch resilience regression
+
+- `assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease` passed. The JVM reports for app, overlay, core, and dictionary modules recorded 2,827 passes and 4 skips. Structural resource verification passed across all 27 locales.
+- `npm --prefix scripts/page-tests ci` and `npm --prefix scripts/page-tests test` passed. All 330 page tests passed.
+- API 30 emulator instrumentation passed `MnnNetworkCorruptModelTest` and `LookupPageTest.failedRendererRecoveryReportsUnavailableAndCanBeRetried` plus all 19 `CropEditorTest` cases.
+- JVM regressions cover truncated backup archives, backup staging cleanup, model generation holds, rejected TTS initialization, download validators and offline mode, and installer session recovery.
+
 ### 2026-12-21, live AI smoke test with LM Studio
 
 - Built and installed `com.vpr.screenlate.debug` version `1.2.0-94099ab40` on `Screenlate_API30_x86` with WebView 83. Host `GET /v1/models` listed `google/gemma-3n-e4b`. Screenlate's keyless LM Studio preset passed `POST /v1/chat/completions` at 394 ms, and the keyless Custom (Anthropic-compatible) profile passed `POST /v1/messages` at 653 ms. Both profiles were saved, with LM Studio selected as default.

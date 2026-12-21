@@ -1305,4 +1305,11 @@
     <string name="translation_external_app_title">Внешнее приложение-переводчик</string>
     <string name="translation_external_app_hint">Открывать установленный переводчик по нажатию вместо перевода в окне. Заметки Anki по-прежнему используют встроенные сервисы или ИИ.</string>
     <string name="translation_external_app_none">Выкл</string>
+    <string name="backup_cancel_imports_title">Отменить активные загрузки?</string>
+    <string name="backup_cancel_imports_message">Активные загрузки словарей и моделей распознавания будут отменены перед восстановлением резервной копии.</string>
+    <string name="backup_cancel_imports_confirm">Отменить и восстановить</string>
+    <string name="audio_pack_other_busy">Сейчас скачивается или импортируется аудиоколлекция для другого языка.</string>
+    <string name="language_setup_offline_mode">Включён автономный режим. Отключите его или снимите отметки загрузок, чтобы продолжить.</string>
+    <string name="language_setup_no_network">Нет подключения к интернету. Подключитесь к сети или снимите отметки загрузок, чтобы продолжить.</string>
+    <string name="sentence_recording_audio_permission_blocked">Разрешение на запись звука заблокировано. Включите его в настройках приложения.</string>
 </resources>

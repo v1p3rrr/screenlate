@@ -286,15 +286,16 @@ class DictionariesViewModel @Inject constructor(
             profiles.state.map { it.turnedOn }.distinctUntilChanged(),
             store.models,
             repository.integrityChanges,
-        ) { dictionaries, turnedOn, models, _ ->
-            Triple(dictionaries, turnedOn, models)
+            shownLanguage.language,
+        ) { dictionaries, turnedOn, models, _, shown ->
+            FileCheckInputs(dictionaries, turnedOn, models, shown)
         }
-            .map { (dictionaries, turnedOn, models) ->
+            .map { (dictionaries, turnedOn, models, shown) ->
                 val missing = withoutFilesList()
                 val missingIds = missing.mapTo(hashSetOf()) { it.id }
                 val bundledRepairable = missing.filter { dictionaryRepair.isRepairableFromBundle(it) }.mapTo(hashSetOf()) { it.id }
                 FileChecks(
-                    remoteCss(),
+                    remoteCss(shown),
                     missingIds,
                     bundledRepairable,
                     sizes(ofOtherLanguages(dictionaries, turnedOn)),
@@ -348,9 +349,9 @@ class DictionariesViewModel @Inject constructor(
         .onEach { cache.last = it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), cache.last ?: DictionariesState())
 
-    /** Only the loaded dictionaries have styles; a switched on or imported one changes the registry and is checked then. */
-    private suspend fun remoteCss(): Map<String, List<String>> = try {
-        Language.entries.flatMap { lookup.styles(it) }
+    /** Only the currently shown language's loaded dictionaries are checked, avoiding engine reloads across all languages. */
+    private suspend fun remoteCss(language: Language): Map<String, List<String>> = try {
+        lookup.styles(language)
             .associate { style -> style.dictionary to CssCheck.remoteFiles(style.css).map { it.detail }.distinct() }
             .filterValues { it.isNotEmpty() }
     } catch (e: CancellationException) {
@@ -571,6 +572,7 @@ class DictionariesViewModel @Inject constructor(
                     indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
                     replaces = dictionary.id,
                     entry = entry,
+                    allowRouteFallback = true,
                 )
                 removeFromIntegrityCard(setOf(dictionary.id))
             }
@@ -592,6 +594,7 @@ class DictionariesViewModel @Inject constructor(
                     indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
                     replaces = item.dictionary.id,
                     entry = entry,
+                    allowRouteFallback = true,
                 )
             }
             removeFromIntegrityCard(autoRepairable.mapTo(hashSetOf()) { it.dictionary.id })
@@ -663,6 +666,14 @@ private data class ImportEnvironment(
     val online: Boolean,
     val offlineMode: Boolean,
     val downloadSource: DownloadSourcePreference,
+)
+
+/** Inputs that trigger [FileChecks] recalculation. */
+private data class FileCheckInputs(
+    val dictionaries: List<DictionaryEntity>,
+    val turnedOn: List<Language>,
+    val models: List<com.vpr.screenlate.core.ocr.model.InstalledOcrModel>,
+    val shown: Language,
 )
 
 /** Results of the checks that read files, which the list does not wait for. */

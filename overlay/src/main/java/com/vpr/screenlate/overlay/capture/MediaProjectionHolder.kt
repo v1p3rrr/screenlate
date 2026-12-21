@@ -13,6 +13,7 @@ import androidx.annotation.MainThread
 import com.vpr.screenlate.core.common.log.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -110,5 +111,18 @@ internal object MediaProjectionHolder {
             MediaProjectionService.stop(context)
             consent.cancel()
         }
+    }
+
+    /** Stops and clears the cached projection only if it still matches [failed]. */
+    suspend fun invalidateIfMatches(context: Context, failed: MediaProjection) {
+        withContext(Dispatchers.Main.immediate + NonCancellable) {
+            if (projection === failed) {
+                stop(context)
+            }
+        }
+    }
+
+    internal fun setProjectionForTest(session: MediaProjection?) {
+        projection = session
     }
 }

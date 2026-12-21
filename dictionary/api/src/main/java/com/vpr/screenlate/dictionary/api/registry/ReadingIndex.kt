@@ -48,7 +48,7 @@ class ReadingIndex private constructor(private val buffer: ByteBuffer) {
     private fun wordsAt(index: Int): List<String> {
         val start = words + buffer.getInt((offsets + index * Int.SIZE_BYTES).toInt())
         val end = words + buffer.getInt((offsets + (index + 1) * Int.SIZE_BYTES).toInt())
-        if (start > end || end > buffer.limit()) throw IOException("Bad reading index")
+        if (start < words || start > end || end > buffer.limit()) throw IOException("Bad reading index")
         val bytes = ByteArray((end - start).toInt())
         buffer.duplicate().apply { position(start.toInt()) }.get(bytes)
         return bytes.decodeToString().split(SEPARATOR)

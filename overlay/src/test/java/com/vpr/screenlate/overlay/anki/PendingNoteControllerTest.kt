@@ -7,6 +7,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
@@ -205,6 +207,30 @@ class PendingNoteControllerTest {
         runCurrent()
         nextDone.complete(Unit)
         runCurrent()
+        assertThat(pending.isActive).isFalse()
+    }
+
+    @Test
+    fun `abandoned prepared note choice times out and retires cleanly`() = runTest {
+        val pending = PendingNoteController(this, choiceTimeoutMs = 1_000L)
+        var retired = false
+        var reachedAfterChoice = false
+
+        val started = pending.prepare("req-timeout", onRetired = { retired = true }) {
+            attachments()
+            reachedAfterChoice = true
+        }
+
+        assertThat(started).isTrue()
+        runCurrent()
+        assertThat(pending.isActive).isTrue()
+        assertThat(retired).isFalse()
+
+        advanceTimeBy(1_001L)
+        advanceUntilIdle()
+
+        assertThat(reachedAfterChoice).isFalse()
+        assertThat(retired).isTrue()
         assertThat(pending.isActive).isFalse()
     }
 }

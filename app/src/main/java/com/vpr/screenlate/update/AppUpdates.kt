@@ -1,13 +1,21 @@
 package com.vpr.screenlate.update
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import com.vpr.screenlate.BuildConfig
+import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
@@ -25,6 +33,8 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -69,23 +79,76 @@ sealed interface UpdateState {
  * app installed the current version itself, Android 12+); otherwise it shows its own prompt.
  */
 @Singleton
-class AppUpdates @Inject constructor(
-    @ApplicationContext private val context: Context,
+class AppUpdates internal constructor(
+    private val context: Context,
     private val client: OkHttpClient,
     private val settings: UpdateSettingsRepository,
     private val appSettings: AppSettingsRepository,
+    private val installedCodeProvider: () -> Long,
+    private val isCommitted: (PendingUpdate) -> Boolean,
+    private val notifyConfirmation: (Release, Intent) -> Unit,
+    private val startConfirmActivity: (Intent) -> Unit,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val abandonSession: (Int) -> Unit = {},
+    private val cancelConfirmation: () -> Unit = {},
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        client: OkHttpClient,
+        settings: UpdateSettingsRepository,
+        appSettings: AppSettingsRepository,
+    ) : this(
+        context = context,
+        client = client,
+        settings = settings,
+        appSettings = appSettings,
+        installedCodeProvider = {
+            PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
+        },
+        isCommitted = { pending ->
+            isSessionSealed(context.packageManager.packageInstaller, pending.sessionId)
+        },
+        notifyConfirmation = { release, prompt -> postConfirmNotification(context, release, prompt) },
+        startConfirmActivity = { prompt ->
+            runCatching { context.startActivity(prompt) }.onFailure { Log.w(TAG, "Cannot open the install prompt", it.redacted()) }
+        },
+        abandonSession = { id -> context.packageManager.packageInstaller.abandonSession(id) },
+        cancelConfirmation = { NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) },
+    )
+
     private var job: Job? = null
     private var checkJob: Deferred<UpdateState>? = null
+    private val sessionLock = Mutex()
     private val mutableState = MutableStateFlow<UpdateState>(UpdateState.Idle)
     val state: StateFlow<UpdateState> = mutableState
+
+    private val recovery = scope.launch {
+        runCatching { sessionLock.withLock { restorePendingUpdate() } }
+            .onFailure { Log.w(TAG, "Cannot recover the update session", it.redacted()) }
+    }
+
+    /** Restores an in-flight install session after process death, or clears stale/completed metadata. */
+    private suspend fun restorePendingUpdate() {
+        val pending = settings.pendingUpdate() ?: return
+        val newer = Releases.isNewer(pending.release, installedCodeProvider())
+        if (!newer || !isCommitted(pending)) {
+            runCatching { abandonSession(pending.sessionId) }
+            settings.setPendingUpdate(null)
+            cancelConfirmation()
+            return
+        }
+        val confirmation = pending.confirmationUri?.let { uri ->
+            runCatching { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
+        }
+        mutableState.value = UpdateState.Installing(pending.release, confirmation)
+    }
 
     /** Debug builds are a separate app and are never replaced by releases. */
     val supported: Boolean get() = !BuildConfig.DEBUG
 
     private val installedCode: Long
-        get() = PackageInfoCompat.getLongVersionCode(context.packageManager.getPackageInfo(context.packageName, 0))
+        get() = installedCodeProvider()
 
     /** The automatic check when the app opens: at most once a day, and only when announcements are on. */
     suspend fun checkIfDue() {
@@ -101,6 +164,7 @@ class AppUpdates @Inject constructor(
      * joined.
      */
     suspend fun check(): UpdateState {
+        recovery.join()
         if (appSettings.cachedOfflineMode == true || !supported || job?.isActive == true || state.value is UpdateState.Installing) return state.value
         val running = checkJob?.takeIf { it.isActive } ?: scope.async {
             mutableState.value = UpdateState.Checking
@@ -134,6 +198,8 @@ class AppUpdates @Inject constructor(
         if (!supported || job?.isActive == true) return
         val check = checkJob?.takeIf { it.isActive }
         job = scope.launch {
+            recovery.join()
+            if (state.value is UpdateState.Installing) return@launch
             // Its result would otherwise replace the download's progress.
             check?.join()
             val asset = Releases.apkFor(release, Build.SUPPORTED_ABIS.toList())
@@ -154,7 +220,7 @@ class AppUpdates @Inject constructor(
                 return@launch
             }
             mutableState.value = UpdateState.Installing(release)
-            runCatching { install(file) }
+            runCatching { install(file, release) }
                 .onFailure {
                     Log.w(TAG, "Update install failed", it.redacted())
                     mutableState.value = UpdateState.Failed(UpdateError.INSTALL_FAILED, release)
@@ -163,24 +229,39 @@ class AppUpdates @Inject constructor(
     }
 
     /** Status of the install session, from [UpdateReceiver]. */
-    internal fun onInstallStatus(status: Int, confirmation: Intent?) {
-        val release = (state.value as? UpdateState.Installing)?.release
-        when (status) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> confirmation?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)?.let { prompt ->
-                release?.let { mutableState.value = UpdateState.Installing(it, prompt) }
-                confirm(prompt)
-            }
-            PackageInstaller.STATUS_SUCCESS -> Unit
-            else -> {
-                Log.w(TAG, "Update install ended with status $status")
-                mutableState.value = UpdateState.Failed(UpdateError.INSTALL_FAILED, release)
+    internal fun onInstallStatus(sessionId: Int, status: Int, confirmation: Intent?): Job = scope.launch {
+        recovery.join()
+        sessionLock.withLock {
+            val pending = settings.pendingUpdate()?.takeIf { it.sessionId == sessionId } ?: return@withLock
+            when (status) {
+                PackageInstaller.STATUS_PENDING_USER_ACTION -> confirmation?.let { prompt ->
+                    prompt.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    // This intent comes from Android's private, session-scoped callback. Keep it so the About
+                    // screen can reopen the installer even if notifications are disabled and the process dies.
+                    runCatching { settings.setPendingUpdate(pending.copy(confirmationUri = prompt.toUri(Intent.URI_INTENT_SCHEME))) }
+                        .onFailure { Log.w(TAG, "Cannot save the install prompt", it.redacted()) }
+                    mutableState.value = UpdateState.Installing(pending.release, prompt)
+                    runCatching { notifyConfirmation(pending.release, prompt) }
+                    confirm(prompt)
+                }
+                PackageInstaller.STATUS_SUCCESS -> {
+                    settings.setPendingUpdate(null)
+                    cancelConfirmation()
+                    mutableState.value = UpdateState.UpToDate
+                }
+                else -> {
+                    Log.w(TAG, "Update install ended with status $status")
+                    settings.setPendingUpdate(null)
+                    cancelConfirmation()
+                    mutableState.value = UpdateState.Failed(UpdateError.INSTALL_FAILED, pending.release)
+                }
             }
         }
     }
 
     /** Opens Android's install prompt of the update being installed. */
     fun confirm(prompt: Intent) {
-        runCatching { context.startActivity(prompt) }.onFailure { Log.w(TAG, "Cannot open the install prompt", it.redacted()) }
+        startConfirmActivity(prompt)
     }
 
     private fun fetchLatest(): Release = client.newCall(Request.Builder().url(BuildConfig.UPDATE_FEED).header("Accept", "application/vnd.github+json").build())
@@ -245,7 +326,7 @@ class AppUpdates @Inject constructor(
             sameSignatures
     }.getOrDefault(false)
 
-    private fun install(file: File) {
+    private suspend fun install(file: File, release: Release) {
         val installer = context.packageManager.packageInstaller
         val params = PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL).apply {
             setAppPackageName(context.packageName)
@@ -257,9 +338,14 @@ class AppUpdates @Inject constructor(
         val id = installer.createSession(params)
         // A session that fails before its commit is abandoned, so the staged copy does not stay on the device.
         try {
-            commit(installer, id, file)
+            sessionLock.withLock {
+                val pending = PendingUpdate(release, id)
+                settings.setPendingUpdate(pending)
+                commit(installer, id, file)
+            }
         } catch (e: Exception) {
             runCatching { installer.abandonSession(id) }
+            settings.setPendingUpdate(null)
             throw e
         }
     }
@@ -267,7 +353,7 @@ class AppUpdates @Inject constructor(
     private fun commit(installer: PackageInstaller, id: Int, file: File) {
         installer.openSession(id).use { session ->
             file.inputStream().use { input ->
-                session.openWrite("screenlate.apk", 0, file.length()).use { output ->
+                session.openWrite(STAGED_APK, 0, file.length()).use { output ->
                     input.copyTo(output)
                     session.fsync(output)
                 }
@@ -282,8 +368,58 @@ class AppUpdates @Inject constructor(
     private companion object {
         const val TAG = "AppUpdates"
         const val DIRECTORY = "updates"
+        const val STAGED_APK = "screenlate.apk"
         const val BUFFER = 64 * 1024
         const val PROGRESS_STEP = 0.01f
         const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
+        const val CHANNEL_ID = "app_updates"
+        const val NOTIFICATION_ID = 5
+
+        fun isSessionSealed(installer: PackageInstaller, id: Int): Boolean {
+            val info = installer.getSessionInfo(id) ?: return false
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return info.isSealed
+            // API 24–25 has no SessionInfo.isSealed(). Opening a write stream on an owned live session is refused
+            // after sealing. Do not write to it: a session still open for writes will be abandoned.
+            return try {
+                installer.openSession(id).use { it.openWrite(STAGED_APK, 0, -1).close() }
+                false
+            } catch (_: SecurityException) {
+                installer.getSessionInfo(id) != null
+            }
+        }
+
+        @SuppressLint("MissingPermission")
+        fun postConfirmNotification(context: Context, release: Release, prompt: Intent) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                return
+            }
+            val manager = NotificationManagerCompat.from(context)
+            if (!manager.areNotificationsEnabled()) return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    context.getString(R.string.update_title),
+                    NotificationManager.IMPORTANCE_HIGH,
+                )
+                context.getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            }
+            val open = PendingIntent.getActivity(
+                context,
+                NOTIFICATION_ID,
+                prompt,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_update)
+                .setContentTitle(context.getString(R.string.update_available_title, release.tag))
+                .setContentText(context.getString(R.string.update_confirm_install))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .setCategory(NotificationCompat.CATEGORY_STATUS)
+                .build()
+            runCatching { manager.notify(NOTIFICATION_ID, notification) }
+        }
     }
 }

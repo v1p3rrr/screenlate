@@ -185,6 +185,18 @@ class BackupArchiveTest {
         assertThrows(BackupArchive.NewerFormatException::class.java) { BackupArchive.readHead(ByteArrayInputStream(zip)) }
     }
 
+    @Test
+    fun `oversized manifest entry is refused instead of reading unbounded bytes`() {
+        val zip = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use {
+                it.putNextEntry(ZipEntry(BackupLayout.MANIFEST))
+                it.write("""{"format":1,"appVersion":"${"a".repeat(BackupArchive.MAX_MANIFEST_BYTES + 1024)}","createdAt":0,"sections":[]}""".toByteArray())
+                it.closeEntry()
+            }
+        }.toByteArray()
+        assertThrows(BackupArchive.NotBackupException::class.java) { BackupArchive.readHead(ByteArrayInputStream(zip)) }
+    }
+
     private class Recorder : BackupArchive.Reader {
         val events = mutableListOf<String>()
 

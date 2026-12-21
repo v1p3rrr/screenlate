@@ -1265,4 +1265,11 @@
     <string name="translation_external_app_title">Ứng dụng dịch bên ngoài</string>
     <string name="translation_external_app_hint">Mở ứng dụng dịch đã cài đặt khi chạm thay vì dịch trong cửa sổ bật lên. Ghi chú Anki vẫn dùng dịch vụ tích hợp hoặc AI.</string>
     <string name="translation_external_app_none">Tắt</string>
+    <string name="backup_cancel_imports_title">Hủy các lượt tải đang chạy?</string>
+    <string name="backup_cancel_imports_message">Các lượt tải từ điển hoặc mô hình nhận dạng đang chạy sẽ bị hủy trước khi khôi phục bản sao lưu.</string>
+    <string name="backup_cancel_imports_confirm">Hủy tải và khôi phục</string>
+    <string name="audio_pack_other_busy">Một bộ sưu tập âm thanh cho ngôn ngữ khác đang được tải xuống hoặc nhập.</string>
+    <string name="language_setup_offline_mode">Chế độ ngoại tuyến đang bật. Hãy tắt chế độ này hoặc bỏ chọn các mục tải xuống để tiếp tục.</string>
+    <string name="language_setup_no_network">Không có kết nối internet. Hãy kết nối mạng hoặc bỏ chọn các mục tải xuống để tiếp tục.</string>
+    <string name="sentence_recording_audio_permission_blocked">Quyền ghi âm đã bị chặn. Hãy bật quyền này trong Cài đặt ứng dụng.</string>
 </resources>

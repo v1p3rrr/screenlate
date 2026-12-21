@@ -1278,4 +1278,11 @@
     <string name="translation_external_app_title">Harici çeviri uygulaması</string>
     <string name="translation_external_app_hint">Açılır pencerede çevirmek yerine dokunulduğunda yüklü bir çeviri uygulamasını açar. Anki notları yerleşik hizmetleri veya yapay zekayı kullanmaya devam eder.</string>
     <string name="translation_external_app_none">Kapalı</string>
+    <string name="backup_cancel_imports_title">Etkin indirmeler iptal edilsin mi?</string>
+    <string name="backup_cancel_imports_message">Yedek geri yüklenmeden önce etkin sözlük veya tanıma modeli indirmeleri iptal edilecektir.</string>
+    <string name="backup_cancel_imports_confirm">İndirmeleri iptal et ve geri yükle</string>
+    <string name="audio_pack_other_busy">Başka bir dil için bir ses koleksiyonu şu anda indiriliyor veya içe aktarılıyor.</string>
+    <string name="language_setup_offline_mode">Çevrimdışı mod etkin. Devam etmek için devre dışı bırakın veya indirmelerin işaretini kaldırın.</string>
+    <string name="language_setup_no_network">İnternet bağlantısı yok. Devam etmek için bir ağa bağlanın veya indirmelerin işaretini kaldırın.</string>
+    <string name="sentence_recording_audio_permission_blocked">Ses kaydı izni engellendi. Uygulama ayarlarından etkinleştirin.</string>
 </resources>

@@ -13,6 +13,9 @@ data class WaveformSummary(
     val buckets: Int,
     val peaks: FloatArray,
 ) {
+    /** True when every bucket peak is exact zero (e.g. DRM or playback-capture-blocked source). */
+    val isDigitalSilence: Boolean get() = peaks.isNotEmpty() && peaks.all { it == 0f }
+
     override fun equals(other: Any?): Boolean = other is WaveformSummary &&
         range == other.range && buckets == other.buckets && peaks.contentEquals(other.peaks)
 

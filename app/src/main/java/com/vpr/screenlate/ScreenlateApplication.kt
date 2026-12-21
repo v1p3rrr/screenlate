@@ -5,6 +5,8 @@ import android.content.res.Configuration as ResourcesConfiguration
 import android.content.res.Resources
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import com.vpr.screenlate.audio.OfflineAudioWork
+import com.vpr.screenlate.backup.BackupManager
 import com.vpr.screenlate.core.anki.audio.SentenceAudioStaging
 import com.vpr.screenlate.core.anki.audio.TtsWorkspace
 import com.vpr.screenlate.core.common.diagnostics.BackgroundDiagnostics
@@ -50,6 +52,12 @@ class ScreenlateApplication : Application(), Configuration.Provider {
     // Ordinary application startup must not initialize recording just to handle a future memory callback.
     @Inject
     lateinit var sentenceRecorder: Provider<SentenceRecorder>
+
+    @Inject
+    lateinit var offlineAudioWork: Provider<OfflineAudioWork>
+
+    @Inject
+    lateinit var backupManager: Provider<BackupManager>
 
     private val applicationScope = MainScope()
     private var languageResources: AppLanguageResources? = null
@@ -104,6 +112,10 @@ class ScreenlateApplication : Application(), Configuration.Provider {
                 runCatching { SentenceRecorder.cleanupOrphanedStorage(this@ScreenlateApplication) }
                 runCatching { SentenceAudioStaging.cleanupOrphansOnStartup(this@ScreenlateApplication) }
                 runCatching { TtsWorkspace.cleanupOrphansOnStartup(this@ScreenlateApplication) }
+                runCatching { backupManager.get().cleanupStagedFonts() }
+                runCatching {
+                    offlineAudioWork.get().cleanupOrphans()
+                }
             }
         }
     }

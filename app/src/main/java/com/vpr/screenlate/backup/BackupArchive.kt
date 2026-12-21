@@ -1,7 +1,9 @@
 package com.vpr.screenlate.backup
 
 import com.vpr.screenlate.overlay.fonts.FontBackup
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -103,13 +105,13 @@ object BackupArchive {
         while (true) {
             val entry = zip.nextEntry ?: break
             when (entry.name) {
-                BackupLayout.MANIFEST -> manifest = decodeManifest(zip.readText())
-                BackupLayout.SETTINGS -> settings = json.parseToJsonElement(zip.readText()) as? JsonObject
-                BackupLayout.DICTIONARIES -> dictionaries = json.decodeFromString(BackupDictionaryList.serializer(), zip.readText())
+                BackupLayout.MANIFEST -> manifest = decodeManifest(zip.readText(MAX_MANIFEST_BYTES))
+                BackupLayout.SETTINGS -> settings = json.parseToJsonElement(zip.readText(MAX_SETTINGS_BYTES)) as? JsonObject
+                BackupLayout.DICTIONARIES -> dictionaries = json.decodeFromString(BackupDictionaryList.serializer(), zip.readText(MAX_DICTIONARIES_BYTES))
                 else -> {
                     if (manifest == null) throw NotBackupException()
                     val font = BackupLayout.fontFile(entry.name) ?: break
-                    if (font == FontBackup.INDEX) fontIndex = zip.readText() else fontSizes[font] = zip.skip(Long.MAX_VALUE)
+                    if (font == FontBackup.INDEX) fontIndex = zip.readText(MAX_FONT_INDEX_BYTES) else fontSizes[font] = zip.skip(Long.MAX_VALUE)
                 }
             }
             if (manifest == null) throw NotBackupException()
@@ -145,7 +147,20 @@ object BackupArchive {
         models: Boolean = true,
         onHead: suspend (Head) -> Unit = {},
     ): Head {
-        val zip = ZipInputStream(input.buffered())
+        val tail = ZipTail(input)
+        return ZipInputStream(tail.buffered()).use { zip ->
+            readEntries(zip, tail, reader, dictionaryFiles, models, onHead)
+        }
+    }
+
+    private suspend fun readEntries(
+        zip: ZipInputStream,
+        tail: ZipTail,
+        reader: Reader,
+        dictionaryFiles: Boolean,
+        models: Boolean,
+        onHead: suspend (Head) -> Unit,
+    ): Head {
         var manifest: BackupManifest? = null
         var settings: JsonObject? = null
         var dictionaries: BackupDictionaryList? = null
@@ -167,16 +182,22 @@ object BackupArchive {
             }
             current = null
         }
+        var entryCount = 0
         while (true) {
-            val entry = zip.nextEntry ?: break
+            val entry = zip.nextEntry
+            if (entry == null) {
+                tail.requireEndRecord(entryCount)
+                break
+            }
+            entryCount++
             if (manifest == null && entry.name != BackupLayout.MANIFEST) throw NotBackupException()
             when (entry.name) {
                 BackupLayout.MANIFEST -> {
-                    manifest = decodeManifest(zip.readText())
+                    manifest = decodeManifest(zip.readText(MAX_MANIFEST_BYTES))
                     if (manifest.format > BackupLayout.FORMAT) throw NewerFormatException()
                 }
-                BackupLayout.SETTINGS -> settings = json.parseToJsonElement(zip.readText()) as? JsonObject
-                BackupLayout.DICTIONARIES -> dictionaries = json.decodeFromString(BackupDictionaryList.serializer(), zip.readText())
+                BackupLayout.SETTINGS -> settings = json.parseToJsonElement(zip.readText(MAX_SETTINGS_BYTES)) as? JsonObject
+                BackupLayout.DICTIONARIES -> dictionaries = json.decodeFromString(BackupDictionaryList.serializer(), zip.readText(MAX_DICTIONARIES_BYTES))
                 else -> {
                     head()
                     if (entry.isDirectory) continue
@@ -205,6 +226,58 @@ object BackupArchive {
         return found
     }
 
+    /** ZipInputStream accepts EOF at a local entry boundary. A full restore must also reach the ZIP end record. */
+    private class ZipTail(input: InputStream) : FilterInputStream(input) {
+        private val bytes = ByteArray(22 + 0xffff)
+        private var next = 0
+        private var size = 0
+
+        // The archive reader releases its inflater. The caller still owns the input stream.
+        override fun close() = Unit
+
+        override fun read(): Int {
+            val value = super.read()
+            if (value >= 0) {
+                bytes[next] = value.toByte()
+                next = (next + 1) % bytes.size
+                size = minOf(size + 1, bytes.size)
+            }
+            return value
+        }
+
+        override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
+            val read = super.read(buffer, offset, length)
+            if (read <= 0) return read
+            val kept = minOf(read, bytes.size)
+            val start = offset + read - kept
+            val beforeWrap = minOf(kept, bytes.size - next)
+            buffer.copyInto(bytes, next, start, start + beforeWrap)
+            buffer.copyInto(bytes, 0, start + beforeWrap, start + kept)
+            next = (next + kept) % bytes.size
+            size = minOf(size + kept, bytes.size)
+            return read
+        }
+
+        fun requireEndRecord(entryCount: Int) {
+            // Buffered and inflater read-ahead already went through this stream.
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (read(buffer) >= 0) {
+                // Drain the central directory without keeping it in memory.
+            }
+            val start = (next + bytes.size - size) % bytes.size
+            fun byte(index: Int): Int = bytes[(start + index) % bytes.size].toInt() and 0xff
+            fun short(index: Int): Int = byte(index) or (byte(index + 1) shl 8)
+            for (record in size - 22 downTo 0) {
+                if (byte(record) == 0x50 && byte(record + 1) == 0x4b &&
+                    byte(record + 2) == 0x05 && byte(record + 3) == 0x06 &&
+                    record + 22 + short(record + 20) == size &&
+                    short(record + 10) == minOf(entryCount, 0xffff)
+                ) return
+            }
+            throw NotBackupException()
+        }
+    }
+
     /** Sections this version does not know (a newer version's) are left out rather than refusing the backup. */
     private fun decodeManifest(text: String): BackupManifest = runCatching {
         val stored = json.parseToJsonElement(text).jsonObject
@@ -228,5 +301,22 @@ object BackupArchive {
         closeEntry()
     }
 
-    private fun ZipInputStream.readText(): String = readBytes().decodeToString()
+    private fun ZipInputStream.readText(maxBytes: Int): String {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val read = read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > maxBytes) throw NotBackupException()
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray().decodeToString()
+    }
+
+    internal const val MAX_MANIFEST_BYTES = 1 * 1024 * 1024
+    internal const val MAX_SETTINGS_BYTES = 4 * 1024 * 1024
+    internal const val MAX_DICTIONARIES_BYTES = 8 * 1024 * 1024
+    internal const val MAX_FONT_INDEX_BYTES = 1 * 1024 * 1024
 }

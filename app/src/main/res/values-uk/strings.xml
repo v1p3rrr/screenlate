@@ -1296,4 +1296,11 @@
     <string name="translation_external_app_title">Зовнішній застосунок-перекладач</string>
     <string name="translation_external_app_hint">Відкривати встановлений перекладач при натисканні замість перекладу у вікні. Нотатки Anki й надалі використовують вбудовані сервіси або ШІ.</string>
     <string name="translation_external_app_none">Вимк.</string>
+    <string name="backup_cancel_imports_title">Скасувати активні завантаження?</string>
+    <string name="backup_cancel_imports_message">Активні завантаження словників і моделей розпізнавання буде скасовано перед відновленням резервної копії.</string>
+    <string name="backup_cancel_imports_confirm">Скасувати й відновити</string>
+    <string name="audio_pack_other_busy">Зараз завантажується або імпортується аудіоколекція для іншої мови.</string>
+    <string name="language_setup_offline_mode">Увімкнено автономний режим. Вимкніть його або зніміть позначки завантажень, щоб продовжити.</string>
+    <string name="language_setup_no_network">Немає підключення до інтернету. Підключіться до мережі або зніміть позначки завантажень, щоб продовжити.</string>
+    <string name="sentence_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
 </resources>

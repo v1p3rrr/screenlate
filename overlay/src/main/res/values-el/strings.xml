@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Η προτροπή αντιγράφηκε· άνοιγμα εφαρμογής…</string>
     <string name="overlay_ai_app_unavailable">Η επιλεγμένη εφαρμογή δεν είναι διαθέσιμη.</string>
     <string name="overlay_ai_share_title">Αποστολή προτροπής AI</string>
+    <string name="webview_unavailable_title">Το WebView δεν είναι διαθέσιμο</string>
+    <string name="webview_unavailable_message">Το Android System WebView ενημερώνεται ή είναι απενεργοποιημένο. Περιμένετε λίγο και δοκιμάστε ξανά ή ενεργοποιήστε το στις ρυθμίσεις συστήματος.</string>
+    <string name="overlay_recording_failed_source_start">Δεν ήταν δυνατή η έναρξη καταγραφής ήχου αναπαραγωγής.</string>
+    <string name="overlay_recording_failed_source_read">Η καταγραφή ήχου αναπαραγωγής διακόπηκε.</string>
+    <string name="overlay_recording_failed_source_stop">Η καταγραφή ήχου αναπαραγωγής δεν τερματίστηκε σωστά.</string>
+    <string name="overlay_recording_failed_queue_overflow">Η εγγραφή προτάσεων σταμάτησε επειδή ο ήχος δεν γράφτηκε αρκετά γρήγορα.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Η εγγραφή προτάσεων σταμάτησε λόγω κενού στην καταγραφή ήχου.</string>
+    <string name="overlay_recording_failed_storage_quota">Η εγγραφή προτάσεων σταμάτησε: συμπληρώθηκε το όριο αποθήκευσης.</string>
+    <string name="overlay_recording_failed_storage_io">Η εγγραφή προτάσεων σταμάτησε: δεν ήταν δυνατή η εγγραφή ήχου στον χώρο αποθήκευσης.</string>
+    <string name="overlay_recording_failed_playback_stop">Η εγγραφή προτάσεων δεν μπόρεσε να ξεκινήσει ενώ σταματούσε ο ήχος προφοράς.</string>
+    <string name="audio_editor_blocked_capture_warning">Δεν καταγράφηκε ήχος — αυτή η εφαρμογή ίσως αποκλείει την εγγραφή αναπαραγωγής.</string>
+    <string name="overlay_recording_audio_permission_blocked">Η άδεια εγγραφής ήχου είναι αποκλεισμένη. Ενεργοποιήστε τη στις ρυθμίσεις εφαρμογής.</string>
 </resources>

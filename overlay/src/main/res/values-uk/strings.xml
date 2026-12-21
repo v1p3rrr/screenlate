@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Промпт скопійовано; відкриваю застосунок…</string>
     <string name="overlay_ai_app_unavailable">Вибраний застосунок недоступний.</string>
     <string name="overlay_ai_share_title">Надіслати AI-промпт</string>
+    <string name="webview_unavailable_title">WebView недоступний</string>
+    <string name="webview_unavailable_message">Android System WebView оновлюється або вимкнено. Зачекайте трохи й спробуйте ще раз або ввімкніть його в системних налаштуваннях.</string>
+    <string name="overlay_recording_failed_source_start">Не вдалося запустити захоплення звуку відтворення.</string>
+    <string name="overlay_recording_failed_source_read">Захоплення звуку відтворення було перервано.</string>
+    <string name="overlay_recording_failed_source_stop">Захоплення звуку відтворення завершилося некоректно.</string>
+    <string name="overlay_recording_failed_queue_overflow">Запис речень зупинено, оскільки звук не встигав записуватися.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Запис речень зупинено через розрив захоплення звуку.</string>
+    <string name="overlay_recording_failed_storage_quota">Запис речень зупинено: досягнуто ліміту сховища.</string>
+    <string name="overlay_recording_failed_storage_io">Запис речень зупинено: не вдалося записати звук у сховище.</string>
+    <string name="overlay_recording_failed_playback_stop">Не вдалося почати запис речень, доки зупиняється озвучення.</string>
+    <string name="audio_editor_blocked_capture_warning">Звук не записано — можливо, цей застосунок блокує запис відтворення.</string>
+    <string name="overlay_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
 </resources>

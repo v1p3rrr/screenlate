@@ -1291,4 +1291,11 @@
     <string name="translation_external_app_title">Aplicación de traducción externa</string>
     <string name="translation_external_app_hint">Abre una aplicación de traducción instalada al tocar en lugar de traducir en la ventana emergente. Las notas de Anki siguen usando servicios integrados o IA.</string>
     <string name="translation_external_app_none">Desactivado</string>
+    <string name="backup_cancel_imports_title">¿Cancelar descargas activas?</string>
+    <string name="backup_cancel_imports_message">Las descargas activas de diccionarios o modelos de reconocimiento se cancelarán antes de restaurar la copia de seguridad.</string>
+    <string name="backup_cancel_imports_confirm">Cancelar descargas y restaurar</string>
+    <string name="audio_pack_other_busy">Actualmente se está descargando o importando una colección de audio para otro idioma.</string>
+    <string name="language_setup_offline_mode">El modo sin conexión está activado. Desactívalo o desmarca las descargas para continuar.</string>
+    <string name="language_setup_no_network">Sin conexión a internet. Conéctate a una red o desmarca las descargas para continuar.</string>
+    <string name="sentence_recording_audio_permission_blocked">El permiso de grabación de audio está bloqueado. Actívalo en los ajustes de la aplicación.</string>
 </resources>

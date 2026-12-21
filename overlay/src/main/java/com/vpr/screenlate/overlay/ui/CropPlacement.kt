@@ -25,6 +25,18 @@ internal data class CropPlacement(val source: Box, val scale: Float, val left: F
     )
 
     companion object {
+        /**
+         * Fits [source] into [area] when [fit] is true or when [source] extends beyond [viewport]
+         * (for example after screen rotation or split-screen resize).
+         */
+        fun forViewport(source: Box, area: Box, viewport: Box, fit: Boolean): CropPlacement {
+            val overflowsViewport = source.left < viewport.left ||
+                source.top < viewport.top ||
+                source.right > viewport.right ||
+                source.bottom > viewport.bottom
+            return of(source, area, fit || overflowsViewport)
+        }
+
         /** [source] as large as it fits in [area], centered, when [fit]; otherwise where it is, unscaled. */
         fun of(source: Box, area: Box, fit: Boolean): CropPlacement {
             require(source.width > 0 && source.height > 0 && area.width > 0 && area.height > 0)

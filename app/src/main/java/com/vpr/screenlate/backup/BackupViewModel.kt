@@ -3,6 +3,7 @@ package com.vpr.screenlate.backup
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 class BackupViewModel @Inject constructor(
     private val manager: BackupManager,
     private val choices: BackupChoiceStore,
+    private val imports: DictionaryImports,
 ) : ViewModel() {
     val state: StateFlow<BackupState> = manager.state
 
@@ -36,6 +38,11 @@ class BackupViewModel @Inject constructor(
 
     /** What is restored; everything the backup holds at first. */
     val restoreChoice: StateFlow<BackupChoice> = mutableRestoreChoice
+
+    private val mutableConfirmCancelImports = MutableStateFlow(false)
+
+    /** Whether a confirmation dialog is shown to cancel active dictionary/model downloads before restoring. */
+    val confirmCancelImports: StateFlow<Boolean> = mutableConfirmCancelImports
 
     init {
         loadFiles()
@@ -90,7 +97,7 @@ class BackupViewModel @Inject constructor(
             sections = choice.sections(BackupSection.entries, fonts, dictionaries),
             fontIds = choice.fonts.chosen(fonts),
             dictionaryTitles = choice.dictionaries.chosen(dictionaries),
-            languages = choice.chosenLanguages(files.languages),
+            languages = choice.selectedLanguages(files.languages),
         )
     }
 
@@ -101,14 +108,56 @@ class BackupViewModel @Inject constructor(
         val choice = mutableRestoreChoice.value
         val fonts = choice.visible(loaded.fonts, loaded.languages).map { it.key }
         val dictionaries = choice.visible(loaded.dictionaryFiles, loaded.languages).map { it.key }
+        val sections = choice.sections(loaded.sections, fonts, dictionaries)
+        if (!affectsImports(sections, choice, loaded)) {
+            startRestore(loaded, choice, fonts, dictionaries, sections, cancelImports = false)
+            return
+        }
+        viewModelScope.launch {
+            val active = imports.tasks.first().any { !it.finished }
+            if (active) {
+                mutableConfirmCancelImports.value = true
+            } else {
+                startRestore(loaded, choice, fonts, dictionaries, sections, cancelImports = false)
+            }
+        }
+    }
+
+    fun confirmRestoreAfterCancelImports() {
+        mutableConfirmCancelImports.value = false
+        val loaded = state.value as? BackupState.Loaded ?: return
+        val choice = mutableRestoreChoice.value
+        val fonts = choice.visible(loaded.fonts, loaded.languages).map { it.key }
+        val dictionaries = choice.visible(loaded.dictionaryFiles, loaded.languages).map { it.key }
+        val sections = choice.sections(loaded.sections, fonts, dictionaries)
+        startRestore(loaded, choice, fonts, dictionaries, sections, cancelImports = true)
+    }
+
+    fun dismissCancelImportsDialog() {
+        mutableConfirmCancelImports.value = false
+    }
+
+    private fun startRestore(
+        loaded: BackupState.Loaded,
+        choice: BackupChoice,
+        fonts: List<String>,
+        dictionaries: List<String>,
+        sections: Set<BackupSection>,
+        cancelImports: Boolean,
+    ) {
         manager.restore(
             loaded.uri,
-            sections = choice.sections(loaded.sections, fonts, dictionaries),
+            sections = sections,
             fontIds = choice.fonts.chosen(fonts),
             dictionaryIndices = choice.dictionaries.chosen(dictionaries).mapTo(hashSetOf()) { it.toInt() },
-            languages = choice.chosenLanguages(loaded.languages),
+            languages = choice.selectedLanguages(loaded.languages),
+            cancelImports = cancelImports,
+            affectsImports = affectsImports(sections, choice, loaded),
         )
     }
+
+    private fun affectsImports(sections: Set<BackupSection>, choice: BackupChoice, loaded: BackupState.Loaded): Boolean =
+        BackupSection.DICTIONARY_FILES in sections || BackupSection.DICTIONARY_LIST in sections || choice.takesModels(loaded.languages)
 
     fun reset() = manager.reset()
 }

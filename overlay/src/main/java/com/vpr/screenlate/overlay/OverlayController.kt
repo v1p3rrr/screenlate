@@ -101,6 +101,7 @@ import com.vpr.screenlate.core.media.AudioRecordSource
 import com.vpr.screenlate.core.media.RecordingSettingsRepository
 import com.vpr.screenlate.core.media.SentenceRecordingState
 import com.vpr.screenlate.core.media.SentenceRecorder
+import com.vpr.screenlate.overlay.capture.AccessibilityReadRunner
 import com.vpr.screenlate.overlay.capture.AccessibilityText
 import com.vpr.screenlate.overlay.capture.CaptureException
 import com.vpr.screenlate.overlay.capture.CapturedScreen
@@ -277,12 +278,13 @@ class OverlayController(
     )
     private val layerView = LayerView(service)
     private val layerParams = OverlayWindows.layerParams()
-    private val popup = PopupController(service, windowManager, PopupCallbacks())
+    private val popup = PopupController(service, windowManager, PopupCallbacks(), isOffline = { appSettings.cachedOfflineMode == true })
     private val bubbleMenu = BubbleMenu(service, windowManager)
     private val textSelection = TextSelectionOverlay(service, windowManager)
     // The screenshot callback copies the image into a bitmap, which should not hold up the main thread.
     private val capturer = ScreenCapturer.create(service, Dispatchers.Default.asExecutor())
     private val accessibilityText = AccessibilityText(service)
+    private val accessibilityReads = AccessibilityReadRunner(scope)
     private val screenReads = ScreenReads({ lookupSources.source.value }, ControllerScreenReader())
     private var currentScanAudioContextId: AudioContextId? = null
     private var recordingStartJob: Job? = null
@@ -349,6 +351,7 @@ class OverlayController(
                 } else if (attached) {
                     detachOverlay(stopRecording = !settings.bubbleVisible)
                 }
+                reconcileLookupSource()
             }
         }
 
@@ -367,6 +370,7 @@ class OverlayController(
                 detachOverlay(stopRecording = !settings.bubbleVisible)
                 popup.setConcealedForDeferred(false)
             }
+            reconcileLookupSource()
         }
 
         override fun openImageSearch(word: String, language: Language) {
@@ -472,7 +476,14 @@ class OverlayController(
         currentNoteSourceId = {
             shownLookup?.noteSourceId?.takeIf { scanSource is LookupSource.Photo || language == activeLanguage }
         },
-        onPreparationRetired = { mainHandler.post { if (scope.isActive) applyOutsideTapMode() } },
+        onPreparationRetired = {
+            mainHandler.post {
+                if (scope.isActive) {
+                    applyOutsideTapMode()
+                    reconcileLookupSource()
+                }
+            }
+        },
         onAnkiOpened = { dock(resumeVideo = false) },
         onNoteAdded = {
             if (settings.hideAfterAdd) {
@@ -547,8 +558,8 @@ class OverlayController(
     private var shownLookup: LookupView? = null
     private val hasSentenceContextFlow = MutableStateFlow(false)
     private val aiMenuRefreshTick = MutableStateFlow(0)
-    private var aiPanelJob: Job? = null
-    private var aiPanelRequestId = 0
+    private val aiPanelRunner = AiPanelRunner(scope)
+    private var lastWebViewUnavailableToastAt: Long? = null
     private var translateJob: Job? = null
     private var translateRequestId = 0
 
@@ -586,11 +597,15 @@ class OverlayController(
         MediaProjectionHolder.onSystemStopped = {
             if (recordingStartJob?.isActive == true || sentenceRecorder?.isCaptureActive == true) stopSentenceRecording()
         }
+        val recordingFailureTracker = RecordingFailureTracker()
         scope.launch {
             sentenceRecorder?.recordingState?.collectLatest { observed ->
                 val running = sentenceRecorder.isRecording
                 bubbleView.recording = running
                 MediaProjectionService.updateRecordingState(running)
+                recordingFailureTracker.messageFor(observed)?.let { messageRes ->
+                    Toast.makeText(service, messageRes, Toast.LENGTH_LONG).show()
+                }
                 if (observed is SentenceRecordingState.Failed) {
                     recordingSettings?.setRecordingEnabled(false)
                     if (sentenceRecorder.recordingState.value === observed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -907,20 +922,24 @@ class OverlayController(
 
     private fun detachWindows(stopRecording: Boolean = true) {
         if (!attached) return
-        diagnosticsHud.hide()
-        bubbleMenu.dismiss()
-        textSelection.dismiss()
-        // A finger on the bubble gets no up or cancel once its window is gone.
-        touching = false
-        dockOnRelease = false
-        windowManager.removeView(bubbleView)
-        popup.detach()
-        windowManager.removeView(layerView)
-        attached = false
-        if (sentenceRecorder?.isCaptureActive == true || recordingStartJob?.isActive == true) {
-            if (stopRecording) stopSentenceRecording()
-        } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-            MediaProjectionHolder.stop(service)
+        cancelPendingSingleTap()
+        try {
+            runCatching { diagnosticsHud.hide() }
+            runCatching { bubbleMenu.dismiss() }
+            runCatching { textSelection.dismiss() }
+            // A finger on the bubble gets no up or cancel once its window is gone.
+            touching = false
+            dockOnRelease = false
+            runCatching { windowManager.removeView(bubbleView) }
+            runCatching { popup.detach() }
+            runCatching { windowManager.removeView(layerView) }
+        } finally {
+            attached = false
+            if (sentenceRecorder?.isCaptureActive == true || recordingStartJob?.isActive == true) {
+                if (stopRecording) stopSentenceRecording()
+            } else if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+                runCatching { MediaProjectionHolder.stop(service) }
+            }
         }
     }
 
@@ -950,11 +969,19 @@ class OverlayController(
             try {
                 val projection = try {
                     MediaProjectionHolder.getOrCreate(service, isRecording = true) { checkSentenceAudioSetup(language) }
+                } catch (_: CaptureException.AudioPermissionBlocked) {
+                    Log.w(TAG, "Playback capture audio permission permanently denied")
+                    SentenceRecordingControl.setAudioPermissionBlocked(true)
+                    Toast.makeText(service, R.string.overlay_recording_audio_permission_blocked, Toast.LENGTH_LONG).show()
+                    AudioPermissionNotification.show(service)
+                    return@launch
                 } catch (_: CaptureException) {
                     Log.w(TAG, "Could not start playback capture projection")
                     Toast.makeText(service, R.string.overlay_recording_start_failed, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
+                SentenceRecordingControl.setAudioPermissionBlocked(false)
+                AudioPermissionNotification.cancel(service)
                 if (projection == null) {
                     Log.i(TAG, "Sentence recording consent cancelled or denied")
                     return@launch
@@ -1266,6 +1293,7 @@ class OverlayController(
      * still finishes.
      */
     private fun closeScan() {
+        cancelPendingSingleTap()
         bubbleMenu.dismiss()
         textSelection.dismiss()
         resetScan()
@@ -1300,7 +1328,13 @@ class OverlayController(
 
     // region Gestures
 
+    private fun cancelPendingSingleTap() {
+        pendingSingleTap?.let(mainHandler::removeCallbacks)
+        pendingSingleTap = null
+    }
+
     private fun startDrag(fromDock: Boolean) {
+        cancelPendingSingleTap()
         if (fromDock) Log.d(TAG, "Bubble pulled out")
         state = State.DRAGGING
         BackgroundDiagnostics.update("bubble_pulled_out") { it.copy(docked = false) }
@@ -1376,6 +1410,7 @@ class OverlayController(
      * language it was recognized in. A menu without items does not open.
      */
     private fun showBubbleMenu() {
+        cancelPendingSingleTap()
         // The docked bubble has no aim, and its scan is not shown.
         val photo = scanSource as? LookupSource.Photo
         val storedPhotoText = photoLayout?.takeIf { photo != null && it.first == (photo.documentId to photo.revision) }?.second
@@ -1682,8 +1717,7 @@ class OverlayController(
         screenshot = null
         screenshotSkipped = false
         bubbleView.loading = false
-        pendingSingleTap?.let(mainHandler::removeCallbacks)
-        pendingSingleTap = null
+        cancelPendingSingleTap()
         scanSource = null
     }
 
@@ -1833,11 +1867,13 @@ class OverlayController(
                     delay(PAGE_CREATION_DELAY_MS)
                     popup.page.prepare()
                 }
+                var scanFailed = false
                 try {
                     ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.OCR)
                     ocr.recognize(captured.bitmap, language, ocrOptions(), focus = { scanFocus(captured) })
                         .catch { error ->
                             if (error is CancellationException) throw error
+                            scanFailed = true
                             bubbleView.loading = false
                             recognized = Recognized(page = null, final = true, lensError = error)
                             if (appTextRead.await() != null) {
@@ -1881,7 +1917,7 @@ class OverlayController(
                     bubbleView.loading = false
                     refreshPopup()
                 }
-                if (smallText() == SmallTextMode.ALWAYS) {
+                if (shouldRefineAllBands(scanFailed, recognized?.page != null, smallText())) {
                     ScreenBands.of(captured.bitmap.width, captured.bitmap.height).indices.forEach { refineBand(shot, it) }
                 }
         } finally {
@@ -1950,6 +1986,7 @@ class OverlayController(
 
     /** Recognizes one band of [shot] again and adds the lines found where the page had no text. */
     private fun refineBand(shot: SharedScreenshot, index: Int) {
+        if (layout == null) return
         val source = scanSource as? LookupSource.Screen ?: return
         if (!screenReads.isOpen(source.generation) || !requestedBands.add(index) || !shot.retain()) return
         val screen = shot.screen
@@ -2009,15 +2046,15 @@ class OverlayController(
         override suspend fun readAppText(): OcrPage? {
             val screen = screenBounds()
             val separator = language.support.wordSeparator
-            return withContext(Dispatchers.Default) {
-                runCatching { accessibilityText.read(screen.width.toInt(), screen.height.toInt(), separator) }
-                    .onFailure { Log.w(TAG, "Reading app text failed", it.redacted()) }
-                    .getOrNull()
+            return accessibilityReads.read { active ->
+                accessibilityText.read(screen.width.toInt(), screen.height.toInt(), separator, isActive = active)
             }
         }
     }
 
     // region Photo source
+
+    private fun reconcileLookupSource() = onLookupSource(lookupSources.source.value)
 
     /**
      * The source changed while the bubble is out: the photo under it moved, the bubble docks because the photo is no
@@ -2025,7 +2062,7 @@ class OverlayController(
      */
     private fun onLookupSource(source: LookupSource) {
         showGlyph()
-        if (deferredCaptureActive || popupNotes.retainsContext) return
+        if (externalImageUiActive || popupNotes.retainsContext) return
         // Null while docked.
         val open = scanSource ?: return
         when (sourceChange(open, source)) {
@@ -2267,8 +2304,11 @@ class OverlayController(
             val state = popupStateOffMain(view)
             if (popup.isAudioEditorActive) return@launch
             setShownLookup(view)
-            popup.show(state, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)
-            popupNotes.onResultsShown(results, position)
+            if (popup.show(state, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)) {
+                popupNotes.onResultsShown(results, position)
+            } else {
+                notifyWebViewUnavailableIfNeeded()
+            }
         }
     }
 
@@ -2369,7 +2409,17 @@ class OverlayController(
         } else {
             popupState(view)
         }
-        popup.show(page, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)
+        if (!popup.show(page, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)) {
+            notifyWebViewUnavailableIfNeeded()
+        }
+    }
+
+    private fun notifyWebViewUnavailableIfNeeded() {
+        if (popup.page.webViewAvailable) return
+        val now = SystemClock.elapsedRealtime()
+        if (lastWebViewUnavailableToastAt?.let { now - it < WEBVIEW_UNAVAILABLE_TOAST_COOLDOWN_MS } == true) return
+        lastWebViewUnavailableToastAt = now
+        Toast.makeText(service, R.string.webview_unavailable_message, Toast.LENGTH_LONG).show()
     }
 
     /** Pushes OCR status and theme changes into the popup without a new lookup. */
@@ -2474,8 +2524,7 @@ class OverlayController(
     }
 
     private fun cancelAiPanelJob() {
-        aiPanelJob?.cancel()
-        aiPanelJob = null
+        aiPanelRunner.cancelAll()
     }
 
     private fun cancelTranslateJob() {
@@ -2881,12 +2930,13 @@ class OverlayController(
             val reading = firstTerm?.reading?.ifBlank { null }
             val currentLang = language
             val appLocale = service.resources.configuration.locales[0]
-            scope.launch {
+            aiPanelRunner.run(requestId) { isCurrent ->
                 val aiSettings = aiServices.settings.current()
+                if (!isCurrent()) return@run
                 val scenario = aiSettings.scenarios.firstOrNull { it.id == scenarioId }
                 if (scenario == null) {
                     popup.page.showAiError(requestId, service.getString(R.string.overlay_ai_error_not_configured))
-                    return@launch
+                    return@run
                 }
                 val context = buildScenarioPromptContext(
                     scenario = scenario,
@@ -2899,12 +2949,14 @@ class OverlayController(
                     appLocale = appLocale,
                     wordStartOffset = sentenceObj?.prefix?.length,
                 )
+                if (!isCurrent()) return@run
                 if (aiSettings.isExternalTarget(scenario.target)) {
                     val dispatched = aiServices.dispatcher.dispatch(
                         scenario = scenario,
                         context = context,
                         forceRefresh = false,
                     )
+                    if (!isCurrent()) return@run
                     if (dispatched is AiDispatchOutcome.Handoff) {
                         val result = AiExternalHandoff.dispatchHandoff(
                             context = service,
@@ -2917,43 +2969,39 @@ class OverlayController(
                             Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
                         }
                     }
-                    return@launch
+                    return@run
                 }
-                cancelAiPanelJob()
-                aiPanelRequestId = requestId
-                aiPanelJob = scope.launch {
-                    val dispatched = aiServices.dispatcher.dispatch(
-                        scenario = scenario,
-                        context = context,
-                        forceRefresh = forceRefresh,
-                    )
-                    if (!isActive || aiPanelRequestId != requestId) return@launch
-                    when (dispatched) {
-                        is AiDispatchOutcome.InPopup -> when (val outcome = dispatched.outcome) {
-                            is AiOutcome.Success -> popup.page.showAiResult(
-                                requestId = requestId,
-                                text = outcome.text,
-                                truncated = outcome.truncated,
-                                fromCache = outcome.fromCache,
-                            )
-                            is AiOutcome.Failure -> {
-                                if (outcome.error !is AiError.Cancelled) {
-                                    popup.page.showAiError(requestId, SentenceTranslation.aiErrorText(service, outcome.error))
-                                }
+                val dispatched = aiServices.dispatcher.dispatch(
+                    scenario = scenario,
+                    context = context,
+                    forceRefresh = forceRefresh,
+                )
+                if (!isCurrent()) return@run
+                when (dispatched) {
+                    is AiDispatchOutcome.InPopup -> when (val outcome = dispatched.outcome) {
+                        is AiOutcome.Success -> popup.page.showAiResult(
+                            requestId = requestId,
+                            text = outcome.text,
+                            truncated = outcome.truncated,
+                            fromCache = outcome.fromCache,
+                        )
+                        is AiOutcome.Failure -> {
+                            if (outcome.error !is AiError.Cancelled) {
+                                popup.page.showAiError(requestId, SentenceTranslation.aiErrorText(service, outcome.error))
                             }
                         }
-                        is AiDispatchOutcome.Handoff -> {
-                            popup.page.closeAiPanel()
-                            val result = AiExternalHandoff.dispatchHandoff(
-                                context = service,
-                                target = dispatched.target,
-                                externalApp = dispatched.externalApp,
-                                promptText = dispatched.promptText,
-                                onDockForExternal = { dock(resumeVideo = false) },
-                            )
-                            if (result == HandoffResult.AppUnavailable) {
-                                Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
-                            }
+                    }
+                    is AiDispatchOutcome.Handoff -> {
+                        popup.page.closeAiPanel()
+                        val result = AiExternalHandoff.dispatchHandoff(
+                            context = service,
+                            target = dispatched.target,
+                            externalApp = dispatched.externalApp,
+                            promptText = dispatched.promptText,
+                            onDockForExternal = { dock(resumeVideo = false) },
+                        )
+                        if (result == HandoffResult.AppUnavailable) {
+                            Toast.makeText(service, R.string.overlay_ai_app_unavailable, Toast.LENGTH_SHORT).show()
                         }
                     }
                 }
@@ -3017,9 +3065,7 @@ class OverlayController(
         }
 
         override fun onAiCancel(requestId: Int) {
-            if (aiPanelRequestId == requestId) {
-                cancelAiPanelJob()
-            }
+            aiPanelRunner.cancel(requestId)
         }
 
         override fun onToggleDictionary(dictionary: String, collapsed: Boolean) {
@@ -3053,6 +3099,7 @@ class OverlayController(
 
         /** Long enough for the recognition to copy the screenshot and leave the main thread. */
         const val PAGE_CREATION_DELAY_MS = 150L
+        const val WEBVIEW_UNAVAILABLE_TOAST_COOLDOWN_MS = 5_000L
     }
 
     /** The latest recognition result of a scan in screen coordinates; [page] is null when recognition failed. */
@@ -3061,4 +3108,36 @@ class OverlayController(
         val final: Boolean,
         val lensError: Throwable?,
     )
+}
+
+internal fun shouldRefineAllBands(scanFailed: Boolean, hasRecognizedPage: Boolean, mode: SmallTextMode): Boolean =
+    !scanFailed && hasRecognizedPage && mode == SmallTextMode.ALWAYS
+
+/**
+ * Serializes AI panel requests so that immediate cancel or rapid scenario switching cancels any in-flight
+ * preamble (settings/context lookup) as well as dispatch, preventing stale completions from clobbering newer runs.
+ */
+internal class AiPanelRunner(private val scope: CoroutineScope) {
+    private var job: Job? = null
+    private var currentRequestId: Int = 0
+
+    fun run(requestId: Int, block: suspend (isCurrent: () -> Boolean) -> Unit) {
+        cancelAll()
+        currentRequestId = requestId
+        job = scope.launch {
+            val isCurrent = { isActive && currentRequestId == requestId }
+            block(isCurrent)
+        }
+    }
+
+    fun cancel(requestId: Int) {
+        if (currentRequestId == requestId) {
+            cancelAll()
+        }
+    }
+
+    fun cancelAll() {
+        job?.cancel()
+        job = null
+    }
 }

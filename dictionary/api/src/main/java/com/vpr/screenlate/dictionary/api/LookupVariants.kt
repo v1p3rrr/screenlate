@@ -5,15 +5,24 @@ import com.vpr.screenlate.core.common.language.MappedText
 import com.vpr.screenlate.dictionary.api.settings.LookupSettings
 import com.vpr.screenlate.dictionary.api.settings.TextReplacement
 import java.util.concurrent.Callable
+import java.util.Collections
+import java.util.concurrent.FutureTask
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Semaphore
 import java.util.concurrent.SynchronousQueue
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import java.util.concurrent.locks.ReentrantLock
 
-/** Applies user-defined [TextReplacement] rules safely with regex validation, step-limit, timeout and expansion guards. */
+/** Applies user-defined [TextReplacement] rules safely with regex validation, step-limit, timeout, circuit-breaker and expansion guards. */
 object TextReplacements {
+    private data class RuleKey(val pattern: String, val ignoreCase: Boolean)
+
     private val regexExecutor = ThreadPoolExecutor(
         0,
-        2,
+        MAX_REGEX_THREADS,
         30L,
         TimeUnit.SECONDS,
         SynchronousQueue(),
@@ -21,14 +30,18 @@ object TextReplacements {
         Thread(runnable, "screenlate-regex").apply { isDaemon = true }
     }
 
+    private val regexPermits = Semaphore(MAX_REGEX_THREADS)
+    private val quarantined = Collections.synchronizedSet(mutableSetOf<RuleKey>())
+    private val ruleLocks = Array(MAX_REGEX_THREADS) { ReentrantLock() }
+
     /** Applies enabled [rules] in order to [text], returning the transformed string (or [text] if unchanged). */
     fun apply(text: String, rules: List<TextReplacement>): String =
         applyMapped(MappedText.identity(text), rules)?.text ?: text
 
     /**
      * Applies enabled [rules] in order to [input], preserving source-index mapping. Invalid regexes, bad replacement
-     * group references, ReDoS backtracking (bounded both by [MAX_REGEX_STEPS] on JVM and by [REGEX_TIMEOUT_MS] wall
-     * time on Android's native ICU engine) and runaway expansions are safely skipped.
+     * group references, ReDoS backtracking (bounded by input length, [MAX_REGEX_STEPS] on JVM, [REGEX_TIMEOUT_MS] wall
+     * time, and session quarantine on first timeout) and runaway expansions are safely skipped.
      */
     fun applyMapped(input: MappedText, rules: List<TextReplacement>): MappedText? {
         val active = rules.filter { it.enabled && it.pattern.isNotEmpty() }
@@ -36,28 +49,77 @@ object TextReplacements {
         val maxLength = maxOf(input.text.length * MAX_EXPANSION_FACTOR, MIN_EXPANSION_LIMIT)
         var current = input
         for (rule in active) {
-            val regex = compile(rule) ?: continue
-            val replacement = if (rule.regex) rule.replacement else rule.replacement.replace("$", "$$")
+            if (rule.regex && current.text.length > MAX_REGEX_INPUT_CHARS) continue
             val next = if (rule.regex) {
-                replaceWithTimeout(current, regex, replacement)
+                replaceWithTimeout(current, rule)
             } else {
-                runCatching { current.replace(regex, replacement) }.getOrNull()
+                val regex = compile(rule) ?: continue
+                runCatching { current.replace(regex, rule.replacement.replace("$", "$$")) }.getOrNull()
             } ?: continue
             if (next.text.length <= maxLength) current = next
         }
         return current.takeIf { it.text != input.text }
     }
 
-    private fun replaceWithTimeout(current: MappedText, regex: Regex, replacement: String): MappedText? {
-        val future = runCatching {
-            regexExecutor.submit(Callable { current.replace(regex, replacement, MAX_REGEX_STEPS) })
-        }.getOrNull() ?: return null
-        return try {
-            future.get(REGEX_TIMEOUT_MS, TimeUnit.MILLISECONDS)
-        } catch (_: Exception) {
-            future.cancel(true)
-            null
+    private fun replaceWithTimeout(current: MappedText, rule: TextReplacement): MappedText? {
+        val key = RuleKey(rule.pattern, rule.ignoreCase)
+        if (key in quarantined) return null
+        // Concurrent lookups must not submit several copies of a rule before its first timeout.
+        val lock = ruleLocks[Math.floorMod(key.hashCode(), ruleLocks.size)]
+        try {
+            if (!lock.tryLock(REGEX_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return null
+            try {
+                if (key in quarantined || !regexPermits.tryAcquire(REGEX_TIMEOUT_MS, TimeUnit.MILLISECONDS)) return null
+                val task = object : FutureTask<MappedText?>(Callable {
+                    compile(rule)?.let { current.replace(it, rule.replacement, MAX_REGEX_STEPS) }
+                }) {
+                    override fun run() {
+                        try {
+                            super.run()
+                        } finally {
+                            // Future.cancel may return while Android's native matcher is still running.
+                            regexPermits.release()
+                        }
+                    }
+                }
+                try {
+                    regexExecutor.execute(task)
+                } catch (_: RejectedExecutionException) {
+                    regexPermits.release()
+                    return null
+                }
+                return try {
+                    task.get(REGEX_TIMEOUT_MS, TimeUnit.MILLISECONDS)
+                } catch (_: TimeoutException) {
+                    quarantine(key)
+                    task.cancel(true)
+                    null
+                } catch (e: ExecutionException) {
+                    if (e.cause is MappedText.RegexStepLimitException) quarantine(key)
+                    null
+                } catch (e: InterruptedException) {
+                    task.cancel(true)
+                    throw e
+                }
+            } finally {
+                lock.unlock()
+            }
+        } catch (_: InterruptedException) {
+            Thread.currentThread().interrupt()
+            return null
         }
+    }
+
+    private fun quarantine(key: RuleKey) = synchronized(quarantined) {
+        if (quarantined.size < MAX_QUARANTINED_RULES) quarantined.add(key)
+        Unit
+    }
+
+    internal fun isQuarantined(rule: TextReplacement): Boolean =
+        rule.regex && RuleKey(rule.pattern, rule.ignoreCase) in quarantined
+
+    internal fun clearQuarantine() {
+        quarantined.clear()
     }
 
     private fun compile(rule: TextReplacement): Regex? = runCatching {
@@ -68,8 +130,11 @@ object TextReplacements {
 
     private const val MAX_EXPANSION_FACTOR = 4
     private const val MIN_EXPANSION_LIMIT = 512
+    internal const val MAX_REGEX_INPUT_CHARS = 256
     private const val MAX_REGEX_STEPS = 50_000
     private const val REGEX_TIMEOUT_MS = 50L
+    private const val MAX_REGEX_THREADS = 4
+    private const val MAX_QUARANTINED_RULES = 256
 }
 
 /**

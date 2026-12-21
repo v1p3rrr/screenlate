@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">프롬프트가 복사되었습니다. 앱을 여는 중…</string>
     <string name="overlay_ai_app_unavailable">선택한 앱을 사용할 수 없습니다.</string>
     <string name="overlay_ai_share_title">AI 프롬프트 보내기</string>
+    <string name="webview_unavailable_title">WebView를 사용할 수 없음</string>
+    <string name="webview_unavailable_message">Android System WebView가 업데이트 중이거나 사용 중지되었습니다. 잠시 후 다시 시도하거나 시스템 설정에서 활성화하세요.</string>
+    <string name="overlay_recording_failed_source_start">재생 오디오 캡처를 시작할 수 없습니다.</string>
+    <string name="overlay_recording_failed_source_read">재생 오디오 캡처가 중단되었습니다.</string>
+    <string name="overlay_recording_failed_source_stop">재생 오디오 캡처가 정상적으로 중지되지 않았습니다.</string>
+    <string name="overlay_recording_failed_queue_overflow">오디오를 충분히 빠르게 기록하지 못해 문장 녹음이 중지되었습니다.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">오디오 캡처 공백으로 인해 문장 녹음이 중지되었습니다.</string>
+    <string name="overlay_recording_failed_storage_quota">저장 공간 한도에 도달하여 문장 녹음이 중지되었습니다.</string>
+    <string name="overlay_recording_failed_storage_io">저장 공간에 오디오를 기록할 수 없어 문장 녹음이 중지되었습니다.</string>
+    <string name="overlay_recording_failed_playback_stop">발음 오디오가 중지되는 동안에는 문장 녹음을 시작할 수 없습니다.</string>
+    <string name="audio_editor_blocked_capture_warning">캡처된 오디오가 없습니다 — 이 앱이 재생 녹음을 차단하고 있을 수 있습니다.</string>
+    <string name="overlay_recording_audio_permission_blocked">오디오 녹음 권한이 차단되었습니다. 앱 설정에서 허용해 주세요.</string>
 </resources>

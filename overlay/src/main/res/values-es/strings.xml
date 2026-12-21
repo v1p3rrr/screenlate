@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt copiado; abriendo app…</string>
     <string name="overlay_ai_app_unavailable">La app seleccionada no está disponible.</string>
     <string name="overlay_ai_share_title">Enviar prompt de IA</string>
+    <string name="webview_unavailable_title">WebView no disponible</string>
+    <string name="webview_unavailable_message">Android System WebView se está actualizando o está desactivado. Espera un momento e inténtalo de nuevo, o actívalo en los ajustes del sistema.</string>
+    <string name="overlay_recording_failed_source_start">No se pudo iniciar la captura de audio de reproducción.</string>
+    <string name="overlay_recording_failed_source_read">Se interrumpió la captura de audio de reproducción.</string>
+    <string name="overlay_recording_failed_source_stop">La captura de audio de reproducción no se detuvo correctamente.</string>
+    <string name="overlay_recording_failed_queue_overflow">La grabación de frases se detuvo porque el audio no se pudo escribir lo bastante rápido.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">La grabación de frases se detuvo por un corte en la captura de audio.</string>
+    <string name="overlay_recording_failed_storage_quota">La grabación de frases se detuvo: se alcanzó el límite de almacenamiento.</string>
+    <string name="overlay_recording_failed_storage_io">La grabación de frases se detuvo: no se pudo escribir el audio en el almacenamiento.</string>
+    <string name="overlay_recording_failed_playback_stop">No se pudo iniciar la grabación de frases mientras se detenía el audio de pronunciación.</string>
+    <string name="audio_editor_blocked_capture_warning">No se capturó audio — es posible que esta aplicación bloquee la grabación de reproducción.</string>
+    <string name="overlay_recording_audio_permission_blocked">El permiso de grabación de audio está bloqueado. Actívalo en los ajustes de la aplicación.</string>
 </resources>

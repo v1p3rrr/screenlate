@@ -1,5 +1,6 @@
 package com.vpr.screenlate.overlay.anki
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -7,11 +8,15 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import com.vpr.screenlate.core.common.Language
 import kotlin.coroutines.CoroutineContext
 
 /** Main-confined lifetime of the entire attachment and note-writing pipeline. */
-internal class PendingNoteController(private val scope: CoroutineScope) {
+internal class PendingNoteController(
+    private val scope: CoroutineScope,
+    private val choiceTimeoutMs: Long = DEFAULT_CHOICE_TIMEOUT_MS,
+) {
     data class Attachments(val screenshot: Boolean, val force: Boolean, val audio: Boolean?)
     class Token internal constructor()
 
@@ -19,13 +24,16 @@ internal class PendingNoteController(private val scope: CoroutineScope) {
         override val coroutineContext: CoroutineContext,
         private val onContextRequirement: (Boolean) -> Unit,
         private val choice: CompletableDeferred<Attachments>,
+        private val choiceTimeoutMs: Long,
         private val onWrite: () -> Unit,
         private val onSuccess: () -> Unit,
         private val onCompletedUi: (action: () -> Unit) -> Unit,
     ) : CoroutineScope {
         fun requireContext() = onContextRequirement(true)
         fun attachmentsReady() = onContextRequirement(false)
-        suspend fun attachments(): Attachments = choice.await()
+        suspend fun attachments(): Attachments =
+            withTimeoutOrNull(choiceTimeoutMs) { choice.await() }
+                ?: throw CancellationException("Prepared note choice timed out")
         fun beginWrite() = onWrite()
         fun succeeded() = onSuccess()
         fun afterCompletion(action: () -> Unit) = onCompletedUi(action)
@@ -97,7 +105,7 @@ internal class PendingNoteController(private val scope: CoroutineScope) {
         running.language = language
         running.requiresContext = request != null
         val job = scope.launch(start = CoroutineStart.LAZY) {
-            Operation(coroutineContext, { running.requiresContext = it }, running.choice,
+            Operation(coroutineContext, { running.requiresContext = it }, running.choice, choiceTimeoutMs,
                 { running.writing = true }, { running.succeeded = true }, { running.completedUi = it }).block()
         }
         running.job = job
@@ -133,5 +141,9 @@ internal class PendingNoteController(private val scope: CoroutineScope) {
             it.afterCancellation = null
             if (it.requiresContext) it.job.cancel()
         }
+    }
+
+    companion object {
+        const val DEFAULT_CHOICE_TIMEOUT_MS = 120_000L
     }
 }

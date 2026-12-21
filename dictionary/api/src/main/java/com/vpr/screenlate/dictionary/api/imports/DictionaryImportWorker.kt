@@ -20,6 +20,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.network.OfflineModeException
+import com.vpr.screenlate.core.common.redactUrl
+import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.DownloadSourcePreference
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
@@ -237,7 +239,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                 Log.w(TAG, "Task $id: the download broke off (${e.cause?.javaClass?.simpleName}); retry ${retries + 1} of $MAX_RETRIES queued as $next")
                 return Result.success(workDataOf(KEY_REQUEUED to true))
             }
-            Log.w(TAG, "Task $id: the download broke off $MAX_RETRIES times; stopped", e.cause)
+            Log.w(TAG, "Task $id: the download broke off $MAX_RETRIES times; stopped", e.cause?.redacted())
             resumable(workDataOf(KEY_ERROR to e.reason().take(MAX_ERROR_LENGTH), KEY_DOWNLOAD_STOPPED to true, KEY_CONNECTION_LOST to true))
         } catch (e: ResumableDownload.FinalStatusException) {
             Log.w(TAG, "Task $id: the server answered HTTP ${e.code}")
@@ -246,7 +248,7 @@ class DictionaryImportWorker @AssistedInject constructor(
             Log.w(TAG, "Task $id: not enough space: ${e.neededBytes shr 20} MB needed, ${e.freeBytes shr 20} MB free")
             workDataOf(KEY_ERROR to e.message, KEY_NEEDED_BYTES to e.neededBytes, KEY_FREE_BYTES to e.freeBytes)
         } catch (e: Exception) {
-            Log.w(TAG, "Task $id failed after ${System.currentTimeMillis() - started} ms", e)
+            Log.w(TAG, "Task $id failed after ${System.currentTimeMillis() - started} ms", e.redacted())
             // Work data is limited to 10 KB.
             resumable(workDataOf(KEY_ERROR to (e.message ?: e.javaClass.simpleName).take(MAX_ERROR_LENGTH)))
         }
@@ -461,10 +463,12 @@ class DictionaryImportWorker @AssistedInject constructor(
             } catch (e: NotEnoughSpaceException) {
                 throw e
             } catch (e: Exception) {
-                if (!hasNext || imports.isOfflineNow() || imports.networkLost(0L) || e !is IOException && e !is IllegalStateException) {
+                val fallbackEligible = e is IOException || e is IllegalStateException ||
+                    (e is DictionaryImportException && route.kind == DownloadRouteKind.ORIGINAL)
+                if (!hasNext || imports.isOfflineNow() || imports.networkLost(0L) || !fallbackEligible) {
                     throw e
                 }
-                Log.w(TAG, "Task $id: route ${route.kind} failed (${e.message ?: e.javaClass.simpleName}); falling back to ${routes[index + 1].kind}")
+                Log.w(TAG, "Task $id: route ${route.kind} failed (${e.javaClass.simpleName}); falling back to ${routes[index + 1].kind}")
                 lastError = e
             }
         }
@@ -563,7 +567,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         countRunAsStopped()
         val started = System.currentTimeMillis()
         val before = if (archive.exists()) archive.length() else 0L
-        Log.i(TAG, "Downloading $url" + if (before > 0) ", ${before shr 10} KB already there" else "")
+        Log.i(TAG, "Downloading ${redactUrl(url)}" + if (before > 0) ", ${before shr 10} KB already there" else "")
         val throttle = ProgressThrottle()
         while (true) {
             try {
@@ -574,6 +578,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     sourceKey = sourceKey,
                     expectedSha256 = expectedSha256,
                     expectedSize = expectedSize,
+                    isOffline = { imports.isOfflineNow() },
                 ) { copied, total ->
                     val percent = if (total > 0) (copied * 100 / total).toInt() else -1
                     if (throttle.pass(percent)) {
@@ -582,6 +587,11 @@ class DictionaryImportWorker @AssistedInject constructor(
                 }
                 break
             } catch (e: IOException) {
+                if (ResumableDownload.isNoSpaceError(e)) {
+                    archive.delete()
+                    state.delete()
+                    throw NotEnoughSpaceException(0L, storage.root.usableSpace)
+                }
                 if (isFatalDownloadError(e)) throw e
                 val failure = failedRead(
                     // Stopped by WorkManager meanwhile, e.g. for the lost network: it runs the task again.
@@ -755,6 +765,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         const val KEY_URL = "url"
         const val KEY_INDEX_URL = "index_url"
         const val KEY_REPLACE_ID = "replace_id"
+        const val KEY_ALLOW_ROUTE_FALLBACK = "allow_route_fallback"
         const val KEY_ROUTE = "route"
         const val KEY_EXPECTED_SHA256 = "expected_sha256"
         const val KEY_EXPECTED_SIZE = "expected_size"
@@ -922,7 +933,11 @@ internal fun fetchRemoteIndex(
         }
         return client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             if (!response.isSuccessful) {
-                Log.w("DictionaryImport", "Cannot read $url: HTTP ${response.code}")
+                Log.w("DictionaryImport", "Cannot read ${redactUrl(url)}: HTTP ${response.code}")
+                return null
+            }
+            if (ResumableDownload.isHtmlContentType(response.header("Content-Type"))) {
+                Log.w("DictionaryImport", "HTML response reading index ${redactUrl(url)}")
                 return null
             }
             val obj = Json.parseToJsonElement(response.body.string()).jsonObject
@@ -942,7 +957,7 @@ internal fun fetchRemoteIndex(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            Log.w("DictionaryImport", "Cannot read moved index $moved", e)
+            Log.w("DictionaryImport", "Cannot read moved index ${redactUrl(moved)}", e.redacted())
             first.second
         }
     } catch (e: RouteViolationException) {
@@ -950,7 +965,7 @@ internal fun fetchRemoteIndex(
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Log.w("DictionaryImport", "Cannot read $indexUrl", e)
+        Log.w("DictionaryImport", "Cannot read ${redactUrl(indexUrl)}", e.redacted())
         null
     }
 }
@@ -984,6 +999,7 @@ internal fun planRoutesForTask(
     preference: DownloadSourcePreference,
 ): List<DownloadRoute> {
     val replaces = inputData.getLong(DictionaryImportWorker.KEY_REPLACE_ID, -1L).takeIf { it >= 0 }
+    val allowRouteFallback = inputData.getBoolean(DictionaryImportWorker.KEY_ALLOW_ROUTE_FALLBACK, false)
     val explicitRoute = inputData.getString(DictionaryImportWorker.KEY_ROUTE)?.let { raw ->
         DownloadRouteKind.entries.firstOrNull { it.name == raw }
     }
@@ -996,6 +1012,6 @@ internal fun planRoutesForTask(
         pinnedSize = inputData.getLong(DictionaryImportWorker.KEY_EXPECTED_SIZE, -1L).takeIf { it > 0 },
         preferredRoute = existingRoute ?: explicitRoute,
         requiredRevision = inputData.getString(DictionaryImportWorker.KEY_EXPECTED_REVISION),
-        lockRoute = existingRoute != null || (replaces != null && explicitRoute != null),
+        lockRoute = !allowRouteFallback && (existingRoute != null || (replaces != null && explicitRoute != null)),
     )
 }

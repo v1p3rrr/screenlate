@@ -590,6 +590,46 @@ class CameraViewModelTest {
         assertThat(sources.source.value).isInstanceOf(LookupSource.NoText::class.java)
     }
 
+    @Test
+    fun newPhotoWithSaveCurrentSavesToHistoryBeforeEnteringLiveCamera() = runTest {
+        documents.current.value = photo()
+        advanceUntilIdle()
+        model.newPhoto(saveCurrent = true)
+        advanceUntilIdle()
+        assertThat(history.saved).containsExactly(1L)
+        assertThat(model.state.value.takingNew).isTrue()
+        assertThat(model.state.value.live).isTrue()
+        assertThat(model.state.value.busy).isFalse()
+    }
+
+    @Test
+    fun newPhotoWithSaveCurrentStaysOnPhotoWhenSaveFails() = runTest {
+        documents.current.value = photo()
+        history.saveFails = true
+        advanceUntilIdle()
+        model.newPhoto(saveCurrent = true)
+        advanceUntilIdle()
+        assertThat(model.state.value.takingNew).isFalse()
+        assertThat(model.state.value.live).isFalse()
+        assertThat(model.events.first()).isEqualTo(CameraEvent.SAVE_FAILED)
+    }
+
+    @Test
+    fun captureDefensivelyAsksBeforeReplacingAnUnsavedPhoto() = runTest {
+        documents.current.value = photo()
+        advanceUntilIdle()
+        model.newPhoto()
+        model.capture { it.writeBytes(byteArrayOf(1, 2, 3)) }
+        advanceUntilIdle()
+        assertThat(model.state.value.askingImport).isTrue()
+        assertThat(documents.replaced).isEqualTo(0)
+        model.answerImport(true)
+        advanceUntilIdle()
+        assertThat(history.saved).containsExactly(1L)
+        assertThat(documents.replaced).isEqualTo(1)
+        assertThat(model.state.value.photo?.id).isEqualTo(2)
+    }
+
     private inner class Documents : PhotoDocuments {
         override val current = MutableStateFlow<PhotoDocument?>(null)
         var allocated = 0

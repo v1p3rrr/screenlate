@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt copiat; se deschide aplicația…</string>
     <string name="overlay_ai_app_unavailable">Aplicația selectată nu este disponibilă.</string>
     <string name="overlay_ai_share_title">Trimite prompt AI</string>
+    <string name="webview_unavailable_title">WebView indisponibil</string>
+    <string name="webview_unavailable_message">Android System WebView se actualizează sau este dezactivat. Așteptați un moment și încercați din nou sau activați-l din setările sistemului.</string>
+    <string name="overlay_recording_failed_source_start">Nu s-a putut porni capturarea sunetului de redare.</string>
+    <string name="overlay_recording_failed_source_read">Capturarea sunetului de redare a fost întreruptă.</string>
+    <string name="overlay_recording_failed_source_stop">Capturarea sunetului de redare nu s-a oprit corect.</string>
+    <string name="overlay_recording_failed_queue_overflow">Înregistrarea propozițiilor s-a oprit deoarece sunetul nu a putut fi scris suficient de rapid.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Înregistrarea propozițiilor s-a oprit din cauza unei întreruperi în capturarea sunetului.</string>
+    <string name="overlay_recording_failed_storage_quota">Înregistrarea propozițiilor s-a oprit: limita de stocare a fost atinsă.</string>
+    <string name="overlay_recording_failed_storage_io">Înregistrarea propozițiilor s-a oprit: sunetul nu a putut fi scris în stocare.</string>
+    <string name="overlay_recording_failed_playback_stop">Înregistrarea propozițiilor nu a putut porni cât timp se oprește sunetul pronunției.</string>
+    <string name="audio_editor_blocked_capture_warning">Nu s-a capturat sunet — această aplicație poate bloca înregistrarea redării.</string>
+    <string name="overlay_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
 </resources>

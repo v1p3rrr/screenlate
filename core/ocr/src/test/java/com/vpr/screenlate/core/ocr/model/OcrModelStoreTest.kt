@@ -117,7 +117,7 @@ class OcrModelStoreTest {
         assertThat(store.isInstalled("det", "1")).isFalse()
         assertThat(store.isInstalled("det", "2")).isTrue()
         assertThat(model.file("old.bin").exists()).isFalse()
-        assertThat(root.list().orEmpty().toList()).containsExactly("det")
+        assertThat(root.list().orEmpty().toList()).containsExactly(model.directory.name)
     }
 
     @Test
@@ -155,16 +155,16 @@ class OcrModelStoreTest {
     @Test
     fun `a hold needs every model and each hold ends once`() = runTest {
         val archive = file("det.bin", "weights")
-        store.install(spec(archive), archive)
+        val installed = store.install(spec(archive), archive)
         assertThat(store.hold(listOf("det", "rec"))).isNull()
         val first = requireNotNull(store.hold(listOf("det")))
         val second = requireNotNull(store.hold(listOf("det")))
         store.delete(listOf("det"))
         first.close()
         first.close()
-        assertThat(File(root, "det").exists()).isTrue()
+        assertThat(installed.directory.exists()).isTrue()
         second.close()
-        assertThat(File(root, "det").exists()).isFalse()
+        assertThat(installed.directory.exists()).isFalse()
     }
 
     @Test
@@ -208,5 +208,77 @@ class OcrModelStoreTest {
         model.file("rec.mnn").writeText("cut")
         store.recheck()
         assertThat(store.damaged.value.map { it.id }).containsExactly("rec")
+    }
+
+    @Test
+    fun `orphaned restore and swap directories are swept on startup while installed models stay intact`() = runTest {
+        val archive = zip("rec.zip", mapOf("rec.mnn" to "net"))
+        store.install(spec(archive, id = "rec"), archive)
+        val orphanRestore = File(root, ".restore-deadbeef").apply { mkdirs(); File(this, "partial.bin").writeText("x") }
+        val orphanNew = File(root, ".rec.new").apply { mkdirs(); File(this, "partial.bin").writeText("x") }
+        val orphanOld = File(root, ".rec.old").apply { mkdirs(); File(this, "partial.bin").writeText("x") }
+
+        val restarted = OcrModelStore(root)
+
+        assertThat(orphanRestore.exists()).isFalse()
+        assertThat(orphanNew.exists()).isFalse()
+        assertThat(orphanOld.exists()).isFalse()
+        assertThat(restarted.models.value.map { it.id }).containsExactly("rec")
+    }
+
+    @Test
+    fun `same-version install and restore while held increment generation and defer deleting old files`() = runTest {
+        val first = zip("v1a.zip", mapOf("rec.mnn" to "net-1"))
+        val second = zip("v1b.zip", mapOf("rec.mnn" to "net-2"))
+        val installed = store.install(spec(first, version = "1", id = "rec"), first)
+        val initialGeneration = installed.generation
+
+        val hold = requireNotNull(store.hold(listOf("rec")))
+        val replaced = store.install(spec(second, version = "1", id = "rec"), second)
+
+        assertThat(replaced.version).isEqualTo("1")
+        assertThat(replaced.generation).isGreaterThan(initialGeneration)
+        assertThat(replaced.file("rec.mnn").readText()).isEqualTo("net-2")
+        assertThat(installed.file("rec.mnn").readText()).isEqualTo("net-1")
+        assertThat(store.holdModels(listOf(installed))).isNull()
+        val secondHold = requireNotNull(store.holdModels(listOf(replaced)))
+
+        val staging = store.newStagingDirectory()
+        File(staging, "rec.mnn").writeText("net-3")
+        val restored = store.restore("rec", "1", "fake", staging)
+        assertThat(restored.generation).isGreaterThan(replaced.generation)
+        assertThat(installed.file("rec.mnn").readText()).isEqualTo("net-1")
+        assertThat(replaced.file("rec.mnn").readText()).isEqualTo("net-2")
+
+        hold.close()
+        assertThat(installed.directory.exists()).isFalse()
+        assertThat(replaced.directory.exists()).isTrue()
+        secondHold.close()
+        assertThat(replaced.directory.exists()).isFalse()
+        assertThat(restored.file("rec.mnn").readText()).isEqualTo("net-3")
+        assertThat(OcrModelStore(root).model("rec")).isEqualTo(restored)
+    }
+
+    @Test
+    fun `startup recovers the legacy directory displaced by an interrupted swap`() {
+        val old = File(root, ".rec.old").apply { mkdirs() }
+        File(old, OcrModelStore.MANIFEST).writeText("id=rec\nversion=1\nengine=fake\n")
+        File(old, "rec.mnn").writeText("legacy")
+
+        val recovered = requireNotNull(OcrModelStore(root).model("rec"))
+        assertThat(recovered.file("rec.mnn").readText()).isEqualTo("legacy")
+        assertThat(old.exists()).isFalse()
+    }
+
+    @Test
+    fun `restart discards superseded revisions and retains the most recent committed files`() = runTest {
+        val archive = file("det.bin", "weights")
+        val first = store.install(spec(archive), archive)
+        requireNotNull(store.holdModels(listOf(first)))
+        val second = store.install(spec(archive), archive)
+        assertThat(first.directory.exists()).isTrue()
+
+        assertThat(OcrModelStore(root).model("det")).isEqualTo(second)
+        assertThat(first.directory.exists()).isFalse()
     }
 }

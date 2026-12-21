@@ -127,7 +127,14 @@ std::optional<std::vector<Entry>> read_entries(const MappedFile& file) {
   return entries;
 }
 
-std::optional<std::string> inflate(const MappedFile& file, const Entry& entry, libdeflate_decompressor* decompressor) {
+constexpr size_t kMaxIndexBytes = 1u * 1024u * 1024u;
+constexpr size_t kMaxBankBytes = 128u * 1024u * 1024u;
+
+std::optional<std::string> inflate(const MappedFile& file, const Entry& entry, libdeflate_decompressor* decompressor,
+                                   size_t max_bytes) {
+  if (entry.uncompressed_size > max_bytes) {
+    throw std::runtime_error("archive entry exceeds size limit");
+  }
   std::string out(entry.uncompressed_size, ' ');
   const uint8_t* source = file.data() + entry.data_offset;
   if (entry.method == 0) {
@@ -977,7 +984,7 @@ ArchiveSplit split_form_of(const std::string& archive, const std::string& output
   std::optional<MarkStripper> stripper;
   for (const auto& entry : *entries) {
     if (entry.name != "index.json") continue;
-    const auto content = inflate(file, entry, compressors.decompressor);
+    const auto content = inflate(file, entry, compressors.decompressor, kMaxIndexBytes);
     IndexLanguage index;
     other_language = content && !glz::read<glz::opts{.error_on_unknown_keys = false}>(index, *content) &&
                      index.sourceLanguage && !index.sourceLanguage->empty() && *index.sourceLanguage != "ja";
@@ -993,7 +1000,7 @@ ArchiveSplit split_form_of(const std::string& archive, const std::string& output
     for (const auto& entry : *entries) {
       const bool index = entry.name == "index.json";
       if (!index && !is_term_bank(entry.name)) continue;
-      const auto content = inflate(file, entry, compressors.decompressor);
+      const auto content = inflate(file, entry, compressors.decompressor, index ? kMaxIndexBytes : kMaxBankBytes);
       if (!content) throw std::runtime_error("cannot read the dictionary archive");
       if (index) {
         split.index = forms_only_index(*content);
@@ -1014,7 +1021,7 @@ ArchiveSplit split_form_of(const std::string& archive, const std::string& output
     for (size_t i = 0; i < entries->size(); i++) {
       const Entry& entry = (*entries)[i];
       if (!is_term_bank(entry.name)) continue;
-      const auto content = inflate(file, entry, compressors.decompressor);
+      const auto content = inflate(file, entry, compressors.decompressor, kMaxBankBytes);
       const bool keys_headwords = stripper && stripper->keys_headwords();
       std::optional<std::string> rest;
       if (content && (keys_headwords || may_hold_form_of(*content))) {

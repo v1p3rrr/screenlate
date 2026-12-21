@@ -456,6 +456,13 @@ private fun LeftoverCard(
                         Hint(stringResource(R.string.languages_model_size, Formatter.formatShortFileSize(context, model.bytes)))
                     }
                 }
+                leftover.offlineAudio.forEach { pack ->
+                    HorizontalDivider()
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                        Text(pack.name, style = MaterialTheme.typography.bodyLarge)
+                        Hint(Formatter.formatShortFileSize(context, pack.bytes))
+                    }
+                }
             }
         }
         FlowRow(modifier = Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp)) {

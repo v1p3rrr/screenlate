@@ -37,21 +37,27 @@ import okhttp3.Response
  * even for ~9 px glyphs, while the upload is about three times smaller.
  */
 @Singleton
-class LensOcrEngine @Inject constructor(
+class LensOcrEngine internal constructor(
     private val client: OkHttpClient,
+    private val endpointUrl: String,
+    private val hostUrl: String,
+    private val clock: () -> Long,
 ) : OcrEngine {
+
+    @Inject
+    constructor(client: OkHttpClient) : this(client, ENDPOINT, HOST_URL, SystemClock::elapsedRealtime)
 
     override val type = OcrEngineType.LENS
 
     /** A HEAD request to the host without an image or a key; its answer (an error page) is not read. */
-    private val preconnection = Preconnection(PRECONNECT_INTERVAL_MS, SystemClock::elapsedRealtime) { done ->
-        val started = SystemClock.elapsedRealtime()
-        val request = Request.Builder().url(HOST_URL).head().header("User-Agent", USER_AGENT).build()
+    private val preconnection = Preconnection(PRECONNECT_INTERVAL_MS, clock) { done ->
+        val started = clock()
+        val request = Request.Builder().url(hostUrl).head().header("User-Agent", USER_AGENT).build()
         client.newCall(request).enqueue(
             object : Callback {
                 override fun onResponse(call: Call, response: Response) {
                     response.close()
-                    Log.d(TAG, "Lens: connected in ${SystemClock.elapsedRealtime() - started} ms")
+                    Log.d(TAG, "Lens: connected in ${clock() - started} ms")
                     done()
                 }
 
@@ -67,8 +73,16 @@ class LensOcrEngine @Inject constructor(
     override fun prepare() = preconnection.start()
 
     override suspend fun recognize(image: Bitmap, language: Language): OcrPage {
-        val started = SystemClock.elapsedRealtime()
         val (jpeg, sentWidth, sentHeight) = withContext(Dispatchers.Default) { encode(image) }
+        val bytes = sendEncoded(jpeg, sentWidth, sentHeight, language)
+        return withContext(Dispatchers.Default) {
+            val page = LensProtocol.parseResponse(bytes, image.width, image.height)
+            page.withLineEndSeparators(language.support)
+        }
+    }
+
+    internal suspend fun sendEncoded(jpeg: ByteArray, sentWidth: Int, sentHeight: Int, language: Language): ByteArray {
+        val started = clock()
         val body = LensProtocol.buildRequest(
             image = jpeg,
             width = sentWidth,
@@ -77,29 +91,46 @@ class LensOcrEngine @Inject constructor(
             requestId = Random.nextLong() and Long.MAX_VALUE,
         )
         val request = Request.Builder()
-            .url(ENDPOINT)
+            .url(endpointUrl)
             .header("X-Goog-Api-Key", API_KEY)
             .header("User-Agent", USER_AGENT)
             .post(body.toRequestBody(PROTOBUF))
             .build()
         preconnection.awaitOpening(PRECONNECT_WAIT_MS)
         // The body arrives after the headers, possibly slowly: it is read off the caller's (main) thread.
-        val bytes = withContext(Dispatchers.IO) {
+        return withContext(Dispatchers.IO) {
             client.newCall(request).await().use { response ->
                 preconnection.contacted()
                 Log.d(
                     TAG,
                     "Lens: HTTP ${response.code} for ${jpeg.size shr 10} KB (${sentWidth}x$sentHeight) " +
-                        "in ${SystemClock.elapsedRealtime() - started} ms",
+                        "in ${clock() - started} ms",
                 )
                 if (!response.isSuccessful) throw LensHttpException(response.code)
-                response.body.bytes()
+                readValidatedBody(response)
             }
         }
-        return withContext(Dispatchers.Default) {
-            val page = LensProtocol.parseResponse(bytes, image.width, image.height)
-            page.withLineEndSeparators(language.support)
+    }
+
+    private fun readValidatedBody(response: Response): ByteArray {
+        val contentType = response.header("Content-Type")?.substringBefore(';')?.trim()?.lowercase()
+        if (contentType == "text/html" || contentType == "application/xhtml+xml") {
+            throw IOException("Lens returned unexpected HTML response")
         }
+        val body = response.body
+        val declaredLength = body.contentLength()
+        if (declaredLength > MAX_RESPONSE_BYTES) {
+            throw IOException("Lens response exceeded $MAX_RESPONSE_BYTES bytes")
+        }
+        val source = body.source()
+        if (source.request(MAX_RESPONSE_BYTES + 1)) {
+            throw IOException("Lens response exceeded $MAX_RESPONSE_BYTES bytes")
+        }
+        val bytes = source.readByteArray()
+        if (bytes.isEmpty()) {
+            throw IOException("Lens returned an empty response")
+        }
+        return bytes
     }
 
     private fun encode(image: Bitmap): Triple<ByteArray, Int, Int> {
@@ -134,6 +165,7 @@ class LensOcrEngine @Inject constructor(
             "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
         const val MAX_DIMENSION = 1500
         const val JPEG_QUALITY = 85
+        const val MAX_RESPONSE_BYTES = 4L * 1024L * 1024L
         val PROTOBUF = "application/x-protobuf".toMediaType()
     }
 }

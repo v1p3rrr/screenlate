@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.languageCode
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.core.ocr.mlkit.MlKitOcrEngine
@@ -16,12 +17,14 @@ import com.vpr.screenlate.dictionary.api.catalog.Catalog
 import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.dictionary.api.registry.DictionaryStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -30,6 +33,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * @property glosses the gloss language slots; the one at [choosable] is the user's to fill, null for none.
@@ -50,11 +54,17 @@ data class LanguageSetupState(
     val mainModel: String? = null,
     val totals: SetupTotals = SetupTotals(0, 0, 0),
     val freeBytes: Long = Long.MAX_VALUE,
+    val offlineMode: Boolean = false,
+    val online: Boolean = true,
     val loaded: Boolean = false,
 ) {
     val enoughSpace: Boolean get() = totals.neededBytes <= freeBytes
 
-    val canConfirm: Boolean get() = loaded && missing.isEmpty() && enoughSpace
+    val needsNetwork: Boolean get() = downloads.any { !it.isBundled }
+
+    val blockedByOffline: Boolean get() = needsNetwork && (offlineMode || !online)
+
+    val canConfirm: Boolean get() = loaded && missing.isEmpty() && enoughSpace && !blockedByOffline
 }
 
 /** The download screen of a language being turned on (route arguments `code` and `firstRun`). */
@@ -69,6 +79,8 @@ class LanguageSetupViewModel @Inject constructor(
     private val modelChoices: OcrModelChoices,
     private val mlKit: MlKitOcrEngine,
     profiles: LanguageProfiles,
+    appSettings: AppSettingsRepository,
+    imports: DictionaryImports,
 ) : ViewModel() {
     val language: Language = requireNotNull(Language.of(savedState.get<String>(ARG_CODE)))
 
@@ -86,14 +98,15 @@ class LanguageSetupViewModel @Inject constructor(
     /** The user's ticks by entry id and main model. */
     private data class Picks(val ticks: Map<String, Boolean> = emptyMap(), val main: MainModelPick? = null)
 
+    private val connectivity = combine(appSettings.offlineMode, imports.online, ::Pair)
+
     val state: StateFlow<LanguageSetupState> = combine(
-        catalog.catalog(),
-        repository.dictionaries,
-        models.models,
+        combine(catalog.catalog(), repository.dictionaries, models.models, ::Triple),
         chosenGloss,
         picks,
-    ) { catalog, installed, _, chosen, picks ->
-        build(catalog, installed, chosen, picks)
+        connectivity,
+    ) { (catalog, installed, _), chosen, picks, (offlineMode, online) ->
+        build(catalog, installed, chosen, picks, offlineMode, online)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LanguageSetupState(language))
 
     private fun build(
@@ -101,6 +114,8 @@ class LanguageSetupViewModel @Inject constructor(
         installed: List<DictionaryEntity>,
         chosen: GlossPick?,
         picks: Picks,
+        offlineMode: Boolean,
+        online: Boolean,
     ): LanguageSetupState {
         val choices = picks.ticks
         val order = catalogTargetOrder(language.dictionaryCode, Locale.getDefault())
@@ -129,6 +144,8 @@ class LanguageSetupViewModel @Inject constructor(
             mainModel = mainModel(candidates, picks.main, mlKitReads, choices.filterValues { it }.keys),
             totals = setupTotals(downloads),
             freeBytes = freeBytes(),
+            offlineMode = offlineMode,
+            online = online,
             loaded = true,
         )
     }
@@ -165,12 +182,15 @@ class LanguageSetupViewModel @Inject constructor(
      * later calls do nothing. With no main model, ML Kit stays the language's model where it reads it.
      */
     fun confirm() {
-        if (!confirmation.compareAndSet(Confirmation.NONE, Confirmation.TURNING_ON)) return
         val selected = state.value
+        if (!selected.canConfirm) return
+        if (!confirmation.compareAndSet(Confirmation.NONE, Confirmation.TURNING_ON)) return
         viewModelScope.launch {
-            switch.turnOn(language, selected.downloads, firstRun, selected.enableDictionaries)
-            val main = selected.mainModel ?: OcrModelChoices.ML_KIT.takeIf { selected.mainCandidates.isNotEmpty() && mlKit.reads(language) }
-            if (main != null) modelChoices.choose(language, main)
+            withContext(NonCancellable) {
+                switch.turnOn(language, selected.downloads, firstRun, selected.enableDictionaries)
+                val main = selected.mainModel ?: OcrModelChoices.ML_KIT.takeIf { selected.mainCandidates.isNotEmpty() && mlKit.reads(language) }
+                if (main != null) modelChoices.choose(language, main)
+            }
             confirmation.value = Confirmation.QUEUED
         }
     }

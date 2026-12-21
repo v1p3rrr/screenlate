@@ -1,5 +1,8 @@
 package com.vpr.screenlate.dictionary.api.imports
 
+import android.system.ErrnoException
+import android.system.OsConstants
+import com.vpr.screenlate.core.common.network.OfflineModeException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
@@ -8,6 +11,7 @@ import okhttp3.Response
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.OutputStream
 
 /**
  * Downloads into a file and continues a partial one with an HTTP range request. The first response's ETag or
@@ -28,8 +32,18 @@ class ResumableDownload(private val client: OkHttpClient) {
         url: String,
         file: File,
         sidecar: File,
+        isOffline: () -> Boolean = { false },
         progress: suspend (Long, Long) -> Unit,
-    ) = fetch(url, file, sidecar, sourceKey = url, expectedSha256 = null, expectedSize = null, progress = progress)
+    ) = fetch(
+        url = url,
+        file = file,
+        sidecar = sidecar,
+        sourceKey = url,
+        expectedSha256 = null,
+        expectedSize = null,
+        isOffline = isOffline,
+        progress = progress,
+    )
 
     suspend fun fetch(
         url: String,
@@ -38,6 +52,8 @@ class ResumableDownload(private val client: OkHttpClient) {
         sourceKey: String,
         expectedSha256: String?,
         expectedSize: Long?,
+        isOffline: () -> Boolean = { false },
+        openOutput: (File, Boolean) -> OutputStream = { target, append -> FileOutputStream(target, append) },
         progress: suspend (Long, Long) -> Unit,
     ) {
         val state = readState(sidecar)
@@ -67,6 +83,8 @@ class ResumableDownload(private val client: OkHttpClient) {
         val validator = if (crossSource) null else readValidator(sidecar)
         val existing = if (file.exists()) file.length() else 0L
         if (existing > 0 && (validator != null || crossSource)) {
+            currentCoroutineContext().ensureActive()
+            if (isOffline()) throw OfflineModeException()
             val requestBuilder = Request.Builder().url(url).header("Range", "bytes=$existing-")
             if (validator != null) requestBuilder.header("If-Range", validator)
             val request = requestBuilder.build()
@@ -74,10 +92,12 @@ class ResumableDownload(private val client: OkHttpClient) {
             client.newCall(request).execute().use { response ->
                 // 416: the range is past the end, e.g. the file got shorter; anything else unexpected starts over too.
                 if (response.code == HTTP_PARTIAL && contentRangeStart(response.header("Content-Range")) == existing) {
-                    write(response, file, sidecar, append = true, existing, sourceKey, expectedSha256, validator, progress)
+                    checkContentType(response)
+                    write(response, file, sidecar, append = true, existing, sourceKey, expectedSha256, validator, isOffline, openOutput, progress)
                     resumedOk = true
                 } else if (response.code == HTTP_OK) {
-                    write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, progress)
+                    checkContentType(response)
+                    write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, isOffline, openOutput, progress)
                     resumedOk = true
                 } else if (response.code != HTTP_RANGE_NOT_SATISFIABLE) {
                     check(response)
@@ -90,9 +110,11 @@ class ResumableDownload(private val client: OkHttpClient) {
                 sidecar.delete()
             }
         }
+        currentCoroutineContext().ensureActive()
+        if (isOffline()) throw OfflineModeException()
         client.newCall(Request.Builder().url(url).build()).execute().use { response ->
             check(response)
-            write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, progress)
+            write(response, file, sidecar, append = false, 0L, sourceKey, expectedSha256, previousValidator = null, isOffline, openOutput, progress)
         }
         if (!matchesTarget(file, expectedSize, expectedSha256)) {
             val mismatch = if (expectedSize != null && expectedSize > 0 && file.length() != expectedSize) {
@@ -107,10 +129,20 @@ class ResumableDownload(private val client: OkHttpClient) {
     }
 
     private fun check(response: Response) {
-        if (response.isSuccessful) return
+        if (response.isSuccessful) {
+            checkContentType(response)
+            return
+        }
         val code = response.code
         if (code in 400..499 && code != 408 && code != 429) throw FinalStatusException(code)
         throw IOException("HTTP $code")
+    }
+
+    private fun checkContentType(response: Response) {
+        val contentType = response.header("Content-Type")
+        if (isHtmlContentType(contentType)) {
+            throw IOException("Unexpected HTML response")
+        }
     }
 
     private suspend fun write(
@@ -122,6 +154,8 @@ class ResumableDownload(private val client: OkHttpClient) {
         sourceKey: String,
         expectedSha256: String?,
         previousValidator: String?,
+        isOffline: () -> Boolean,
+        openOutput: (File, Boolean) -> OutputStream,
         progress: suspend (Long, Long) -> Unit,
     ) {
         val body = response.body
@@ -131,26 +165,42 @@ class ResumableDownload(private val client: OkHttpClient) {
             body.contentLength()
         }
         val activeValidator = validatorOf(response) ?: previousValidator.orEmpty()
-        // Written before the body, so that a download cut short by the app dying can continue.
-        writeState(sidecar, activeValidator, complete = false, sourceKey, expectedSha256)
-        var copied = start
-        body.byteStream().use { input ->
-            FileOutputStream(file, append).use { output ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE * 8)
-                progress(copied, total)
-                while (true) {
-                    // Progress may not change for long (unknown size), so it cannot be what notices a cancel.
-                    currentCoroutineContext().ensureActive()
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
-                    copied += read
+        try {
+            currentCoroutineContext().ensureActive()
+            if (isOffline()) throw OfflineModeException()
+            var copied = start
+            body.byteStream().use { input ->
+                openOutput(file, append).use { output ->
+                    // A fresh response truncates the previous partial before its validator can change.
+                    writeState(sidecar, activeValidator, complete = false, sourceKey, expectedSha256)
+                    val buffer = ByteArray(STREAM_BUFFER_BYTES)
                     progress(copied, total)
+                    while (true) {
+                        // Progress may not change for long (unknown size), so it cannot be what notices a cancel.
+                        currentCoroutineContext().ensureActive()
+                        if (isOffline()) throw OfflineModeException()
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        if (isOffline()) throw OfflineModeException()
+                        output.write(buffer, 0, read)
+                        copied += read
+                        progress(copied, total)
+                    }
                 }
             }
+            if (total >= 0 && copied != total) throw IOException("Download ended at $copied of $total bytes")
+            writeState(sidecar, activeValidator, complete = true, sourceKey, expectedSha256)
+        } catch (e: IOException) {
+            if (isNoSpaceError(e)) {
+                file.delete()
+                sidecar.delete()
+                throw NotEnoughSpaceException(
+                    neededBytes = total.coerceAtLeast(0L),
+                    freeBytes = file.parentFile?.usableSpace ?: 0L,
+                )
+            }
+            throw e
         }
-        if (total >= 0 && copied != total) throw IOException("Download ended at $copied of $total bytes")
-        writeState(sidecar, activeValidator, complete = true, sourceKey, expectedSha256)
     }
 
     private data class SidecarState(
@@ -165,6 +215,25 @@ class ResumableDownload(private val client: OkHttpClient) {
         private const val HTTP_PARTIAL = 206
         private const val HTTP_RANGE_NOT_SATISFIABLE = 416
         private const val COMPLETE = "complete"
+        private const val STREAM_BUFFER_BYTES = 32 * 1024
+
+        /** Whether [contentType] indicates an HTML/XHTML page (such as a captive portal) rather than a binary archive or JSON. */
+        internal fun isHtmlContentType(contentType: String?): Boolean {
+            val mediaType = contentType?.substringBefore(';')?.trim()?.lowercase() ?: return false
+            return mediaType == "text/html" || mediaType == "application/xhtml+xml"
+        }
+
+        /** Whether [error] or any cause in its chain indicates an out-of-disk-space condition (ENOSPC / EDQUOT). */
+        internal fun isNoSpaceError(error: Throwable): Boolean =
+            generateSequence(error) { it.cause }.any { cause ->
+                val errnoMatch = runCatching {
+                    cause is ErrnoException && (cause.errno == OsConstants.ENOSPC || cause.errno == OsConstants.EDQUOT)
+                }.getOrDefault(false)
+                errnoMatch ||
+                    cause.message?.contains("No space left on device", ignoreCase = true) == true ||
+                    cause.message?.contains("ENOSPC", ignoreCase = true) == true ||
+                    cause.message?.contains("EDQUOT", ignoreCase = true) == true
+            }
 
         /** Whether [file] holds a download that finished. */
         fun isComplete(file: File, sidecar: File): Boolean =

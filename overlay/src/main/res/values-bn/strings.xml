@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">প্রম্পট কপি হয়েছে; অ্যাপ খোলা হচ্ছে…</string>
     <string name="overlay_ai_app_unavailable">নির্বাচিত অ্যাপটি উপলব্ধ নয়।</string>
     <string name="overlay_ai_share_title">AI প্রম্পট পাঠান</string>
+    <string name="webview_unavailable_title">WebView উপলব্ধ নয়</string>
+    <string name="webview_unavailable_message">Android System WebView আপডেট হচ্ছে বা নিষ্ক্রিয় আছে। একটু অপেক্ষা করে আবার চেষ্টা করুন, অথবা সিস্টেম সেটিংসে এটি চালু করুন।</string>
+    <string name="overlay_recording_failed_source_start">প্লেব্যাক অডিও ক্যাপচার শুরু করা যায়নি।</string>
+    <string name="overlay_recording_failed_source_read">প্লেব্যাক অডিও ক্যাপচার বিঘ্নিত হয়েছে।</string>
+    <string name="overlay_recording_failed_source_stop">প্লেব্যাক অডিও ক্যাপচার সঠিকভাবে বন্ধ হয়নি।</string>
+    <string name="overlay_recording_failed_queue_overflow">অডিও যথেষ্ট দ্রুত লেখা যায়নি বলে বাক্য রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="overlay_recording_failed_queue_discontinuity">অডিও ক্যাপচারে ফাঁক থাকায় বাক্য রেকর্ডিং বন্ধ হয়েছে।</string>
+    <string name="overlay_recording_failed_storage_quota">বাক্য রেকর্ডিং বন্ধ হয়েছে: স্টোরেজ সীমা পূর্ণ।</string>
+    <string name="overlay_recording_failed_storage_io">বাক্য রেকর্ডিং বন্ধ হয়েছে: স্টোরেজে অডিও লেখা যায়নি।</string>
+    <string name="overlay_recording_failed_playback_stop">উচ্চারণ অডিও বন্ধ হওয়ার সময় বাক্য রেকর্ডিং শুরু করা যায়নি।</string>
+    <string name="audio_editor_blocked_capture_warning">কোনো অডিও ক্যাপচার হয়নি — এই অ্যাপটি প্লেব্যাক রেকর্ডিং ব্লক করতে পারে।</string>
+    <string name="overlay_recording_audio_permission_blocked">অডিও রেকর্ডিং অনুমতি ব্লক করা হয়েছে। অ্যাপ সেটিংস থেকে এটি চালু করুন।</string>
 </resources>

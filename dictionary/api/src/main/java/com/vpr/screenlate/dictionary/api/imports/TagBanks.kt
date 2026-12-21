@@ -1,5 +1,7 @@
 package com.vpr.screenlate.dictionary.api.imports
 
+import com.vpr.screenlate.dictionary.api.DictionaryImportException
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.util.zip.ZipFile
@@ -22,19 +24,26 @@ object TagBanks {
         zip.entries().asSequence()
             .filter { isTagBank(it.name) }
             .sortedBy { it.name }
-            .forEach { entry -> zip.getInputStream(entry).use { parse(it, notes) } }
+            .forEach { entry ->
+                if (entry.size > MAX_TAG_BANK_BYTES) throw DictionaryImportException("tag bank exceeds size limit")
+                zip.getInputStream(entry).use { parse(it, notes) }
+            }
         notes
     }
 
     /** As [read], for an archive that can only be streamed (an APK asset). */
     fun read(zip: ZipInputStream): Map<String, String> {
         val notes = mutableMapOf<String, String>()
-        generateSequence { zip.nextEntry }.filter { isTagBank(it.name) }.forEach { parse(zip, notes) }
+        generateSequence { zip.nextEntry }.filter { isTagBank(it.name) }.forEach { entry ->
+            if (entry.size > MAX_TAG_BANK_BYTES) throw DictionaryImportException("tag bank exceeds size limit")
+            parse(zip, notes)
+        }
         return notes
     }
 
     internal fun parse(input: InputStream, into: MutableMap<String, String>) {
-        val rows = runCatching { Json.parseToJsonElement(input.readBytes().decodeToString()) }.getOrNull() as? JsonArray
+        val bytes = readBounded(input, MAX_TAG_BANK_BYTES)
+        val rows = runCatching { Json.parseToJsonElement(bytes.decodeToString()) }.getOrNull() as? JsonArray
             ?: return
         for (row in rows) {
             val fields = row as? JsonArray ?: continue
@@ -44,7 +53,22 @@ object TagBanks {
         }
     }
 
+    private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > maxBytes) throw DictionaryImportException("tag bank exceeds size limit")
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
     private fun isTagBank(path: String): Boolean = BANK.matches(path.substringAfterLast('/'))
 
     private val BANK = Regex("""tag_bank_\d+\.json""")
+    internal const val MAX_TAG_BANK_BYTES = 16 * 1024 * 1024
 }

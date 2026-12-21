@@ -96,6 +96,7 @@ fun BackupScreen(
     val createChoice by viewModel.createChoice.collectAsStateWithLifecycle()
     val createDraft by viewModel.createDraft.collectAsStateWithLifecycle()
     val restoreChoice by viewModel.restoreChoice.collectAsStateWithLifecycle()
+    val confirmCancelImports by viewModel.confirmCancelImports.collectAsStateWithLifecycle()
     val yomitanState by yomitan.state.collectAsStateWithLifecycle()
     val collectionState by collection.state.collectAsStateWithLifecycle()
     val createPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
@@ -248,6 +249,27 @@ fun BackupScreen(
                 createPicker.launch("screenlate-backup-$today.zip")
             },
             onDismiss = viewModel::closeCreateChoice,
+        )
+    }
+    if (confirmCancelImports) {
+        AlertDialog(
+            onDismissRequest = viewModel::dismissCancelImportsDialog,
+            title = { Text(stringResource(R.string.backup_cancel_imports_title)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.backup_cancel_imports_message))
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = viewModel::confirmRestoreAfterCancelImports) {
+                    Text(stringResource(R.string.backup_cancel_imports_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissCancelImportsDialog) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+            },
         )
     }
 }

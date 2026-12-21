@@ -24,6 +24,17 @@ struct Network {
 // Runtime::onGabageCollect: 0 frees cached memory only, 100 also the buffers of the intermediate tensors.
 constexpr int FULL_COLLECTION = 100;
 
+// MNN's unnamed tensor getters dereference begin() even when the map is empty.
+MNN::Tensor* firstInput(MNN::Interpreter& interpreter, const MNN::Session* session) {
+    const auto& inputs = interpreter.getSessionInputAll(session);
+    return inputs.empty() ? nullptr : inputs.begin()->second;
+}
+
+MNN::Tensor* firstOutput(MNN::Interpreter& interpreter, const MNN::Session* session) {
+    const auto& outputs = interpreter.getSessionOutputAll(session);
+    return outputs.empty() ? nullptr : outputs.begin()->second;
+}
+
 void throwJava(JNIEnv* env, const char* type, const char* message) {
     jclass error = env->FindClass(type);
     if (error != nullptr) env->ThrowNew(error, message);
@@ -48,6 +59,11 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeLoad(JNIEnv* env, jclass, 
     if (runtime.first.empty()) return 0;
     auto* session = interpreter->createSession(config, runtime);
     if (session == nullptr) return 0;
+    if (firstInput(*interpreter, session) == nullptr ||
+        firstOutput(*interpreter, session) == nullptr) {
+        interpreter->releaseSession(session);
+        return 0;
+    }
     auto* network = new Network();
     network->interpreter = interpreter;
     network->runtime = runtime;
@@ -59,6 +75,10 @@ extern "C" JNIEXPORT jfloatArray JNICALL
 Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeRun(JNIEnv* env, jclass, jlong handle, jfloatArray data,
                                                          jintArray shape) {
     auto* network = reinterpret_cast<Network*>(handle);
+    if (network == nullptr || !network->interpreter || network->session == nullptr) {
+        throwJava(env, "java/lang/IllegalStateException", "The network is not loaded");
+        return nullptr;
+    }
     std::vector<int> dims(env->GetArrayLength(shape));
     env->GetIntArrayRegion(shape, 0, static_cast<jsize>(dims.size()), dims.data());
     int64_t elements = 1;
@@ -73,7 +93,11 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeRun(JNIEnv* env, jclass, j
         throwJava(env, "java/lang/IllegalArgumentException", "The data does not match the shape");
         return nullptr;
     }
-    auto* input = network->interpreter->getSessionInput(network->session, nullptr);
+    auto* input = firstInput(*network->interpreter, network->session);
+    if (input == nullptr) {
+        throwJava(env, "java/lang/IllegalStateException", "The network has no input tensor");
+        return nullptr;
+    }
     if (dims != network->inputShape) {
         network->interpreter->resizeTensor(input, dims);
         network->interpreter->resizeSession(network->session);
@@ -90,7 +114,11 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeRun(JNIEnv* env, jclass, j
         throwJava(env, "java/lang/IllegalStateException", "The network failed to run");
         return nullptr;
     }
-    auto* output = network->interpreter->getSessionOutput(network->session, nullptr);
+    auto* output = firstOutput(*network->interpreter, network->session);
+    if (output == nullptr) {
+        throwJava(env, "java/lang/IllegalStateException", "The network has no output tensor");
+        return nullptr;
+    }
     MNN::Tensor result(output, MNN::Tensor::CAFFE);
     output->copyToHostTensor(&result);
     network->outputShape = result.shape();
@@ -104,6 +132,7 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeRun(JNIEnv* env, jclass, j
 extern "C" JNIEXPORT jintArray JNICALL
 Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeOutputShape(JNIEnv* env, jclass, jlong handle) {
     auto* network = reinterpret_cast<Network*>(handle);
+    if (network == nullptr) return env->NewIntArray(0);
     auto size = static_cast<jsize>(network->outputShape.size());
     jintArray out = env->NewIntArray(size);
     if (out == nullptr) return nullptr;
@@ -119,6 +148,10 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeOutputShape(JNIEnv* env, j
 extern "C" JNIEXPORT void JNICALL
 Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeTrim(JNIEnv* env, jclass, jlong handle, jintArray shape) {
     auto* network = reinterpret_cast<Network*>(handle);
+    if (network == nullptr || !network->interpreter || network->session == nullptr) {
+        throwJava(env, "java/lang/IllegalStateException", "The network is not loaded");
+        return;
+    }
     std::vector<int> dims(env->GetArrayLength(shape));
     env->GetIntArrayRegion(shape, 0, static_cast<jsize>(dims.size()), dims.data());
     if (dims.empty()) {
@@ -127,7 +160,11 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeTrim(JNIEnv* env, jclass, 
     }
     auto wider = dims;
     wider.back() *= 2;
-    auto* input = network->interpreter->getSessionInput(network->session, nullptr);
+    auto* input = firstInput(*network->interpreter, network->session);
+    if (input == nullptr) {
+        throwJava(env, "java/lang/IllegalStateException", "The network has no input tensor");
+        return;
+    }
     network->interpreter->resizeTensor(input, wider);
     network->interpreter->resizeSession(network->session);
     for (auto& runtime : network->runtime.first) runtime.second->onGabageCollect(FULL_COLLECTION);
@@ -140,6 +177,7 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeTrim(JNIEnv* env, jclass, 
 extern "C" JNIEXPORT jfloat JNICALL
 Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeMemory(JNIEnv*, jclass, jlong handle) {
     auto* network = reinterpret_cast<Network*>(handle);
+    if (network == nullptr || !network->interpreter || network->session == nullptr) return 0;
     float megabytes = 0;
     network->interpreter->getSessionInfo(network->session, MNN::Interpreter::MEMORY, &megabytes);
     return megabytes;
@@ -148,6 +186,9 @@ Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeMemory(JNIEnv*, jclass, jl
 extern "C" JNIEXPORT void JNICALL
 Java_com_vpr_screenlate_core_ocr_mnn_MnnNetwork_nativeRelease(JNIEnv*, jclass, jlong handle) {
     auto* network = reinterpret_cast<Network*>(handle);
-    network->interpreter->releaseSession(network->session);
+    if (network == nullptr) return;
+    if (network->interpreter && network->session != nullptr) {
+        network->interpreter->releaseSession(network->session);
+    }
     delete network;
 }

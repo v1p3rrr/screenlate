@@ -1304,4 +1304,11 @@
     <string name="translation_external_app_title">Zewnętrzna aplikacja tłumacząca</string>
     <string name="translation_external_app_hint">Po stuknięciu otwiera zainstalowaną aplikację tłumaczącą zamiast tłumaczyć w oknie. Notatki Anki nadal używają wbudowanych usług lub AI.</string>
     <string name="translation_external_app_none">Wyłączone</string>
+    <string name="backup_cancel_imports_title">Anulować aktywne pobierania?</string>
+    <string name="backup_cancel_imports_message">Aktywne pobierania słowników lub modeli rozpoznawania zostaną anulowane przed przywróceniem kopii zapasowej.</string>
+    <string name="backup_cancel_imports_confirm">Anuluj pobierania i przywróć</string>
+    <string name="audio_pack_other_busy">Trwa pobieranie lub importowanie kolekcji audio dla innego języka.</string>
+    <string name="language_setup_offline_mode">Tryb offline jest włączony. Wyłącz go lub odznacz pobierania, aby kontynuować.</string>
+    <string name="language_setup_no_network">Brak połączenia z internetem. Połącz się z siecią lub odznacz pobierania, aby kontynuować.</string>
+    <string name="sentence_recording_audio_permission_blocked">Uprawnienie do nagrywania dźwięku jest zablokowane. Włącz je w ustawieniach aplikacji.</string>
 </resources>

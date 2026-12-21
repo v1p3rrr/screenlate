@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt disalin; membuka aplikasi…</string>
     <string name="overlay_ai_app_unavailable">Aplikasi yang dipilih tidak tersedia.</string>
     <string name="overlay_ai_share_title">Kirim prompt AI</string>
+    <string name="webview_unavailable_title">WebView tidak tersedia</string>
+    <string name="webview_unavailable_message">Android System WebView sedang diperbarui atau dinonaktifkan. Tunggu sebentar lalu coba lagi, atau aktifkan di setelan sistem.</string>
+    <string name="overlay_recording_failed_source_start">Tidak dapat memulai perekaman audio pemutaran.</string>
+    <string name="overlay_recording_failed_source_read">Perekaman audio pemutaran terputus.</string>
+    <string name="overlay_recording_failed_source_stop">Perekaman audio pemutaran tidak berhenti dengan benar.</string>
+    <string name="overlay_recording_failed_queue_overflow">Perekaman kalimat berhenti karena audio tidak dapat ditulis cukup cepat.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Perekaman kalimat berhenti karena ada jeda pada tangkapan audio.</string>
+    <string name="overlay_recording_failed_storage_quota">Perekaman kalimat berhenti: batas penyimpanan tercapai.</string>
+    <string name="overlay_recording_failed_storage_io">Perekaman kalimat berhenti: tidak dapat menulis audio ke penyimpanan.</string>
+    <string name="overlay_recording_failed_playback_stop">Perekaman kalimat tidak dapat dimulai saat audio pelafalan sedang berhenti.</string>
+    <string name="audio_editor_blocked_capture_warning">Tidak ada audio yang terekam — aplikasi ini mungkin memblokir perekaman pemutaran.</string>
+    <string name="overlay_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
 </resources>

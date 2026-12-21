@@ -371,4 +371,36 @@ class LanguageSetupTest {
         val forms = categories.single { it.category == CatalogCategory.FORMS }
         assertThat(forms.items.single { it.entry.id == "bin-is-forms" }.ownEdition).isFalse()
     }
+
+    @Test
+    fun `confirm is blocked offline when network downloads are selected but allowed without network downloads`() {
+        val networkEntry = entry("en-ru", "ru", size = 100)
+        val bundledEntry = entry("hanja", "en", size = 20, url = "asset:///catalog/hanja.zip")
+
+        val offlineWithNetwork = LanguageSetupState(
+            language = Language.ENGLISH,
+            downloads = listOf(networkEntry),
+            offlineMode = true,
+            online = false,
+            loaded = true,
+        )
+        assertThat(offlineWithNetwork.blockedByOffline).isTrue()
+        assertThat(offlineWithNetwork.canConfirm).isFalse()
+
+        val noNetWithNetwork = offlineWithNetwork.copy(offlineMode = false, online = false)
+        assertThat(noNetWithNetwork.blockedByOffline).isTrue()
+        assertThat(noNetWithNetwork.canConfirm).isFalse()
+
+        val offlineEmptyDownloads = offlineWithNetwork.copy(downloads = emptyList())
+        assertThat(offlineEmptyDownloads.blockedByOffline).isFalse()
+        assertThat(offlineEmptyDownloads.canConfirm).isTrue()
+
+        val offlineBundledOnly = offlineWithNetwork.copy(downloads = listOf(bundledEntry))
+        assertThat(offlineBundledOnly.blockedByOffline).isFalse()
+        assertThat(offlineBundledOnly.canConfirm).isTrue()
+
+        val onlineWithNetwork = offlineWithNetwork.copy(offlineMode = false, online = true)
+        assertThat(onlineWithNetwork.blockedByOffline).isFalse()
+        assertThat(onlineWithNetwork.canConfirm).isTrue()
+    }
 }

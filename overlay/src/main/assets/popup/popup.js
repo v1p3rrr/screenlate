@@ -1277,6 +1277,7 @@ const Popup = (() => {
                 preparedRequest = null;
             };
             const openAddMenu = (state, hasPicture, hasAudio) => {
+                if (current && current.noteWait) { ScreenlateBridge.onNoteWaiting(); return; }
                 closeMenu();
                 preparedRequest = prepareNote();
                 const request = preparedRequest;
@@ -1304,7 +1305,11 @@ const Popup = (() => {
                 });
             };
             const addNote = (withScreenshot, force, withAudio) => {
-                if (current && current.noteWait) { ScreenlateBridge.onNoteWaiting(); return; }
+                if (current && current.noteWait) {
+                    dismissPrepared();
+                    ScreenlateBridge.onNoteWaiting();
+                    return;
+                }
                 add.setAttribute('data-note-preparing', '');
                 const request = preparedRequest !== null ? preparedRequest : prepareNote();
                 preparedRequest = null;

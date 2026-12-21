@@ -19,4 +19,5 @@ dependencies {
     implementation(libs.mlkit.text.recognition.devanagari)
     implementation(libs.tesseract4android)
     implementation(project(":core:ocr-mnn"))
+    testImplementation(libs.mockwebserver)
 }

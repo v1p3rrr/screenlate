@@ -1296,4 +1296,11 @@
     <string name="translation_external_app_title">Externí překladová aplikace</string>
     <string name="translation_external_app_hint">Po klepnutí otevře nainstalovanou překladovou aplikaci místo překladu v okně. Poznámky Anki dál používají vestavěné služby nebo AI.</string>
     <string name="translation_external_app_none">Vypnuto</string>
+    <string name="backup_cancel_imports_title">Zrušit aktivní stahování?</string>
+    <string name="backup_cancel_imports_message">Před obnovením zálohy bude zrušeno aktivní stahování slovníků nebo modelů rozpoznávání.</string>
+    <string name="backup_cancel_imports_confirm">Zrušit stahování a obnovit</string>
+    <string name="audio_pack_other_busy">Právě se stahuje nebo importuje zvuková sbírka pro jiný jazyk.</string>
+    <string name="language_setup_offline_mode">Je zapnutý offline režim. Chcete-li pokračovat, vypněte jej nebo zrušte výběr stahování.</string>
+    <string name="language_setup_no_network">Není připojení k internetu. Chcete-li pokračovat, připojte se k síti nebo zrušte výběr stahování.</string>
+    <string name="sentence_recording_audio_permission_blocked">Oprávnění k nahrávání zvuku je zablokováno. Povolte ho v nastavení aplikace.</string>
 </resources>

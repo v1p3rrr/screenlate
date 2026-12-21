@@ -108,6 +108,7 @@ class BackupChoiceTest {
         val languages = listOf(BackupFile("sk", "Slovak", 10), BackupFile("ja", "Japanese", 10))
         val files = listOf(BackupFile("a", "A", 1, listOf("sk")), BackupFile("b", "B", 1, listOf("cs")), BackupFile("c", "C", 1, listOf("ja")))
         val slovakOnly = BackupChoice(languages = FileChoice(on = true).toggle("ja", languages.map { it.key }))
+        assertThat(slovakOnly.selectedLanguages(languages)).containsExactly("sk")
         assertThat(slovakOnly.chosenLanguages(languages)).containsExactly("sk", "cs")
         assertThat(slovakOnly.visible(files, languages).map { it.key }).containsExactly("a", "b").inOrder()
     }

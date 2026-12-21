@@ -1257,4 +1257,11 @@
     <string name="translation_external_app_title">แอปแปลภาษาภายนอก</string>
     <string name="translation_external_app_hint">เปิดแอปแปลภาษาที่ติดตั้งไว้เมื่อแตะแทนการแปลในป๊อปอัป โน้ต Anki ยังคงใช้บริการในตัวหรือ AI</string>
     <string name="translation_external_app_none">ปิด</string>
+    <string name="backup_cancel_imports_title">ยกเลิกการดาวน์โหลดที่กำลังทำงานอยู่หรือไม่</string>
+    <string name="backup_cancel_imports_message">การดาวน์โหลดพจนานุกรมหรือโมเดลการรู้จำที่กำลังทำงานอยู่จะถูกยกเลิกก่อนกู้คืนข้อมูลสำรอง</string>
+    <string name="backup_cancel_imports_confirm">ยกเลิกการดาวน์โหลดและกู้คืน</string>
+    <string name="audio_pack_other_busy">กำลังดาวน์โหลดหรือนำเข้าคอลเลกชันเสียงสำหรับภาษาอื่นอยู่</string>
+    <string name="language_setup_offline_mode">เปิดโหมดออฟไลน์อยู่ ปิดโหมดนี้หรือยกเลิกการเลือกรายการดาวน์โหลดเพื่อดำเนินการต่อ</string>
+    <string name="language_setup_no_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต เชื่อมต่อเครือข่ายหรือยกเลิกการเลือกรายการดาวน์โหลดเพื่อดำเนินการต่อ</string>
+    <string name="sentence_recording_audio_permission_blocked">สิทธิ์การบันทึกเสียงถูกบล็อก โปรดเปิดในการตั้งค่าแอป</string>
 </resources>

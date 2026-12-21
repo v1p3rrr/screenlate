@@ -1019,4 +1019,13 @@ class AudioFinderTest {
         assertThat(result.failure?.error?.kind).isEqualTo(AudioError.Kind.OFFLINE_MODE)
         assertThat(finder.recentFailures().single().error.kind).isEqualTo(AudioError.Kind.HTTP_STATUS)
     }
+
+    @Test
+    fun `oversized fetch response fails with IOException instead of reading unbounded body`() = runBlocking<Unit> {
+        val source = AudioSource(AudioSourceType.CUSTOM_JSON, "https://audio.example/list?term={term}")
+        val oversized = "x".repeat(2 * 1024 * 1024)
+        routes["/list"] = { text(oversized, "application/json") }
+        val error = finder.test(source, "猫", "ねこ", Language.JAPANESE).exceptionOrNull()
+        assertThat(error).isInstanceOf(java.io.IOException::class.java)
+    }
 }

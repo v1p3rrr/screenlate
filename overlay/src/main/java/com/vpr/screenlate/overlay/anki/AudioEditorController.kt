@@ -180,6 +180,7 @@ class AudioEditorController(
         var waveformRequest = 0
         var transferFailed = false
         var cancelled = false
+        var blockedCaptureNotified = false
         fun isReady() = this::operation.isInitialized
     }
 
@@ -241,6 +242,10 @@ class AudioEditorController(
                         val range = AudioRange(request.range[0], request.range[1])
                         val sourceRevision = operation.sourceRevision
                         val overview = sentenceRecorder.waveformSummary(operation.source, 200, audioContextId)
+                        if (overview != null && overview.isDigitalSilence && !session.blockedCaptureNotified && active === session) {
+                            session.blockedCaptureNotified = true
+                            Toast.makeText(context, R.string.audio_editor_blocked_capture_warning, Toast.LENGTH_LONG).show()
+                        }
                         val segments = parseWaveformSegments(request.segments, operation.source) ?: emptyList()
                         if (segments.isNotEmpty()) {
                             val segmentSummaries = mutableListOf<Pair<AudioRange, com.vpr.screenlate.core.media.WaveformSummary>>()
@@ -768,7 +773,12 @@ class AudioEditorController(
             }
             withContext(Dispatchers.IO) {
                 val outcome = sentenceRecorder.export(edit, output, sampleRate = session.sampleRate, contextId = session.contextId, speed = speed)
-                if (outcome?.isQuiet == true) withContext(Dispatchers.Main) {
+                if (outcome?.isDigitalSilence == true) withContext(Dispatchers.Main) {
+                    if (active === session) {
+                        session.blockedCaptureNotified = true
+                        Toast.makeText(context, R.string.audio_editor_blocked_capture_warning, Toast.LENGTH_LONG).show()
+                    }
+                } else if (outcome?.isQuiet == true) withContext(Dispatchers.Main) {
                     if (active === session) Toast.makeText(context, R.string.audio_editor_quiet_warning, Toast.LENGTH_SHORT).show()
                 }
                 if (outcome == null) null else output

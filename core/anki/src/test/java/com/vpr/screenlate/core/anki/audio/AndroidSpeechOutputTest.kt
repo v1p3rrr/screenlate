@@ -1,0 +1,97 @@
+package com.vpr.screenlate.core.anki.audio
+
+import android.media.AudioAttributes
+import android.os.Bundle
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.core.common.Language
+import java.io.File
+import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.junit.Test
+
+class AndroidSpeechOutputTest {
+    private class FakeTtsEngine(private val rejectListener: Boolean = false) : TtsEngine {
+        val shutdowns = AtomicInteger(0)
+        val languagesSet = CopyOnWriteArrayList<Locale>()
+
+        override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener) {
+            check(!rejectListener)
+        }
+        override fun setLanguage(locale: Locale): Int {
+            languagesSet += locale
+            return TextToSpeech.LANG_AVAILABLE
+        }
+        override fun setAudioAttributes(attributes: AudioAttributes?) = Unit
+        override fun synthesizeToFile(text: String, params: Bundle, file: File, utteranceId: String): Int = TextToSpeech.SUCCESS
+        override fun speak(text: String, queueMode: Int, params: Bundle, utteranceId: String): Int = TextToSpeech.SUCCESS
+        override fun stop(): Int = TextToSpeech.SUCCESS
+        override fun shutdown() {
+            shutdowns.incrementAndGet()
+        }
+    }
+
+    @Test
+    fun `synchronous success before listener setup does not publish an unusable engine`() = runBlocking {
+        val attempts = AtomicInteger()
+        val rejected = FakeTtsEngine(rejectListener = true)
+        val ready = FakeTtsEngine()
+        val output = AndroidSpeechOutput(
+            createEngine = { onInit ->
+                onInit(TextToSpeech.SUCCESS)
+                if (attempts.getAndIncrement() == 0) rejected else ready
+            },
+            audioAttributes = { null },
+        )
+        assertThat(withTimeoutOrNull(2000) { output.prepare(Language.ENGLISH) { true } }).isFalse()
+        assertThat(withTimeoutOrNull(2000) { output.prepare(Language.ENGLISH) { true } }).isTrue()
+        assertThat(rejected.shutdowns.get()).isEqualTo(1)
+        assertThat(rejected.languagesSet).isEmpty()
+        assertThat(ready.languagesSet).isNotEmpty()
+    }
+
+    @Test
+    fun `cold start timeout resets initialization so a subsequent prepare succeeds`() = runBlocking {
+        val created = CopyOnWriteArrayList<FakeTtsEngine>()
+        val callbacks = CopyOnWriteArrayList<(Int) -> Unit>()
+        val firstCreated = CountDownLatch(1)
+        val output = AndroidSpeechOutput(
+            createEngine = { onInit ->
+                val engine = FakeTtsEngine()
+                created += engine
+                callbacks += onInit
+                if (created.size == 1) {
+                    firstCreated.countDown()
+                } else {
+                    onInit(TextToSpeech.SUCCESS)
+                }
+                engine
+            },
+            maxInputLength = { 4000 },
+            audioAttributes = { null },
+        )
+
+        val timedOut = withTimeoutOrNull(150) {
+            output.prepare(Language.ENGLISH) { true }
+        }
+        assertThat(timedOut).isNull()
+        assertThat(firstCreated.await(2, TimeUnit.SECONDS)).isTrue()
+
+        // Stale callback from the timed-out engine must be ignored and never brick the next attempt.
+        callbacks.first().invoke(TextToSpeech.SUCCESS)
+
+        val recovered = withTimeoutOrNull(2000) {
+            output.prepare(Language.ENGLISH) { true }
+        }
+        assertThat(recovered).isTrue()
+        assertThat(created).hasSize(2)
+        assertThat(created[0].shutdowns.get()).isAtLeast(1)
+        assertThat(created[1].languagesSet).isNotEmpty()
+    }
+}

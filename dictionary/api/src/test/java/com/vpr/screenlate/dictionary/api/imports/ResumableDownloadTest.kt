@@ -243,4 +243,106 @@ class ResumableDownloadTest {
             serverB.close()
         }
     }
+
+    @Test
+    fun `ENOSPC during stream deletes partial files and throws NotEnoughSpaceException`() {
+        server.enqueue(ok("0123456789".repeat(100)))
+        val out = File(directory, "enospc.zip")
+        val sidecar = File(directory, "enospc.zip.state")
+        val failingOutput = object : java.io.OutputStream() {
+            override fun write(b: Int) {
+                throw IOException("write failed: ENOSPC (No space left on device)")
+            }
+
+            override fun write(b: ByteArray, off: Int, len: Int) {
+                throw IOException("write failed: ENOSPC (No space left on device)")
+            }
+        }
+
+        assertThrows(NotEnoughSpaceException::class.java) {
+            runBlocking {
+                download.fetch(
+                    url = url,
+                    file = out,
+                    sidecar = sidecar,
+                    sourceKey = url,
+                    expectedSha256 = null,
+                    expectedSize = null,
+                    openOutput = { _, _ -> failingOutput },
+                ) { _, _ -> }
+            }
+        }
+        assertThat(out.exists()).isFalse()
+        assertThat(sidecar.exists()).isFalse()
+    }
+
+    @Test
+    fun `flipping offline mode mid-download throws OfflineModeException immediately`() {
+        val payload = ByteArray(128 * 1024) { 0x41 }
+        server.enqueue(MockResponse.Builder().code(200).body(okio.Buffer().write(payload)).build())
+        var offline = false
+        var chunks = 0
+
+        assertThrows(com.vpr.screenlate.core.common.network.OfflineModeException::class.java) {
+            runBlocking {
+                download.fetch(
+                    url = url,
+                    file = file,
+                    sidecar = state,
+                    isOffline = { offline },
+                ) { copied, _ ->
+                    if (copied > 0) {
+                        chunks++
+                        offline = true
+                    }
+                }
+            }
+        }
+        assertThat(chunks).isEqualTo(1)
+    }
+
+    @Test
+    fun `failed restart keeps the validator of the untouched partial file`() {
+        file.writeText("old partial")
+        state.writeText("old-etag")
+        server.enqueue(MockResponse.Builder().code(200).addHeader("ETag", "new-etag").body("new full").build())
+        assertThrows(IOException::class.java) {
+            runBlocking {
+                download.fetch(
+                    url = url, file = file, sidecar = state, sourceKey = url,
+                    expectedSha256 = null, expectedSize = null,
+                    openOutput = { _, _ -> throw IOException("Opening the output failed") },
+                ) { _, _ -> }
+            }
+        }
+        assertThat(file.readText()).isEqualTo("old partial")
+        assertThat(state.readText()).isEqualTo("old-etag")
+    }
+
+    @Test
+    fun `offline mode opens no request and preserves partial files`() {
+        server.enqueue(ok("unused"))
+        file.writeText("part")
+        state.writeText("validator")
+        assertThrows(com.vpr.screenlate.core.common.network.OfflineModeException::class.java) {
+            runBlocking { download.fetch(url, file, state, isOffline = { true }) { _, _ -> } }
+        }
+        assertThat(server.requestCount).isEqualTo(0)
+        assertThat(file.readText()).isEqualTo("part")
+        assertThat(state.readText()).isEqualTo("validator")
+    }
+
+    @Test
+    fun `captive portal HTML response throws IOException instead of saving HTML as archive`() {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .addHeader("Content-Type", "text/html; charset=utf-8")
+                .body("<html><body>Captive portal login</body></html>")
+                .build(),
+        )
+        val error = assertThrows(IOException::class.java) { fetch() }
+        assertThat(error.message).contains("HTML")
+        assertThat(file.exists()).isFalse()
+    }
 }

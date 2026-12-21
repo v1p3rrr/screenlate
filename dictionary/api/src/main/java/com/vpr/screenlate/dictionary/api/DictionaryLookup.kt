@@ -204,7 +204,11 @@ class DictionaryLookup @Inject constructor(
         val support = language.support
         return repository.withLookup(language) { prepared ->
             val started = System.currentTimeMillis()
-            val lists = readingIndexes(language).map { it.find(key) }
+            val lists = readingIndexes(language).map { index ->
+                runCatching { index.find(key) }
+                    .onFailure { Log.w(TAG, "Skipping corrupt reading index: ${it.javaClass.simpleName}") }
+                    .getOrDefault(emptyList())
+            }
             val words = readingWords(lists, settings.script, support).take(MAX_READING_WORDS)
             val limit = settings.maxResults.takeIf { it > 0 } ?: Int.MAX_VALUE
             val options = prepared.options.copy(maxResults = limit, language = language)

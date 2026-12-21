@@ -72,7 +72,7 @@ class DeviceOcrTest {
         var released = 0
         val pinnedDevice = DeviceOcr(FakeMlKit(setOf(Language.ENGLISH)), setOf(paddle, tesseract),
             { installed }, { listed[it].orEmpty() }, { chosen }, hold = { ids ->
-                assertThat(ids).containsExactly("paddle-latin", "paddle-detector").inOrder()
+                assertThat(ids.map(InstalledOcrModel::id)).containsExactly("paddle-latin", "paddle-detector").inOrder()
                 holds++
                 AutoCloseable { released++ }
             })
@@ -138,7 +138,7 @@ class DeviceOcrTest {
         install("paddle-cyrillic", "paddle-detector")
         val device = DeviceOcr(
             FakeMlKit(emptySet()), setOf(failing), { installed }, { listed[it].orEmpty() }, { chosen },
-            verify = { verified += it },
+            verify = { verified += it.map(InstalledOcrModel::id) },
         )
         val pin = device.pin(Language.RUSSIAN, "paddle-cyrillic")!!
         repeat(3) {
@@ -210,8 +210,8 @@ class DeviceOcrTest {
         var refused = 0
         val device = DeviceOcr(
             FakeMlKit(emptySet()), setOf(paddle, tesseract), { installed }, { listed[it].orEmpty() }, { chosen },
-            hold = { ids ->
-                if ("paddle-cyrillic" in ids) {
+            hold = { models ->
+                if (models.any { it.id == "paddle-cyrillic" }) {
                     refused++
                     installed = installed.filterNot { it.id == "paddle-cyrillic" }
                     null
@@ -239,11 +239,11 @@ class DeviceOcrTest {
         install("paddle-cyrillic", "paddle-detector")
         val device = DeviceOcr(
             FakeMlKit(emptySet()), setOf(failing), { installed }, { listed[it].orEmpty() }, { chosen },
-            hold = { ids ->
-                held += ids
+            hold = { models ->
+                held += models.map(InstalledOcrModel::id)
                 AutoCloseable { closed++ }
             },
-            verify = { verified += it },
+            verify = { verified += it.map(InstalledOcrModel::id) },
         )
         assertThrows(IllegalStateException::class.java) { kotlinx.coroutines.runBlocking { device.recognize(image, Language.RUSSIAN) } }
         assertThat(held).containsExactly("paddle-cyrillic", "paddle-detector").inOrder()

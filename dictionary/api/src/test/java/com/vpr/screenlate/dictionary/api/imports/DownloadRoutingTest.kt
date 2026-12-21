@@ -336,4 +336,33 @@ class DownloadRoutingTest {
         )
         assertThat(freshAfterToggle.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL, DownloadRouteKind.MIRROR).inOrder()
     }
+
+    @Test
+    fun `repair mode unlocks route fallback when existing mirror was removed`() {
+        val removedMirror = unmirroredEntry()
+        val repairInput = workDataOf(
+            DictionaryImportWorker.KEY_URL to removedMirror.downloadUrl,
+            DictionaryImportWorker.KEY_INDEX_URL to removedMirror.indexUrl,
+            DictionaryImportWorker.KEY_REPLACE_ID to 1L,
+            DictionaryImportWorker.KEY_ALLOW_ROUTE_FALLBACK to true,
+        )
+        val routes = planRoutesForTask(
+            inputData = repairInput,
+            entry = removedMirror,
+            existingRoute = DownloadRouteKind.MIRROR,
+            preference = DownloadSourcePreference.ORIGINAL_FIRST,
+        )
+        assertThat(routes.map { it.kind }).containsExactly(DownloadRouteKind.ORIGINAL)
+        assertThat(routes[0].url).isEqualTo(removedMirror.downloadUrl)
+    }
+
+    @Test
+    fun `resume keys preserve route, expected sha256, expected size and repair fallback flag`() {
+        assertThat(DictionaryImports.RESUME_KEYS).containsAtLeast(
+            DictionaryImportWorker.KEY_ROUTE,
+            DictionaryImportWorker.KEY_EXPECTED_SHA256,
+            DictionaryImportWorker.KEY_EXPECTED_SIZE,
+            DictionaryImportWorker.KEY_ALLOW_ROUTE_FALLBACK,
+        )
+    }
 }

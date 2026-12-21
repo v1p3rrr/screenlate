@@ -45,8 +45,8 @@ interface ModelOcrEngine {
  * On-device recognition with the model each language reads with ([selectDeviceModel]): the user's choice, ML Kit's
  * bundled one for its scripts, or the recommended downloaded model.
  *
- * A downloaded model is [held][OcrModelStore.hold] while it reads, so that deleting it waits for the scan; one whose
- * engine fails is [verified][OcrModelStore.verify].
+ * A downloaded model is [held][OcrModelStore.holdModels] while it reads, so that deleting it waits for the scan; one whose
+ * engine fails is [verified][OcrModelStore.verifyModels].
  */
 @Singleton
 class DeviceOcr internal constructor(
@@ -55,8 +55,8 @@ class DeviceOcr internal constructor(
     private val installed: () -> List<InstalledOcrModel>,
     private val listed: LanguageModels,
     private val chosen: suspend (Language) -> String?,
-    private val hold: (List<String>) -> AutoCloseable? = { AutoCloseable {} },
-    private val verify: suspend (List<String>) -> Unit = {},
+    private val hold: (List<InstalledOcrModel>) -> AutoCloseable? = { AutoCloseable {} },
+    private val verify: suspend (List<InstalledOcrModel>) -> Unit = {},
     /** Emits whenever what reads the language may have changed: its choice or the installed models. */
     private val changes: (Language) -> Flow<Any?> = { emptyFlow() },
 ) : OcrEngine {
@@ -73,8 +73,8 @@ class DeviceOcr internal constructor(
         { store.models.value },
         listed,
         { choices.chosen(it).first() },
-        store::hold,
-        { store.verify(it) },
+        store::holdModels,
+        { store.verifyModels(it) },
         { combine(choices.chosen(it), store.models) { chosen, models -> chosen to models } },
     )
 
@@ -94,7 +94,7 @@ class DeviceOcr internal constructor(
     override suspend fun recognize(image: Bitmap, language: Language): OcrPage {
         // A scan needs the engines again: a release asked for while an attempt was pinned no longer applies.
         synchronized(pinLock) { releasePending = false }
-        // A model deleted between its selection and its hold is no longer installed: the next selection skips it.
+        // A model replaced or deleted during selection gives way to the currently installed set.
         repeat(MAX_SELECTIONS) {
             val models = installed().associateBy { it.id }
             when (val selected = select(language, models)) {
@@ -102,9 +102,9 @@ class DeviceOcr internal constructor(
                 DeviceModel.MlKit -> return mlKit.recognize(image, language)
                 is DeviceModel.Listed -> {
                     val model = selected.model
-                    val ids = listOf(model.id) + model.requires
-                    val held = hold(ids) ?: return@repeat
-                    return held.use { read(image, language, model, models) }
+                    val selectedModels = (listOf(model.id) + model.requires).map(models::getValue)
+                    val held = hold(selectedModels) ?: return@repeat
+                    return held.use { read(image, language, model, selectedModels) }
                 }
             }
         }
@@ -115,16 +115,16 @@ class DeviceOcr internal constructor(
         image: Bitmap,
         language: Language,
         model: LanguageModel,
-        models: Map<String, InstalledOcrModel>,
+        selectedModels: List<InstalledOcrModel>,
         shouldVerify: () -> Boolean = { true },
     ): OcrPage =
         try {
-            engines.getValue(model.engine).recognize(image, language, models.getValue(model.id), model.requires.map(models::getValue))
+            engines.getValue(model.engine).recognize(image, language, selectedModels.first(), selectedModels.drop(1))
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             // Damaged files take the model out of the installed ones; the next scan reads with another.
-            if (shouldVerify()) withContext(NonCancellable) { verify(listOf(model.id) + model.requires) }
+            if (shouldVerify()) withContext(NonCancellable) { verify(selectedModels) }
             throw e
         }
 
@@ -144,10 +144,11 @@ class DeviceOcr internal constructor(
                 else -> listed.of(language).firstOrNull { it.id == modelId && usable(it, models) }?.let(DeviceModel::Listed)
             }
             if (selected == null) return null
-            val held = when (selected) {
-                DeviceModel.MlKit -> AutoCloseable {}
-                is DeviceModel.Listed -> hold(listOf(selected.model.id) + selected.model.requires) ?: return@repeat
+            val selectedModels = when (selected) {
+                DeviceModel.MlKit -> emptyList()
+                is DeviceModel.Listed -> (listOf(selected.model.id) + selected.model.requires).map(models::getValue)
             }
+            val held = if (selected == DeviceModel.MlKit) AutoCloseable {} else hold(selectedModels) ?: return@repeat
             val closed = AtomicBoolean(false)
             val verified = AtomicBoolean(false)
             val boundLanguage = language
@@ -160,7 +161,7 @@ class DeviceOcr internal constructor(
                     require(language == boundLanguage)
                     return when (selected) {
                         DeviceModel.MlKit -> mlKit.recognize(image, language)
-                        is DeviceModel.Listed -> read(image, language, selected.model, models) { verified.compareAndSet(false, true) }
+                        is DeviceModel.Listed -> read(image, language, selected.model, selectedModels) { verified.compareAndSet(false, true) }
                     }
                 }
             }

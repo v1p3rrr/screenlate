@@ -2,6 +2,9 @@ package com.vpr.screenlate.overlay.web
 
 import android.content.Context
 import android.os.Looper
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.WebView
+import androidx.test.filters.SdkSuppress
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
@@ -104,6 +107,38 @@ class LookupPageTest {
         deinflected = expression,
         term = TermEntry(expression, reading, glossaries = listOf(Glossary("Test [1]", "[\"$meaning\"]"))),
     )
+
+    @SdkSuppress(minSdkVersion = 26)
+    @Test
+    fun failedRendererRecoveryReportsUnavailableAndCanBeRetried() = onMain {
+        val availability = mutableListOf<Boolean>()
+        val embeddedCallbacks = object : LookupPage.Callbacks by callbacks {
+            override fun onRendererReset(available: Boolean) { availability += available }
+        }
+        var attempts = 0
+        val embedded = LookupPage(
+            context, embeddedCallbacks, embedded = true,
+            webViewFactory = { attemptContext ->
+                if (++attempts == 2) throw IllegalStateException("Test WebView provider unavailable")
+                WebView(attemptContext)
+            },
+        )
+        try {
+            val view = embedded.container.getChildAt(0) as WebView
+            val handled = view.webViewClient.onRenderProcessGone(view, object : RenderProcessGoneDetail() {
+                override fun didCrash() = true
+                override fun rendererPriorityAtExit() = WebView.RENDERER_PRIORITY_IMPORTANT
+            })
+            assertThat(handled).isTrue()
+            assertThat(availability).containsExactly(false)
+            assertThat(embedded.webViewAvailable).isFalse()
+            assertThat(embedded.container.childCount).isEqualTo(0)
+            assertThat(embedded.prepare()).isTrue()
+            assertThat(embedded.container.childCount).isEqualTo(1)
+        } finally {
+            embedded.destroy()
+        }
+    }
 
     @Test
     fun identifiedAudioCommandsReachMainAndAwaitMatchingNativeCompletion() = onMain {

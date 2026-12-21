@@ -1278,4 +1278,11 @@
     <string name="translation_external_app_title">Externe Übersetzer-App</string>
     <string name="translation_external_app_hint">Beim Tippen eine installierte Übersetzer-App öffnen statt im Popup zu übersetzen. Anki-Notizen nutzen weiterhin integrierte Dienste oder KI.</string>
     <string name="translation_external_app_none">Aus</string>
+    <string name="backup_cancel_imports_title">Aktive Downloads abbrechen?</string>
+    <string name="backup_cancel_imports_message">Aktive Downloads von Wörterbüchern oder Erkennungsmodellen werden vor der Wiederherstellung der Sicherung abgebrochen.</string>
+    <string name="backup_cancel_imports_confirm">Downloads abbrechen &amp; wiederherstellen</string>
+    <string name="audio_pack_other_busy">Eine Audiosammlung für eine andere Sprache wird derzeit heruntergeladen oder importiert.</string>
+    <string name="language_setup_offline_mode">Der Offline-Modus ist aktiviert. Deaktivieren Sie ihn oder entfernen Sie die Auswahl der Downloads, um fortzufahren.</string>
+    <string name="language_setup_no_network">Keine Internetverbindung. Stellen Sie eine Verbindung her oder entfernen Sie die Auswahl der Downloads, um fortzufahren.</string>
+    <string name="sentence_recording_audio_permission_blocked">Berechtigung für Audioaufnahmen ist blockiert. Aktiviere sie in den App-Einstellungen.</string>
 </resources>

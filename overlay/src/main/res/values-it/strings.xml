@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt copiato; apertura app…</string>
     <string name="overlay_ai_app_unavailable">L\'app selezionata non è disponibile.</string>
     <string name="overlay_ai_share_title">Invia prompt IA</string>
+    <string name="webview_unavailable_title">WebView non disponibile</string>
+    <string name="webview_unavailable_message">Android System WebView è in aggiornamento o disattivato. Attendi un momento e riprova, oppure abilitalo nelle impostazioni di sistema.</string>
+    <string name="overlay_recording_failed_source_start">Impossibile avviare la cattura dell’audio di riproduzione.</string>
+    <string name="overlay_recording_failed_source_read">La cattura dell’audio di riproduzione è stata interrotta.</string>
+    <string name="overlay_recording_failed_source_stop">La cattura dell’audio di riproduzione non si è arrestata correttamente.</string>
+    <string name="overlay_recording_failed_queue_overflow">Registrazione frasi interrotta perché non è stato possibile scrivere l’audio abbastanza velocemente.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Registrazione frasi interrotta a causa di un’interruzione nella cattura audio.</string>
+    <string name="overlay_recording_failed_storage_quota">Registrazione frasi interrotta: limite di archiviazione raggiunto.</string>
+    <string name="overlay_recording_failed_storage_io">Registrazione frasi interrotta: impossibile scrivere l’audio nella memoria.</string>
+    <string name="overlay_recording_failed_playback_stop">Impossibile avviare la registrazione frasi mentre l’audio della pronuncia si sta arrestando.</string>
+    <string name="audio_editor_blocked_capture_warning">Nessun audio catturato — questa app potrebbe bloccare la registrazione della riproduzione.</string>
+    <string name="overlay_recording_audio_permission_blocked">L’autorizzazione per registrare l’audio è bloccata. Attivala nelle impostazioni dell’app.</string>
 </resources>

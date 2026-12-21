@@ -10,6 +10,7 @@ import java.io.File
 import java.io.IOException
 import java.security.GeneralSecurityException
 import java.security.KeyStore
+import java.security.ProviderException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -42,16 +43,26 @@ interface AiSecretStore {
  * Fails closed on Keystore or ciphertext corruption without crashing.
  */
 @Singleton
-class KeystoreAiSecretStore @Inject constructor(
-    @ApplicationContext private val context: Context,
+class KeystoreAiSecretStore internal constructor(
+    private val storageFileProvider: () -> File,
+    private val existingKeyProvider: () -> SecretKey?,
+    private val createKeyProvider: (corrupted: Boolean) -> SecretKey,
 ) : AiSecretStore {
+
+    @Inject
+    constructor(@ApplicationContext context: Context) : this(
+        storageFileProvider = { File(context.noBackupFilesDir, STORAGE_FILE_NAME) },
+        existingKeyProvider = ::getAndroidKeystoreExistingKey,
+        createKeyProvider = ::getOrCreateAndroidKeystoreKey,
+    )
+
     private val lock = Any()
     private var loaded: Boolean = false
     private var corrupted: Boolean = false
     private var cache: MutableMap<String, String> = LinkedHashMap()
 
     private val storageFile: File
-        get() = File(context.noBackupFilesDir, STORAGE_FILE_NAME)
+        get() = storageFileProvider()
 
     override fun getKey(profileId: String): String? = synchronized(lock) {
         ensureLoaded()
@@ -140,7 +151,7 @@ class KeystoreAiSecretStore @Inject constructor(
             }
             val iv = raw.copyOfRange(1, 1 + GCM_IV_LENGTH)
             val ciphertext = raw.copyOfRange(1 + GCM_IV_LENGTH, raw.size)
-            val secretKey = getExistingKey() ?: throw GeneralSecurityException("Missing Keystore key")
+            val secretKey = existingKeyProvider() ?: throw GeneralSecurityException("Missing Keystore key")
             val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, secretKey, GCMParameterSpec(GCM_TAG_BITS, iv))
             val plaintext = cipher.doFinal(ciphertext).toString(Charsets.UTF_8)
@@ -148,6 +159,8 @@ class KeystoreAiSecretStore @Inject constructor(
             cache = LinkedHashMap(decoded)
             corrupted = false
         } catch (e: GeneralSecurityException) {
+            failClosed(e)
+        } catch (e: ProviderException) {
             failClosed(e)
         } catch (e: IOException) {
             failClosed(e)
@@ -175,7 +188,7 @@ class KeystoreAiSecretStore @Inject constructor(
             return PersistOutcome.OK
         }
         return try {
-            val secretKey = getOrCreateKey()
+            val secretKey = createKeyProvider(corrupted)
             val cipher = Cipher.getInstance(CIPHER_TRANSFORMATION)
             cipher.init(Cipher.ENCRYPT_MODE, secretKey)
             val iv = cipher.iv
@@ -201,39 +214,13 @@ class KeystoreAiSecretStore @Inject constructor(
         } catch (e: GeneralSecurityException) {
             Log.e(TAG, "Failed to encrypt AI secrets", e.redacted())
             PersistOutcome.CRYPTO_ERROR
+        } catch (e: ProviderException) {
+            Log.e(TAG, "Keystore provider failed while encrypting AI secrets", e.redacted())
+            PersistOutcome.CRYPTO_ERROR
         } catch (e: IOException) {
             Log.e(TAG, "Failed to write AI secrets file", e.redacted())
             PersistOutcome.IO_ERROR
         }
-    }
-
-    private fun getExistingKey(): SecretKey? {
-        val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-        return keyStore.getKey(KEY_ALIAS, null) as? SecretKey
-    }
-
-    private fun getOrCreateKey(): SecretKey {
-        if (!corrupted) {
-            getExistingKey()?.let { return it }
-        } else {
-            runCatching {
-                val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
-                if (keyStore.containsAlias(KEY_ALIAS)) {
-                    keyStore.deleteEntry(KEY_ALIAS)
-                }
-            }
-        }
-        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
-        val spec = KeyGenParameterSpec.Builder(
-            KEY_ALIAS,
-            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
-        )
-            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
-            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-            .setKeySize(256)
-            .build()
-        generator.init(spec)
-        return generator.generateKey()
     }
 
     private companion object {
@@ -248,6 +235,35 @@ class KeystoreAiSecretStore @Inject constructor(
 
         val json = Json { ignoreUnknownKeys = true }
         val mapSerializer = MapSerializer(String.serializer(), String.serializer())
+
+        fun getAndroidKeystoreExistingKey(): SecretKey? {
+            val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+            return keyStore.getKey(KEY_ALIAS, null) as? SecretKey
+        }
+
+        fun getOrCreateAndroidKeystoreKey(wasCorrupted: Boolean): SecretKey {
+            if (!wasCorrupted) {
+                getAndroidKeystoreExistingKey()?.let { return it }
+            } else {
+                runCatching {
+                    val keyStore = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+                    if (keyStore.containsAlias(KEY_ALIAS)) {
+                        keyStore.deleteEntry(KEY_ALIAS)
+                    }
+                }
+            }
+            val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+            val spec = KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+            )
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build()
+            generator.init(spec)
+            return generator.generateKey()
+        }
     }
 }
 

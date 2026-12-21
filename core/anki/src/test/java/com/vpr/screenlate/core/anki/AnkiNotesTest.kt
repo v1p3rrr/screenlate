@@ -218,6 +218,7 @@ class AnkiNotesTest {
         anki.models[MODEL] = fields
         val ready = notes.prepare(target, request) as NotePreparationResult.Ready
         anki.decks.clear()
+        anki.decks += AnkiDeck(99, "Other")
         assertThat(notes.write(ready.note) { error("Missing target cannot be mutated") }).isEqualTo(AddResult.NotConfigured)
         assertThat(anki.added).isEmpty()
     }
@@ -411,7 +412,7 @@ class AnkiNotesTest {
         anki.availability = AnkiAvailability.READY
 
         anki.decks.clear()
-        assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Ready)
+        assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.NoAnswer)
         anki.decks += AnkiDeck(99, "Other")
         assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Broken(AnkiProblem.DECK_MISSING))
         anki.decks += AnkiDeck(DECK, "Mining")
@@ -419,8 +420,31 @@ class AnkiNotesTest {
         anki.models[MODEL] = listOf("Word", "Meaning")
         assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Broken(AnkiProblem.FIELDS_CHANGED))
         anki.models.remove(MODEL)
+        anki.models[7L] = listOf("Front")
         assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Broken(AnkiProblem.MODEL_MISSING))
         assertThat(notes.ready(Language.JAPANESE)).isFalse()
+    }
+
+    @Test
+    fun `transient empty fields and models or decks are not misclassified as missing or unconfigured`() = runBlocking<Unit> {
+        configure()
+        val target = notes.freezeTarget(Language.JAPANESE)
+        val ready = notes.prepare(target, request) as NotePreparationResult.Ready
+
+        anki.models.clear()
+        assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.NoAnswer)
+        val prepNoModels = notes.prepare(target, request)
+        assertThat(prepNoModels).isInstanceOf(NotePreparationResult.Stopped::class.java)
+        assertThat((prepNoModels as NotePreparationResult.Stopped).result).isInstanceOf(AddResult.Failed::class.java)
+        assertThat(notes.write(ready.note)).isInstanceOf(AddResult.Failed::class.java)
+
+        anki.models[MODEL] = listOf("Word", "Meaning", "Sentence", "Picture")
+        val ready2 = notes.prepare(target, request) as NotePreparationResult.Ready
+        anki.decks.clear()
+        val prepNoDecks = notes.prepare(target, request)
+        assertThat(prepNoDecks).isInstanceOf(NotePreparationResult.Stopped::class.java)
+        assertThat((prepNoDecks as NotePreparationResult.Stopped).result).isInstanceOf(AddResult.Failed::class.java)
+        assertThat(notes.write(ready2.note)).isInstanceOf(AddResult.Failed::class.java)
     }
 
     @Test

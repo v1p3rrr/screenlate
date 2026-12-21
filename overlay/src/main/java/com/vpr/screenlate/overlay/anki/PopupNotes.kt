@@ -572,12 +572,7 @@ class PopupNotes(
                 // Asked now, so it comes while the crop editor is open; the wait counts from when the note is ready.
                 val sentence = context.sentence?.text
                 if (FieldTemplate.SENTENCE_TRANSLATION in used && sentence != null) {
-                    val cached = translationSession.getTranslation(sentence)
-                    translated = if (cached != null) {
-                        CompletableDeferred(cached)
-                    } else {
-                        async { translation.translateForAnki(sentence, noteLanguage, translationSession) }
-                    }
+                    translated = async { translation.translateForAnki(sentence, noteLanguage, translationSession) }
                 }
                 suspend fun readClipboard(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
                     is ClipboardImageResult.Success -> clipResult.image

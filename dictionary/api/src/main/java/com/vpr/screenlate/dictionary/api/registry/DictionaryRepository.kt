@@ -369,6 +369,25 @@ class DictionaryRepository @Inject constructor(
         reloadLocked()
     }
 
+    /**
+     * Atomically reads the current dictionaries under the registry lock, computes updated entries and sort choices via
+     * [transform], persists them, and reloads the engine once.
+     */
+    suspend fun <T> updateStates(
+        transform: (installed: List<DictionaryEntity>) -> Pair<StatesUpdate, T>,
+    ): T = mutex.withLock {
+        val installed = dao.getAll()
+        val (update, result) = transform(installed)
+        dao.update(update.dictionaries)
+        preferences.edit { prefs ->
+            for ((language, id) in update.sortDictionaryIds) {
+                if (id != null) prefs[sortKey(language)] = id else prefs.remove(sortKey(language))
+            }
+        }
+        reloadLocked()
+        result
+    }
+
     suspend fun delete(id: Long) = mutex.withLock {
         val dictionary = dao.get(id)
         if (dictionary == null) {
@@ -616,6 +635,12 @@ data class PreparedLookup(
     val termDictionaries: List<String>,
     val fallbackDictionaries: Set<String> = emptySet(),
     val frequencyModes: Map<String, String> = emptyMap(),
+)
+
+/** Updated dictionary rows and sort-dictionary preferences written atomically by [DictionaryRepository.updateStates]. */
+data class StatesUpdate(
+    val dictionaries: List<DictionaryEntity>,
+    val sortDictionaryIds: Map<Language, Long?>,
 )
 
 private fun sortKey(language: Language) = longPreferencesKey(language.preferenceKey("sort_dictionary_id"))

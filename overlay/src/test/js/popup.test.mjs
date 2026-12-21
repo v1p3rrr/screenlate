@@ -2394,3 +2394,44 @@ test('a tap on translate followed by a delayed click event triggers translation 
     assert.equal(page.calls.filter(([name]) => name === 'onTranslate').length, 1);
     assert.equal(translateBtn.getAttribute('aria-pressed'), 'true');
 });
+
+test('long-pressing add during noteWait calls onNoteWaiting without preparing a note', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ markers: ['screenshot'], screenshotByDefault: true });
+    Popup.render(state({ pending: true, noteWait: true }));
+    page.calls.length = 0;
+
+    const add = content.querySelector('.action-add');
+    hold(add);
+
+    assert.equal(page.calls.some(([name]) => name === 'onPrepareNote'), false);
+    assert.equal(page.calls.some(([name]) => name === 'onNoteWaiting'), true);
+    assert.equal(page.document.querySelector('.menu.add-menu'), null);
+});
+
+test('committing an open add menu after noteWait turns on dismisses the prepared note', () => {
+    Popup.setActions({ anki: true, audio: false, ankiProblem: null });
+    Popup.setNoteConfig({ markers: ['screenshot'], screenshotByDefault: true });
+    Popup.render(state({ pending: false, noteWait: false }));
+    page.calls.length = 0;
+
+    const add = content.querySelector('.action-add');
+    hold(add);
+
+    const prepared = page.calls.find(([name]) => name === 'onPrepareNote');
+    assert.ok(prepared);
+    const requestId = prepared[1];
+    const primary = page.document.querySelector('.add-menu-primary');
+    assert.ok(primary);
+
+    Popup.update(state({ pending: true, noteWait: true }));
+    primary.click();
+
+    assert.deepEqual(
+        page.calls.filter(([name]) => name === 'onDismissPreparedNote' || name === 'onNoteWaiting' || name === 'onCommitPreparedNote'),
+        [
+            ['onDismissPreparedNote', requestId],
+            ['onNoteWaiting'],
+        ],
+    );
+});

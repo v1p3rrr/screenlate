@@ -25,6 +25,7 @@ import com.vpr.screenlate.overlay.fonts.FontFiles
 import com.vpr.screenlate.overlay.fonts.PageFonts
 import java.io.File
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
@@ -46,11 +47,19 @@ import com.vpr.screenlate.core.common.redacted
  *
  * @param embedded the page is part of an app screen: no card frame and no close button.
  */
-class LookupPage(
+class LookupPage internal constructor(
     context: Context,
     private val callbacks: Callbacks,
     embedded: Boolean = false,
+    private val isOffline: () -> Boolean = { false },
+    private val webViewFactory: (Context) -> WebView = ::WebView,
 ) {
+    constructor(
+        context: Context,
+        callbacks: Callbacks,
+        embedded: Boolean = false,
+        isOffline: () -> Boolean = { false },
+    ) : this(context, callbacks, embedded, isOffline, ::WebView)
     interface Callbacks {
         /** The close button, or the renderer died and the page was reset. */
         fun onClose()
@@ -101,6 +110,9 @@ class LookupPage(
 
         /** A dictionary header was tapped to collapse or expand its definitions. */
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) {}
+
+        /** Reports whether recreating the WebView after renderer loss succeeded. */
+        fun onRendererReset(available: Boolean) {}
     }
 
     /** The note and audio buttons of entries; entries are identified by their [index] in the current view. */
@@ -169,7 +181,7 @@ class LookupPage(
     init {
         // Debug builds expose the page to DevTools (chrome://inspect, scripts/popup-eval.mjs).
         if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
-            WebView.setWebContentsDebuggingEnabled(true)
+            runCatching { WebView.setWebContentsDebuggingEnabled(true) }
         }
         if (embedded) setPersistent("configure", "Popup.configure({embedded: true})")
     }
@@ -197,20 +209,43 @@ class LookupPage(
     private val reclaimable = !embedded
     private var webView: WebView? = createWebView(context)
 
+    /** False when Android System WebView is updating, disabled, or missing. */
+    val webViewAvailable: Boolean get() = webView != null
+
     @SuppressLint("SetJavaScriptEnabled")
-    private fun createWebView(context: Context): WebView = WebView(context).apply {
-        if (reclaimable) BackgroundDiagnostics.update("popup_webview_created") { it.copy(webViewPresent = true) }
-        setBackgroundColor(Color.TRANSPARENT)
-        settings.javaScriptEnabled = true
-        settings.allowFileAccess = false
-        settings.allowContentAccess = false
-        webViewClient = PageClient()
-        if (reclaimable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+    private fun createWebView(context: Context): WebView? {
+        var candidate: WebView? = null
+        try {
+            val view = webViewFactory(context)
+            candidate = view
+            view.setBackgroundColor(Color.TRANSPARENT)
+            view.settings.javaScriptEnabled = true
+            view.settings.allowFileAccess = false
+            view.settings.allowContentAccess = false
+            view.webViewClient = PageClient()
+            if (reclaimable && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                view.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, true)
+            }
+            view.addJavascriptInterface(Bridge(view), "ScreenlateBridge")
+            view.loadUrl(PAGE_URL)
+            container.addView(view, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            if (reclaimable) BackgroundDiagnostics.update("popup_webview_created") { it.copy(webViewPresent = true) }
+            return view
+        } catch (cancelled: CancellationException) {
+            candidate?.let(::disposeWebView)
+            throw cancelled
+        } catch (e: Exception) {
+            Log.w(TAG, "WebView unavailable", e.redacted())
+        } catch (e: UnsatisfiedLinkError) {
+            Log.w(TAG, "WebView native library unavailable", e.redacted())
         }
-        addJavascriptInterface(Bridge(), "ScreenlateBridge")
-        loadUrl(PAGE_URL)
-        container.addView(this, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        candidate?.let(::disposeWebView)
+        return null
+    }
+
+    private fun disposeWebView(view: WebView) {
+        runCatching { container.removeView(view) }
+        runCatching { view.destroy() }
     }
 
     /**
@@ -409,9 +444,10 @@ class LookupPage(
         }
     }
 
-    /** Loads the page again if the system reclaimed its renderer; called during a scan, so it loads meanwhile. */
-    fun prepare() {
+    /** Loads the page again if the system reclaimed its renderer or WebView was unavailable; returns whether WebView is ready. */
+    fun prepare(): Boolean {
         if (webView == null) webView = createWebView(container.context)
+        return webView != null
     }
 
     fun destroy() {
@@ -487,12 +523,17 @@ class LookupPage(
             }
             val path = url.path.orEmpty()
             if (url.host == HOST && path.startsWith(FONTS_PATH)) return fontResponse(path.removePrefix(FONTS_PATH))
-            return assetLoader.shouldInterceptRequest(url)
+            assetLoader.shouldInterceptRequest(url)?.let { return it }
+            if (shouldBlockOfflineRequest(url.scheme, isOffline())) {
+                return WebResourceResponse("text/plain", null, 403, "Forbidden", emptyMap(), null)
+            }
+            return null
         }
 
         // A crashed or killed renderer must not take the app or the accessibility service down with it.
         @RequiresApi(Build.VERSION_CODES.O)
         override fun onRenderProcessGone(view: WebView, detail: RenderProcessGoneDetail): Boolean {
+            if (webView !== view) return true
             val shown = view.isShown
             Log.w(TAG, "Lookup page renderer gone (crashed: ${detail.didCrash()}, shown: $shown)")
             if (reclaimable) {
@@ -500,8 +541,7 @@ class LookupPage(
                     it.copy(webViewPresent = false)
                 }
             }
-            container.removeView(view)
-            view.destroy()
+            disposeWebView(view)
             pageReady = false
             pendingScripts.clear()
             pendingDraws.clear()
@@ -509,14 +549,15 @@ class LookupPage(
             abandonEvaluations()
             // A renderer the system reclaimed from a hidden popup comes back with the next scan.
             if (shown || !reclaimable) {
-                prepare()
+                val available = prepare()
                 callbacks.onClose()
+                callbacks.onRendererReset(available)
             }
             return true
         }
     }
 
-    private inner class Bridge {
+    private inner class Bridge(private val view: WebView) {
         @JavascriptInterface
         fun onReady() = post {
             pageReady = true
@@ -635,16 +676,19 @@ class LookupPage(
             post { callbacks.onToggleDictionary(dictionary, collapsed) }
 
         private fun post(action: () -> Unit) {
-            mainHandler.post(action)
+            mainHandler.post { if (webView === view) action() }
         }
     }
 
-    private companion object {
+    internal companion object {
         const val TAG = "LookupPage"
         const val HOST = "appassets.androidplatform.net"
         const val PAGE_URL = "https://$HOST/assets/popup/popup.html"
         const val MEDIA_PATH = "/media"
         const val FONTS_PATH = "/${PageFonts.DIRECTORY}/"
         const val DRAW_TIMEOUT_MS = 600L
+
+        internal fun shouldBlockOfflineRequest(scheme: String?, offline: Boolean): Boolean =
+            offline && (scheme.equals("https", ignoreCase = true) || scheme.equals("http", ignoreCase = true))
     }
 }

@@ -1330,4 +1330,11 @@
     <string name="translation_external_app_title">تطبيق مترجم خارجي</string>
     <string name="translation_external_app_hint">فتح تطبيق مترجم مثبّت عند النقر بدلًا من الترجمة داخل النافذة المنبثقة. تواصل بطاقات Anki استخدام الخدمات المدمجة أو الذكاء الاصطناعي.</string>
     <string name="translation_external_app_none">متوقف</string>
+    <string name="backup_cancel_imports_title">إلغاء التنزيلات النشطة؟</string>
+    <string name="backup_cancel_imports_message">سيتم إلغاء تنزيلات القواميس أو نماذج التعرف النشطة قبل استعادة النسخة الاحتياطية.</string>
+    <string name="backup_cancel_imports_confirm">إلغاء التنزيلات والاستعادة</string>
+    <string name="audio_pack_other_busy">يجري حالياً تنزيل أو استيراد مجموعة صوتية للغة أخرى.</string>
+    <string name="language_setup_offline_mode">وضع عدم الاتصال مفعّل. أوقفه أو ألغِ تحديد التنزيلات للمتابعة.</string>
+    <string name="language_setup_no_network">لا يوجد اتصال بالإنترنت. اتصل بالشبكة أو ألغِ تحديد التنزيلات للمتابعة.</string>
+    <string name="sentence_recording_audio_permission_blocked">إذن تسجيل الصوت محظور. فعّله من إعدادات التطبيق.</string>
 </resources>

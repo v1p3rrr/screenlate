@@ -127,4 +127,20 @@ class ReadingIndexTest {
         val leftovers = folder.root.listFiles().orEmpty().filter { it.name.endsWith(".tmp") }
         assertThat(leftovers).isEmpty()
     }
+
+    @Test
+    fun `corrupt negative word offset throws IOException instead of IndexOutOfBoundsException`() {
+        val builder = ReadingIndex.Builder().apply { add("好", "hao") }
+        val file = File(folder.root, "corrupt.bin")
+        builder.write(file)
+        val bytes = file.readBytes()
+        // First offset sits after MAGIC (4), count (4), and 1 hash (8) => byte 16.
+        bytes[16] = 0xFF.toByte()
+        bytes[17] = 0xFF.toByte()
+        bytes[18] = 0xFF.toByte()
+        bytes[19] = 0xFF.toByte()
+        file.writeBytes(bytes)
+        val index = ReadingIndex.read(file)
+        assertThrows(IOException::class.java) { index.find("hao") }
+    }
 }

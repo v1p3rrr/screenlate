@@ -305,4 +305,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt copied; opening app…</string>
     <string name="overlay_ai_app_unavailable">Selected app is unavailable.</string>
     <string name="overlay_ai_share_title">Send AI prompt</string>
+    <string name="webview_unavailable_title">WebView unavailable</string>
+    <string name="webview_unavailable_message">Android System WebView is updating or disabled. Wait a moment and try again, or enable Android System WebView in system settings.</string>
+    <string name="overlay_recording_failed_source_start">Could not start playback audio capture.</string>
+    <string name="overlay_recording_failed_source_read">Playback audio capture was interrupted.</string>
+    <string name="overlay_recording_failed_source_stop">Playback audio capture did not stop cleanly.</string>
+    <string name="overlay_recording_failed_queue_overflow">Sentence recording stopped because audio could not be written fast enough.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Sentence recording stopped due to an audio capture gap.</string>
+    <string name="overlay_recording_failed_storage_quota">Sentence recording stopped: storage limit reached.</string>
+    <string name="overlay_recording_failed_storage_io">Sentence recording stopped: could not write audio to storage.</string>
+    <string name="overlay_recording_failed_playback_stop">Sentence recording could not start while pronunciation audio was stopping.</string>
+    <string name="audio_editor_blocked_capture_warning">No audio captured — this app may block playback recording.</string>
+    <string name="overlay_recording_audio_permission_blocked">Audio recording permission is blocked. Enable it in App Settings.</string>
 </resources>

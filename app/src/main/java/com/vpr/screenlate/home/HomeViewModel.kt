@@ -286,7 +286,7 @@ class HomeViewModel @Inject constructor(
     private var refreshJob: Job? = null
 
     /** Dictionaries downloaded again from the card; their files stay missing until the download ends. */
-    private val downloading = mutableSetOf<Long>()
+    private val downloading = mutableMapOf<Long, java.util.UUID>()
 
     private val mutableRemoveError = MutableStateFlow<String?>(null)
 
@@ -325,7 +325,8 @@ class HomeViewModel @Inject constructor(
                     found += HomeProblem.Anki(it.problem, language.takeIf { languages.several })
                 }
             }
-            if (imports.tasks.first().all { it.finished }) downloading.clear()
+            val activeTaskIds = imports.tasks.first().filterNot { it.finished }.mapTo(hashSetOf()) { it.id }
+            downloading.entries.removeAll { (_, taskId) -> taskId !in activeTaskIds }
             val missing = try {
                 repair.repair()
             } catch (e: CancellationException) {
@@ -333,7 +334,7 @@ class HomeViewModel @Inject constructor(
             } catch (e: Exception) {
                 Log.w(TAG, "Dictionary check failed: ${e.javaClass.simpleName}")
                 emptyList()
-            }.filterNot { it.id in downloading }
+            }.filterNot { it.id in downloading.keys }
             try {
                 models.recheck()
             } catch (e: CancellationException) {
@@ -386,14 +387,15 @@ class HomeViewModel @Inject constructor(
         val entry = missing.catalogEntry ?: return
         viewModelScope.launch {
             if (appSettings.offlineMode.first()) return@launch
-            imports.download(
+            val taskId = imports.download(
                 entry.downloadUrl,
                 entry.title,
                 indexUrl = entry.indexUrl.takeIf { entry.resolveLatest },
                 replaces = missing.dictionary.id,
                 entry = entry,
+                allowRouteFallback = true,
             )
-            downloading += missing.dictionary.id
+            downloading[missing.dictionary.id] = taskId
             resolved(missing)
         }
     }

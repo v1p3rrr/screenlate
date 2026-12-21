@@ -44,7 +44,7 @@ class TesseractOcrEngine @Inject constructor() : ModelOcrEngine {
     private val mutex = Mutex()
     private var loaded: Loaded? = null
 
-    private class Loaded(val directory: File, val version: String, val api: TessBaseAPI)
+    private class Loaded(val directory: File, val version: String, val generation: Long, val api: TessBaseAPI)
 
     // Tesseract keeps reading its copy of the image until it is done; like ML Kit, a cancelled call waits for it.
     override suspend fun recognize(image: Bitmap, language: Language, model: InstalledOcrModel, required: List<InstalledOcrModel>): OcrPage =
@@ -83,7 +83,7 @@ class TesseractOcrEngine @Inject constructor() : ModelOcrEngine {
     }
 
     private fun api(model: InstalledOcrModel): TessBaseAPI {
-        loaded?.takeIf { it.directory == model.directory && it.version == model.version }?.let { return it.api }
+        loaded?.takeIf { it.directory == model.directory && it.version == model.version && it.generation == model.generation }?.let { return it.api }
         loaded?.api?.recycle()
         loaded = null
         val data = File(model.directory, DATA_DIRECTORY).listFiles { file -> file.name.endsWith(DATA_SUFFIX) }
@@ -95,7 +95,7 @@ class TesseractOcrEngine @Inject constructor() : ModelOcrEngine {
         }
         api.pageSegMode = TessBaseAPI.PageSegMode.PSM_AUTO
         Log.i(TAG, "Loaded ${model.id} ${model.version}")
-        loaded = Loaded(model.directory, model.version, api)
+        loaded = Loaded(model.directory, model.version, model.generation, api)
         return api
     }
 

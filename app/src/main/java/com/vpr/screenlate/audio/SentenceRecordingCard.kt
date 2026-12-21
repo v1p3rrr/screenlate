@@ -1,7 +1,15 @@
 package com.vpr.screenlate.audio
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.widget.Toast
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.vpr.screenlate.overlay.SentenceRecordingControl
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -62,8 +70,16 @@ fun SentenceRecordingCard(
     val isRecording by viewModel.isRecording.collectAsStateWithLifecycle()
     val recordingSettings by viewModel.recordingSettingsState.collectAsStateWithLifecycle()
     val setup by viewModel.sentenceAudioSetup.collectAsStateWithLifecycle()
+    val audioPermissionBlocked by SentenceRecordingControl.audioPermissionBlocked.collectAsStateWithLifecycle()
     val hasSentenceAudioMarker = setup?.takeIf { it.first == language }?.second
     var showSilenceDialog by remember { mutableStateOf(false) }
+
+    LifecycleResumeEffect(context) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            SentenceRecordingControl.setAudioPermissionBlocked(false)
+        }
+        onPauseOrDispose {}
+    }
 
     SectionCard(title = stringResource(R.string.sentence_recording_card_title)) {
         SwitchRow(
@@ -78,6 +94,25 @@ fun SentenceRecordingCard(
             hint = stringResource(R.string.sentence_recording_toggle_hint),
             info = stringResource(R.string.sentence_recording_info_body),
         )
+
+        if (audioPermissionBlocked) {
+            Hint(
+                text = stringResource(R.string.sentence_recording_audio_permission_blocked),
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+            TextButton(
+                onClick = {
+                    val intent = Intent(
+                        Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.fromParts("package", context.packageName, null),
+                    )
+                    runCatching { context.startActivity(intent) }
+                },
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(R.string.camera_open_settings))
+            }
+        }
 
         if (hasSentenceAudioMarker == false) {
             Hint(

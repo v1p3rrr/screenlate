@@ -34,6 +34,7 @@ class PopupController(
     private val context: Context,
     private val windowManager: WindowManager,
     private val callbacks: LookupPage.Callbacks,
+    isOffline: () -> Boolean = { false },
 ) {
     private val density = context.resources.displayMetrics.density
     private val powerManager = context.getSystemService(PowerManager::class.java)
@@ -127,7 +128,7 @@ class PopupController(
             hide()
             callbacks.onClose()
         }
-    })
+    }, isOffline = isOffline)
 
     init {
         page.setOnSelecting { setFocusable(it || isAudioEditorActive) }
@@ -168,39 +169,43 @@ class PopupController(
     }
 
     fun detach() {
-        clearEditorBack()
+        runCatching { clearEditorBack() }
         if (!attached) return
-        unregisterScreenOff()
-        windowManager.removeView(page.container)
-        if (catcherAttached) windowManager.removeView(outsideCatcher)
-        attached = false
-        catcherAttached = false
-        visible = false
-        if (isAudioEditorActive) {
-            normalBounds = null
-            resetAudioEditorPresentation()
+        try {
+            unregisterScreenOff()
+            runCatching { windowManager.removeView(page.container) }
+            if (catcherAttached) runCatching { windowManager.removeView(outsideCatcher) }
+        } finally {
+            attached = false
+            catcherAttached = false
+            visible = false
+            if (isAudioEditorActive) {
+                normalBounds = null
+                resetAudioEditorPresentation()
+            }
+            BackgroundDiagnostics.update("popup_windows_detached") {
+                it.copy(catcherAttached = false, catcherActive = false, popupVisible = false,
+                    catcherWidth = 0, catcherHeight = 0, catcherFlags = 0)
+            }
+            bounds = null
+            lastWord = null
+            generation++
+            concealed = false
+            placing = false
+            outsideTap.reset()
+            catcherActive = false
+            applyAlpha()
         }
-        BackgroundDiagnostics.update("popup_windows_detached") {
-            it.copy(catcherAttached = false, catcherActive = false, popupVisible = false,
-                catcherWidth = 0, catcherHeight = 0, catcherFlags = 0)
-        }
-        bounds = null
-        lastWord = null
-        generation++
-        concealed = false
-        placing = false
-        outsideTap.reset()
-        catcherActive = false
-        applyAlpha()
     }
 
-    /** Shows [state] in a popup placed next to [word], replacing whatever it showed before. */
-    fun show(state: String, word: Box, bubble: Box?, screen: Box, maxWidth: Float) {
-        if (isAudioEditorActive) return
+    /** Shows [state] in a popup placed next to [word], replacing whatever it showed before. Returns false if unavailable. */
+    fun show(state: String, word: Box, bubble: Box?, screen: Box, maxWidth: Float): Boolean {
+        if (isAudioEditorActive) return false
+        if (!page.prepare()) return false
         lastScreen = screen
         lastMaxWidth = maxWidth
         resetAudioEditorPresentation()
-        if (!attach()) return
+        if (!attach()) return false
         val placed = place(word, bubble, screen, maxWidth)
         bounds = placed
         val continued = visible
@@ -221,6 +226,7 @@ class PopupController(
         }
         page.render(state, continued, refined)
         page.whenDrawn { if (shown == generation) onDrawn() }
+        return true
     }
 
     private fun onDrawn() {

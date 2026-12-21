@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Đã sao chép lời nhắc; đang mở ứng dụng…</string>
     <string name="overlay_ai_app_unavailable">Ứng dụng đã chọn không khả dụng.</string>
     <string name="overlay_ai_share_title">Gửi lời nhắc AI</string>
+    <string name="webview_unavailable_title">WebView không khả dụng</string>
+    <string name="webview_unavailable_message">Android System WebView đang cập nhật hoặc bị tắt. Hãy đợi một lát rồi thử lại, hoặc bật trong cài đặt hệ thống.</string>
+    <string name="overlay_recording_failed_source_start">Không thể bắt đầu thu âm thanh phát lại.</string>
+    <string name="overlay_recording_failed_source_read">Quá trình thu âm thanh phát lại đã bị gián đoạn.</string>
+    <string name="overlay_recording_failed_source_stop">Quá trình thu âm thanh phát lại không dừng đúng cách.</string>
+    <string name="overlay_recording_failed_queue_overflow">Đã dừng ghi âm câu vì không thể ghi âm thanh đủ nhanh.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Đã dừng ghi âm câu do gián đoạn trong quá trình thu âm.</string>
+    <string name="overlay_recording_failed_storage_quota">Đã dừng ghi âm câu: đã đạt giới hạn bộ nhớ.</string>
+    <string name="overlay_recording_failed_storage_io">Đã dừng ghi âm câu: không thể ghi âm thanh vào bộ nhớ.</string>
+    <string name="overlay_recording_failed_playback_stop">Không thể bắt đầu ghi âm câu khi âm thanh phát âm đang dừng.</string>
+    <string name="audio_editor_blocked_capture_warning">Không thu được âm thanh — ứng dụng này có thể chặn ghi âm phát lại.</string>
+    <string name="overlay_recording_audio_permission_blocked">Quyền ghi âm đã bị chặn. Hãy bật quyền này trong Cài đặt ứng dụng.</string>
 </resources>

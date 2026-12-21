@@ -1,8 +1,10 @@
 package com.vpr.screenlate.dictionary.engine.hoshidicts
 
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.util.zip.ZipFile
 import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
@@ -22,10 +24,13 @@ internal object ArchiveTitles {
         val titles = try {
             ZipFile(archive).use { zip ->
                 zip.entries().asSequence().filter { it.name == INDEX }.map { entry ->
-                    val text = zip.getInputStream(entry).use { it.readBytes() }.decodeToString().removePrefix(BOM)
+                    if (entry.size > MAX_INDEX_BYTES) throw DictionaryImportException("index.json exceeds size limit")
+                    val text = zip.getInputStream(entry).use { readBounded(it, MAX_INDEX_BYTES) }.decodeToString().removePrefix(BOM)
                     ((Json.parseToJsonElement(text) as? JsonObject)?.get("title") as? JsonPrimitive)?.contentOrNull
                 }.toList()
             }
+        } catch (e: DictionaryImportException) {
+            throw e
         } catch (e: IOException) {
             throw DictionaryImportException("failed to open zip", e)
         } catch (e: SerializationException) {
@@ -37,6 +42,21 @@ internal object ArchiveTitles {
     /** False for a title with a `..` segment or an absolute one: the native path join replaces its left side then. */
     fun isSafe(title: String): Boolean = !title.startsWith('/') && title.split('/').none { it == ".." }
 
+    private fun readBounded(input: InputStream, maxBytes: Int): ByteArray {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val read = input.read(buffer)
+            if (read < 0) break
+            total += read
+            if (total > maxBytes) throw DictionaryImportException("index.json exceeds size limit")
+            out.write(buffer, 0, read)
+        }
+        return out.toByteArray()
+    }
+
     private const val INDEX = "index.json"
     private const val BOM = "\uFEFF"
+    internal const val MAX_INDEX_BYTES = 1 * 1024 * 1024
 }

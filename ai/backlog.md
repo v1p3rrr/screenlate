@@ -154,31 +154,32 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ## 3. Code Reviews & Quality Audits (Код-ревью)
 
-### 3.1. Comprehensive Repo-Wide Code Review (Orchestrated Waves)
-* **Primary authority:** [2026-12-07-orchestrated-code-review.md](plans/2026-12-07-orchestrated-code-review.md), [module-map.md](notes/module-map.md) (supersedes [2026-10-15-full-code-review.md](plans/2026-10-15-full-code-review.md)).
-* **Sentence audio branch audit (2026-12-06):** Reviewed the entire branch, including video auto-pause, through independent standards and specification passes. Physical acceptance remains tracked in §2.1.
-* **Scope:** Risk-prioritized 3-wave orchestrated code review (14 units covering all 20 functional modules, `core:ocr-mnn`, `core:photos`, `core:media`, and 70 languages), following callers, callees, and non-Gradle integration paths (JS bridge, Room, DataStore, WorkManager, JNI, assets, network). Recently audited branches (`codex/sentence-audio-recording`, `exp/video-auto-pause`, `languages/group-6`) are audited at their integration seams only; 27-locale translation quality remains deferred to §3.2. Functional modules mapped into the 14 units:
+### 3.1. Comprehensive Repo-Wide Code Review (Post-FMEA Orchestrated Waves)
+* **Primary authority:** [2026-12-21-orchestrated-code-review.md](plans/2026-12-21-orchestrated-code-review.md), [module-map.md](notes/module-map.md) (supersedes [2026-12-07-orchestrated-code-review.md](plans/2026-12-07-orchestrated-code-review.md) and [2026-10-15-full-code-review.md](plans/2026-10-15-full-code-review.md)).
+* **Prerequisite:** Run after implementing the 6 consolidated FMEA batches in [resilience-audit-findings.md](notes/resilience-audit-findings.md).
+* **Scope:** Risk-prioritized 2-wave sequential code review (11 units across the entire `features/ai-integration` codebase — 8 Full-Depth units covering untouched/happy-path core logic, C++/JNI, 70-language rules, cross-module `SettingsKeys`/privacy/R8/`NOTICE` contracts, plus 3 Light Regression & Seam Sweep units on `Gemini Helium (Medium)` / `GPT 6 Luna (Medium)` for heavily audited December subsystems: AI/external handoff, sentence audio/auto-pause, and Anki `➕`/note images/offline word audio). 27-locale translation quality remains deferred to §3.2. Functional areas covered:
   1. Build, CI and release
   2. Common (`core:common`)
   3. Language support (`core:common:language`)
-  4. OCR and on-device models (`core:ocr`)
+  4. OCR and on-device models (`core:ocr`, `core:ocr-mnn`)
   5. Dictionary engine and Yomitan JS (`dictionary:engine-hoshidicts`)
   6. Lookup (`dictionary:api`)
-  7. Dictionary registry, imports and Dictionaries screen (`dictionary:api`, `app`)
-  8. Dictionary catalog, updates and built dictionaries (`dictionary:api`, `app`)
+  7. Dictionary registry, integrity, imports and Dictionaries screen (`dictionary:api`, `app`)
+  8. Dictionary catalog, mirrors, updates and built dictionaries (`dictionary:api`, `app`)
   9. Languages: profiles, setup and switching (`core:common`, `app`, `overlay`)
   10. Lookup page and rendering (`overlay:web`, `render-yomitan`)
-  11. Anki export (`core:anki`, `overlay:anki`)
-  12. Audio (`core:anki:audio`, `app:audio`)
-  13. Sentence translation (`core:translate`, `overlay:translate`)
-  14. Overlay runtime (`overlay`)
+  11. Anki export and alternative note images (`core:anki`, `overlay:anki`)
+  12. Audio including offline word audio packs (`core:anki:audio`, `app:audio`)
+  13. Sentence translation and external translators (`core:translate`, `overlay:translate`)
+  14. Overlay runtime and on-screen text selection (`overlay`)
   15. Appearance and fonts (`overlay:fonts`, `app:settings`)
   16. App shell, home, search and localization (`app`)
   17. Settings reset, backup and Yomitan import (`app:backup`, `app:yomitan`)
   18. Updates, About and logs (`app:update`, `app:logs`)
   19. Camera photos (`core:photos`, `app:camera`)
   20. Sentence audio & media capture (`core:media`, `overlay:audio`)
-* **Status:** Scheduled on owner's command.
+  21. AI integration and external AI handoff (`core:ai`, `app:ai`, `overlay:ai`)
+* **Status:** Scheduled on owner's command (after FMEA remediation batches).
 
 ### 3.2. Independent Native-Speaker Translation Review per Locale
 * **Primary authority:** [2026-10-10-languages-implementation.md](plans/2026-10-10-languages-implementation.md#L497), [status.md](status.md#L2911).
@@ -188,8 +189,9 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ### 3.3. Functional Edge-Case & Resilience Audit (FMEA)
 * **Primary authority:** [2026-12-07-edge-cases-and-resilience-audit.md](plans/2026-12-07-edge-cases-and-resilience-audit.md).
-* **Scope:** Code-verified, read-only `/swarm` audit across 9 functional user-journey domains (2 waves) stress-tested against 6 failure & UX chaos dimensions (storage/corruption/interrupted writes, network/external services, OS/permissions/third-party apps, user chaos/malformed inputs, cross-feature contention, and long-lived states). Every candidate is verified against live code and deduplicated against `ai/backlog.md` by an independent Skeptic-Realist worker; surviving P0/P1 gaps receive concrete remediation designs from a Solution Architect before owner triage into the backlog.
-* **Status:** Scheduled on owner's command.
+* **Findings register:** [resilience-audit-findings.md](notes/resilience-audit-findings.md) — dedicated living tracker of all code-verified P0/P1/P2 gaps, remediation designs, implementation batches, and fix status.
+* **Scope:** Code-verified, read-only `/swarm` audit across 10 functional user-journey domains (2 waves of 5, refreshed 2026-12-21 for `features/ai-integration`) stress-tested against 6 failure & UX chaos dimensions (storage/corruption/interrupted writes, network/external services, OS/permissions/third-party apps, user chaos/malformed inputs, cross-feature contention, and long-lived states). Every candidate is verified against live code and deduplicated against `ai/backlog.md` by an independent Skeptic-Realist worker; surviving P0/P1 gaps receive concrete remediation designs from a Solution Architect.
+* **Status:** All six remediation batches and the consolidated review passed the full verification gate on 2026-12-21. The original audit confirmed 7 P0, 37 P1, and 21 P2 findings across all 10 domains. The [findings register](notes/resilience-audit-findings.md) tracks the remaining P2 watchlist and the review corrections.
 
 ---
 

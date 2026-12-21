@@ -1270,4 +1270,11 @@
     <string name="translation_external_app_title">बाहरी अनुवाद ऐप</string>
     <string name="translation_external_app_hint">पॉपअप में अनुवाद करने के बजाय टैप करने पर इंस्टॉल किया गया अनुवाद ऐप खोलें। Anki नोट्स अब भी अंतर्निहित सेवाओं या AI का उपयोग करते हैं।</string>
     <string name="translation_external_app_none">बंद</string>
+    <string name="backup_cancel_imports_title">सक्रिय डाउनलोड रद्द करें?</string>
+    <string name="backup_cancel_imports_message">बैकअप पुनर्स्थापित करने से पहले सक्रिय शब्दकोश या पहचान मॉडल डाउनलोड रद्द कर दिए जाएंगे।</string>
+    <string name="backup_cancel_imports_confirm">डाउनलोड रद्द करें और पुनर्स्थापित करें</string>
+    <string name="audio_pack_other_busy">किसी अन्य भाषा के लिए ऑडियो संग्रह वर्तमान में डाउनलोड या आयात किया जा रहा है।</string>
+    <string name="language_setup_offline_mode">ऑफ़लाइन मोड चालू है। जारी रखने के लिए इसे बंद करें या डाउनलोड अनचेक करें।</string>
+    <string name="language_setup_no_network">इंटरनेट कनेक्शन नहीं है। जारी रखने के लिए नेटवर्क से जुड़ें या डाउनलोड अनचेक करें।</string>
+    <string name="sentence_recording_audio_permission_blocked">ऑडियो रिकॉर्डिंग अनुमति ब्लॉक है। इसे ऐप सेटिंग्स में चालू करें।</string>
 </resources>

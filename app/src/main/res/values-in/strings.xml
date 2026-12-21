@@ -1257,4 +1257,11 @@
     <string name="translation_external_app_title">Aplikasi penerjemah eksternal</string>
     <string name="translation_external_app_hint">Buka aplikasi penerjemah terpasang saat diketuk alih-alih menerjemahkan di popup. Catatan Anki tetap menggunakan layanan bawaan atau AI.</string>
     <string name="translation_external_app_none">Mati</string>
+    <string name="backup_cancel_imports_title">Batalkan unduhan aktif?</string>
+    <string name="backup_cancel_imports_message">Unduhan kamus atau model pengenalan yang sedang berjalan akan dibatalkan sebelum memulihkan cadangan.</string>
+    <string name="backup_cancel_imports_confirm">Batalkan unduhan &amp; pulihkan</string>
+    <string name="audio_pack_other_busy">Koleksi audio untuk bahasa lain sedang diunduh atau diimpor.</string>
+    <string name="language_setup_offline_mode">Mode luring aktif. Nonaktifkan atau hapus centang unduhan untuk melanjutkan.</string>
+    <string name="language_setup_no_network">Tidak ada koneksi internet. Hubungkan ke jaringan atau hapus centang unduhan untuk melanjutkan.</string>
+    <string name="sentence_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
 </resources>

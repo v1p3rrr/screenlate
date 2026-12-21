@@ -17,7 +17,7 @@ internal object AudioExporter {
     private const val OPUS_MIME = "audio/opus"
     private const val DEFAULT_BITRATE = 32000
 
-    data class ExportResult(val isQuiet: Boolean)
+    data class ExportResult(val isQuiet: Boolean, val isDigitalSilence: Boolean = false)
 
     fun exportOpus(
         stream: InputStream,
@@ -42,12 +42,12 @@ internal object AudioExporter {
         }
         val workspace = AudioExportWorkspace(destination, workspaceFrames, minFreeSpaceBytes, usableSpace)
         workspace.preflight()
-        val quiet = PcmAudioEncoder.encode(stream, outputFrames, sampleRate,
+        val encoded = PcmAudioEncoder.encode(stream, outputFrames, sampleRate,
             factory = { createEncoder(destination, sampleRate, bitRate, workspace) },
             nowMillis = SystemClock::elapsedRealtime, normalizeGain = normalizeGain, speed = speed, checkActive = checkActive)
         workspace.finish()
         check(destination.length() > 0) { "Audio export produced an empty file" }
-        return ExportResult(quiet)
+        return ExportResult(isQuiet = encoded.isQuiet, isDigitalSilence = encoded.isDigitalSilence)
     }
 
     private fun createEncoder(

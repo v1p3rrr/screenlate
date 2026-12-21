@@ -156,11 +156,27 @@ class CameraViewModel @Inject constructor(
 
     fun onBackground() = lookup.onBackground()
 
-    fun newPhoto() {
-        if (state.value.busy || state.value.photo == null) return
-        savedState[NEW_PHOTO] = true
-        mutableState.value = state.value.copy(takingNew = true)
+    fun newPhoto(saveCurrent: Boolean = false) {
+        val photo = state.value.photo ?: return
+        if (state.value.busy) return
+        if (!saveCurrent) {
+            savedState[NEW_PHOTO] = true
+            mutableState.value = state.value.copy(takingNew = true)
+            publish()
+            return
+        }
+        mutableState.value = state.value.copy(busy = true)
         publish()
+        viewModelScope.launch {
+            try {
+                if (!save(photo.id)) return@launch
+                savedState[NEW_PHOTO] = true
+                mutableState.value = state.value.copy(takingNew = true)
+            } finally {
+                mutableState.value = state.value.copy(busy = false)
+                publish()
+            }
+        }
     }
 
     fun backToPhoto() {
@@ -187,7 +203,13 @@ class CameraViewModel @Inject constructor(
                 capture = documents.newCaptureFile()
                 write(capture)
                 coroutineContext.ensureActive()
-                adopt(capture)
+                if (closingAsks(state.value.photo)) {
+                    pendingImport = capture
+                    capture = null
+                    mutableState.value = state.value.copy(askingImport = true)
+                } else {
+                    adopt(capture)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

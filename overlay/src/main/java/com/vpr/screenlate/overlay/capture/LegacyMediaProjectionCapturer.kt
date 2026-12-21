@@ -23,9 +23,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * Screen capture backend for Android 7.0–10 (API 24–29) using MediaProjection, VirtualDisplay, and ImageReader.
  */
-class LegacyMediaProjectionCapturer(
+class LegacyMediaProjectionCapturer internal constructor(
     private val service: AccessibilityService,
+    private val invalidateProjection: suspend (MediaProjection) -> Unit,
 ) : ScreenCapturer {
+
+    constructor(service: AccessibilityService) : this(
+        service = service,
+        invalidateProjection = { failed -> MediaProjectionHolder.invalidateIfMatches(service, failed) },
+    )
 
     override suspend fun capture(
         pointX: Int,
@@ -54,7 +60,7 @@ class LegacyMediaProjectionCapturer(
         }
     }
 
-    private suspend fun readDisplay(projection: MediaProjection, width: Int, height: Int, density: Int): CapturedScreen {
+    internal suspend fun readDisplay(projection: MediaProjection, width: Int, height: Int, density: Int): CapturedScreen {
         val imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 2)
         var virtualDisplay: VirtualDisplay? = null
         try {
@@ -67,7 +73,10 @@ class LegacyMediaProjectionCapturer(
                 imageReader.surface,
                 null,
                 null,
-            ) ?: throw CaptureException.Failed(-1)
+            ) ?: run {
+                invalidateProjection(projection)
+                throw CaptureException.Failed(-1)
+            }
 
             val image = withTimeoutOrNull(CAPTURE_TIMEOUT_MS) {
                 waitForImage(imageReader)
@@ -75,12 +84,17 @@ class LegacyMediaProjectionCapturer(
             val bitmap = imageToBitmap(image, width, height)
             return CapturedScreen(bitmap, 0, 0)
         } catch (_: SecurityException) {
+            invalidateProjection(projection)
             throw CaptureException.Failed(-1)
         } catch (_: IllegalStateException) {
+            invalidateProjection(projection)
             throw CaptureException.Failed(-1)
         } finally {
-            virtualDisplay?.release()
-            imageReader.close()
+            try {
+                virtualDisplay?.release()
+            } finally {
+                imageReader.close()
+            }
         }
     }
 

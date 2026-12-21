@@ -10,6 +10,8 @@ import java.io.FileInputStream
 import java.io.IOException
 import java.nio.LongBuffer
 import java.nio.channels.FileChannel
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * The tags of a dictionary's phonetic transcriptions (Yomitan's `ipa` term meta), which the engine drops: regions as
@@ -100,18 +102,26 @@ class TranscriptionTags private constructor(
             if (++filled == chunkSize) seal()
         }
 
-        /** Writes the tags into [file], merging the chunks twice: for the count, then for the entries. */
+        /** Writes the tags atomically into [file], merging the chunks twice: for the count, then for the entries. */
         fun write(file: File) {
             val count = sealedCount()
-            DataOutputStream(BufferedOutputStream(file.outputStream())).use { out ->
-                out.writeInt(MAGIC)
-                out.writeInt(count)
-                merge { hash, set -> out.writeLong(pack(hash, set)) }
-                out.writeInt(tagSets.size)
-                for (set in tagSets) {
-                    out.writeInt(set.size)
-                    set.forEach(out::writeUTF)
+            val parent = file.absoluteFile.parentFile?.apply { mkdirs() }
+            var temp: File? = null
+            try {
+                temp = File.createTempFile("transcription-tags-", ".tmp", parent)
+                DataOutputStream(BufferedOutputStream(temp.outputStream())).use { out ->
+                    out.writeInt(MAGIC)
+                    out.writeInt(count)
+                    merge { hash, set -> out.writeLong(pack(hash, set)) }
+                    out.writeInt(tagSets.size)
+                    for (set in tagSets) {
+                        out.writeInt(set.size)
+                        set.forEach(out::writeUTF)
+                    }
                 }
+                Files.move(temp.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+            } finally {
+                temp?.delete()
             }
         }
 

@@ -12,6 +12,16 @@ import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+@Serializable
+data class PendingUpdate(
+    val release: Release,
+    val sessionId: Int,
+    val confirmationUri: String? = null,
+)
 
 /**
  * @property announce new versions are looked for when the app opens and announced on the home screen.
@@ -53,9 +63,23 @@ class UpdateSettingsRepository @Inject constructor(private val dataStore: DataSt
         dataStore.edit { it[ANNOUNCED] = tag }
     }
 
+    suspend fun pendingUpdate(): PendingUpdate? {
+        val raw = dataStore.data.first()[PENDING_UPDATE] ?: return null
+        return runCatching { json.decodeFromString<PendingUpdate>(raw) }.getOrNull()
+    }
+
+    suspend fun setPendingUpdate(pending: PendingUpdate?) {
+        dataStore.edit { prefs ->
+            if (pending == null) prefs.remove(PENDING_UPDATE)
+            else prefs[PENDING_UPDATE] = json.encodeToString(pending)
+        }
+    }
+
     private companion object {
+        val json = Json { ignoreUnknownKeys = true }
         val ANNOUNCE = booleanPreferencesKey("update_announce")
         val LAST_CHECK = longPreferencesKey("update_last_check")
         val ANNOUNCED = stringPreferencesKey("update_announced_tag")
+        val PENDING_UPDATE = stringPreferencesKey("update_pending")
     }
 }

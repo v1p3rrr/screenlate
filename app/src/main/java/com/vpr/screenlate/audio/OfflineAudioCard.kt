@@ -131,7 +131,8 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             status?.let { Hint(stringResource(it)) }
         }
         if (busy) {
-            currentForLanguage?.let { job ->
+            val job = currentForLanguage
+            if (job != null) {
                 val copied = job.progress.getLong(OfflineAudioWorker.COPIED, 0)
                 val total = job.progress.getLong(OfflineAudioWorker.TOTAL, 0)
                 val validating = job.progress.getBoolean(OfflineAudioWorker.VALIDATING, false)
@@ -156,6 +157,13 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                 TextButton(onClick = { viewModel.offlineAudio.cancel(job.id) }) {
                     Text(stringResource(R.string.action_cancel))
                 }
+            } else {
+                current?.let { activeJob ->
+                    Hint(stringResource(R.string.audio_pack_other_busy))
+                    TextButton(onClick = { viewModel.offlineAudio.cancel(activeJob.id) }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                }
             }
         }
         val error = currentForLanguage?.outputData?.getString(OfflineAudioWorker.ERROR)
@@ -172,7 +180,12 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                 else R.string.audio_pack_invalid
             else -> null
         }
-        if (!busy && message != null) Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+        if (!busy && message != null) {
+            Text(stringResource(message), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = { viewModel.offlineAudio.dismissFailed(currentForLanguage?.id) }) {
+                Text(stringResource(R.string.action_dismiss))
+            }
+        }
         if (removeFailed) Text(stringResource(R.string.audio_pack_remove_error), color = MaterialTheme.colorScheme.error)
         OutlinedButton(enabled = !busy, onClick = {
             pickerLanguage = language.code

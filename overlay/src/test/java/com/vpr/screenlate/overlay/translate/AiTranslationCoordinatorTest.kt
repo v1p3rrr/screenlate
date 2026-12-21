@@ -302,4 +302,18 @@ class AiTranslationCoordinatorTest {
         assertThat(aiHits.get()).isEqualTo(0)
         assertThat(freeHits.get()).isEqualTo(0)
     }
+
+    @Test
+    fun `ankiField disabled returns null even when popup translationSession is populated`() = runBlocking {
+        translationSettings.setAnkiField(false)
+        val session = PopupTranslationSession().apply {
+            setTranslation("猫が寝ている。", "The cat is sleeping.")
+        }
+
+        val anki = coordinator.translateForAnki("猫が寝ている。", Language.JAPANESE, session)
+
+        assertThat(anki).isNull()
+        assertThat(aiHits.get()).isEqualTo(0)
+        assertThat(freeHits.get()).isEqualTo(0)
+    }
 }

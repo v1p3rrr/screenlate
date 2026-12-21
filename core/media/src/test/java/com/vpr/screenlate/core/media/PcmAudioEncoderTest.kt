@@ -129,13 +129,14 @@ class PcmAudioEncoderTest {
             override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
             override fun close() = Unit
         }
-        val quiet = PcmAudioEncoder.encode(object : InputStream() {
+        val result = PcmAudioEncoder.encode(object : InputStream() {
             override fun read() = 0
             override fun read(buffer: ByteArray, offset: Int, length: Int): Int { buffer.fill(0, offset, offset + length); return length }
         }, frames = 2_880_000, sampleRate = 48000, factory = { sink }, nowMillis = { time })
         assertThat(time).isGreaterThan(30_000)
         assertThat(frames).isEqualTo(2_880_000)
-        assertThat(quiet).isTrue()
+        assertThat(result.isQuiet).isTrue()
+        assertThat(result.isDigitalSilence).isTrue()
     }
 
     @Test
@@ -153,7 +154,7 @@ class PcmAudioEncoderTest {
             override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
             override fun close() = Unit
         }
-        val quiet = PcmAudioEncoder.encode(
+        val result = PcmAudioEncoder.encode(
             ByteArrayInputStream(inputBytes),
             frames = 2,
             sampleRate = 48_000,
@@ -161,7 +162,8 @@ class PcmAudioEncoderTest {
             nowMillis = { 0L },
             normalizeGain = 8.0f,
         )
-        assertThat(quiet).isFalse()
+        assertThat(result.isQuiet).isFalse()
+        assertThat(result.isDigitalSilence).isFalse()
         val out = written.toByteArray()
         val firstSample = ((out[0].toInt() and 0xFF) or (out[1].toInt() shl 8)).toShort()
         assertThat(firstSample.toInt()).isEqualTo(328 * 8)
@@ -190,7 +192,7 @@ class PcmAudioEncoderTest {
             override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
             override fun close() = Unit
         }
-        val quiet = PcmAudioEncoder.encode(
+        val result = PcmAudioEncoder.encode(
             ByteArrayInputStream(inputBytes),
             frames = inputFrames,
             sampleRate = sampleRate,
@@ -198,7 +200,8 @@ class PcmAudioEncoderTest {
             nowMillis = { 0L },
             speed = 0.5f,
         )
-        assertThat(quiet).isFalse()
+        assertThat(result.isQuiet).isFalse()
+        assertThat(result.isDigitalSilence).isFalse()
         assertThat(submittedFrames).isAtLeast(93_000L)
         assertThat(submittedFrames).isAtMost(99_000L)
     }
@@ -223,7 +226,7 @@ class PcmAudioEncoderTest {
             override fun drain() = if (ended) PcmEncoder.Drain.FINISHED else PcmEncoder.Drain.NONE
             override fun close() = Unit
         }
-        val quiet = PcmAudioEncoder.encode(
+        val result = PcmAudioEncoder.encode(
             ByteArrayInputStream(inputBytes),
             frames = inputFrames,
             sampleRate = sampleRate,
@@ -232,7 +235,8 @@ class PcmAudioEncoderTest {
             normalizeGain = 8.0f,
             speed = 0.5f,
         )
-        assertThat(quiet).isFalse()
+        assertThat(result.isQuiet).isFalse()
+        assertThat(result.isDigitalSilence).isFalse()
         val out = written.toByteArray()
         val outFrames = out.size / 2
         assertThat(outFrames.toLong()).isAtLeast(93_000L)

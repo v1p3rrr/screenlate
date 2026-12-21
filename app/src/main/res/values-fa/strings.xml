@@ -1279,4 +1279,11 @@
     <string name="translation_external_app_title">برنامه مترجم خارجی</string>
     <string name="translation_external_app_hint">به‌جای ترجمه در پنجره بازشو، با ضربه یک برنامه مترجم نصب‌شده را باز کند. یادداشت‌های Anki همچنان از سرویس‌های داخلی یا هوش مصنوعی استفاده می‌کنند.</string>
     <string name="translation_external_app_none">خاموش</string>
+    <string name="backup_cancel_imports_title">لغو دانلودهای فعال؟</string>
+    <string name="backup_cancel_imports_message">دانلودهای فعال فرهنگ‌لغت یا مدل‌های تشخیص پیش از بازیابی نسخه پشتیبان لغو می‌شوند.</string>
+    <string name="backup_cancel_imports_confirm">لغو دانلودها و بازیابی</string>
+    <string name="audio_pack_other_busy">یک مجموعه صوتی برای زبان دیگری در حال دانلود یا وارد کردن است.</string>
+    <string name="language_setup_offline_mode">حالت آفلاین فعال است. برای ادامه آن را غیرفعال کنید یا تیک دانلودها را بردارید.</string>
+    <string name="language_setup_no_network">اتصال اینترنت برقرار نیست. برای ادامه به شبکه متصل شوید یا تیک دانلودها را بردارید.</string>
+    <string name="sentence_recording_audio_permission_blocked">مجوز ضبط صدا مسدود شده است. آن را در تنظیمات برنامه فعال کنید.</string>
 </resources>

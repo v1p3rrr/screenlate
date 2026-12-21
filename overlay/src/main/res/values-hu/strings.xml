@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Prompt másolva; alkalmazás megnyitása…</string>
     <string name="overlay_ai_app_unavailable">A kiválasztott alkalmazás nem érhető el.</string>
     <string name="overlay_ai_share_title">AI-prompt küldése</string>
+    <string name="webview_unavailable_title">A WebView nem érhető el</string>
+    <string name="webview_unavailable_message">Az Android System WebView frissül vagy le van tiltva. Várjon egy pillanatot és próbálja újra, vagy engedélyezze a rendszerbeállításokban.</string>
+    <string name="overlay_recording_failed_source_start">Nem sikerült elindítani a lejátszott hang rögzítését.</string>
+    <string name="overlay_recording_failed_source_read">A lejátszott hang rögzítése megszakadt.</string>
+    <string name="overlay_recording_failed_source_stop">A lejátszott hang rögzítése nem állt le megfelelően.</string>
+    <string name="overlay_recording_failed_queue_overflow">A mondatrögzítés leállt, mert a hangot nem sikerült elég gyorsan kiírni.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">A mondatrögzítés leállt a hangrögzítés kihagyása miatt.</string>
+    <string name="overlay_recording_failed_storage_quota">A mondatrögzítés leállt: elérte a tárhelykorlátot.</string>
+    <string name="overlay_recording_failed_storage_io">A mondatrögzítés leállt: nem sikerült a hangot a tárhelyre írni.</string>
+    <string name="overlay_recording_failed_playback_stop">A mondatrögzítés nem indítható el, amíg a kiejtés hangja leáll.</string>
+    <string name="audio_editor_blocked_capture_warning">Nem rögzült hang — ez az alkalmazás blokkolhatja a lejátszás rögzítését.</string>
+    <string name="overlay_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
 </resources>

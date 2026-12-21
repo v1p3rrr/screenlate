@@ -30,6 +30,7 @@ sealed class CaptureException(message: String) : Exception(message) {
     class SecureWindow : CaptureException("The app blocks screenshots")
     class Failed(code: Int) : CaptureException("Screenshot failed with code $code")
     class ConsentDenied : CaptureException("Screenshot consent was not granted")
+    class AudioPermissionBlocked : CaptureException("Audio recording permission is permanently denied")
 }
 
 interface ScreenCapturer {

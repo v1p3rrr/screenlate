@@ -28,7 +28,13 @@ import kotlinx.coroutines.withContext
 data class OcrModelSpec(val id: String, val version: String, val engine: String, val sha256: String, val file: String? = null)
 
 /** An installed model: its files lie in [directory], named as in the downloaded archive. */
-data class InstalledOcrModel(val id: String, val version: String, val engine: String, val directory: File) {
+data class InstalledOcrModel(
+    val id: String,
+    val version: String,
+    val engine: String,
+    val directory: File,
+    val generation: Long = 0L,
+) {
     fun file(name: String): File = File(directory, name)
 
     /** Bytes the model takes on disk. */
@@ -57,15 +63,33 @@ class OcrModelStore internal constructor(private val root: File) {
 
     private val mutex = Mutex()
 
-    /** Guards [holds] and the deletion of held models. */
+    /** Serializes acquiring a model with publishing or removing its files. */
     private val lock = Any()
-    private val holds = HashMap<String, Int>()
+    private val holds = HashMap<InstalledOcrModel, Int>()
+    private val retired = HashSet<InstalledOcrModel>()
     private val installed = MutableStateFlow<List<InstalledOcrModel>>(emptyList())
     private val broken = MutableStateFlow<List<InstalledOcrModel>>(emptyList())
+    private var nextGeneration = 1L
 
     init {
-        // Deleted during a scan that never ended: the process was gone before the model was released.
-        root.listFiles().orEmpty().filter { File(it, DELETED).exists() }.forEach { it.deleteRecursively() }
+        // Older versions replaced a directory by renaming it to .old first. Recover it if the swap was interrupted.
+        root.listFiles().orEmpty().filter { it.name.startsWith('.') && it.name.endsWith(".old") }.forEach { old ->
+            val id = manifest(old)?.getProperty(KEY_ID)
+            val target = id?.takeIf { it.isSafeName() && old.name == ".$it.old" }?.let { File(root, it) }
+            if (target != null && !target.exists() && !File(old, DELETED).exists()) {
+                old.renameTo(target)
+            } else {
+                old.deleteRecursively()
+            }
+        }
+        root.listFiles().orEmpty().filter { it.name.startsWith(".restore-") || it.name.startsWith('.') && it.name.endsWith(".new") }
+            .forEach { it.deleteRecursively() }
+
+        val revisions = revisions()
+        nextGeneration = (revisions.maxOfOrNull { it.model.generation } ?: 0L) + 1
+        val latest = revisions.latest().mapTo(hashSetOf()) { it.model }
+        revisions.filter { it.model !in latest || File(it.model.directory, DELETED).exists() }
+            .forEach { it.model.directory.deleteRecursively() }
         scan()
     }
 
@@ -116,68 +140,68 @@ class OcrModelStore internal constructor(private val root: File) {
         }
     }
 
-    /** Describes the model in [staging] and swaps it in for [id]'s directory. */
+    /** Publishes immutable files in a new directory so an existing hold can still open its original paths. */
     private fun place(id: String, version: String, engine: String, staging: File): InstalledOcrModel {
+        val generation = nextGeneration++
+        val target = File(root, revisionName(id, generation))
         Properties().apply {
             setProperty(KEY_ID, id)
             setProperty(KEY_VERSION, version)
             setProperty(KEY_ENGINE, engine)
+            setProperty(KEY_GENERATION, generation.toString())
             record(staging)
-        }.let { manifest -> File(staging, MANIFEST).outputStream().use { manifest.store(it, null) } }
-        val target = File(root, id)
-        val old = File(root, ".$id.old").apply { deleteRecursively() }
-        if (target.exists() && !target.renameTo(old)) throw IOException("Cannot replace the model")
-        if (!staging.renameTo(target)) {
-            old.renameTo(target)
-            throw IOException("Cannot install the model")
+        }.let { manifest -> write(staging, manifest) }
+        synchronized(lock) {
+            val previous = revisions().filter { it.model.id == id }.map { it.model }
+            if (!staging.renameTo(target)) throw IOException("Cannot install the model")
+            scan()
+            previous.forEach(::retire)
         }
-        old.deleteRecursively()
-        Log.i(TAG, "Model $id $version installed for $engine")
-        scan()
+        Log.i(TAG, "OCR model installed")
         return requireNotNull(model(id))
     }
 
-    /**
-     * Keeps the installed models [ids] from being deleted until the returned handle is closed; a deletion meanwhile
-     * takes them out of [models] at once and deletes their files at the close. Null when one of them is not installed.
-     */
+    /** Keeps the named, currently installed models on disk until the returned handle closes. */
     fun hold(ids: Collection<String>): AutoCloseable? = synchronized(lock) {
-        val present = installed.value.mapTo(hashSetOf()) { it.id }
-        if (!present.containsAll(ids)) return null
-        ids.forEach { holds[it] = (holds[it] ?: 0) + 1 }
-        val closed = AtomicBoolean(false)
-        AutoCloseable { if (closed.compareAndSet(false, true)) release(ids) }
+        val current = installed.value.associateBy { it.id }
+        holdModels(ids.map { current[it] ?: return null })
     }
 
-    private fun release(ids: Collection<String>) = synchronized(lock) {
-        ids.forEach { id ->
-            val left = (holds[id] ?: 1) - 1
+    /** Acquires the exact revisions selected by a reader, or null if a selection was superseded. */
+    fun holdModels(models: List<InstalledOcrModel>): AutoCloseable? = synchronized(lock) {
+        if (!installed.value.containsAll(models)) return null
+        val revisions = models.toSet()
+        revisions.forEach { model -> holds[model] = (holds[model] ?: 0) + 1 }
+        val closed = AtomicBoolean(false)
+        AutoCloseable { if (closed.compareAndSet(false, true)) release(revisions) }
+    }
+
+    private fun release(models: Set<InstalledOcrModel>) = synchronized(lock) {
+        models.forEach { model ->
+            val left = (holds[model] ?: 1) - 1
             if (left > 0) {
-                holds[id] = left
+                holds[model] = left
             } else {
-                holds -= id
-                val directory = File(root, id)
-                if (File(directory, DELETED).exists() && directory.deleteRecursively()) Log.i(TAG, "Model $id deleted after its scan")
+                holds -= model
+                if (retired.remove(model)) model.directory.deleteRecursively()
             }
         }
     }
 
-    /** Deletes the models [ids]; unknown ids are skipped. A held model ([hold]) goes when it is released. */
+    private fun retire(model: InstalledOcrModel) {
+        if (model in holds) retired += model else model.directory.deleteRecursively()
+    }
+
+    /** Hides [ids] now; their files stay on disk while a scan holds them. */
     suspend fun delete(ids: Collection<String>) = withContext(Dispatchers.IO) {
         mutex.withLock {
-            ids.filter { it.isSafeName() }.forEach { id ->
-                val directory = File(root, id)
-                if (!directory.exists()) return@forEach
-                synchronized(lock) {
-                    if ((holds[id] ?: 0) > 0) {
-                        File(directory, DELETED).createNewFile()
-                        Log.i(TAG, "Model $id deleted once its scan ends")
-                    } else if (directory.deleteRecursively()) {
-                        Log.i(TAG, "Model $id deleted")
-                    }
-                }
+            synchronized(lock) {
+                val removed = revisions().filter { it.model.id in ids }.sortedBy { it.model.generation }
+                // Mark older revisions first, so losing the process cannot bring one back after deletion.
+                removed.forEach { File(it.model.directory, DELETED).createNewFile() }
+                scan()
+                removed.forEach { retire(it.model) }
             }
-            scan()
         }
     }
 
@@ -187,62 +211,80 @@ class OcrModelStore internal constructor(private val root: File) {
      */
     suspend fun recheck() = withContext(Dispatchers.IO) {
         mutex.withLock {
-            directories().forEach { directory ->
-                val properties = manifest(directory) ?: return@forEach
+            revisions().latest().filterNot { File(it.model.directory, DELETED).exists() }.forEach { (model, properties) ->
                 if (recorded(properties).isEmpty()) {
-                    properties.record(directory)
-                    write(directory, properties)
+                    properties.record(model.directory)
+                    write(model.directory, properties)
                 }
             }
-            scan()
+            synchronized(lock) { scan() }
         }
     }
 
-    /**
-     * Reads the files of the models [ids] and marks a model [damaged] when one differs from what was installed;
-     * for an engine that failed to read a model. True when one was damaged.
-     */
+    /** Checks the current files of [ids], marking revisions that have changed as damaged. */
     suspend fun verify(ids: Collection<String>): Boolean = withContext(Dispatchers.IO) {
-        mutex.withLock {
-            val damaged = ids.filter { it.isSafeName() }.mapNotNull { id -> File(root, id).takeIf { it.isDirectory } }.filter { directory ->
-                val properties = manifest(directory) ?: return@filter false
-                val intact = recorded(properties).all { (path, file) ->
-                    File(directory, path).let { it.isFile && it.length() == file.size && sha256(it).equals(file.sha256, ignoreCase = true) }
-                }
-                if (!intact) {
-                    properties.setProperty(KEY_DAMAGED, true.toString())
-                    write(directory, properties)
-                    Log.w(TAG, "Model ${directory.name} is damaged")
-                }
-                !intact
-            }
-            scan()
-            damaged.isNotEmpty()
-        }
+        mutex.withLock { verify { it.id in ids } }
     }
 
-    /** Reads every model into [models] and [damaged]; a model deleted during a scan is in neither. */
+    /** A failed engine must never mark a replacement's files as damaged. */
+    internal suspend fun verifyModels(models: List<InstalledOcrModel>): Boolean = withContext(Dispatchers.IO) {
+        mutex.withLock { verify { it in models } }
+    }
+
+    private fun verify(matches: (InstalledOcrModel) -> Boolean): Boolean {
+        var damaged = false
+        revisions().latest().filterNot { File(it.model.directory, DELETED).exists() }.forEach { (model, properties) ->
+            if (!matches(model)) return@forEach
+            val intact = recorded(properties).all { (path, file) ->
+                model.file(path).let { it.isFile && it.length() == file.size && sha256(it).equals(file.sha256, ignoreCase = true) }
+            }
+            if (!intact) {
+                properties.setProperty(KEY_DAMAGED, true.toString())
+                write(model.directory, properties)
+                Log.w(TAG, "OCR model is damaged")
+                damaged = true
+            }
+        }
+        synchronized(lock) { scan() }
+        return damaged
+    }
+
     private fun scan() {
         val healthy = mutableListOf<InstalledOcrModel>()
         val damaged = mutableListOf<InstalledOcrModel>()
-        directories().forEach { directory ->
-            if (File(directory, DELETED).exists()) return@forEach
-            val properties = manifest(directory) ?: return@forEach
-            val model = InstalledOcrModel(
-                id = properties.getProperty(KEY_ID) ?: return@forEach,
-                version = properties.getProperty(KEY_VERSION).orEmpty(),
-                engine = properties.getProperty(KEY_ENGINE).orEmpty(),
-                directory = directory,
-            )
+        revisions().latest().forEach { (model, properties) ->
+            if (File(model.directory, DELETED).exists()) return@forEach
             val whole = properties.getProperty(KEY_DAMAGED) != true.toString() &&
-                recorded(properties).all { (path, file) -> File(directory, path).let { it.isFile && it.length() == file.size } }
+                recorded(properties).all { (path, file) -> model.file(path).let { it.isFile && it.length() == file.size } }
             if (whole) healthy += model else damaged += model
         }
         installed.value = healthy.sortedBy { it.id }
         broken.value = damaged.sortedBy { it.id }
     }
 
-    private fun directories(): List<File> = root.listFiles().orEmpty().filter { it.isDirectory && !it.name.startsWith('.') }
+    private data class Revision(val model: InstalledOcrModel, val manifest: Properties)
+
+    private fun List<Revision>.latest() = groupBy { it.model.id }.values.map { group -> group.maxBy { it.model.generation } }
+
+    private fun revisions(): List<Revision> =
+        root.listFiles().orEmpty().filter { it.isDirectory && (!it.name.startsWith('.') || it.name.endsWith(".installed")) }
+            .mapNotNull { directory ->
+                val properties = manifest(directory) ?: return@mapNotNull null
+                val id = properties.getProperty(KEY_ID)?.takeIf { it.isSafeName() } ?: return@mapNotNull null
+                val generation = properties.getProperty(KEY_GENERATION)?.toLongOrNull() ?: 0L
+                val expectedName = if (generation == 0L) id else revisionName(id, generation)
+                if (directory.name != expectedName) return@mapNotNull null
+                val model = InstalledOcrModel(
+                    id,
+                    properties.getProperty(KEY_VERSION).orEmpty(),
+                    properties.getProperty(KEY_ENGINE).orEmpty(),
+                    directory,
+                    generation,
+                )
+                Revision(model, properties)
+            }
+
+    private fun revisionName(id: String, generation: Long) = ".$id.$generation.installed"
 
     private fun manifest(directory: File): Properties? {
         val manifest = File(directory, MANIFEST).takeIf { it.isFile } ?: return null
@@ -305,6 +347,7 @@ class OcrModelStore internal constructor(private val root: File) {
         private const val KEY_VERSION = "version"
         private const val KEY_ENGINE = "engine"
         private const val KEY_DAMAGED = "damaged"
+        private const val KEY_GENERATION = "generation"
 
         /** A file of the model: `file.<path>=<size>:<sha256>`. */
         private const val FILE_PREFIX = "file."

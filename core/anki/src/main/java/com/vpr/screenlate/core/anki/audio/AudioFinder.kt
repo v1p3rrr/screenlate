@@ -578,12 +578,12 @@ class AudioFinder internal constructor(
                     .add("search_query", term)
                     .add("vulgar", "true")
                     .build()
-                val html = fetch(request(LANGUAGE_POD_SEARCH).post(form).build(), deadline)
+                val html = fetch(request(LANGUAGE_POD_SEARCH).post(form).build(), deadline, allowHtml = true)
                 candidates(AudioPages.languagePod(html, term, reading))
             }
             AudioSourceType.JISHO -> {
                 val url = "https://jisho.org/search/".toHttpUrl().newBuilder().addPathSegment(term).build()
-                candidates(AudioPages.jisho(fetch(request(url).build(), deadline), term, reading))
+                candidates(AudioPages.jisho(fetch(request(url).build(), deadline, allowHtml = true), term, reading))
             }
             AudioSourceType.LINGUA_LIBRE -> {
                 val title = language.support.linguaLibreTitle(term.nfc())
@@ -609,7 +609,7 @@ class AudioFinder internal constructor(
                 listOf(AudioCandidate("$index:0", index, source, expand(source.url, term, reading, language), "", language))
             AudioSourceType.CUSTOM_JSON -> {
                 val listUrl = expand(source.url, term, reading, language).toHttpUrl()
-                val body = fetch(request(listUrl).build(), deadline)
+                val body = fetch(request(listUrl).build(), deadline, allowHtml = true)
                 val items = try {
                     json.parseToJsonElement(body).jsonObject["audioSources"]?.jsonArray.orEmpty().map { item ->
                         val url = item.jsonObject["url"]?.jsonPrimitive?.contentOrNull
@@ -726,10 +726,22 @@ class AudioFinder internal constructor(
         return (answer as? JsonObject)?.get("audioSources") is JsonArray
     }
 
-    private suspend fun fetch(request: Request, deadline: Deadline): String = execute(request, deadline) { response ->
-        if (!response.isSuccessful) throw HttpStatusException(response.code)
-        response.body.string()
-    }
+    private suspend fun fetch(request: Request, deadline: Deadline, allowHtml: Boolean = false): String =
+        execute(request, deadline) { response ->
+            if (!response.isSuccessful) throw HttpStatusException(response.code)
+            val contentType = response.header("Content-Type").orEmpty().lowercase(Locale.ROOT)
+            if (!allowHtml && (contentType.startsWith("text/html") || contentType.startsWith("application/xhtml+xml"))) {
+                throw IOException("Unexpected HTML response")
+            }
+            if (response.body.contentLength() > MAX_LIST_BYTES) {
+                throw IOException("Response exceeds $MAX_LIST_BYTES bytes")
+            }
+            val source = response.body.source()
+            if (source.request(MAX_LIST_BYTES + 1)) {
+                throw IOException("Response exceeds $MAX_LIST_BYTES bytes")
+            }
+            response.body.string()
+        }
 
     /**
      * Runs [request] within the source's [deadline] and reads its answer. Cancelling the coroutine cancels the request,

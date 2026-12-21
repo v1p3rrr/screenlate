@@ -1,6 +1,7 @@
 package com.vpr.screenlate.core.anki.audio
 
 import android.content.Context
+import android.media.AudioAttributes
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -11,66 +12,153 @@ import java.util.Locale
 import java.util.UUID
 import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.FutureTask
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.atomic.AtomicReference
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
+internal interface TtsEngine {
+    fun setOnUtteranceProgressListener(listener: UtteranceProgressListener)
+    fun setLanguage(locale: Locale): Int
+    fun setAudioAttributes(attributes: AudioAttributes?)
+    fun synthesizeToFile(text: String, params: Bundle, file: File, utteranceId: String): Int
+    fun speak(text: String, queueMode: Int, params: Bundle, utteranceId: String): Int
+    fun stop(): Int
+    fun shutdown()
+}
+
+private class PlatformTtsEngine(context: Context, onInit: (Int) -> Unit) : TtsEngine {
+    private val tts = TextToSpeech(context, onInit)
+    override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener) {
+        tts.setOnUtteranceProgressListener(listener)
+    }
+    override fun setLanguage(locale: Locale): Int = tts.setLanguage(locale)
+    override fun setAudioAttributes(attributes: AudioAttributes?) {
+        if (attributes != null) tts.setAudioAttributes(attributes)
+    }
+    override fun synthesizeToFile(text: String, params: Bundle, file: File, utteranceId: String): Int =
+        tts.synthesizeToFile(text, params, file, utteranceId)
+    override fun speak(text: String, queueMode: Int, params: Bundle, utteranceId: String): Int =
+        tts.speak(text, queueMode, params, utteranceId)
+    override fun stop(): Int = tts.stop()
+    override fun shutdown() = tts.shutdown()
+}
+
 /** A bounded native lane keeps engine IPC off Main and prevents a late queued Speak from passing Stop. */
-internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput {
+internal class AndroidSpeechOutput internal constructor(
+    private val createEngine: (onInit: (Int) -> Unit) -> TtsEngine,
+    private val maxInputLength: () -> Int = { TextToSpeech.getMaxSpeechInputLength() },
+    private val audioAttributes: () -> AudioAttributes? = ::speechAudioAttributes,
+) : SpeechOutput {
+    constructor(context: Context) : this(createEngine = { onInit -> PlatformTtsEngine(context, onInit) })
+
     private val lane = ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, ArrayBlockingQueue(2),
         { task -> Thread(task, "pronunciation-tts").apply { isDaemon = true } })
     private val control = Any()
-    @Volatile private var engine: TextToSpeech? = null
-    private var initialized: CompletableDeferred<Boolean>? = null
+    private class Initialization {
+        val configured = CompletableDeferred<Boolean>()
+        val status = CompletableDeferred<Boolean>()
+    }
+
+    private var initialized: Initialization? = null
+    // Ownership and all engine calls stay on the native lane.
+    private var engine: TtsEngine? = null
+    private var engineOwner: Initialization? = null
     private var stopping: CompletableDeferred<Boolean>? = null
     @Volatile private var stopFailed = false
     private val utterance = AtomicReference<Utterance?>()
 
     override suspend fun prepare(language: Language, canStart: () -> Boolean): Boolean {
-        synchronized(control) { stopping = null }
-        val ready = synchronized(control) {
-            initialized ?: CompletableDeferred<Boolean>().also { started ->
+        val attempt = synchronized(control) {
+            stopping = null
+            initialized ?: Initialization().also { started ->
                 initialized = started
                 try {
-                    lane.execute {
-                        try {
-                            engine = TextToSpeech(context) { status -> started.complete(status == TextToSpeech.SUCCESS) }
-                            engine?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                                override fun onStart(utteranceId: String?) = Unit
-                                override fun onDone(utteranceId: String?) = finish(utteranceId, true)
-                                @Deprecated("Deprecated in Java")
-                                override fun onError(utteranceId: String?) = finish(utteranceId, false)
-                                override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, false)
-                                override fun onStop(utteranceId: String?, interrupted: Boolean) = finish(utteranceId, false)
-                            })
-                        } catch (_: Exception) { started.complete(false) }
-                    }
-                } catch (_: java.util.concurrent.RejectedExecutionException) { started.complete(false) }
+                    lane.execute { initialize(started) }
+                } catch (_: RejectedExecutionException) {
+                    started.configured.complete(false)
+                }
             }
         }
-        if (!ready.await()) {
-            native {
-                engine?.shutdown()
-                engine = null
-                synchronized(control) { if (initialized === ready) initialized = null }
-                false
+        val isReady = try {
+            attempt.configured.await() && attempt.status.await()
+        } catch (cancelled: CancellationException) {
+            if (!(attempt.configured.getCompletedOrFalse() && attempt.status.getCompletedOrFalse())) {
+                discard(attempt)
             }
+            throw cancelled
+        }
+        if (!isReady) {
+            discard(attempt)
             return false
         }
         return native {
             if (!canStart()) return@native false
-            val tts = engine ?: return@native false
+            val tts = engine?.takeIf { engineOwner === attempt } ?: return@native false
             val tags = listOf(language.support.speechTag) + language.support.otherSpeechTags
             val available = tags.any { tts.setLanguage(Locale.forLanguageTag(it)) >= TextToSpeech.LANG_AVAILABLE }
-            if (available) tts.setAudioAttributes(speechAudioAttributes())
+            if (available) tts.setAudioAttributes(audioAttributes())
             available
         }
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun CompletableDeferred<Boolean>.getCompletedOrFalse(): Boolean = isCompleted && getCompleted()
+
+    private fun initialize(attempt: Initialization) {
+        retireStaleEngine()
+        if (synchronized(control) { initialized !== attempt }) {
+            attempt.configured.complete(false)
+            return
+        }
+        try {
+            val newEngine = createEngine { status -> attempt.status.complete(status == TextToSpeech.SUCCESS) }
+            engine = newEngine
+            engineOwner = attempt
+            newEngine.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                override fun onStart(utteranceId: String?) = Unit
+                override fun onDone(utteranceId: String?) = finish(utteranceId, true)
+                @Deprecated("Deprecated in Java")
+                override fun onError(utteranceId: String?) = finish(utteranceId, false)
+                override fun onError(utteranceId: String?, errorCode: Int) = finish(utteranceId, false)
+                override fun onStop(utteranceId: String?, interrupted: Boolean) = finish(utteranceId, false)
+            })
+            attempt.configured.complete(true)
+        } catch (_: Exception) {
+            attempt.configured.complete(false)
+        } finally {
+            retireStaleEngine()
+        }
+    }
+
+    private fun discard(attempt: Initialization) {
+        val removed = synchronized(control) {
+            if (initialized !== attempt) false else {
+                initialized = null
+                true
+            }
+        }
+        if (removed) {
+            attempt.configured.complete(false)
+            attempt.status.complete(false)
+            // If the queue is full, its pending operations also retire stale engines before using the lane.
+            try { lane.execute(::retireStaleEngine) } catch (_: RejectedExecutionException) { }
+        }
+    }
+
+    private fun retireStaleEngine() {
+        if (engineOwner === synchronized(control) { initialized }) return
+        val stale = engine
+        engine = null
+        engineOwner = null
+        runCatching { stale?.shutdown() }
     }
 
     override suspend fun synthesize(text: String, file: File, canStart: () -> Boolean): Boolean {
@@ -78,7 +166,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
         val request = Utterance(UUID.randomUUID().toString()) { result.complete(it) }
         utterance.set(request)
         val accepted = native {
-            if (!canStart() || text.length > TextToSpeech.getMaxSpeechInputLength()) return@native false
+            if (!canStart() || text.length > maxInputLength()) return@native false
             (engine?.synthesizeToFile(text, Bundle(), file, request.id) == TextToSpeech.SUCCESS)
                 .also { request.submitted.set(it) }
         }
@@ -90,7 +178,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
         val request = Utterance(UUID.randomUUID().toString()) { finished() }
         utterance.set(request)
         val accepted = native {
-            if (!canStart() || text.length > TextToSpeech.getMaxSpeechInputLength()) return@native false
+            if (!canStart() || text.length > maxInputLength()) return@native false
             val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
             (engine?.speak(text, TextToSpeech.QUEUE_FLUSH, params, request.id) == TextToSpeech.SUCCESS)
                 .also { request.submitted.set(it) }
@@ -107,6 +195,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
                 val request = utterance.get()
                 try {
                     lane.execute {
+                        retireStaleEngine()
                         val stopped = runCatching { engine?.stop() != TextToSpeech.ERROR }.getOrDefault(false)
                         if (!stopped) { stopFailed = true; result.complete(false) }
                         else if (request == null) result.complete(true)
@@ -115,7 +204,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
                             request.terminal.invokeOnCompletion { result.complete(true) }
                         }
                     }
-                } catch (_: java.util.concurrent.RejectedExecutionException) { stopFailed = true; result.complete(false) }
+                } catch (_: RejectedExecutionException) { stopFailed = true; result.complete(false) }
             }
         }
         // Timeout does not cancel queued/in-flight Stop or admit another engine around it.
@@ -132,6 +221,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
 
     private suspend fun native(action: () -> Boolean): Boolean = suspendCancellableCoroutine { continuation ->
         val task = FutureTask {
+            retireStaleEngine()
             if (continuation.isActive) {
                 try { continuation.resume(action()) }
                 catch (error: Exception) { continuation.resumeWithException(error) }
@@ -139,7 +229,7 @@ internal class AndroidSpeechOutput(private val context: Context) : SpeechOutput 
         }
         continuation.invokeOnCancellation { task.cancel(false); lane.remove(task) }
         try { lane.execute(task) }
-        catch (_: java.util.concurrent.RejectedExecutionException) { continuation.resume(false) }
+        catch (_: RejectedExecutionException) { continuation.resume(false) }
     }
 
     private class Utterance(val id: String, val complete: (Boolean) -> Unit) {

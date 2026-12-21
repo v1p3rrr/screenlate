@@ -88,7 +88,13 @@ internal class LanguageTestFixture : AutoCloseable {
     val profiles = LanguageProfiles(preferences)
     private val bundled = BundledDictionaries(context, preferences)
     val models = OcrModelStore(context)
-    val files = LanguageFiles(repository, bundled, models, catalog, profiles, imports)
+    val files = LanguageFiles(
+        repository, bundled, models, catalog, profiles, imports,
+        listOfflineAudio = { emptyList() },
+        removeOfflineAudio = { error("No offline audio collection expected") },
+        hasActiveOfflineAudio = { false },
+        cancelOfflineAudio = {},
+    )
     val switch = LanguageSwitch(profiles, files, repository, bundled, imports, catalog)
     val ankiSettings = AnkiSettingsRepository(preferences)
     private val viewModels = ViewModelStore()

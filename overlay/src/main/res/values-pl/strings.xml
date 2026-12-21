@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">Skopiowano prompt; otwieranie aplikacji…</string>
     <string name="overlay_ai_app_unavailable">Wybrana aplikacja jest niedostępna.</string>
     <string name="overlay_ai_share_title">Wyślij prompt AI</string>
+    <string name="webview_unavailable_title">WebView jest niedostępne</string>
+    <string name="webview_unavailable_message">Android System WebView jest aktualizowane lub wyłączone. Poczekaj chwilę i spróbuj ponownie albo włącz je w ustawieniach systemu.</string>
+    <string name="overlay_recording_failed_source_start">Nie udało się rozpocząć przechwytywania dźwięku odtwarzania.</string>
+    <string name="overlay_recording_failed_source_read">Przechwytywanie dźwięku odtwarzania zostało przerwane.</string>
+    <string name="overlay_recording_failed_source_stop">Przechwytywanie dźwięku odtwarzania nie zatrzymało się poprawnie.</string>
+    <string name="overlay_recording_failed_queue_overflow">Nagrywanie zdań zatrzymano, ponieważ zapis dźwięku nie nadążał.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">Nagrywanie zdań zatrzymano z powodu przerwy w przechwytywaniu dźwięku.</string>
+    <string name="overlay_recording_failed_storage_quota">Nagrywanie zdań zatrzymano: osiągnięto limit pamięci.</string>
+    <string name="overlay_recording_failed_storage_io">Nagrywanie zdań zatrzymano: nie udało się zapisać dźwięku w pamięci.</string>
+    <string name="overlay_recording_failed_playback_stop">Nie można rozpocząć nagrywania zdań podczas zatrzymywania wymowy.</string>
+    <string name="audio_editor_blocked_capture_warning">Nie przechwycono dźwięku — ta aplikacja może blokować nagrywanie odtwarzania.</string>
+    <string name="overlay_recording_audio_permission_blocked">Uprawnienie do nagrywania dźwięku jest zablokowane. Włącz je w ustawieniach aplikacji.</string>
 </resources>

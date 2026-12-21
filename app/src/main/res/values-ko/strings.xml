@@ -1265,4 +1265,11 @@
     <string name="translation_external_app_title">외부 번역 앱</string>
     <string name="translation_external_app_hint">팝업에서 번역하는 대신 탭할 때 설치된 번역 앱을 엽니다. Anki 노트는 계속 내장 서비스 또는 AI를 사용합니다.</string>
     <string name="translation_external_app_none">끄기</string>
+    <string name="backup_cancel_imports_title">진행 중인 다운로드를 취소할까요?</string>
+    <string name="backup_cancel_imports_message">백업을 복원하기 전에 진행 중인 사전 또는 인식 모델 다운로드가 취소됩니다.</string>
+    <string name="backup_cancel_imports_confirm">다운로드 취소 및 복원</string>
+    <string name="audio_pack_other_busy">다른 언어의 오디오 컬렉션을 다운로드하거나 가져오는 중입니다.</string>
+    <string name="language_setup_offline_mode">오프라인 모드가 켜져 있습니다. 계속하려면 오프라인 모드를 끄거나 다운로드 선택을 해제하세요.</string>
+    <string name="language_setup_no_network">인터넷 연결이 없습니다. 계속하려면 네트워크에 연결하거나 다운로드 선택을 해제하세요.</string>
+    <string name="sentence_recording_audio_permission_blocked">오디오 녹음 권한이 차단되었습니다. 앱 설정에서 허용해 주세요.</string>
 </resources>

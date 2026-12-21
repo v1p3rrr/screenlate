@@ -50,11 +50,15 @@ internal class CaptureConsent<T> {
         }
     }
 
-    fun launchFailed(id: String) {
+    fun fail(id: String, error: Throwable) {
         pending?.takeIf { it.id == id }?.let {
-            it.result.completeExceptionally(CaptureException.Failed(-1))
+            it.result.completeExceptionally(error)
             it.acknowledged.complete(Unit)
         }
+    }
+
+    fun launchFailed(id: String) {
+        fail(id, CaptureException.Failed(-1))
     }
 
     fun cancel() {

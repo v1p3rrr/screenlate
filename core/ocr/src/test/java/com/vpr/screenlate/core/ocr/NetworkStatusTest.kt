@@ -18,4 +18,12 @@ class NetworkStatusTest {
         val offlineStatus = NetworkStatus(isOffline = { false }, systemOnline = { false })
         assertThat(offlineStatus.isOnline()).isFalse()
     }
+
+    @Test
+    fun `hasValidatedInternet requires both internet and validated capabilities`() {
+        assertThat(NetworkStatus.hasValidatedInternet(hasInternet = true, hasValidated = true)).isTrue()
+        assertThat(NetworkStatus.hasValidatedInternet(hasInternet = true, hasValidated = false)).isFalse()
+        assertThat(NetworkStatus.hasValidatedInternet(hasInternet = false, hasValidated = true)).isFalse()
+        assertThat(NetworkStatus.hasValidatedInternet(hasInternet = false, hasValidated = false)).isFalse()
+    }
 }

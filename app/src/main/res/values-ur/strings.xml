@@ -1270,4 +1270,11 @@
     <string name="translation_external_app_title">بیرونی مترجم ایپ</string>
     <string name="translation_external_app_hint">پاپ اپ میں ترجمہ کرنے کے بجائے ٹیپ کرنے پر انسٹال شدہ مترجم ایپ کھولیں۔ Anki نوٹس بدستور بلٹ اِن سروسز یا AI استعمال کرتے ہیں۔</string>
     <string name="translation_external_app_none">بند</string>
+    <string name="backup_cancel_imports_title">جاری ڈاؤن لوڈز منسوخ کریں؟</string>
+    <string name="backup_cancel_imports_message">بیک اپ بحال کرنے سے پہلے لغت یا شناختی ماڈل کے جاری ڈاؤن لوڈز منسوخ کر دیے جائیں گے۔</string>
+    <string name="backup_cancel_imports_confirm">ڈاؤن لوڈز منسوخ کریں اور بحال کریں</string>
+    <string name="audio_pack_other_busy">کسی دوسری زبان کے لیے آڈیو کلیکشن اس وقت ڈاؤن لوڈ یا امپورٹ ہو رہا ہے۔</string>
+    <string name="language_setup_offline_mode">آف لائن موڈ فعال ہے۔ جاری رکھنے کے لیے اسے بند کریں یا ڈاؤن لوڈز کو غیر منتخب کریں۔</string>
+    <string name="language_setup_no_network">انٹرنیٹ کنکشن نہیں ہے۔ جاری رکھنے کے لیے نیٹ ورک سے جڑیں یا ڈاؤن لوڈز کو غیر منتخب کریں۔</string>
+    <string name="sentence_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
 </resources>

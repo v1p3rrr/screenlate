@@ -54,4 +54,22 @@ class TagBanksTest {
     fun `an archive without tag banks or with a broken one gives none`() {
         assertThat(TagBanks.read(archive("index.json" to "{}", "tag_bank_1.json" to "not json"))).isEmpty()
     }
+
+    @Test
+    fun `oversized tag bank throws DictionaryImportException instead of reading unbounded bytes`() {
+        val oversized = object : java.io.InputStream() {
+            private var remaining = TagBanks.MAX_TAG_BANK_BYTES + 4096
+            override fun read(): Int = if (remaining-- > 0) ' '.code else -1
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (remaining <= 0) return -1
+                val count = minOf(len, remaining)
+                java.util.Arrays.fill(b, off, off + count, ' '.code.toByte())
+                remaining -= count
+                return count
+            }
+        }
+        org.junit.Assert.assertThrows(com.vpr.screenlate.dictionary.api.DictionaryImportException::class.java) {
+            TagBanks.parse(oversized, mutableMapOf())
+        }
+    }
 }

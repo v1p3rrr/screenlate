@@ -5,6 +5,8 @@ import android.database.sqlite.SQLiteException
 import android.system.ErrnoException
 import android.system.Os
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.redacted
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileOutputStream
@@ -56,7 +58,12 @@ class OfflineAudioReference internal constructor(
 )
 
 @Singleton
-class OfflineAudioCollections internal constructor(private val root: File, private val cache: File) {
+class OfflineAudioCollections internal constructor(
+    private val root: File,
+    private val cache: File,
+    private val moveFile: (File, File) -> Unit = ::rename,
+    private val validateDatabase: suspend (File, Language, OfflineAudioRelease?, (ByteArray) -> Boolean) -> Unit = ::validateOfflineAudio,
+) {
     @Inject
     constructor(@ApplicationContext context: Context) : this(
         File(context.noBackupFilesDir, "offline-audio"),
@@ -116,7 +123,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
             try {
                 build(stage)
                 job.ensureActive()
-                validateOfflineAudio(stage, language, release) { data ->
+                validateDatabase(stage, language, release) { data ->
                     job.ensureActive()
                     if (offlineAudioExtension(data) == null) {
                         false
@@ -132,7 +139,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
                 )
                 synchronized(lock) {
                     job.ensureActive()
-                    rename(stage, file)
+                    moveFile(stage, file)
                     val prior = collections.firstOrNull { it.id == id }
                     val next = if (prior == null) collections + collection else collections.map {
                         if (it.id == id) collection else it
@@ -202,7 +209,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
             try {
                 partial.writeBytes(data)
                 if (!playableAudioFile(partial)) return null
-                rename(partial, file)
+                moveFile(partial, file)
             } finally {
                 partial.delete()
             }
@@ -238,7 +245,17 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     private fun load() {
         if (loaded) return
         if (!root.isDirectory && !root.mkdirs()) throw IOException("Cannot create storage for offline audio")
-        collections = if (registry.exists()) json.decodeFromString(registry.readText()) else emptyList()
+        collections = if (registry.exists()) {
+            try {
+                json.decodeFromString(registry.readText())
+            } catch (e: SerializationException) {
+                Log.w(TAG, "Corrupt offline audio registry; resetting", e.redacted())
+                registry.delete()
+                emptyList()
+            }
+        } else {
+            emptyList()
+        }
         loaded = true
         publish()
         val active = collections.map { it.generation }.toSet()
@@ -259,7 +276,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
                 it.write(json.encodeToString(next).toByteArray())
                 it.fd.sync()
             }
-            rename(stage, registry)
+            moveFile(stage, registry)
             collections = next
             broken.retainAll(next.map { it.generation }.toSet())
             publish()
@@ -275,6 +292,7 @@ class OfflineAudioCollections internal constructor(private val root: File, priva
     private fun databaseFile(generation: String) = File(root, "$generation.db")
 
     private companion object {
+        const val TAG = "OfflineAudioCollections"
         const val CACHE_LIFETIME_MS = 24 * 60 * 60 * 1000L
 
         fun rename(source: File, target: File) {

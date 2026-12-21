@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">پرامپٹ کاپی ہو گیا؛ ایپ کھولی جا رہی ہے…</string>
     <string name="overlay_ai_app_unavailable">منتخب کردہ ایپ دستیاب نہیں ہے۔</string>
     <string name="overlay_ai_share_title">AI پرامپٹ بھیجیں</string>
+    <string name="webview_unavailable_title">WebView دستیاب نہیں ہے</string>
+    <string name="webview_unavailable_message">Android System WebView اپ ڈیٹ ہو رہا ہے یا غیر فعال ہے۔ تھوڑی دیر انتظار کر کے دوبارہ کوشش کریں، یا سسٹم سیٹنگز میں اسے فعال کریں۔</string>
+    <string name="overlay_recording_failed_source_start">پلے بیک آڈیو کیپچر شروع نہیں ہو سکا۔</string>
+    <string name="overlay_recording_failed_source_read">پلے بیک آڈیو کیپچر منقطع ہو گیا۔</string>
+    <string name="overlay_recording_failed_source_stop">پلے بیک آڈیو کیپچر درست طریقے سے بند نہیں ہوا۔</string>
+    <string name="overlay_recording_failed_queue_overflow">جملے کی ریکارڈنگ رک گئی کیونکہ آڈیو کافی تیزی سے محفوظ نہیں ہو سکا۔</string>
+    <string name="overlay_recording_failed_queue_discontinuity">آڈیو کیپچر میں وقفے کی وجہ سے جملے کی ریکارڈنگ رک گئی۔</string>
+    <string name="overlay_recording_failed_storage_quota">جملے کی ریکارڈنگ رک گئی: اسٹوریج کی حد پوری ہو گئی۔</string>
+    <string name="overlay_recording_failed_storage_io">جملے کی ریکارڈنگ رک گئی: آڈیو اسٹوریج میں محفوظ نہیں ہو سکا۔</string>
+    <string name="overlay_recording_failed_playback_stop">تلفظ کا آڈیو بند ہوتے وقت جملے کی ریکارڈنگ شروع نہیں ہو سکی۔</string>
+    <string name="audio_editor_blocked_capture_warning">کوئی آڈیو ریکارڈ نہیں ہوا — ممکن ہے یہ ایپ پلے بیک ریکارڈنگ کو روکتی ہو۔</string>
+    <string name="overlay_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
 </resources>

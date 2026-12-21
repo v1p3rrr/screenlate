@@ -1270,4 +1270,11 @@
     <string name="translation_external_app_title">বহিরাগত অনুবাদক অ্যাপ</string>
     <string name="translation_external_app_hint">পপআপে অনুবাদ না করে ট্যাপ করলে ইনস্টল করা অনুবাদক অ্যাপ খুলুন। Anki নোটে এখনও বিল্ট-ইন পরিষেবা বা AI ব্যবহৃত হয়।</string>
     <string name="translation_external_app_none">বন্ধ</string>
+    <string name="backup_cancel_imports_title">সক্রিয় ডাউনলোড বাতিল করবেন?</string>
+    <string name="backup_cancel_imports_message">ব্যাকআপ পুনরুদ্ধার করার আগে সক্রিয় অভিধান বা রিকগনিশন মডেল ডাউনলোড বাতিল করা হবে।</string>
+    <string name="backup_cancel_imports_confirm">ডাউনলোড বাতিল ও পুনরুদ্ধার</string>
+    <string name="audio_pack_other_busy">অন্য ভাষার জন্য একটি অডিও সংগ্রহ বর্তমানে ডাউনলোড বা আমদানি হচ্ছে।</string>
+    <string name="language_setup_offline_mode">অফলাইন মোড চালু আছে। চালিয়ে যেতে এটি বন্ধ করুন বা ডাউনলোডগুলো আনচেক করুন।</string>
+    <string name="language_setup_no_network">ইন্টারনেট সংযোগ নেই। চালিয়ে যেতে নেটওয়ার্কে যুক্ত হন বা ডাউনলোডগুলো আনচেক করুন।</string>
+    <string name="sentence_recording_audio_permission_blocked">অডিও রেকর্ডিং অনুমতি ব্লক করা হয়েছে। অ্যাপ সেটিংস থেকে এটি চালু করুন।</string>
 </resources>

@@ -2,6 +2,7 @@ package com.vpr.screenlate.languages
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.log.Log
@@ -67,6 +68,7 @@ class LanguagesViewModel @Inject constructor(
     private val bundled: BundledDictionaries,
     private val lookupSettings: LookupSettingsRepository,
     models: OcrModelStore,
+    offlineAudio: OfflineAudioCollections,
 ) : ViewModel() {
     private val statuses = profiles.state.map { it.turnedOn }.distinctUntilChanged().flatMapLatest { turnedOn ->
         if (turnedOn.isEmpty()) flowOf(emptyMap())
@@ -77,8 +79,8 @@ class LanguagesViewModel @Inject constructor(
         repository.dictionaries,
         profiles.state.map { it.turnedOn }.distinctUntilChanged(),
         models.models,
-        ::Triple,
-    ).mapLatest { (_, turnedOn, _) ->
+        offlineAudio.installed,
+    ) { _, turnedOn, _, _ -> turnedOn }.mapLatest { turnedOn ->
         try {
             files.leftovers(turnedOn)
         } catch (e: CancellationException) {
@@ -152,7 +154,7 @@ class LanguagesViewModel @Inject constructor(
 
     fun turnOff(language: Language, deleteFiles: Boolean) {
         mutableTurnOff.value = null
-        viewModelScope.launch { switch.turnOff(language, deleteFiles) }
+        delete("Turning off a language failed") { switch.turnOff(language, deleteFiles) }
     }
 
     private val mutableDeleteError = MutableStateFlow<String?>(null)
@@ -182,7 +184,7 @@ class LanguagesViewModel @Inject constructor(
                     throw e
                 } catch (e: Exception) {
                     // E.g. a full storage, where the settings or the registry cannot be written.
-                    Log.w(TAG, failure, e)
+                    Log.w(TAG, "$failure: ${e.javaClass.simpleName}")
                     mutableDeleteError.value = e.message ?: e.javaClass.simpleName
                 }
             }

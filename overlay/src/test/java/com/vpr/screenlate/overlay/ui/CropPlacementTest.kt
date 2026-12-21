@@ -30,4 +30,30 @@ class CropPlacementTest {
         val crop = Box(100f, 200f, 500f, 700f)
         assertThat(placement.toSource(crop)).isEqualTo(crop)
     }
+
+    @Test
+    fun rotatedOrSplitScreenScreenshotScalesToFitInsideAreaAndRoundTrips() {
+        val source = Box(0f, 0f, 1080f, 2400f)
+        val unrotatedViewport = Box(0f, 0f, 1080f, 2400f)
+        val unrotatedArea = Box(48f, 96f, 1032f, 2100f)
+        val normal = CropPlacement.forViewport(source, unrotatedArea, unrotatedViewport, fit = false)
+        assertThat(normal.scale).isEqualTo(1f)
+        assertThat(normal.shown).isEqualTo(source)
+
+        val rotatedViewport = Box(0f, 0f, 2400f, 1080f)
+        val rotatedArea = Box(48f, 96f, 2352f, 900f)
+        val rotated = CropPlacement.forViewport(source, rotatedArea, rotatedViewport, fit = false)
+        assertThat(rotated.scale).isLessThan(1f)
+        assertThat(rotated.shown.left).isAtLeast(rotatedArea.left)
+        assertThat(rotated.shown.top).isAtLeast(rotatedArea.top)
+        assertThat(rotated.shown.right).isAtMost(rotatedArea.right)
+        assertThat(rotated.shown.bottom).isAtMost(rotatedArea.bottom)
+
+        val crop = Box(120f, 400f, 900f, 1800f)
+        val restored = rotated.toSource(rotated.toScreen(crop))
+        assertThat(restored.left).isWithin(0.01f).of(crop.left)
+        assertThat(restored.top).isWithin(0.01f).of(crop.top)
+        assertThat(restored.right).isWithin(0.01f).of(crop.right)
+        assertThat(restored.bottom).isWithin(0.01f).of(crop.bottom)
+    }
 }

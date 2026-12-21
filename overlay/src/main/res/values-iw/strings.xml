@@ -296,4 +296,16 @@
     <string name="overlay_ai_prompt_copied_opening">ההנחיה הועתקה; פותח אפליקציה…</string>
     <string name="overlay_ai_app_unavailable">האפליקציה שנבחרה אינה זמינה.</string>
     <string name="overlay_ai_share_title">שליחת הנחיית AI</string>
+    <string name="webview_unavailable_title">WebView אינו זמין</string>
+    <string name="webview_unavailable_message">Android System WebView מתעדכן או מושבת. המתן רגע ונסה שוב, או הפעל אותו בהגדרות המערכת.</string>
+    <string name="overlay_recording_failed_source_start">לא ניתן היה להתחיל לכידת שמע מהפעלה.</string>
+    <string name="overlay_recording_failed_source_read">לכידת השמע מההפעלה נקטעה.</string>
+    <string name="overlay_recording_failed_source_stop">לכידת השמע מההפעלה לא נעצרה באופן תקין.</string>
+    <string name="overlay_recording_failed_queue_overflow">הקלטת המשפטים נעצרה כי לא ניתן היה לכתוב את השמע מהר מספיק.</string>
+    <string name="overlay_recording_failed_queue_discontinuity">הקלטת המשפטים נעצרה עקב פער בלכידת השמע.</string>
+    <string name="overlay_recording_failed_storage_quota">הקלטת המשפטים נעצרה: מגבלת האחסון הושגה.</string>
+    <string name="overlay_recording_failed_storage_io">הקלטת המשפטים נעצרה: לא ניתן היה לכתוב את השמע לאחסון.</string>
+    <string name="overlay_recording_failed_playback_stop">לא ניתן להתחיל הקלטת משפטים בזמן ששמע ההגייה נעצר.</string>
+    <string name="audio_editor_blocked_capture_warning">לא נלכד שמע — ייתכן שאפליקציה זו חוסמת הקלטת השמעה.</string>
+    <string name="overlay_recording_audio_permission_blocked">הרשאת הקלטת השמע חסומה. יש להפעיל אותה בהגדרות האפליקציה.</string>
 </resources>

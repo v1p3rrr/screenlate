@@ -53,4 +53,11 @@ class ArchiveTitlesTest {
         val notZip = File(directory, "plain.zip").apply { writeText("not a zip") }
         assertThrows(DictionaryImportException::class.java) { ArchiveTitles.check(notZip) }
     }
+
+    @Test
+    fun `oversized index json is refused with DictionaryImportException`() {
+        val huge = """{"title":"ok","padding":"${"a".repeat(ArchiveTitles.MAX_INDEX_BYTES + 1024)}"}"""
+        val error = assertThrows(DictionaryImportException::class.java) { ArchiveTitles.check(archive(huge)) }
+        assertThat(error.message).contains("size limit")
+    }
 }

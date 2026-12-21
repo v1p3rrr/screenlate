@@ -1292,4 +1292,11 @@
     <string name="translation_external_app_title">אפליקציית תרגום חיצונית</string>
     <string name="translation_external_app_hint">פותח אפליקציית תרגום מותקנת בהקשה במקום לתרגם בחלונית. רשומות Anki ממשיכות להשתמש בשירותים מובנים או ב-AI.</string>
     <string name="translation_external_app_none">כבוי</string>
+    <string name="backup_cancel_imports_title">לבטל הורדות פעילות?</string>
+    <string name="backup_cancel_imports_message">הורדות פעילות של מילונים או מודלי זיהוי יבוטלו לפני שחזור הגיבוי.</string>
+    <string name="backup_cancel_imports_confirm">ביטול הורדות ושחזור</string>
+    <string name="audio_pack_other_busy">אוסף שמע עבור שפה אחרת נמצא כעת בהורדה או בייבוא.</string>
+    <string name="language_setup_offline_mode">מצב לא מקוון מופעל. השבת אותו או בטל את סימון ההורדות כדי להמשיך.</string>
+    <string name="language_setup_no_network">אין חיבור לאינטרנט. התחבר לרשת או בטל את סימון ההורדות כדי להמשיך.</string>
+    <string name="sentence_recording_audio_permission_blocked">הרשאת הקלטת השמע חסומה. יש להפעיל אותה בהגדרות האפליקציה.</string>
 </resources>

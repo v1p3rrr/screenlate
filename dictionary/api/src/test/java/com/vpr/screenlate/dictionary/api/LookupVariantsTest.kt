@@ -96,8 +96,23 @@ class LookupVariantsTest {
 
     @Test
     fun `catastrophic backtracking regex is aborted by step limit without hanging`() {
-        val evil = listOf(TextReplacement(pattern = "(a+)+$", replacement = "x", regex = true, enabled = true))
-        val text = "a".repeat(30) + "!"
-        assertThat(TextReplacements.apply(text, evil)).isEqualTo(text)
+        TextReplacements.clearQuarantine()
+        val evil = TextReplacement(pattern = """(a+)+\1$""", replacement = "x", regex = true, enabled = true)
+        val good = TextReplacement(pattern = "foo", replacement = "bar", regex = true, enabled = true)
+        val text = "a".repeat(30) + "X"
+        assertThat(TextReplacements.apply(text, listOf(evil))).isEqualTo(text)
+        assertThat(TextReplacements.isQuarantined(evil)).isTrue()
+        assertThat(TextReplacements.isQuarantined(good)).isFalse()
+
+        val started = System.nanoTime()
+        val result = TextReplacements.apply("foo", listOf(evil, good))
+        val elapsedMs = (System.nanoTime() - started) / 1_000_000L
+        assertThat(result).isEqualTo("bar")
+        assertThat(elapsedMs).isLessThan(50L)
+
+        // Input longer than MAX_REGEX_INPUT_CHARS skips regex rules without failing literal rules.
+        val longText = "foo" + "b".repeat(TextReplacements.MAX_REGEX_INPUT_CHARS)
+        assertThat(TextReplacements.apply(longText, listOf(good))).isEqualTo(longText)
+        TextReplacements.clearQuarantine()
     }
 }

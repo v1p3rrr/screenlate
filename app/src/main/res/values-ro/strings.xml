@@ -1283,4 +1283,11 @@
     <string name="translation_external_app_title">Aplicație externă de traducere</string>
     <string name="translation_external_app_hint">Deschide o aplicație de traducere instalată la atingere în loc să traducă în fereastra pop-up. Notele Anki folosesc în continuare serviciile integrate sau IA.</string>
     <string name="translation_external_app_none">Oprit</string>
+    <string name="backup_cancel_imports_title">Anulați descărcările active?</string>
+    <string name="backup_cancel_imports_message">Descărcările active de dicționare sau modele de recunoaștere vor fi anulate înainte de restaurarea copiei de rezervă.</string>
+    <string name="backup_cancel_imports_confirm">Anulează descărcările și restaurează</string>
+    <string name="audio_pack_other_busy">O colecție audio este în curs de descărcare sau importare pentru o altă limbă.</string>
+    <string name="language_setup_offline_mode">Modul offline este activat. Dezactivați-l sau debifați descărcările pentru a continua.</string>
+    <string name="language_setup_no_network">Fără conexiune la internet. Conectați-vă la o rețea sau debifați descărcările pentru a continua.</string>
+    <string name="sentence_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
 </resources>

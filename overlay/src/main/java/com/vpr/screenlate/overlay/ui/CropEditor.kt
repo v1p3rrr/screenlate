@@ -256,7 +256,8 @@ class CropEditor(private val context: Context, private val windowManager: Window
                             (width - padding).coerceAtLeast(padding + 1),
                             (bar.top - padding).coerceAtLeast(top + 1),
                         )
-                        val next = CropPlacement.of(image.bounds, area, image.fit)
+                        val viewport = Box(0f, 0f, width.toFloat(), height.toFloat())
+                        val next = CropPlacement.forViewport(image.bounds, area, viewport, image.fit)
                         if (next != placement) {
                             val selected = placement?.toSource(cropView.frame.toBox()) ?: if (whole) image.bounds else initial
                             placement = next

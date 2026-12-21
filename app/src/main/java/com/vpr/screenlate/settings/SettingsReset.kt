@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import com.vpr.screenlate.backup.BackupChoiceStore
+import com.vpr.screenlate.backup.BackupManager
 import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettingsRepository
@@ -30,14 +31,33 @@ enum class SettingsSection { BUBBLE, RECOGNITION, LOOKUP, ANKI, AUDIO, POPUP, TR
  * touched.
  */
 @Singleton
-class SettingsReset @Inject constructor(
-    @ApplicationContext private val context: Context,
+class SettingsReset internal constructor(
+    private val context: Context,
     private val dataStore: DataStore<Preferences>,
     private val eInkSizes: EInkSizes,
     private val audioSettings: AudioSettingsRepository,
     private val aiSecretStore: AiSecretStore,
     private val aiService: AiService,
+    private val runWhenBackupIdle: suspend (suspend () -> Unit) -> Unit = { it() },
 ) {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        dataStore: DataStore<Preferences>,
+        eInkSizes: EInkSizes,
+        audioSettings: AudioSettingsRepository,
+        aiSecretStore: AiSecretStore,
+        aiService: AiService,
+        backupManager: BackupManager,
+    ) : this(
+        context = context,
+        dataStore = dataStore,
+        eInkSizes = eInkSizes,
+        audioSettings = audioSettings,
+        aiSecretStore = aiSecretStore,
+        aiService = aiService,
+        runWhenBackupIdle = backupManager::runWhenIdle,
+    )
     /** Every section of every language, update announcements and the one-time hints. */
     suspend fun resetAll() = reset(SettingsSection.entries.toSet(), everything = true, language = null)
 
@@ -45,7 +65,7 @@ class SettingsReset @Inject constructor(
     suspend fun reset(section: SettingsSection, language: Language? = null) =
         reset(setOf(section), everything = false, language = language)
 
-    private suspend fun reset(sections: Set<SettingsSection>, everything: Boolean, language: Language?) {
+    private suspend fun reset(sections: Set<SettingsSection>, everything: Boolean, language: Language?) = runWhenBackupIdle {
         // E-ink mode goes off the way its switch turns it off: the sizes it made larger come back.
         if (SettingsSection.APPEARANCE in sections) eInkSizes.restore()
         dataStore.edit { prefs ->
