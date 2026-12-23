@@ -102,14 +102,14 @@ test('Japanese export colors each accent pattern in the four pronunciation marke
     };
     const original = NoteData.build(word, context).values;
     const colored = NoteData.build(word, { ...context, pronunciationColors: true }).values;
-    for (const marker of ['pitch-accents', 'pitch-accent-graphs', 'pitch-accent-graphs-jj', 'pitch-accent-positions']) {
+    for (const marker of ['pitch-accents', 'pitch-accent-graphs', 'pitch-accent-graphs-jj']) {
         assert.match(colored[marker], /^<ol><li><span style="color:#3b82f6">/);
         assert.match(colored[marker], /<li><span style="color:#e53935">/);
         assert.match(colored[marker], /<li><span style="color:#ea7a1a">/);
         assert.match(colored[marker], /<li><span style="color:#2e9e44">/);
         assert.doesNotMatch(original[marker], /style="color:#3b82f6"/);
     }
-    for (const marker of ['expression', 'reading', 'furigana', 'furigana-plain', 'pitch-accent-categories']) {
+    for (const marker of ['expression', 'reading', 'furigana', 'furigana-plain', 'pitch-accent-positions', 'pitch-accent-categories']) {
         assert.equal(colored[marker], original[marker]);
     }
     const verb = NoteData.build({ ...result, lang: 'ja' }, { pronunciationColors: true });

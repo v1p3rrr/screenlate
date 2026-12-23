@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">تعذّر بدء تسجيل الجمل أثناء إيقاف صوت النطق.</string>
     <string name="audio_editor_blocked_capture_warning">لم يُلتقط أي صوت — قد يمنع هذا التطبيق تسجيل التشغيل.</string>
     <string name="overlay_recording_audio_permission_blocked">إذن تسجيل الصوت محظور. فعّله من إعدادات التطبيق.</string>
+    <string name="overlay_duplicate_checking">جارٍ فحص التكرار…</string>
+    <string name="overlay_duplicate_check_failed">تعذّر التحقق من التكرار</string>
 </resources>

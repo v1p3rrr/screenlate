@@ -268,7 +268,8 @@ class AnkiNotes @Inject constructor(
         if (!settings.configured || !settings.duplicateCheck || anki.availability() != AnkiAvailability.READY) {
             return DuplicateLookup.NONE
         }
-        val existing = duplicates(settings, values, alternatePronunciation)
+        val existing = duplicatesOrNull(settings, values, alternatePronunciation)
+            ?: return DuplicateLookup.FAILED
         if (existing.isEmpty()) return DuplicateLookup.NONE
         val collection = settings.duplicateScope == DuplicateScope.COLLECTION
         if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
@@ -585,7 +586,13 @@ class AnkiNotes @Inject constructor(
         settings: AnkiSettings,
         values: Map<String, String>,
         alternatePronunciation: Map<String, String>,
-    ): List<ExistingNote> {
+    ): List<ExistingNote> = duplicatesOrNull(settings, values, alternatePronunciation).orEmpty()
+
+    private suspend fun duplicatesOrNull(
+        settings: AnkiSettings,
+        values: Map<String, String>,
+        alternatePronunciation: Map<String, String>,
+    ): List<ExistingNote>? {
         val modelId = settings.modelId ?: return emptyList()
         val deckId = settings.deckId ?: return emptyList()
         val firstFieldName = fieldNames(modelId).firstOrNull() ?: return emptyList()
@@ -599,7 +606,12 @@ class AnkiNotes @Inject constructor(
         ).filter(String::isNotBlank)
         if (keys.isEmpty()) return emptyList()
         val models = if (settings.duplicateAllModels) anki.models().map { it.id } else listOf(modelId)
-        return keys.flatMap { anki.findDuplicates(it, models, settings.duplicateScope, deckId) }.distinctBy(ExistingNote::id)
+        val found = mutableListOf<ExistingNote>()
+        for (key in keys) {
+            val matches = anki.findDuplicatesOrNull(key, models, settings.duplicateScope, deckId) ?: return null
+            found += matches
+        }
+        return found.distinctBy(ExistingNote::id)
     }
 
     private suspend fun fieldNames(modelId: Long): List<String> =
@@ -618,10 +630,11 @@ class AnkiNotes @Inject constructor(
     }
 }
 
-enum class DuplicateMatchKind { NONE, IN_TARGET_DECK, OTHER_DECK_ONLY }
+enum class DuplicateMatchKind { NONE, IN_TARGET_DECK, OTHER_DECK_ONLY, CHECK_FAILED }
 
 data class DuplicateLookup(val kind: DuplicateMatchKind, val noteIds: List<Long>) {
     companion object {
         val NONE = DuplicateLookup(DuplicateMatchKind.NONE, emptyList())
+        val FAILED = DuplicateLookup(DuplicateMatchKind.CHECK_FAILED, emptyList())
     }
 }

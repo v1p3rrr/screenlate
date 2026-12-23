@@ -1430,7 +1430,6 @@ class OverlayController(
             if (layout != null && layout.paragraphs.any { it.isNotEmpty() }) {
                 add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
             }
-            if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
             if (anki.notes.cachedLastSavedNoteId() != null) {
                 add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note), ::openLastAnkiNote))
             }
@@ -1458,6 +1457,7 @@ class OverlayController(
                     })
                 }
             }
+            if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
         }
         val locale = service.resources.configuration.locales[0]
         val shown = languages.quick.takeIf { it.size > 1 && scanSource !is LookupSource.Photo }.orEmpty()

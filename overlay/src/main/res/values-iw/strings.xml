@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">לא ניתן להתחיל הקלטת משפטים בזמן ששמע ההגייה נעצר.</string>
     <string name="audio_editor_blocked_capture_warning">לא נלכד שמע — ייתכן שאפליקציה זו חוסמת הקלטת השמעה.</string>
     <string name="overlay_recording_audio_permission_blocked">הרשאת הקלטת השמע חסומה. יש להפעיל אותה בהגדרות האפליקציה.</string>
+    <string name="overlay_duplicate_checking">בדיקת כפילות…</string>
+    <string name="overlay_duplicate_check_failed">מצב כפילות אינו זמין</string>
 </resources>

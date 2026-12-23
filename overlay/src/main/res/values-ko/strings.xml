@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">발음 오디오가 중지되는 동안에는 문장 녹음을 시작할 수 없습니다.</string>
     <string name="audio_editor_blocked_capture_warning">캡처된 오디오가 없습니다 — 이 앱이 재생 녹음을 차단하고 있을 수 있습니다.</string>
     <string name="overlay_recording_audio_permission_blocked">오디오 녹음 권한이 차단되었습니다. 앱 설정에서 허용해 주세요.</string>
+    <string name="overlay_duplicate_checking">중복 확인 중…</string>
+    <string name="overlay_duplicate_check_failed">중복 상태를 확인할 수 없음</string>
 </resources>

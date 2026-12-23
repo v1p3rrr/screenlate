@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">ไม่สามารถเริ่มบันทึกประโยคขณะกำลังหยุดเสียงอ่านออกเสียงได้</string>
     <string name="audio_editor_blocked_capture_warning">ไม่ได้รับเสียงที่บันทึก — แอปนี้อาจบล็อกการบันทึกเสียงที่เล่นอยู่</string>
     <string name="overlay_recording_audio_permission_blocked">สิทธิ์การบันทึกเสียงถูกบล็อก โปรดเปิดในการตั้งค่าแอป</string>
+    <string name="overlay_duplicate_checking">กำลังตรวจสอบรายการซ้ำ…</string>
+    <string name="overlay_duplicate_check_failed">ไม่สามารถตรวจสอบสถานะรายการซ้ำ</string>
 </resources>

@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">উচ্চারণ অডিও বন্ধ হওয়ার সময় বাক্য রেকর্ডিং শুরু করা যায়নি।</string>
     <string name="audio_editor_blocked_capture_warning">কোনো অডিও ক্যাপচার হয়নি — এই অ্যাপটি প্লেব্যাক রেকর্ডিং ব্লক করতে পারে।</string>
     <string name="overlay_recording_audio_permission_blocked">অডিও রেকর্ডিং অনুমতি ব্লক করা হয়েছে। অ্যাপ সেটিংস থেকে এটি চালু করুন।</string>
+    <string name="overlay_duplicate_checking">ডুপ্লিকেট পরীক্ষা হচ্ছে…</string>
+    <string name="overlay_duplicate_check_failed">ডুপ্লিকেট অবস্থা অনুপলব্ধ</string>
 </resources>

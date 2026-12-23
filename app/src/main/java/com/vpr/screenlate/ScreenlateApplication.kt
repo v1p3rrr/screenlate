@@ -74,7 +74,8 @@ class ScreenlateApplication : Application(), Configuration.Provider {
 
     override fun onConfigurationChanged(newConfig: ResourcesConfiguration) {
         super.onConfigurationChanged(newConfig)
-        AppLanguage.followConfiguration(newConfig)
+        // newConfig carries the system language, not the per-app language; resources applies AppLanguageResources.
+        AppLanguage.followConfiguration(resources.configuration)
     }
 
     override fun onTrimMemory(level: Int) {

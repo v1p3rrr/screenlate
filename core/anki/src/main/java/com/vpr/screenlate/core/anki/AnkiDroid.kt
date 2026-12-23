@@ -79,14 +79,24 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
         modelIds: List<Long>,
         scope: DuplicateScope,
         deckId: Long,
-    ): List<ExistingNote> = query {
-        val candidates = modelIds.flatMap { modelId ->
-            api.findDuplicateNotes(modelId, firstField).orEmpty().map {
-                ExistingNote(it.id, modelId, it.fields.toList(), noteDecks(it.id))
+    ): List<ExistingNote> = findDuplicatesOrNull(firstField, modelIds, scope, deckId).orEmpty()
+
+    override suspend fun findDuplicatesOrNull(
+        firstField: String,
+        modelIds: List<Long>,
+        scope: DuplicateScope,
+        deckId: Long,
+    ): List<ExistingNote>? = queryOrNull {
+        val candidates = mutableListOf<ExistingNote>()
+        for (modelId in modelIds) {
+            val found = api.findDuplicateNotes(modelId, firstField) ?: return@queryOrNull null
+            for (note in found) {
+                val decks = noteDecksOrNull(note.id) ?: return@queryOrNull null
+                candidates += ExistingNote(note.id, modelId, note.fields.toList(), decks)
             }
         }
-        if (candidates.isEmpty() || scope == DuplicateScope.COLLECTION) return@query candidates
-        val decks = scopeDecks(scope, deckId)
+        if (candidates.isEmpty() || scope == DuplicateScope.COLLECTION) return@queryOrNull candidates
+        val decks = scopeDecksOrNull(scope, deckId) ?: return@queryOrNull null
         candidates.filter { note -> note.deckIds.any { it in decks } }
     }
 
@@ -146,34 +156,36 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
     /** Directory for files handed to [addMedia]; shared with AnkiDroid through a FileProvider. */
     fun mediaDirectory(): File = mediaDirectory(context)
 
-    private fun scopeDecks(scope: DuplicateScope, deckId: Long): Set<Long> {
+    private fun scopeDecksOrNull(scope: DuplicateScope, deckId: Long): Set<Long>? {
         if (scope == DuplicateScope.DECK) return setOf(deckId)
-        val decks = api.deckList.orEmpty()
+        val decks = api.deckList ?: return null
         val root = decks[deckId]?.substringBefore(DECK_SEPARATOR) ?: return setOf(deckId)
         return decks.filterValues { it == root || it.startsWith(root + DECK_SEPARATOR) }.keys
     }
 
-    private fun noteDecks(noteId: Long): Set<Long> {
+    private fun noteDecksOrNull(noteId: Long): Set<Long>? {
         val uri = Uri.withAppendedPath(FlashCardsContract.Note.CONTENT_URI, "$noteId/cards")
-        return context.contentResolver.query(uri, arrayOf(FlashCardsContract.Card.DECK_ID), null, null, null)
-            ?.use { cursor ->
-                buildSet {
-                    val column = cursor.getColumnIndex(FlashCardsContract.Card.DECK_ID)
-                    while (cursor.moveToNext()) add(cursor.getLong(column))
-                }
+        val cursor = context.contentResolver.query(uri, arrayOf(FlashCardsContract.Card.DECK_ID), null, null, null)
+            ?: return null
+        return cursor.use {
+            buildSet {
+                val column = it.getColumnIndex(FlashCardsContract.Card.DECK_ID)
+                while (it.moveToNext()) add(it.getLong(column))
             }
-            .orEmpty()
+        }
     }
 
     private suspend fun <T> io(block: () -> T): T = withContext(Dispatchers.IO) { block() }
 
-    private suspend fun <T> query(block: () -> List<T>): List<T> = withContext(Dispatchers.IO) {
+    private suspend fun <T> query(block: () -> List<T>): List<T> = queryOrNull(block).orEmpty()
+
+    private suspend fun <T> queryOrNull(block: () -> List<T>?): List<T>? = withContext(Dispatchers.IO) {
         try {
             block()
         } catch (e: RuntimeException) {
             // The message may quote the query, e.g. the first field of a duplicate check.
             Log.w(TAG, "AnkiDroid query failed", e.redacted())
-            emptyList()
+            null
         }
     }
 

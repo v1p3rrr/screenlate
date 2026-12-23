@@ -1335,6 +1335,8 @@ const Popup = (() => {
                 }
                 if (!held) {
                     addNote(screenshotByDefault, false);
+                } else if (state === 'duplicate_checking' || state === 'duplicate_error') {
+                    openAddMenu(state, hasPicture, hasAudio);
                 } else if (!hasPicture && !hasAudio && !noteConfig.offerPictureFieldSetup && !noteConfig.offerAudioFieldSetup) {
                     showIconHint(add);
                 } else {
@@ -1529,6 +1531,16 @@ const Popup = (() => {
             if (options.hasPicture || options.hasAudio) header.append(saveDefault);
             scroll.append(header, element('div', 'add-menu-divider'));
         }
+
+        const statusKey = options.state === 'duplicate_checking' ? 'duplicateChecking'
+            : options.state === 'duplicate_error' ? 'duplicateCheckFailed'
+            : null;
+        if (statusKey) {
+            const note = element('div', 'add-menu-status', labelOf(statusKey));
+            if (options.state === 'duplicate_error') note.dataset.status = 'error';
+            scroll.append(note, element('div', 'add-menu-divider'));
+        }
+        menu.dataset.addEntryIndex = anchor.dataset.index !== undefined ? String(anchor.dataset.index) : '';
 
         const commitSelected = force => options.onCommit(
             options.hasPicture && pic,
@@ -1825,12 +1837,14 @@ const Popup = (() => {
         if (button.dataset.icon !== kind) {
             button.dataset.icon = kind;
             button.innerHTML = ICONS[kind];
-            const labelKey = kind === 'open' ? 'openNote'
-                : kind === 'openUpdate' ? 'updateNote'
-                : kind === 'openOtherDeckAdd' ? 'addNoteOtherDeck'
-                : (defaultScreenshot() ? 'addNoteScreenshot' : 'addNote');
-            button.setAttribute('aria-label', labelOf(labelKey));
         }
+        const labelKey = kind === 'open' ? 'openNote'
+            : kind === 'openUpdate' ? 'updateNote'
+            : kind === 'openOtherDeckAdd' ? 'addNoteOtherDeck'
+            : state === 'duplicate_checking' ? 'duplicateChecking'
+            : state === 'duplicate_error' ? 'duplicateCheckFailed'
+            : (defaultScreenshot() ? 'addNoteScreenshot' : 'addNote');
+        button.setAttribute('aria-label', labelOf(labelKey));
     }
 
     /** A kanji dictionary entry: the character, readings, meanings and a few statistics per dictionary. */
@@ -2745,6 +2759,19 @@ const Popup = (() => {
             if (button) {
                 button.removeAttribute('data-note-preparing');
                 setButtonState(button, state);
+                if (menu && menu.dataset.addEntryIndex === String(index)) {
+                    const statusEl = menu.querySelector('.add-menu-status');
+                    if (state === 'duplicate_error') {
+                        if (statusEl) {
+                            statusEl.textContent = labelOf('duplicateCheckFailed');
+                            statusEl.dataset.status = 'error';
+                        }
+                    } else if (state !== 'duplicate_checking' && statusEl) {
+                        const divider = statusEl.nextElementSibling;
+                        if (divider && divider.classList.contains('add-menu-divider')) divider.remove();
+                        statusEl.remove();
+                    }
+                }
             }
         }
     }

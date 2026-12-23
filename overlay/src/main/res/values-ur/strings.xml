@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">تلفظ کا آڈیو بند ہوتے وقت جملے کی ریکارڈنگ شروع نہیں ہو سکی۔</string>
     <string name="audio_editor_blocked_capture_warning">کوئی آڈیو ریکارڈ نہیں ہوا — ممکن ہے یہ ایپ پلے بیک ریکارڈنگ کو روکتی ہو۔</string>
     <string name="overlay_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
+    <string name="overlay_duplicate_checking">نقل کی جانچ ہو رہی ہے…</string>
+    <string name="overlay_duplicate_check_failed">نقل کی حیثیت دستیاب نہیں</string>
 </resources>

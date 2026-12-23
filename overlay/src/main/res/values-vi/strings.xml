@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Không thể bắt đầu ghi âm câu khi âm thanh phát âm đang dừng.</string>
     <string name="audio_editor_blocked_capture_warning">Không thu được âm thanh — ứng dụng này có thể chặn ghi âm phát lại.</string>
     <string name="overlay_recording_audio_permission_blocked">Quyền ghi âm đã bị chặn. Hãy bật quyền này trong Cài đặt ứng dụng.</string>
+    <string name="overlay_duplicate_checking">Đang kiểm tra trùng lặp…</string>
+    <string name="overlay_duplicate_check_failed">Không có trạng thái trùng lặp</string>
 </resources>

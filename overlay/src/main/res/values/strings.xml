@@ -95,6 +95,8 @@
     <string name="overlay_copy_paragraph">Copy paragraph</string>
     <string name="overlay_open_in_other_deck">Open in another deck</string>
     <string name="overlay_add_note_other_deck">Duplicate in another deck — add to current deck</string>
+    <string name="overlay_duplicate_checking">Checking duplicate…</string>
+    <string name="overlay_duplicate_check_failed">Duplicate status unavailable</string>
     <string name="overlay_select_text">Select text</string>
     <string name="overlay_selection_select_all">Select all</string>
     <string name="overlay_selection_share">Share</string>

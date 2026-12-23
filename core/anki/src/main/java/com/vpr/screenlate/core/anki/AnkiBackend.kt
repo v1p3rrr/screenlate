@@ -31,6 +31,14 @@ interface AnkiBackend {
         deckId: Long,
     ): List<ExistingNote>
 
+    /** Same as [findDuplicates], returning null when the backend query failed. */
+    suspend fun findDuplicatesOrNull(
+        firstField: String,
+        modelIds: List<Long>,
+        scope: DuplicateScope,
+        deckId: Long,
+    ): List<ExistingNote>? = findDuplicates(firstField, modelIds, scope, deckId)
+
     /** Copies [file] into AnkiDroid's media; returns the markup for it, or null on failure. */
     suspend fun addMedia(file: File, preferredName: String, kind: AnkiDroid.MediaKind): String?
 }

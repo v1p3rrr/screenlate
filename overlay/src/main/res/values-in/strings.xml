@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Perekaman kalimat tidak dapat dimulai saat audio pelafalan sedang berhenti.</string>
     <string name="audio_editor_blocked_capture_warning">Tidak ada audio yang terekam — aplikasi ini mungkin memblokir perekaman pemutaran.</string>
     <string name="overlay_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
+    <string name="overlay_duplicate_checking">Memeriksa duplikat…</string>
+    <string name="overlay_duplicate_check_failed">Status duplikat tidak tersedia</string>
 </resources>

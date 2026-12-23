@@ -39,6 +39,7 @@ class AnkiNotesTest {
         val media = mutableListOf<Pair<String, AnkiDroid.MediaKind>>()
         var fieldQueries = 0
         var duplicateQuery: Triple<String, List<Long>, DuplicateScope>? = null
+        var failDuplicateCheck = false
         var refuseNotes = false
         var cancelNotes = false
         var refuseMedia = false
@@ -91,6 +92,13 @@ class AnkiNotesTest {
                     (deckIds == null || it.deckIds.any(deckIds::contains))
             }
         }
+
+        override suspend fun findDuplicatesOrNull(
+            firstField: String,
+            modelIds: List<Long>,
+            scope: DuplicateScope,
+            deckId: Long,
+        ): List<ExistingNote>? = if (failDuplicateCheck) null else findDuplicates(firstField, modelIds, scope, deckId)
 
         override suspend fun addMedia(file: File, preferredName: String, kind: AnkiDroid.MediaKind): String? {
             mediaAttempts += file.name
@@ -933,5 +941,12 @@ class AnkiNotesTest {
         assertThat(prepared.note.keepsSentenceAudioFields).isFalse()
         assertThat(notes.write(prepared.note)).isEqualTo(AddResult.Updated(42))
         assertThat(anki.updated.single().second[2]).isEqualTo("new sentence<br>")
+    }
+
+    @Test
+    fun `duplicateLookup returns CHECK_FAILED when backend duplicate query fails`() = runBlocking {
+        configure()
+        anki.failDuplicateCheck = true
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values)).isEqualTo(DuplicateLookup.FAILED)
     }
 }

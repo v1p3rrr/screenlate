@@ -440,6 +440,7 @@ private fun NoteSettings(
             options = state.decks,
             name = { it.name },
             onSelect = viewModel::selectDeck,
+            onClear = viewModel::clearDeck,
         )
         Picker(
             label = stringResource(R.string.anki_model),
@@ -447,6 +448,7 @@ private fun NoteSettings(
             options = state.models,
             name = { it.name },
             onSelect = viewModel::selectModel,
+            onClear = viewModel::clearModel,
         )
         EditableText(
             key = "tags",
@@ -636,53 +638,67 @@ private fun <T> Picker(
     name: @Composable (T) -> String,
     description: (@Composable (T) -> String)? = null,
     onSelect: (T) -> Unit,
+    onClear: (() -> Unit)? = null,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(label, style = MaterialTheme.typography.labelLarge)
-        Box {
-            OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        value ?: stringResource(R.string.anki_choose),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false),
-                    )
-                    Icon(
-                        painter = painterResource(R.drawable.ic_expand_more),
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            value ?: stringResource(R.string.anki_choose),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
+                        )
+                        Icon(
+                            painter = painterResource(R.drawable.ic_expand_more),
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    options.forEach { option ->
+                        DropdownMenuItem(
+                            text = {
+                                if (description != null) {
+                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(name(option), style = MaterialTheme.typography.bodyMedium)
+                                        Text(
+                                            description(option),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                } else {
+                                    Text(name(option))
+                                }
+                            },
+                            onClick = {
+                                expanded = false
+                                onSelect(option)
+                            },
+                        )
+                    }
                 }
             }
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                options.forEach { option ->
-                    DropdownMenuItem(
-                        text = {
-                            if (description != null) {
-                                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                    Text(name(option), style = MaterialTheme.typography.bodyMedium)
-                                    Text(
-                                        description(option),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
-                            } else {
-                                Text(name(option))
-                            }
-                        },
-                        onClick = {
-                            expanded = false
-                            onSelect(option)
-                        },
-                    )
-                }
+            if (value != null && onClear != null) {
+                TooltipIconButton(
+                    icon = R.drawable.ic_close,
+                    tooltip = stringResource(R.string.action_reset),
+                    onClick = onClear,
+                )
             }
         }
     }

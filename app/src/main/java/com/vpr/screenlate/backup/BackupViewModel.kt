@@ -92,12 +92,17 @@ class BackupViewModel @Inject constructor(
         val files = mutableFiles.value ?: return
         val fonts = choice.visible(files.fonts, files.languages).map { it.key }
         val dictionaries = choice.visible(files.dictionaries, files.languages).map { it.key }
+        val sections = choice.sections(BackupSection.entries, fonts, dictionaries)
+        val sectionLanguages = BackupChoice.PER_LANGUAGE_SECTIONS
+            .filter { it in sections }
+            .associateWith { choice.selectedLanguagesFor(it, files.languages) }
         manager.create(
             uri,
-            sections = choice.sections(BackupSection.entries, fonts, dictionaries),
+            sections = sections,
             fontIds = choice.fonts.chosen(fonts),
             dictionaryTitles = choice.dictionaries.chosen(dictionaries),
             languages = choice.selectedLanguages(files.languages),
+            sectionLanguages = sectionLanguages,
         )
     }
 
@@ -145,6 +150,9 @@ class BackupViewModel @Inject constructor(
         sections: Set<BackupSection>,
         cancelImports: Boolean,
     ) {
+        val sectionLanguages = BackupChoice.PER_LANGUAGE_SECTIONS
+            .filter { it in sections }
+            .associateWith { choice.selectedLanguagesFor(it, loaded.sectionLanguages[it] ?: loaded.languages) }
         manager.restore(
             loaded.uri,
             sections = sections,
@@ -153,6 +161,7 @@ class BackupViewModel @Inject constructor(
             languages = choice.selectedLanguages(loaded.languages),
             cancelImports = cancelImports,
             affectsImports = affectsImports(sections, choice, loaded),
+            sectionLanguages = sectionLanguages,
         )
     }
 

@@ -131,4 +131,22 @@ class BackupChoiceTest {
             ),
         )
     }
+
+    @Test
+    fun `per-section languages round-trip through BackupChoiceStore and ignore malformed entries`() {
+        val choice = BackupChoice(
+            sectionLanguages = mapOf(
+                BackupSection.ANKI to FileChoice(on = true, flipped = setOf("en")),
+                BackupSection.AUDIO to FileChoice(on = false, flipped = setOf("ja")),
+            ),
+        )
+        assertThat(choice.selectedLanguagesFor(BackupSection.ANKI, listOf(BackupFile("ja", "JA", null), BackupFile("en", "EN", null))))
+            .containsExactly("ja")
+        val toggled = choice.toggleSectionLanguage(BackupSection.ANKI, "en", listOf("ja", "en"))
+        assertThat(toggled.languagesFor(BackupSection.ANKI)).isEqualTo(FileChoice(on = true))
+        val malformed = mutablePreferencesOf(
+            androidx.datastore.preferences.core.stringPreferencesKey("backup_section_languages") to "ANKI:1:en|UNKNOWN:0:ja|BROKEN|AUDIO:0:ja",
+        )
+        assertThat(BackupChoiceStore.read(malformed).sectionLanguages).isEqualTo(choice.sectionLanguages)
+    }
 }

@@ -100,6 +100,46 @@ class BackupFormatTest {
     }
 
     @Test
+    fun `per-section languages override top-level languages for encoding and restoring`() {
+        val prefs = mutablePreferencesOf(
+            stringPreferencesKey("anki_settings") to "ja anki",
+            stringPreferencesKey("anki_settings_en") to "en anki",
+            intPreferencesKey("lookup_scan_length") to 12,
+            intPreferencesKey("lookup_scan_length_en") to 24,
+        )
+        val sectionLanguages = mapOf(
+            BackupSection.ANKI to setOf(Language.JAPANESE),
+            BackupSection.LOOKUP to setOf(Language.ENGLISH),
+        )
+        // Top-level languages empty (no OCR models / dictionaries selected), yet per-section settings are included.
+        val encoded = BackupPreferences.encode(
+            prefs,
+            sections = setOf(BackupSection.ANKI, BackupSection.LOOKUP),
+            languages = emptySet(),
+            sectionLanguages = sectionLanguages,
+        )
+        assertThat(encoded.keys).containsExactly("anki_settings", "lookup_scan_length_en")
+
+        val target = mutablePreferencesOf(
+            stringPreferencesKey("anki_settings") to "old ja",
+            stringPreferencesKey("anki_settings_en") to "old en",
+            intPreferencesKey("lookup_scan_length") to 9,
+            intPreferencesKey("lookup_scan_length_en") to 9,
+        )
+        BackupPreferences.restore(
+            target,
+            BackupPreferences.decode(encoded),
+            sections = setOf(BackupSection.ANKI, BackupSection.LOOKUP),
+            languages = emptySet(),
+            sectionLanguages = sectionLanguages,
+        )
+        assertThat(target[stringPreferencesKey("anki_settings")]).isEqualTo("ja anki")
+        assertThat(target[stringPreferencesKey("anki_settings_en")]).isEqualTo("old en")
+        assertThat(target[intPreferencesKey("lookup_scan_length")]).isEqualTo(9)
+        assertThat(target[intPreferencesKey("lookup_scan_length_en")]).isEqualTo(24)
+    }
+
+    @Test
     fun `without Japanese its audio settings keep only the values every language shares`() {
         val prefs = mutablePreferencesOf(
             stringPreferencesKey("audio_settings") to """{"sources":[{"type":"FORVO"}],"autoPlay":true,"volume":70}""",

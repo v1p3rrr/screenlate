@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Impossible de démarrer l’enregistrement de phrases pendant l’arrêt de la prononciation.</string>
     <string name="audio_editor_blocked_capture_warning">Aucun audio capturé — cette appli bloque peut-être l’enregistrement de lecture.</string>
     <string name="overlay_recording_audio_permission_blocked">L’autorisation d’enregistrement audio est bloquée. Activez-la dans les paramètres de l’appli.</string>
+    <string name="overlay_duplicate_checking">Vérification du doublon…</string>
+    <string name="overlay_duplicate_check_failed">Statut du doublon indisponible</string>
 </resources>

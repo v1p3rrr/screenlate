@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.lookupDictionaryCodes
@@ -56,7 +57,26 @@ data class BackupChoice(
     val fonts: FileChoice = FileChoice(on = true),
     val dictionaries: FileChoice = FileChoice(on = false),
     val languages: FileChoice = FileChoice(on = true),
+    val sectionLanguages: Map<BackupSection, FileChoice> = emptyMap(),
 ) {
+    /** Language choice for a per-language settings section; defaults to all languages selected. */
+    fun languagesFor(section: BackupSection): FileChoice = sectionLanguages[section] ?: FileChoice(on = true)
+
+    /** Selected language codes for [section] among [listed] languages. */
+    fun selectedLanguagesFor(section: BackupSection, listed: List<BackupFile>): Set<String> {
+        val codes = listed.map { it.key }
+        return if (codes.size > 1) languagesFor(section).chosen(codes) else codes.toSet()
+    }
+
+    /** Toggles one language inside a per-language settings [section]. */
+    fun toggleSectionLanguage(section: BackupSection, code: String, allCodes: List<String>): BackupChoice {
+        val next = languagesFor(section).toggle(code, allCodes)
+        return copy(sectionLanguages = sectionLanguages + (section to next))
+    }
+
+    /** Updates the whole language choice of [section]. */
+    fun withSectionLanguages(section: BackupSection, choice: FileChoice): BackupChoice =
+        copy(sectionLanguages = sectionLanguages + (section to choice))
     /**
      * Whether the [listed] languages (keyed by code, with the size of their recognition models) are offered: several of
      * them, or one with models. Otherwise each is taken.
@@ -103,6 +123,15 @@ data class BackupChoice(
     fun toggle(section: BackupSection): BackupChoice = copy(off = if (section in off) off - section else off + section)
 
     companion object {
+        /** Settings sections that store per-language preferences and can pick languages independently of OCR models. */
+        val PER_LANGUAGE_SECTIONS: Set<BackupSection> = setOf(
+            BackupSection.BUBBLE,
+            BackupSection.LOOKUP,
+            BackupSection.POPUP,
+            BackupSection.ANKI,
+            BackupSection.AUDIO,
+        )
+
         /** Restoring starts with everything the backup holds. */
         val ALL = BackupChoice(dictionaries = FileChoice(on = true), languages = FileChoice(on = true))
     }
@@ -122,6 +151,8 @@ class BackupChoiceStore @Inject constructor(private val dataStore: DataStore<Pre
             preferences[DICTIONARIES_FLIPPED] = choice.dictionaries.flipped
             preferences[LANGUAGES_ON] = choice.languages.on
             preferences[LANGUAGES_FLIPPED] = choice.languages.flipped
+            val encoded = encodeSectionLanguages(choice.sectionLanguages)
+            if (encoded.isEmpty()) preferences.remove(SECTION_LANGUAGES) else preferences[SECTION_LANGUAGES] = encoded
         }
     }
 
@@ -133,10 +164,13 @@ class BackupChoiceStore @Inject constructor(private val dataStore: DataStore<Pre
         private val DICTIONARIES_FLIPPED = stringSetPreferencesKey("backup_dictionaries_flipped")
         private val LANGUAGES_ON = booleanPreferencesKey("backup_languages_on")
         private val LANGUAGES_FLIPPED = stringSetPreferencesKey("backup_languages_flipped")
+        private val SECTION_LANGUAGES = stringPreferencesKey("backup_section_languages")
 
         /** The keys, which the full reset clears. */
-        val KEYS = setOf(SECTIONS_OFF, FONTS_ON, FONTS_FLIPPED, DICTIONARIES_ON, DICTIONARIES_FLIPPED, LANGUAGES_ON, LANGUAGES_FLIPPED)
-            .map { it.name }.toSet()
+        val KEYS = setOf(
+            SECTIONS_OFF, FONTS_ON, FONTS_FLIPPED, DICTIONARIES_ON, DICTIONARIES_FLIPPED,
+            LANGUAGES_ON, LANGUAGES_FLIPPED, SECTION_LANGUAGES,
+        ).map { it.name }.toSet()
 
         /** The first time every settings section, font and language is on and the dictionaries are not. */
         fun read(preferences: Preferences): BackupChoice = BackupChoice(
@@ -144,6 +178,28 @@ class BackupChoiceStore @Inject constructor(private val dataStore: DataStore<Pre
             fonts = FileChoice(preferences[FONTS_ON] ?: true, preferences[FONTS_FLIPPED].orEmpty()),
             dictionaries = FileChoice(preferences[DICTIONARIES_ON] ?: false, preferences[DICTIONARIES_FLIPPED].orEmpty()),
             languages = FileChoice(preferences[LANGUAGES_ON] ?: true, preferences[LANGUAGES_FLIPPED].orEmpty()),
+            sectionLanguages = decodeSectionLanguages(preferences[SECTION_LANGUAGES]),
         )
+
+        private fun encodeSectionLanguages(map: Map<BackupSection, FileChoice>): String =
+            map.entries
+                .filter { (_, choice) -> !choice.on || choice.flipped.isNotEmpty() }
+                .joinToString("|") { (section, choice) ->
+                    "${section.name}:${if (choice.on) "1" else "0"}:${choice.flipped.sorted().joinToString(",")}"
+                }
+
+        private fun decodeSectionLanguages(raw: String?): Map<BackupSection, FileChoice> {
+            if (raw.isNullOrBlank()) return emptyMap()
+            return buildMap {
+                for (entry in raw.split('|')) {
+                    val parts = entry.split(':', limit = 3)
+                    if (parts.size < 2) continue
+                    val section = BackupSection.entries.firstOrNull { it.name == parts[0] } ?: continue
+                    val on = parts[1] != "0"
+                    val flipped = parts.getOrNull(2).orEmpty().split(',').filter { it.isNotBlank() }.toSet()
+                    put(section, FileChoice(on, flipped))
+                }
+            }
+        }
     }
 }

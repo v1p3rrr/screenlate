@@ -391,7 +391,8 @@ const NoteData = (() => {
             'pitch-accents': enabled => pitchList(term, 'text', enabled && japanese, wordClasses),
             'pitch-accent-graphs': enabled => pitchList(term, 'graph', enabled && japanese, wordClasses),
             'pitch-accent-graphs-jj': enabled => pitchList(term, 'graph-jj', enabled && japanese, wordClasses),
-            'pitch-accent-positions': enabled => pitchList(term, 'position', enabled && japanese, wordClasses),
+            // Machine-readable position numbers: wrapping in color spans injects hex digits that note templates parse as positions.
+            'pitch-accent-positions': () => pitchList(term, 'position', false, wordClasses),
         };
         const alternatePronunciation = {};
         for (const [marker, compute] of Object.entries(pronunciations)) {

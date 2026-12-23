@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Nie można rozpocząć nagrywania zdań podczas zatrzymywania wymowy.</string>
     <string name="audio_editor_blocked_capture_warning">Nie przechwycono dźwięku — ta aplikacja może blokować nagrywanie odtwarzania.</string>
     <string name="overlay_recording_audio_permission_blocked">Uprawnienie do nagrywania dźwięku jest zablokowane. Włącz je w ustawieniach aplikacji.</string>
+    <string name="overlay_duplicate_checking">Sprawdzanie duplikatu…</string>
+    <string name="overlay_duplicate_check_failed">Status duplikatu niedostępny</string>
 </resources>

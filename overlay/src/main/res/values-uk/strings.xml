@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Не вдалося почати запис речень, доки зупиняється озвучення.</string>
     <string name="audio_editor_blocked_capture_warning">Звук не записано — можливо, цей застосунок блокує запис відтворення.</string>
     <string name="overlay_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
+    <string name="overlay_duplicate_checking">Перевірка дубліката…</string>
+    <string name="overlay_duplicate_check_failed">Статус дубліката недоступний</string>
 </resources>

@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Não foi possível iniciar a gravação de frases enquanto o áudio de pronúncia estava parando.</string>
     <string name="audio_editor_blocked_capture_warning">Nenhum áudio capturado — este app pode bloquear a gravação da reprodução.</string>
     <string name="overlay_recording_audio_permission_blocked">A permissão de gravação de áudio está bloqueada. Ative-a nas configurações do app.</string>
+    <string name="overlay_duplicate_checking">Verificando duplicata…</string>
+    <string name="overlay_duplicate_check_failed">Status de duplicata indisponível</string>
 </resources>

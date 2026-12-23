@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">発音音声の停止中は文の録音を開始できません。</string>
     <string name="audio_editor_blocked_capture_warning">音声が録音されていません — このアプリは再生録音を防いでいる可能性があります。</string>
     <string name="overlay_recording_audio_permission_blocked">録音の権限がブロックされています。アプリ設定で有効にしてください。</string>
+    <string name="overlay_duplicate_checking">重複を確認中…</string>
+    <string name="overlay_duplicate_check_failed">重複状態を取得できません</string>
 </resources>

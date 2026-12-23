@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Înregistrarea propozițiilor nu a putut porni cât timp se oprește sunetul pronunției.</string>
     <string name="audio_editor_blocked_capture_warning">Nu s-a capturat sunet — această aplicație poate bloca înregistrarea redării.</string>
     <string name="overlay_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
+    <string name="overlay_duplicate_checking">Se verifică duplicatul…</string>
+    <string name="overlay_duplicate_check_failed">Stare duplicat indisponibilă</string>
 </resources>

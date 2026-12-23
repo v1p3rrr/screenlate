@@ -412,6 +412,8 @@ class PopupNotes(
         } else {
             null
         }
+        val checking = entries.indices.filter { it !in known && it !in addingEntries }.associateWith { "duplicate_checking" }
+        if (checking.isNotEmpty()) page.setNoteStates(checking)
         entries.forEachIndexed { index, entry ->
             if (index in known || index in addingEntries) return@forEachIndexed
             val lookup = try {
@@ -424,9 +426,14 @@ class PopupNotes(
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Duplicate check failed", e.redacted())
-                DuplicateLookup.NONE
+                DuplicateLookup.FAILED
             }
             if (index in addingEntries) return@forEachIndexed
+            if (lookup.kind == DuplicateMatchKind.CHECK_FAILED) {
+                openableNotes.remove(index)
+                page.setNoteStates(mapOf(index to "duplicate_error"))
+                return@forEachIndexed
+            }
             val ids = lookup.noteIds
             if (ids.isEmpty()) {
                 openableNotes.remove(index)

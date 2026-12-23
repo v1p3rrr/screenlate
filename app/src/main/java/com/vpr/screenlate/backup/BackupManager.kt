@@ -75,6 +75,7 @@ sealed interface BackupState {
         val fonts: List<BackupFile>,
         val dictionaryFiles: List<BackupFile>,
         val languages: List<BackupFile>,
+        val sectionLanguages: Map<BackupSection, List<BackupFile>> = emptyMap(),
     ) : BackupState
 
     data class Restored(val summary: RestoreSummary) : BackupState
@@ -252,12 +253,22 @@ class BackupManager internal constructor(
      * (codes) go in, with the languages' recognition models. Without the dictionary list, only the dictionaries whose
      * files go in are listed.
      */
-    fun create(uri: Uri, sections: Set<BackupSection>, fontIds: Set<String>, dictionaryTitles: Set<String>, languages: Set<String>) {
+    fun create(
+        uri: Uri,
+        sections: Set<BackupSection>,
+        fontIds: Set<String>,
+        dictionaryTitles: Set<String>,
+        languages: Set<String>,
+        sectionLanguages: Map<BackupSection, Set<String>> = emptyMap(),
+    ) {
         if (busy) return
         job = launchOperation {
             mutableState.value = BackupState.Working(restoring = false, progress = null)
             val result = runCatching {
                 val chosen = Language.entries.filterTo(linkedSetOf()) { it.code in languages }
+                val resolvedSectionLanguages = sectionLanguages.mapValues { (_, codes) ->
+                    Language.entries.filterTo(linkedSetOf()) { it.code in codes }
+                }
                 val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
                 val installed = dictionaries.getAll().filter { it.sourceLanguage == null || it.sourceLanguage in resourceCodes }
                 val sortIds = chosen.associateWith { dictionaries.sortDictionaryId(it).first() }
@@ -292,8 +303,12 @@ class BackupManager internal constructor(
                         models = chosenModels.map { model ->
                             BackupModel(model.id, model.version, model.engine, modelLanguages(model.id).filter { it in resourceCodes }, model.bytes)
                         },
+                        sectionLanguages = resolvedSectionLanguages
+                            .filterKeys { it in included }
+                            .mapKeys { it.key.name }
+                            .mapValues { (_, langs) -> profile.turnedOn.filter { it in langs }.map { it.code } },
                     ),
-                    settings = BackupPreferences.encode(settings, included, chosen),
+                    settings = BackupPreferences.encode(settings, included, chosen, resolvedSectionLanguages),
                     dictionaries = BackupDictionaryList(
                         dictionaries = listed.map { dictionary ->
                             val files = dictionary.id in withFiles
@@ -349,6 +364,11 @@ class BackupManager internal constructor(
                 }
                 val list = head.dictionaries.dictionaries
                 val languages = BackupLanguages.of(head.manifest, head.settings, list.map { it.sourceLanguage } + fontFiles.flatMap { it.languages })
+                val loadedSectionLanguages = head.manifest.sectionLanguages.mapNotNull { (name, codes) ->
+                    val section = BackupSection.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
+                    val files = codes.mapNotNull { Language.of(it) }.distinct().map { BackupFile(it.code, it.displayName(), null) }
+                    section to files
+                }.toMap()
                 BackupState.Loaded(
                     uri = uri,
                     manifest = head.manifest,
@@ -364,6 +384,7 @@ class BackupManager internal constructor(
                         val bytes = head.manifest.models.filter { language.code in it.languages }.sumOf { it.bytes }
                         BackupFile(language.code, language.displayName(), bytes.takeIf { it > 0 })
                     },
+                    sectionLanguages = loadedSectionLanguages,
                 )
             }.getOrElse { error ->
                 Log.w(TAG, "Reading the backup failed", error.redacted())
@@ -392,13 +413,16 @@ class BackupManager internal constructor(
         languages: Set<String>,
         cancelImports: Boolean = false,
         affectsImports: Boolean = false,
+        sectionLanguages: Map<BackupSection, Set<String>> = emptyMap(),
     ) {
         if (busy) return
         job = launchOperation {
             mutableState.value = BackupState.Working(restoring = true, progress = null)
             mutableState.value = runCatching {
                 if (cancelImports) cancelActiveImports()
-                val readBackup: suspend () -> RestoreSummary = { restoreFrom(uri, sections, fontIds, dictionaryIndices, languages) }
+                val readBackup: suspend () -> RestoreSummary = {
+                    restoreFrom(uri, sections, fontIds, dictionaryIndices, languages, sectionLanguages)
+                }
                 BackupState.Restored(if (affectsImports) restoreWhileImportsPaused(readBackup) else readBackup())
             }.getOrElse { error ->
                 Log.w(TAG, "Restoring the backup failed", error.redacted())
@@ -413,10 +437,11 @@ class BackupManager internal constructor(
         fontIds: Set<String>,
         dictionaryIndices: Set<Int>,
         languages: Set<String>,
+        sectionLanguages: Map<BackupSection, Set<String>> = emptyMap(),
     ): RestoreSummary {
         val total = size(uri)
         val input = context.contentResolver.openInputStream(uri) ?: error("No input")
-        return input.use { restoreFromStream(it, total, sections, fontIds, dictionaryIndices, languages) }
+        return input.use { restoreFromStream(it, total, sections, fontIds, dictionaryIndices, languages, sectionLanguages) }
     }
 
     internal suspend fun restoreFromStream(
@@ -426,8 +451,12 @@ class BackupManager internal constructor(
         fontIds: Set<String>,
         dictionaryIndices: Set<Int>,
         languages: Set<String>,
+        sectionLanguages: Map<BackupSection, Set<String>> = emptyMap(),
     ): RestoreSummary {
         val chosen = Language.entries.filterTo(linkedSetOf()) { it.code in languages }
+        val resolvedSectionLanguages = sectionLanguages.mapValues { (_, codes) ->
+            Language.entries.filterTo(linkedSetOf()) { it.code in codes }
+        }
         val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
         val fontDirectory = File(context.cacheDir, "$FONT_STAGING_PREFIX${UUID.randomUUID()}").apply { mkdirs() }
         val staging = mutableMapOf<Int, File>()
@@ -534,7 +563,7 @@ class BackupManager internal constructor(
                 missing = listMissing
                 keptOn = listKeptOn
             }
-            restoreSettings(head, sections, chosen)
+            restoreSettings(head, sections, chosen, resolvedSectionLanguages)
             return RestoreSummary(
                 settings = sections.filter { it in PREFERENCE_SECTIONS && it in head.manifest.sections },
                 fonts = fontCount,
@@ -553,9 +582,29 @@ class BackupManager internal constructor(
         }
     }
 
-    private suspend fun restoreSettings(head: BackupArchive.Head, sections: Set<BackupSection>, languages: Set<Language>) {
+    private suspend fun restoreSettings(
+        head: BackupArchive.Head,
+        sections: Set<BackupSection>,
+        languages: Set<Language>,
+        sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
+    ) {
         if (sections.none { it in PREFERENCE_SECTIONS }) return
         val backup = BackupPreferences.decode(head.settings)
+        // Intersect each section's requested languages with what the backup actually recorded for that section so
+        // restoring a partial backup never deletes existing settings for languages absent from the archive.
+        val recordedSectionLanguages = head.manifest.sectionLanguages.mapNotNull { (name, codes) ->
+            val section = BackupSection.entries.firstOrNull { it.name == name } ?: return@mapNotNull null
+            section to codes.mapNotNull { Language.of(it) }.toSet()
+        }.toMap()
+        val effectiveSectionLanguages = buildMap {
+            for ((section, recorded) in recordedSectionLanguages) {
+                val requested = sectionLanguages[section] ?: languages
+                put(section, requested.intersect(recorded))
+            }
+            for ((section, requested) in sectionLanguages) {
+                if (section !in recordedSectionLanguages) put(section, requested)
+            }
+        }
         // E-ink mode turned off by the backup brings back the sizes it enlarged, as the switch does; sizes the backup
         // holds are written after that and win.
         if (BackupSection.GENERAL in sections && !BackupPreferences.eInk(backup) && appSettings.eInk.first()) eInkSizes.restore()
@@ -563,7 +612,7 @@ class BackupManager internal constructor(
             aiSecretStore.clearAll()
             aiService.invalidateCache()
         }
-        preferences.edit { BackupPreferences.restore(it, backup, sections, languages) }
+        preferences.edit { BackupPreferences.restore(it, backup, sections, languages, effectiveSectionLanguages) }
         if (BackupSection.AI in sections) {
             aiService.invalidateCache()
         }

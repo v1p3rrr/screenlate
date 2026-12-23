@@ -191,7 +191,8 @@ internal class TextSelectionModel private constructor(
                 val bounds = Box.unionOf(boxes.map { it.second }) ?: return@mapIndexedNotNull null
                 Paragraph(index, bounds, boxes.all { it.first.vertical }, boxes.all { it.first.rightToLeft })
             }
-            val ordered = if (paragraphs.all(Paragraph::vertical)) {
+            val verticalCount = paragraphs.count(Paragraph::vertical)
+            val ordered = if (verticalCount > paragraphs.size - verticalCount) {
                 paragraphs.sortedWith(compareByDescending<Paragraph> { it.box.right }.thenBy { it.box.top })
             } else {
                 paragraphs.groupBy { it.box.top }.toSortedMap().values.flatMap { row ->

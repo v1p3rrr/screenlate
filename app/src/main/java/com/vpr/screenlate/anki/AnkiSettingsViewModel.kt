@@ -259,6 +259,42 @@ class AnkiSettingsViewModel @Inject constructor(
         }
     }
 
+    /** Clears the chosen deck for the shown language, returning it to unconfigured. */
+    fun clearDeck() {
+        val language = shown.language.value
+        viewModelScope.launch {
+            settingsRepository.update(language) { it.copy(deckId = null, deckName = null) }
+            refresh()
+        }
+    }
+
+    /**
+     * Clears the chosen note type for the shown language, returning it to unconfigured.
+     * Its field templates and overwrite modes are kept in `savedTemplates` so selecting it again restores them.
+     */
+    fun clearModel() {
+        val language = shown.language.value
+        viewModelScope.launch {
+            settingsRepository.update(language) { settings ->
+                val saved = settings.modelName
+                    ?.let { settings.savedTemplates + (it to NoteTemplate(settings.fields, settings.overwriteModes)) }
+                    ?: settings.savedTemplates
+                settings.copy(
+                    modelId = null,
+                    modelName = null,
+                    fields = emptyMap(),
+                    overwriteModes = emptyMap(),
+                    savedTemplates = saved,
+                )
+            }
+            cache.last[language]?.let { cache.last[language] = it.copy(fieldNames = emptyList()) }
+            if (connection.value.language == language) {
+                connection.value = connection.value.copy(fieldNames = emptyList())
+            }
+            refresh()
+        }
+    }
+
     /**
      * Switches the note type. The templates of the previous note type are kept for when it is selected again; a
      * note type used before gets its templates back, a new one gets suggested templates.

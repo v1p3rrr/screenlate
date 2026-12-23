@@ -103,6 +103,16 @@ class TextSelectionModelTest {
     }
 
     @Test
+    fun `vertical page keeps right to left order when one short paragraph is horizontal`() {
+        val model = model(
+            OcrParagraph(listOf(line("左柱", Box(10f, 10f, 30f, 70f), vertical = true))),
+            OcrParagraph(listOf(line("右柱", Box(80f, 40f, 100f, 100f), vertical = true))),
+            OcrParagraph(listOf(line("!", Box(45f, 5f, 55f, 15f), vertical = false))),
+        )
+        assertThat(model.extractText(SelectionRange(0, model.chars.lastIndex), " ")).isEqualTo("右柱 ! 左柱")
+    }
+
+    @Test
     fun `RTL handles use visual edges and bottom handles flip inside system bounds`() {
         val model = model(OcrParagraph(listOf(line("שלום", Box(0f, 80f, 40f, 95f), rtl = true))))
         assertThat(model.projectPointer(39f, 87f)).isEqualTo(0 to 0)

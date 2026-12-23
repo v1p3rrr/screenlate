@@ -91,6 +91,8 @@
     <string name="overlay_copy_paragraph">Копировать абзац</string>
     <string name="overlay_open_in_other_deck">Открыть в другой колоде</string>
     <string name="overlay_add_note_other_deck">Дубликат в другой колоде — добавить в текущую</string>
+    <string name="overlay_duplicate_checking">Проверка дубликата…</string>
+    <string name="overlay_duplicate_check_failed">Статус дубликата недоступен</string>
     <string name="overlay_select_text">Выделить текст</string>
     <string name="overlay_selection_select_all">Выделить всё</string>
     <string name="overlay_selection_share">Поделиться</string>

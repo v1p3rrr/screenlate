@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Impossibile avviare la registrazione frasi mentre l’audio della pronuncia si sta arrestando.</string>
     <string name="audio_editor_blocked_capture_warning">Nessun audio catturato — questa app potrebbe bloccare la registrazione della riproduzione.</string>
     <string name="overlay_recording_audio_permission_blocked">L’autorizzazione per registrare l’audio è bloccata. Attivala nelle impostazioni dell’app.</string>
+    <string name="overlay_duplicate_checking">Controllo duplicati…</string>
+    <string name="overlay_duplicate_check_failed">Stato duplicati non disponibile</string>
 </resources>

@@ -123,6 +123,7 @@ data class BackupManifest(
     val sections: List<BackupSection>,
     val languages: List<String>? = null,
     val models: List<BackupModel> = emptyList(),
+    val sectionLanguages: Map<String, List<String>> = emptyMap(),
 )
 
 /**
@@ -182,22 +183,34 @@ object BackupPreferences {
         else -> null
     }
 
-    /** Whether [key] belongs to one of [sections] and is shared or one of [languages]' own. */
-    fun includes(key: String, sections: Set<BackupSection>, languages: Set<Language>): Boolean =
-        sectionOf(key) in sections && SettingsKeys.languageOf(key).let { it == null || it in languages }
+    /** Whether [key] belongs to one of [sections] and is shared or one of its section's languages' own. */
+    fun includes(
+        key: String,
+        sections: Set<BackupSection>,
+        languages: Set<Language>,
+        sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
+    ): Boolean {
+        val section = sectionOf(key) ?: return false
+        if (section !in sections) return false
+        val effectiveLanguages = sectionLanguages[section] ?: languages
+        return SettingsKeys.languageOf(key).let { it == null || it in effectiveLanguages }
+    }
 
     /**
-     * The backed-up preferences of [sections] and [languages] as `{"key": {"type": "int", "value": 3}}`. Without
-     * Japanese, its audio settings keep only the values every language shares.
+     * The backed-up preferences of [sections] and [languages] (overridden per section by [sectionLanguages]) as
+     * `{"key": {"type": "int", "value": 3}}`. Without Japanese in the audio languages, its audio settings keep only
+     * the values every language shares.
      */
     fun encode(
         preferences: Preferences,
         sections: Set<BackupSection> = BackupSection.entries.toSet(),
         languages: Set<Language> = Language.entries.toSet(),
+        sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
     ): JsonObject = buildJsonObject {
+        val audioLanguages = sectionLanguages[BackupSection.AUDIO] ?: languages
         for ((key, stored) in preferences.asMap().entries.sortedBy { it.key.name }) {
-            val sharedAudio = key.name == AUDIO && BackupSection.AUDIO in sections && Language.JAPANESE !in languages
-            if (!sharedAudio && !includes(key.name, sections, languages)) continue
+            val sharedAudio = key.name == AUDIO && BackupSection.AUDIO in sections && Language.JAPANESE !in audioLanguages
+            if (!sharedAudio && !includes(key.name, sections, languages, sectionLanguages)) continue
             val value = if (sharedAudio && stored is String) SharedAudioSettings.only(stored) else stored
             val (type, json) = when (value) {
                 is Boolean -> "boolean" to JsonPrimitive(value)
@@ -252,14 +265,16 @@ object BackupPreferences {
         backup: Map<Preferences.Key<*>, Any>,
         sections: Set<BackupSection>,
         languages: Set<Language> = Language.entries.toSet(),
+        sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
     ) {
         val current = if (preferences[LanguageProfiles.FIRST_RUN] == true) null else LanguageProfiles.read(preferences)
-        fun restores(key: String) = key !in profile && includes(key, sections, languages)
+        fun restores(key: String) = key !in profile && includes(key, sections, languages, sectionLanguages)
         preferences.asMap().keys.filter { restores(it.name) }.toList().forEach { preferences.remove(it) }
         for ((key, value) in backup) {
             if (restores(key.name)) preferences[key as Preferences.Key<Any>] = value
         }
-        if (BackupSection.AUDIO in sections && Language.JAPANESE !in languages) {
+        val audioLanguages = sectionLanguages[BackupSection.AUDIO] ?: languages
+        if (BackupSection.AUDIO in sections && Language.JAPANESE !in audioLanguages) {
             val shared = backup.entries.firstOrNull { it.key.name == AUDIO }?.value as? String
             val key = stringPreferencesKey(AUDIO)
             if (shared != null) preferences[key] = SharedAudioSettings.with(preferences[key], shared)

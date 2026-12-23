@@ -2435,3 +2435,32 @@ test('committing an open add menu after noteWait turns on dismisses the prepared
         ],
     );
 });
+
+test('duplicate_checking and duplicate_error update aria-label, open status menu on hold, and clear when resolved', () => {
+    Popup.setActions({ anki: true, audio: false });
+    Popup.setNoteConfig({ markers: ['expression'], offerPictureFieldSetup: false, offerAudioFieldSetup: false });
+    Popup.render(state({
+        labels: {
+            ...labels,
+            addNote: 'Add note',
+            duplicateChecking: 'Checking duplicate…',
+            duplicateCheckFailed: 'Duplicate status unavailable',
+        },
+    }));
+
+    const add = content.querySelector('.action-add');
+    Popup.setNoteStates({ 0: 'duplicate_checking' });
+    assert.equal(add.getAttribute('aria-label'), 'Checking duplicate…');
+
+    hold(add);
+    const status = page.document.querySelector('.add-menu-status');
+    assert.ok(status);
+    assert.equal(status.textContent, 'Checking duplicate…');
+
+    Popup.setNoteStates({ 0: 'duplicate_error' });
+    assert.equal(add.getAttribute('aria-label'), 'Duplicate status unavailable');
+    assert.equal(page.document.querySelector('.add-menu-status').textContent, 'Duplicate status unavailable');
+
+    Popup.setNoteStates({ 0: '' });
+    assert.equal(page.document.querySelector('.add-menu-status'), null);
+});

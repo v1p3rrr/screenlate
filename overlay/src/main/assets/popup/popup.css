@@ -569,6 +569,65 @@ a {
     color: var(--muted);
 }
 
+.action-add[data-state="duplicate_checking"],
+.action-add[data-state="duplicate_error"] {
+    position: relative;
+}
+
+.action-add[data-state="duplicate_checking"]:not([data-note-preparing]):not([data-note-writing])::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    right: 3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    border-top-color: var(--accent);
+    opacity: 0;
+    animation: spin 0.8s linear infinite, dup-fade-in 0.15s ease 0.25s forwards;
+    pointer-events: none;
+}
+
+.action-add[data-state="duplicate_error"]:not([data-note-preparing]):not([data-note-writing])::after {
+    content: "!";
+    position: absolute;
+    top: 1px;
+    right: 2px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 8px;
+    font-weight: 700;
+    line-height: 10px;
+    text-align: center;
+    border: 1px solid var(--muted);
+    pointer-events: none;
+}
+
+@keyframes dup-fade-in {
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .action-add[data-state="duplicate_checking"]:not([data-note-preparing]):not([data-note-writing])::after {
+        animation: none;
+        opacity: 1;
+    }
+}
+
+.add-menu-status {
+    padding: 6px 12px;
+    font-size: 0.78em;
+    color: var(--muted);
+}
+
+.add-menu-status[data-status="error"] {
+    color: var(--fg);
+}
+
 .action-add[data-state="added"],
 .action-add[data-state="open"],
 .action-add[data-state="duplicate_new"],

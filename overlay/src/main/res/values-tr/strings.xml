@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Telaffuz sesi durdurulurken cümle kaydı başlatılamadı.</string>
     <string name="audio_editor_blocked_capture_warning">Ses yakalanmadı — bu uygulama oynatma kaydını engelliyor olabilir.</string>
     <string name="overlay_recording_audio_permission_blocked">Ses kaydı izni engellendi. Uygulama ayarlarından etkinleştirin.</string>
+    <string name="overlay_duplicate_checking">Yinelenen kontrol ediliyor…</string>
+    <string name="overlay_duplicate_check_failed">Yinelenen durumu kullanılamıyor</string>
 </resources>

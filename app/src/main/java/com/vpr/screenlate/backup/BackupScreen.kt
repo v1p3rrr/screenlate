@@ -368,6 +368,7 @@ private fun Checklist(state: BackupState.Loaded, choice: BackupChoice, viewModel
         dictionaries = dictionaries,
         listed = state.listed,
         languages = state.languages,
+        sectionLanguages = state.sectionLanguages,
         enabled = true,
         onChange = viewModel::changeRestoreChoice,
     )
@@ -401,6 +402,7 @@ private fun ChoiceList(
     languages: List<BackupFile>,
     enabled: Boolean,
     onChange: (BackupChoice) -> Unit,
+    sectionLanguages: Map<BackupSection, List<BackupFile>> = emptyMap(),
 ) {
     if (choice.offersLanguages(languages)) {
         LanguagesItem(languages, choice.languages, enabled) { onChange(choice.copy(languages = it)) }
@@ -415,6 +417,20 @@ private fun ChoiceList(
             BackupSection.DICTIONARY_FILES -> if (dictionaries.isNotEmpty()) {
                 FileItem(section, dictionaries, choice.dictionaries, enabled) { onChange(choice.copy(dictionaries = it)) }
             }
+            in BackupChoice.PER_LANGUAGE_SECTIONS -> {
+                val sectionList = sectionLanguages[section] ?: languages
+                if (sectionList.size > 1) {
+                    SectionLanguagesItem(section, sectionList, choice, enabled, onChange)
+                } else {
+                    CheckRow(
+                        state = ToggleableState(section !in choice.off),
+                        title = stringResource(sectionTitle(section)),
+                        hint = stringResource(sectionHint(section)),
+                        enabled = enabled,
+                        onClick = { onChange(choice.toggle(section)) },
+                    )
+                }
+            }
             else -> CheckRow(
                 state = ToggleableState(section !in choice.off),
                 title = stringResource(sectionTitle(section)),
@@ -426,6 +442,66 @@ private fun ChoiceList(
                 enabled = enabled,
                 onClick = { onChange(choice.toggle(section)) },
             )
+        }
+    }
+}
+
+@Composable
+private fun SectionLanguagesItem(
+    section: BackupSection,
+    languages: List<BackupFile>,
+    choice: BackupChoice,
+    enabled: Boolean,
+    onChange: (BackupChoice) -> Unit,
+) {
+    var expanded by rememberSaveable("SECTION_LANG_${section.name}") { mutableStateOf(false) }
+    val keys = languages.map { it.key }
+    val sectionOn = section !in choice.off
+    val languageChoice = choice.languagesFor(section)
+    val chosenCount = if (sectionOn) languages.count { languageChoice.isOn(it.key) } else 0
+    val boxState = if (!sectionOn) ToggleableState.Off else languageChoice.state(keys)
+    CheckRow(
+        state = boxState,
+        title = stringResource(sectionTitle(section)),
+        hint = stringResource(sectionHint(section)) + "\n" +
+            stringResource(R.string.backup_files_chosen_count, chosenCount, languages.size),
+        enabled = enabled,
+        onClick = {
+            if (!sectionOn) {
+                val restored = if (languageChoice.chosen(keys).isEmpty()) FileChoice(on = true) else languageChoice
+                onChange(choice.toggle(section).withSectionLanguages(section, restored))
+            } else {
+                onChange(choice.toggle(section))
+            }
+        },
+        trailing = {
+            val label = stringResource(if (expanded) R.string.backup_files_hide else R.string.backup_files_show)
+            TooltipIconButton(label, onClick = { expanded = !expanded }) {
+                Icon(painterResource(R.drawable.ic_expand_more), label, Modifier.rotate(if (expanded) 180f else 0f))
+            }
+        },
+    )
+    if (expanded) {
+        Column(Modifier.padding(start = 32.dp)) {
+            languages.forEach { language ->
+                CheckRow(
+                    state = ToggleableState(sectionOn && languageChoice.isOn(language.key)),
+                    title = language.name,
+                    hint = null,
+                    enabled = enabled,
+                    onClick = {
+                        val updated = if (!sectionOn) {
+                            choice.toggle(section).withSectionLanguages(
+                                section,
+                                FileChoice(on = false).toggle(language.key, keys),
+                            )
+                        } else {
+                            choice.toggleSectionLanguage(section, language.key, keys)
+                        }
+                        onChange(updated)
+                    },
+                )
+            }
         }
     }
 }

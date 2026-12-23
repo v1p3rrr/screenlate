@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">A mondatrögzítés nem indítható el, amíg a kiejtés hangja leáll.</string>
     <string name="audio_editor_blocked_capture_warning">Nem rögzült hang — ez az alkalmazás blokkolhatja a lejátszás rögzítését.</string>
     <string name="overlay_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
+    <string name="overlay_duplicate_checking">Duplikátum ellenőrzése…</string>
+    <string name="overlay_duplicate_check_failed">A duplikátum állapota nem érhető el</string>
 </resources>

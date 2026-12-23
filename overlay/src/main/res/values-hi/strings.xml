@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">उच्चारण ऑडियो बंद होते समय वाक्य रिकॉर्डिंग शुरू नहीं हो सकी।</string>
     <string name="audio_editor_blocked_capture_warning">कोई ऑडियो कैप्चर नहीं हुआ — यह ऐप प्लेबैक रिकॉर्डिंग को ब्लॉक कर सकता है।</string>
     <string name="overlay_recording_audio_permission_blocked">ऑडियो रिकॉर्डिंग अनुमति ब्लॉक है। इसे ऐप सेटिंग्स में चालू करें।</string>
+    <string name="overlay_duplicate_checking">डुप्लिकेट जाँचा जा रहा है…</string>
+    <string name="overlay_duplicate_check_failed">डुप्लिकेट स्थिति अनुपलब्ध</string>
 </resources>

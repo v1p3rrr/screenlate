@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Η εγγραφή προτάσεων δεν μπόρεσε να ξεκινήσει ενώ σταματούσε ο ήχος προφοράς.</string>
     <string name="audio_editor_blocked_capture_warning">Δεν καταγράφηκε ήχος — αυτή η εφαρμογή ίσως αποκλείει την εγγραφή αναπαραγωγής.</string>
     <string name="overlay_recording_audio_permission_blocked">Η άδεια εγγραφής ήχου είναι αποκλεισμένη. Ενεργοποιήστε τη στις ρυθμίσεις εφαρμογής.</string>
+    <string name="overlay_duplicate_checking">Έλεγχος διπλοτύπου…</string>
+    <string name="overlay_duplicate_check_failed">Μη διαθέσιμη κατάσταση διπλοτύπου</string>
 </resources>

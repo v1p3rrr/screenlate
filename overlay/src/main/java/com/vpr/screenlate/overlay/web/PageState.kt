@@ -109,6 +109,8 @@ object PageState {
         "openInAnki" to context.getString(R.string.overlay_open_in_anki),
         "openInOtherDeck" to context.getString(R.string.overlay_open_in_other_deck),
         "addNoteOtherDeck" to context.getString(R.string.overlay_add_note_other_deck),
+        "duplicateChecking" to context.getString(R.string.overlay_duplicate_checking),
+        "duplicateCheckFailed" to context.getString(R.string.overlay_duplicate_check_failed),
         "openApp" to context.getString(R.string.overlay_open_app),
         "addAnyway" to context.getString(R.string.overlay_add_anyway),
         "addAnywayWithPicture" to context.getString(R.string.overlay_add_anyway_picture),

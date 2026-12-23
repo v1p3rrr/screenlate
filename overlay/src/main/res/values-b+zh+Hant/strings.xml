@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">發音音訊正在停止，無法開始句子錄音。</string>
     <string name="audio_editor_blocked_capture_warning">未擷取到音訊——此應用程式可能封鎖播放錄音。</string>
     <string name="overlay_recording_audio_permission_blocked">錄音權限已遭封鎖。請在應用程式設定中開啟。</string>
+    <string name="overlay_duplicate_checking">正在檢查重複…</string>
+    <string name="overlay_duplicate_check_failed">無法取得重複狀態</string>
 </resources>

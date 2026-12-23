@@ -308,4 +308,6 @@
     <string name="overlay_recording_failed_playback_stop">Satzaufnahme konnte nicht starten, während die Aussprache beendet wurde.</string>
     <string name="audio_editor_blocked_capture_warning">Kein Audio aufgenommen — diese App blockiert möglicherweise die Wiedergabeaufnahme.</string>
     <string name="overlay_recording_audio_permission_blocked">Berechtigung für Audioaufnahmen ist blockiert. Aktiviere sie in den App-Einstellungen.</string>
+    <string name="overlay_duplicate_checking">Duplikat wird geprüft…</string>
+    <string name="overlay_duplicate_check_failed">Duplikatstatus nicht verfügbar</string>
 </resources>
