@@ -934,8 +934,10 @@ class PopupNotes(
                 opens = ids
                 resultState
             } catch (e: CancellationException) {
-                withContext(NonCancellable) {
-                    withTimeoutOrNull(1000) { showState(scan, index, term, "", null) }
+                if (scan == scanNotes.scan) {
+                    withContext(NonCancellable) {
+                        withTimeoutOrNull(1000) { showState(scan, index, term, "", null) }
+                    }
                 }
                 throw e
             } catch (e: Exception) {
@@ -948,8 +950,8 @@ class PopupNotes(
                 translated?.cancel()
                 clipTask?.cancel()
                 furiganaTask?.cancel()
-                withContext(NonCancellable) {
-                    screenshotTask?.cancelAndJoin()
+                screenshotTask?.let { task ->
+                    withContext(NonCancellable) { task.cancelAndJoin() }
                 }
                 (sentenceAudio as? SentenceAudioAttachment.Attached)?.file?.delete()
                 if (deferredModeEntered) {

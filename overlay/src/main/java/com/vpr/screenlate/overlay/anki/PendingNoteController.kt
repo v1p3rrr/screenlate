@@ -2,7 +2,6 @@ package com.vpr.screenlate.overlay.anki
 
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
@@ -104,7 +103,9 @@ internal class PendingNoteController(
         running.request = request
         running.language = language
         running.requiresContext = request != null
-        val job = scope.launch(start = CoroutineStart.LAZY) {
+        val started = CompletableDeferred<Unit>()
+        val job = scope.launch {
+            started.await()
             Operation(coroutineContext, { running.requiresContext = it }, running.choice, choiceTimeoutMs,
                 { running.writing = true }, { running.succeeded = true }, { running.completedUi = it }).block()
         }
@@ -126,7 +127,7 @@ internal class PendingNoteController(
                 }
             }
         }
-        job.start()
+        started.complete(Unit)
         return true
     }
 
