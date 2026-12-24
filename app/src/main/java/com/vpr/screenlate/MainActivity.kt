@@ -130,19 +130,22 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Asks the system for the display's fastest refresh rate at the current resolution so OEM governors do not cap the
-     * app window to 60 Hz while other apps run at 90/120 Hz.
+     * Asks the system for a smooth display mode at the current resolution (preferring ~90 Hz, falling back to the
+     * fastest available mode) so OEM governors do not cap the app window to 60 Hz while other apps run at 90/120 Hz.
      */
     private fun requestHighRefreshRate() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
         val currentDisplay = display ?: return
         val current = currentDisplay.mode
-        val fastest = currentDisplay.supportedModes
+        val sameResolution = currentDisplay.supportedModes
             .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
-            .maxByOrNull { it.refreshRate }
+        val preferred = sameResolution
+            .filter { it.refreshRate >= PREFERRED_REFRESH_RATE_MIN }
+            .minByOrNull { it.refreshRate }
+            ?: sameResolution.maxByOrNull { it.refreshRate }
             ?: return
         window.attributes = window.attributes.apply {
-            preferredDisplayModeId = fastest.modeId
+            preferredDisplayModeId = preferred.modeId
         }
     }
 
@@ -168,5 +171,6 @@ class MainActivity : ComponentActivity() {
         const val EXTRA_DEBUG_IMAGE = "debug_image"
         const val EXTRA_DEBUG_CAPTION = "debug_caption"
         const val EXTRA_DEBUG_FULLSCREEN = "debug_fullscreen"
+        const val PREFERRED_REFRESH_RATE_MIN = 89.5f
     }
 }

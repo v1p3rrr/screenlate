@@ -42,7 +42,7 @@ These match the earlier `SearchScreen` pattern where per-language flow fan-out c
 
 ### C1. `debuggable = true` dev-release APKs omit `baseline.prof` and disable AOT compilation
 - **Verified evidence:** `testdata/local-research/builds/screenlate-dev-55315d90-arm64-min.apk` (built with `release.debuggable = true`) contains **0** `baseline.prof` / `dexopt` entries. AGP skips `compileReleaseArtProfile` and ART skips AOT compilation for Compose on `debuggable = true` builds.
-- **Context:** The popup WebView renders in the system Chromium/Skia GPU process (native C++), which stays 120 Hz even when the host APK is `debuggable = true`. On device, even the `debuggable = false` build (with `baseline.prof`) was capped at **60 Hz** by the system refresh-rate governor while the launcher ran at 120 Hz and other apps at 90 Hz. `MainActivity.onAttachedToWindow()` now requests the display's fastest `preferredDisplayModeId` at the current physical resolution.
+- **Context:** The popup WebView renders in the system Chromium/Skia GPU process (native C++), which stays 120 Hz even when the host APK is `debuggable = true`. On device, even the `debuggable = false` build (with `baseline.prof`) was capped at **60 Hz** by the system refresh-rate governor while the launcher ran at 120 Hz and other apps at 90 Hz. `MainActivity.onAttachedToWindow()` now requests a `preferredDisplayModeId` preferring ~90 Hz (with fallback to the fastest mode) at the current physical resolution.
 
 ### C2. [High] Eager non-lazy `Column` rendering in `DictionariesScreen`
 - **File:** `app/src/main/java/com/vpr/screenlate/dictionaries/DictionariesScreen.kt:140-150, 265-391`
