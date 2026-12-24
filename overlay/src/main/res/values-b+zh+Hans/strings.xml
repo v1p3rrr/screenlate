@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">录音权限已被阻止。请在应用设置中开启。</string>
     <string name="overlay_duplicate_checking">正在检查重复…</string>
     <string name="overlay_duplicate_check_failed">无法获取重复状态</string>
+    <string name="overlay_anki_no_deck">未选择牌组。</string>
+    <string name="overlay_anki_no_model">未选择笔记类型。</string>
+    <string name="overlay_anki_no_fields">未配置字段模板。</string>
 </resources>

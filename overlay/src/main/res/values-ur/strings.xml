@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
     <string name="overlay_duplicate_checking">نقل کی جانچ ہو رہی ہے…</string>
     <string name="overlay_duplicate_check_failed">نقل کی حیثیت دستیاب نہیں</string>
+    <string name="overlay_anki_no_deck">کوئی ڈیک منتخب نہیں کیا گیا۔</string>
+    <string name="overlay_anki_no_model">کوئی نوٹ قسم منتخب نہیں کی گئی۔</string>
+    <string name="overlay_anki_no_fields">کوئی فیلڈ ٹیمپلیٹ ترتیب نہیں دیا گیا۔</string>
 </resources>

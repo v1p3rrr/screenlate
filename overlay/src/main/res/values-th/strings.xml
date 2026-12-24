@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">สิทธิ์การบันทึกเสียงถูกบล็อก โปรดเปิดในการตั้งค่าแอป</string>
     <string name="overlay_duplicate_checking">กำลังตรวจสอบรายการซ้ำ…</string>
     <string name="overlay_duplicate_check_failed">ไม่สามารถตรวจสอบสถานะรายการซ้ำ</string>
+    <string name="overlay_anki_no_deck">ยังไม่ได้เลือกสำรับ</string>
+    <string name="overlay_anki_no_model">ยังไม่ได้เลือกประเภทโน้ต</string>
+    <string name="overlay_anki_no_fields">ยังไม่ได้ตั้งค่าเทมเพลตฟิลด์</string>
 </resources>

@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Η άδεια εγγραφής ήχου είναι αποκλεισμένη. Ενεργοποιήστε τη στις ρυθμίσεις εφαρμογής.</string>
     <string name="overlay_duplicate_checking">Έλεγχος διπλοτύπου…</string>
     <string name="overlay_duplicate_check_failed">Μη διαθέσιμη κατάσταση διπλοτύπου</string>
+    <string name="overlay_anki_no_deck">Δεν επιλέχθηκε τράπουλα.</string>
+    <string name="overlay_anki_no_model">Δεν επιλέχθηκε τύπος σημείωσης.</string>
+    <string name="overlay_anki_no_fields">Δεν έχουν ρυθμιστεί πρότυπα πεδίων.</string>
 </resources>

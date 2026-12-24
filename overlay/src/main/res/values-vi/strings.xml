@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Quyền ghi âm đã bị chặn. Hãy bật quyền này trong Cài đặt ứng dụng.</string>
     <string name="overlay_duplicate_checking">Đang kiểm tra trùng lặp…</string>
     <string name="overlay_duplicate_check_failed">Không có trạng thái trùng lặp</string>
+    <string name="overlay_anki_no_deck">Chưa chọn bộ thẻ.</string>
+    <string name="overlay_anki_no_model">Chưa chọn loại ghi chú.</string>
+    <string name="overlay_anki_no_fields">Chưa thiết lập mẫu trường.</string>
 </resources>

@@ -1119,6 +1119,20 @@ button.dictionary-name {
     background: var(--chip-bg);
 }
 
+.menu-item + .menu-item {
+    position: relative;
+}
+
+.menu-item + .menu-item::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 14px;
+    right: 14px;
+    height: 1px;
+    background: var(--divider);
+}
+
 .menu-item:disabled {
     color: var(--muted);
 }

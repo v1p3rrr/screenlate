@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Oprávnění k nahrávání zvuku je zablokováno. Povolte ho v nastavení aplikace.</string>
     <string name="overlay_duplicate_checking">Kontrola duplicity…</string>
     <string name="overlay_duplicate_check_failed">Stav duplicity nedostupný</string>
+    <string name="overlay_anki_no_deck">Není vybrán balíček.</string>
+    <string name="overlay_anki_no_model">Není vybrán typ poznámky.</string>
+    <string name="overlay_anki_no_fields">Nejsou nastaveny šablony polí.</string>
 </resources>

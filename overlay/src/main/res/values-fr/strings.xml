@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">L’autorisation d’enregistrement audio est bloquée. Activez-la dans les paramètres de l’appli.</string>
     <string name="overlay_duplicate_checking">Vérification du doublon…</string>
     <string name="overlay_duplicate_check_failed">Statut du doublon indisponible</string>
+    <string name="overlay_anki_no_deck">Aucun paquet sélectionné.</string>
+    <string name="overlay_anki_no_model">Aucun type de note sélectionné.</string>
+    <string name="overlay_anki_no_fields">Aucun modèle de champ configuré.</string>
 </resources>

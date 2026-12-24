@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">A permissão de gravação de áudio está bloqueada. Ative-a nas configurações do app.</string>
     <string name="overlay_duplicate_checking">Verificando duplicata…</string>
     <string name="overlay_duplicate_check_failed">Status de duplicata indisponível</string>
+    <string name="overlay_anki_no_deck">Nenhum baralho selecionado.</string>
+    <string name="overlay_anki_no_model">Nenhum tipo de nota selecionado.</string>
+    <string name="overlay_anki_no_fields">Nenhum modelo de campo configurado.</string>
 </resources>

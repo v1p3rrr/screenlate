@@ -319,4 +319,7 @@
     <string name="overlay_recording_failed_playback_stop">Sentence recording could not start while pronunciation audio was stopping.</string>
     <string name="audio_editor_blocked_capture_warning">No audio captured — this app may block playback recording.</string>
     <string name="overlay_recording_audio_permission_blocked">Audio recording permission is blocked. Enable it in App Settings.</string>
+    <string name="overlay_anki_no_deck">No deck selected.</string>
+    <string name="overlay_anki_no_model">No note type selected.</string>
+    <string name="overlay_anki_no_fields">No field templates configured.</string>
 </resources>

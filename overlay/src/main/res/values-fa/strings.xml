@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">مجوز ضبط صدا مسدود شده است. آن را در تنظیمات برنامه فعال کنید.</string>
     <string name="overlay_duplicate_checking">در حال بررسی تکراری بودن…</string>
     <string name="overlay_duplicate_check_failed">وضعیت تکراری در دسترس نیست</string>
+    <string name="overlay_anki_no_deck">دسته‌ای انتخاب نشده است.</string>
+    <string name="overlay_anki_no_model">نوع یادداشت انتخاب نشده است.</string>
+    <string name="overlay_anki_no_fields">الگوهای فیلد تنظیم نشده‌اند.</string>
 </resources>

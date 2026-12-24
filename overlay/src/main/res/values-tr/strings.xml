@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Ses kaydı izni engellendi. Uygulama ayarlarından etkinleştirin.</string>
     <string name="overlay_duplicate_checking">Yinelenen kontrol ediliyor…</string>
     <string name="overlay_duplicate_check_failed">Yinelenen durumu kullanılamıyor</string>
+    <string name="overlay_anki_no_deck">Deste seçilmedi.</string>
+    <string name="overlay_anki_no_model">Not türü seçilmedi.</string>
+    <string name="overlay_anki_no_fields">Alan şablonu ayarlanmadı.</string>
 </resources>

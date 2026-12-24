@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">錄音權限已遭封鎖。請在應用程式設定中開啟。</string>
     <string name="overlay_duplicate_checking">正在檢查重複…</string>
     <string name="overlay_duplicate_check_failed">無法取得重複狀態</string>
+    <string name="overlay_anki_no_deck">未選擇牌組。</string>
+    <string name="overlay_anki_no_model">未選擇筆記類型。</string>
+    <string name="overlay_anki_no_fields">未設定欄位範本。</string>
 </resources>

@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Uprawnienie do nagrywania dźwięku jest zablokowane. Włącz je w ustawieniach aplikacji.</string>
     <string name="overlay_duplicate_checking">Sprawdzanie duplikatu…</string>
     <string name="overlay_duplicate_check_failed">Status duplikatu niedostępny</string>
+    <string name="overlay_anki_no_deck">Nie wybrano talii.</string>
+    <string name="overlay_anki_no_model">Nie wybrano typu notatki.</string>
+    <string name="overlay_anki_no_fields">Nie skonfigurowano szablonów pól.</string>
 </resources>

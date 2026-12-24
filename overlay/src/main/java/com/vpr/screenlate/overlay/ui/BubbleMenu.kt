@@ -164,7 +164,10 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         if (chips.isNotEmpty()) addView(chipRow(chips))
         val itemList = LinearLayout(themed).apply {
             orientation = LinearLayout.VERTICAL
-            items.forEach { addView(itemView(it)) }
+            items.forEachIndexed { index, item ->
+                if (index > 0) addView(itemDivider())
+                addView(itemView(item))
+            }
         }
         val scroll = ScrollView(themed).apply {
             isVerticalScrollBarEnabled = false
@@ -386,9 +389,20 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         }
     }
 
+    private fun itemDivider() = View(themed).apply {
+        val primary = if (eInk) Color.BLACK else color(android.R.attr.textColorPrimary)
+        setBackgroundColor(if (eInk) primary else ColorUtils.setAlphaComponent(primary, DIVIDER_ALPHA))
+        val height = (DIVIDER_DP * density).roundToInt().coerceAtLeast(1)
+        val inset = (ITEM_PADDING_DP * density).roundToInt()
+        layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height).apply {
+            marginStart = inset
+            marginEnd = inset
+        }
+    }
+
     /**
-     * The system popup menu's background, so the menu looks like one; a plain rounded card if the theme has none, and a
-     * framed white one on e-ink.
+     * A crisp card with minimal corner rounding and a subtle border (or black frame on e-ink) so the menu keeps
+     * consistent corners across OEM themes that round `popupBackground` heavily.
      */
     private fun popupBackground(): Drawable {
         if (eInk) {
@@ -398,11 +412,11 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                 cornerRadius = CORNER_DP * density
             }
         }
-        val styled = themed.obtainStyledAttributes(null, intArrayOf(android.R.attr.popupBackground), android.R.attr.popupMenuStyle, 0)
-        val drawable = styled.getDrawable(0)
-        styled.recycle()
-        return drawable ?: GradientDrawable().apply {
-            setColor(attr(android.R.attr.colorBackgroundFloating).data)
+        val bg = attr(android.R.attr.colorBackgroundFloating).data
+        val stroke = ColorUtils.setAlphaComponent(color(android.R.attr.textColorPrimary), BORDER_ALPHA)
+        return GradientDrawable().apply {
+            setColor(bg)
+            setStroke((BORDER_DP * density).roundToInt().coerceAtLeast(1), stroke)
             cornerRadius = CORNER_DP * density
         }
     }
@@ -423,7 +437,11 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         const val LIST_PADDING_DP = 8f
         const val ITEM_PADDING_DP = 16f
         const val ITEM_VERTICAL_PADDING_DP = 8f
-        const val CORNER_DP = 8f
+        const val CORNER_DP = 6f
+        const val BORDER_DP = 1f
+        const val BORDER_ALPHA = 0x26
+        const val DIVIDER_DP = 1f
+        const val DIVIDER_ALPHA = 0x1F
         const val CHIP_ROW_PADDING_DP = 12f
         const val CHIP_SIZE_DP = 48f
         const val RING_DP = 2f

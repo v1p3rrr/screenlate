@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Berechtigung für Audioaufnahmen ist blockiert. Aktiviere sie in den App-Einstellungen.</string>
     <string name="overlay_duplicate_checking">Duplikat wird geprüft…</string>
     <string name="overlay_duplicate_check_failed">Duplikatstatus nicht verfügbar</string>
+    <string name="overlay_anki_no_deck">Kein Stapel ausgewählt.</string>
+    <string name="overlay_anki_no_model">Kein Notiztyp ausgewählt.</string>
+    <string name="overlay_anki_no_fields">Keine Feldvorlagen eingerichtet.</string>
 </resources>

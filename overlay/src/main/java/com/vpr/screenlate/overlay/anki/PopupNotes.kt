@@ -266,12 +266,21 @@ class PopupNotes(
         val status = ankiStatus()
         val ankiReady = status == AnkiStatus.Ready
         val audioEnabled = audioSettings.current(language()).wordSources().isNotEmpty()
-        val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
+        val ankiSettings = notes.settings(language())
+        val problem = when (status) {
+            is AnkiStatus.Broken -> context.getString(status.problem.message)
+            AnkiStatus.NotConfigured -> when {
+                ankiSettings.deckId == null -> context.getString(R.string.overlay_anki_no_deck)
+                ankiSettings.modelId == null -> context.getString(R.string.overlay_anki_no_model)
+                ankiSettings.fields.values.none { it.isNotBlank() } -> context.getString(R.string.overlay_anki_no_fields)
+                else -> null
+            }
+            else -> null
+        }
         page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the
         // audio regions order the transcriptions.
         val regions = AudioRegion.ordered(audioSettings.current(language()).regions, language().support.audioRegions)
-        val ankiSettings = notes.settings(language())
         val markers = if (ankiReady) notes.usedMarkers(language()) else emptySet()
         val config = buildJsonObject {
             put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)

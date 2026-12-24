@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
     <string name="overlay_duplicate_checking">Se verifică duplicatul…</string>
     <string name="overlay_duplicate_check_failed">Stare duplicat indisponibilă</string>
+    <string name="overlay_anki_no_deck">Niciun pachet selectat.</string>
+    <string name="overlay_anki_no_model">Niciun tip de notă selectat.</string>
+    <string name="overlay_anki_no_fields">Niciun șablon de câmp configurat.</string>
 </resources>

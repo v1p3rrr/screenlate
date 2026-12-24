@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">إذن تسجيل الصوت محظور. فعّله من إعدادات التطبيق.</string>
     <string name="overlay_duplicate_checking">جارٍ فحص التكرار…</string>
     <string name="overlay_duplicate_check_failed">تعذّر التحقق من التكرار</string>
+    <string name="overlay_anki_no_deck">لم تُحدد مجموعة.</string>
+    <string name="overlay_anki_no_model">لم يُحدد نوع ملاحظة.</string>
+    <string name="overlay_anki_no_fields">لم تُضبط قوالب الحقول.</string>
 </resources>

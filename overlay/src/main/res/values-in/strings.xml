@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
     <string name="overlay_duplicate_checking">Memeriksa duplikat…</string>
     <string name="overlay_duplicate_check_failed">Status duplikat tidak tersedia</string>
+    <string name="overlay_anki_no_deck">Tidak ada dek dipilih.</string>
+    <string name="overlay_anki_no_model">Tidak ada jenis catatan dipilih.</string>
+    <string name="overlay_anki_no_fields">Tidak ada templat kolom diatur.</string>
 </resources>

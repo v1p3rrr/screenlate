@@ -311,4 +311,7 @@
     <string name="overlay_recording_failed_playback_stop">Не удалось начать запись предложений, пока останавливается озвучка.</string>
     <string name="audio_editor_blocked_capture_warning">Звук не записан — возможно, это приложение блокирует запись воспроизведения.</string>
     <string name="overlay_recording_audio_permission_blocked">Разрешение на запись звука заблокировано. Включите его в настройках приложения.</string>
+    <string name="overlay_anki_no_deck">Колода не выбрана.</string>
+    <string name="overlay_anki_no_model">Тип записи не выбран.</string>
+    <string name="overlay_anki_no_fields">Шаблоны полей не настроены.</string>
 </resources>

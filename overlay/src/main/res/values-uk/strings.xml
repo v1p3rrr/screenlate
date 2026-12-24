@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
     <string name="overlay_duplicate_checking">Перевірка дубліката…</string>
     <string name="overlay_duplicate_check_failed">Статус дубліката недоступний</string>
+    <string name="overlay_anki_no_deck">Колоду не вибрано.</string>
+    <string name="overlay_anki_no_model">Тип запису не вибрано.</string>
+    <string name="overlay_anki_no_fields">Шаблони полів не налаштовано.</string>
 </resources>

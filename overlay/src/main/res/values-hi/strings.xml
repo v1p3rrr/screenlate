@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">ऑडियो रिकॉर्डिंग अनुमति ब्लॉक है। इसे ऐप सेटिंग्स में चालू करें।</string>
     <string name="overlay_duplicate_checking">डुप्लिकेट जाँचा जा रहा है…</string>
     <string name="overlay_duplicate_check_failed">डुप्लिकेट स्थिति अनुपलब्ध</string>
+    <string name="overlay_anki_no_deck">कोई डेक चयनित नहीं है।</string>
+    <string name="overlay_anki_no_model">कोई नोट प्रकार चयनित नहीं है।</string>
+    <string name="overlay_anki_no_fields">कोई फ़ील्ड टेम्पलेट सेट नहीं है।</string>
 </resources>

@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">הרשאת הקלטת השמע חסומה. יש להפעיל אותה בהגדרות האפליקציה.</string>
     <string name="overlay_duplicate_checking">בדיקת כפילות…</string>
     <string name="overlay_duplicate_check_failed">מצב כפילות אינו זמין</string>
+    <string name="overlay_anki_no_deck">לא נבחרה חפיסה.</string>
+    <string name="overlay_anki_no_model">לא נבחר סוג הערה.</string>
+    <string name="overlay_anki_no_fields">לא הוגדרו תבניות שדות.</string>
 </resources>

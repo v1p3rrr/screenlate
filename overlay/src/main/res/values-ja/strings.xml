@@ -310,4 +310,7 @@
     <string name="overlay_recording_audio_permission_blocked">録音の権限がブロックされています。アプリ設定で有効にしてください。</string>
     <string name="overlay_duplicate_checking">重複を確認中…</string>
     <string name="overlay_duplicate_check_failed">重複状態を取得できません</string>
+    <string name="overlay_anki_no_deck">デッキが選択されていません。</string>
+    <string name="overlay_anki_no_model">ノートタイプが選択されていません。</string>
+    <string name="overlay_anki_no_fields">フィールドテンプレートが設定されていません。</string>
 </resources>
