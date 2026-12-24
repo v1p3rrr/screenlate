@@ -520,423 +520,13 @@ class PopupNotes(
                 onPreparationRetired()
             }
         }) {
-            var originalImage: NoteImage? = null
-            var currentImage: NoteImage? = null
-            var deferredModeEntered = false
-            var picture: Bitmap? = null
-            var configurationWatch: Job? = null
-            var confirmedAudio: AudioEditorResult.WithAudio? = null
-            var sentenceAudio: SentenceAudioAttachment = SentenceAudioAttachment.None
-            var term: Pair<String, String>? = null
-            var opens: List<Long>? = null
-            var screenshot: File? = null
-            var clip: AudioClip? = null
-            var translated: Deferred<String?>? = null
-            var screenshotTask: BackgroundAttachment<File>? = null
-            val createdScreenshots = java.util.Collections.synchronizedList(mutableListOf<File>())
-            var clipTask: BackgroundAttachment<AudioClip?>? = null
-            var furiganaTask: BackgroundAttachment<SentenceFurigana?>? = null
-            fun replaceCurrentImage(next: NoteImage?) {
-                val old = currentImage
-                if (old != null && old !== originalImage && old !== next) old.close()
-                currentImage = next
-            }
+            val session = NotePrepareSession(audioLease)
             val state = try {
-                val data = json.decodeFromString<NoteDataDto>(noteData)
-                if (data.noteLanguage != null && data.noteLanguage != noteLanguage.code) return@prepare
-                val noteTerm = data.term.expression to data.term.reading
-                term = noteTerm
-                val target = targetAtPress ?: notes.freezeTarget(noteLanguage)
-                val pronunciationConfigChanged = data.pronunciationColors != null &&
-                    data.pronunciationColors != target.pronunciationColorsInAnki
-                val operation = this
-                configurationWatch = launch {
-                    notes.targetChanged(target).first { it }
-                    toast(context.getString(R.string.anki_operation_settings_changed))
-                    operation.cancel()
-                }
-                val used = target.markers
-                val frozen = source.context(false)
-                requireContext()
-                if (scan != scanNotes.scan) return@prepare
-                val attachments = attachments()
-                val effectiveWithAudio = attachments.audio ?: defaultAudio
-                val force = attachments.force
-                val context = if (attachments.screenshot && "screenshot" in used) source.context(true) else frozen
-                originalImage = context.image
-                currentImage = originalImage
-                if (attachments.audio == true && FieldTemplate.SENTENCE_AUDIO in used &&
-                    (context.audioContextId == null || audioEditor == null)
-                ) {
-                    toast(this@PopupNotes.context.getString(R.string.anki_sentence_audio_open_failed))
-                    showState(scan, index, noteTerm, "", null)
-                    return@prepare
-                }
-                val needsSentenceAudio = effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && context.audioContextId != null
-                if (!needsSentenceAudio) {
-                    audioLease?.close()
-                }
-                // Asked now, so it comes while the crop editor is open; the wait counts from when the note is ready.
-                val sentence = context.sentence?.text
-                if (FieldTemplate.SENTENCE_TRANSLATION in used && sentence != null) {
-                    translated = async { translation.translateForAnki(sentence, noteLanguage, translationSession) }
-                }
-                suspend fun readClipboard(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
-                    is ClipboardImageResult.Success -> clipResult.image
-                    ClipboardImageResult.NoImage -> {
-                        Log.d(TAG, "Clipboard has no image to paste")
-                        toast(this@PopupNotes.context.getString(R.string.anki_clipboard_no_image))
-                        null
-                    }
-                    ClipboardImageResult.AccessDenied -> {
-                        Log.w(TAG, "Clipboard image access unavailable")
-                        toast(this@PopupNotes.context.getString(R.string.anki_clipboard_access_denied))
-                        null
-                    }
-                    ClipboardImageResult.Unreadable -> {
-                        toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
-                        null
-                    }
-                }
-                suspend fun pickFromGallery(host: NoteImageHost?): NoteImage? = try {
-                    host?.pickFromGallery()
-                } catch (_: ImagePickerLaunchException) {
-                    toast(this@PopupNotes.context.getString(R.string.anki_image_picker_launch_failed))
-                    null
-                } catch (_: ImagePickerReadException) {
-                    toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
-                    null
-                }
-                fun enterDeferredMode(host: NoteImageHost) {
-                    if (!deferredModeEntered) {
-                        deferredModeEntered = true
-                        host.setDeferredCaptureActive(true)
-                    }
-                }
-                // The editor opens first, while the scan it shows is still on the screen.
-                if (attachments.screenshot && "screenshot" in used && cropEditor != null && (originalImage != null || imageHost != null)) {
-                    var showingBar = currentImage == null
-                    var pendingImageSearch = false
-                    while (true) {
-                        if (showingBar) {
-                            val host = imageHost ?: break
-                            enterDeferredMode(host)
-                            if (pendingImageSearch) {
-                                pendingImageSearch = false
-                                host.openImageSearch(noteTerm.first, noteLanguage)
-                            }
-                            when (host.awaitFloatingBarAction(noteTerm.first, hasOriginal = originalImage != null)) {
-                                FloatingCaptureBar.Action.Capture -> {
-                                    val shot = host.captureDeferredScreen()
-                                    if (shot != null) {
-                                        replaceCurrentImage(shot)
-                                        showingBar = false
-                                    }
-                                }
-                                FloatingCaptureBar.Action.Clipboard -> {
-                                    readClipboard(host)?.let {
-                                        host.dismissFloatingBar()
-                                        replaceCurrentImage(it)
-                                        showingBar = false
-                                    }
-                                }
-                                FloatingCaptureBar.Action.Gallery -> {
-                                    val picked = pickFromGallery(host)
-                                    if (picked != null) {
-                                        replaceCurrentImage(picked)
-                                        showingBar = false
-                                    }
-                                }
-                                FloatingCaptureBar.Action.BackToOriginal -> {
-                                    if (originalImage != null) {
-                                        replaceCurrentImage(originalImage)
-                                        showingBar = false
-                                    }
-                                }
-                                FloatingCaptureBar.Action.WithoutPicture -> {
-                                    picture = null
-                                    break
-                                }
-                                FloatingCaptureBar.Action.Cancel -> {
-                                    showState(scan, index, noteTerm, "", null)
-                                    return@prepare
-                                }
-                            }
-                        } else {
-                            val activeImage = currentImage ?: break
-                            val isOriginal = activeImage === originalImage
-                            val rememberControl = if (isOriginal && activeImage is ScreenNoteImage && cropAreaSettings != null) {
-                                val imageBounds = activeImage.bounds
-                                val cropSettings = cropAreaSettings.current()
-                                // The scan may have closed while reading preferences; do not open an editor afterwards.
-                                if (!deferredModeEntered && scan != scanNotes.scan) return@prepare
-                                CropEditor.RememberControl(
-                                    initial = cropSettings.rememberArea,
-                                    remembered = cropSettings.cropFor(imageBounds),
-                                    updates = cropAreaSettings.settings.map { it.rememberArea }.distinctUntilChanged(),
-                                    onChange = cropAreaSettings::setRememberArea,
-                                    onConfirm = { selection -> cropAreaSettings.saveCrop(selection, imageBounds) },
-                                )
-                            } else {
-                                null
-                            }
-                            val focus = if (isOriginal) context.focus else null
-                            var replacementImage: NoteImage? = null
-                            val cropResult = try {
-                                cropEditor.edit(
-                                    activeImage, focus, rememberControl,
-                                    allowAlternativeSources = imageHost != null,
-                                    pasteImage = imageHost?.let { host ->
-                                        {
-                                            replacementImage = readClipboard(host)
-                                            replacementImage != null
-                                        }
-                                    },
-                                    pickImage = imageHost?.let { host ->
-                                        {
-                                            replacementImage = pickFromGallery(host)
-                                            replacementImage != null
-                                        }
-                                    },
-                                ).also {
-                                    if (it == CropEditor.CropResult.ImageReplaced) {
-                                        replaceCurrentImage(replacementImage)
-                                        replacementImage = null
-                                    }
-                                }
-                            } finally {
-                                replacementImage?.close()
-                            }
-                            when (cropResult) {
-                                is CropEditor.CropResult.Confirmed -> {
-                                    picture = cropResult.bitmap
-                                    break
-                                }
-                                CropEditor.CropResult.Cancelled -> {
-                                    showState(scan, index, noteTerm, "", null)
-                                    return@prepare
-                                }
-                                is CropEditor.CropResult.SwitchToDeferred -> {
-                                    pendingImageSearch = cropResult.openImageSearch
-                                    showingBar = true
-                                }
-                                CropEditor.CropResult.ImageReplaced -> Unit
-                                CropEditor.CropResult.ImageUnavailable -> {
-                                    toast(this@PopupNotes.context.getString(R.string.anki_image_unreadable))
-                                    if (imageHost == null) {
-                                        showState(scan, index, noteTerm, "", null)
-                                        return@prepare
-                                    }
-                                    if (isOriginal) {
-                                        originalImage?.close()
-                                        originalImage = null
-                                        currentImage = null
-                                    } else {
-                                        replaceCurrentImage(originalImage)
-                                    }
-                                    showingBar = currentImage == null
-                                }
-                            }
-                        }
-                    }
-                }
-                if (deferredModeEntered) {
-                    imageHost?.dismissFloatingBar()
-                }
-                if (!needsSentenceAudio) {
-                    attachmentsReady()
-                    if (deferredModeEntered) {
-                        imageHost?.setDeferredCaptureActive(false)
-                        deferredModeEntered = false
-                    }
-                }
-                // The crop is a bitmap of its own.
-                if (currentImage !== originalImage) currentImage?.close()
-                currentImage = null
-                originalImage?.close()
-                originalImage = null
-                val values = data.values.toMutableMap()
-                val alternatePronunciation = data.alternatePronunciation.mapValuesTo(mutableMapOf()) { (marker, alternate) ->
-                    if (pronunciationConfigChanged) values.put(marker, alternate).orEmpty() else alternate
-                }
-                context.sentence?.let { s ->
-                    values["sentence"] = escapeHtml(s.text)
-                    values["cloze-prefix"] = escapeHtml(s.prefix)
-                    values["cloze-body"] = escapeHtml(s.body)
-                    values["cloze-suffix"] = escapeHtml(s.suffix)
-                }
-                values["document-title"] = escapeHtml(context.documentTitle)
-                // ClipboardManager must be obtained on the main thread (Android 7-8 creates a Handler inside it).
-                val clipboardData = if ("clipboard-text" in used) currentClip() else null
-                if ("clipboard-text" in used) {
-                    readClipboardText(clipboardData)?.let { values["clipboard-text"] = escapeHtml(it).replace("\n", "<br>") }
-                }
-                for ((marker, tag) in noteLanguage.support.scriptMarkers) {
-                    if (marker !in used) continue
-                    values[marker] = escapeHtml(lookup.inScript(data.term.expression, data.term.reading, tag, noteLanguage))
-                }
-                screenshotTask = picture?.let { bmp ->
-                    BackgroundAttachment(this, Dispatchers.Default) { saveScreenshot(bmp, createdScreenshots::add) }
-                }
-                clipTask = if ("audio" in used) {
-                    BackgroundAttachment(this) {
-                        chosenClips[noteTerm]?.takeIf { audio.canReuse(it, noteLanguage) }
-                            ?: audio.find(noteTerm.first, noteTerm.second, noteLanguage)
-                    }
-                } else {
-                    null
-                }
-                val furiganaSentence = context.sentence?.text?.takeIf {
-                    "sentence-furigana" in used || "sentence-furigana-plain" in used
-                }
-                furiganaTask = furiganaSentence?.let { s ->
-                    BackgroundAttachment(this) { sentenceFurigana(s, noteLanguage, target.pronunciationColorsInAnki) }
-                }
-                val prepMutex = Mutex()
-                var ankiMediaImported = false
-                var cachedPreparation: NotePreparation? = null
-                suspend fun ensurePreparation(): NotePreparation {
-                    cachedPreparation?.let { return it }
-                    return prepMutex.withLock {
-                        cachedPreparation?.let { return@withLock it }
-                        furiganaTask?.await()?.putInto(values, alternatePronunciation)
-                        if (!ankiMediaImported) {
-                            if (data.media.isNotEmpty()) {
-                                resolveGlossaryMedia(data.media, values, used, noteLanguage)
-                            }
-                            ankiMediaImported = true
-                        }
-                        translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
-                            ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
-                        screenshot = screenshotTask?.await()
-                        clip = clipTask?.await()
-                        val request = NoteRequest(values, screenshot, clip, alternatePronunciation = alternatePronunciation)
-                        notes.preparation(target, request, force).also {
-                            cachedPreparation = it
-                        }
-                    }
-                }
-                var prepared: NotePreparationResult? = null
-                if (effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && context.audioContextId != null && audioEditor != null) {
-                    val firstMarkers = if (!force) notes.overwriteDuplicateCheckMarkers(target) else null
-                    val isDuplicateKeep = if (firstMarkers != null) {
-                        val needsFurigana = "sentence-furigana" in firstMarkers || "sentence-furigana-plain" in firstMarkers
-                        val needsTranslation = FieldTemplate.SENTENCE_TRANSLATION in firstMarkers
-                        val checkAlternate = alternatePronunciation.toMutableMap()
-                        val checkValues = if (needsFurigana || needsTranslation) {
-                            values.toMutableMap().also { copy ->
-                                if (needsFurigana) {
-                                    runCatchingNonCancel { furiganaTask?.await() }.getOrNull()?.putInto(copy, checkAlternate)
-                                }
-                                if (needsTranslation) {
-                                    translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
-                                        ?.let { copy[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
-                                }
-                            }
-                        } else {
-                            values
-                        }
-                        notes.shouldSkipSentenceAudioForDuplicate(target, checkValues, checkAlternate)
-                    } else {
-                        false
-                    }
-                    when (val audioResult = audioEditor.edit(context.audioContextId, noteTerm.first, noteTerm.second,
-                        duplicateKeep = isDuplicateKeep, prepareAudio = { file ->
-                            // Track staging before any copy/return suspension can cancel delivery of the editor result.
-                            sentenceAudio = SentenceAudioAttachment.Attached(file)
-                            val preparation = try {
-                                ensurePreparation()
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                Log.w(TAG, "Preparing note attachments failed", e.redacted())
-                                return@edit false
-                            }
-                            val result = preparation.prepare(SentenceAudioAttachment.Attached(file))
-                            if (result is NotePreparationResult.MediaFailed) false else {
-                                prepared = result
-                                true
-                            }
-                        })) {
-                        is AudioEditorResult.Cancelled -> {
-                            showState(scan, index, noteTerm, "", null)
-                            return@prepare
-                        }
-                        is AudioEditorResult.WithoutAudio -> {
-                            prepared = null
-                            sentenceAudio = SentenceAudioAttachment.Omitted
-                            audioLease?.close()
-                            attachmentsReady()
-                        }
-                        is AudioEditorResult.WithAudio -> {
-                            confirmedAudio = audioResult
-                            sentenceAudio = SentenceAudioAttachment.Attached(audioResult.file)
-                            audioLease?.close()
-                            attachmentsReady()
-                        }
-                    }
-                }
-                // Once a mutation is attempted, keep its actual result rather than cancelling its acknowledgement.
-                audioLease?.close()
-                attachmentsReady()
-                if (deferredModeEntered) {
-                    imageHost?.dismissFloatingBar()
-                    imageHost?.setDeferredCaptureActive(false)
-                    deferredModeEntered = false
-                }
-                val ready = prepared ?: ensurePreparation().prepare(sentenceAudio)
-                val screenshotTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.screenshotTransferFailed == true
-                val pronunciationTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.pronunciationTransferFailed == true
-                val result = when (ready) {
-                    is NotePreparationResult.Ready -> {
-                        val writeKey = buildJsonObject {
-                            put("language", noteLanguage.code)
-                            put("expression", noteTerm.first)
-                            put("reading", noteTerm.second)
-                            put("sentence", data.lookupSentence ?: context.sentence?.text.orEmpty())
-                        }
-                        val written = try {
-                            notes.write(ready.note, deadline = NoteWriteDeadline(NOTE_WRITE_FEEDBACK_MS, ::onLateWriteResult)) {
-                                configurationWatch.cancel()
-                                beginWrite()
-                                page.setNoteWrite(writeKey)
-                                page.cancelNotePreparation(request)
-                            }
-                        } finally {
-                            page.setNoteWrite(null)
-                        }
-                        if (written is AddResult.Updated && ready.note.keepsSentenceAudioFields) {
-                            toast(this@PopupNotes.context.getString(R.string.anki_sentence_fields_preserved))
-                        }
-                        written
-                    }
-                    is NotePreparationResult.Stopped -> ready.result
-                    is NotePreparationResult.MediaFailed -> AddResult.Failed("Failed to transfer note media to Anki")
-                }
-                // The kind of result only: messages and fields may carry the note's text.
-                Log.i(
-                    TAG,
-                    "Note: ${result.javaClass.simpleName}, picture ${screenshot != null && !screenshotTransferFailed}, " +
-                        "audio ${clip != null && !pronunciationTransferFailed}, " +
-                        "sentenceAudio ${sentenceAudio is SentenceAudioAttachment.Attached}, translation ${FieldTemplate.SENTENCE_TRANSLATION in values}, forced $force",
-                )
-                if (result is AddResult.Added || result is AddResult.Updated) {
-                    if (screenshotTransferFailed) {
-                        toast(this@PopupNotes.context.getString(R.string.anki_image_transfer_failed))
-                    }
-                    if (pronunciationTransferFailed) {
-                        toast(this@PopupNotes.context.getString(R.string.anki_pronunciation_transfer_failed))
-                    }
-                    succeeded()
-                    confirmedAudio?.let { audioEditor?.confirm(it) }
-                }
-                val (resultState, ids) = report(scan, noteTerm, result)
-                opens = ids
-                resultState
+                runPrepareNote(session, request, index, noteData, source, scan, noteLanguage, targetAtPress, defaultAudio)
             } catch (e: CancellationException) {
                 if (scan == scanNotes.scan) {
                     withContext(NonCancellable) {
-                        withTimeoutOrNull(1000) { showState(scan, index, term, "", null) }
+                        withTimeoutOrNull(1000) { showState(scan, index, session.term, "", null) }
                     }
                 }
                 throw e
@@ -945,28 +535,479 @@ class PopupNotes(
                 toast(context.getString(R.string.anki_error, e.message ?: e.javaClass.simpleName))
                 "error"
             } finally {
-                configurationWatch?.cancel()
-                // A cancelled note does not wait for its translation or remaining attachment lookups.
-                translated?.cancel()
-                clipTask?.cancel()
-                furiganaTask?.cancel()
-                screenshotTask?.let { task ->
-                    withContext(NonCancellable) { task.cancelAndJoin() }
-                }
-                (sentenceAudio as? SentenceAudioAttachment.Attached)?.file?.delete()
-                if (deferredModeEntered) {
-                    imageHost?.dismissFloatingBar()
-                    imageHost?.setDeferredCaptureActive(false)
-                }
-                if (currentImage !== originalImage) currentImage?.close()
-                originalImage?.close()
-                picture?.recycle()
-                synchronized(createdScreenshots) { createdScreenshots.toList() }.forEach { it.delete() }
-                screenshot?.delete()
+                cleanupPreparedNote(session)
             }
-            val shown = state?.let { showState(scan, index, term, it, opens) } == true
+            val shown = state?.let { showState(scan, index, session.term, it, session.opens) } == true
             if (state == "added" && shown) afterCompletion { if (scan == scanNotes.scan) onNoteAdded() }
         }
+    }
+
+    private class NotePrepareSession(val audioLease: SentenceRecorder.ContextLease?) {
+        var originalImage: NoteImage? = null
+        var currentImage: NoteImage? = null
+        var deferredModeEntered = false
+        var picture: Bitmap? = null
+        var configurationWatch: Job? = null
+        var confirmedAudio: AudioEditorResult.WithAudio? = null
+        var sentenceAudio: SentenceAudioAttachment = SentenceAudioAttachment.None
+        var term: Pair<String, String>? = null
+        var opens: List<Long>? = null
+        var screenshot: File? = null
+        var clip: AudioClip? = null
+        var translated: Deferred<String?>? = null
+        var screenshotTask: BackgroundAttachment<File>? = null
+        val createdScreenshots: MutableList<File> = java.util.Collections.synchronizedList(mutableListOf())
+        var clipTask: BackgroundAttachment<AudioClip?>? = null
+        var furiganaTask: BackgroundAttachment<SentenceFurigana?>? = null
+
+        fun replaceCurrentImage(next: NoteImage?) {
+            val old = currentImage
+            if (old != null && old !== originalImage && old !== next) old.close()
+            currentImage = next
+        }
+
+        fun enterDeferredMode(host: NoteImageHost) {
+            if (!deferredModeEntered) {
+                deferredModeEntered = true
+                host.setDeferredCaptureActive(true)
+            }
+        }
+    }
+
+    private suspend fun cleanupPreparedNote(session: NotePrepareSession) {
+        session.configurationWatch?.cancel()
+        // A cancelled note does not wait for its translation or remaining attachment lookups.
+        session.translated?.cancel()
+        session.clipTask?.cancel()
+        session.furiganaTask?.cancel()
+        session.screenshotTask?.let { task ->
+            withContext(NonCancellable) { task.cancelAndJoin() }
+        }
+        (session.sentenceAudio as? SentenceAudioAttachment.Attached)?.file?.delete()
+        if (session.deferredModeEntered) {
+            imageHost?.dismissFloatingBar()
+            imageHost?.setDeferredCaptureActive(false)
+        }
+        if (session.currentImage !== session.originalImage) session.currentImage?.close()
+        session.originalImage?.close()
+        session.picture?.recycle()
+        synchronized(session.createdScreenshots) { session.createdScreenshots.toList() }.forEach { it.delete() }
+        session.screenshot?.delete()
+    }
+
+    private suspend fun readClipboardImage(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
+        is ClipboardImageResult.Success -> clipResult.image
+        ClipboardImageResult.NoImage -> {
+            Log.d(TAG, "Clipboard has no image to paste")
+            toast(context.getString(R.string.anki_clipboard_no_image))
+            null
+        }
+        ClipboardImageResult.AccessDenied -> {
+            Log.w(TAG, "Clipboard image access unavailable")
+            toast(context.getString(R.string.anki_clipboard_access_denied))
+            null
+        }
+        ClipboardImageResult.Unreadable -> {
+            toast(context.getString(R.string.anki_image_unreadable))
+            null
+        }
+    }
+
+    private suspend fun pickGalleryImage(host: NoteImageHost?): NoteImage? = try {
+        host?.pickFromGallery()
+    } catch (_: ImagePickerLaunchException) {
+        toast(context.getString(R.string.anki_image_picker_launch_failed))
+        null
+    } catch (_: ImagePickerReadException) {
+        toast(context.getString(R.string.anki_image_unreadable))
+        null
+    }
+
+    private suspend fun acquirePicture(
+        session: NotePrepareSession,
+        cropEditor: CropEditor,
+        scan: Int,
+        index: Int,
+        noteTerm: Pair<String, String>,
+        noteLanguage: Language,
+        focus: Box?,
+    ): Boolean {
+        var showingBar = session.currentImage == null
+        var pendingImageSearch = false
+        while (true) {
+            if (showingBar) {
+                val host = imageHost ?: break
+                session.enterDeferredMode(host)
+                if (pendingImageSearch) {
+                    pendingImageSearch = false
+                    host.openImageSearch(noteTerm.first, noteLanguage)
+                }
+                when (host.awaitFloatingBarAction(noteTerm.first, hasOriginal = session.originalImage != null)) {
+                    FloatingCaptureBar.Action.Capture -> {
+                        val shot = host.captureDeferredScreen()
+                        if (shot != null) {
+                            session.replaceCurrentImage(shot)
+                            showingBar = false
+                        }
+                    }
+                    FloatingCaptureBar.Action.Clipboard -> {
+                        readClipboardImage(host)?.let {
+                            host.dismissFloatingBar()
+                            session.replaceCurrentImage(it)
+                            showingBar = false
+                        }
+                    }
+                    FloatingCaptureBar.Action.Gallery -> {
+                        val picked = pickGalleryImage(host)
+                        if (picked != null) {
+                            session.replaceCurrentImage(picked)
+                            showingBar = false
+                        }
+                    }
+                    FloatingCaptureBar.Action.BackToOriginal -> {
+                        if (session.originalImage != null) {
+                            session.replaceCurrentImage(session.originalImage)
+                            showingBar = false
+                        }
+                    }
+                    FloatingCaptureBar.Action.WithoutPicture -> {
+                        session.picture = null
+                        break
+                    }
+                    FloatingCaptureBar.Action.Cancel -> {
+                        showState(scan, index, noteTerm, "", null)
+                        return false
+                    }
+                }
+            } else {
+                val activeImage = session.currentImage ?: break
+                val isOriginal = activeImage === session.originalImage
+                val rememberControl = if (isOriginal && activeImage is ScreenNoteImage && cropAreaSettings != null) {
+                    val imageBounds = activeImage.bounds
+                    val cropSettings = cropAreaSettings.current()
+                    // The scan may have closed while reading preferences; do not open an editor afterwards.
+                    if (!session.deferredModeEntered && scan != scanNotes.scan) return false
+                    CropEditor.RememberControl(
+                        initial = cropSettings.rememberArea,
+                        remembered = cropSettings.cropFor(imageBounds),
+                        updates = cropAreaSettings.settings.map { it.rememberArea }.distinctUntilChanged(),
+                        onChange = cropAreaSettings::setRememberArea,
+                        onConfirm = { selection -> cropAreaSettings.saveCrop(selection, imageBounds) },
+                    )
+                } else {
+                    null
+                }
+                val editorFocus = if (isOriginal) focus else null
+                var replacementImage: NoteImage? = null
+                val cropResult = try {
+                    cropEditor.edit(
+                        activeImage, editorFocus, rememberControl,
+                        allowAlternativeSources = imageHost != null,
+                        pasteImage = imageHost?.let { host ->
+                            {
+                                replacementImage = readClipboardImage(host)
+                                replacementImage != null
+                            }
+                        },
+                        pickImage = imageHost?.let { host ->
+                            {
+                                replacementImage = pickGalleryImage(host)
+                                replacementImage != null
+                            }
+                        },
+                    ).also {
+                        if (it == CropEditor.CropResult.ImageReplaced) {
+                            session.replaceCurrentImage(replacementImage)
+                            replacementImage = null
+                        }
+                    }
+                } finally {
+                    replacementImage?.close()
+                }
+                when (cropResult) {
+                    is CropEditor.CropResult.Confirmed -> {
+                        session.picture = cropResult.bitmap
+                        break
+                    }
+                    CropEditor.CropResult.Cancelled -> {
+                        showState(scan, index, noteTerm, "", null)
+                        return false
+                    }
+                    is CropEditor.CropResult.SwitchToDeferred -> {
+                        pendingImageSearch = cropResult.openImageSearch
+                        showingBar = true
+                    }
+                    CropEditor.CropResult.ImageReplaced -> Unit
+                    CropEditor.CropResult.ImageUnavailable -> {
+                        toast(context.getString(R.string.anki_image_unreadable))
+                        if (imageHost == null) {
+                            showState(scan, index, noteTerm, "", null)
+                            return false
+                        }
+                        if (isOriginal) {
+                            session.originalImage?.close()
+                            session.originalImage = null
+                            session.currentImage = null
+                        } else {
+                            session.replaceCurrentImage(session.originalImage)
+                        }
+                        showingBar = session.currentImage == null
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    private suspend fun PendingNoteController.Operation.runPrepareNote(
+        session: NotePrepareSession,
+        request: String,
+        index: Int,
+        noteData: String,
+        source: NoteSource,
+        scan: Int,
+        noteLanguage: Language,
+        targetAtPress: com.vpr.screenlate.core.anki.NoteTarget?,
+        defaultAudio: Boolean,
+    ): String? {
+        val data = json.decodeFromString<NoteDataDto>(noteData)
+        if (data.noteLanguage != null && data.noteLanguage != noteLanguage.code) return null
+        val noteTerm = data.term.expression to data.term.reading
+        session.term = noteTerm
+        val target = targetAtPress ?: notes.freezeTarget(noteLanguage)
+        val pronunciationConfigChanged = data.pronunciationColors != null &&
+            data.pronunciationColors != target.pronunciationColorsInAnki
+        val operation = this
+        session.configurationWatch = launch {
+            notes.targetChanged(target).first { it }
+            toast(context.getString(R.string.anki_operation_settings_changed))
+            operation.cancel()
+        }
+        val used = target.markers
+        val frozen = source.context(false)
+        requireContext()
+        if (scan != scanNotes.scan) return null
+        val attachments = attachments()
+        val effectiveWithAudio = attachments.audio ?: defaultAudio
+        val force = attachments.force
+        val noteContext = if (attachments.screenshot && "screenshot" in used) source.context(true) else frozen
+        session.originalImage = noteContext.image
+        session.currentImage = session.originalImage
+        if (attachments.audio == true && FieldTemplate.SENTENCE_AUDIO in used &&
+            (noteContext.audioContextId == null || audioEditor == null)
+        ) {
+            toast(context.getString(R.string.anki_sentence_audio_open_failed))
+            showState(scan, index, noteTerm, "", null)
+            return null
+        }
+        val needsSentenceAudio = effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && noteContext.audioContextId != null
+        if (!needsSentenceAudio) {
+            session.audioLease?.close()
+        }
+        // Asked now, so it comes while the crop editor is open; the wait counts from when the note is ready.
+        val sentence = noteContext.sentence?.text
+        if (FieldTemplate.SENTENCE_TRANSLATION in used && sentence != null) {
+            session.translated = async { translation.translateForAnki(sentence, noteLanguage, translationSession) }
+        }
+        // The editor opens first, while the scan it shows is still on the screen.
+        if (attachments.screenshot && "screenshot" in used && cropEditor != null && (session.originalImage != null || imageHost != null)) {
+            if (!acquirePicture(session, cropEditor, scan, index, noteTerm, noteLanguage, noteContext.focus)) {
+                return null
+            }
+        }
+        if (session.deferredModeEntered) {
+            imageHost?.dismissFloatingBar()
+        }
+        if (!needsSentenceAudio) {
+            attachmentsReady()
+            if (session.deferredModeEntered) {
+                imageHost?.setDeferredCaptureActive(false)
+                session.deferredModeEntered = false
+            }
+        }
+        // The crop is a bitmap of its own.
+        if (session.currentImage !== session.originalImage) session.currentImage?.close()
+        session.currentImage = null
+        session.originalImage?.close()
+        session.originalImage = null
+        val values = data.values.toMutableMap()
+        val alternatePronunciation = data.alternatePronunciation.mapValuesTo(mutableMapOf()) { (marker, alternate) ->
+            if (pronunciationConfigChanged) values.put(marker, alternate).orEmpty() else alternate
+        }
+        noteContext.sentence?.let { s ->
+            values["sentence"] = escapeHtml(s.text)
+            values["cloze-prefix"] = escapeHtml(s.prefix)
+            values["cloze-body"] = escapeHtml(s.body)
+            values["cloze-suffix"] = escapeHtml(s.suffix)
+        }
+        values["document-title"] = escapeHtml(noteContext.documentTitle)
+        // ClipboardManager must be obtained on the main thread (Android 7-8 creates a Handler inside it).
+        val clipboardData = if ("clipboard-text" in used) currentClip() else null
+        if ("clipboard-text" in used) {
+            readClipboardText(clipboardData)?.let { values["clipboard-text"] = escapeHtml(it).replace("\n", "<br>") }
+        }
+        for ((marker, tag) in noteLanguage.support.scriptMarkers) {
+            if (marker !in used) continue
+            values[marker] = escapeHtml(lookup.inScript(data.term.expression, data.term.reading, tag, noteLanguage))
+        }
+        session.screenshotTask = session.picture?.let { bmp ->
+            BackgroundAttachment(this, Dispatchers.Default) { saveScreenshot(bmp, session.createdScreenshots::add) }
+        }
+        session.clipTask = if ("audio" in used) {
+            BackgroundAttachment(this) {
+                chosenClips[noteTerm]?.takeIf { audio.canReuse(it, noteLanguage) }
+                    ?: audio.find(noteTerm.first, noteTerm.second, noteLanguage)
+            }
+        } else {
+            null
+        }
+        val furiganaSentence = noteContext.sentence?.text?.takeIf {
+            "sentence-furigana" in used || "sentence-furigana-plain" in used
+        }
+        session.furiganaTask = furiganaSentence?.let { s ->
+            BackgroundAttachment(this) { sentenceFurigana(s, noteLanguage, target.pronunciationColorsInAnki) }
+        }
+        val prepMutex = Mutex()
+        var ankiMediaImported = false
+        var cachedPreparation: NotePreparation? = null
+        suspend fun ensurePreparation(): NotePreparation {
+            cachedPreparation?.let { return it }
+            return prepMutex.withLock {
+                cachedPreparation?.let { return@withLock it }
+                session.furiganaTask?.await()?.putInto(values, alternatePronunciation)
+                if (!ankiMediaImported) {
+                    if (data.media.isNotEmpty()) {
+                        resolveGlossaryMedia(data.media, values, used, noteLanguage)
+                    }
+                    ankiMediaImported = true
+                }
+                session.translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
+                    ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
+                session.screenshot = session.screenshotTask?.await()
+                session.clip = session.clipTask?.await()
+                val noteRequest = NoteRequest(values, session.screenshot, session.clip, alternatePronunciation = alternatePronunciation)
+                notes.preparation(target, noteRequest, force).also {
+                    cachedPreparation = it
+                }
+            }
+        }
+        var prepared: NotePreparationResult? = null
+        if (effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && noteContext.audioContextId != null && audioEditor != null) {
+            val firstMarkers = if (!force) notes.overwriteDuplicateCheckMarkers(target) else null
+            val isDuplicateKeep = if (firstMarkers != null) {
+                val needsFurigana = "sentence-furigana" in firstMarkers || "sentence-furigana-plain" in firstMarkers
+                val needsTranslation = FieldTemplate.SENTENCE_TRANSLATION in firstMarkers
+                val checkAlternate = alternatePronunciation.toMutableMap()
+                val checkValues = if (needsFurigana || needsTranslation) {
+                    values.toMutableMap().also { copy ->
+                        if (needsFurigana) {
+                            runCatchingNonCancel { session.furiganaTask?.await() }.getOrNull()?.putInto(copy, checkAlternate)
+                        }
+                        if (needsTranslation) {
+                            session.translated?.let { withTimeoutOrNull(translation.ankiWaitTimeoutMs()) { it.await() } }
+                                ?.let { copy[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
+                        }
+                    }
+                } else {
+                    values
+                }
+                notes.shouldSkipSentenceAudioForDuplicate(target, checkValues, checkAlternate)
+            } else {
+                false
+            }
+            when (val audioResult = audioEditor.edit(noteContext.audioContextId, noteTerm.first, noteTerm.second,
+                duplicateKeep = isDuplicateKeep, prepareAudio = { file ->
+                    // Track staging before any copy/return suspension can cancel delivery of the editor result.
+                    session.sentenceAudio = SentenceAudioAttachment.Attached(file)
+                    val preparation = try {
+                        ensurePreparation()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "Preparing note attachments failed", e.redacted())
+                        return@edit false
+                    }
+                    val result = preparation.prepare(SentenceAudioAttachment.Attached(file))
+                    if (result is NotePreparationResult.MediaFailed) false else {
+                        prepared = result
+                        true
+                    }
+                })) {
+                is AudioEditorResult.Cancelled -> {
+                    showState(scan, index, noteTerm, "", null)
+                    return null
+                }
+                is AudioEditorResult.WithoutAudio -> {
+                    prepared = null
+                    session.sentenceAudio = SentenceAudioAttachment.Omitted
+                    session.audioLease?.close()
+                    attachmentsReady()
+                }
+                is AudioEditorResult.WithAudio -> {
+                    session.confirmedAudio = audioResult
+                    session.sentenceAudio = SentenceAudioAttachment.Attached(audioResult.file)
+                    session.audioLease?.close()
+                    attachmentsReady()
+                }
+            }
+        }
+        // Once a mutation is attempted, keep its actual result rather than cancelling its acknowledgement.
+        session.audioLease?.close()
+        attachmentsReady()
+        if (session.deferredModeEntered) {
+            imageHost?.dismissFloatingBar()
+            imageHost?.setDeferredCaptureActive(false)
+            session.deferredModeEntered = false
+        }
+        val ready = prepared ?: ensurePreparation().prepare(session.sentenceAudio)
+        val screenshotTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.screenshotTransferFailed == true
+        val pronunciationTransferFailed = (ready as? NotePreparationResult.Ready)?.note?.pronunciationTransferFailed == true
+        val result = when (ready) {
+            is NotePreparationResult.Ready -> {
+                val writeKey = buildJsonObject {
+                    put("language", noteLanguage.code)
+                    put("expression", noteTerm.first)
+                    put("reading", noteTerm.second)
+                    put("sentence", data.lookupSentence ?: noteContext.sentence?.text.orEmpty())
+                }
+                val written = try {
+                    notes.write(ready.note, deadline = NoteWriteDeadline(NOTE_WRITE_FEEDBACK_MS, ::onLateWriteResult)) {
+                        session.configurationWatch?.cancel()
+                        beginWrite()
+                        page.setNoteWrite(writeKey)
+                        page.cancelNotePreparation(request)
+                    }
+                } finally {
+                    page.setNoteWrite(null)
+                }
+                if (written is AddResult.Updated && ready.note.keepsSentenceAudioFields) {
+                    toast(context.getString(R.string.anki_sentence_fields_preserved))
+                }
+                written
+            }
+            is NotePreparationResult.Stopped -> ready.result
+            is NotePreparationResult.MediaFailed -> AddResult.Failed("Failed to transfer note media to Anki")
+        }
+        // The kind of result only: messages and fields may carry the note's text.
+        Log.i(
+            TAG,
+            "Note: ${result.javaClass.simpleName}, picture ${session.screenshot != null && !screenshotTransferFailed}, " +
+                "audio ${session.clip != null && !pronunciationTransferFailed}, " +
+                "sentenceAudio ${session.sentenceAudio is SentenceAudioAttachment.Attached}, translation ${FieldTemplate.SENTENCE_TRANSLATION in values}, forced $force",
+        )
+        if (result is AddResult.Added || result is AddResult.Updated) {
+            if (screenshotTransferFailed) {
+                toast(context.getString(R.string.anki_image_transfer_failed))
+            }
+            if (pronunciationTransferFailed) {
+                toast(context.getString(R.string.anki_pronunciation_transfer_failed))
+            }
+            succeeded()
+            session.confirmedAudio?.let { audioEditor?.confirm(it) }
+        }
+        val (resultState, ids) = report(scan, noteTerm, result)
+        session.opens = ids
+        return resultState
     }
 
     /**
