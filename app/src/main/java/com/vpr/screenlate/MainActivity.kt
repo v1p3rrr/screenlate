@@ -2,6 +2,7 @@ package com.vpr.screenlate
 
 import android.content.Intent
 import android.content.pm.ApplicationInfo
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -121,6 +122,28 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         handleOpenRequest(intent)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        requestHighRefreshRate()
+    }
+
+    /**
+     * Asks the system for the display's fastest refresh rate at the current resolution so OEM governors do not cap the
+     * app window to 60 Hz while other apps run at 90/120 Hz.
+     */
+    private fun requestHighRefreshRate() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        val currentDisplay = display ?: return
+        val current = currentDisplay.mode
+        val fastest = currentDisplay.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate }
+            ?: return
+        window.attributes = window.attributes.apply {
+            preferredDisplayModeId = fastest.modeId
+        }
     }
 
     private fun handleOpenRequest(intent: Intent) {
