@@ -21,6 +21,9 @@ Users want to tap the source header text in the popup to inspect the surrounding
 | D7 | **Lifetime & caching** | In-memory map **per scan**, keyed by **`(paragraphIndex, originalStart, originalEnd)`** (the original auto-extracted sentence span). | Moving aim to another word *inside the same original sentence* preserves the user's edit and recomputes cloze around the new word. Moving to a different sentence starts fresh. Cleared in `onClosed()`. |
 | D8 | **Cloze degradation** | If only boundaries changed, keep exact word indices. If manual text edit changed/removed the target word (`body`): **never fail** — pass edited text to `{sentence}`, AI, and translation; if `body` occurs once, split around it; if multiple times, pick the match closest to the original offset; if absent, set `prefix = ""`, `body = ""`, `suffix = edited`. | Unit-test 0, 1, and multiple occurrences. |
 | D9 | **Draft OCR refinement** | Disable opening the sentence editor while `state.pending` (cloud OCR refining an on-device draft), matching the existing guard for AI and Translate buttons. | Prevents late Lens OCR from silently clobbering an active edit. |
+| D10 | **Empty `<textarea>` in Phase 2** | Disable the **`Done`** button while the manual text field is empty/blank. | Prevents accidentally saving an empty sentence to Anki/AI; user can tap `↺ Reset` instead. |
+| D11 | **Single-paragraph / `app_text` input** | Show only the available paragraph; boundary buttons are disabled at the edges (or when there is only 1 segment), while **`✎ Edit text`** remains active. | Works gracefully without requiring OCR neighbors. |
+| D12 | **Beyond `±2` OCR paragraphs** | Start with `±2` neighboring paragraphs, and when the user reaches either edge while more paragraphs exist in the same scan, show a compact **"Load more"** action on that side to pull in the next paragraph (`±3`, `±4`, …). | Keeps initial editor compact while still handling rare 4–5 block OCR splits. |
 
 ---
 
@@ -94,7 +97,7 @@ Add short, dry strings to `overlay/src/main/res/values*/strings.xml`:
 5. **Target word edited/deleted in Phase 2** → safe cloze degradation (D8), never throws or blocks Anki/AI/translate.
 6. **Switching to another word inside the same original sentence** → keeps edited sentence via `SentenceKey(paragraphIndex, originalStart, originalEnd)` (D7).
 7. **Switching to a word in a different sentence or closing scan** → resets cleanly; no memory leaks across scans.
-8. **Empty text in `<textarea>`** → disable `Done` or treat empty submit as `Reset` (confirm preference in open questions below).
+8. **Empty text in `<textarea>`** → `Done` button is disabled while text is empty/blank (D10).
 9. **Outside tap while editing** → prevent accidental loss/dismiss while IME keyboard is open (or commit/dismiss cleanly on explicit close).
 10. **IME keyboard + `FLAG_NOT_FOCUSABLE`** → cleared only during Phase 2 and always restored on dismiss/crash/close (`onPopupForceClosed()` / `onClosed()`).
 11. **Draft OCR refinement (ML Kit → Lens)** → edit entry disabled while `state.pending` (D9).
@@ -104,11 +107,9 @@ Add short, dry strings to `overlay/src/main/res/values*/strings.xml`:
 
 ---
 
-## Small Open Questions to Confirm Before Coding
+## Open Questions
 
-1. **Empty `<textarea>` on `Done`**: treat as `Reset` (restore auto-extracted sentence) vs disable `Done` button until non-empty?
-2. **App-text / `TextSelection` lookup (non-OCR)**: when the word came from app text or a single-paragraph input with no neighbor paragraphs, just show the single paragraph (buttons disabled at edges) — confirmed?
-3. **Beyond `±2` paragraphs**: if a user hits the edge of `±2` paragraphs, keep the cap simple for v1 (they can still paste/edit text in Phase 2), or add a "Load more" button?
+All design decisions (D1–D12) are settled; ready for implementation in a dedicated session.
 
 ---
 
