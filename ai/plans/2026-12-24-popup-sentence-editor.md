@@ -24,6 +24,7 @@ Users want to tap the source header text in the popup to inspect the surrounding
 | D10 | **Empty `<textarea>` in Phase 2** | Disable the **`Done`** button while the manual text field is empty/blank. | Prevents accidentally saving an empty sentence to Anki/AI; user can tap `↺ Reset` instead. |
 | D11 | **Single-paragraph / `app_text` input** | Show only the available paragraph; boundary buttons are disabled at the edges (or when there is only 1 segment), while **`✎ Edit text`** remains active. | Works gracefully without requiring OCR neighbors. |
 | D12 | **Beyond `±2` OCR paragraphs** | Start with `±2` neighboring paragraphs, and when the user reaches either edge while more paragraphs exist in the same scan, show a compact **"Load more"** action on that side to pull in the next paragraph (`±3`, `±4`, …). | Keeps initial editor compact while still handling rare 4–5 block OCR splits. |
+| D13 | **Window placement (separate overlay window)** | Open the sentence editor in its **own separate overlay window / modal** (similar to `BubbleMenu` / `CropEditor`), **not** inline inside the popup WebView. | When the popup sits at the bottom of the screen, an inline `<textarea>` would collide with the soft keyboard (IME). A separate window stays anchored above the keyboard in the upper/center area with `ADJUST_RESIZE` and keeps the popup's own `FLAG_NOT_FOCUSABLE` untouched. |
 
 ---
 
@@ -47,15 +48,14 @@ Users want to tap the source header text in the popup to inspect the surrounding
 - When building `NoteContext` (`PopupNotes`), `translation`, AI prompt context, and header copy text, always resolve the effective `Sentence` through this override store.
 - When `PopupNotes.onPrepareNote` fires, freeze the resolved `Sentence` immediately (just like today's `NoteContext`).
 
-### 3. Overlay Window Focus & Back Key (`overlay/popup/PopupController.kt`)
-- **Critical Android gotcha:** The popup window normally uses `FLAG_NOT_FOCUSABLE` so it doesn't steal focus from the app underneath.
-- When the user enters **Phase 2 (`✎ Edit text` / `<textarea>`)**:
-  - Bridge calls `ScreenlateBridge.onSentenceEditorFocus(true)`.
-  - `PopupController` clears `FLAG_NOT_FOCUSABLE` (and enables soft input mode as needed) so the IME keyboard works reliably inside WebView.
-- When exiting Phase 2 / closing the editor / closing the popup:
-  - Bridge calls `ScreenlateBridge.onSentenceEditorFocus(false)`.
-  - `PopupController` restores `FLAG_NOT_FOCUSABLE` immediately.
-- **Back key handling:** Pressing Android Back while the editor is open closes **only the sentence editor** (Phase 2 → Phase 1 or closes the panel), never the whole scan/popup.
+### 3. Separate Overlay Window, Focus & Back Key (`overlay/ui/`)
+- Implement the editor as its **own overlay window** (e.g., `SentenceEditorOverlay.kt`, following `BubbleMenu.kt` / `CropEditor.kt` patterns) rather than toggling `FLAG_NOT_FOCUSABLE` on the popup WebView (D13):
+  - **Phase 1:** window uses `FLAG_NOT_FOCUSABLE` (or standard menu flags) and anchors cleanly over the screen.
+  - **Phase 2 (`✎ Edit text`):** window clears `FLAG_NOT_FOCUSABLE` and positions itself in the upper/center area with `SOFT_INPUT_ADJUST_RESIZE`, so the `<textarea>`, `↺ Reset`, and `Done` stay visible **above** the soft keyboard even when the lookup popup is at the bottom of the screen.
+  - Dismissing/closing the editor cleanly removes its window and restores the popup untouched.
+- **Back key handling:** Android Back closes only the sentence editor window (never the whole scan/popup).
+- **No-op edits:** if `Done` is tapped with unchanged boundaries/text, do not record an override, do not show `✎`, and do not invalidate cached translation or duplicate checks.
+- **Language/theme/scan change:** close the editor window cleanly on `onClosed()`, `onPopupForceClosed()`, or language/theme change.
 
 ### 4. Popup UI (`overlay/src/main/assets/popup/popup.js`, `popup.css`)
 - Make the header `source` element clickable when `!state.pending && hasSentenceData`:
@@ -109,7 +109,7 @@ Add short, dry strings to `overlay/src/main/res/values*/strings.xml`:
 
 ## Open Questions
 
-All design decisions (D1–D12) are settled; ready for implementation in a dedicated session.
+All design decisions (D1–D13) are settled; ready for implementation in a dedicated session.
 
 ---
 
