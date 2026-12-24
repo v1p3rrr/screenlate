@@ -821,6 +821,10 @@ class AudioPreviewPlayerTest {
                 onComplete = { events += "complete" },
             )
             assertTrue(closed.await(3, TimeUnit.SECONDS))
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3)
+            while ("complete" !in events && System.nanoTime() < deadline) {
+                callbacks.poll(100, TimeUnit.MILLISECONDS)?.run()
+            }
             while (true) (callbacks.poll() ?: break).run()
             assertEquals("complete", events.last())
             assertEquals("progress:100", events[events.lastIndex - 1])
