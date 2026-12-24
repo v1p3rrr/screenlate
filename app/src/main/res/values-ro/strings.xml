@@ -1290,4 +1290,8 @@
     <string name="language_setup_offline_mode">Modul offline este activat. Dezactivați-l sau debifați descărcările pentru a continua.</string>
     <string name="language_setup_no_network">Fără conexiune la internet. Conectați-vă la o rețea sau debifați descărcările pentru a continua.</string>
     <string name="sentence_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
+    <string name="audio_pack_help_title">Cum să imporți audio</string>
+    <string name="audio_pack_help_ja">Japoneză (.tar.xz): selectează întreaga arhivă local-yomichan-audio-collection ca un singur fișier, fără dezarhivare. Include Forvo, JapanesePod101, NHK 2016 și Shinmeikai 8. Lasă aproximativ 1/3 spațiu liber în plus față de dimensiunea arhivei; conversia rulează în fundal și durează câteva minute.</string>
+    <string name="audio_pack_help_ja_note">Notă: arhivele .tar.xz sunt acceptate doar pentru japoneză. Pentru alte limbi importă o arhivă .zip sau o bază de date SQLite gata pregătită.</string>
+    <string name="audio_pack_help_general">Alte formate: pe fila limbii corespunzătoare selectează fără dezarhivare o arhivă .zip (de exemplu un ZIP Forvo din torrentul multilingv menționat în instrucțiuni) sau o bază de date SQLite gata pregătită (android.db). Pachete descărcabile direct în aplicație sunt disponibile momentan pentru rusă și franceză; celelalte limbi necesită import manual.</string>
 </resources>

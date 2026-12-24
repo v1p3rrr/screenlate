@@ -1264,4 +1264,8 @@
     <string name="language_setup_offline_mode">Mode luring aktif. Nonaktifkan atau hapus centang unduhan untuk melanjutkan.</string>
     <string name="language_setup_no_network">Tidak ada koneksi internet. Hubungkan ke jaringan atau hapus centang unduhan untuk melanjutkan.</string>
     <string name="sentence_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
+    <string name="audio_pack_help_title">Cara mengimpor audio</string>
+    <string name="audio_pack_help_ja">Bahasa Jepang (.tar.xz): pilih seluruh arsip local-yomichan-audio-collection sebagai satu file tanpa diekstrak. Mencakup Forvo, JapanesePod101, NHK 2016, dan Shinmeikai 8. Sediakan sekitar 1/3 ruang kosong tambahan dari ukuran arsip; konversi berjalan di latar belakang dan memakan waktu beberapa menit.</string>
+    <string name="audio_pack_help_ja_note">Catatan: arsip .tar.xz hanya didukung untuk bahasa Jepang. Untuk bahasa lain, impor arsip .zip atau basis data SQLite siap pakai.</string>
+    <string name="audio_pack_help_general">Format lain: di tab bahasa yang sesuai, pilih file .zip bahasa (misalnya ZIP Forvo dari torrent multibahasa di tautan petunjuk) atau basis data SQLite siap pakai (android.db) tanpa diekstrak. Paket yang dapat diunduh langsung di aplikasi saat ini tersedia untuk bahasa Rusia dan Prancis; bahasa lain perlu diimpor secara manual.</string>
 </resources>

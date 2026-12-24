@@ -1277,4 +1277,8 @@
     <string name="language_setup_offline_mode">ऑफ़लाइन मोड चालू है। जारी रखने के लिए इसे बंद करें या डाउनलोड अनचेक करें।</string>
     <string name="language_setup_no_network">इंटरनेट कनेक्शन नहीं है। जारी रखने के लिए नेटवर्क से जुड़ें या डाउनलोड अनचेक करें।</string>
     <string name="sentence_recording_audio_permission_blocked">ऑडियो रिकॉर्डिंग अनुमति ब्लॉक है। इसे ऐप सेटिंग्स में चालू करें।</string>
+    <string name="audio_pack_help_title">ऑडियो कैसे आयात करें</string>
+    <string name="audio_pack_help_ja">जापानी (.tar.xz): बिना अनपैक किए पूरा local-yomichan-audio-collection आर्काइव फ़ाइल चुनें। इसमें Forvo, JapanesePod101, NHK 2016 और Shinmeikai 8 शामिल हैं। आर्काइव के आकार से लगभग 1/3 अतिरिक्त खाली जगह रखें; रूपांतरण पृष्ठभूमि में चलता है और कुछ मिनट लेता है।</string>
+    <string name="audio_pack_help_ja_note">नोट: .tar.xz आर्काइव केवल जापानी के लिए समर्थित हैं। अन्य भाषाओं के लिए .zip आर्काइव या तैयार SQLite डेटाबेस आयात करें।</string>
+    <string name="audio_pack_help_general">अन्य प्रारूप: संबंधित भाषा के टैब पर बिना अनपैक किए एक .zip आर्काइव (जैसे निर्देशों में दिए गए बहुभाषी टोरेंट से Forvo ZIP) या तैयार SQLite डेटाबेस (android.db) चुनें। फ़िलहाल ऐप के अंदर रूसी और फ़्रेंच के लिए डाउनलोड करने योग्य पैक उपलब्ध हैं; अन्य भाषाओं के लिए मैन्युअल आयात आवश्यक है।</string>
 </resources>

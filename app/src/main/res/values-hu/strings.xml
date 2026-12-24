@@ -1277,4 +1277,8 @@
     <string name="language_setup_offline_mode">Az offline mód be van kapcsolva. A folytatáshoz kapcsolja ki, vagy törölje a letöltések kijelölését.</string>
     <string name="language_setup_no_network">Nincs internetkapcsolat. A folytatáshoz csatlakozzon hálózathoz, vagy törölje a letöltések kijelölését.</string>
     <string name="sentence_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
+    <string name="audio_pack_help_title">Hang importálása</string>
+    <string name="audio_pack_help_ja">Japán (.tar.xz): válaszd ki a teljes local-yomichan-audio-collection archívumot kicsomagolás nélkül. Tartalmazza a Forvo, JapanesePod101, NHK 2016 és Shinmeikai 8 forrásokat. Hagyj kb. 1/3-dal több szabad helyet az archívum méreténél; az átalakítás a háttérben fut és több percig tart.</string>
+    <string name="audio_pack_help_ja_note">Megjegyzés: a .tar.xz archívumok csak japánhoz támogatottak. Más nyelvekhez .zip archívumot vagy kész SQLite adatbázist importálj.</string>
+    <string name="audio_pack_help_general">Más formátumok: a megfelelő nyelv fülén válassz ki kicsomagolás nélkül egy nyelvi .zip archívumot (például az útmutatóban linkelt többnyelvű torrent Forvo ZIP fájlját) vagy egy kész SQLite adatbázist (android.db). Az alkalmazáson belül jelenleg oroszhoz és franciához érhetők el letölthető csomagok; más nyelveknél kézi importálás szükséges.</string>
 </resources>

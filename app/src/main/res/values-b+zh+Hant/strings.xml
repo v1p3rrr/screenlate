@@ -1272,4 +1272,8 @@
     <string name="language_setup_offline_mode">已啟用離線模式。請停用離線模式或取消勾選下載項目後繼續。</string>
     <string name="language_setup_no_network">無網路連線。請連線至網路或取消勾選下載項目後繼續。</string>
     <string name="sentence_recording_audio_permission_blocked">錄音權限已遭封鎖。請在應用程式設定中開啟。</string>
+    <string name="audio_pack_help_title">如何匯入音訊</string>
+    <string name="audio_pack_help_ja">日語（.tar.xz）：直接選擇整個 local-yomichan-audio-collection 壓縮檔，無需解壓。包含 Forvo、JapanesePod101、NHK 2016 與 Shinmeikai 8。請預留約為壓縮檔大小 1/3 的額外空間；轉換在背景進行，需數分鐘。</string>
+    <string name="audio_pack_help_ja_note">說明：.tar.xz 壓縮檔僅支援日語。其他語言請匯入 .zip 壓縮檔或現成的 SQLite 資料庫。</string>
+    <string name="audio_pack_help_general">其他格式：在對應語言分頁直接選擇整個語言 .zip 壓縮檔（例如說明中連結的多語言種子內的 Forvo ZIP）或現成的 SQLite 資料庫（android.db），無需解壓。目前應用程式內提供俄語和法語的可下載音訊包；其他語言需手動匯入。</string>
 </resources>

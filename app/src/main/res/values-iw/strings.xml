@@ -1299,4 +1299,8 @@
     <string name="language_setup_offline_mode">מצב לא מקוון מופעל. השבת אותו או בטל את סימון ההורדות כדי להמשיך.</string>
     <string name="language_setup_no_network">אין חיבור לאינטרנט. התחבר לרשת או בטל את סימון ההורדות כדי להמשיך.</string>
     <string name="sentence_recording_audio_permission_blocked">הרשאת הקלטת השמע חסומה. יש להפעיל אותה בהגדרות האפליקציה.</string>
+    <string name="audio_pack_help_title">איך לייבא שמע</string>
+    <string name="audio_pack_help_ja">יפנית (.tar.xz): בחר את הארכיון local-yomichan-audio-collection כקובץ אחד ללא חילוץ. הוא כולל את Forvo, JapanesePod101, NHK 2016 ו-Shinmeikai 8. השאר בערך 1/3 נפח פנוי נוסף מעבר לגודל הארכיון; ההמרה מתבצעת ברקע ואורכת כמה דקות.</string>
+    <string name="audio_pack_help_ja_note">הערה: ארכיוני .tar.xz נתמכים ליפנית בלבד. לשפות אחרות יש לייבא ארכיון .zip או מסד נתונים SQLite מוכן.</string>
+    <string name="audio_pack_help_general">פורמטים אחרים: בלשונית השפה המתאימה בחר ללא חילוץ ארכיון .zip של השפה (למשל ZIP של Forvo מהטורנט הרב-לשוני המקושר בהוראות) או מסד נתונים SQLite מוכן (android.db). חבילות להורדה ישירה מתוך האפליקציה זמינות כרגע לרוסית ולצרפתית; שפות אחרות דורשות ייבוא ידני.</string>
 </resources>

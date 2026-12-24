@@ -1277,4 +1277,8 @@
     <string name="language_setup_offline_mode">آف لائن موڈ فعال ہے۔ جاری رکھنے کے لیے اسے بند کریں یا ڈاؤن لوڈز کو غیر منتخب کریں۔</string>
     <string name="language_setup_no_network">انٹرنیٹ کنکشن نہیں ہے۔ جاری رکھنے کے لیے نیٹ ورک سے جڑیں یا ڈاؤن لوڈز کو غیر منتخب کریں۔</string>
     <string name="sentence_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
+    <string name="audio_pack_help_title">آڈیو کیسے درآمد کریں</string>
+    <string name="audio_pack_help_ja">جاپانی (.tar.xz): local-yomichan-audio-collection آرکائیو کو کھولے بغیر ایک ہی فائل کے طور پر منتخب کریں۔ اس میں Forvo، JapanesePod101، NHK 2016 اور Shinmeikai 8 شامل ہیں۔ آرکائیو کے سائز کے علاوہ تقریباً 1/3 اضافی خالی جگہ رکھیں؛ تبدیلی پس منظر میں ہوتی ہے اور چند منٹ لیتی ہے۔</string>
+    <string name="audio_pack_help_ja_note">نوٹ: .tar.xz آرکائیوز صرف جاپانی کے لیے معاون ہیں۔ دیگر زبانوں کے لیے .zip آرکائیو یا تیار شدہ SQLite ڈیٹابیس درآمد کریں۔</string>
+    <string name="audio_pack_help_general">دیگر فارمیٹس: متعلقہ زبان کے ٹیب پر کھولے بغیر زبان کا .zip آرکائیو (مثلاً ہدایات میں دیے گئے کثیر لسانی ٹورینٹ کا Forvo ZIP) یا تیار شدہ SQLite ڈیٹابیس (android.db) منتخب کریں۔ ایپ کے اندر ڈاؤن لوڈ کے قابل تیار پیکس فی الحال روسی اور فرانسیسی کے لیے دستیاب ہیں؛ دیگر زبانوں کو دستی طور پر درآمد کرنا ہوگا۔</string>
 </resources>

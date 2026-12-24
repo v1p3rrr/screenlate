@@ -1311,4 +1311,8 @@
     <string name="language_setup_offline_mode">Tryb offline jest włączony. Wyłącz go lub odznacz pobierania, aby kontynuować.</string>
     <string name="language_setup_no_network">Brak połączenia z internetem. Połącz się z siecią lub odznacz pobierania, aby kontynuować.</string>
     <string name="sentence_recording_audio_permission_blocked">Uprawnienie do nagrywania dźwięku jest zablokowane. Włącz je w ustawieniach aplikacji.</string>
+    <string name="audio_pack_help_title">Jak importować audio</string>
+    <string name="audio_pack_help_ja">Japoński (.tar.xz): wybierz całe archiwum local-yomichan-audio-collection jako jeden plik bez rozpakowywania. Zawiera Forvo, JapanesePod101, NHK 2016 i Shinmeikai 8. Zapewnij ok. 1/3 dodatkowego wolnego miejsca ponad rozmiar archiwum; konwersja działa w tle i trwa kilka minut.</string>
+    <string name="audio_pack_help_ja_note">Uwaga: archiwa .tar.xz są obsługiwane tylko dla języka japońskiego. Dla innych języków zaimportuj archiwum .zip lub gotową bazę SQLite.</string>
+    <string name="audio_pack_help_general">Inne formaty: na karcie wybranego języka wybierz bez rozpakowywania archiwum .zip (np. plik Forvo ZIP z wielojęzycznego torrenta wskazanego w instrukcji) lub gotową bazę SQLite (android.db). Gotowe pakiety do pobrania w aplikacji są obecnie dostępne dla rosyjskiego i francuskiego; pozostałe języki wymagają ręcznego importu.</string>
 </resources>

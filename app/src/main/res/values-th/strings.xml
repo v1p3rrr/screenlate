@@ -1264,4 +1264,8 @@
     <string name="language_setup_offline_mode">เปิดโหมดออฟไลน์อยู่ ปิดโหมดนี้หรือยกเลิกการเลือกรายการดาวน์โหลดเพื่อดำเนินการต่อ</string>
     <string name="language_setup_no_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต เชื่อมต่อเครือข่ายหรือยกเลิกการเลือกรายการดาวน์โหลดเพื่อดำเนินการต่อ</string>
     <string name="sentence_recording_audio_permission_blocked">สิทธิ์การบันทึกเสียงถูกบล็อก โปรดเปิดในการตั้งค่าแอป</string>
+    <string name="audio_pack_help_title">วิธีนำเข้าไฟล์เสียง</string>
+    <string name="audio_pack_help_ja">ภาษาญี่ปุ่น (.tar.xz): เลือกไฟล์ local-yomichan-audio-collection ทั้งไฟล์โดยไม่ต้องแตกไฟล์ ภายในมี Forvo, JapanesePod101, NHK 2016 และ Shinmeikai 8 ควรเหลือพื้นที่ว่างเพิ่มประมาณ 1/3 ของขนาดไฟล์ การแปลงจะทำงานในพื้นหลังและใช้เวลาหลายนาที</string>
+    <string name="audio_pack_help_ja_note">หมายเหตุ: ไฟล์ .tar.xz รองรับเฉพาะภาษาญี่ปุ่นเท่านั้น สำหรับภาษาอื่นให้นำเข้าไฟล์ .zip หรือฐานข้อมูล SQLite ที่สร้างเสร็จแล้ว</string>
+    <string name="audio_pack_help_general">รูปแบบอื่น: ในแท็บของภาษาที่ต้องการ ให้เลือกไฟล์ .zip ของภาษานั้น (เช่น Forvo ZIP จากทอร์เรนต์หลายภาษาในลิงก์คู่มือ) หรือฐานข้อมูล SQLite (android.db) โดยไม่ต้องแตกไฟล์ ปัจจุบันสามารถดาวน์โหลดแพ็กในแอปได้โดยตรงสำหรับภาษารัสเซียและฝรั่งเศส ภาษาอื่นต้องนำเข้าด้วยตนเอง</string>
 </resources>

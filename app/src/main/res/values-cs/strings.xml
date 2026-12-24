@@ -1303,4 +1303,8 @@
     <string name="language_setup_offline_mode">Je zapnutý offline režim. Chcete-li pokračovat, vypněte jej nebo zrušte výběr stahování.</string>
     <string name="language_setup_no_network">Není připojení k internetu. Chcete-li pokračovat, připojte se k síti nebo zrušte výběr stahování.</string>
     <string name="sentence_recording_audio_permission_blocked">Oprávnění k nahrávání zvuku je zablokováno. Povolte ho v nastavení aplikace.</string>
+    <string name="audio_pack_help_title">Jak importovat zvuk</string>
+    <string name="audio_pack_help_ja">Japonština (.tar.xz): vyberte celý archiv local-yomichan-audio-collection bez rozbalování. Obsahuje Forvo, JapanesePod101, NHK 2016 a Shinmeikai 8. Počítejte asi s 1/3 místa navíc oproti velikosti archivu; převod běží na pozadí a trvá několik minut.</string>
+    <string name="audio_pack_help_ja_note">Poznámka: archivy .tar.xz jsou podporovány pouze pro japonštinu. Pro ostatní jazyky importujte archiv .zip nebo hotovou databázi SQLite.</string>
+    <string name="audio_pack_help_general">Ostatní formáty: na kartě příslušného jazyka vyberte bez rozbalování jazykový archiv .zip (např. Forvo ZIP z vícejazyčného torrentu uvedeného v návodu) nebo hotovou databázi SQLite (android.db). Přímo v aplikaci jsou nyní ke stažení balíčky pro ruštinu a francouzštinu; ostatní jazyky je třeba importovat ručně.</string>
 </resources>

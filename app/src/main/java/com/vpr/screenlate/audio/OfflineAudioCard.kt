@@ -3,8 +3,13 @@ package com.vpr.screenlate.audio
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -19,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import com.vpr.screenlate.R
@@ -46,6 +52,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
     var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<OfflineAudioCollection?>(null) }
+    var helpOpen by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val pickedLanguage = Language.of(pickerLanguage)
         if (uri != null && pickedLanguage != null) {
@@ -193,10 +200,17 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             picker.launch(arrayOf("*/*"))
         }) { Text(stringResource(R.string.audio_pack_import)) }
         Hint(stringResource(if (language == Language.JAPANESE) R.string.audio_pack_formats_ja else R.string.audio_pack_formats))
-        TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
-            Text(stringResource(R.string.audio_pack_instructions))
+        FlowRow {
+            TextButton(onClick = { helpOpen = true }) {
+                Text(stringResource(R.string.audio_pack_help_title))
+            }
+            TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
+                Text(stringResource(R.string.audio_pack_instructions))
+            }
         }
     }
+
+    if (helpOpen) OfflineAudioHelpDialog(language, onDismiss = { helpOpen = false })
 
     removing?.let { pack ->
         ConfirmDelete(
@@ -209,3 +223,35 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
 }
 
 private const val LOCAL_AUDIO_INSTRUCTIONS = "https://github.com/yomidevs/local-audio-yomichan#steps"
+
+@Composable
+private fun OfflineAudioHelpDialog(language: Language, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    val isJapanese = language == Language.JAPANESE
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.audio_pack_help_title)) },
+        text = {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (isJapanese) {
+                    Text(stringResource(R.string.audio_pack_help_ja))
+                    Text(stringResource(R.string.audio_pack_help_general))
+                } else {
+                    Text(stringResource(R.string.audio_pack_help_general))
+                    Text(stringResource(R.string.audio_pack_help_ja_note))
+                }
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { openUrl(context, LOCAL_AUDIO_INSTRUCTIONS) }) {
+                Text(stringResource(R.string.audio_pack_instructions))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        },
+    )
+}
