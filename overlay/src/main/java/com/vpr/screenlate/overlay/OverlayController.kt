@@ -1047,6 +1047,7 @@ class OverlayController(
             scope.launch(start = CoroutineStart.UNDISPATCHED) { anki.player.stop() }
         }
         setBubbleVisible(!active)
+        updateAimVisuals()
         if (!active) {
             if (lookupDeferredByEditor && state != State.DOCKED && !popupDismissed) {
                 hit = null
@@ -1316,7 +1317,7 @@ class OverlayController(
     }
 
     private fun updateAimVisuals() {
-        if (state == State.DOCKED || textSelection.isShowing) {
+        if (state == State.DOCKED || textSelection.isShowing || popup.isAudioEditorActive) {
             layerView.clearAim()
             bubbleView.showCenterDot = false
             return
