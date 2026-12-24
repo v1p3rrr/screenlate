@@ -1186,7 +1186,7 @@ private fun AiAnswerLanguageDialog(
                             }
                         }
                     }
-                    items(matches, key = { it.language.tag }) { item ->
+                    items(matches, key = { it.language.tag }, contentType = { "language" }) { item ->
                         val isSelected = selected is AiAnswerLanguage.Tag &&
                             selected.bcp47.equals(item.language.tag, ignoreCase = true)
                         Row(

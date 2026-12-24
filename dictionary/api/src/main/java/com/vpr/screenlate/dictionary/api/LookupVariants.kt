@@ -19,6 +19,10 @@ import java.util.concurrent.locks.ReentrantLock
 /** Applies user-defined [TextReplacement] rules safely with regex validation, step-limit, timeout, circuit-breaker and expansion guards. */
 object TextReplacements {
     private data class RuleKey(val pattern: String, val ignoreCase: Boolean)
+    private val compiled = object : LinkedHashMap<TextReplacement, Regex?>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<TextReplacement, Regex?>): Boolean =
+            size > MAX_COMPILED_RULES
+    }
 
     private val regexExecutor = ThreadPoolExecutor(
         0,
@@ -122,11 +126,19 @@ object TextReplacements {
         quarantined.clear()
     }
 
-    private fun compile(rule: TextReplacement): Regex? = runCatching {
-        val pattern = if (rule.regex) rule.pattern else Regex.escape(rule.pattern)
-        val options = if (rule.ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
-        Regex(pattern, options)
-    }.getOrNull()
+    private fun compile(rule: TextReplacement): Regex? {
+        val key = rule.copy(replacement = "")
+        synchronized(compiled) {
+            if (compiled.containsKey(key)) return compiled[key]
+        }
+        val regex = runCatching {
+            val pattern = if (rule.regex) rule.pattern else Regex.escape(rule.pattern)
+            val options = if (rule.ignoreCase) setOf(RegexOption.IGNORE_CASE) else emptySet()
+            Regex(pattern, options)
+        }.getOrNull()
+        synchronized(compiled) { compiled[key] = regex }
+        return regex
+    }
 
     private const val MAX_EXPANSION_FACTOR = 4
     private const val MIN_EXPANSION_LIMIT = 512
@@ -135,6 +147,7 @@ object TextReplacements {
     private const val REGEX_TIMEOUT_MS = 50L
     private const val MAX_REGEX_THREADS = 4
     private const val MAX_QUARANTINED_RULES = 256
+    private const val MAX_COMPILED_RULES = 128
 }
 
 /**
@@ -144,7 +157,10 @@ object TextReplacements {
 internal object LookupVariants {
     fun of(text: String, settings: LookupSettings, support: LanguageSupport): List<MappedText> {
         val original = MappedText.identity(text)
-        val replaced = TextReplacements.applyMapped(original, settings.textReplacements)
+        return of(original, TextReplacements.applyMapped(original, settings.textReplacements), settings, support)
+    }
+
+    fun of(original: MappedText, replaced: MappedText?, settings: LookupSettings, support: LanguageSupport): List<MappedText> {
         val roots = listOfNotNull(original, replaced?.takeIf { it.text != original.text && it.text.isNotEmpty() })
         val script = settings.script?.takeIf { settings.fixedScript }
         val base = roots.flatMap { root ->

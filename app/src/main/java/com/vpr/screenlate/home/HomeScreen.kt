@@ -47,10 +47,8 @@ import com.vpr.screenlate.core.anki.label
 import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
-import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import com.vpr.screenlate.dictionaries.rememberImportNotificationsAsk
 import com.vpr.screenlate.dictionaries.rememberNotificationsPermission
-import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
 import com.vpr.screenlate.dictionary.api.registry.displayTitle
 import com.vpr.screenlate.languages.LanguageFlag
@@ -95,9 +93,6 @@ fun HomeScreen(
     val videoAutoPauseEnabled by viewModel.videoAutoPauseEnabled.collectAsStateWithLifecycle()
     val keepAliveEnabled by viewModel.keepAliveEnabled.collectAsStateWithLifecycle()
     val resetGaveUpUntold by viewModel.resetGaveUpUntold.collectAsStateWithLifecycle()
-    val languages by viewModel.languages.collectAsStateWithLifecycle()
-    val installation by viewModel.installation.collectAsStateWithLifecycle()
-    val catalogEntries by viewModel.catalogEntries.collectAsStateWithLifecycle()
     val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
     var notificationAccessGranted by remember(context) { mutableStateOf(NotificationAccess.isGranted(context)) }
     val notificationsPermission = rememberNotificationsPermission(
@@ -116,10 +111,14 @@ fun HomeScreen(
         viewModel.refresh()
         onPauseOrDispose { }
     }
-    val displayedProblems = buildList {
-        addAll(problems)
-        if (videoAutoPauseEnabled && !notificationAccessGranted) add(HomeProblem.VideoAutoPausePermission)
-        if (keepAliveEnabled && !notificationsPermission.allowed) add(HomeProblem.KeepAliveNotifications)
+    val needsVideoPermission = videoAutoPauseEnabled && !notificationAccessGranted
+    val needsKeepAlivePermission = keepAliveEnabled && !notificationsPermission.allowed
+    val displayedProblems = remember(problems, needsVideoPermission, needsKeepAlivePermission) {
+        buildList {
+            addAll(problems)
+            if (needsVideoPermission) add(HomeProblem.VideoAutoPausePermission)
+            if (needsKeepAlivePermission) add(HomeProblem.KeepAliveNotifications)
+        }
     }
 
     Scaffold(
@@ -166,10 +165,7 @@ fun HomeScreen(
             }
 
             LanguagesCard(
-                languages = languages,
-                onSelect = viewModel::setActive,
-                installation = installation,
-                catalogEntries = catalogEntries,
+                viewModel = viewModel,
                 onOpenInstallation = onOpenDictionaries,
                 onOpenLanguages = onOpenLanguages,
                 onOpenOcrModels = onOpenOcrModels,
@@ -214,15 +210,15 @@ fun HomeScreen(
  */
 @Composable
 private fun LanguagesCard(
-    languages: LanguageProfilesState,
-    onSelect: (Language) -> Unit,
-    installation: InstallationStatus?,
-    catalogEntries: List<CatalogEntry>,
+    viewModel: HomeViewModel,
     onOpenInstallation: () -> Unit,
     onOpenLanguages: () -> Unit,
     onOpenOcrModels: (Language) -> Unit,
 ) {
     val context = LocalContext.current
+    val languages by viewModel.languages.collectAsStateWithLifecycle()
+    val installation by viewModel.installation.collectAsStateWithLifecycle()
+    val catalogEntries by viewModel.catalogEntries.collectAsStateWithLifecycle()
     SectionCard(title = stringResource(R.string.home_languages_title)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val quick = languages.quick
@@ -231,7 +227,7 @@ private fun LanguagesCard(
                     language,
                     languages.flagCountry(language),
                     selected = quick.size > 1 && language == languages.active,
-                    onClick = { onSelect(language) }.takeIf { quick.size > 1 },
+                    onClick = { viewModel.setActive(language) }.takeIf { quick.size > 1 },
                 )
             }
             Text(

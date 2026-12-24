@@ -108,6 +108,18 @@ class LookupPageTest {
         term = TermEntry(expression, reading, glossaries = listOf(Glossary("Test [1]", "[\"$meaning\"]"))),
     )
 
+    @Test
+    fun noteQueriesReturnJsonArraysAndObjects() = onMain {
+        page.render(PageState.build(
+            context, theme = PageTheme.DARK, text = "猫", matched = 1,
+            results = listOf(result("猫", "ねこ", "cat")), message = null, language = Language.JAPANESE,
+        ))
+        awaitValue("Popup.terms()", """[["猫","ねこ"]]""")
+        assertThat(evaluate("""Popup.allNoteData(["expression"], true)""")).startsWith("[{")
+        assertThat(evaluate("""Object.assign(NoteData.sentenceFurigana([], "ja", false), { alternate: null })"""))
+            .startsWith("{")
+    }
+
     @SdkSuppress(minSdkVersion = 26)
     @Test
     fun failedRendererRecoveryReportsUnavailableAndCanBeRetried() = onMain {
@@ -154,7 +166,12 @@ class LookupPageTest {
         evaluate("typeof AudioEditor")
         page.openAudioEditor("""{"operation":"fixture-a","sourceRevision":0,"totalFrames":480000,"selection":[48000,240000]}""")
         awaitValue("AudioEditor.state.isOpen", "true")
-        evaluate("document.getElementById('sl-action-cut').click(); document.getElementById('sl-action-add').click(); true")
+        evaluate("""
+            document.getElementById('sl-action-cut').click();
+            document.getElementById('sl-action-accept-silence').click();
+            document.getElementById('sl-action-add').click();
+            true
+        """.trimIndent())
         withTimeout(TIMEOUT_MS) { while (commands.none { it.contains("\"action\":\"save\"") }) delay(POLL_MS) }
         assertThat(commands.last()).contains("\"operation\":\"fixture-a\"")
         assertThat(commands.last()).doesNotContain("\"exclusions\":[]")

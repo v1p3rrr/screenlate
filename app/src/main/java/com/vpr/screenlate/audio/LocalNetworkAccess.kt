@@ -30,7 +30,6 @@ import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
-import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.network.LocalNetwork
 import com.vpr.screenlate.core.common.network.LocalNetwork.LOCAL_NETWORK_SDK
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -53,11 +52,7 @@ class LocalNetworkViewModel @Inject constructor(
     aiSettings: AiSettingsRepository,
 ) : ViewModel() {
     /** URL templates of every language's audio sources and AI profiles on the local network. */
-    private val audioLocalSources = combine(Language.entries.map { repository.settings(it) }) { all ->
-        all.flatMap { settings -> settings.sources.filter { it.type.hasUrl && LocalNetwork.isLocalUrl(it.url) }.map { it.url } }
-    }
-
-    val localSources: StateFlow<List<String>?> = combine(audioLocalSources, aiSettings.settings) { audioUrls, ai ->
+    val localSources: StateFlow<List<String>?> = combine(repository.localAudioUrls(), aiSettings.settings) { audioUrls, ai ->
         val aiUrls = ai.profiles.map { it.baseUrl }.filter { LocalNetwork.isLocalUrl(it) }
         (audioUrls + aiUrls).distinct()
     }

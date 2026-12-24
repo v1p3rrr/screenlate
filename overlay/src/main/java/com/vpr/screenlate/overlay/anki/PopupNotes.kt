@@ -411,7 +411,7 @@ class PopupNotes(
         }
         val markers = notes.duplicateCheckMarkers(language())
         val entries = evaluateJson<List<DuplicateDataDto>>(
-            "JSON.stringify(Popup.allNoteData(${Json.encodeToString(markers.toList())}, true))",
+            "Popup.allNoteData(${Json.encodeToString(markers.toList())}, true)",
         ).orEmpty()
         val needsFurigana = "sentence-furigana" in markers || "sentence-furigana-plain" in markers
         val sentence = if (needsFurigana) {
@@ -460,13 +460,13 @@ class PopupNotes(
     }
 
     private suspend fun currentTerms(): List<Pair<String, String>>? =
-        evaluateJson<List<List<String>>>("JSON.stringify(Popup.terms())")
+        evaluateJson<List<List<String>>>("Popup.terms()")
             ?.map { it.getOrElse(0) { "" } to it.getOrElse(1) { "" } }
 
-    /** evaluateJavascript returns a string result JSON-encoded once more. */
+    /** WebView encodes the returned JavaScript value as JSON. */
     private suspend inline fun <reified T> evaluateJson(script: String): T? {
         val raw = page.evaluate(script) ?: return null
-        return runCatching { json.decodeFromString<T>(json.decodeFromString<String>(raw)) }.getOrNull()
+        return runCatching { json.decodeFromString<T>(raw) }.getOrNull()
     }
 
     override fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean?) {
@@ -1156,7 +1156,7 @@ class PopupNotes(
         } else {
             "null"
         }
-        return evaluateJson<SentenceFurigana>("JSON.stringify(Object.assign($primary, { alternate: $alternate }))")
+        return evaluateJson<SentenceFurigana>("Object.assign($primary, { alternate: $alternate })")
     }
 
     private fun currentClip(): ClipData? = runCatching {
@@ -1189,12 +1189,14 @@ class PopupNotes(
             if (ref.placeholder !in needed) continue
             val name = stored.getOrPut(ref.dictionary to ref.path) {
                 val bytes = lookup.media(ref.dictionary, ref.path, noteLanguage) ?: return@getOrPut ""
-                val file = File(anki.mediaDirectory(), "${ref.path.hashCode().toUInt()}.${mediaExtension(ref.path)}")
+                val file = withContext(Dispatchers.IO) {
+                    File(anki.mediaDirectory(), "${ref.path.hashCode().toUInt()}.${mediaExtension(ref.path)}")
+                }
                 val markup = try {
                     withContext(Dispatchers.IO) { file.writeBytes(bytes) }
                     anki.addMedia(file, "screenlate_${file.nameWithoutExtension}", AnkiDroid.MediaKind.IMAGE)
                 } finally {
-                    file.delete()
+                    withContext(Dispatchers.IO + NonCancellable) { file.delete() }
                 }
                 markup?.let { IMG_SRC.find(it)?.groupValues?.get(1) }.orEmpty()
             }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -51,10 +52,12 @@ import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @HiltViewModel
 class BubbleSettingsViewModel @Inject constructor(private val repository: OverlaySettingsRepository) : ViewModel() {
@@ -108,8 +111,11 @@ fun BubbleSettingsScreen(
     ) { padding ->
         val settings = stored ?: return@SettingsScaffold
         // Apps uninstalled since they were hidden stay stored but are not counted.
-        val hidden = remember(settings.hiddenPackages) {
-            settings.hiddenPackages.count { context.packageManager.getLaunchIntentForPackage(it) != null }
+        val hidden by produceState<Int?>(null, context, settings.hiddenPackages) {
+            value = withContext(Dispatchers.IO) {
+                val packages = context.packageManager
+                settings.hiddenPackages.count { packages.getLaunchIntentForPackage(it) != null }
+            }
         }
         Column(
             modifier = Modifier
@@ -198,10 +204,10 @@ fun BubbleSettingsScreen(
                     HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
                     NavigationRow(
                         stringResource(R.string.bubble_hidden_apps),
-                        if (hidden == 0) {
-                            stringResource(R.string.bubble_hidden_apps_none)
-                        } else {
-                            pluralStringResource(R.plurals.bubble_hidden_apps_count, hidden, hidden)
+                        when (val count = hidden) {
+                            null -> null
+                            0 -> stringResource(R.string.bubble_hidden_apps_none)
+                            else -> pluralStringResource(R.plurals.bubble_hidden_apps_count, count, count)
                         },
                         onOpenHiddenApps,
                     )

@@ -30,6 +30,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -84,6 +85,15 @@ class DictionaryRepository @Inject constructor(
 
     /** The frequency dictionary chosen for sorting [language]'s results; null means the first enabled one. */
     fun sortDictionaryId(language: Language): Flow<Long?> = preferences.data.map { it[sortKey(language)] }
+
+    /** Explicit sort choices from one preferences snapshot. A missing entry uses the language's default. */
+    fun sortDictionaryIds(): Flow<Map<Language, Long>> = preferences.data.map { prefs ->
+        buildMap {
+            for ((language, key) in sortKeys) {
+                prefs[key]?.let { put(language, it) }
+            }
+        }
+    }.distinctUntilChanged()
 
     suspend fun getAll(): List<DictionaryEntity> = dao.getAll()
 
@@ -643,7 +653,9 @@ data class StatesUpdate(
     val sortDictionaryIds: Map<Language, Long?>,
 )
 
-private fun sortKey(language: Language) = longPreferencesKey(language.preferenceKey("sort_dictionary_id"))
+private val sortKeys = Language.entries.associateWith { longPreferencesKey(it.preferenceKey("sort_dictionary_id")) }
+
+private fun sortKey(language: Language) = sortKeys.getValue(language)
 private val TEXTS_DECODED = booleanPreferencesKey("index_texts_decoded")
 private const val TAG = "DictionaryRepository"
 

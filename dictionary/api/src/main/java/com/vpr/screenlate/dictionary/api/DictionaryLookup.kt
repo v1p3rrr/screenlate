@@ -73,9 +73,12 @@ class DictionaryLookup @Inject constructor(
         val settings = lookupSettings.current(language)
         val support = language.support
         val aimedSlice = text.substring(aimedAt)
+        val aimedOriginal by lazy(LazyThreadSafetyMode.NONE) { MappedText.identity(aimedSlice) }
+        val aimedReplacement by lazy(LazyThreadSafetyMode.NONE) {
+            TextReplacements.applyMapped(aimedOriginal, settings.textReplacements)
+        }
         val hasStart = support.lookupStart(aimedSlice, latinAsNative = settings.romaji) != null ||
-            TextReplacements.applyMapped(MappedText.identity(aimedSlice), settings.textReplacements)
-                ?.let { support.lookupStart(it.text, latinAsNative = settings.romaji) != null } == true
+            aimedReplacement?.let { support.lookupStart(it.text, latinAsNative = settings.romaji) != null } == true
         if (!hasStart) return emptyList()
         return repository.withLookup(language) { prepared ->
             val limit = settings.maxResults.takeIf { it > 0 } ?: Int.MAX_VALUE
@@ -103,8 +106,13 @@ class DictionaryLookup @Inject constructor(
                 .map { it.withSortFrequencyFirst(options.frequencyDictionary) }
                 .withTranscriptions(support)
 
-            suspend fun from(source: String): List<LookupResult> {
-                val variants = LookupVariants.of(source, settings, support)
+            suspend fun from(offset: Int): List<LookupResult> {
+                val source = if (offset == aimedAt) aimedSlice else text.substring(offset)
+                val variants = if (offset == aimedAt) {
+                    LookupVariants.of(aimedOriginal, aimedReplacement, settings, support)
+                } else {
+                    LookupVariants.of(source, settings, support)
+                }
                 val start = support.lookupStart(source, latinAsNative = settings.romaji)
                     ?: variants.firstNotNullOfOrNull { variant ->
                         support.lookupStart(variant.text, latinAsNative = settings.romaji)?.let { found ->
@@ -137,21 +145,21 @@ class DictionaryLookup @Inject constructor(
             }
 
             val fromWord = if (aimedAt == 0) {
-                from(text)
+                from(0)
             } else {
-                fromEarlierStarts(text, aimedAt, support.wordStarts(text, aimedAt)) { from(text.substring(it)) }.take(limit)
+                fromEarlierStarts(text, aimedAt, support.wordStarts(text, aimedAt), ::from).take(limit)
             }
             val inner = support.innerStarts(text, aimedAt, aimedCharAt)
             val reaching = if (inner.isEmpty()) {
                 fromWord
             } else {
-                reachingAimedCharacter(fromWord, aimedCharAt, inner) { from(text.substring(it)) }.take(limit)
+                reachingAimedCharacter(fromWord, aimedCharAt, inner, ::from).take(limit)
             }
             val parts = support.partStarts(text, aimedAt, aimedCharAt)
             val results = if (parts.isEmpty()) {
                 reaching
             } else {
-                withHyphenatedParts(text, reaching, aimedCharAt, parts) { from(text.substring(it)) }.take(limit)
+                withHyphenatedParts(text, reaching, aimedCharAt, parts, ::from).take(limit)
             }
             val all = if (!extraEntries || !settings.singleKanji) {
                 results

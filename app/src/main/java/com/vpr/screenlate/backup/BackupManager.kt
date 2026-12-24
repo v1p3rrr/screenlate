@@ -271,7 +271,8 @@ class BackupManager internal constructor(
                 }
                 val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
                 val installed = dictionaries.getAll().filter { it.sourceLanguage == null || it.sourceLanguage in resourceCodes }
-                val sortIds = chosen.associateWith { dictionaries.sortDictionaryId(it).first() }
+                val sortChoices = dictionaries.sortDictionaryIds().first()
+                val sortIds = chosen.associateWith { sortChoices[it] }
                 fun title(id: Long?) = FrequencySort.titleForId(id) ?: installed.firstOrNull { it.id == id }?.title
                 val withFiles = if (BackupSection.DICTIONARY_FILES in sections) {
                     installed.filter { it.title in dictionaryTitles && storage.hasFiles(it) }.map { it.id }.toSet()

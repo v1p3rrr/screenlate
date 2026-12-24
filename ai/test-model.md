@@ -917,6 +917,12 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 
 ## Run log
 
+### 2026-12-24, performance audit fixes
+
+- API 30 emulator: Dictionaries rendered queued work and installed entries, scrolled into the catalog as imports finished, and closed and reopened the English section. Hidden Apps moved the selected app to the first row, filtered by label, and updated the count on return. The bubble moved along its dock, pulled out, and returned to the edge.
+- API 30 instrumentation: 28 overlay cases reported success, including raw JSON result values from WebView and the crop suite. Two Tesseract preprocessing cases passed, covering the light-image threshold and the dark-image output pixels.
+- JVM tests, convention plugin tests, 332 page tests, debug lint, and release vital lint passed. The DEX size check passed on the debug APK. Device frame timing and cold start comparisons are open.
+
 ### 2026-12-22, camera history navigation and copy follow-up
 
 - Confirmed the live-camera reopen regression in `CameraViewModelTest` against the previous behavior. Verified camera and history state handling with the JVM suite after the fix.

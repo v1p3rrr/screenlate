@@ -329,11 +329,15 @@ class AnkiNotes @Inject constructor(
     }
 
     /** Picks the existing note that [DuplicateBehavior.OVERWRITE] would update, or null if a new note would be added. */
-    private suspend fun resolveUpdateTarget(settings: AnkiSettings, existing: List<ExistingNote>): ExistingNote? {
+    private suspend fun resolveUpdateTarget(
+        settings: AnkiSettings,
+        existing: List<ExistingNote>,
+        decks: List<AnkiDeck>? = null,
+    ): ExistingNote? {
         val modelId = settings.modelId ?: return null
         val deckId = settings.deckId ?: return null
         val matchingModelNotes = existing.filter { it.modelId == modelId }
-        val targetDecks = targetDeckIds(settings, deckId)
+        val targetDecks = targetDeckIds(settings, deckId, decks)
         val inDeckNote = matchingModelNotes.filter { note -> note.deckIds.any { it in targetDecks } }
             .maxByOrNull { it.id }
         return when {
@@ -447,7 +451,7 @@ class AnkiNotes @Inject constructor(
             val fields = names.map { name -> FieldTemplate.render(settings.fields[name].orEmpty(), values) }
             val tags = settings.tags.split(' ', ',').filter { it.isNotBlank() }.toSet()
             val targetNote = if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
-                resolveUpdateTarget(settings, existing)
+                resolveUpdateTarget(settings, existing, decks)
             } else {
                 null
             }
@@ -574,9 +578,9 @@ class AnkiNotes @Inject constructor(
         return true
     }
 
-    private suspend fun targetDeckIds(settings: AnkiSettings, deckId: Long): Set<Long> {
+    private suspend fun targetDeckIds(settings: AnkiSettings, deckId: Long, knownDecks: List<AnkiDeck>?): Set<Long> {
         if (settings.duplicateScope != DuplicateScope.DECK_ROOT) return setOf(deckId)
-        val decks = anki.decks()
+        val decks = knownDecks ?: anki.decks()
         val deckName = decks.firstOrNull { it.id == deckId }?.name ?: return setOf(deckId)
         val root = deckName.substringBefore(DECK_SEPARATOR)
         return decks.filter { it.name == root || it.name.startsWith(root + DECK_SEPARATOR) }.mapTo(mutableSetOf()) { it.id }

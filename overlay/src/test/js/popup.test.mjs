@@ -875,6 +875,30 @@ test('heavier text leaves fields, graphs and bold text as they are', async () =>
     assert.equal(extra.querySelector('textarea').value, '猫');
 });
 
+test('heavier text reads a shared parent weight once per mutation pass', async () => {
+    Popup.setAppearance(heavier());
+    Popup.render(state());
+    await settle();
+    const parent = page.document.createElement('span');
+    parent.style.fontWeight = '700';
+    parent.append('猫', '犬');
+    const computed = page.window.getComputedStyle;
+    let reads = 0;
+    page.window.getComputedStyle = node => {
+        if (node === parent) reads++;
+        return computed.call(page.window, node);
+    };
+    try {
+        content.append(parent);
+        await settle();
+        assert.deepEqual(runs(parent), ['猫', '犬']);
+        assert.equal(parent.querySelectorAll('.heavier').length, 0);
+        assert.equal(reads, 1);
+    } finally {
+        page.window.getComputedStyle = computed;
+    }
+});
+
 test('heavier text is looked at again when the custom css changes', async () => {
     Popup.setAppearance(heavier());
     Popup.render(state({ results: [result('猫', 'ねこ', 'cat 猫舌 dog')] }));

@@ -200,7 +200,7 @@ fun SettingsScreen(
                         .padding(padding)
                         .padding(vertical = 8.dp),
                 ) {
-                    items(searchResults) { item ->
+                    items(searchResults, key = { "${it.page}:${it.titleRes}" }, contentType = { "setting" }) { item ->
                         SearchResultEntry(item) {
                             searchActive = false
                             searchQuery = ""

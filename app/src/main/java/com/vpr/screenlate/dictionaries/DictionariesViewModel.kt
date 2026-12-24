@@ -45,7 +45,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -279,7 +278,7 @@ class DictionariesViewModel @Inject constructor(
         repository.dictionaries,
         combine(imports.tasks, imports.online, appSettings.offlineMode, appSettings.downloadSource, ::ImportEnvironment),
         catalog.entries(),
-        combine(sortDictionaryIds(), profiles.state, shownLanguage.language, ::Triple),
+        combine(repository.sortDictionaryIds(), profiles.state, shownLanguage.language, ::Triple),
         // Reading the styles loads the engine and checking files takes a moment; the list does not wait for them.
         combine(
             repository.dictionaries,
@@ -478,8 +477,6 @@ class DictionariesViewModel @Inject constructor(
         viewModelScope.launch { appSettings.setDownloadSource(source) }
     }
 
-    private fun sortDictionaryIds(): Flow<Map<Language, Long?>> =
-        combine(Language.entries.map { language -> repository.sortDictionaryId(language).map { language to it } }) { it.toMap() }
 
     fun checkUpdates() {
         updateCheck.value = UpdateCheck(null)

@@ -210,3 +210,50 @@ These match the earlier `SearchScreen` pattern where per-language flow fan-out c
 4. **Native `engine-hoshidicts` lookup & `dictionary/render-yomitan` JS/CSS** — memory/time on large dictionaries (e.g., Jitendex, BKRS) and `markScript` / `definition.js` overhead.
 5. **Memory / GC churn in `AudioEditor` waveform rendering** (`audio-editor.js` canvas redraws) and `CropEditor` bitmap copies.
 6. **App-wide `Language.entries` loops in `SettingsReset.kt` and `OcrModelChoices.kt`** (minor unless called frequently, verify call sites).
+
+## Code verification on main at `6329d3f89`
+
+The original line numbers refer to the audit snapshot. The table records the current code paths and the evidence for each disposition. Device frame timing and heap profiling are separate acceptance checks.
+
+| Finding | Disposition | Evidence |
+|---|---|---|
+| G1 | Fixed | `AudioSettingsRepository.localAudioUrls` projects the stored audio values from one preferences snapshot. Unrelated preferences and installed audio packs no longer trigger repeated decoding of shared Japanese settings. The projection preserves saved URL sources for every language, including those using offline-only playback. |
+| G2 | Fixed | `DictionaryRepository.sortDictionaryIds` reads all explicit choices from one snapshot. The dictionaries screen and backup read it together with their existing per-language defaults. |
+| C1 | APK observation reproduced | The referenced ARM64 Dev APK ZIP has zero baseline profile and dexopt entries. The suggested causal link to a 60 Hz cap still needs matched builds and device frame timing. The window-level claim also needs measurement. |
+| C2 | Fixed for the catalog and tasks | `DictionariesScreen` composes task and catalog cards in keyed lazy rows, and uses the lazy list's key-based scroll anchoring. Each installed kind is a single lazy item because `ReorderableColumn` needs the full sibling order, positions and heights during a drag. Task grouping and the frequency count are remembered. |
+| C3 | Fixed | `HiddenAppsScreen` sorts the launcher list when it loads, filters on query changes, and partitions on checkbox changes. Rows keep their package keys and a common content type. |
+| C4 | Fixed | `BubbleSettingsScreen` counts launchable hidden apps on the IO dispatcher. During the initial read, the navigation row has no count. |
+| C5 | Fixed for the named flows | `LanguagesCard` collects the languages, catalog and installation flows locally. The displayed problem list is rebuilt only when its inputs change. |
+| C6 | Fixed | `ScreenlateTheme` remembers its color scheme and accent from the inputs, including the configuration for system colors. |
+| C7 | Fixed | Settings search uses page and title resource as a stable key. The four lists identify their reusable row content. |
+| C8 | Confirmed, follow-up | `LanguagesScreen` composes enabled and disabled language rows eagerly. The grouped disabled-language cards need their grouped presentation and search scrolling checked when flattened. Measure the screen separately. |
+| C9 | Confirmed, low priority | The slider states box floats and the dock-side filter is small. Navigation callback and model stability need compiler evidence to quantify. |
+| O1 | Fixed for distance checks | The difference between current and initial distance to one edge is the signed touch delta. The existing `showBubbleFrame` already skips identical rounded window layouts. Frame coalescing for changing layouts needs touch tracing because aim follows every move. |
+| O2 | Fixed | `refreshPopup` builds result JSON on Default from a snapshot of the main-thread state. Refreshes are cancelled when superseded or when shown results change. |
+| O3 | Fixed | `PopupController.setBounds` compares the rounded primitive fields before an in-place move or draw update. |
+| O4 | Fixed for encoding | `PopupNotes` reads WebView's JSON array and object values directly. The term read still precedes duplicate marker construction and known-note updates. |
+| O5 | Partly stale, remaining repeated reads fixed | `placeDictionaryNames` already batches DOM reads before writes and has a test for this. Display values still depend on dictionary CSS. `markScript` now reads the computed weight of each shared parent once per pass. |
+| O6 | Confirmed, follow-up | `BubbleView.drawGlyph` measures while the spinner animates. The available size depends on the visible dock segment as well as glyph and diameter. A trace should establish its cost before adding invalidation state. |
+| O7 | Confirmed, low impact | `CropView.pick` allocates on touch down only, for four handles. Gesture moves update the frame without calling it. |
+| O8 | Confirmed, follow-up | `TextSelectionOverlay` rebuilds and reports exclusion rectangles as handles move. Geometry-based throttling needs a device gesture check. The handle luminance calculation is small. |
+| O9 | Fixed | `loadDictionaryStyles` encodes styles and tag descriptions on Default. The lookup already caches both lists by dictionary generation. |
+| O10 | Fixed | `resolveGlossaryMedia` resolves the staging directory and deletes the temporary file on IO, including cleanup during cancellation. |
+| O11 | Fixed | The audio editor sends changed status snapshots. Polling still tracks countdowns, newly retained frames, and recording state. |
+| O12 | Confirmed, low priority | Full draws repeat some UI updates. The string keys are used for semantic view comparison, and the waveform receiver already stops with its owning coroutine. |
+| K1 | Partly fixed, provider follow-up | Preparation reuses the deck list it just validated when selecting an overwrite target. A matching note can have cards in several decks, and the inspected provider path resolves those cards by note ID. Keep fresh field ordering and deck validation across the two-phase write. A compatible bulk provider contract still needs verification. |
+| K2 | Fixed | Text replacements reuse compiled patterns in a bounded cache and share the mapped aimed slice between the initial gate and variant lookup. The timeout and quarantine rules remain in force. |
+| K3 | Fixed | Tesseract reads rows for the same luminance sample grid and inverts into one output bitmap with the row buffer. This replaces the full-screen integer array and keeps the original per-pixel transform. |
+| K4 | Confirmed allocations, unmeasured | Paddle allocates per crop and model input, ML Kit caps its allocation to detected word bounds, and the cloud encoder grows its per-request buffer. Profile those paths and native inference together before reusing mutable buffers or preallocating every request. |
+| K5 | Confirmed for playback and retirement | A play run and a native stop can execute concurrently, and the latter must be able to interrupt a blocked sink. The current player bounds new runs by retirement. An executor replacement needs blocked-sink and generation-race measurements. |
+| K6 | Confirmed, diagnostics trade-off | Events and the 60 s samples run on the background handler in debug. The extra samples track background service behavior. Release builds exclude the monitor unless the debug diagnostics build option is selected. |
+| K7 | Serialization required, package resolution fresh | The engine owns one mutable native handle across load, query and release. Anki media resolves the current provider package at URI grant time and performs the lookup on IO. |
+
+`LookupPage.PageClient.shouldInterceptRequest` is the resource path that invokes the search and overlay media callbacks. The synchronous return is part of the WebView resource response.
+
+The additional source scan found subscription groups in `CameraRecognition`, `HomeViewModel` and `LanguagesViewModel` for enabled languages. They provide installed-model and dictionary availability for those screens. `LanguagesViewModel` also decodes script settings for enabled languages. A shared multi-language installation snapshot can reduce that work if profiling shows repeated loads or recomposition. Backup now shares the preference snapshot for sort choices. The remaining `SettingsReset` and `OcrModelChoices` loops are used for key classification and model choice construction.
+
+`ScreenlateApplication` defers maintenance to IO and injects providers for the recording, offline audio, and backup services. Cold-start timing with a non-debuggable APK remains open, along with native lookup profiles for large dictionaries and memory traces for waveform drawing and crop bitmap copies.
+
+The app's debug Compose compiler report marks Dictionaries, Home, Languages, Anki Settings, and AI Settings as restartable and skippable. `CatalogItem` and `CatalogSection` are stable. `LanguagesState`, `LanguageProfilesState`, `InstallationStatus`, and the AI settings passed to `TargetLeadingIcon` are reported as unstable. The report describes skipping eligibility. Runtime recomposition counts still need a trace.
+
+The API 30 check used the debug APK on the x86 emulator with ARMv7 translation. The Dictionaries screen showed queued imports, scrolled into the catalog as tasks finished, and closed and reopened the English section. Hidden Apps moved a checked app to the top, narrowed to the filter, and showed the updated count on return. Window geometry confirmed moving the dock along its edge, pulling the bubble out, and docking it again. The automated device suites covered WebView result encoding, popup and crop behavior, and equivalent pixels from the row-based Tesseract preprocessing.

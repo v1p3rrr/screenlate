@@ -100,14 +100,14 @@ fun SwitchRow(
 
 /** A setting shown with its [summary] that is changed on another page, which [onClick] opens. */
 @Composable
-fun NavigationRow(label: String, summary: String, onClick: () -> Unit) {
+fun NavigationRow(label: String, summary: String?, onClick: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 8.dp),
     ) {
         Column(Modifier.weight(1f)) {
             Text(label)
-            Hint(summary)
+            if (summary != null) Hint(summary)
         }
         Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

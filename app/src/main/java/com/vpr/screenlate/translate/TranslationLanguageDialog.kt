@@ -93,13 +93,13 @@ fun TranslationLanguageDialog(
                         }
                         if (starred.isNotEmpty()) {
                             item(key = "favorites") { Heading(stringResource(R.string.translation_language_favorites)) }
-                            items(starred, key = { "favorite:" + it.language.tag }) { item ->
+                            items(starred, key = { "favorite:" + it.language.tag }, contentType = { "language" }) { item ->
                                 LanguageItemRow(item, selected, favorite = true, onSelect, onFavorite)
                             }
                         }
                         item(key = "all") { Heading(stringResource(R.string.translation_language_all)) }
                     }
-                    items(matches, key = { it.language.tag }) { item ->
+                    items(matches, key = { it.language.tag }, contentType = { "language" }) { item ->
                         LanguageItemRow(item, selected, favorite = item.language.tag in favorites, onSelect, onFavorite)
                     }
                     if (matches.isEmpty()) {

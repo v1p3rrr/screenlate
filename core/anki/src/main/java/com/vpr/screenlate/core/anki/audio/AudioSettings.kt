@@ -7,12 +7,14 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
+import com.vpr.screenlate.core.common.network.LocalNetwork
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -129,6 +131,19 @@ class AudioSettingsRepository private constructor(
         combine(dataStore.data, installed) { prefs, packs -> read(prefs, language).withCollections(language, packs) }
             .onStart { loadCollections() }
 
+    /** Configured URL templates that can require local network permission, in language and source order. */
+    fun localAudioUrls(): Flow<List<String>> = dataStore.data
+        .map { prefs -> SOURCE_KEYS.mapNotNull { prefs[it] } }
+        .distinctUntilChanged()
+        .map { stored ->
+            stored.flatMap { raw ->
+                decode(raw)?.sources.orEmpty().mapNotNull { source ->
+                    source.url.takeIf { source.type.hasUrl && LocalNetwork.isLocalUrl(it) }
+                }
+            }
+        }
+        .distinctUntilChanged()
+
     /** The settings as last read, for a screen's first frame; null before the first read. */
     fun cachedSettings(language: Language): AudioSettings? = dataStore.cached { read(it, language).withCollections(language, installedNow()) }
 
@@ -205,6 +220,7 @@ class AudioSettingsRepository private constructor(
 
     private companion object {
         val KEY = stringPreferencesKey("audio_settings")
+        val SOURCE_KEYS = Language.entries.map { stringPreferencesKey(it.preferenceKey(KEY.name)) }
         val CHOSEN = booleanPreferencesKey("audio_sources_chosen")
         val LEGACY_DEFAULT = listOf(AudioSource(AudioSourceType.JAPANESE_POD_101))
     }

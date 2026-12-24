@@ -1,5 +1,11 @@
 # Status
 
+## Performance audit fixes (2026-12-24)
+
+- Replaced per-language preference collectors for local audio URLs and dictionary sort choices. The catalog and import tasks use keyed lazy rows, and Bubble settings read the hidden app count off the UI thread.
+- Reduced drag, popup, and WebView work. Cache compiled lookup patterns, reuse the aimed text transformation, and preprocess Tesseract images with a row buffer.
+- Passed JVM and page tests, the debug APK DEX limit, and targeted API 30 checks. The [audit verification](notes/performance-audit-2026-12-24.md#code-verification-on-main-at-6329d3f89) records the disposition of each finding and the remaining profiling.
+
 ## Camera history and settings copy (2026-12-22)
 
 - Fixed reopening the already current saved photo from the live camera. History retains a completed selection until the route can return its result to Camera.

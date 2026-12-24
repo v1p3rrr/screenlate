@@ -555,6 +555,7 @@ class OverlayController(
     private var pendingSingleTap: Runnable? = null
     private var foregroundPackage: String? = null
     private var lookupJob: Job? = null
+    private var popupRefreshJob: Job? = null
     private var shownLookup: LookupView? = null
     private val hasSentenceContextFlow = MutableStateFlow(false)
     private val aiMenuRefreshTick = MutableStateFlow(0)
@@ -578,6 +579,7 @@ class OverlayController(
     /** What the page was given last; the lookup keeps the same lists until the dictionaries change. */
     private var pageStyles: List<DictionaryStyle>? = null
     private var pageTagNotes: List<DictionaryTagNotes>? = null
+    private var pageStylesJob: Job? = null
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
@@ -1376,16 +1378,6 @@ class OverlayController(
         }
     }
 
-    private fun distanceFromDockEdge(x: Float, y: Float): Float {
-        val screen = screenBounds()
-        return when (settings.dockSide) {
-            DockSide.LEFT -> x - screen.left
-            DockSide.RIGHT -> screen.right - x
-            DockSide.TOP -> y - screen.top
-            DockSide.BOTTOM -> screen.bottom - y
-        }
-    }
-
     private fun onTap() {
         if (state != State.FLOATING) return
         val pending = pendingSingleTap
@@ -1628,10 +1620,17 @@ class OverlayController(
                         }
                     }
                     // Moving along the edge repositions the dock; pulling away from the edge undocks, even mid-gesture.
-                    val pulledAway = distanceFromDockEdge(event.rawX, event.rawY) - distanceFromDockEdge(downX, downY)
-                    if (moved && alongDock && pulledAway > UNDOCK_DISTANCE_DP * density) {
-                        alongDock = false
-                        pullOut()
+                    if (alongDock) {
+                        val pulledAway = when (settings.dockSide) {
+                            DockSide.LEFT -> dx
+                            DockSide.RIGHT -> -dx
+                            DockSide.TOP -> dy
+                            DockSide.BOTTOM -> -dy
+                        }
+                        if (pulledAway > UNDOCK_DISTANCE_DP * density) {
+                            alongDock = false
+                            pullOut()
+                        }
                     }
                     if (moved) {
                         val screen = screenAtDown
@@ -2425,7 +2424,12 @@ class OverlayController(
     /** Pushes OCR status and theme changes into the popup without a new lookup. */
     private fun refreshPopup() {
         val view = shownLookup ?: return
-        if (popup.isShowing) popup.update(popupState(view))
+        if (!popup.isShowing || popup.isAudioEditorActive) return
+        popupRefreshJob?.cancel()
+        popupRefreshJob = scope.launch {
+            val state = popupStateOffMain(view)
+            if (shownLookup?.noteSourceId == view.noteSourceId && shownLookup != null) popup.update(state)
+        }
     }
 
     /**
@@ -2501,6 +2505,8 @@ class OverlayController(
     }
 
     private fun setShownLookup(view: LookupView?) {
+        popupRefreshJob?.cancel()
+        popupRefreshJob = null
         shownLookup = view
         hasSentenceContextFlow.value = computeHasSentenceContext(view)
     }
@@ -2577,9 +2583,11 @@ class OverlayController(
     }.getOrNull()
 
     private fun loadDictionaryStyles() {
-        scope.launch {
+        val currentLanguage = language
+        pageStylesJob?.cancel()
+        pageStylesJob = scope.launch {
             val styles = try {
-                lookup.styles(language)
+                lookup.styles(currentLanguage)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -2587,15 +2595,23 @@ class OverlayController(
                 return@launch
             }
             if (styles !== pageStyles) {
+                val encoded = withContext(Dispatchers.Default) {
+                    json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), styles)
+                }
+                if (language != currentLanguage) return@launch
                 pageStyles = styles
-                popup.page.setStyles(json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), styles))
+                popup.page.setStyles(encoded)
             }
             val tagNotes = runCatching { lookup.tagNotes(service.resources) }
                 .onFailure { if (it is CancellationException) throw it else Log.w(TAG, "Loading tag descriptions failed", it) }
                 .getOrDefault(emptyList())
             if (tagNotes !== pageTagNotes) {
+                val encoded = withContext(Dispatchers.Default) {
+                    json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), tagNotes)
+                }
+                if (language != currentLanguage) return@launch
                 pageTagNotes = tagNotes
-                popup.page.setTagNotes(json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), tagNotes))
+                popup.page.setTagNotes(encoded)
             }
         }
     }
@@ -2610,10 +2626,12 @@ class OverlayController(
         val hideSource = !settings.showSourceText
         val ocrError = ocrErrorText()
         val noteWait = noteWaitsForText(pending, aimedEngine())
+        val sentence = sentenceOf(view)?.text.orEmpty()
+        val currentLanguage = language
         return withContext(Dispatchers.Default) {
             PageState.build(
                 service, theme, view.text, view.matched, view.results, view.message, pending, engine, engineKind, hideSource, ocrError,
-                noteWait, view.kanji, sentenceOf(view)?.text.orEmpty(), language = language, wordPosition = view.start,
+                noteWait, view.kanji, sentence, language = currentLanguage, wordPosition = view.start,
                 noteSourceId = view.noteSourceId,
             )
         }

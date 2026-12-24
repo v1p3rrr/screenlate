@@ -2600,8 +2600,14 @@ const Popup = (() => {
     function markScript(nodes) {
         if (!scriptRuns) return;
         const texts = scriptTexts(nodes);
-        const heavier = texts.map(text => scriptRuns.weight > NORMAL_WEIGHT && scriptRuns.weight > weightOf(text.parentElement));
-        texts.forEach((text, i) => wrapRuns(text, heavier[i]));
+        const heavier = new Map();
+        if (scriptRuns.weight > NORMAL_WEIGHT) {
+            for (const text of texts) {
+                const parent = text.parentElement;
+                if (!heavier.has(parent)) heavier.set(parent, scriptRuns.weight > weightOf(parent));
+            }
+        }
+        texts.forEach(text => wrapRuns(text, heavier.get(text.parentElement)));
         // The spans just added need no second look.
         scriptObserver.takeRecords();
     }

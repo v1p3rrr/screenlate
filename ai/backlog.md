@@ -193,6 +193,11 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Scope:** Code-verified, read-only `/swarm` audit across 10 functional user-journey domains (2 waves of 5, refreshed 2026-12-21 for `features/ai-integration`) stress-tested against 6 failure & UX chaos dimensions (storage/corruption/interrupted writes, network/external services, OS/permissions/third-party apps, user chaos/malformed inputs, cross-feature contention, and long-lived states). Every candidate is verified against live code and deduplicated against `ai/backlog.md` by an independent Skeptic-Realist worker; surviving P0/P1 gaps receive concrete remediation designs from a Solution Architect.
 * **Status:** All six remediation batches and the consolidated review passed the full verification gate on 2026-12-21. The original audit confirmed 7 P0, 37 P1, and 21 P2 findings across all 10 domains. The [findings register](notes/resilience-audit-findings.md) tracks the remaining P2 watchlist and the review corrections.
 
+### 3.4. Performance audit measurements
+
+* **Record:** [Performance audit verification](notes/performance-audit-2026-12-24.md#code-verification-on-main-at-6329d3f89).
+* **Open checks:** Compare frame timing and cold start on matched APKs with and without debuggable builds. Measure the Languages screen and installation subscriptions, WebView and native lookup on large dictionaries, and waveform and crop memory. Check AnkiDroid's supported card lookup contract before changing duplicate discovery across decks.
+
 ---
 
 ## 4. Hosting, Dictionary Distribution & Infrastructure (Хостинг словарей и моделей)

@@ -19,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import com.vpr.screenlate.core.common.settings.ThemeMode
 import com.vpr.screenlate.core.common.settings.isDark
@@ -81,21 +82,23 @@ fun ScreenlateTheme(
         PaletteGenerator.generate(paletteConfig)
     }
 
-    val colorScheme = when {
-        eInk -> EInkColorScheme
-        useSystem -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    val colorScheme = remember(eInk, useSystem, darkTheme, generatedPalette, context, configuration) {
+        when {
+            eInk -> EInkColorScheme
+            useSystem -> if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            darkTheme -> generatedPalette.darkScheme.toColorScheme(isDark = true)
+            else -> generatedPalette.lightScheme.toColorScheme(isDark = false)
         }
-        darkTheme -> generatedPalette.darkScheme.toColorScheme(isDark = true)
-        else -> generatedPalette.lightScheme.toColorScheme(isDark = false)
     }
-    val accent = when {
-        eInk -> Accent(fill = Color.Black, onFill = Color.White, line = Color.Black)
-        useSystem ->
-            Accent(fill = colorScheme.primary, onFill = colorScheme.onPrimary, line = colorScheme.primary)
-        darkTheme -> generatedPalette.darkAccent.toAccent()
-        else -> generatedPalette.lightAccent.toAccent()
+    val accent = remember(eInk, useSystem, darkTheme, generatedPalette, colorScheme) {
+        when {
+            eInk -> Accent(fill = Color.Black, onFill = Color.White, line = Color.Black)
+            useSystem -> Accent(fill = colorScheme.primary, onFill = colorScheme.onPrimary, line = colorScheme.primary)
+            darkTheme -> generatedPalette.darkAccent.toAccent()
+            else -> generatedPalette.lightAccent.toAccent()
+        }
     }
     SystemBarIcons(dark = darkTheme && !eInk)
     // One composition path for both modes: switching must keep the screens and their state.

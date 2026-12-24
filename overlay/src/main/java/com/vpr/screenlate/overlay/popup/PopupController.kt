@@ -234,10 +234,9 @@ class PopupController(
         concealed = false
         placing = false
         applyAlpha()
-        val old = listOf(params.flags, params.x, params.y, params.width, params.height)
+        val oldFlags = params.flags
         params.flags = params.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
-        setBounds(placed)
-        if (listOf(params.flags, params.x, params.y, params.width, params.height) != old) {
+        if (setBounds(placed) || params.flags != oldFlags) {
             windowManager.updateViewLayout(page.container, params)
         }
         updateOutsideCatcher()
@@ -255,9 +254,7 @@ class PopupController(
         val placed = place(word, bubble, screen, maxWidth)
         bounds = placed
         if (placing) return
-        val old = listOf(params.x, params.y, params.width, params.height)
-        setBounds(placed)
-        if (listOf(params.x, params.y, params.width, params.height) != old) windowManager.updateViewLayout(page.container, params)
+        if (setBounds(placed)) windowManager.updateViewLayout(page.container, params)
     }
 
     private fun place(word: Box, bubble: Box?, screen: Box, maxWidth: Float): Box {
@@ -266,11 +263,17 @@ class PopupController(
         return PopupPlacement.place(word, bubble, size, area, margin = edgeMargin * 2)
     }
 
-    private fun setBounds(placed: Box) {
-        params.x = placed.left.roundToInt()
-        params.y = placed.top.roundToInt()
-        params.width = placed.width.roundToInt()
-        params.height = placed.height.roundToInt()
+    private fun setBounds(placed: Box): Boolean {
+        val x = placed.left.roundToInt()
+        val y = placed.top.roundToInt()
+        val width = placed.width.roundToInt()
+        val height = placed.height.roundToInt()
+        if (params.x == x && params.y == y && params.width == width && params.height == height) return false
+        params.x = x
+        params.y = y
+        params.width = width
+        params.height = height
+        return true
     }
 
     /** Two detections are the same word on the screen when their bounding boxes heavily overlap (IoU >= 0.4). */

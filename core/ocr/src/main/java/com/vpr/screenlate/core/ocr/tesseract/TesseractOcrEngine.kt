@@ -100,23 +100,31 @@ class TesseractOcrEngine @Inject constructor() : ModelOcrEngine {
     }
 
     /** Tesseract reads dark text on a light background; a dark image is inverted first. */
-    private fun prepared(image: Bitmap): Bitmap {
+    internal fun prepared(image: Bitmap): Bitmap {
         val readable = if (image.config == Bitmap.Config.ARGB_8888) image else image.copy(Bitmap.Config.ARGB_8888, false)
-        if (!isDark(readable)) return readable
-        val pixels = IntArray(readable.width * readable.height)
-        readable.getPixels(pixels, 0, readable.width, 0, 0, readable.width, readable.height)
-        for (i in pixels.indices) pixels[i] = pixels[i] xor 0x00FFFFFF
-        if (readable !== image) readable.recycle()
-        return Bitmap.createBitmap(pixels, image.width, image.height, Bitmap.Config.ARGB_8888)
+        val row = IntArray(readable.width)
+        if (!isDark(readable, row)) return readable
+        try {
+            val inverted = Bitmap.createBitmap(readable.width, readable.height, Bitmap.Config.ARGB_8888)
+            for (y in 0 until readable.height) {
+                readable.getPixels(row, 0, row.size, 0, y, row.size, 1)
+                for (x in row.indices) row[x] = row[x] xor 0x00FFFFFF
+                inverted.setPixels(row, 0, row.size, 0, y, row.size, 1)
+            }
+            return inverted
+        } finally {
+            if (readable !== image) readable.recycle()
+        }
     }
 
     /** Whether the mean luminance of every [SAMPLE_STEP]th pixel in both directions is below the middle. */
-    private fun isDark(image: Bitmap): Boolean {
+    private fun isDark(image: Bitmap, row: IntArray): Boolean {
         var sum = 0L
         var count = 0
         for (y in 0 until image.height step SAMPLE_STEP) {
-            for (x in 0 until image.width step SAMPLE_STEP) {
-                val pixel = image.getPixel(x, y)
+            image.getPixels(row, 0, row.size, 0, y, row.size, 1)
+            for (x in row.indices step SAMPLE_STEP) {
+                val pixel = row[x]
                 sum += (Color.red(pixel) * 299 + Color.green(pixel) * 587 + Color.blue(pixel) * 114) / 1000
                 count++
             }

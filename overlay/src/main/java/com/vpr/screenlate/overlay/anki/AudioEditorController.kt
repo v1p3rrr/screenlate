@@ -494,15 +494,18 @@ class AudioEditorController(
                         put("editRevision", operation.editRevision)
                     }
                 }
+                var previousStatus: JsonObject? = null
                 while (isActive && active === session) {
-                    val status = sentenceRecorder.view(session.contextId) ?: break
-                    send(session) {
-                        put("status", buildJsonObject {
-                            putRetention(status)
-                            val availableEnd = (status.source?.endExclusive ?: operation.source.endExclusive) + status.newFrames
-                            put("newFrames", maxOf(0, availableEnd - operation.source.endExclusive))
-                            put("recording", sentenceRecorder.isRecording(session.contextId))
-                        })
+                    val view = sentenceRecorder.view(session.contextId) ?: break
+                    val status = buildJsonObject {
+                        putRetention(view)
+                        val availableEnd = (view.source?.endExclusive ?: operation.source.endExclusive) + view.newFrames
+                        put("newFrames", maxOf(0, availableEnd - operation.source.endExclusive))
+                        put("recording", sentenceRecorder.isRecording(session.contextId))
+                    }
+                    if (status != previousStatus) {
+                        previousStatus = status
+                        send(session) { put("status", status) }
                     }
                     delay(1000)
                 }

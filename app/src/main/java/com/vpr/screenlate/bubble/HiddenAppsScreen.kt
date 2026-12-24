@@ -49,7 +49,9 @@ import com.vpr.screenlate.ui.theme.AccentDefaults
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private data class LaunchableApp(val packageName: String, val label: String, val icon: ImageBitmap?)
+private data class LaunchableApp(val packageName: String, val label: String, val icon: ImageBitmap?) {
+    val sortLabel = label.lowercase()
+}
 
 /** The launcher apps with a search; a checked app hides the bubble while it is open. Hidden apps come first. */
 @Composable
@@ -63,6 +65,14 @@ fun HiddenAppsScreen(onBack: () -> Unit, viewModel: BubbleSettingsViewModel = hi
 
     SettingsScaffold(stringResource(R.string.bubble_hidden_apps), onBack) { padding ->
         val hiddenPackages = stored?.hiddenPackages ?: return@SettingsScaffold
+        val ordered = remember(apps) { apps.orEmpty().sortedBy { it.sortLabel } }
+        val matches = remember(ordered, filter) {
+            if (filter.isBlank()) ordered else ordered.filter { it.label.contains(filter, ignoreCase = true) }
+        }
+        val visible = remember(matches, hiddenPackages) {
+            val (hidden, other) = matches.partition { it.packageName in hiddenPackages }
+            hidden + other
+        }
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
@@ -84,10 +94,7 @@ fun HiddenAppsScreen(onBack: () -> Unit, viewModel: BubbleSettingsViewModel = hi
                     )
                 }
             }
-            val visible = apps.orEmpty()
-                .filter { filter.isBlank() || it.label.contains(filter, ignoreCase = true) }
-                .sortedWith(compareByDescending<LaunchableApp> { it.packageName in hiddenPackages }.thenBy { it.label.lowercase() })
-            items(visible, key = { it.packageName }) { app ->
+            items(visible, key = { it.packageName }, contentType = { "app" }) { app ->
                 val hidden = app.packageName in hiddenPackages
                 Row(
                     verticalAlignment = Alignment.CenterVertically,

@@ -254,7 +254,7 @@ fun AiExternalAppPickerDialog(
                             .fillMaxWidth()
                             .weight(1f),
                     ) {
-                        items(filtered, key = { it.packageName }) { option ->
+                        items(filtered, key = { it.packageName }, contentType = { "app" }) { option ->
                             val alreadyAdded = option.packageName in existingPackages
                             val capabilities = capabilitySummary(option)
                             Row(

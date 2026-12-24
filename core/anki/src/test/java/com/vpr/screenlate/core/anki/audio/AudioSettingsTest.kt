@@ -39,6 +39,31 @@ class AudioSettingsTest {
     }
 
     @Test
+    fun `local audio URLs include only saved URL sources across languages`() = runBlocking<Unit> {
+        val store = MemoryDataStore()
+        val repository = AudioSettingsRepository(store)
+        assertThat(repository.localAudioUrls().first()).isEmpty()
+
+        val japanese = "http://192.168.1.5/{term}"
+        val english = "https://audio.local/{reading}"
+        repository.update(Language.JAPANESE) {
+            it.copy(sources = listOf(
+                AudioSource(AudioSourceType.URL, japanese),
+                AudioSource(AudioSourceType.JISHO, english),
+                AudioSource(AudioSourceType.URL, "https://audio.example.org/{term}"),
+            ))
+        }
+        repository.update(Language.ENGLISH) {
+            it.copy(offlineCollectionsOnly = true, sources = listOf(AudioSource(AudioSourceType.CUSTOM_JSON, english)))
+        }
+        store.edit { it[stringPreferencesKey("audio_settings_de")] = "invalid JSON" }
+        assertThat(repository.localAudioUrls().first()).containsExactly(japanese, english).inOrder()
+
+        repository.update(Language.ENGLISH) { it.copy(sources = emptyList()) }
+        assertThat(repository.localAudioUrls().first()).containsExactly(japanese)
+    }
+
+    @Test
     fun `a source type this version does not know is left out, the rest stays`() = runBlocking<Unit> {
         val store = MemoryDataStore()
         store.edit {

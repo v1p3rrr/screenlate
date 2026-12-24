@@ -5,11 +5,11 @@ import android.text.format.Formatter
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -18,8 +18,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.RadioButton
@@ -50,8 +51,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -89,7 +88,6 @@ import com.vpr.screenlate.ui.components.ownDirection
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import java.util.Locale
 import java.util.UUID
-import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
 /** Installed dictionaries (order, enable, delete), running imports and the download catalog. */
@@ -135,263 +133,283 @@ fun DictionariesScreen(
             )
         },
     ) { padding ->
-        val scroll = rememberScrollState()
-        val anchors = remember(scroll) { ScrollAnchors(scroll) }
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(scroll)
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            // The installs that follow show as an import task.
-            if (resetPhase == DictionaryReset.Phase.DELETING) {
-                Text(stringResource(R.string.reset_dictionaries_running))
-                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
-            }
-            if (resetGaveUp && resetPhase == null) {
-                NoticeCard(stringResource(R.string.reset_dictionaries_gave_up_text), viewModel::dismissResetGaveUp)
-            }
-            resetError?.let { error ->
-                ErrorCard(stringResource(R.string.reset_dictionaries_failed, error), viewModel::dismissResetError)
-            }
-            deleteError?.let { error ->
-                ErrorCard(stringResource(R.string.dictionaries_delete_failed, error), viewModel::dismissDeleteError)
-            }
-            OutlinedButton(onClick = { picker.launch(ARCHIVE_TYPES) }, modifier = Modifier.fillMaxWidth()) {
-                Icon(painterResource(R.drawable.ic_add), contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.dictionaries_import_file))
-            }
-
-            OutlinedButton(onClick = onOpenYomitanImport, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.dictionaries_import_yomitan_backup), textAlign = TextAlign.Center)
-            }
-            OutlinedButton(
-                onClick = viewModel::checkUpdates,
-                enabled = !state.offlineMode && (updateCheck?.updates != null || updateCheck == null),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.dictionaries_check_updates), textAlign = TextAlign.Center)
-            }
-            if (state.offlineMode) {
-                Hint(stringResource(R.string.dictionaries_check_updates_offline))
-            }
-            updateCheck?.let { check ->
-                UpdatesCard(
-                    check,
-                    turnedOn = state.languages.map { it.code },
-                    onUpdate = { items, models ->
-                        askNotifications()
-                        viewModel.update(items, models)
-                    },
-                )
-            }
-
-            importError?.let { error ->
-                ErrorCard(stringResource(R.string.dictionaries_import_failed, error), viewModel::dismissImportError)
-            }
-            taskItems(state.tasks).forEach { item ->
-                key(item.key) {
-                    when (item) {
-                        is TaskItem.Waiting -> WaitingTasksCard(
-                            item.tasks,
-                            state.taskNames,
-                            noNetwork = item.tasks.any { it.id in state.waitingForNetwork },
-                            onCancel = viewModel::cancel,
-                            onCancelAll = { viewModel.cancelAll(item.tasks) },
-                        )
-                        is TaskItem.One -> TaskCard(
-                            item.task,
-                            name = state.taskNames[item.task.id] ?: formatDictionaryDisplayTitle(item.task.name),
-                            noNetwork = item.task.id in state.waitingForNetwork,
-                            onDismiss = { viewModel.dismiss(item.task) },
-                            onCancel = { viewModel.cancel(item.task) },
-                            onResume = {
-                                askNotifications()
-                                viewModel.resume(item.task)
-                            },
-                            onRetryBundled = {
-                                askNotifications()
-                                viewModel.retryBundledInstall(item.task)
-                            },
-                        )
-                    }
-                }
-            }
-            ImportNotificationsCard()
-
-            // The first opening in a process has no last state: the lists wait in place instead of empty sections.
-            if (!state.loaded) {
-                CircularProgressIndicator(modifier = Modifier.align(Alignment.CenterHorizontally), color = AccentDefaults.progress)
-                return@Column
-            }
-            if (state.profiles.several) {
-                LanguageCard(
-                    state.profiles,
-                    state.shown,
-                    viewModel::show,
-                    hint = stringResource(R.string.dictionaries_languages_hint),
-                )
-            }
-            SectionTitle(stringResource(R.string.dictionaries_installed), anchors.at(0))
-            if (state.all.isNotEmpty()) {
-                OutlinedButton(
-                    onClick = viewModel::checkIntegrity,
-                    enabled = integrityState !is IntegrityCheckState.Checking,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text(stringResource(R.string.dictionaries_check_integrity), textAlign = TextAlign.Center)
-                }
-                integrityState?.let { check ->
-                    IntegrityCheckCard(
-                        state = check,
-                        offlineMode = state.offlineMode,
-                        repairingIds = state.repairingIds,
-                        onRepair = { dictionary ->
-                            askNotifications()
-                            viewModel.repairDictionary(dictionary)
-                        },
-                        onRepairAll = { items ->
-                            askNotifications()
-                            viewModel.repairAll(items)
-                        },
-                        onDismiss = viewModel::dismissIntegrityCheck,
-                    )
-                }
-            }
-            if (state.installed.isEmpty()) {
-                Text(stringResource(R.string.dictionaries_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            } else {
-                Text(
-                    stringResource(R.string.dictionaries_order_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            val allDictionaries = state.all
-            state.installed.forEach { section ->
-                SubsectionTitle(stringResource(sectionLabel(section.kind, state.shown.code)))
-                if (section.kind == DictionaryKind.FREQUENCY) {
-                    val rankBasedCount = section.dictionaries.count {
-                        it.enabled && it.id !in state.withoutFiles && FrequencySort.isRankBased(it.frequencyMode)
-                    }
-                    if (rankBasedCount >= 2) {
-                        AggregateFrequencySortCard(
-                            selectedId = state.sortDictionaryId,
-                            onSelect = viewModel::setSortMode,
-                        )
-                    }
-                }
-                ReorderableColumn(
-                    items = section.dictionaries,
-                    key = { it.id },
-                    onReorder = viewModel::reorder,
-                    spacing = 8.dp,
-                ) { dictionary, handle, dragging ->
-                    DictionaryCard(
-                        dictionary = dictionary,
-                        handle = handle,
-                        dragging = dragging,
-                        onEnabledChange = { on ->
-                            if (!on && dictionary.isLastTermDictionary(allDictionaries, state.languages) { it.id !in state.withoutFiles }) {
-                                Toast.makeText(context, R.string.dictionaries_last_term, Toast.LENGTH_LONG).show()
-                            } else {
-                                viewModel.setEnabled(dictionary, on)
-                            }
-                        },
-                        onDelete = {
-                            if (dictionary.isLastTermDictionary(allDictionaries, state.languages) { it.id !in state.withoutFiles }) {
-                                Toast.makeText(context, R.string.dictionaries_last_term, Toast.LENGTH_LONG).show()
-                            } else {
-                                pendingDelete = dictionary
-                            }
-                        },
-                        onEditLanguages = { editingLanguages = dictionary },
-                        links = state.links[dictionary.id],
-                        remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
-                        damaged = dictionary.id in state.withoutFiles,
-                        repairEnabled = dictionary.id !in state.repairingIds && canRepairDictionary(
-                            dictionary.id in state.bundledRepairableIds,
-                            dictionary.id in state.repairableIds,
-                            state.offlineMode,
-                        ),
-                        repairLabel = if (dictionary.id in state.bundledRepairableIds) {
-                            R.string.dictionaries_repair
-                        } else {
-                            R.string.problems_download_again
-                        },
-                        onRepair = if (dictionary.id in state.repairableIds) {
-                            {
-                                askNotifications()
-                                viewModel.repairDictionary(dictionary)
-                            }
-                        } else {
-                            null
-                        },
-                        sort = if (section.kind == DictionaryKind.FREQUENCY) {
-                            SortChoice(dictionary.id == state.sortDictionaryId) { viewModel.setSortDictionary(dictionary) }
-                        } else {
-                            null
-                        },
-                    )
-                }
-            }
-
-            if (state.others.isNotEmpty()) OtherLanguagesCard(state.others, onOpenLanguages)
-
-            SectionTitle(stringResource(R.string.dictionaries_catalog), anchors.at(1))
-            if (state.offlineMode) {
-                com.vpr.screenlate.ui.components.OfflineNoticeCard(
-                    message = stringResource(R.string.dictionaries_catalog_offline_notice),
-                    modifier = Modifier.padding(vertical = 4.dp),
-                )
-            }
-            DownloadSourceSection(
-                selected = state.downloadSource,
-                onSelect = viewModel::setDownloadSource,
-            )
-            // Takes the item instead of capturing it, so the cards whose item did not change skip a progress update.
-            val download = { item: CatalogItem ->
+        val interfaceLanguage = LocalConfiguration.current.locales[0].language
+        val turnedOn = remember(state.languages) { state.languages.map { it.code } }
+        val tasks = remember(state.tasks) { taskItems(state.tasks) }
+        val download = remember(askNotifications, viewModel) {
+            { item: CatalogItem ->
                 askNotifications()
                 val outdated = item.outdated
                 if (outdated != null) viewModel.replace(item.entry, outdated) else viewModel.download(item.entry)
             }
-            val interfaceLanguage = LocalConfiguration.current.locales[0].language
-            val card = @Composable { item: CatalogItem ->
-                CatalogCard(
-                    item,
-                    noNetwork = item.task?.let { it.id in state.waitingForNetwork } == true,
-                    offline = state.offlineMode,
-                    onDownload = download,
-                    onCancel = viewModel::cancel,
+        }
+        val offline = state.offlineMode
+        val waitingForNetwork = state.waitingForNetwork
+        val card = @Composable { item: CatalogItem ->
+            CatalogCard(
+                item,
+                noNetwork = item.task?.let { it.id in waitingForNetwork } == true,
+                offline = offline,
+                onDownload = download,
+                onCancel = viewModel::cancel,
+            )
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(padding),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            formItem("dictionary-actions") {
+                // The installs that follow show as an import task.
+                if (resetPhase == DictionaryReset.Phase.DELETING) {
+                    Text(stringResource(R.string.reset_dictionaries_running))
+                    LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
+                }
+                if (resetGaveUp && resetPhase == null) {
+                    NoticeCard(stringResource(R.string.reset_dictionaries_gave_up_text), viewModel::dismissResetGaveUp)
+                }
+                resetError?.let { error ->
+                    ErrorCard(stringResource(R.string.reset_dictionaries_failed, error), viewModel::dismissResetError)
+                }
+                deleteError?.let { error ->
+                    ErrorCard(stringResource(R.string.dictionaries_delete_failed, error), viewModel::dismissDeleteError)
+                }
+                OutlinedButton(onClick = { picker.launch(ARCHIVE_TYPES) }, modifier = Modifier.fillMaxWidth()) {
+                    Icon(painterResource(R.drawable.ic_add), contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.dictionaries_import_file))
+                }
+
+                OutlinedButton(onClick = onOpenYomitanImport, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.dictionaries_import_yomitan_backup), textAlign = TextAlign.Center)
+                }
+                OutlinedButton(
+                    onClick = viewModel::checkUpdates,
+                    enabled = !state.offlineMode && (updateCheck?.updates != null || updateCheck == null),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.dictionaries_check_updates), textAlign = TextAlign.Center)
+                }
+                if (state.offlineMode) {
+                    Hint(stringResource(R.string.dictionaries_check_updates_offline))
+                }
+                updateCheck?.let { check ->
+                    UpdatesCard(
+                        check,
+                        turnedOn = turnedOn,
+                        onUpdate = { items, models ->
+                            askNotifications()
+                            viewModel.update(items, models)
+                        },
+                    )
+                }
+
+                importError?.let { error ->
+                    ErrorCard(stringResource(R.string.dictionaries_import_failed, error), viewModel::dismissImportError)
+                }
+            }
+            items(tasks, key = { "task:${it.key}" }, contentType = { if (it is TaskItem.Waiting) "waiting" else "task" }) { item ->
+                when (item) {
+                    is TaskItem.Waiting -> WaitingTasksCard(
+                        item.tasks,
+                        state.taskNames,
+                        noNetwork = item.tasks.any { it.id in state.waitingForNetwork },
+                        onCancel = viewModel::cancel,
+                        onCancelAll = { viewModel.cancelAll(item.tasks) },
+                    )
+                    is TaskItem.One -> TaskCard(
+                        item.task,
+                        name = state.taskNames[item.task.id] ?: formatDictionaryDisplayTitle(item.task.name),
+                        noNetwork = item.task.id in state.waitingForNetwork,
+                        onDismiss = { viewModel.dismiss(item.task) },
+                        onCancel = { viewModel.cancel(item.task) },
+                        onResume = {
+                            askNotifications()
+                            viewModel.resume(item.task)
+                        },
+                        onRetryBundled = {
+                            askNotifications()
+                            viewModel.retryBundledInstall(item.task)
+                        },
+                    )
+                }
+            }
+            item("import-notifications") { ImportNotificationsCard() }
+
+            // The first opening in a process has no last state: the lists wait in place instead of empty sections.
+            if (!state.loaded) {
+                item("loading") {
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = AccentDefaults.progress)
+                    }
+                }
+                return@LazyColumn
+            }
+            formItem("installed-header") {
+                if (state.profiles.several) {
+                    LanguageCard(
+                        state.profiles,
+                        state.shown,
+                        viewModel::show,
+                        hint = stringResource(R.string.dictionaries_languages_hint),
+                    )
+                }
+                SectionTitle(stringResource(R.string.dictionaries_installed))
+                if (state.all.isNotEmpty()) {
+                    OutlinedButton(
+                        onClick = viewModel::checkIntegrity,
+                        enabled = integrityState !is IntegrityCheckState.Checking,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.dictionaries_check_integrity), textAlign = TextAlign.Center)
+                    }
+                    integrityState?.let { check ->
+                        IntegrityCheckCard(
+                            state = check,
+                            offlineMode = state.offlineMode,
+                            repairingIds = state.repairingIds,
+                            onRepair = { dictionary ->
+                                askNotifications()
+                                viewModel.repairDictionary(dictionary)
+                            },
+                            onRepairAll = { items ->
+                                askNotifications()
+                                viewModel.repairAll(items)
+                            },
+                            onDismiss = viewModel::dismissIntegrityCheck,
+                        )
+                    }
+                }
+                if (state.installed.isEmpty()) {
+                    Text(stringResource(R.string.dictionaries_none), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text(
+                        stringResource(R.string.dictionaries_order_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            val allDictionaries = state.all
+            state.installed.forEach { section ->
+                // ReorderableColumn needs the whole section to track the dragged card and its siblings.
+                formItem("installed:${section.kind}") {
+                    SubsectionTitle(stringResource(sectionLabel(section.kind, state.shown.code)))
+                    if (section.kind == DictionaryKind.FREQUENCY) {
+                        val missingFiles = state.withoutFiles
+                        val rankBasedCount = remember(section.dictionaries, missingFiles) {
+                            section.dictionaries.count {
+                                it.enabled && it.id !in missingFiles && FrequencySort.isRankBased(it.frequencyMode)
+                            }
+                        }
+                        if (rankBasedCount >= 2) {
+                            AggregateFrequencySortCard(
+                                selectedId = state.sortDictionaryId,
+                                onSelect = viewModel::setSortMode,
+                            )
+                        }
+                    }
+                    ReorderableColumn(
+                        items = section.dictionaries,
+                        key = { it.id },
+                        onReorder = viewModel::reorder,
+                        spacing = 8.dp,
+                    ) { dictionary, handle, dragging ->
+                        DictionaryCard(
+                            dictionary = dictionary,
+                            handle = handle,
+                            dragging = dragging,
+                            onEnabledChange = { on ->
+                                if (!on && dictionary.isLastTermDictionary(allDictionaries, state.languages) { it.id !in state.withoutFiles }) {
+                                    Toast.makeText(context, R.string.dictionaries_last_term, Toast.LENGTH_LONG).show()
+                                } else {
+                                    viewModel.setEnabled(dictionary, on)
+                                }
+                            },
+                            onDelete = {
+                                if (dictionary.isLastTermDictionary(allDictionaries, state.languages) { it.id !in state.withoutFiles }) {
+                                    Toast.makeText(context, R.string.dictionaries_last_term, Toast.LENGTH_LONG).show()
+                                } else {
+                                    pendingDelete = dictionary
+                                }
+                            },
+                            onEditLanguages = { editingLanguages = dictionary },
+                            links = state.links[dictionary.id],
+                            remoteHosts = state.remoteCss[dictionary.title].orEmpty(),
+                            damaged = dictionary.id in state.withoutFiles,
+                            repairEnabled = dictionary.id !in state.repairingIds && canRepairDictionary(
+                                dictionary.id in state.bundledRepairableIds,
+                                dictionary.id in state.repairableIds,
+                                state.offlineMode,
+                            ),
+                            repairLabel = if (dictionary.id in state.bundledRepairableIds) {
+                                R.string.dictionaries_repair
+                            } else {
+                                R.string.problems_download_again
+                            },
+                            onRepair = if (dictionary.id in state.repairableIds) {
+                                {
+                                    askNotifications()
+                                    viewModel.repairDictionary(dictionary)
+                                }
+                            } else {
+                                null
+                            },
+                            sort = if (section.kind == DictionaryKind.FREQUENCY) {
+                                SortChoice(dictionary.id == state.sortDictionaryId) { viewModel.setSortDictionary(dictionary) }
+                            } else {
+                                null
+                            },
+                        )
+                    }
+                }
+            }
+
+            if (state.others.isNotEmpty()) item("other-languages") { OtherLanguagesCard(state.others, onOpenLanguages) }
+
+            formItem("catalog-header") {
+                SectionTitle(stringResource(R.string.dictionaries_catalog))
+                if (state.offlineMode) {
+                    com.vpr.screenlate.ui.components.OfflineNoticeCard(
+                        message = stringResource(R.string.dictionaries_catalog_offline_notice),
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    )
+                }
+                DownloadSourceSection(
+                    selected = state.downloadSource,
+                    onSelect = viewModel::setDownloadSource,
                 )
             }
             state.catalog.forEach { group ->
-                SubsectionTitle(titledLanguageName(group.sourceLanguage))
+                item("catalog-language:${group.sourceLanguage}", contentType = "catalog-language") {
+                    SubsectionTitle(titledLanguageName(group.sourceLanguage))
+                }
                 val layout = group.layout(interfaceLanguage)
-                CatalogSections(layout.main, group.sourceLanguage, interfaceLanguage, card = card)
+                catalogSections(layout.main, group.sourceLanguage, interfaceLanguage, card = card)
                 if (layout.otherTargets.isNotEmpty()) {
                     val key = group.otherTargetsKey()
                     val open = catalogOpen[key] ?: layout.otherTargetsOpenByDefault(interfaceLanguage)
-                    CatalogSectionHeader(
-                        stringResource(R.string.dictionaries_catalog_other_targets),
-                        layout.otherTargets.size,
-                        open,
-                    ) { catalogOpen[key] = !open }
+                    item("catalog-other:$key", contentType = "catalog-section") {
+                        CatalogSectionHeader(
+                            stringResource(R.string.dictionaries_catalog_other_targets),
+                            layout.otherTargets.size,
+                            open,
+                        ) { catalogOpen[key] = !open }
+                    }
                     if (open) {
-                        CatalogSections(layout.otherTargets, group.sourceLanguage, interfaceLanguage, indent = 16.dp, card = card)
+                        catalogSections(layout.otherTargets, group.sourceLanguage, interfaceLanguage, indent = 16.dp, card = card)
                     }
                 }
                 if (layout.kinds.isNotEmpty()) {
-                    if (layout.main.isNotEmpty() || layout.otherTargets.isNotEmpty()) HorizontalDivider(Modifier.padding(top = 4.dp))
-                    Text(
-                        stringResource(R.string.dictionaries_catalog_supplementary),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    CatalogSections(layout.kinds, group.sourceLanguage, interfaceLanguage, card = card)
+                    formItem("catalog-supplementary:${group.sourceLanguage}") {
+                        if (layout.main.isNotEmpty() || layout.otherTargets.isNotEmpty()) HorizontalDivider(Modifier.padding(top = 4.dp))
+                        Text(
+                            stringResource(R.string.dictionaries_catalog_supplementary),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    catalogSections(layout.kinds, group.sourceLanguage, interfaceLanguage, card = card)
                 }
             }
         }
@@ -460,21 +478,9 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.titleLarge, modifier = modifier.padding(top = 8.dp))
 }
 
-/**
- * Keeps the part of the page the user looks at in place when something above it appears or goes away, such as a task
- * card at the top after a tap on Download far below, or a dictionary added to the installed list above the catalog.
- * Each anchor marks the top of a part, numbered down the page; the lowest one above the view moves the scroll by as
- * much as it moved itself.
- */
-private class ScrollAnchors(private val scroll: ScrollState) {
-    private val tops = HashMap<Int, Int>()
-
-    fun at(index: Int): Modifier = Modifier.onGloballyPositioned { coordinates ->
-        val top = coordinates.positionInParent().y.roundToInt()
-        val previous = tops.put(index, top) ?: return@onGloballyPositioned
-        if (top == previous || previous >= scroll.value) return@onGloballyPositioned
-        if (tops.any { (other, otherTop) -> other > index && otherTop < scroll.value }) return@onGloballyPositioned
-        scroll.dispatchRawDelta((top - previous).toFloat())
+private fun LazyListScope.formItem(key: String, content: @Composable () -> Unit) {
+    item(key) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
     }
 }
 
@@ -485,8 +491,7 @@ private class ScrollAnchors(private val scroll: ScrollState) {
 private val catalogOpen = mutableStateMapOf<String, Boolean>()
 
 /** Each section as a header, with its cards while it is open; [indent] shifts both, under an enclosing header. */
-@Composable
-private fun CatalogSections(
+private fun LazyListScope.catalogSections(
     sections: List<CatalogSection>,
     sourceLanguage: String,
     interfaceLanguage: String,
@@ -496,14 +501,16 @@ private fun CatalogSections(
     sections.forEach { section ->
         val key = section.key(sourceLanguage)
         val open = catalogOpen[key] ?: section.openByDefault(interfaceLanguage)
-        CatalogSectionHeader(
-            catalogSectionLabel(section, sourceLanguage),
-            section.items.size,
-            open,
-            Modifier.padding(start = indent),
-        ) { catalogOpen[key] = !open }
-        if (open) section.items.forEach { item ->
-            key(item.entry.title) {
+        item("catalog-section:$key", contentType = "catalog-section") {
+            CatalogSectionHeader(
+                catalogSectionLabel(section, sourceLanguage),
+                section.items.size,
+                open,
+                Modifier.padding(start = indent),
+            ) { catalogOpen[key] = !open }
+        }
+        if (open) {
+            items(section.items, key = { "catalog-entry:$key:${it.entry.id}" }, contentType = { "catalog-entry" }) { item ->
                 Box(Modifier.padding(start = indent)) { card(item) }
             }
         }

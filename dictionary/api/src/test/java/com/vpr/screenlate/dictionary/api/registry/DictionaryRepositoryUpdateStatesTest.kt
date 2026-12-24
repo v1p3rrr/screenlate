@@ -3,6 +3,8 @@ package com.vpr.screenlate.dictionary.api.registry
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.dictionary.api.DictionaryEngine
@@ -22,6 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
@@ -32,6 +35,29 @@ class DictionaryRepositoryUpdateStatesTest {
     @After
     fun tearDown() {
         temp.deleteRecursively()
+    }
+
+    @Test
+    fun `sort choices use the legacy and translated keys from one snapshot`() = runTest {
+        val preferences = MemoryStore()
+        val repository = DictionaryRepository(
+            dao = FakeDao(),
+            engine = FakeEngine(),
+            storage = DictionaryStorage(File(temp, "files"), File(temp, "nobackup"), File(temp, "cache")),
+            preferences = preferences,
+            languageDetector = DictionaryLanguageDetector(ContextWrapper(null)),
+        )
+        val japanese = longPreferencesKey("sort_dictionary_id")
+        val english = longPreferencesKey("sort_dictionary_id_en")
+        preferences.edit {
+            it[japanese] = 15L
+            it[english] = -2L
+            it[longPreferencesKey("unrelated")] = 17L
+        }
+        assertThat(repository.sortDictionaryIds().first())
+            .containsExactly(Language.JAPANESE, 15L, Language.ENGLISH, -2L)
+        preferences.edit { it.remove(english) }
+        assertThat(repository.sortDictionaryIds().first()).containsExactly(Language.JAPANESE, 15L)
     }
 
     @Test
