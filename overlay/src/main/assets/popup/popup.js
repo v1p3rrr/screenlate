@@ -2775,11 +2775,11 @@ const Popup = (() => {
      * Marks the ➕ buttons of the current view. states: { index: 'duplicate' | 'open' | 'added' | 'error' | '' }.
      * 'duplicate' may be added again; 'open' is a duplicate that may not, 'added' was added during this scan: both show 📖.
      */
-    function setNoteStates(states) {
+    function setNoteStates(states, keepPreparing = false) {
         for (const [index, state] of Object.entries(states)) {
             const button = content.querySelector(`.action-add[data-index="${index}"]`);
             if (button) {
-                button.removeAttribute('data-note-preparing');
+                if (!keepPreparing) button.removeAttribute('data-note-preparing');
                 setButtonState(button, state);
                 if (updateAddMenu) updateAddMenu(button, state);
             }

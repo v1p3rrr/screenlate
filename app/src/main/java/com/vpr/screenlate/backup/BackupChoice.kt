@@ -69,9 +69,69 @@ data class BackupChoice(
     }
 
     /** Toggles one language inside a per-language settings [section]. */
-    fun toggleSectionLanguage(section: BackupSection, code: String, allCodes: List<String>): BackupChoice {
+    fun toggleSectionLanguage(
+        section: BackupSection,
+        code: String,
+        allCodes: List<String>,
+        visibleCodes: Collection<String> = allCodes,
+    ): BackupChoice {
         val next = languagesFor(section).toggle(code, allCodes)
-        return copy(sectionLanguages = sectionLanguages + (section to next))
+        val updated = copy(sectionLanguages = sectionLanguages + (section to next))
+        return if (visibleCodes.isNotEmpty() && next.chosen(visibleCodes).isEmpty()) {
+            updated.copy(off = updated.off + section)
+        } else {
+            updated
+        }
+    }
+
+    /**
+     * Visible language codes for per-language settings sections that are narrowed or offer an expandable language list.
+     * - Absent key: plain section toggle controlled only by [off].
+     * - Empty list: archive-narrowed section with no remaining visible languages (hidden and excluded).
+     * - Non-empty list: expandable section controlled by [off] and [languagesFor] over those codes.
+     */
+    fun selectableSectionLanguages(
+        offered: Collection<BackupSection>,
+        languages: List<BackupFile>,
+        sectionLanguages: Map<BackupSection, List<BackupFile>> = emptyMap(),
+        legacyManifest: BackupManifest? = null,
+    ): Map<BackupSection, List<String>> {
+        val selected = selectedLanguages(languages)
+        return buildMap {
+            for (section in offered) {
+                if (section !in PER_LANGUAGE_SECTIONS) continue
+                val sectionList = sectionLanguages[section] ?: languages
+                val legacy = legacyManifest?.legacySectionOnlyLanguages(section).orEmpty()
+                val visible = sectionList.mapNotNull { file ->
+                    file.key.takeIf { it in selected || it in legacy }
+                }
+                when {
+                    sectionList.size < languages.size && visible.isEmpty() -> put(section, emptyList())
+                    sectionList.size > 1 && visible.isNotEmpty() -> put(section, visible)
+                }
+            }
+        }
+    }
+
+    /**
+     * Updates the global [languages] choice while preserving the unchecked state of any per-language section that
+     * already had zero selected visible languages and now drops to an empty visible list.
+     */
+    fun withGlobalLanguages(
+        updated: FileChoice,
+        offered: Collection<BackupSection>,
+        listed: List<BackupFile>,
+        sectionLanguages: Map<BackupSection, List<BackupFile>> = emptyMap(),
+        legacyManifest: BackupManifest? = null,
+    ): BackupChoice {
+        val previous = selectableSectionLanguages(offered, listed, sectionLanguages, legacyManifest)
+        val next = copy(languages = updated)
+        val after = next.selectableSectionLanguages(offered, listed, sectionLanguages, legacyManifest)
+        val turnedOff = previous.entries.mapNotNull { (section, prevVisible) ->
+            val wasVisuallyOff = section !in off && prevVisible.isNotEmpty() && languagesFor(section).chosen(prevVisible).isEmpty()
+            section.takeIf { wasVisuallyOff && section !in after }
+        }
+        return if (turnedOff.isEmpty()) next else next.copy(off = next.off + turnedOff)
     }
 
     /** Updates the whole language choice of [section]. */
@@ -110,12 +170,23 @@ data class BackupChoice(
         return files.filter { file -> file.languages.isEmpty() || file.languages.any { it in chosen } }
     }
 
-    /** The sections [fonts] and [dictionaries] leave something in, in the order of [BackupSection]. */
-    fun sections(offered: Collection<BackupSection>, fontFiles: Collection<String>, dictionaryFiles: Collection<String>): Set<BackupSection> =
+    /**
+     * The sections [fonts], [dictionaries], and selectable per-language masks leave something in, in the order of
+     * [BackupSection].
+     */
+    fun sections(
+        offered: Collection<BackupSection>,
+        fontFiles: Collection<String>,
+        dictionaryFiles: Collection<String>,
+        sectionVisibleLanguages: Map<BackupSection, Collection<String>> = emptyMap(),
+    ): Set<BackupSection> =
         BackupSection.entries.filterTo(linkedSetOf()) { section ->
             section in offered && when (section) {
                 BackupSection.FONTS -> fonts.chosen(fontFiles).isNotEmpty()
                 BackupSection.DICTIONARY_FILES -> dictionaries.chosen(dictionaryFiles).isNotEmpty()
+                in PER_LANGUAGE_SECTIONS -> section !in off && sectionVisibleLanguages[section].let { visible ->
+                    visible == null || languagesFor(section).chosen(visible).isNotEmpty()
+                }
                 else -> section !in off
             }
         }
@@ -123,7 +194,7 @@ data class BackupChoice(
     fun toggle(section: BackupSection): BackupChoice = copy(off = if (section in off) off - section else off + section)
 
     companion object {
-        /** Settings sections that store per-language preferences and can pick languages independently of OCR models. */
+        /** Settings sections that store per-language preferences and can narrow the global language selection. */
         val PER_LANGUAGE_SECTIONS: Set<BackupSection> = setOf(
             BackupSection.BUBBLE,
             BackupSection.LOOKUP,

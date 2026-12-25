@@ -11,6 +11,7 @@ import argparse
 import struct
 import sys
 import zipfile
+import zlib
 
 
 def read_uleb128(data: bytes, pos: int) -> tuple[int, int]:
@@ -26,6 +27,11 @@ def read_uleb128(data: bytes, pos: int) -> tuple[int, int]:
 
 
 def iter_dex_methods(data: bytes):
+    if len(data) < 112 or data[:4] != b"dex\n":
+        raise ValueError("invalid DEX header")
+    endian_tag = struct.unpack_from("<I", data, 40)[0]
+    if endian_tag != 0x12345678:
+        raise ValueError(f"unsupported DEX endian tag: 0x{endian_tag:08x}")
     _, string_ids_off = struct.unpack_from("<II", data, 56)
     _, type_ids_off = struct.unpack_from("<II", data, 64)
     _, method_ids_off = struct.unpack_from("<II", data, 88)
@@ -81,18 +87,22 @@ def check_apk(apk: str, max_units: int, warn_units: int) -> bool:
     oversized: list[tuple[int, int, str, str]] = []
     warnings: list[tuple[int, int, str, str]] = []
 
-    with zipfile.ZipFile(apk) as zf:
-        dex_files = sorted(name for name in zf.namelist() if name.endswith(".dex"))
-        if not dex_files:
-            print(f"ERROR {apk}: no DEX files found.", file=sys.stderr)
-            return False
-        for name in dex_files:
-            data = zf.read(name)
-            for insns_size, tries, method in iter_dex_methods(data):
-                if insns_size > max_units:
-                    oversized.append((insns_size, tries, name, method))
-                elif insns_size > warn_units:
-                    warnings.append((insns_size, tries, name, method))
+    try:
+        with zipfile.ZipFile(apk) as zf:
+            dex_files = sorted(name for name in zf.namelist() if "/" not in name and name.endswith(".dex"))
+            if not dex_files:
+                print(f"ERROR {apk}: no DEX files found.", file=sys.stderr)
+                return False
+            for name in dex_files:
+                data = zf.read(name)
+                for insns_size, tries, method in iter_dex_methods(data):
+                    if insns_size > max_units:
+                        oversized.append((insns_size, tries, name, method))
+                    elif insns_size > warn_units:
+                        warnings.append((insns_size, tries, name, method))
+    except (OSError, zipfile.BadZipFile, zlib.error, struct.error, IndexError, ValueError) as exc:
+        print(f"ERROR {apk}: failed to inspect DEX files ({exc}).", file=sys.stderr)
+        return False
 
     for insns_size, tries, dex_name, method in sorted(warnings, reverse=True):
         print(f"WARN  {apk}:{dex_name}: {insns_size:6d} units (tries={tries:3d}) {method}")

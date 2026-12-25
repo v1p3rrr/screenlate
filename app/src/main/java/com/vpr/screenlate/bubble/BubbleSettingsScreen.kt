@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.R
@@ -110,11 +112,25 @@ fun BubbleSettingsScreen(
         actions = { SectionResetButton(SettingsSection.BUBBLE) },
     ) { padding ->
         val settings = stored ?: return@SettingsScaffold
+        var resumeTick by remember { mutableIntStateOf(0) }
+        LifecycleResumeEffect(Unit) {
+            resumeTick++
+            onPauseOrDispose { }
+        }
         // Apps uninstalled since they were hidden stay stored but are not counted.
-        val hidden by produceState<Int?>(null, context, settings.hiddenPackages) {
-            value = withContext(Dispatchers.IO) {
-                val packages = context.packageManager
-                settings.hiddenPackages.count { packages.getLaunchIntentForPackage(it) != null }
+        val hidden by produceState<Int?>(
+            if (settings.hiddenPackages.isEmpty()) 0 else null,
+            context,
+            settings.hiddenPackages,
+            resumeTick,
+        ) {
+            value = if (settings.hiddenPackages.isEmpty()) {
+                0
+            } else {
+                withContext(Dispatchers.IO) {
+                    val packages = context.packageManager
+                    settings.hiddenPackages.count { packages.getLaunchIntentForPackage(it) != null }
+                }
             }
         }
         Column(

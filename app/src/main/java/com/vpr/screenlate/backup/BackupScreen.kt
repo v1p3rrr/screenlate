@@ -313,7 +313,8 @@ private fun CreateChoiceDialog(
 ) {
     val fonts = choice.visible(files.fonts, files.languages)
     val dictionaries = choice.visible(files.dictionaries, files.languages)
-    val sections = choice.sections(BackupSection.entries, fonts.map { it.key }, dictionaries.map { it.key })
+    val sectionVisible = choice.selectableSectionLanguages(BackupSection.entries, files.languages)
+    val sections = choice.sections(BackupSection.entries, fonts.map { it.key }, dictionaries.map { it.key }, sectionVisible)
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier.padding(16.dp),
@@ -374,7 +375,13 @@ private fun Checklist(state: BackupState.Loaded, choice: BackupChoice, viewModel
         onChange = viewModel::changeRestoreChoice,
     )
     Hint(stringResource(R.string.backup_replace_warning))
-    val sections = choice.sections(state.sections, fonts.map { it.key }, dictionaries.map { it.key })
+    val sectionVisible = choice.selectableSectionLanguages(
+        state.sections,
+        state.languages,
+        state.sectionLanguages,
+        state.manifest,
+    )
+    val sections = choice.sections(state.sections, fonts.map { it.key }, dictionaries.map { it.key }, sectionVisible)
     Button(
         onClick = viewModel::restore,
         enabled = sections.isNotEmpty() || choice.takesModels(state.languages),
@@ -407,7 +414,9 @@ private fun ChoiceList(
     legacyManifest: BackupManifest? = null,
 ) {
     if (choice.offersLanguages(languages)) {
-        LanguagesItem(languages, choice.languages, enabled) { onChange(choice.copy(languages = it)) }
+        LanguagesItem(languages, choice.languages, enabled) {
+            onChange(choice.withGlobalLanguages(it, sections, languages, sectionLanguages, legacyManifest))
+        }
     }
     val chosenLanguages = choice.chosenLanguages(languages)
     val selectedLanguages = choice.selectedLanguages(languages)
@@ -424,13 +433,17 @@ private fun ChoiceList(
                 val sectionList = sectionLanguages[section] ?: languages
                 val legacyLanguages = legacyManifest?.legacySectionOnlyLanguages(section).orEmpty()
                 val visibleLanguages = sectionList.filter { it.key in selectedLanguages || it.key in legacyLanguages }
-                if (sectionList.size > 1 && visibleLanguages.isNotEmpty()) {
+                if (sectionList.size < languages.size && visibleLanguages.isEmpty()) {
+                    // Narrowed archive section has no languages left in the global selection.
+                } else if (sectionList.size > 1 && visibleLanguages.isNotEmpty()) {
                     SectionLanguagesItem(section, visibleLanguages, sectionList.map { it.key }, choice, enabled, onChange)
                 } else {
+                    val showSingleLanguage = visibleLanguages.size == 1 &&
+                        (legacyLanguages.isNotEmpty() || sectionList.size < languages.size)
                     CheckRow(
                         state = ToggleableState(section !in choice.off),
                         title = stringResource(sectionTitle(section)),
-                        hint = if (legacyLanguages.isNotEmpty() && visibleLanguages.size == 1) {
+                        hint = if (showSingleLanguage) {
                             stringResource(sectionHint(section)) + "\n" + visibleLanguages.single().name
                         } else {
                             stringResource(sectionHint(section))
@@ -477,11 +490,23 @@ private fun SectionLanguagesItem(
             stringResource(R.string.backup_files_chosen_count, chosenCount, languages.size),
         enabled = enabled,
         onClick = {
-            if (!sectionOn) {
-                val restored = if (languageChoice.chosen(keys).isEmpty()) FileChoice(on = true) else languageChoice
-                onChange(choice.toggle(section).withSectionLanguages(section, restored))
-            } else {
-                onChange(choice.toggle(section))
+            when (boxState) {
+                ToggleableState.Off -> {
+                    val turnedOn = if (!sectionOn) choice.toggle(section) else choice
+                    val restored = if (languageChoice.chosen(keys).isEmpty()) {
+                        keys.fold(languageChoice) { acc, code -> if (acc.isOn(code)) acc else acc.toggle(code, allCodes) }
+                    } else {
+                        languageChoice
+                    }
+                    onChange(turnedOn.withSectionLanguages(section, restored))
+                }
+                ToggleableState.Indeterminate -> {
+                    val allVisibleOn = keys.fold(languageChoice) { acc, code ->
+                        if (acc.isOn(code)) acc else acc.toggle(code, allCodes)
+                    }
+                    onChange(choice.withSectionLanguages(section, allVisibleOn))
+                }
+                ToggleableState.On -> onChange(choice.toggle(section))
             }
         },
         trailing = {
@@ -506,7 +531,7 @@ private fun SectionLanguagesItem(
                                 FileChoice(on = false).toggle(language.key, allCodes),
                             )
                         } else {
-                            choice.toggleSectionLanguage(section, language.key, allCodes)
+                            choice.toggleSectionLanguage(section, language.key, allCodes, keys)
                         }
                         onChange(updated)
                     },

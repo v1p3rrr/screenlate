@@ -149,4 +149,41 @@ class BackupChoiceTest {
         )
         assertThat(BackupChoiceStore.read(malformed).sectionLanguages).isEqualTo(choice.sectionLanguages)
     }
+
+    @Test
+    fun `unchecking every visible language in a section turns that section off`() {
+        val languages = listOf(BackupFile("ja", "Japanese", null), BackupFile("en", "English", null))
+        val codes = languages.map { it.key }
+        val oneLeft = BackupChoice().toggleSectionLanguage(BackupSection.ANKI, "en", codes, codes)
+        assertThat(oneLeft.off).doesNotContain(BackupSection.ANKI)
+        val noneLeft = oneLeft.toggleSectionLanguage(BackupSection.ANKI, "ja", codes, codes)
+        assertThat(noneLeft.off).contains(BackupSection.ANKI)
+
+        // Even when a section is not in off (e.g. restored from saved preferences after narrowing global languages),
+        // sections() excludes it when its selectable visible languages are all unchecked.
+        val narrowed = BackupChoice(
+            languages = FileChoice(on = true, flipped = setOf("en")),
+            sectionLanguages = mapOf(BackupSection.ANKI to FileChoice(on = false, flipped = setOf("en"))),
+        )
+        val selectable = narrowed.selectableSectionLanguages(BackupSection.entries, languages)
+        assertThat(selectable[BackupSection.ANKI]).containsExactly("ja")
+        assertThat(narrowed.sections(BackupSection.entries, emptyList(), emptyList(), selectable))
+            .doesNotContain(BackupSection.ANKI)
+
+        // Unchecking the remaining global language must not resurrect the visually unchecked section.
+        val afterUncheckAll = narrowed.withGlobalLanguages(
+            FileChoice(on = false),
+            BackupSection.entries,
+            languages,
+        )
+        assertThat(afterUncheckAll.off).contains(BackupSection.ANKI)
+
+        // A narrowed format-2 archive section with no languages left in the global selection is excluded.
+        val archiveSections = mapOf(BackupSection.ANKI to listOf(BackupFile("en", "English", null)))
+        val jaOnly = BackupChoice(languages = FileChoice(on = true, flipped = setOf("en")))
+        val archiveSelectable = jaOnly.selectableSectionLanguages(BackupSection.entries, languages, archiveSections)
+        assertThat(archiveSelectable[BackupSection.ANKI]).isEmpty()
+        assertThat(jaOnly.sections(BackupSection.entries, emptyList(), emptyList(), archiveSelectable))
+            .doesNotContain(BackupSection.ANKI)
+    }
 }

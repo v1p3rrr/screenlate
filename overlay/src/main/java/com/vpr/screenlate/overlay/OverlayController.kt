@@ -725,6 +725,8 @@ class OverlayController(
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) MediaProjectionHolder.stop(service)
         scanJob?.cancel()
         lookupJob?.cancel()
+        popupRefreshJob?.cancel()
+        pageStylesJob?.cancel()
         cancelAiPanelJob()
         cancelTranslateJob()
         popupNotes.release()
@@ -1041,6 +1043,7 @@ class OverlayController(
             textSelection.dismiss()
             lookupDeferredByEditor = lookupJob?.isActive == true
             lookupJob?.cancel()
+            popupRefreshJob?.cancel()
             cancelAiPanelJob()
             popup.page.closeAiPanel()
             popupNotes.cancelPendingAudio()

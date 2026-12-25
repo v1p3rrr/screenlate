@@ -265,11 +265,13 @@ class BackupManager internal constructor(
         job = launchOperation {
             mutableState.value = BackupState.Working(restoring = false, progress = null)
             val result = runCatching {
-                val chosen = Language.entries.filterTo(linkedSetOf()) { it.code in languages }
+                val profile = profiles.current()
+                val chosen = profile.turnedOn.filterTo(linkedSetOf()) { it.code in languages }
+                val backupLanguages = chosen.map { it.code }
                 val resolvedSectionLanguages = sectionLanguages.mapValues { (_, codes) ->
-                    Language.entries.filterTo(linkedSetOf()) { it.code in codes }
+                    chosen.filterTo(linkedSetOf()) { it.code in codes }
                 }
-                val resourceCodes = languages + chosen.flatMap { it.lookupDictionaryCodes }
+                val resourceCodes = backupLanguages.toSet() + chosen.flatMap { it.lookupDictionaryCodes }
                 val installed = dictionaries.getAll().filter { it.sourceLanguage == null || it.sourceLanguage in resourceCodes }
                 val sortChoices = dictionaries.sortDictionaryIds().first()
                 val sortIds = chosen.associateWith { sortChoices[it] }
@@ -292,8 +294,6 @@ class BackupManager internal constructor(
                 val modelLanguages = modelLanguages()
                 val chosenModels = models.models.value.filter { model -> modelLanguages(model.id).any { it in resourceCodes } }
                 val settings = TranslationSettingsRepository.withButton(preferences.data.first()).toMutablePreferences()
-                val profile = profiles.current()
-                val backupLanguages = profile.turnedOn.filter { it in chosen }.map { it.code }
                 val limited = BackupLanguages.limited(profile, chosen)
                 if (limited != null) LanguageProfiles.write(settings, limited) else PROFILE_KEYS.forEach { settings.remove(it) }
                 val contents = BackupArchive.Contents(
@@ -308,9 +308,7 @@ class BackupManager internal constructor(
                         sectionLanguages = resolvedSectionLanguages
                             .filterKeys { it in included }
                             .mapKeys { it.key.name }
-                            .mapValues { (_, langs) ->
-                                profile.turnedOn.filter { it in chosen && it in langs }.map { it.code }
-                            }
+                            .mapValues { (_, langs) -> langs.map { it.code } }
                             .filterValues { it != backupLanguages },
                     ),
                     settings = BackupPreferences.encode(settings, included, chosen, resolvedSectionLanguages),
@@ -595,6 +593,10 @@ class BackupManager internal constructor(
     ) {
         if (sections.none { it in PREFERENCE_SECTIONS }) return
         val backup = BackupPreferences.decode(head.settings)
+        val allowedLanguages = head.manifest.languages
+            ?.mapNotNullTo(linkedSetOf()) { Language.of(it) }
+            ?.let { languages.intersect(it) }
+            ?: languages
         // Intersect each section's requested languages with what the backup actually recorded for that section so
         // restoring a partial backup never deletes existing settings for languages absent from the archive.
         val recordedSectionLanguages = head.manifest.sectionLanguages.mapNotNull { (name, codes) ->
@@ -603,7 +605,7 @@ class BackupManager internal constructor(
         }.toMap()
         val effectiveSectionLanguages = buildMap {
             for ((section, recorded) in recordedSectionLanguages) {
-                val requested = sectionLanguages[section] ?: languages
+                val requested = sectionLanguages[section] ?: allowedLanguages
                 put(section, requested.intersect(recorded))
             }
             for ((section, requested) in sectionLanguages) {
@@ -623,7 +625,7 @@ class BackupManager internal constructor(
             aiService.invalidateCache()
         }
         preferences.edit {
-            BackupPreferences.restore(it, backup, sections, languages, effectiveSectionLanguages, legacySectionOnlyLanguages)
+            BackupPreferences.restore(it, backup, sections, allowedLanguages, effectiveSectionLanguages, legacySectionOnlyLanguages)
         }
         if (BackupSection.AI in sections) {
             aiService.invalidateCache()

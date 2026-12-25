@@ -101,19 +101,32 @@ class TesseractOcrEngine @Inject constructor() : ModelOcrEngine {
 
     /** Tesseract reads dark text on a light background; a dark image is inverted first. */
     internal fun prepared(image: Bitmap): Bitmap {
-        val readable = if (image.config == Bitmap.Config.ARGB_8888) image else image.copy(Bitmap.Config.ARGB_8888, false)
-        val row = IntArray(readable.width)
-        if (!isDark(readable, row)) return readable
+        val readable = if (image.config == Bitmap.Config.ARGB_8888) {
+            image
+        } else {
+            image.copy(Bitmap.Config.ARGB_8888, false) ?: return image
+        }
+        var keepReadable = false
         try {
-            val inverted = Bitmap.createBitmap(readable.width, readable.height, Bitmap.Config.ARGB_8888)
-            for (y in 0 until readable.height) {
-                readable.getPixels(row, 0, row.size, 0, y, row.size, 1)
-                for (x in row.indices) row[x] = row[x] xor 0x00FFFFFF
-                inverted.setPixels(row, 0, row.size, 0, y, row.size, 1)
+            val row = IntArray(readable.width)
+            if (!isDark(readable, row)) {
+                keepReadable = true
+                return readable
             }
-            return inverted
+            val inverted = Bitmap.createBitmap(readable.width, readable.height, Bitmap.Config.ARGB_8888)
+            try {
+                for (y in 0 until readable.height) {
+                    readable.getPixels(row, 0, row.size, 0, y, row.size, 1)
+                    for (x in row.indices) row[x] = row[x] xor 0x00FFFFFF
+                    inverted.setPixels(row, 0, row.size, 0, y, row.size, 1)
+                }
+                return inverted
+            } catch (t: Throwable) {
+                inverted.recycle()
+                throw t
+            }
         } finally {
-            if (readable !== image) readable.recycle()
+            if (!keepReadable && readable !== image) readable.recycle()
         }
     }
 

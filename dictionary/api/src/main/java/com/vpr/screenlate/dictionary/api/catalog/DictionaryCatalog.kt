@@ -493,9 +493,10 @@ class DictionaryCatalog internal constructor(
                 runCatching { json.decodeFromJsonElement<CatalogEntry>(element) }
                     .onFailure { Log.i(TAG, "Catalog entry skipped: ${it.message}") }
                     .getOrNull()
+                    ?.let { entry -> entry.copy(targetLanguage = entry.targetLanguage?.takeIf { it.isNotBlank() }) }
                     ?.takeIf { entry -> entry.isComplete.also { if (!it) Log.i(TAG, "Catalog entry ${entry.id} skipped: incomplete") } }
                     ?.let { entry -> withMeasuredSize(withTemplate(entry, document.templates), measured) }
-            }
+            }.distinctBy { it.id }
             val mandatory = document.mandatory.mapValues { (_, names) ->
                 names.mapNotNullTo(linkedSetOf()) { name -> CatalogCategory.entries.firstOrNull { it.name == name } }
             }

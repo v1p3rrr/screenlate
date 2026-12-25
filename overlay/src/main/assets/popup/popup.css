@@ -636,10 +636,14 @@ a {
     background: var(--frequency-bg);
 }
 
-.action-add.unavailable,
 .action-add[data-state="duplicate_other_deck"] {
     color: var(--other-deck-fg, #4b7a57);
     background: var(--other-deck-bg, rgba(30, 107, 53, 0.08));
+}
+
+.action-add.unavailable {
+    color: var(--muted);
+    opacity: 0.5;
 }
 
 :root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_other_deck"]),
@@ -1137,6 +1141,10 @@ button.dictionary-name {
     color: var(--muted);
 }
 
+:root[data-theme="eink"] .menu-item:disabled {
+    opacity: 0.5;
+}
+
 .menu-detail {
     color: var(--muted);
     font-size: 0.8em;
@@ -1311,10 +1319,13 @@ button.dictionary-name {
 
 .add-menu-primary .menu-label {
     font-weight: var(--bold-weight);
+}
+
+.add-menu-primary:not(:disabled) .menu-label {
     color: var(--accent);
 }
 
-:root[data-theme="eink"] .add-menu-primary .menu-label {
+:root[data-theme="eink"] .add-menu-primary:not(:disabled) .menu-label {
     color: var(--fg);
 }
 

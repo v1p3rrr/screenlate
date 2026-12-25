@@ -158,7 +158,7 @@ class AnkiDroid @Inject constructor(@ApplicationContext private val context: Con
 
     private fun scopeDecksOrNull(scope: DuplicateScope, deckId: Long): Set<Long>? {
         if (scope == DuplicateScope.DECK) return setOf(deckId)
-        val decks = api.deckList ?: return null
+        val decks = api.deckList?.takeIf { it.isNotEmpty() } ?: return null
         val root = decks[deckId]?.substringBefore(DECK_SEPARATOR) ?: return setOf(deckId)
         return decks.filterValues { it == root || it.startsWith(root + DECK_SEPARATOR) }.keys
     }

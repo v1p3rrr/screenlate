@@ -5,6 +5,7 @@
 - Added format 2 for backups with per-section language masks. The global backup selection bounds export and restore of all language-specific settings.
 - Incomplete Anki duplicate checks stop protected writes. The open Add menu follows duplicate state changes while keeping its prepared request and selected attachments.
 - The release workflow checks all packaged APKs for oversized DEX methods before publishing. Regression tests cover the backup, Anki, menu, and DEX changes.
+- Follow-up 3-round review of the last 24 hours on `main` fixed: grey `.action-add.unavailable` and disabled Add-menu primary button styling, `markNotes()` preserving `data-note-preparing` and already-added entries without leaving `duplicate_checking` stuck on cancellation, `PopupNotes.refreshActions()` reporting missing AnkiDroid/permission and clearing stale `NotConfigured` cache, `DECK_ROOT` empty-deck handling in `AnkiNotes`/`AnkiDroid`, backup section checkbox and narrowed-section exclusion/resurrection consistency, early `BackupArchive.readHead()` format validation, `BubbleMenu` `colorBackgroundFloating` `ColorStateList` resolution, `BubbleSettingsScreen` empty/resume hidden-app count, `DictionaryCatalog` ID deduplication, `TesseractOcrEngine` bitmap cleanup on error, `OverlayController` job cancellations, Italian `overlay_anki_no_fields` typo, and `check-dex-method-sizes.py` root-DEX and corrupt-input handling. Verified with JVM unit tests, debug lint, release vital lint, 334 JS page tests, and Python DEX tests.
 
 ## Performance audit fixes (2026-12-24)
 

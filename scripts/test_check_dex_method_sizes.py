@@ -17,6 +17,7 @@ def dex_with_one_method(units):
     type_name, method_name, class_data, code = 164, 170, 176, 184
     data = bytearray(code + 16 + units * 2)
     data[:8] = b"dex\n035\0"
+    struct.pack_into("<I", data, 40, 0x12345678)
     struct.pack_into("<II", data, 56, 2, string_ids)
     struct.pack_into("<II", data, 64, 1, type_ids)
     struct.pack_into("<II", data, 88, 1, method_ids)
@@ -47,6 +48,28 @@ class DexSizeTest(unittest.TestCase):
             self.assertIn(f"{apks[1]}:classes2.dex:  72342", result.stderr)
             self.assertIn(f"OK: all DEX methods in {apks[0]}", result.stdout)
             self.assertIn(f"OK: all DEX methods in {apks[2]}", result.stdout)
+
+    def test_ignores_nested_dex_and_reports_corrupt_apk_without_aborting(self):
+        with tempfile.TemporaryDirectory() as directory:
+            nested = Path(directory) / "app-nested.apk"
+            with zipfile.ZipFile(nested, "w") as archive:
+                archive.writestr("classes.dex", dex_with_one_method(64))
+                archive.writestr("assets/not-a-dex.dex", b"not a dex header")
+            corrupt = Path(directory) / "app-corrupt.apk"
+            corrupt.write_bytes(b"not a zip")
+            truncated = Path(directory) / "app-truncated.apk"
+            with zipfile.ZipFile(truncated, "w") as archive:
+                archive.writestr("classes.dex", dex_with_one_method(32)[:178])
+            good = Path(directory) / "app-good.apk"
+            with zipfile.ZipFile(good, "w") as archive:
+                archive.writestr("classes.dex", dex_with_one_method(32))
+
+            result = subprocess.run([sys.executable, CHECKER, nested, corrupt, truncated, good], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn(f"OK: all DEX methods in {nested}", result.stdout)
+            self.assertIn(f"ERROR {corrupt}: failed to inspect DEX files", result.stderr)
+            self.assertIn(f"ERROR {truncated}: failed to inspect DEX files", result.stderr)
+            self.assertIn(f"OK: all DEX methods in {good}", result.stdout)
 
 
 if __name__ == "__main__":

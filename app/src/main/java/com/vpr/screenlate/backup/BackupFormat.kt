@@ -111,10 +111,12 @@ object BackupLayout {
 }
 
 /**
+ * @property format format version: 1 for general backups, 2 when [sectionLanguages] narrows any section.
  * @property sections what the backup holds; [BackupSection.DICTIONARY_FILES] only when the dictionaries were included.
  * @property languages codes of the languages whose own settings and files it holds, in the order they were turned on;
  *   null in a backup of an older version (see [BackupLanguages.of]).
  * @property models the recognition models in the archive.
+ * @property sectionLanguages per-section language codes where a section narrows [languages].
  */
 @Serializable
 data class BackupManifest(

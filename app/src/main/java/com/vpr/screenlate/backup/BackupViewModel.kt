@@ -92,7 +92,8 @@ class BackupViewModel @Inject constructor(
         val files = mutableFiles.value ?: return
         val fonts = choice.visible(files.fonts, files.languages).map { it.key }
         val dictionaries = choice.visible(files.dictionaries, files.languages).map { it.key }
-        val sections = choice.sections(BackupSection.entries, fonts, dictionaries)
+        val sectionVisible = choice.selectableSectionLanguages(BackupSection.entries, files.languages)
+        val sections = choice.sections(BackupSection.entries, fonts, dictionaries, sectionVisible)
         val sectionLanguages = BackupChoice.PER_LANGUAGE_SECTIONS
             .filter { it in sections }
             .associateWith { choice.selectedLanguagesFor(it, files.languages) }
@@ -113,7 +114,13 @@ class BackupViewModel @Inject constructor(
         val choice = mutableRestoreChoice.value
         val fonts = choice.visible(loaded.fonts, loaded.languages).map { it.key }
         val dictionaries = choice.visible(loaded.dictionaryFiles, loaded.languages).map { it.key }
-        val sections = choice.sections(loaded.sections, fonts, dictionaries)
+        val sectionVisible = choice.selectableSectionLanguages(
+            loaded.sections,
+            loaded.languages,
+            loaded.sectionLanguages,
+            loaded.manifest,
+        )
+        val sections = choice.sections(loaded.sections, fonts, dictionaries, sectionVisible)
         if (!affectsImports(sections, choice, loaded)) {
             startRestore(loaded, choice, fonts, dictionaries, sections, cancelImports = false)
             return
@@ -134,7 +141,13 @@ class BackupViewModel @Inject constructor(
         val choice = mutableRestoreChoice.value
         val fonts = choice.visible(loaded.fonts, loaded.languages).map { it.key }
         val dictionaries = choice.visible(loaded.dictionaryFiles, loaded.languages).map { it.key }
-        val sections = choice.sections(loaded.sections, fonts, dictionaries)
+        val sectionVisible = choice.selectableSectionLanguages(
+            loaded.sections,
+            loaded.languages,
+            loaded.sectionLanguages,
+            loaded.manifest,
+        )
+        val sections = choice.sections(loaded.sections, fonts, dictionaries, sectionVisible)
         startRestore(loaded, choice, fonts, dictionaries, sections, cancelImports = true)
     }
 

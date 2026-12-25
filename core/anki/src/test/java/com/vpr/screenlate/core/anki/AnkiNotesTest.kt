@@ -41,6 +41,7 @@ class AnkiNotesTest {
         var duplicateQuery: Triple<String, List<Long>, DuplicateScope>? = null
         var failDuplicateCheck = false
         var failedDuplicateKey: String? = null
+        var decksOverride: (() -> List<AnkiDeck>)? = null
         var refuseNotes = false
         var cancelNotes = false
         var refuseMedia = false
@@ -51,7 +52,7 @@ class AnkiNotesTest {
 
         override fun availability() = availability
 
-        override suspend fun decks() = decks.toList()
+        override suspend fun decks() = decksOverride?.invoke() ?: decks.toList()
 
         override suspend fun models() = models.keys.map { AnkiModel(it, "Model $it") }
 
@@ -968,5 +969,26 @@ class AnkiNotesTest {
 
         configure { it.copy(duplicateBehavior = DuplicateBehavior.NEW) }
         assertThat(notes.add(Language.JAPANESE, input)).isEqualTo(AddResult.Added(102))
+    }
+
+    @Test
+    fun `deck root overwrite duplicate lookup fails when decks query transiently returns empty`() = runBlocking {
+        val siblingDeck = DECK + 1
+        anki.decks.clear()
+        anki.decks += AnkiDeck(DECK, "Mining::SubA")
+        anki.decks += AnkiDeck(siblingDeck, "Mining::SubB")
+        configure {
+            it.copy(
+                duplicateCheck = true,
+                duplicateScope = DuplicateScope.DECK_ROOT,
+                duplicateBehavior = DuplicateBehavior.OVERWRITE,
+                fields = it.fields + ("Sentence" to "{sentence-audio}"),
+            )
+        }
+        anki.existing += ExistingNote(42, MODEL, listOf("猫", "old", "[sound:a.ogg]"), setOf(siblingDeck))
+        anki.decksOverride = { emptyList() }
+
+        assertThat(notes.duplicateLookup(Language.JAPANESE, request.values)).isEqualTo(DuplicateLookup.FAILED)
+        assertThat(notes.shouldSkipSentenceAudioForDuplicate(Language.JAPANESE, request.values)).isFalse()
     }
 }

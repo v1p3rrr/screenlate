@@ -276,7 +276,12 @@ class AnkiNotes @Inject constructor(
         if (existing.isEmpty()) return DuplicateLookup.NONE
         val collection = settings.duplicateScope == DuplicateScope.COLLECTION
         if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
-            val target = resolveUpdateTarget(settings, existing)
+            val decks = if (settings.duplicateScope == DuplicateScope.DECK_ROOT) {
+                anki.decks().ifEmpty { return DuplicateLookup.FAILED }
+            } else {
+                null
+            }
+            val target = resolveUpdateTarget(settings, existing, decks)
             if (target != null) return DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(target.id))
             if (!settings.deckOnlyCollection || existing.any { settings.deckId in it.deckIds }) return DuplicateLookup.NONE
             return DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, existing.map(ExistingNote::id))
@@ -315,7 +320,12 @@ class AnkiNotes @Inject constructor(
             return false
         }
         val existing = duplicatesOrNull(settings, values, alternatePronunciation) ?: return false
-        val target = resolveUpdateTarget(settings, existing) ?: return false
+        val decks = if (settings.duplicateScope == DuplicateScope.DECK_ROOT) {
+            anki.decks().ifEmpty { return false }
+        } else {
+            null
+        }
+        val target = resolveUpdateTarget(settings, existing, decks) ?: return false
         val modelId = settings.modelId ?: return false
         val names = fieldNames(modelId)
         val audioFieldIndices = names.mapIndexedNotNull { index, name ->

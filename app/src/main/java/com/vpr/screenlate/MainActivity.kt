@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
         val current = currentDisplay.mode
         val sameResolution = currentDisplay.supportedModes
             .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+        if (sameResolution.size <= 1) return
         val preferred = sameResolution
             .filter { it.refreshRate >= PREFERRED_REFRESH_RATE_MIN }
             .minByOrNull { it.refreshRate }

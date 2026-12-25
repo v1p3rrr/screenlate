@@ -371,10 +371,10 @@ class LookupPage internal constructor(
         run("Popup.showAudioMenu($request, $items, $loading)")
 
     /** Sets ➕ button states by entry index (see `Popup.setNoteStates`). */
-    fun setNoteStates(states: Map<Int, String>) {
+    fun setNoteStates(states: Map<Int, String>, keepPreparing: Boolean = false) {
         if (states.isEmpty()) return
         val json = states.entries.joinToString(",", "{", "}") { (index, state) -> "\"$index\":\"$state\"" }
-        run("Popup.setNoteStates($json)")
+        run(if (keepPreparing) "Popup.setNoteStates($json, true)" else "Popup.setNoteStates($json)")
     }
 
     fun setNoteWrite(key: JsonElement?) = setPersistent("noteWrite", "Popup.setNoteWrite(${key ?: "null"})")

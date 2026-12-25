@@ -38,6 +38,40 @@ class BackupArchiveTest {
     }
 
     @Test
+    fun `readHead rejects a newer format before decoding incompatible manifest fields or later entries`() {
+        val bytes = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { zip ->
+                zip.putNextEntry(ZipEntry(BackupLayout.MANIFEST))
+                zip.write("""{"format":3,"appVersion":300,"createdAt":"future"}""".toByteArray())
+                zip.closeEntry()
+                zip.putNextEntry(ZipEntry(BackupLayout.DICTIONARIES))
+                zip.write("""{"unexpected":true}""".toByteArray())
+                zip.closeEntry()
+            }
+        }.toByteArray()
+
+        assertThrows(BackupArchive.NewerFormatException::class.java) {
+            BackupArchive.readHead(ByteArrayInputStream(bytes))
+        }
+
+        for (manifestJson in listOf(
+            """{"format":"3","appVersion":"1.2","createdAt":1,"sections":["GENERAL"]}""",
+            """{"format":0,"appVersion":"1.2","createdAt":1,"sections":["GENERAL"]}""",
+        )) {
+            val bad = ByteArrayOutputStream().also { out ->
+                ZipOutputStream(out).use { zip ->
+                    zip.putNextEntry(ZipEntry(BackupLayout.MANIFEST))
+                    zip.write(manifestJson.toByteArray())
+                    zip.closeEntry()
+                }
+            }.toByteArray()
+            assertThrows(BackupArchive.NotBackupException::class.java) {
+                BackupArchive.readHead(ByteArrayInputStream(bad))
+            }
+        }
+    }
+
+    @Test
     fun `a backup reads back with its fonts and dictionary files`() = runTest {
         val font = temp.newFile("font-0.ttf").apply { writeText("font") }
         val first = temp.newFolder("a").apply {

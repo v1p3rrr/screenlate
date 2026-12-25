@@ -2515,3 +2515,27 @@ test('an open Add menu switches to overwrite actions and keeps the selected atta
     [...menu.querySelectorAll('.menu-item')].find(button => button.textContent === 'Add as new').click();
     assert.deepEqual(page.calls.at(-1), ['onCommitPreparedNote', request, false, true, 1]);
 });
+
+test('duplicate status updates with keepPreparing do not strip data-note-preparing from an active tap', () => {
+    Popup.setActions({ anki: true, audio: false });
+    Popup.setNoteConfig({ markers: ['expression'] });
+    Popup.render(state());
+    const add = content.querySelector('.action-add');
+
+    tap(add);
+    assert.equal(add.hasAttribute('data-note-preparing'), true);
+    const request = add.dataset.noteRequest;
+
+    Popup.setNoteStates({ 0: 'duplicate_checking' }, true);
+    assert.equal(add.hasAttribute('data-note-preparing'), true);
+    Popup.setNoteStates({ 0: 'open' }, true);
+    assert.equal(add.hasAttribute('data-note-preparing'), true);
+
+    // Tapping again while preparing is still blocked even after duplicate state became 'open'.
+    const before = page.calls.length;
+    tap(add);
+    assert.equal(page.calls.length, before);
+
+    Popup.cancelNotePreparation(request);
+    assert.equal(add.hasAttribute('data-note-preparing'), false);
+});

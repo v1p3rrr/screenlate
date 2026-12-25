@@ -11,6 +11,7 @@ import com.vpr.screenlate.core.anki.AddResult
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
+import com.vpr.screenlate.core.anki.AnkiProblem
 import com.vpr.screenlate.core.anki.NotePreparation
 import com.vpr.screenlate.core.anki.NoteRequest
 import com.vpr.screenlate.core.anki.NoteWriteDeadline
@@ -211,10 +212,7 @@ class PopupNotes(
     /** `(expression, reading)` sequence last passed to [onResultsShown], to preserve [openableNotes] on refined redraws. */
     private var lastShownTerms: List<Pair<String, String>>? = null
 
-    /** Entry with a prepared request in this view. Duplicate results can update its menu until the user commits. */
-    private var preparedEntry: Int? = null
     private val pendingNote = PendingNoteController(scope)
-    private val addingEntry: Int? get() = preparedEntry.takeIf { pendingNote.hasChoice }
     val retainsContext: Boolean get() = pendingNote.retainsContext
     internal val pendingToken: PendingNoteController.Token? get() = pendingNote.token
     val canFinish: Boolean get() = audioEditor?.canFinish == true || cropEditor?.canConfirm == true
@@ -264,17 +262,25 @@ class PopupNotes(
 
     /** Shows or hides the entry buttons according to the current settings. Call before showing results. */
     suspend fun refreshActions() {
-        val status = ankiStatus()
+        val ankiSettings = notes.settings(language())
+        var status = ankiStatus()
+        if (status == AnkiStatus.NotConfigured && ankiSettings.configured) {
+            statusCache.clear()
+            status = ankiStatus()
+        }
         val ankiReady = status == AnkiStatus.Ready
         val audioEnabled = audioSettings.current(language()).wordSources().isNotEmpty()
-        val ankiSettings = notes.settings(language())
         val problem = when (status) {
             is AnkiStatus.Broken -> context.getString(status.problem.message)
-            AnkiStatus.NotConfigured -> when {
-                ankiSettings.deckId == null -> context.getString(R.string.overlay_anki_no_deck)
-                ankiSettings.modelId == null -> context.getString(R.string.overlay_anki_no_model)
-                ankiSettings.fields.values.none { it.isNotBlank() } -> context.getString(R.string.overlay_anki_no_fields)
-                else -> null
+            AnkiStatus.NotConfigured -> when (anki.availability()) {
+                AnkiAvailability.NOT_INSTALLED -> context.getString(AnkiProblem.NOT_INSTALLED.message)
+                AnkiAvailability.NO_PERMISSION -> context.getString(AnkiProblem.NO_PERMISSION.message)
+                AnkiAvailability.READY -> when {
+                    ankiSettings.deckId == null -> context.getString(R.string.overlay_anki_no_deck)
+                    ankiSettings.modelId == null -> context.getString(R.string.overlay_anki_no_model)
+                    ankiSettings.fields.values.none { it.isNotBlank() } -> context.getString(R.string.overlay_anki_no_fields)
+                    else -> null
+                }
             }
             else -> null
         }
@@ -318,7 +324,6 @@ class PopupNotes(
         audioPlayback.onResultsShown(results, position)
         if (terms != lastShownTerms) {
             openableNotes.clear()
-            preparedEntry = null
         }
         lastShownTerms = terms
         duplicateJob?.cancel()
@@ -385,7 +390,6 @@ class PopupNotes(
         statusCache.clear()
         lastAutoPlayed = null
         lastShownTerms = null
-        preparedEntry = null
         scanNotes.close()
         openableNotes.clear()
         chosenClips.clear()
@@ -404,10 +408,10 @@ class PopupNotes(
                 known[index] = "added"
             }
         }
-        if (known.isNotEmpty()) page.setNoteStates(known)
+        if (known.isNotEmpty()) page.setNoteStates(known, keepPreparing = true)
         if (!settings.duplicateCheck) {
-            val cleared = terms.indices.filter { it !in known && it != addingEntry }.associateWith { "" }
-            if (cleared.isNotEmpty()) page.setNoteStates(cleared)
+            val cleared = terms.indices.filter { it !in known }.associateWith { "" }
+            if (cleared.isNotEmpty()) page.setNoteStates(cleared, keepPreparing = true)
             return
         }
         val markers = notes.duplicateCheckMarkers(language())
@@ -422,10 +426,12 @@ class PopupNotes(
         } else {
             null
         }
-        val checking = entries.indices.filter { it !in known && it != addingEntry }.associateWith { "duplicate_checking" }
-        if (checking.isNotEmpty()) page.setNoteStates(checking)
+        fun isAlreadyAdded(index: Int): Boolean =
+            index in known || terms.getOrNull(index)?.let { scanNotes[it] != null } == true
+        val checking = entries.indices.filterNot(::isAlreadyAdded).associateWith { "duplicate_checking" }
+        if (checking.isNotEmpty()) page.setNoteStates(checking, keepPreparing = true)
         entries.forEachIndexed { index, entry ->
-            if (index in known || index == addingEntry) return@forEachIndexed
+            if (isAlreadyAdded(index)) return@forEachIndexed
             val lookup = try {
                 val values = entry.values.toMutableMap()
                 val alternate = entry.alternatePronunciation.toMutableMap()
@@ -438,16 +444,16 @@ class PopupNotes(
                 Log.w(TAG, "Duplicate check failed", e.redacted())
                 DuplicateLookup.FAILED
             }
-            if (index == addingEntry) return@forEachIndexed
+            if (isAlreadyAdded(index)) return@forEachIndexed
             if (lookup.kind == DuplicateMatchKind.CHECK_FAILED) {
                 openableNotes.remove(index)
-                page.setNoteStates(mapOf(index to "duplicate_error"))
+                page.setNoteStates(mapOf(index to "duplicate_error"), keepPreparing = true)
                 return@forEachIndexed
             }
             val ids = lookup.noteIds
             if (ids.isEmpty()) {
                 openableNotes.remove(index)
-                page.setNoteStates(mapOf(index to ""))
+                page.setNoteStates(mapOf(index to ""), keepPreparing = true)
                 return@forEachIndexed
             }
             openableNotes[index] = ids
@@ -456,7 +462,7 @@ class PopupNotes(
                 DuplicateBehavior.NEW -> "duplicate_new"
                 DuplicateBehavior.OVERWRITE -> "duplicate_overwrite"
             }
-            page.setNoteStates(mapOf(index to state))
+            page.setNoteStates(mapOf(index to state), keepPreparing = true)
         }
     }
 
@@ -522,10 +528,8 @@ class PopupNotes(
         val noteLanguage = language()
         val targetAtPress = notes.cachedTarget(noteLanguage)
         val audioLease = source.retainAudio()
-        preparedEntry = index
         pendingNote.prepare(request, noteLanguage, onRetired = {
             try { audioLease?.close() } finally {
-                preparedEntry = null
                 if (page.noteActions === this@PopupNotes) page.cancelNotePreparation(request)
                 onPreparationRetired()
             }
@@ -534,11 +538,6 @@ class PopupNotes(
             val state = try {
                 runPrepareNote(session, request, index, noteData, source, scan, noteLanguage, targetAtPress, defaultAudio)
             } catch (e: CancellationException) {
-                if (pendingNote.hasChoice && scan == scanNotes.scan) {
-                    withContext(NonCancellable) {
-                        withTimeoutOrNull(1000) { showState(scan, index, session.term, "", null) }
-                    }
-                }
                 throw e
             } catch (e: Exception) {
                 Log.w(TAG, "Adding a note failed", e.redacted())
@@ -685,7 +684,6 @@ class PopupNotes(
                         break
                     }
                     FloatingCaptureBar.Action.Cancel -> {
-                        showState(scan, index, noteTerm, "", null)
                         return false
                     }
                 }
@@ -740,7 +738,6 @@ class PopupNotes(
                         break
                     }
                     CropEditor.CropResult.Cancelled -> {
-                        showState(scan, index, noteTerm, "", null)
                         return false
                     }
                     is CropEditor.CropResult.SwitchToDeferred -> {
@@ -751,7 +748,6 @@ class PopupNotes(
                     CropEditor.CropResult.ImageUnavailable -> {
                         toast(context.getString(R.string.anki_image_unreadable))
                         if (imageHost == null) {
-                            showState(scan, index, noteTerm, "", null)
                             return false
                         }
                         if (isOriginal) {
@@ -807,7 +803,6 @@ class PopupNotes(
             (noteContext.audioContextId == null || audioEditor == null)
         ) {
             toast(context.getString(R.string.anki_sentence_audio_open_failed))
-            showState(scan, index, noteTerm, "", null)
             return null
         }
         val needsSentenceAudio = effectiveWithAudio && FieldTemplate.SENTENCE_AUDIO in used && noteContext.audioContextId != null
@@ -944,7 +939,6 @@ class PopupNotes(
                     }
                 })) {
                 is AudioEditorResult.Cancelled -> {
-                    showState(scan, index, noteTerm, "", null)
                     return null
                 }
                 is AudioEditorResult.WithoutAudio -> {

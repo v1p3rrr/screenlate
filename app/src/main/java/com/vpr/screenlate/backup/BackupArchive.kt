@@ -15,6 +15,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 
@@ -287,15 +288,23 @@ object BackupArchive {
     }
 
     /** Sections this version does not know (a newer version's) are left out rather than refusing the backup. */
-    private fun decodeManifest(text: String): BackupManifest = runCatching {
-        val stored = json.parseToJsonElement(text).jsonObject
-        val known = BackupSection.entries.map { it.name }.toSet()
-        val sections = stored["sections"]?.jsonArray?.filter { (it as? JsonPrimitive)?.content in known }
-        json.decodeFromJsonElement(
-            BackupManifest.serializer(),
-            if (sections == null) stored else JsonObject(stored + ("sections" to JsonArray(sections))),
-        )
-    }.getOrElse { throw NotBackupException() }
+    private fun decodeManifest(text: String): BackupManifest {
+        val stored = runCatching { json.parseToJsonElement(text).jsonObject }.getOrElse { throw NotBackupException() }
+        stored["format"]?.let { formatElement ->
+            val format = (formatElement as? JsonPrimitive)?.takeIf { !it.isString }?.intOrNull
+                ?: throw NotBackupException()
+            if (format > BackupLayout.FORMAT) throw NewerFormatException()
+            if (format < BackupLayout.LEGACY_FORMAT) throw NotBackupException()
+        }
+        return runCatching {
+            val known = BackupSection.entries.map { it.name }.toSet()
+            val sections = stored["sections"]?.jsonArray?.filter { (it as? JsonPrimitive)?.content in known }
+            json.decodeFromJsonElement(
+                BackupManifest.serializer(),
+                if (sections == null) stored else JsonObject(stored + ("sections" to JsonArray(sections))),
+            )
+        }.getOrElse { throw NotBackupException() }
+    }
 
     private fun ZipOutputStream.putText(name: String, text: String) {
         putNextEntry(ZipEntry(name))

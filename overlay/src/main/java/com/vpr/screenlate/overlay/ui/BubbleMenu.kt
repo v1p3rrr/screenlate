@@ -248,7 +248,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val vertical = (BADGE_VERTICAL_PADDING_DP * density).roundToInt()
         setPadding(horizontal, vertical, horizontal, vertical)
         background = GradientDrawable().apply {
-            setColor(attr(android.R.attr.colorBackgroundFloating).data)
+            setColor(if (eInk) Color.WHITE else color(android.R.attr.colorBackgroundFloating))
             cornerRadius = BADGE_CORNER_DP * density
         }
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
@@ -412,7 +412,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                 cornerRadius = CORNER_DP * density
             }
         }
-        val bg = attr(android.R.attr.colorBackgroundFloating).data
+        val bg = color(android.R.attr.colorBackgroundFloating)
         val stroke = ColorUtils.setAlphaComponent(color(android.R.attr.textColorPrimary), BORDER_ALPHA)
         return GradientDrawable().apply {
             setColor(bg)
