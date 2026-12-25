@@ -294,6 +294,7 @@ class OverlayController(
     private val sentenceOverrides = SentenceOverrides()
     private var sentenceEditorReturning = false
     private var sentenceEditorReturnJob: Job? = null
+    private var pendingSentenceReturnReveal: (() -> Unit)? = null
     private var pushedViewDepth = 0
     // The screenshot callback copies the image into a bitmap, which should not hold up the main thread.
     private val capturer = ScreenCapturer.create(service, Dispatchers.Default.asExecutor())
@@ -748,7 +749,11 @@ class OverlayController(
         cancelAiPanelJob()
         cancelTranslateJob()
         popupNotes.release()
-        dismissSentenceEditorForced(restoreBubble = false)
+        sentenceEditorReturnJob?.cancel()
+        sentenceEditorReturnJob = null
+        sentenceEditorReturning = false
+        pendingSentenceReturnReveal = null
+        dismissSentenceEditorForced(restoreBubble = false, startReturnWindow = false)
         sentenceOverrides.clear()
         pushedViewDepth = 0
         diagnosticsHud.hide()
@@ -976,7 +981,8 @@ class OverlayController(
             runCatching { diagnosticsHud.hide() }
             runCatching { bubbleMenu.dismiss() }
             runCatching { textSelection.dismiss() }
-            runCatching { dismissSentenceEditorForced(restoreBubble = false) }
+            pendingSentenceReturnReveal = null
+            runCatching { dismissSentenceEditorForced(restoreBubble = false, startReturnWindow = false) }
             pushedViewDepth = 0
             // A finger on the bubble gets no up or cancel once its window is gone.
             touching = false
@@ -2127,17 +2133,25 @@ class OverlayController(
      */
     private fun onLookupSource(source: LookupSource) {
         showGlyph()
-        if (externalImageUiActive || popupNotes.retainsContext || sentenceEditor.isShowing || sentenceEditorReturning) return
-        // Null while docked.
-        val open = scanSource ?: return
-        if (open is LookupSource.Photo &&
+        // Returning from a translucent helper Activity (sentence editor, image picker, etc.) to the exact same photo
+        // recognition bumps LookupSource.generation; adopt the live generation immediately even while returning or
+        // retaining note context so duplicate checks and Anki Add never see a stale photo generation.
+        val open = scanSource
+        if (!sentenceEditor.isShowing &&
+            open is LookupSource.Photo &&
             source is LookupSource.Photo &&
             open.documentId == source.documentId &&
             open.revision == source.revision &&
             open.generation != source.generation
         ) {
-            // Returning from a translucent helper Activity (e.g., sentence editor or gallery) to the same photo
-            // recognition bumps LookupSource.generation; adopt the live generation without dropping overrides/popup.
+            if (sentenceEditorReturning) {
+                sentenceEditorReturnJob?.cancel()
+                sentenceEditorReturnJob = null
+                sentenceEditorReturning = false
+                val reveal = pendingSentenceReturnReveal
+                pendingSentenceReturnReveal = null
+                reveal?.invoke()
+            }
             if (open.viewport != source.viewport) {
                 onPhotoMoved(source)
             } else {
@@ -2145,6 +2159,9 @@ class OverlayController(
             }
             return
         }
+        if (externalImageUiActive || popupNotes.retainsContext || sentenceEditor.isShowing || sentenceEditorReturning) return
+        // Null while docked.
+        if (open == null) return
         when (sourceChange(open, source)) {
             SourceChange.NONE -> Unit
             SourceChange.MOVED -> onPhotoMoved(source as LookupSource.Photo)
@@ -2518,26 +2535,32 @@ class OverlayController(
     }
 
     /** Pushes OCR status, sentence override, and theme changes into the popup without a new lookup. */
-    private fun refreshPopup(onUpdated: (() -> Unit)? = null) {
+    private fun refreshPopup(onUpdated: (() -> Unit)? = null, onComplete: (() -> Unit)? = null) {
         val view = shownLookup ?: run {
             onUpdated?.invoke()
+            onComplete?.invoke()
             return
         }
         if (!popup.isShowing || popup.isAudioEditorActive) {
             onUpdated?.invoke()
+            onComplete?.invoke()
             return
         }
         val expectedRevision = sentenceOverrides.revision
         popupRefreshJob?.cancel()
         popupRefreshJob = scope.launch {
-            val state = popupStateOffMain(view)
-            if (shownLookup?.noteSourceId == view.noteSourceId &&
-                shownLookup != null &&
-                sentenceOverrides.revision == expectedRevision
-            ) {
-                popup.update(state)
+            try {
+                val state = popupStateOffMain(view)
+                if (shownLookup?.noteSourceId == view.noteSourceId &&
+                    shownLookup != null &&
+                    sentenceOverrides.revision == expectedRevision
+                ) {
+                    popup.update(state)
+                }
+                onUpdated?.invoke()
+            } finally {
+                onComplete?.invoke()
             }
-            onUpdated?.invoke()
         }
     }
 
@@ -2564,7 +2587,19 @@ class OverlayController(
         }
         val provider = NoteSource { withScreenshot ->
             if (photo != null) {
-                fun valid() = scan == scanId && lookupSources.source.value.generation == photo.generation
+                fun valid(): Boolean {
+                    if (scan != scanId) return false
+                    val live = lookupSources.source.value
+                    if (live is LookupSource.Photo &&
+                        live.documentId == photo.documentId &&
+                        live.revision == photo.revision
+                    ) {
+                        return true
+                    }
+                    // While returning from SentenceEditorActivity over Camera Photo Lookup, CameraScreen's ON_RESUME
+                    // may still be in flight for a few milliseconds; allow non-screenshot in-memory sentence reads.
+                    return !withScreenshot && sentenceEditorReturning
+                }
                 if (!valid()) throw CancellationException("Photo source changed")
                 val pinned = if (withScreenshot) photos.pinImage(photo.documentId) else null
                 // A photo deleted or replaced meanwhile drops the note, as any change of the source does.
@@ -2628,11 +2663,11 @@ class OverlayController(
         return AiContextHelper.hasSentenceContext(sentence?.text, matchedWord, headword)
     }
 
-    private fun dismissSentenceEditorForced(restoreBubble: Boolean) {
+    private fun dismissSentenceEditorForced(restoreBubble: Boolean, startReturnWindow: Boolean = true) {
         val wasOpen = sentenceEditor.isShowing
         if (!wasOpen) return
         sentenceEditor.dismiss(notifyDismiss = false)
-        beginSentenceEditorReturnWindow()
+        if (startReturnWindow) beginSentenceEditorReturnWindow()
         popup.isSentenceEditorActive = false
         if (!externalImageUiActive) popup.setConcealedForDeferred(false)
         if (restoreBubble) restoreBubbleAfterForcedEditorDismiss()
@@ -2645,14 +2680,21 @@ class OverlayController(
         }
     }
 
-    private fun beginSentenceEditorReturnWindow() {
+    private fun beginSentenceEditorReturnWindow(
+        delayMs: Long = SENTENCE_EDITOR_RETURN_FOCUS_MS,
+        afterReconcile: (() -> Unit)? = null,
+    ) {
         sentenceEditorReturnJob?.cancel()
         sentenceEditorReturning = true
+        pendingSentenceReturnReveal = afterReconcile
         sentenceEditorReturnJob = scope.launch {
-            delay(SENTENCE_EDITOR_RETURN_FOCUS_MS)
+            delay(delayMs)
             sentenceEditorReturning = false
+            val reveal = pendingSentenceReturnReveal
+            pendingSentenceReturnReveal = null
             currentForegroundPackage()?.let(::onForegroundApp)
             reconcileLookupSource()
+            reveal?.invoke()
         }
     }
 
@@ -3306,7 +3348,9 @@ class OverlayController(
 
             bubbleMenu.dismiss()
             sentenceEditorReturnJob?.cancel()
+            sentenceEditorReturnJob = null
             sentenceEditorReturning = false
+            pendingSentenceReturnReveal = null
             popup.isSentenceEditorActive = true
             popup.setConcealedForDeferred(true)
             setBubbleVisible(false)
@@ -3337,11 +3381,10 @@ class OverlayController(
                     val updatedView = currentView.copy(noteSourceId = (++noteSourceSequence).toString())
                     setShownLookup(updatedView)
                 },
-                onDismiss = {
-                    beginSentenceEditorReturnWindow()
+                onDismiss = { backgrounded ->
                     popup.isSentenceEditorActive = false
                     val reveal = {
-                        if (!externalImageUiActive && !sentenceEditor.isShowing) {
+                        if (attached && !externalImageUiActive && !sentenceEditor.isShowing) {
                             popup.setConcealedForDeferred(false)
                         }
                         if (attached && !deferredCaptureActive && !popup.isAudioEditorActive &&
@@ -3353,17 +3396,27 @@ class OverlayController(
                         val touchExploration = service
                             .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
                             ?.isTouchExplorationEnabled == true
-                        if (touchExploration && popup.isShowing && !popup.isAudioEditorActive) {
+                        if (attached && touchExploration && popup.isShowing && !popup.isAudioEditorActive) {
                             popup.page.focusSourceHeader()
                         }
                     }
-                    if (committedChange) {
-                        refreshPopup {
-                            popupNotes.onSentenceChanged()
+                    if (backgrounded) {
+                        // Leaving via Home/Recents: reconcile foreground app and photo source before un-concealing so
+                        // the popup and bubble do not flash over Home or excluded apps.
+                        beginSentenceEditorReturnWindow(
+                            delayMs = SENTENCE_EDITOR_BACKGROUND_RECONCILE_MS,
+                            afterReconcile = reveal,
+                        )
+                    } else {
+                        beginSentenceEditorReturnWindow()
+                        if (committedChange) {
+                            refreshPopup(
+                                onUpdated = { popupNotes.onSentenceChanged() },
+                                onComplete = reveal,
+                            )
+                        } else {
                             reveal()
                         }
-                    } else {
-                        reveal()
                     }
                 },
             )
@@ -3399,7 +3452,8 @@ class OverlayController(
         const val FLASH_HOLD_MS = 2500L
         const val HIDE_FRAME_MS = 48L
         const val GALLERY_RETURN_FOCUS_MS = 250L
-        const val SENTENCE_EDITOR_RETURN_FOCUS_MS = 350L
+        const val SENTENCE_EDITOR_RETURN_FOCUS_MS = 700L
+        const val SENTENCE_EDITOR_BACKGROUND_RECONCILE_MS = 300L
         const val FOCUS_PADDING_DP = 48f
         const val BAND_DELAY_MS = 300L
 

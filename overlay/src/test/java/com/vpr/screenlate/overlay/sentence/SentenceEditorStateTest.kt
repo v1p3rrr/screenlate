@@ -248,4 +248,21 @@ class SentenceEditorStateTest {
         state.updateManualText(huge)
         assertThat(state.isDirty).isFalse()
     }
+
+    @Test
+    fun resettingSavedManualOverrideAndReenteringTextTabRemainsDirty() {
+        val saved = SentenceOverride.Manual("Edited Second sentence.")
+        val state = makeState(initialOverride = saved)
+        assertThat(state.isDirty).isFalse()
+
+        state.resetToAuto()
+        assertThat(state.phase).isEqualTo(SentenceEditorState.Phase.BOUNDARIES)
+        assertThat(state.isDirty).isTrue()
+
+        // Returning to Text tab now holds the reset auto text, which differs from the saved manual override.
+        state.enterManualMode()
+        assertThat(state.manualText).isEqualTo("Second sentence.")
+        assertThat(state.commitResult()).isEqualTo(SentenceEditorState.CommitResult.ResetToAuto)
+        assertThat(state.isDirty).isTrue()
+    }
 }

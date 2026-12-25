@@ -32,6 +32,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
@@ -73,7 +74,7 @@ internal object SentenceEditorCoordinator {
         val dark: Boolean,
         val eInk: Boolean,
         val onCommit: (SentenceEditorState.CommitResult) -> Unit,
-        val onDismiss: () -> Unit,
+        val onDismiss: (backgrounded: Boolean) -> Unit,
     ) {
         var closeHost: (() -> Unit)? = null
         var attached: Boolean = false
@@ -92,7 +93,7 @@ internal object SentenceEditorCoordinator {
         dark: Boolean,
         eInk: Boolean,
         onCommit: (SentenceEditorState.CommitResult) -> Unit,
-        onDismiss: () -> Unit,
+        onDismiss: (backgrounded: Boolean) -> Unit,
     ): Boolean {
         dismiss(notifyDismiss = false)
         val id = UUID.randomUUID().toString()
@@ -136,10 +137,10 @@ internal object SentenceEditorCoordinator {
         current.closeHost = null
         runCatching { host?.invoke() }
         current.onCommit(result)
-        current.onDismiss()
+        current.onDismiss(false)
     }
 
-    internal fun completeCancel(id: String) {
+    internal fun completeCancel(id: String, backgrounded: Boolean = false) {
         val current = active ?: return
         if (current.id != id) return
         active = null
@@ -147,7 +148,7 @@ internal object SentenceEditorCoordinator {
         val host = current.closeHost
         current.closeHost = null
         runCatching { host?.invoke() }
-        current.onDismiss()
+        current.onDismiss(backgrounded)
     }
 
     fun dismiss(notifyDismiss: Boolean = true): Boolean {
@@ -157,7 +158,7 @@ internal object SentenceEditorCoordinator {
         val host = current.closeHost
         current.closeHost = null
         runCatching { host?.invoke() }
-        if (notifyDismiss) current.onDismiss()
+        if (notifyDismiss) current.onDismiss(false)
         return true
     }
 
@@ -248,6 +249,9 @@ class SentenceEditorActivity : Activity() {
     private fun configureSystemBars(dark: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            }
             window.insetsController?.let { controller ->
                 val lightFlag = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
                     WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
@@ -289,7 +293,7 @@ class SentenceEditorActivity : Activity() {
         // Dismiss cleanly if the user left via Home or Recents so a translucent host never lingers in the background.
         if (!isFinishing && !isChangingConfigurations && !finishedBySession) {
             finishedBySession = true
-            sessionId?.let(SentenceEditorCoordinator::completeCancel)
+            sessionId?.let { SentenceEditorCoordinator.completeCancel(it, backgrounded = true) }
             finishQuietly()
         }
     }
@@ -554,12 +558,14 @@ internal class SentenceEditorView(
         setTextColor(ink)
         setHintTextColor(muted)
         gravity = Gravity.TOP or Gravity.START
-        minLines = 3
+        minLines = 1
         isVerticalScrollBarEnabled = true
         overScrollMode = View.OVER_SCROLL_IF_CONTENT_SCROLLS
         textDirection = if (rtlSentence) View.TEXT_DIRECTION_RTL else View.TEXT_DIRECTION_FIRST_STRONG
         inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
-        imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or
+        val cfg = themed.resources.configuration
+        val allowNoExtract = cfg.orientation != Configuration.ORIENTATION_LANDSCAPE && cfg.screenHeightDp >= 480
+        imeOptions = (if (allowNoExtract) EditorInfo.IME_FLAG_NO_EXTRACT_UI else 0) or
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING else 0
         val pad = (14 * density).roundToInt()
         setPadding(pad, pad, pad, pad)
@@ -804,11 +810,27 @@ internal class SentenceEditorView(
         render()
     }
 
+    private var pendingPreDrawScroll: ViewTreeObserver.OnPreDrawListener? = null
+
+    private fun clearPendingPreDrawScroll() {
+        val listener = pendingPreDrawScroll ?: return
+        pendingPreDrawScroll = null
+        if (previewText.viewTreeObserver.isAlive) {
+            previewText.viewTreeObserver.removeOnPreDrawListener(listener)
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        clearPendingPreDrawScroll()
+        super.onDetachedFromWindow()
+    }
+
     private fun switchBackToBoundaries() {
         hideKeyboard()
         manualEditText.clearFocus()
         state.backToBoundaries()
         render()
+        scrollPreviewTo(focusEnd = false)
     }
 
     private fun performResetToAuto() {
@@ -820,23 +842,41 @@ internal class SentenceEditorView(
     }
 
     private fun scrollPreviewTo(focusEnd: Boolean) {
-        previewText.post {
-            val layout = previewText.layout ?: return@post
+        clearPendingPreDrawScroll()
+        fun applyScroll(): Boolean {
+            val layout = previewText.layout ?: return false
+            val viewH = previewScroll.height
+            if (viewH <= 0) return false
             val len = previewText.text?.length ?: 0
-            if (len == 0) return@post
-            val offset = (if (focusEnd) selectedCharEnd else selectedCharStart).coerceIn(0, len - 1)
+            if (len == 0) return true
+            val rawOffset = if (focusEnd) (selectedCharEnd - 1).coerceAtLeast(selectedCharStart) else selectedCharStart
+            val offset = rawOffset.coerceIn(0, len - 1)
             val line = layout.getLineForOffset(offset)
             val top = previewText.totalPaddingTop + layout.getLineTop(line)
             val bottom = previewText.totalPaddingTop + layout.getLineBottom(line)
-            val viewH = previewScroll.height
-            if (viewH <= 0) return@post
             val curY = previewScroll.scrollY
             val pad = (16 * density).roundToInt()
             when {
                 top - pad < curY -> previewScroll.scrollTo(0, (top - pad).coerceAtLeast(0))
                 bottom + pad > curY + viewH -> previewScroll.scrollTo(0, (bottom + pad - viewH).coerceAtLeast(0))
             }
+            return true
         }
+        if (!previewText.isLayoutRequested && !previewScroll.isLayoutRequested && applyScroll()) return
+        val vto = previewText.viewTreeObserver
+        if (!vto.isAlive) return
+        val listener = object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                if (previewText.viewTreeObserver.isAlive) {
+                    previewText.viewTreeObserver.removeOnPreDrawListener(this)
+                }
+                if (pendingPreDrawScroll === this) pendingPreDrawScroll = null
+                applyScroll()
+                return true
+            }
+        }
+        pendingPreDrawScroll = listener
+        vto.addOnPreDrawListener(listener)
     }
 
     private fun focusManualInput() {
@@ -1227,6 +1267,10 @@ internal class SentenceEditorView(
                 pinnedBottom.measuredHeight
             }
             val topBudget = (innerMaxH - bottomH).coerceAtLeast(0)
+            if (scrollableTop is EditText) {
+                val desiredMin = (84 * resources.displayMetrics.density).roundToInt()
+                scrollableTop.minHeight = if (topBudget >= desiredMin) desiredMin else 0
+            }
             scrollableTop.measure(childW, MeasureSpec.makeMeasureSpec(topBudget, MeasureSpec.AT_MOST))
             val totalH = paddingTop + paddingBottom + scrollableTop.measuredHeight + bottomH
             setMeasuredDimension(w, min(maxH, totalH))
@@ -1235,7 +1279,9 @@ internal class SentenceEditorView(
 
     /**
      * Wraps tightly to content when short, caps width to 440dp, and bounds [bodyView] between pinned header/tabs and
-     * footer when tall or when the soft keyboard shrinks available height.
+     * footer when tall or when the soft keyboard shrinks available height. In tight vertical viewports (e.g. landscape
+     * with soft keyboard open), preserves [footerView] and a usable [bodyView] height by collapsing non-essential
+     * chrome first so the text field and Cancel/Done actions never clip.
      */
     private inner class DialogCardLayout(
         context: Context,
@@ -1246,6 +1292,8 @@ internal class SentenceEditorView(
     ) : LinearLayout(context) {
         init {
             orientation = VERTICAL
+            clipChildren = true
+            clipToPadding = true
         }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -1258,18 +1306,34 @@ internal class SentenceEditorView(
             val heightMode = MeasureSpec.getMode(heightMeasureSpec)
             val maxH = if (heightMode == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(heightMeasureSpec)
             val innerMaxH = (maxH - paddingTop - paddingBottom).coerceAtLeast(0)
+            val minBodyPx = (64 * density).roundToInt()
+            val zeroHeightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.EXACTLY)
 
             var remaining = innerMaxH
-            fun measurePinned(v: View): Int {
+            fun measureEssential(v: View): Int {
                 if (v.visibility == View.GONE) return 0
                 v.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
                 remaining = (remaining - v.measuredHeight).coerceAtLeast(0)
                 return v.measuredHeight
             }
 
-            val headerH = measurePinned(headerView)
-            val tabsH = measurePinned(tabsView)
-            val footerH = measurePinned(footerView)
+            // Always reserve the pinned footer first so Cancel/Done are never clipped.
+            val footerH = measureEssential(footerView)
+
+            fun measureOptionalChrome(v: View): Int {
+                if (v.visibility == View.GONE) return 0
+                v.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
+                if (bodyView.visibility != View.GONE && remaining - v.measuredHeight < minBodyPx) {
+                    v.measure(childWidthSpec, zeroHeightSpec)
+                    return 0
+                }
+                remaining = (remaining - v.measuredHeight).coerceAtLeast(0)
+                return v.measuredHeight
+            }
+
+            // Keep tabs ahead of the title row when space is tight (e.g. landscape + IME).
+            val tabsH = measureOptionalChrome(tabsView)
+            val headerH = measureOptionalChrome(headerView)
 
             bodyView.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
             val bodyH = if (bodyView.visibility == View.GONE) 0 else bodyView.measuredHeight

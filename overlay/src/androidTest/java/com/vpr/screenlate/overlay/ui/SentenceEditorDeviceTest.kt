@@ -66,7 +66,7 @@ class SentenceEditorDeviceTest {
                             dark = false,
                             eInk = false,
                             onCommit = {},
-                            onDismiss = { dismissed = true },
+                            onDismiss = { _ -> dismissed = true },
                         ),
                     ).isTrue()
                 }
@@ -120,7 +120,7 @@ class SentenceEditorDeviceTest {
                             dark = true,
                             eInk = false,
                             onCommit = { committed = it },
-                            onDismiss = {},
+                            onDismiss = { _ -> },
                         ),
                     ).isTrue()
                 }
@@ -191,7 +191,7 @@ class SentenceEditorDeviceTest {
                         dark = false,
                         eInk = true,
                         onCommit = { committed = it },
-                        onDismiss = {},
+                        onDismiss = { _ -> },
                     ),
                 ).isTrue()
             }

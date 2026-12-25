@@ -36,6 +36,7 @@ class SentenceEditorState(
 
     private val initialPhase: Phase = if (initialOverride is SentenceOverride.Manual) Phase.MANUAL else Phase.BOUNDARIES
     private val openedSpan: SourceSpan = session.currentSpan
+    private val openedText: String = (initialOverride as? SentenceOverride.Manual)?.text ?: session.assemble().sentence.text
     private var userMutated: Boolean = false
 
     var phase: Phase = initialPhase
@@ -69,11 +70,11 @@ class SentenceEditorState(
     val isDirty: Boolean
         get() {
             if (!userMutated && session.currentSpan == openedSpan &&
-                (phase == initialPhase || manualText == manualOriginText)
+                (phase == initialPhase || manualText == openedText)
             ) {
                 return false
             }
-            if (phase == Phase.MANUAL && session.currentSpan == openedSpan && manualText == manualOriginText) {
+            if (phase == Phase.MANUAL && session.currentSpan == openedSpan && manualText == openedText) {
                 return false
             }
             return when (commitResult()) {
