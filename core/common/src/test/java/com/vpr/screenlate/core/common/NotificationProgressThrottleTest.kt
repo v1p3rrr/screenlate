@@ -52,4 +52,9 @@ class NotificationProgressThrottleTest {
         assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isTrue()
         assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isFalse()
     }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun `rejects non-positive maxProgress`() {
+        NotificationProgressThrottle(maxProgress = 0)
+    }
 }

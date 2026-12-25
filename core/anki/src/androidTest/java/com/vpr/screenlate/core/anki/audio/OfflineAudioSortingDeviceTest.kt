@@ -403,45 +403,175 @@ class OfflineAudioSortingDeviceTest {
     fun nativeLiblzmaMultiBlockConcatenatedAndErrorCasesWorkOnDevice() {
         assertThat(NativeXzInputStream.isAvailable).isTrue()
 
-        // 1. Multi-block XZ stream + concatenated second XZ stream (tests lzma_stream_decoder_mt + LZMA_CONCATENATED).
-        val part1 = ByteArray(1_024 * 1024) { ((it * 31) xor (it ushr 7)).toByte() }
-        val part2 = ByteArray(256 * 1024) { ((it * 17) + 5).toByte() }
-        val compressed = java.io.ByteArrayOutputStream().apply {
-            org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1)).use { xz ->
-                var off = 0
-                val chunk = 256 * 1024
-                while (off < part1.size) {
-                    xz.write(part1, off, minOf(chunk, part1.size - off))
-                    xz.endBlock()
-                    off += chunk
-                }
-            }
-            org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1)).use { xz ->
-                xz.write(part2)
-            }
+        // 1. Multi-block XZ stream WITH explicit block sizes in headers (flags=0xC0) so liblzma's
+        //    multi-threaded pthread worker pool (SEQ_BLOCK_THR_INIT / worker_decoder) actually runs,
+        //    followed by a concatenated second XZ stream (tests LZMA_CONCATENATED).
+        val chunks = List(4) { blockIndex ->
+            ByteArray(256 * 1024) { i -> (((i * 31) xor (i ushr 7)) + blockIndex * 13).toByte() }
+        }
+        val mtStream = buildMultiBlockXzWithSizes(chunks)
+        val part2 = ByteArray(128 * 1024) { ((it * 17) + 5).toByte() }
+        val stream2 = java.io.ByteArrayOutputStream().apply {
+            org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1)).use { it.write(part2) }
         }.toByteArray()
+        val combined = mtStream + stream2
 
-        val expected = part1 + part2
-        val decoded = NativeXzInputStream.openOrNull(compressed.inputStream())!!.use { xz ->
+        val expected = chunks.fold(ByteArray(0)) { acc, bytes -> acc + bytes } + part2
+        // Wrap upstream to occasionally return 0 bytes (non-EOF) to verify NativeXzInputStream handles zero reads.
+        val zeroReadUpstream = object : FilterInputStream(combined.inputStream()) {
+            private var calls = 0
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                if (calls++ % 3 == 0) return 0
+                return super.read(b, off, minOf(len, 16 * 1024))
+            }
+        }
+        val decoded = NativeXzInputStream.openOrNull(zeroReadUpstream)!!.use { xz ->
             val out = xz.readBytes()
             xz.close() // Verify double close is idempotent and safe.
             out
         }
         assertThat(decoded).isEqualTo(expected)
 
-        // 2. Truncated XZ stream must fail with IOException.
-        val truncated = compressed.copyOf(compressed.size - 16)
+        // 2. Mid-stream close while multi-threaded worker pool is active must exit cleanly without hang/crash.
+        NativeXzInputStream.openOrNull(mtStream.inputStream())!!.use { xz ->
+            val head = ByteArray(4096)
+            val n = xz.read(head)
+            assertThat(n).isGreaterThan(0)
+            assertThat(head.copyOf(n)).isEqualTo(chunks.first().copyOf(n))
+        }
+
+        // 3. Corrupted byte inside an active multi-threaded block must fail under LZMA_FAIL_FAST.
+        val corrupted = mtStream.copyOf()
+        corrupted[corrupted.size / 2] = (corrupted[corrupted.size / 2].toInt() xor 0xFF).toByte()
+        val corruptErr = runCatching {
+            NativeXzInputStream.openOrNull(corrupted.inputStream())!!.use { it.readBytes() }
+        }.exceptionOrNull()
+        assertThat(corruptErr).isInstanceOf(java.io.IOException::class.java)
+
+        // 4. Truncated XZ stream must fail with IOException.
+        val truncated = combined.copyOf(combined.size - 16)
         val truncErr = runCatching {
             NativeXzInputStream.openOrNull(truncated.inputStream())!!.use { it.readBytes() }
         }.exceptionOrNull()
         assertThat(truncErr).isInstanceOf(java.io.IOException::class.java)
 
-        // 3. Trailing non-zero garbage after valid XZ stream must fail with IOException.
-        val withGarbage = compressed + byteArrayOf(0x12, 0x34, 0x56, 0x78)
+        // 5. Trailing non-zero garbage after valid XZ stream must fail with IOException.
+        val withGarbage = combined + byteArrayOf(0x12, 0x34, 0x56, 0x78)
         val garbageErr = runCatching {
             NativeXzInputStream.openOrNull(withGarbage.inputStream())!!.use { it.readBytes() }
         }.exceptionOrNull()
         assertThat(garbageErr).isInstanceOf(java.io.IOException::class.java)
+    }
+
+    /**
+     * Builds a spec-compliant multi-block XZ stream where every Block Header carries explicit Compressed Size
+     * and Uncompressed Size (`flags = 0xC0`), activating `liblzma`'s multi-threaded block decoder pool.
+     */
+    private fun buildMultiBlockXzWithSizes(blocks: List<ByteArray>): ByteArray {
+        fun encodeVli(value: Long): ByteArray {
+            val out = java.io.ByteArrayOutputStream()
+            var v = value
+            while (v >= 0x80L) {
+                out.write(((v and 0x7FL) or 0x80L).toInt())
+                v = v ushr 7
+            }
+            out.write(v.toInt())
+            return out.toByteArray()
+        }
+
+        fun decodeVli(data: ByteArray, start: Int): Pair<Long, Int> {
+            var v = 0L
+            var shift = 0
+            var pos = start
+            while (true) {
+                val b = data[pos++].toInt() and 0xFF
+                v = v or ((b and 0x7F).toLong() shl shift)
+                if ((b and 0x80) == 0) return v to pos
+                shift += 7
+            }
+        }
+
+        fun crc32Le(bytes: ByteArray, off: Int = 0, len: Int = bytes.size): ByteArray {
+            val crc = java.util.zip.CRC32().apply { update(bytes, off, len) }.value
+            return byteArrayOf(
+                (crc and 0xFF).toByte(),
+                ((crc ushr 8) and 0xFF).toByte(),
+                ((crc ushr 16) and 0xFF).toByte(),
+                ((crc ushr 24) and 0xFF).toByte(),
+            )
+        }
+
+        val out = java.io.ByteArrayOutputStream()
+        var streamHeader: ByteArray? = null
+        val indexRecords = mutableListOf<Pair<Long, Long>>()
+        for (chunk in blocks) {
+            val single = java.io.ByteArrayOutputStream().apply {
+                org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1), org.tukaani.xz.XZ.CHECK_CRC64)
+                    .use { it.write(chunk) }
+            }.toByteArray()
+            if (streamHeader == null) {
+                streamHeader = single.copyOfRange(0, 12)
+                out.write(streamHeader)
+            }
+            val oldBhSize = ((single[12].toInt() and 0xFF) + 1) * 4
+            val backwardSize = (
+                ((single[single.size - 8].toInt() and 0xFF)) or
+                    ((single[single.size - 7].toInt() and 0xFF) shl 8) or
+                    ((single[single.size - 6].toInt() and 0xFF) shl 16) or
+                    ((single[single.size - 5].toInt() and 0xFF) shl 24) + 1
+                ) * 4
+            val indexStart = single.size - 12 - backwardSize
+            val (numRecs, p1) = decodeVli(single, indexStart + 1)
+            require(numRecs == 1L)
+            val (oldUnpadded, p2) = decodeVli(single, p1)
+            val (uncompSize, _) = decodeVli(single, p2)
+            val compSize = oldUnpadded - oldBhSize - 8L // CRC64 check is 8 bytes.
+            val dictProp = single[16] // Stream Header(12) + bhSize(1) + flags(1) + filterId 0x21(1) + propSize 0x01(1)
+            require(single[14] == 0x21.toByte() && single[15] == 0x01.toByte())
+
+            val bhBody = java.io.ByteArrayOutputStream().apply {
+                write(0) // Placeholder for encoded header size
+                write(0xC0) // 1 filter + compressed size present + uncompressed size present
+                write(encodeVli(compSize))
+                write(encodeVli(uncompSize))
+                write(byteArrayOf(0x21, 0x01, dictProp))
+                while ((size() + 4) % 4 != 0) write(0)
+            }.toByteArray()
+            val newBhSize = bhBody.size + 4
+            bhBody[0] = ((newBhSize / 4) - 1).toByte()
+            out.write(bhBody)
+            out.write(crc32Le(bhBody))
+            // Copy compressed data + block padding + 8-byte CRC64 unchanged.
+            out.write(single, 12 + oldBhSize, indexStart - (12 + oldBhSize))
+            indexRecords += (newBhSize.toLong() + compSize + 8L) to uncompSize
+        }
+
+        val indexBody = java.io.ByteArrayOutputStream().apply {
+            write(0x00)
+            write(encodeVli(indexRecords.size.toLong()))
+            for ((unpadded, uncomp) in indexRecords) {
+                write(encodeVli(unpadded))
+                write(encodeVli(uncomp))
+            }
+            while ((size() + 4) % 4 != 0) write(0)
+        }.toByteArray()
+        out.write(indexBody)
+        out.write(crc32Le(indexBody))
+
+        val indexTotalBytes = indexBody.size + 4
+        val backwardField = (indexTotalBytes / 4) - 1
+        val footerCore = byteArrayOf(
+            (backwardField and 0xFF).toByte(),
+            ((backwardField ushr 8) and 0xFF).toByte(),
+            ((backwardField ushr 16) and 0xFF).toByte(),
+            ((backwardField ushr 24) and 0xFF).toByte(),
+            0x00,
+            0x04, // CRC64
+        )
+        out.write(crc32Le(footerCore))
+        out.write(footerCore)
+        out.write(byteArrayOf('Y'.code.toByte(), 'Z'.code.toByte()))
+        return out.toByteArray()
     }
 
     private class InMemoryPrefsStore : DataStore<Preferences> {

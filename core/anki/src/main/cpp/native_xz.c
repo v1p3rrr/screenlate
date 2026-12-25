@@ -71,7 +71,7 @@ Java_com_vpr_screenlate_core_anki_audio_NativeXzInputStream_nativeCreate(
         return 0;
     }
 
-    return (jlong)(intptr_t)ctx;
+    return (jlong)(uintptr_t)ctx;
 }
 
 JNIEXPORT jint JNICALL
@@ -105,7 +105,7 @@ Java_com_vpr_screenlate_core_anki_audio_NativeXzInputStream_nativeDecode(
         return (jint)LZMA_PROG_ERROR;
     }
 
-    NativeXzDecoder *ctx = (NativeXzDecoder *)(intptr_t)handle;
+    NativeXzDecoder *ctx = (NativeXzDecoder *)(uintptr_t)handle;
     size_t chunk_in = 0;
     if (in_len > 0) {
         if (in_bytes == NULL) {
@@ -129,7 +129,7 @@ Java_com_vpr_screenlate_core_anki_audio_NativeXzInputStream_nativeDecode(
     ctx->strm.avail_out = chunk_out;
 
     // Only signal LZMA_FINISH when all remaining buffered input bytes are presented in this call.
-    lzma_action action = (finish == JNI_TRUE && chunk_in == (size_t)in_len) ? LZMA_FINISH : LZMA_RUN;
+    lzma_action action = (finish != JNI_FALSE && chunk_in == (size_t)in_len) ? LZMA_FINISH : LZMA_RUN;
     lzma_ret ret = lzma_code(&ctx->strm, action);
 
     jint consumed = (jint)(chunk_in - ctx->strm.avail_in);
@@ -153,7 +153,7 @@ Java_com_vpr_screenlate_core_anki_audio_NativeXzInputStream_nativeClose(
     (void)env;
     (void)clazz;
     if (handle == 0) return;
-    NativeXzDecoder *ctx = (NativeXzDecoder *)(intptr_t)handle;
+    NativeXzDecoder *ctx = (NativeXzDecoder *)(uintptr_t)handle;
     lzma_end(&ctx->strm);
     free(ctx->in_buf);
     free(ctx->out_buf);

@@ -2,9 +2,9 @@ cmake_minimum_required(VERSION 3.31)
 
 project(screenlate_xz LANGUAGES C)
 
-# Decompression is CPU-bound, so debug builds compile liblzma with optimization too.
+# Decompression is CPU-bound, so debug builds compile liblzma with optimization too (-O2 per upstream XZ recommendation).
 set(CMAKE_BUILD_TYPE Release)
-set(CMAKE_C_FLAGS_DEBUG "-O2 -DNDEBUG")
+set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG" CACHE STRING "" FORCE)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # Static decoder-only liblzma with POSIX multithreading (0BSD).
@@ -33,4 +33,4 @@ add_library(screenlate_xz SHARED native_xz.c)
 target_include_directories(screenlate_xz PRIVATE xz/src/liblzma/api)
 target_compile_options(screenlate_xz PRIVATE -fvisibility=hidden -Wall -Wextra)
 target_link_libraries(screenlate_xz PRIVATE liblzma)
-target_link_options(screenlate_xz PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL -s)
+target_link_options(screenlate_xz PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)

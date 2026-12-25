@@ -35,6 +35,7 @@ internal class NativeXzInputStream private constructor(
     private val upstream: InputStream,
     private var handle: Long,
 ) : InputStream() {
+    private val nativeLock = Any()
     private val inBuf = ByteArray(BUFFER_SIZE)
     private var inPos = 0
     private var inLimit = 0
@@ -53,42 +54,53 @@ internal class NativeXzInputStream private constructor(
             throw IndexOutOfBoundsException()
         }
         if (len == 0) return 0
-        if (handle == 0L) throw IOException("XZ stream closed")
         if (streamFinished) return -1
 
+        var zeroProgressCalls = 0
         while (true) {
-            if (inPos >= inLimit && !inputEof) {
+            while (inPos >= inLimit && !inputEof) {
                 val read = upstream.read(inBuf, 0, inBuf.size)
                 if (read < 0) {
                     inputEof = true
                     inPos = 0
                     inLimit = 0
-                } else {
+                } else if (read > 0) {
                     inPos = 0
                     inLimit = read
                 }
             }
 
             val availIn = inLimit - inPos
-            val ret = nativeDecode(
-                handle = handle,
-                inBytes = inBuf,
-                inOff = inPos,
-                inLen = availIn,
-                outBytes = b,
-                outOff = off,
-                outLen = len,
-                finish = inputEof,
-                counts = counts,
-            )
-            val consumed = counts[0]
-            val produced = counts[1]
+            val ret: Int
+            val consumed: Int
+            val produced: Int
+            synchronized(nativeLock) {
+                val h = handle
+                if (h == 0L) throw IOException("XZ stream closed")
+                ret = nativeDecode(
+                    handle = h,
+                    inBytes = inBuf,
+                    inOff = inPos,
+                    inLen = availIn,
+                    outBytes = b,
+                    outOff = off,
+                    outLen = len,
+                    finish = inputEof,
+                    counts = counts,
+                )
+                consumed = counts[0]
+                produced = counts[1]
+            }
             inPos += consumed
 
             when (ret) {
                 LZMA_OK -> {
                     if (produced > 0) return produced
-                    if (consumed == 0) throw IOException("XZ decoder made no progress")
+                    if (consumed == 0) {
+                        if (++zeroProgressCalls >= 2) throw IOException("XZ decoder made no progress")
+                    } else {
+                        zeroProgressCalls = 0
+                    }
                 }
                 LZMA_STREAM_END -> {
                     streamFinished = true
@@ -100,12 +112,15 @@ internal class NativeXzInputStream private constructor(
     }
 
     override fun close() {
-        val h = handle
-        handle = 0L
+        // Close upstream first to unblock any thread waiting in upstream.read(), then release native state under lock.
         try {
-            if (h != 0L) nativeClose(h)
-        } finally {
             upstream.close()
+        } finally {
+            synchronized(nativeLock) {
+                val h = handle
+                handle = 0L
+                if (h != 0L) nativeClose(h)
+            }
         }
     }
 
@@ -127,7 +142,7 @@ internal class NativeXzInputStream private constructor(
             if (!isAvailable) return null
             val config = chooseXzDecoderConfig(
                 availableProcessors = Runtime.getRuntime().availableProcessors(),
-                is64Bit = runCatching { Process.is64Bit() }.getOrDefault(true),
+                is64Bit = runCatching { Process.is64Bit() }.getOrDefault(false),
             )
             val handle = nativeCreate(
                 threads = config.threads,

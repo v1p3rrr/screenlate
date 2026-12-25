@@ -12,6 +12,9 @@ class NotificationProgressThrottle(
     private val maxProgress: Int = DEFAULT_MAX_PROGRESS,
     private val nowMs: () -> Long = SystemClock::elapsedRealtime,
 ) {
+    init {
+        require(maxProgress > 0) { "maxProgress must be positive" }
+    }
     private var lastAtMs: Long = Long.MIN_VALUE
     private var lastStage: Int = Int.MIN_VALUE
     private var lastProgress: Int = Int.MIN_VALUE

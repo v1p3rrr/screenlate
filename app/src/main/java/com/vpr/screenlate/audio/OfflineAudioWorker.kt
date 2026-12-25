@@ -73,7 +73,7 @@ class OfflineAudioWorker @AssistedInject constructor(
 
     init { work.observeGrants() }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo()
+    override suspend fun getForegroundInfo(): ForegroundInfo = withContext(Dispatchers.IO) { foregroundInfo() }
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) { work.runWorker(id, ::performWork) }
 
@@ -81,14 +81,18 @@ class OfflineAudioWorker @AssistedInject constructor(
         val language = Language.of(inputData.getString(LANGUAGE)) ?: return Result.failure()
         val uri = inputData.getString(URI)?.toUri()
         var downloadPackId: String? = null
-        val initialTotal = resolveInitialTotalBytes(uri)
+        val (initialCopied, initialTotal) = resolveInitialProgress(uri)
         return try {
+            if (initialTotal > 0L) {
+                setProgressAsync(workDataOf(COPIED to initialCopied, TOTAL to initialTotal))
+            }
             try {
-                setForeground(foregroundInfo(initialTotal))
+                setForeground(foregroundInfo(initialCopied, initialTotal))
                 foregroundStarted = true
                 if (initialTotal > 0L) {
-                    notificationThrottle.shouldNotify(STAGE_PROGRESS, 0)
-                    setProgressAsync(workDataOf(COPIED to 0L, TOTAL to initialTotal))
+                    val initialPermille = ((initialCopied.coerceAtMost(initialTotal) * PROGRESS_MAX) / initialTotal)
+                        .toInt().coerceIn(0, PROGRESS_MAX)
+                    notificationThrottle.shouldNotify(STAGE_PROGRESS, initialPermille)
                 } else {
                     notificationThrottle.shouldNotify(STAGE_INDETERMINATE, -1)
                 }
@@ -289,26 +293,48 @@ class OfflineAudioWorker @AssistedInject constructor(
         return Result.failure(workDataOf(ERROR to code))
     }
 
-    private fun resolveInitialTotalBytes(uri: android.net.Uri?): Long {
-        val fromInput = inputData.getLong(TOTAL, 0L)
-        if (fromInput > 0L) return fromInput
+    private fun resolveInitialProgress(uri: android.net.Uri?): Pair<Long, Long> {
         if (uri == null) {
-            return runCatching {
-                inputData.getString(PACK)?.let { Json.decodeFromString<CatalogAudioPack>(it).bytes }
-            }.getOrNull()?.takeIf { it > 0L } ?: 0L
+            val pack = runCatching {
+                inputData.getString(PACK)?.let { Json.decodeFromString<CatalogAudioPack>(it) }
+            }.getOrNull() ?: return 0L to 0L
+            val total = pack.bytes.coerceAtLeast(0L)
+            if (total <= 0L) return 0L to 0L
+            val dir = downloadDir(context)
+            val partial = File(dir, "${pack.id}.partial")
+            val state = File(dir, "${pack.id}.state")
+            val resumed = if (partial.isFile && state.isFile &&
+                runCatching { state.readText().contains(pack.sha256, ignoreCase = true) }.getOrDefault(false)
+            ) {
+                partial.length().coerceIn(0L, total)
+            } else {
+                0L
+            }
+            return resumed to total
         }
-        return runCatching {
+        val fromInput = inputData.getLong(TOTAL, 0L)
+        if (fromInput > 0L) return 0L to fromInput
+        val queried = runCatching {
             context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
                 if (!cursor.moveToFirst()) return@use 0L
                 val col = cursor.getColumnIndex(OpenableColumns.SIZE)
                 if (col >= 0 && !cursor.isNull(col)) cursor.getLong(col).coerceAtLeast(0L) else 0L
             }
         }.getOrNull() ?: 0L
+        return 0L to queried
     }
 
-    private fun foregroundInfo(initialTotal: Long = resolveInitialTotalBytes(inputData.getString(URI)?.toUri())): ForegroundInfo {
-        val permille = if (initialTotal > 0L) 0 else -1
-        val notification = buildNotification(copied = 0L, total = initialTotal, validating = false, permille = permille)
+    private fun foregroundInfo(
+        initialCopied: Long = 0L,
+        initialTotal: Long = 0L,
+    ): ForegroundInfo {
+        val (copied, total) = if (initialTotal > 0L) {
+            initialCopied.coerceIn(0L, initialTotal) to initialTotal
+        } else {
+            resolveInitialProgress(inputData.getString(URI)?.toUri())
+        }
+        val permille = if (total > 0L) ((copied * PROGRESS_MAX) / total).toInt().coerceIn(0, PROGRESS_MAX) else -1
+        val notification = buildNotification(copied = copied, total = total, validating = false, permille = permille)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
