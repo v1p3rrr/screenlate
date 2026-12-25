@@ -32,9 +32,13 @@ import com.vpr.screenlate.dictionary.api.imports.NotEnoughSpaceException
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.dictionary.api.imports.ResumableDownload
 import java.io.File
+import java.io.FilterInputStream
+import java.io.InputStream
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import okhttp3.OkHttpClient
 import kotlinx.serialization.json.Json
 import dagger.assisted.Assisted
@@ -139,12 +143,13 @@ class OfflineAudioWorker @AssistedInject constructor(
         val size = data?.second
         val replaces = inputData.getString(REPLACES)
         var computedSha256: String? = null
+        var measuredSize: Long? = size
         // Fast pre-check avoids wasting minutes decompressing an already-imported multi-GB archive.
-        if (replaces == null && size != null && collections.hasMatchingSourceSize(language, size)) {
+        if (size != null && collections.hasMatchingSourceSize(language, size, excludeId = replaces)) {
             val preHash = resolver.openInputStream(uri)?.use { stream ->
-                sha256Of(stream)
+                sha256Stream(stream)
             } ?: throw FileNotFoundException()
-            if (collections.hasDuplicateSource(language, preHash)) {
+            if (collections.hasDuplicateSource(language, preHash, excludeId = replaces)) {
                 throw DuplicateOfflineAudioException()
             }
             computedSha256 = preHash
@@ -154,41 +159,36 @@ class OfflineAudioWorker @AssistedInject constructor(
             language = language,
             replaces = replaces,
             operationId = id,
-            sourceSize = size,
+            sourceSize = { measuredSize },
             sourceSha256 = { computedSha256 },
         ) { target ->
             resolver.openInputStream(uri)?.use { raw ->
                 val progress = Progress()
+                val job = currentCoroutineContext()
                 if (computedSha256 != null) {
-                    OfflineAudioImport.write(raw, size, language, target, progress::report)
+                    val counting = CountingNonClosingInputStream(raw)
+                    OfflineAudioImport.write(counting, size, language, target, progress::report)
+                    if (measuredSize == null && counting.totalBytes > 0L) measuredSize = counting.totalBytes
                 } else {
                     val digest = MessageDigest.getInstance("SHA-256")
                     val hashing = DigestInputStream(raw, digest)
-                    OfflineAudioImport.write(hashing, size, language, target, progress::report)
-                    // Drain any trailing bytes so the digest reflects the exact full input file.
+                    // Non-closing wrapper keeps raw/hashing open after XZInputStream.use closes itself.
+                    val counting = CountingNonClosingInputStream(hashing)
+                    OfflineAudioImport.write(counting, size, language, target, progress::report)
+                    // Drain any trailing bytes so the digest and byte count reflect the exact full input file.
                     val tail = ByteArray(8192)
-                    while (hashing.read(tail) >= 0) {
-                        // Consume trailing bytes so the digest covers the full stream.
+                    while (true) {
+                        job.ensureActive()
+                        val read = counting.read(tail)
+                        if (read < 0) break
                     }
                     computedSha256 = digest.digest().toHexString()
+                    if (counting.totalBytes > 0L) measuredSize = counting.totalBytes
                 }
                 progress.validating()
             } ?: throw FileNotFoundException()
         }
     }
-
-    private fun sha256Of(input: java.io.InputStream): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val buffer = ByteArray(64 * 1024)
-        while (true) {
-            val count = input.read(buffer)
-            if (count < 0) break
-            digest.update(buffer, 0, count)
-        }
-        return digest.digest().toHexString()
-    }
-
-    private fun ByteArray.toHexString(): String = joinToString("") { "%02x".format(it) }
 
     private suspend fun download(pack: CatalogAudioPack) {
         val dir = downloadDir(context)
@@ -334,3 +334,38 @@ class OfflineAudioWorker @AssistedInject constructor(
 internal fun releaseAudioImportPermission(resolver: ContentResolver, uri: String) {
     runCatching { resolver.releasePersistableUriPermission(uri.toUri(), Intent.FLAG_GRANT_READ_URI_PERMISSION) }
 }
+
+/** Counts bytes read while suppressing downstream `close()` so outer hashing/draining can finish safely. */
+internal class CountingNonClosingInputStream(input: InputStream) : FilterInputStream(input) {
+    var totalBytes: Long = 0L
+        private set
+
+    override fun read(): Int {
+        val value = super.read()
+        if (value >= 0) totalBytes++
+        return value
+    }
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        val count = super.read(b, off, len)
+        if (count > 0) totalBytes += count
+        return count
+    }
+
+    override fun close() = Unit
+}
+
+internal suspend fun sha256Stream(input: InputStream): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val buffer = ByteArray(64 * 1024)
+    val job = currentCoroutineContext()
+    while (true) {
+        job.ensureActive()
+        val count = input.read(buffer)
+        if (count < 0) break
+        digest.update(buffer, 0, count)
+    }
+    return digest.digest().toHexString()
+}
+
+private fun ByteArray.toHexString(): String = joinToString("") { "%02x".format(it) }

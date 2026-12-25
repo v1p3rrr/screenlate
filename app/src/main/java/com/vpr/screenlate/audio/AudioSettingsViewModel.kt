@@ -138,18 +138,24 @@ class AudioSettingsViewModel @Inject constructor(
         viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
     }
 
-    /** Checks for an existing manual pack with the same filename before enqueuing a new import. */
+    /** Checks for duplicate content or an existing usable manual pack with the same filename before enqueuing. */
     fun pickOfflineAudioToImport(uri: Uri, language: Language) {
         viewModelScope.launch {
-            val pickedName = offlineAudio.displayName(uri)
-            val existing = pickedName?.let { name ->
-                offlineAudio.installed.value
-                    .map { it.collection }
-                    .firstOrNull {
-                        it.language == language && it.catalogId == null && it.name.equals(name, ignoreCase = true)
-                    }
+            val meta = offlineAudio.fileMeta(uri)
+            val usableManualPacks = offlineAudio.installed.value
+                .filter { it.available && it.collection.language == language && it.collection.catalogId == null }
+                .map { it.collection }
+            val existing = meta.displayName?.let { name ->
+                usableManualPacks.firstOrNull { it.name.equals(name, ignoreCase = true) }
             }
             if (existing != null) {
+                val expectedSha = existing.sourceSha256
+                if (meta.size != null && existing.sourceSize == meta.size && !expectedSha.isNullOrBlank() &&
+                    offlineAudio.matchesSha256(uri, expectedSha)
+                ) {
+                    offlineAudio.reportDuplicate(language)
+                    return@launch
+                }
                 pendingImportConflict.value = PendingImportConflict(uri, language, existing)
             } else {
                 offlineAudio.enqueue(uri, language, replaces = null)
@@ -199,6 +205,9 @@ class AudioSettingsViewModel @Inject constructor(
     val offlineAudioRemoveFailed = MutableStateFlow(false)
 
     fun removeOfflineAudio(id: String) {
+        if (pendingImportConflict.value?.existing?.id == id) {
+            pendingImportConflict.value = null
+        }
         viewModelScope.launch {
             offlineAudioRemoveFailed.value = try {
                 offlineAudio.remove(id)
@@ -309,6 +318,7 @@ class AudioSettingsViewModel @Inject constructor(
         testJob?.cancel()
         tests.value = emptyList()
         played.value = PlayState()
+        pendingImportConflict.value = null
         clearDialogTest()
     }
 

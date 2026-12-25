@@ -95,15 +95,20 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         ) invalid()
     }
 
-    fun matches(term: String, reading: String, language: Language): List<Match> {
+    fun matches(
+        term: String,
+        reading: String,
+        language: Language,
+        preferredSubSources: List<String> = emptyList(),
+    ): List<Match> {
         val terms = lookupTerms(term, language)
         if (terms.isEmpty()) return emptyList()
         val exact = if (reading.isEmpty()) {
-            select(terms, "1", emptyList(), rank = 0, MAX_RESULTS)
+            select(terms, "1", emptyList(), rank = 0, MAX_RESULTS, preferredSubSources)
         } else {
             val variants = language.support.offlineAudioReadingVariants(reading).flatMap(::canonicalForms).distinct()
             val placeholders = variants.joinToString { "?" }
-            select(terms, "e.reading IN ($placeholders)", variants, rank = 0, MAX_RESULTS)
+            select(terms, "e.reading IN ($placeholders)", variants, rank = 0, MAX_RESULTS, preferredSubSources)
         }
         if (reading.isEmpty() || exact.size == MAX_RESULTS) return exact
         val fallback = select(
@@ -112,6 +117,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
             emptyList(),
             rank = 1,
             limit = MAX_RESULTS - exact.size,
+            preferredSubSources = preferredSubSources,
         )
         return (exact + fallback).distinctBy { it.rowId }
     }
@@ -140,16 +146,27 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         args: List<String>,
         rank: Int,
         limit: Int,
-    ): List<Match> =
-        database.rawQuery(
+        preferredSubSources: List<String>,
+    ): List<Match> {
+        val orderedSources = (preferredSubSources + OfflineAudioOrdering.DEFAULT_SUB_SOURCES)
+            .filter(String::isNotBlank)
+            .distinct()
+        val orderCase = buildString {
+            append("CASE substr(e.source, 1, 120)")
+            orderedSources.indices.forEach { idx -> append(" WHEN ? THEN $idx") }
+            append(" ELSE ${orderedSources.size} END")
+        }
+        return database.rawQuery(
             """
             SELECT a.id, substr(e.source, 1, 120), substr(coalesce(nullif(e.speaker, ''), e.display, ''), 1, 120)
             FROM entries AS e CROSS JOIN android AS a ON a.file = e.file AND a.source = e.source
             WHERE e.expression IN (${terms.joinToString { "?" }}) AND ($condition)
               AND typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
-            GROUP BY a.id ORDER BY min(e.id), a.id LIMIT $limit
+            GROUP BY a.id
+            ORDER BY $orderCase, substr(e.source, 1, 120), min(e.id), a.id
+            LIMIT $limit
             """.trimIndent(),
-            (terms + args).toTypedArray(),
+            (terms + args + orderedSources).toTypedArray(),
         ).use { cursor ->
             buildList {
                 while (cursor.moveToNext()) {
@@ -157,6 +174,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
                 }
             }
         }
+    }
 
     fun bytes(rowId: Long): ByteArray? = database.rawQuery(
         "SELECT data FROM android WHERE id = ? AND typeof(data) = 'blob' AND length(data) BETWEEN 1 AND $MAX_CLIP_BYTES",

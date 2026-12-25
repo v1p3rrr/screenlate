@@ -38,8 +38,10 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
 data class OfflineAudioQueueError(val kind: Kind, val language: Language) {
-    enum class Kind { FILE, DOWNLOAD }
+    enum class Kind { FILE, DOWNLOAD, DUPLICATE }
 }
+
+data class PickedFileMeta(val displayName: String?, val size: Long?)
 
 @Singleton
 class OfflineAudioWork @Inject constructor(
@@ -271,13 +273,35 @@ class OfflineAudioWork @Inject constructor(
         collections.move(id, delta)
     }
 
-    suspend fun displayName(uri: Uri): String? = withContext(Dispatchers.IO) {
+    fun reportDuplicate(language: Language) {
+        _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.DUPLICATE, language)
+    }
+
+    suspend fun fileMeta(uri: Uri): PickedFileMeta = withContext(Dispatchers.IO) {
         runCatching {
-            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                if (!cursor.moveToFirst()) return@use null
-                cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let(cursor::getString)
+            context.contentResolver.query(
+                uri,
+                arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE),
+                null,
+                null,
+                null,
+            )?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use PickedFileMeta(null, null)
+                val name = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    .takeIf { it >= 0 }?.let(cursor::getString)?.takeIf(String::isNotBlank)
+                val size = cursor.getColumnIndex(OpenableColumns.SIZE)
+                    .takeIf { it >= 0 && !cursor.isNull(it) }?.let(cursor::getLong)?.takeIf { it > 0L }
+                PickedFileMeta(name, size)
             }
-        }.getOrNull()?.takeIf(String::isNotBlank)
+        }.getOrNull() ?: PickedFileMeta(null, null)
+    }
+
+    suspend fun matchesSha256(uri: Uri, expectedSha256: String): Boolean = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                sha256Stream(stream).equals(expectedSha256, ignoreCase = true)
+            } ?: false
+        }.getOrDefault(false)
     }
 
     private companion object {

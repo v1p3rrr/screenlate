@@ -247,6 +247,7 @@ internal fun OfflineAudioCard(
         }
         val error = currentForLanguage?.outputData?.getString(OfflineAudioWorker.ERROR)
         val message = when {
+            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.DUPLICATE -> R.string.audio_pack_duplicate
             queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.FILE -> R.string.audio_pack_file_error
             queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.DOWNLOAD -> R.string.audio_pack_download_error
             error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error

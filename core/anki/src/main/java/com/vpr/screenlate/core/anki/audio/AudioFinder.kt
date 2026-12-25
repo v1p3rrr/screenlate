@@ -151,10 +151,8 @@ class AudioFinder internal constructor(
             (source.type.hasUrl && LocalNetwork.isLoopbackUrl(source.url))
 
     /** The first clip of the sources in priority order, for notes; text-to-speech is skipped. */
-    suspend fun find(term: String, reading: String, language: Language): AudioClip? {
-        offlineCollections?.refresh()
-        return find(term, reading, language, settings.current(language).wordSources())
-    }
+    suspend fun find(term: String, reading: String, language: Language): AudioClip? =
+        find(term, reading, language, settings.current(language).wordSources())
 
     /** The first clip of [sources] in priority order, for notes; text-to-speech is skipped. */
     suspend fun find(
@@ -261,7 +259,6 @@ class AudioFinder internal constructor(
      * endpoints, else falls back to text-to-speech.
      */
     suspend fun resolvePronunciation(term: String, reading: String, language: Language): PronunciationLookup {
-        offlineCollections?.refresh()
         val sources = settings.current(language).wordSources()
         val speech = Pronunciation.Speech.of(term, reading, language)
         if (sources.firstOrNull()?.type == AudioSourceType.TEXT_TO_SPEECH) return PronunciationLookup(speech)
@@ -284,7 +281,8 @@ class AudioFinder internal constructor(
             .filter { it.available && it.collection.language == language }.map { it.collection.generation }
 
     fun offlineCollectionCount(language: Language): Int =
-        offlineCollections?.availableCount(language) ?: 0
+        offlineCollections?.installed?.value.orEmpty()
+            .count { it.available && it.collection.language == language }
 
     suspend fun canReuse(clip: AudioClip, language: Language): Boolean {
         if (!clip.file.isFile) return false

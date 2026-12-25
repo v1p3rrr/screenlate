@@ -142,6 +142,31 @@ class AudioSettingsTest {
         assertThat(reopened.current(Language.ENGLISH).wordSources()).isEqualTo(configured)
     }
 
+    @Test
+    fun `offlineSubSources persists per language and survives shared reset and backup merge`() = runBlocking<Unit> {
+        val store = MemoryDataStore()
+        val repository = AudioSettingsRepository(store)
+        val order = listOf("forvo", "shinmeikai8", "nhk16")
+        repository.update(Language.JAPANESE) { it.copy(offlineSubSources = order, autoPlay = true, volume = 55) }
+        repository.update(Language.ENGLISH) { it.copy(offlineSubSources = listOf("custom_b", "custom_a")) }
+
+        val reopened = AudioSettingsRepository(store)
+        assertThat(reopened.current(Language.JAPANESE).offlineSubSources).isEqualTo(order)
+        assertThat(reopened.current(Language.ENGLISH).offlineSubSources).containsExactly("custom_b", "custom_a").inOrder()
+
+        reopened.resetShared()
+        assertThat(reopened.current(Language.JAPANESE).offlineSubSources).isEqualTo(order)
+        assertThat(reopened.current(Language.JAPANESE).autoPlay).isFalse()
+
+        val merged = SharedAudioSettings.with(
+            own = """{"offlineSubSources":["forvo","nhk16"],"autoPlay":false,"volume":100}""",
+            from = """{"autoPlay":true,"volume":42}""",
+        )
+        assertThat(merged).contains("\"offlineSubSources\":[\"forvo\",\"nhk16\"]")
+        assertThat(merged).contains("\"autoPlay\":true")
+        assertThat(merged).contains("\"volume\":42")
+    }
+
     /** Reads suspend before answering, as a file store's do, so changes that read first would interleave. */
     private class SlowReads(private val store: MemoryDataStore = MemoryDataStore()) : DataStore<Preferences> by store {
         override val data: Flow<Preferences> = store.data.onStart { yield() }

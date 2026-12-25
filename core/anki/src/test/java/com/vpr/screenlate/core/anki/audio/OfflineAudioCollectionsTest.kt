@@ -75,16 +75,18 @@ class OfflineAudioCollectionsTest {
         val sha = "a".repeat(64)
 
         val firstId = UUID.randomUUID()
-        collections.install("android.db", Language.JAPANESE, null, firstId, sourceSize = 100L, sourceSha256 = { sha }) {
+        collections.install("android.db", Language.JAPANESE, null, firstId, sourceSize = { 100L }, sourceSha256 = { sha }) {
             it.writeBytes(byteArrayOf(1, 2, 3))
         }
         assertThat(collections.hasMatchingSourceSize(Language.JAPANESE, 100L)).isTrue()
+        assertThat(collections.hasMatchingSourceSize(Language.JAPANESE, 100L, excludeId = firstId.toString())).isFalse()
         assertThat(collections.hasDuplicateSource(Language.JAPANESE, sha)).isTrue()
+        assertThat(collections.hasDuplicateSource(Language.JAPANESE, sha, excludeId = firstId.toString())).isFalse()
         assertThat(collections.hasDuplicateSource(Language.ENGLISH, sha)).isFalse()
 
         // Importing the same content again without replaces throws DuplicateOfflineAudioException.
         val duplicateResult = runCatching {
-            collections.install("renamed.db", Language.JAPANESE, null, UUID.randomUUID(), sourceSize = 100L, sourceSha256 = { sha }) {
+            collections.install("renamed.db", Language.JAPANESE, null, UUID.randomUUID(), sourceSize = { 100L }, sourceSha256 = { sha }) {
                 it.writeBytes(byteArrayOf(1, 2, 3))
             }
         }
@@ -92,18 +94,28 @@ class OfflineAudioCollectionsTest {
         assertThat(collections.installed.value).hasSize(1)
 
         // Importing different content with the same filename disambiguates the stored name.
-        collections.install("android.db", Language.JAPANESE, null, UUID.randomUUID(), sourceSize = 200L, sourceSha256 = { "b".repeat(64) }) {
+        val secondId = UUID.randomUUID()
+        collections.install("android.db", Language.JAPANESE, null, secondId, sourceSize = { 200L }, sourceSha256 = { "b".repeat(64) }) {
             it.writeBytes(byteArrayOf(4, 5, 6, 7))
         }
         assertThat(collections.installed.value.map { it.collection.name })
             .containsExactly("android.db", "android.db (2)")
             .inOrder()
 
+        // Replacing Pack B with Pack A's duplicate SHA-256 is also rejected.
+        val crossReplaceDup = runCatching {
+            collections.install("packA.db", Language.JAPANESE, secondId.toString(), UUID.randomUUID(), sourceSize = { 100L }, sourceSha256 = { sha }) {
+                it.writeBytes(byteArrayOf(1, 2, 3))
+            }
+        }
+        assertThat(crossReplaceDup.exceptionOrNull()).isInstanceOf(DuplicateOfflineAudioException::class.java)
+        assertThat(collections.installed.value).hasSize(2)
+
         // Deleting the first pack's backing DB marks it broken; re-importing the same SHA-256 auto-replaces it cleanly.
         File(root, "$firstId.db").delete()
         collections.refresh()
         assertThat(collections.installed.value.first().available).isFalse()
-        collections.install("android.db", Language.JAPANESE, null, UUID.randomUUID(), sourceSize = 100L, sourceSha256 = { sha }) {
+        collections.install("android.db", Language.JAPANESE, null, UUID.randomUUID(), sourceSize = { 100L }, sourceSha256 = { sha }) {
             it.writeBytes(byteArrayOf(1, 2, 3))
         }
         assertThat(collections.installed.value).hasSize(2)
@@ -121,11 +133,34 @@ class OfflineAudioCollectionsTest {
             """[{"id":"$gen","name":"legacy.db","language":"JAPANESE","bytes":${db.length()},"generation":"$gen"}]""",
         )
 
-        val collections = newCollections(root, cache, readSources = { listOf("nhk16", "forvo") })
+        var reads = 0
+        val collections = newCollections(root, cache, readSources = {
+            reads++
+            listOf("nhk16", "forvo")
+        })
+        collections.refresh()
         collections.refresh()
 
+        assertThat(reads).isEqualTo(1)
         assertThat(collections.installed.value.single().collection.sources).containsExactly("nhk16", "forvo").inOrder()
         assertThat(collections.availableCount(Language.JAPANESE)).isEqualTo(1)
+
+        // A pack whose readSources returns empty is checked only once, not on every lookup.
+        val root2 = folder.newFolder("offline-empty-sources")
+        val cache2 = folder.newFolder("cache-empty-sources")
+        val gen2 = UUID.randomUUID().toString()
+        val db2 = File(root2, "$gen2.db").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+        File(root2, "collections.json").writeText(
+            """[{"id":"$gen2","name":"empty.db","language":"JAPANESE","bytes":${db2.length()},"generation":"$gen2"}]""",
+        )
+        var emptyReads = 0
+        val emptyCollections = newCollections(root2, cache2, readSources = {
+            emptyReads++
+            emptyList()
+        })
+        emptyCollections.refresh()
+        emptyCollections.refresh()
+        assertThat(emptyReads).isEqualTo(1)
     }
 
     private fun newCollections(
