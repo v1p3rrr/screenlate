@@ -61,6 +61,11 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Plan:** [Sentence audio guide and Anki field setup](plans/2026-12-08-sentence-audio-guide.md).
 * **Status:** Implemented on `codex/sentence-audio-recording`. Device acceptance is tracked in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
 
+#### 1.1.6. Editable Sentence Scope in the Popup
+
+* **Plan:** [Editable sentence scope in the popup](plans/2026-12-24-popup-sentence-editor.md).
+* **Status:** In progress on `features/popup-sentence-editor`. Native two-phase modal editor (boundary stepping across neighboring reading-order paragraphs + manual text editing) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy.
+
 ---
 
 ### 1.2. Minor & Quality-of-Life Refinements
