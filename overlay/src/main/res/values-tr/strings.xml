@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Not türü seçilmedi.</string>
     <string name="overlay_anki_no_fields">Alan şablonu ayarlanmadı.</string>
     <string name="overlay_audio_offline">Çevrimdışı ses</string>
+    <string name="overlay_sentence_editor_title">Cümle</string>
+    <string name="overlay_edit_sentence">Cümleyi düzenle</string>
+    <string name="overlay_edit_sentence_modified">Cümleyi düzenle (düzenlendi)</string>
+    <string name="overlay_sentence_expand_start">Önceki bölümü ekle</string>
+    <string name="overlay_sentence_shrink_start">Başlangıç bölümünü çıkar</string>
+    <string name="overlay_sentence_shrink_end">Bitiş bölümünü çıkar</string>
+    <string name="overlay_sentence_expand_end">Sonraki bölümü ekle</string>
+    <string name="overlay_sentence_load_more">Daha fazla yükle</string>
+    <string name="overlay_sentence_edit_text">Metni düzenle</string>
+    <string name="overlay_sentence_back_to_boundaries">Sınırlara dön</string>
+    <string name="overlay_sentence_reset">Sıfırla</string>
+    <string name="overlay_sentence_done">Bitti</string>
+    <string name="overlay_sentence_cancel">İptal</string>
+    <string name="overlay_sentence_discard_title">Değişiklikler iptal edilsin mi?</string>
+    <string name="overlay_sentence_discard_message">Bu cümledeki değişiklikler kaybolacak.</string>
+    <string name="overlay_sentence_discard_confirm">Vazgeç</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Elle yapılan düzenleme silinsin mi?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Elle yazılan metin, sınır seçimiyle değiştirilecek.</string>
+    <string name="overlay_sentence_word_missing">Aranan kelime cümlede bulunamadı; Anki vurgusu boş bırakılacak.</string>
+    <string name="overlay_sentence_too_long">En fazla %1$d karakter.</string>
+    <string name="overlay_ai_sentence_changed">Cümle değişti</string>
 </resources>

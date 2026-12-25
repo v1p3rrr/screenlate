@@ -516,7 +516,7 @@
     <string name="yomitan_collection_import">Impor %1$d</string>
     <string name="yomitan_collection_queued">Mengimpor %1$d kamus di latar belakang; pantau progres di Kamus.</string>
     <string name="popup_show_source">Tampilkan teks yang dikenali di atas entri</string>
-    <string name="popup_show_source_hint">Saat nonaktif, popup dimulai dari entri pertama. Tombol popup berpindah ke baris tindakan entri tersebut.</string>
+    <string name="popup_show_source_hint">Saat nonaktif, popup dimulai dari entri pertama. Tombol popup berpindah ke baris tindakan entri tersebut; penyalinan dan pengeditan kalimat disembunyikan.</string>
     <string name="popup_pitch_colors">Warna aksen nada</string>
     <string name="popup_pitch_colors_hint">Mewarnai kata kepala berdasarkan aksen nada utama dan tiap pola secara terpisah: heiban (biru), atamadaka (merah), nakadaka (oranye), odaka (hijau), kifuku (verba dan adjektiva-i dengan penurunan nada, ungu). Memerlukan kamus aksen nada.</string>
     <string name="popup_tone_colors">Warna nada</string>

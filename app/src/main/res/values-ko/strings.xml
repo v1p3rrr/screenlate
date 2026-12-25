@@ -524,7 +524,7 @@
     <string name="yomitan_collection_import">%1$d개 가져오기</string>
     <string name="yomitan_collection_queued">사전 %1$d개를 백그라운드에서 가져오는 중입니다. ‘사전’에서 진행 상태를 확인하세요.</string>
     <string name="popup_show_source">항목 위에 인식된 텍스트 표시</string>
-    <string name="popup_show_source_hint">끄면 팝업이 첫 번째 항목부터 표시됩니다. 팝업 버튼은 해당 항목의 작업 줄로 이동합니다.</string>
+    <string name="popup_show_source_hint">끄면 팝업이 첫 번째 항목부터 표시됩니다. 팝업 버튼은 해당 항목의 작업 줄로 이동하며 문장 복사와 문장 편집은 숨겨집니다.</string>
     <string name="popup_pitch_colors">고저 악센트 색상</string>
     <string name="popup_pitch_colors_hint">표제어에 대표 고저 악센트 색상을, 각 패턴에 유형별 색상을 적용합니다: 헤이반(파랑), 아타마다카(빨강), 나카다카(주황), 오다카(초록), 기후쿠(음이 내려가는 동사·い형용사, 보라). 고저 악센트 사전이 필요합니다.</string>
     <string name="popup_tone_colors">성조 색상</string>

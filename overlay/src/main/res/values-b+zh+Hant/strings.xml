@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">未選擇筆記類型。</string>
     <string name="overlay_anki_no_fields">未設定欄位範本。</string>
     <string name="overlay_audio_offline">離線音訊</string>
+    <string name="overlay_sentence_editor_title">句子</string>
+    <string name="overlay_edit_sentence">編輯句子</string>
+    <string name="overlay_edit_sentence_modified">編輯句子（已修改）</string>
+    <string name="overlay_sentence_expand_start">納入前一段</string>
+    <string name="overlay_sentence_shrink_start">排除開頭段</string>
+    <string name="overlay_sentence_shrink_end">排除結尾段</string>
+    <string name="overlay_sentence_expand_end">納入後一段</string>
+    <string name="overlay_sentence_load_more">載入更多</string>
+    <string name="overlay_sentence_edit_text">編輯文字</string>
+    <string name="overlay_sentence_back_to_boundaries">返回邊界選取</string>
+    <string name="overlay_sentence_reset">重設</string>
+    <string name="overlay_sentence_done">完成</string>
+    <string name="overlay_sentence_cancel">取消</string>
+    <string name="overlay_sentence_discard_title">捨棄變更？</string>
+    <string name="overlay_sentence_discard_message">對此句子的變更將會遺失。</string>
+    <string name="overlay_sentence_discard_confirm">捨棄</string>
+    <string name="overlay_sentence_back_to_boundaries_title">捨棄手動編輯？</string>
+    <string name="overlay_sentence_back_to_boundaries_message">手動編輯的文字將替換為邊界選取結果。</string>
+    <string name="overlay_sentence_word_missing">句子中找不到查詢的單字；Anki 醒目提示將為空。</string>
+    <string name="overlay_sentence_too_long">上限為 %1$d 個字元。</string>
+    <string name="overlay_ai_sentence_changed">句子已變更</string>
 </resources>

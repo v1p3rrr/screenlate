@@ -9,7 +9,7 @@ data class Sentence(val prefix: String, val body: String, val suffix: String) {
 
     companion object {
         /** Quotes that close and never open in the supported languages. */
-        private val CLOSING_ONLY = setOf('”', '’')
+        internal val CLOSING_ONLY = setOf('”', '’')
 
         /**
          * Extracts the sentence containing `paragraph[start, start + length)`. A terminator inside quotes opened
@@ -22,7 +22,17 @@ data class Sentence(val prefix: String, val body: String, val suffix: String) {
          * when it is that quote's closing character and opens one otherwise. A dictionary-confirmed [variantMatched]
          * repairs a hyphenated line end in the body only; an unconfirmed break stays as written.
          */
-        fun extract(paragraph: String, start: Int, length: Int, language: Language, variantMatched: String? = null): Sentence {
+        fun extract(paragraph: String, start: Int, length: Int, language: Language, variantMatched: String? = null): Sentence =
+            extractWithRanges(paragraph, start, length, language, variantMatched).sentence
+
+        /** Same as [extract], also returning exact UTF-16 source ranges within [paragraph]. */
+        fun extractWithRanges(
+            paragraph: String,
+            start: Int,
+            length: Int,
+            language: Language,
+            variantMatched: String? = null,
+        ): ExtractedSentence {
             val safeStart = start.coerceIn(0, paragraph.length)
             val end = (safeStart + length).coerceIn(safeStart, paragraph.length)
             val support = language.support
@@ -67,13 +77,26 @@ data class Sentence(val prefix: String, val body: String, val suffix: String) {
                 while (to < paragraph.length && paragraph[to] in quotes) to++
             }
             while (to < paragraph.length && paragraph[to].let { it in closing || it in terminators || it in CLOSING_ONLY }) to++
+            val trimmedPrefix = paragraph.substring(from, safeStart).trimStart()
+            val trimmedStart = safeStart - trimmedPrefix.length
+            val trimmedSuffix = paragraph.substring(end, to).trimEnd()
+            val trimmedEnd = end + trimmedSuffix.length
+            val rawBody = paragraph.substring(safeStart, end)
+            val repairedBody = variantMatched?.let { support.hyphenBreakVariant(rawBody, it) }
             val sentence = Sentence(
-                prefix = paragraph.substring(from, safeStart).trimStart(),
-                body = paragraph.substring(safeStart, end),
-                suffix = paragraph.substring(end, to).trimEnd(),
+                prefix = trimmedPrefix,
+                body = repairedBody ?: rawBody,
+                suffix = trimmedSuffix,
             )
-            val repairedBody = variantMatched?.let { support.hyphenBreakVariant(sentence.body, it) }
-            return if (repairedBody == null) sentence else sentence.copy(body = repairedBody)
+            return ExtractedSentence(
+                sentence = sentence,
+                rawStart = from,
+                rawEnd = to,
+                trimmedStart = trimmedStart,
+                trimmedEnd = trimmedEnd,
+                wordStart = safeStart,
+                wordEnd = end,
+            )
         }
     }
 
@@ -95,3 +118,14 @@ data class Sentence(val prefix: String, val body: String, val suffix: String) {
         }
     }
 }
+
+/** Extracted sentence together with exact UTF-16 source ranges in the originating paragraph. */
+data class ExtractedSentence(
+    val sentence: Sentence,
+    val rawStart: Int,
+    val rawEnd: Int,
+    val trimmedStart: Int,
+    val trimmedEnd: Int,
+    val wordStart: Int,
+    val wordEnd: Int,
+)

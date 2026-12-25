@@ -48,6 +48,10 @@ object PageState {
         noteWait: Boolean = false,
         kanji: KanjiResult? = null,
         sentence: String = "",
+        sentenceEditable: Boolean = false,
+        sentenceModified: Boolean = false,
+        sentenceRevision: Long = 0L,
+        hasSentenceContext: Boolean = false,
         installation: Boolean = false,
         ocrModels: Boolean = false,
         language: Language,
@@ -72,6 +76,10 @@ object PageState {
             labels = (if (kanji != null) labels(context) + kanjiLabels(context, language) else labels(context)) +
                 fallbackLabels(context, results),
             sentence = sentence,
+            sentenceEditable = sentenceEditable,
+            sentenceModified = sentenceModified,
+            sentenceRevision = sentenceRevision,
+            hasSentenceContext = hasSentenceContext,
             noteLanguage = language.code,
             noteSourceId = noteSourceId,
             installation = installation,
@@ -105,6 +113,9 @@ object PageState {
         "copyDefinition" to context.getString(R.string.overlay_copy_definition),
         "copySentence" to context.getString(R.string.overlay_copy_sentence),
         "copyTranslation" to context.getString(R.string.overlay_copy_translation),
+        "editSentence" to context.getString(R.string.overlay_edit_sentence),
+        "editSentenceModified" to context.getString(R.string.overlay_edit_sentence_modified),
+        "aiSentenceChanged" to context.getString(R.string.overlay_ai_sentence_changed),
         "openNote" to context.getString(R.string.overlay_open_note),
         "openInAnki" to context.getString(R.string.overlay_open_in_anki),
         "openInOtherDeck" to context.getString(R.string.overlay_open_in_other_deck),
@@ -233,6 +244,14 @@ object PageState {
         val labels: Map<String, String> = emptyMap(),
         /** The sentence around the word; a new scan result with the same word and sentence keeps the translation. */
         val sentence: String = "",
+        /** Whether tapping `#source` opens the native sentence editor. */
+        val sentenceEditable: Boolean = false,
+        /** Whether the effective sentence differs from the auto-extracted OCR sentence. */
+        val sentenceModified: Boolean = false,
+        /** Monotonic revision incremented on committed sentence edits. */
+        val sentenceRevision: Long = 0L,
+        /** Whether the effective sentence provides surrounding context beyond the single word. */
+        val hasSentenceContext: Boolean = false,
         val noteLanguage: String? = null,
         /** The rendered source identity returned when preparing a note from a screen scan. */
         val noteSourceId: String? = null,

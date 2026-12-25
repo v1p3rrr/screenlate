@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">ยังไม่ได้เลือกประเภทโน้ต</string>
     <string name="overlay_anki_no_fields">ยังไม่ได้ตั้งค่าเทมเพลตฟิลด์</string>
     <string name="overlay_audio_offline">เสียงออฟไลน์</string>
+    <string name="overlay_sentence_editor_title">ประโยค</string>
+    <string name="overlay_edit_sentence">แก้ไขประโยค</string>
+    <string name="overlay_edit_sentence_modified">แก้ไขประโยค (แก้ไขแล้ว)</string>
+    <string name="overlay_sentence_expand_start">รวมส่วนก่อนหน้า</string>
+    <string name="overlay_sentence_shrink_start">ตัดส่วนเริ่มต้นออก</string>
+    <string name="overlay_sentence_shrink_end">ตัดส่วนท้ายออก</string>
+    <string name="overlay_sentence_expand_end">รวมส่วนถัดไป</string>
+    <string name="overlay_sentence_load_more">โหลดเพิ่มเติม</string>
+    <string name="overlay_sentence_edit_text">แก้ไขข้อความ</string>
+    <string name="overlay_sentence_back_to_boundaries">กลับไปเลือกขอบเขต</string>
+    <string name="overlay_sentence_reset">รีเซ็ต</string>
+    <string name="overlay_sentence_done">เสร็จสิ้น</string>
+    <string name="overlay_sentence_cancel">ยกเลิก</string>
+    <string name="overlay_sentence_discard_title">ละทิ้งการเปลี่ยนแปลง?</string>
+    <string name="overlay_sentence_discard_message">การแก้ไขประโยคนี้จะสูญหาย</string>
+    <string name="overlay_sentence_discard_confirm">ละทิ้ง</string>
+    <string name="overlay_sentence_back_to_boundaries_title">ละทิ้งการพิมพ์แก้ไข?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">ข้อความที่แก้ไขเองจะถูกแทนที่ด้วยขอบเขตที่เลือก</string>
+    <string name="overlay_sentence_word_missing">ไม่พบคำที่ค้นหาในประโยค การเน้นคำใน Anki จะว่างเปล่า</string>
+    <string name="overlay_sentence_too_long">สูงสุด %1$d อักขระ</string>
+    <string name="overlay_ai_sentence_changed">ประโยคเปลี่ยนแล้ว</string>
 </resources>

@@ -17,6 +17,7 @@ object CantoneseSupport : LanguageSupport {
     override val hasCharacterEntries = true
     override val furiganaMarkers = true
     override val sentenceTerminators = ChineseSupport.sentenceTerminators
+    override val softClauseBreaks = ChineseSupport.softClauseBreaks
     override val quotePairs = ChineseSupport.quotePairs
 
     override fun endsSentence(text: String, index: Int): Boolean = ChineseSupport.endsSentence(text, index)

@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Niciun tip de notă selectat.</string>
     <string name="overlay_anki_no_fields">Niciun șablon de câmp configurat.</string>
     <string name="overlay_audio_offline">Audio offline</string>
+    <string name="overlay_sentence_editor_title">Propoziție</string>
+    <string name="overlay_edit_sentence">Editează propoziția</string>
+    <string name="overlay_edit_sentence_modified">Editează propoziția (modificată)</string>
+    <string name="overlay_sentence_expand_start">Include segmentul anterior</string>
+    <string name="overlay_sentence_shrink_start">Exclude segmentul de început</string>
+    <string name="overlay_sentence_shrink_end">Exclude segmentul de sfârșit</string>
+    <string name="overlay_sentence_expand_end">Include segmentul următor</string>
+    <string name="overlay_sentence_load_more">Încarcă mai mult</string>
+    <string name="overlay_sentence_edit_text">Editează textul</string>
+    <string name="overlay_sentence_back_to_boundaries">Înapoi la limite</string>
+    <string name="overlay_sentence_reset">Resetează</string>
+    <string name="overlay_sentence_done">Gata</string>
+    <string name="overlay_sentence_cancel">Anulează</string>
+    <string name="overlay_sentence_discard_title">Renunți la modificări?</string>
+    <string name="overlay_sentence_discard_message">Modificările aduse acestei propoziții se vor pierde.</string>
+    <string name="overlay_sentence_discard_confirm">Renunță</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Renunți la editarea manuală?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Textul editat manual va fi înlocuit cu selecția de limite.</string>
+    <string name="overlay_sentence_word_missing">Cuvântul căutat nu a fost găsit în propoziție; evidențierea Anki va rămâne goală.</string>
+    <string name="overlay_sentence_too_long">Maximum %1$d caractere.</string>
+    <string name="overlay_ai_sentence_changed">Propoziție modificată</string>
 </resources>

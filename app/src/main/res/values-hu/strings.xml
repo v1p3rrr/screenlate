@@ -520,7 +520,7 @@
     <string name="yomitan_collection_import">%1$d importálása</string>
     <string name="yomitan_collection_queued">%1$d szótár importálása a háttérben; a folyamat a Szótárak menüben követhető.</string>
     <string name="popup_show_source">Felismert szöveg megjelenítése a szócikkek felett</string>
-    <string name="popup_show_source_hint">Kikapcsolva a felugró ablak az első szócikkel kezdődik. A felugró ablak gombjai az adott szócikk műveleti sorába kerülnek.</string>
+    <string name="popup_show_source_hint">Kikapcsolva a felugró ablak az első szócikkel kezdődik. A felugró ablak gombjai az adott szócikk műveleti sorába kerülnek, a mondat másolása és szerkesztése pedig rejtve marad.</string>
     <string name="popup_pitch_colors">Hangmagasság-hangsúly színei</string>
     <string name="popup_pitch_colors_hint">Az elsődleges hangmagasság-hangsúly alapján színezi a címszavakat és külön-külön a mintákat: heiban (kék), atamadaka (piros), nakadaka (narancs), odaka (zöld), kifuku (esésű igék és i-melléknevek, lila). Hangmagasság-hangsúlyt tartalmazó szótár szükséges.</string>
     <string name="popup_tone_colors">Tónusszínek</string>

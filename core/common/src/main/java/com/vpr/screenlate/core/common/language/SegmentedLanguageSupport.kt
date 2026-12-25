@@ -14,7 +14,11 @@ import java.util.Locale
  */
 abstract class SegmentedLanguageSupport(private val segmenter: WordSegmenter) : LanguageSupport {
     final override val wordSeparator = ""
+    final override val paragraphJoinSeparator = " "
     final override val searchResolution = SearchResolution.LETTER
+
+    override fun isValidMatchBoundary(text: String, index: Int): Boolean =
+        index <= 0 || index >= text.length || isClusterStart(text, index)
     override val ankiMarkers: List<String> = emptyList()
 
     /** Recordings of words first, then the phone's text to speech. */

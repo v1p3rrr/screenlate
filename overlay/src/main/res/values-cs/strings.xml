@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Není vybrán typ poznámky.</string>
     <string name="overlay_anki_no_fields">Nejsou nastaveny šablony polí.</string>
     <string name="overlay_audio_offline">Zvuk offline</string>
+    <string name="overlay_sentence_editor_title">Věta</string>
+    <string name="overlay_edit_sentence">Upravit větu</string>
+    <string name="overlay_edit_sentence_modified">Upravit větu (upraveno)</string>
+    <string name="overlay_sentence_expand_start">Přidat předchozí úsek</string>
+    <string name="overlay_sentence_shrink_start">Odebrat počáteční úsek</string>
+    <string name="overlay_sentence_shrink_end">Odebrat koncový úsek</string>
+    <string name="overlay_sentence_expand_end">Přidat následující úsek</string>
+    <string name="overlay_sentence_load_more">Načíst další</string>
+    <string name="overlay_sentence_edit_text">Upravit text</string>
+    <string name="overlay_sentence_back_to_boundaries">Zpět k hranicím</string>
+    <string name="overlay_sentence_reset">Obnovit</string>
+    <string name="overlay_sentence_done">Hotovo</string>
+    <string name="overlay_sentence_cancel">Zrušit</string>
+    <string name="overlay_sentence_discard_title">Zahodit změny?</string>
+    <string name="overlay_sentence_discard_message">Změny v této větě budou ztraceny.</string>
+    <string name="overlay_sentence_discard_confirm">Zahodit</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Zahodit ruční úpravy?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Ručně upravený text bude nahrazen výběrem hranic.</string>
+    <string name="overlay_sentence_word_missing">Hledané slovo nebylo ve větě nalezeno; zvýraznění v Anki zůstane prázdné.</string>
+    <string name="overlay_sentence_too_long">Maximálně %1$d znaků.</string>
+    <string name="overlay_ai_sentence_changed">Věta změněna</string>
 </resources>

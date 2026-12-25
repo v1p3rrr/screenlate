@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Tidak ada jenis catatan dipilih.</string>
     <string name="overlay_anki_no_fields">Tidak ada templat kolom diatur.</string>
     <string name="overlay_audio_offline">Audio luring</string>
+    <string name="overlay_sentence_editor_title">Kalimat</string>
+    <string name="overlay_edit_sentence">Edit kalimat</string>
+    <string name="overlay_edit_sentence_modified">Edit kalimat (diedit)</string>
+    <string name="overlay_sentence_expand_start">Sertakan segmen sebelumnya</string>
+    <string name="overlay_sentence_shrink_start">Hapus segmen awal</string>
+    <string name="overlay_sentence_shrink_end">Hapus segmen akhir</string>
+    <string name="overlay_sentence_expand_end">Sertakan segmen berikutnya</string>
+    <string name="overlay_sentence_load_more">Muat lainnya</string>
+    <string name="overlay_sentence_edit_text">Edit teks</string>
+    <string name="overlay_sentence_back_to_boundaries">Kembali ke batas</string>
+    <string name="overlay_sentence_reset">Atur ulang</string>
+    <string name="overlay_sentence_done">Selesai</string>
+    <string name="overlay_sentence_cancel">Batal</string>
+    <string name="overlay_sentence_discard_title">Buang perubahan?</string>
+    <string name="overlay_sentence_discard_message">Perubahan pada kalimat ini akan hilang.</string>
+    <string name="overlay_sentence_discard_confirm">Buang</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Buang editan manual?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Teks yang diedit manual akan diganti dengan pilihan batas.</string>
+    <string name="overlay_sentence_word_missing">Kata yang dicari tidak ditemukan dalam kalimat; sorotan Anki akan kosong.</string>
+    <string name="overlay_sentence_too_long">Maksimal %1$d karakter.</string>
+    <string name="overlay_ai_sentence_changed">Kalimat berubah</string>
 </resources>

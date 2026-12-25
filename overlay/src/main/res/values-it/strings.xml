@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Nessun tipo di nota selezionato.</string>
     <string name="overlay_anki_no_fields">Nessun modello di campo configurato.</string>
     <string name="overlay_audio_offline">Audio offline</string>
+    <string name="overlay_sentence_editor_title">Frase</string>
+    <string name="overlay_edit_sentence">Modifica frase</string>
+    <string name="overlay_edit_sentence_modified">Modifica frase (modificata)</string>
+    <string name="overlay_sentence_expand_start">Includi segmento precedente</string>
+    <string name="overlay_sentence_shrink_start">Escludi segmento iniziale</string>
+    <string name="overlay_sentence_shrink_end">Escludi segmento finale</string>
+    <string name="overlay_sentence_expand_end">Includi segmento successivo</string>
+    <string name="overlay_sentence_load_more">Carica altro</string>
+    <string name="overlay_sentence_edit_text">Modifica testo</string>
+    <string name="overlay_sentence_back_to_boundaries">Torna ai limiti</string>
+    <string name="overlay_sentence_reset">Ripristina</string>
+    <string name="overlay_sentence_done">Fatto</string>
+    <string name="overlay_sentence_cancel">Annulla</string>
+    <string name="overlay_sentence_discard_title">Scartare le modifiche?</string>
+    <string name="overlay_sentence_discard_message">Le modifiche a questa frase andranno perse.</string>
+    <string name="overlay_sentence_discard_confirm">Scarta</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Scartare le modifiche manuali?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Il testo modificato manualmente verrà sostituito dalla selezione dei limiti.</string>
+    <string name="overlay_sentence_word_missing">Parola cercata non trovata nella frase; l’evidenziazione Anki resterà vuota.</string>
+    <string name="overlay_sentence_too_long">Massimo %1$d caratteri.</string>
+    <string name="overlay_ai_sentence_changed">Frase modificata</string>
 </resources>

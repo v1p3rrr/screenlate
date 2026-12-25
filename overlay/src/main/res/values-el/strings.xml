@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Δεν επιλέχθηκε τύπος σημείωσης.</string>
     <string name="overlay_anki_no_fields">Δεν έχουν ρυθμιστεί πρότυπα πεδίων.</string>
     <string name="overlay_audio_offline">Ήχος εκτός σύνδεσης</string>
+    <string name="overlay_sentence_editor_title">Πρόταση</string>
+    <string name="overlay_edit_sentence">Επεξεργασία πρότασης</string>
+    <string name="overlay_edit_sentence_modified">Επεξεργασία πρότασης (τροποποιημένη)</string>
+    <string name="overlay_sentence_expand_start">Προσθήκη προηγούμενου τμήματος</string>
+    <string name="overlay_sentence_shrink_start">Αφαίρεση αρχικού τμήματος</string>
+    <string name="overlay_sentence_shrink_end">Αφαίρεση τελικού τμήματος</string>
+    <string name="overlay_sentence_expand_end">Προσθήκη επόμενου τμήματος</string>
+    <string name="overlay_sentence_load_more">Φόρτωση περισσότερων</string>
+    <string name="overlay_sentence_edit_text">Επεξεργασία κειμένου</string>
+    <string name="overlay_sentence_back_to_boundaries">Επιστροφή στα όρια</string>
+    <string name="overlay_sentence_reset">Επαναφορά</string>
+    <string name="overlay_sentence_done">Τέλος</string>
+    <string name="overlay_sentence_cancel">Ακύρωση</string>
+    <string name="overlay_sentence_discard_title">Απόρριψη αλλαγών;</string>
+    <string name="overlay_sentence_discard_message">Οι αλλαγές σε αυτή την πρόταση θα χαθούν.</string>
+    <string name="overlay_sentence_discard_confirm">Απόρριψη</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Απόρριψη χειροκίνητων αλλαγών;</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Το κείμενο που επεξεργαστήκατε θα αντικατασταθεί από την επιλογή ορίων.</string>
+    <string name="overlay_sentence_word_missing">Η λέξη αναζήτησης δεν βρέθηκε στην πρόταση· η επισήμανση στο Anki θα μείνει κενή.</string>
+    <string name="overlay_sentence_too_long">Μέγιστο %1$d χαρακτήρες.</string>
+    <string name="overlay_ai_sentence_changed">Η πρόταση άλλαξε</string>
 </resources>

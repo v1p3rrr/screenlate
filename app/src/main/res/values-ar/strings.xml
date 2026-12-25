@@ -544,7 +544,7 @@
     <string name="yomitan_collection_import">استيراد (%1$d)</string>
     <string name="yomitan_collection_queued">جارٍ استيراد القواميس في الخلفية (العدد: %1$d)؛ تابع التقدم في «القواميس».</string>
     <string name="popup_show_source">إظهار النص المُتعرَّف عليه فوق المداخل</string>
-    <string name="popup_show_source_hint">عند إيقاف الخيار، تبدأ النافذة المنبثقة بالمدخل الأول. تنتقل عناصر التحكم إلى صف إجراءات هذا المدخل.</string>
+    <string name="popup_show_source_hint">عند إيقاف الخيار، تبدأ النافذة المنبثقة بالمدخل الأول. تنتقل عناصر التحكم إلى صف إجراءات هذا المدخل، ويُخفى نسخ الجملة وتعديلها.</string>
     <string name="popup_pitch_colors">ألوان النبر النغمي</string>
     <string name="popup_pitch_colors_hint">تلوين المداخل وفق النبر النغمي الأساسي وكل نمط على حدة: heiban (أزرق)، atamadaka (أحمر)، nakadaka (برتقالي)، odaka (أخضر)، kifuku (الأفعال والصفات المنتهية بـ i ذات الهبوط النغمي، بنفسجي). يتطلب قاموس نبر نغمي.</string>
     <string name="popup_tone_colors">ألوان النغمات</string>

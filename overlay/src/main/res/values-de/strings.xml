@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Kein Notiztyp ausgewählt.</string>
     <string name="overlay_anki_no_fields">Keine Feldvorlagen eingerichtet.</string>
     <string name="overlay_audio_offline">Offline-Audio</string>
+    <string name="overlay_sentence_editor_title">Satz</string>
+    <string name="overlay_edit_sentence">Satz bearbeiten</string>
+    <string name="overlay_edit_sentence_modified">Satz bearbeiten (geändert)</string>
+    <string name="overlay_sentence_expand_start">Vorherigen Abschnitt einbeziehen</string>
+    <string name="overlay_sentence_shrink_start">Ersten Abschnitt ausschließen</string>
+    <string name="overlay_sentence_shrink_end">Letzten Abschnitt ausschließen</string>
+    <string name="overlay_sentence_expand_end">Nächsten Abschnitt einbeziehen</string>
+    <string name="overlay_sentence_load_more">Mehr laden</string>
+    <string name="overlay_sentence_edit_text">Text bearbeiten</string>
+    <string name="overlay_sentence_back_to_boundaries">Zu den Grenzen</string>
+    <string name="overlay_sentence_reset">Zurücksetzen</string>
+    <string name="overlay_sentence_done">Fertig</string>
+    <string name="overlay_sentence_cancel">Abbrechen</string>
+    <string name="overlay_sentence_discard_title">Änderungen verwerfen?</string>
+    <string name="overlay_sentence_discard_message">Deine Änderungen an diesem Satz gehen verloren.</string>
+    <string name="overlay_sentence_discard_confirm">Verwerfen</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Manuelle Änderungen verwerfen?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Der manuell bearbeitete Text wird durch die Grenzauswahl ersetzt.</string>
+    <string name="overlay_sentence_word_missing">Gesuchtes Wort nicht im Satz gefunden; Anki-Hervorhebung bleibt leer.</string>
+    <string name="overlay_sentence_too_long">Maximal %1$d Zeichen.</string>
+    <string name="overlay_ai_sentence_changed">Satz geändert</string>
 </resources>

@@ -256,6 +256,34 @@ a {
     text-overflow: ellipsis;
 }
 
+.source[data-editable="true"] {
+    cursor: pointer;
+    border-radius: 6px;
+    padding: 2px 4px;
+    margin-inline-start: -4px;
+}
+
+.source[data-editable="true"]:active {
+    background: var(--tag-bg);
+}
+
+.source[data-editable="true"]:focus-visible {
+    outline: 1.5px solid var(--accent);
+    outline-offset: 1px;
+}
+
+.source-edit-badge {
+    display: inline-block;
+    margin-inline-end: 4px;
+    color: var(--accent);
+    font-size: 0.9em;
+    font-weight: var(--bold-weight);
+}
+
+:root[data-theme="eink"] .source-edit-badge {
+    color: var(--fg);
+}
+
 .source .matched {
     color: var(--fg);
     background: var(--matched-bg);
@@ -1548,6 +1576,54 @@ button.dictionary-name {
 
 .ai-panel-error[hidden] {
     display: none;
+}
+
+.ai-panel-stale {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--tag-bg);
+    color: var(--muted);
+    font-size: 0.85em;
+}
+
+.ai-panel-stale[hidden] {
+    display: none;
+}
+
+.ai-panel-stale-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.ai-panel-stale-refresh {
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 3px 10px;
+    background: transparent;
+    color: var(--accent);
+    font: inherit;
+    font-weight: var(--bold-weight);
+    cursor: pointer;
+}
+
+.ai-panel-stale-refresh:active {
+    background: var(--chip-bg);
+}
+
+.ai-panel-stale-refresh[hidden] {
+    display: none;
+}
+
+:root[data-theme="eink"] .ai-panel-stale,
+:root[data-theme="eink"] .ai-panel-stale-refresh {
+    border: 1px solid var(--fg);
+    background: var(--bg);
+    color: var(--fg);
 }
 
 .ai-markdown p {

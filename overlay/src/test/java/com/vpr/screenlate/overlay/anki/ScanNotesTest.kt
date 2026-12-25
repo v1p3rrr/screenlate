@@ -27,4 +27,12 @@ class ScanNotesTest {
         assertThat(notes.add(started, taberu, listOf(1L))).isFalse()
         assertThat(notes[taberu]).isNull()
     }
+
+    @Test
+    fun `sentence-scoped notes isolate the same term across different sentences`() {
+        assertThat(notes.add(notes.scan, taberu, listOf(10L), sentence = "林檎を食べる。")).isTrue()
+        assertThat(notes[taberu, "林檎を食べる。"]).containsExactly(10L)
+        assertThat(notes[taberu, "パンを食べる。"]).isNull()
+        assertThat(notes[taberu, null]).isNull()
+    }
 }

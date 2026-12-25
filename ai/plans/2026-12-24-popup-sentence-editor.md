@@ -215,3 +215,6 @@ Users want to tap the source header text in the popup to inspect the surrounding
 4. **Device / emulator verification (`ai/test-model.md`, API 30 emulator)**:
    - Add new cases to `ai/test-model.md`.
    - Test Thai intra-sentence spaces, vertical Japanese multi-paragraph manga, App text neighbor stepping, Phase 2 IME positioning in portrait & landscape with bottom popup, subtle dim scrim & outside-tap ignore, IME-first Back + dirty confirmation, Reset / Back to boundaries, AI stale banner + Regenerate, Anki `{sentence}` export + duplicate check, light/dark/e-ink themes, RTL.
+5. **Iterative adversarial code review & Dev delivery**:
+   - Run an independent code review over the full diff, verify every finding against live code/tests to filter out false positives, fix confirmed defects, and repeat review rounds until zero critical/high issues remain.
+   - Build and verify the minified ARM64 Dev APK (`com.vpr.screenlate.debug`, debug-signed, R8-minified, diagnostics enabled, ZIP-aligned, SHA-256 + mapping saved in `testdata/local-research/builds/`).

@@ -524,7 +524,7 @@
     <string name="yomitan_collection_import">Importă %1$d</string>
     <string name="yomitan_collection_queued">Import în fundal (dicționare: %1$d); verificați progresul în Dicționare.</string>
     <string name="popup_show_source">Afișează textul recunoscut deasupra intrărilor</string>
-    <string name="popup_show_source_hint">Când opțiunea este oprită, fereastra pop-up începe cu prima intrare. Comenzile ferestrei trec în rândul de acțiuni al acelei intrări.</string>
+    <string name="popup_show_source_hint">Când opțiunea este oprită, fereastra pop-up începe cu prima intrare. Comenzile ferestrei trec în rândul de acțiuni al acelei intrări, iar copierea și editarea propoziției sunt ascunse.</string>
     <string name="popup_pitch_colors">Culori accent tonal</string>
     <string name="popup_pitch_colors_hint">Colorează cuvintele-titlu după accentul tonal principal și fiecare tipar individual: heiban (albastru), atamadaka (roșu), nakadaka (portocaliu), odaka (verde), kifuku (verbe și adjective în -i cu coborâre tonală, violet). Necesită un dicționar de accent tonal.</string>
     <string name="popup_tone_colors">Culori tonuri</string>

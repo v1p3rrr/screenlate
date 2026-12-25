@@ -4,6 +4,7 @@ import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.view.WindowManager.LayoutParams
 import com.vpr.screenlate.core.common.log.Log
@@ -84,6 +85,35 @@ object OverlayWindows {
     ).apply {
         width = LayoutParams.MATCH_PARENT
         height = LayoutParams.MATCH_PARENT
+    }
+
+    /**
+     * Full-screen focusable modal window for the popup sentence editor. Omits [LayoutParams.FLAG_LAYOUT_NO_LIMITS] so
+     * Android dispatches system-bar and IME insets and resizes the window above the soft keyboard in manual edit mode.
+     */
+    @Suppress("DEPRECATION")
+    fun sentenceEditorParams(keyboardInput: Boolean = false): LayoutParams = LayoutParams(
+        LayoutParams.MATCH_PARENT,
+        LayoutParams.MATCH_PARENT,
+        LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+        (if (keyboardInput) 0 else LayoutParams.FLAG_ALT_FOCUSABLE_IM) or
+            LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+            LayoutParams.FLAG_HARDWARE_ACCELERATED,
+        PixelFormat.TRANSLUCENT,
+    ).apply {
+        gravity = Gravity.TOP or Gravity.START
+        softInputMode = if (keyboardInput) {
+            LayoutParams.SOFT_INPUT_ADJUST_RESIZE or LayoutParams.SOFT_INPUT_STATE_VISIBLE
+        } else {
+            LayoutParams.SOFT_INPUT_ADJUST_RESIZE or LayoutParams.SOFT_INPUT_STATE_HIDDEN
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            setFitInsetsTypes(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime())
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            layoutInDisplayCutoutMode = LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setCanPlayMoveAnimation(false)
     }
 
     /** Full-screen, touchable, without keyboard focus: the crop editor. */

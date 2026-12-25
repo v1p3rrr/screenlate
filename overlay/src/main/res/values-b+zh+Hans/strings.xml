@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">未选择笔记类型。</string>
     <string name="overlay_anki_no_fields">未配置字段模板。</string>
     <string name="overlay_audio_offline">离线音频</string>
+    <string name="overlay_sentence_editor_title">句子</string>
+    <string name="overlay_edit_sentence">编辑句子</string>
+    <string name="overlay_edit_sentence_modified">编辑句子（已修改）</string>
+    <string name="overlay_sentence_expand_start">包含前一段</string>
+    <string name="overlay_sentence_shrink_start">排除开头段</string>
+    <string name="overlay_sentence_shrink_end">排除结尾段</string>
+    <string name="overlay_sentence_expand_end">包含后一段</string>
+    <string name="overlay_sentence_load_more">加载更多</string>
+    <string name="overlay_sentence_edit_text">编辑文本</string>
+    <string name="overlay_sentence_back_to_boundaries">返回边界选择</string>
+    <string name="overlay_sentence_reset">重置</string>
+    <string name="overlay_sentence_done">完成</string>
+    <string name="overlay_sentence_cancel">取消</string>
+    <string name="overlay_sentence_discard_title">放弃更改？</string>
+    <string name="overlay_sentence_discard_message">对此句子的修改将会丢失。</string>
+    <string name="overlay_sentence_discard_confirm">放弃</string>
+    <string name="overlay_sentence_back_to_boundaries_title">放弃手动编辑？</string>
+    <string name="overlay_sentence_back_to_boundaries_message">手动修改的文本将被替换为边界选择结果。</string>
+    <string name="overlay_sentence_word_missing">句子中未找到所查词；Anki 高亮将为空。</string>
+    <string name="overlay_sentence_too_long">最多 %1$d 个字符。</string>
+    <string name="overlay_ai_sentence_changed">句子已更改</string>
 </resources>

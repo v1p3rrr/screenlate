@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Chưa chọn loại ghi chú.</string>
     <string name="overlay_anki_no_fields">Chưa thiết lập mẫu trường.</string>
     <string name="overlay_audio_offline">Âm thanh ngoại tuyến</string>
+    <string name="overlay_sentence_editor_title">Câu</string>
+    <string name="overlay_edit_sentence">Chỉnh sửa câu</string>
+    <string name="overlay_edit_sentence_modified">Chỉnh sửa câu (đã sửa)</string>
+    <string name="overlay_sentence_expand_start">Thêm đoạn trước</string>
+    <string name="overlay_sentence_shrink_start">Bớt đoạn đầu</string>
+    <string name="overlay_sentence_shrink_end">Bớt đoạn cuối</string>
+    <string name="overlay_sentence_expand_end">Thêm đoạn sau</string>
+    <string name="overlay_sentence_load_more">Tải thêm</string>
+    <string name="overlay_sentence_edit_text">Sửa văn bản</string>
+    <string name="overlay_sentence_back_to_boundaries">Quay lại chọn ranh giới</string>
+    <string name="overlay_sentence_reset">Đặt lại</string>
+    <string name="overlay_sentence_done">Xong</string>
+    <string name="overlay_sentence_cancel">Hủy</string>
+    <string name="overlay_sentence_discard_title">Bỏ các thay đổi?</string>
+    <string name="overlay_sentence_discard_message">Các thay đổi đối với câu này sẽ bị mất.</string>
+    <string name="overlay_sentence_discard_confirm">Bỏ</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Bỏ nội dung đã nhập tay?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Văn bản đã sửa tay sẽ được thay bằng phạm vi ranh giới đã chọn.</string>
+    <string name="overlay_sentence_word_missing">Không tìm thấy từ tra cứu trong câu; phần nổi bật trong Anki sẽ để trống.</string>
+    <string name="overlay_sentence_too_long">Tối đa %1$d ký tự.</string>
+    <string name="overlay_ai_sentence_changed">Câu đã thay đổi</string>
 </resources>

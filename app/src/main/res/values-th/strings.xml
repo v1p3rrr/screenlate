@@ -516,7 +516,7 @@
     <string name="yomitan_collection_import">นำเข้า %1$d รายการ</string>
     <string name="yomitan_collection_queued">กำลังนำเข้า %1$d พจนานุกรมในพื้นหลัง ตรวจสอบความคืบหน้าได้ในหน้าพจนานุกรม</string>
     <string name="popup_show_source">แสดงข้อความที่รู้จำเหนือรายการ</string>
-    <string name="popup_show_source_hint">เมื่อปิด ป๊อปอัปจะแสดงรายการแรกทันที ปุ่มควบคุมจะย้ายไปที่แถวการทำงานของรายการนั้น</string>
+    <string name="popup_show_source_hint">เมื่อปิด ป๊อปอัปจะแสดงรายการแรกทันที ปุ่มควบคุมจะย้ายไปที่แถวการทำงานของรายการนั้น และซ่อนการคัดลอกและแก้ไขประโยค</string>
     <string name="popup_pitch_colors">สีระดับเสียงสูงต่ำ</string>
     <string name="popup_pitch_colors_hint">ใส่สีหัวคำตามระดับเสียงสูงต่ำหลักและแต่ละรูปแบบแยกกัน: heiban (สีน้ำเงิน), atamadaka (สีแดง), nakadaka (สีส้ม), odaka (สีเขียว), kifuku (คำกริยาและคำคุณศัพท์รูป い ที่มีจุดลดระดับเสียง, สีม่วง) ต้องใช้พจนานุกรมระดับเสียงสูงต่ำ</string>
     <string name="popup_tone_colors">สีวรรณยุกต์</string>

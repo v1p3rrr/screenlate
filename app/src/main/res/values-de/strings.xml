@@ -528,7 +528,7 @@
     <string name="yomitan_collection_import">%1$d importieren</string>
     <string name="yomitan_collection_queued">%1$d Wörterbücher werden im Hintergrund importiert; Fortschritt unter „Wörterbücher“.</string>
     <string name="popup_show_source">Erkannten Text über Einträgen anzeigen</string>
-    <string name="popup_show_source_hint">Ist die Option aus, beginnt das Popup mit dem ersten Eintrag. Die Popup-Schaltflächen wechseln in dessen Aktionsleiste.</string>
+    <string name="popup_show_source_hint">Ist die Option aus, beginnt das Popup mit dem ersten Eintrag. Die Popup-Schaltflächen wechseln in dessen Aktionsleiste; Satz kopieren und Satzbearbeitung werden ausgeblendet.</string>
     <string name="popup_pitch_colors">Farben für Tonhöhenakzent</string>
     <string name="popup_pitch_colors_hint">Färbt Stichwörter nach primärem Tonhöhenakzent sowie jedes Muster einzeln: Heiban (blau), Atamadaka (rot), Nakadaka (orange), Odaka (grün), Kifuku (Verben und i-Adjektive mit Tonabfall, violett). Erfordert ein Tonhöhenakzent-Wörterbuch.</string>
     <string name="popup_tone_colors">Tonfarben</string>

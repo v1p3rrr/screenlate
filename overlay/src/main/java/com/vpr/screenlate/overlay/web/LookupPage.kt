@@ -111,6 +111,9 @@ class LookupPage internal constructor(
         /** A dictionary header was tapped to collapse or expand its definitions. */
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) {}
 
+        /** The popup header source text was tapped to open the native sentence editor. */
+        fun onEditSentence(noteSourceId: String?) {}
+
         /** Reports whether recreating the WebView after renderer loss succeeded. */
         fun onRendererReset(available: Boolean) {}
     }
@@ -329,6 +332,9 @@ class LookupPage internal constructor(
 
     /** Closes the bottom AI panel without triggering a cancellation callback. */
     fun closeAiPanel() = run("Popup.closeAiPanel(false)")
+
+    /** Restores accessibility/keyboard focus to the editable header source button after closing the sentence editor. */
+    fun focusSourceHeader() = run("Popup.focusSourceHeader()")
 
     /** The answer to [Callbacks.onTranslate]: `{text, service, sentence}` or `{error}`. */
     fun showTranslation(request: Int, result: JsonElement) = run("Popup.showTranslation($request, $result)")
@@ -674,6 +680,10 @@ class LookupPage internal constructor(
         @JavascriptInterface
         fun onToggleDictionary(dictionary: String, collapsed: Boolean) =
             post { callbacks.onToggleDictionary(dictionary, collapsed) }
+
+        @JavascriptInterface
+        fun onEditSentence(noteSourceId: String?) =
+            post { callbacks.onEditSentence(noteSourceId?.ifEmpty { null }) }
 
         private fun post(action: () -> Unit) {
             mainHandler.post { if (webView === view) action() }

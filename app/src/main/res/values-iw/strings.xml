@@ -513,7 +513,7 @@
     <string name="yomitan_collection_import">ייבוא (%1$d)</string>
     <string name="yomitan_collection_queued">מתבצע ייבוא של %1$d מילונים ברקע; ניתן לעקוב אחר ההתקדמות במסך \"מילונים\".</string>
     <string name="popup_show_source">הצגת הטקסט המזוהה מעל הערכים</string>
-    <string name="popup_show_source_hint">כשהאפשרות כבויה, החלונית מתחילה בערך הראשון. כפתורי החלונית עוברים לשורת הפעולות של אותו ערך.</string>
+    <string name="popup_show_source_hint">כשהאפשרות כבויה, החלונית מתחילה בערך הראשון. כפתורי החלונית עוברים לשורת הפעולות של אותו ערך; העתקת המשפט ועריכתו מוסתרות.</string>
     <string name="popup_pitch_colors">צבעי הטעמת גובה</string>
     <string name="popup_pitch_colors_hint">צובע מילות ראש לפי הטעמת הגובה הראשית וכל דפוס בנפרד: הייבאן (כחול), אטאמאדאקה (אדום), נאקאדאקה (כתום), אודאקה (ירוק), קיפוקו (פעלים ותוארי i עם ירידת טון, סגול). נדרש מילון הטעמת גובה.</string>
     <string name="popup_tone_colors">צבעי טונים</string>

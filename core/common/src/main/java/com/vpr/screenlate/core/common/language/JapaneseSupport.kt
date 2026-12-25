@@ -14,6 +14,7 @@ object JapaneseSupport : LanguageSupport {
     override val convertsLatin = true
     override val furiganaMarkers = true
     override val sentenceTerminators = setOf('。', '！', '？', '!', '?', '．', '…', '\n')
+    override val softClauseBreaks = setOf('、', '，', '；')
     override val quotePairs = mapOf('「' to '」', '『' to '』', '（' to '）', '(' to ')')
 
     override fun endsSentence(text: String, index: Int): Boolean = CjkText.endsSentence(text, index, sentenceTerminators)

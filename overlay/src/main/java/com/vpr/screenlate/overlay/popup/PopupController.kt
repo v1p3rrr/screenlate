@@ -58,6 +58,14 @@ class PopupController(
             updateOutsideCatcher()
         }
 
+    /** When true, the native modal sentence editor covers the screen; keep the popup behind it and pause outside-tap. */
+    var isSentenceEditorActive: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            updateOutsideCatcher()
+        }
+
     private var normalBounds: Box? = null
     private var lastScreen: Box? = null
     private var lastMaxWidth: Float = 0f
@@ -77,7 +85,7 @@ class PopupController(
      */
     private val screenOff = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
-            if (visible && hideOnOutsideTap && !isAudioEditorActive && !deferredConcealed) dismissFromOutside()
+            if (visible && hideOnOutsideTap && !isAudioEditorActive && !isSentenceEditorActive && !deferredConcealed) dismissFromOutside()
         }
     }
 
@@ -541,7 +549,7 @@ class PopupController(
     }
 
     private fun isCatcherActive(): Boolean =
-        !isAudioEditorActive && !deferredConcealed &&
+        !isAudioEditorActive && !isSentenceEditorActive && !deferredConcealed &&
             OutsideTapState.shouldCatch(attached && catcherAttached, visible, concealed, hideOnOutsideTap)
 
     /** Activates the full-screen outside-tap backdrop only while the popup is visible and the option is enabled. */
@@ -573,7 +581,7 @@ class PopupController(
     }
 
     private fun updateScreenOffReceiver() {
-        if (attached && visible && hideOnOutsideTap && !isAudioEditorActive && !deferredConcealed) registerScreenOff() else unregisterScreenOff()
+        if (attached && visible && hideOnOutsideTap && !isAudioEditorActive && !isSentenceEditorActive && !deferredConcealed) registerScreenOff() else unregisterScreenOff()
     }
 
     private fun registerScreenOff() {

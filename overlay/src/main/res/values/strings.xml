@@ -323,4 +323,27 @@
     <string name="overlay_anki_no_model">No note type selected.</string>
     <string name="overlay_anki_no_fields">No field templates configured.</string>
     <string name="overlay_audio_offline">Offline audio</string>
+
+    <!-- Popup sentence editor -->
+    <string name="overlay_sentence_editor_title">Sentence</string>
+    <string name="overlay_edit_sentence">Edit sentence</string>
+    <string name="overlay_edit_sentence_modified">Edit sentence (edited)</string>
+    <string name="overlay_sentence_expand_start">Include earlier segment</string>
+    <string name="overlay_sentence_shrink_start">Exclude start segment</string>
+    <string name="overlay_sentence_shrink_end">Exclude end segment</string>
+    <string name="overlay_sentence_expand_end">Include later segment</string>
+    <string name="overlay_sentence_load_more">Load more</string>
+    <string name="overlay_sentence_edit_text">Edit text</string>
+    <string name="overlay_sentence_back_to_boundaries">Back to boundaries</string>
+    <string name="overlay_sentence_reset">Reset</string>
+    <string name="overlay_sentence_done">Done</string>
+    <string name="overlay_sentence_cancel">Cancel</string>
+    <string name="overlay_sentence_discard_title">Discard changes?</string>
+    <string name="overlay_sentence_discard_message">Your changes to this sentence will be lost.</string>
+    <string name="overlay_sentence_discard_confirm">Discard</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Discard manual edits?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Manual text changes will be replaced with the boundary selection.</string>
+    <string name="overlay_sentence_word_missing">Looked-up word not found in sentence; Anki highlight will be empty.</string>
+    <string name="overlay_sentence_too_long">Maximum %1$d characters.</string>
+    <string name="overlay_ai_sentence_changed">Sentence changed</string>
 </resources>

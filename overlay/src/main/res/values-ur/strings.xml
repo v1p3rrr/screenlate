@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">کوئی نوٹ قسم منتخب نہیں کی گئی۔</string>
     <string name="overlay_anki_no_fields">کوئی فیلڈ ٹیمپلیٹ ترتیب نہیں دیا گیا۔</string>
     <string name="overlay_audio_offline">آف لائن آڈیو</string>
+    <string name="overlay_sentence_editor_title">جملہ</string>
+    <string name="overlay_edit_sentence">جملے میں ترمیم کریں</string>
+    <string name="overlay_edit_sentence_modified">جملے میں ترمیم کریں (ترمیم شدہ)</string>
+    <string name="overlay_sentence_expand_start">پچھلا حصہ شامل کریں</string>
+    <string name="overlay_sentence_shrink_start">ابتدائی حصہ نکالیں</string>
+    <string name="overlay_sentence_shrink_end">آخری حصہ نکالیں</string>
+    <string name="overlay_sentence_expand_end">اگلا حصہ شامل کریں</string>
+    <string name="overlay_sentence_load_more">مزید لوڈ کریں</string>
+    <string name="overlay_sentence_edit_text">متن میں ترمیم کریں</string>
+    <string name="overlay_sentence_back_to_boundaries">حدود کے انتخاب پر واپس</string>
+    <string name="overlay_sentence_reset">ری سیٹ</string>
+    <string name="overlay_sentence_done">مکمل</string>
+    <string name="overlay_sentence_cancel">منسوخ</string>
+    <string name="overlay_sentence_discard_title">تبدیلیاں مسترد کریں؟</string>
+    <string name="overlay_sentence_discard_message">اس جملے میں کی گئی تبدیلیاں ضائع ہو جائیں گی۔</string>
+    <string name="overlay_sentence_discard_confirm">مسترد کریں</string>
+    <string name="overlay_sentence_back_to_boundaries_title">دستی ترمیم مسترد کریں؟</string>
+    <string name="overlay_sentence_back_to_boundaries_message">دستی متن حدود کے انتخاب سے بدل دیا جائے گا۔</string>
+    <string name="overlay_sentence_word_missing">تلاش کیا گیا لفظ جملے میں نہیں ملا؛ Anki نمایاں حصہ خالی رہے گا۔</string>
+    <string name="overlay_sentence_too_long">زیادہ سے زیادہ %1$d حروف۔</string>
+    <string name="overlay_ai_sentence_changed">جملہ تبدیل ہو گیا</string>
 </resources>

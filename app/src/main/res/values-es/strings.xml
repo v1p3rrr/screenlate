@@ -532,7 +532,7 @@
     <string name="yomitan_collection_import">Importar %1$d</string>
     <string name="yomitan_collection_queued">Importando %1$d diccionarios en segundo plano; consultar el progreso en «Diccionarios».</string>
     <string name="popup_show_source">Mostrar el texto reconocido sobre las entradas</string>
-    <string name="popup_show_source_hint">Al desactivar la opción, la ventana emergente empieza por la primera entrada. Sus controles pasan a la fila de acciones de esa entrada.</string>
+    <string name="popup_show_source_hint">Al desactivar la opción, la ventana emergente empieza por la primera entrada. Sus controles pasan a la fila de acciones de esa entrada; se ocultan la copia y la edición de la frase.</string>
     <string name="popup_pitch_colors">Colores del acento tonal</string>
     <string name="popup_pitch_colors_hint">Colorea los lemas según el acento tonal principal y cada patrón por separado: heiban (azul), atamadaka (rojo), nakadaka (naranja), odaka (verde), kifuku (verbos y adjetivos en -i con caída tonal, morado). Requiere un diccionario de acento tonal.</string>
     <string name="popup_tone_colors">Colores de los tonos</string>

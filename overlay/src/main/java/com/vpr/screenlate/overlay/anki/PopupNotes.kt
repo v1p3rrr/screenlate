@@ -397,14 +397,30 @@ class PopupNotes(
         translationSession.clear()
     }
 
+    /** Re-evaluates duplicate marks after the active view's sentence was edited. */
+    fun onSentenceChanged() {
+        duplicateJob?.cancel()
+        openableNotes.clear()
+        if (!isShowing()) return
+        duplicateJob = scope.launch { markNotes() }
+    }
+
     /** Words added during this scan get 📖; duplicates get 📖 or a mark, depending on the duplicate behavior. */
     private suspend fun markNotes() {
         val settings = notes.settings(language())
         if (ankiStatus() != AnkiStatus.Ready) return
         val terms = currentTerms() ?: return
+        val markers = notes.duplicateCheckMarkers(language())
+        val firstFieldUsesSentence = markers.any { it in SENTENCE_DUPLICATE_MARKERS }
+        val currentSentence = if (firstFieldUsesSentence) {
+            runCatchingNonCancel { noteSource().context(false).sentence }.getOrNull()
+        } else {
+            null
+        }
+        val scanSentenceKey = if (firstFieldUsesSentence) currentSentence?.text.orEmpty() else null
         val known = mutableMapOf<Int, String>()
         terms.forEachIndexed { index, term ->
-            scanNotes[term]?.let { ids ->
+            scanNotes[term, scanSentenceKey]?.let { ids ->
                 openableNotes[index] = ids
                 known[index] = "added"
             }
@@ -415,14 +431,24 @@ class PopupNotes(
             if (cleared.isNotEmpty()) page.setNoteStates(cleared, keepPreparing = true)
             return
         }
-        val markers = notes.duplicateCheckMarkers(language())
+        // Do not fire implicit network translation calls for duplicate badges when the first field uses {sentence-translation}.
+        val cachedTranslation = if (FieldTemplate.SENTENCE_TRANSLATION in markers) {
+            currentSentence?.text?.let(translationSession::getTranslation)
+        } else {
+            null
+        }
+        if (FieldTemplate.SENTENCE_TRANSLATION in markers && cachedTranslation == null) {
+            val cleared = terms.indices.filter { it !in known && it != addingEntry }.associateWith { "" }
+            if (cleared.isNotEmpty()) page.setNoteStates(cleared)
+            return
+        }
         val entries = evaluateJson<List<DuplicateDataDto>>(
             "Popup.allNoteData(${Json.encodeToString(markers.toList())}, true)",
         ).orEmpty()
         val needsFurigana = "sentence-furigana" in markers || "sentence-furigana-plain" in markers
         val sentence = if (needsFurigana) {
             runCatchingNonCancel {
-                noteSource().context(false).sentence?.let { sentenceFurigana(it.text, language(), settings.pronunciationColorsInAnki) }
+                currentSentence?.let { sentenceFurigana(it.text, language(), settings.pronunciationColorsInAnki) }
             }.getOrNull()
         } else {
             null
@@ -436,6 +462,8 @@ class PopupNotes(
             val lookup = try {
                 val values = entry.values.toMutableMap()
                 val alternate = entry.alternatePronunciation.toMutableMap()
+                putSentenceValues(currentSentence, values)
+                cachedTranslation?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                 sentence?.putInto(values, alternate)
                 notes.duplicateLookup(language(), values, alternate)
             } catch (e: CancellationException) {
@@ -840,12 +868,7 @@ class PopupNotes(
         val alternatePronunciation = data.alternatePronunciation.mapValuesTo(mutableMapOf()) { (marker, alternate) ->
             if (pronunciationConfigChanged) values.put(marker, alternate).orEmpty() else alternate
         }
-        noteContext.sentence?.let { s ->
-            values["sentence"] = escapeHtml(s.text)
-            values["cloze-prefix"] = escapeHtml(s.prefix)
-            values["cloze-body"] = escapeHtml(s.body)
-            values["cloze-suffix"] = escapeHtml(s.suffix)
-        }
+        putSentenceValues(noteContext.sentence, values)
         values["document-title"] = escapeHtml(noteContext.documentTitle)
         // ClipboardManager must be obtained on the main thread (Android 7-8 creates a Handler inside it).
         val clipboardData = if ("clipboard-text" in used) currentClip() else null
@@ -1010,7 +1033,12 @@ class PopupNotes(
             succeeded()
             session.confirmedAudio?.let { audioEditor?.confirm(it) }
         }
-        val (resultState, ids) = report(scan, noteTerm, result)
+        val sentenceScope = if (notes.duplicateCheckMarkers(noteLanguage).any { it in SENTENCE_DUPLICATE_MARKERS }) {
+            noteContext.sentence?.text.orEmpty()
+        } else {
+            null
+        }
+        val (resultState, ids) = report(scan, noteTerm, result, sentenceScope)
         session.opens = ids
         return resultState
     }
@@ -1238,10 +1266,15 @@ class PopupNotes(
     }
 
     /** The entry state after an add, and the notes its 📖 opens. */
-    private fun report(scan: Int, term: Pair<String, String>, result: AddResult): Pair<String?, List<Long>?> =
+    private fun report(
+        scan: Int,
+        term: Pair<String, String>,
+        result: AddResult,
+        sentenceScope: String?,
+    ): Pair<String?, List<Long>?> =
         when (result) {
-            is AddResult.Added -> remember(scan, term, listOf(result.noteId))
-            is AddResult.Updated -> remember(scan, term, listOf(result.noteId))
+            is AddResult.Added -> remember(scan, term, listOf(result.noteId), sentenceScope)
+            is AddResult.Updated -> remember(scan, term, listOf(result.noteId), sentenceScope)
             is AddResult.Duplicate -> "open" to result.noteIds
             AddResult.DuplicateCheckFailed -> {
                 toast(context.getString(R.string.overlay_duplicate_check_failed))
@@ -1283,9 +1316,17 @@ class PopupNotes(
             }
         }
 
-    private fun remember(scan: Int, term: Pair<String, String>, ids: List<Long>): Pair<String, List<Long>> {
-        scanNotes.add(scan, term, ids)
+    private fun remember(scan: Int, term: Pair<String, String>, ids: List<Long>, sentenceScope: String?): Pair<String, List<Long>> {
+        scanNotes.add(scan, term, ids, sentenceScope)
         return "added" to ids
+    }
+
+    private fun putSentenceValues(sentence: Sentence?, values: MutableMap<String, String>) {
+        sentence ?: return
+        values["sentence"] = escapeHtml(sentence.text)
+        values["cloze-prefix"] = escapeHtml(sentence.prefix)
+        values["cloze-body"] = escapeHtml(sentence.body)
+        values["cloze-suffix"] = escapeHtml(sentence.suffix)
     }
 
     private fun sourceLabel(candidate: AudioCandidate, sourceCount: Int, offlinePackCount: Int): String {
@@ -1345,6 +1386,15 @@ class PopupNotes(
         const val AUTO_PLAY_DELAY_MS = 500L
         const val SCREENSHOT_QUALITY = 85
         val IMG_SRC = Regex("""src="([^"]+)"""")
+        val SENTENCE_DUPLICATE_MARKERS = setOf(
+            "sentence",
+            "cloze-prefix",
+            "cloze-body",
+            "cloze-suffix",
+            "sentence-furigana",
+            "sentence-furigana-plain",
+            FieldTemplate.SENTENCE_TRANSLATION,
+        )
     }
 }
 

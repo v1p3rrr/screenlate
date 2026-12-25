@@ -528,7 +528,7 @@
     <string name="yomitan_collection_import">Importovat (%1$d)</string>
     <string name="yomitan_collection_queued">Import slovníků na pozadí (%1$d); průběh lze sledovat v sekci Slovníky.</string>
     <string name="popup_show_source">Zobrazit rozpoznaný text nad hesly</string>
-    <string name="popup_show_source_hint">Při vypnutí začne vyskakovací okno prvním heslem. Jeho tlačítka se přesunou do řádku akcí u tohoto hesla.</string>
+    <string name="popup_show_source_hint">Při vypnutí začne vyskakovací okno prvním heslem. Jeho tlačítka se přesunou do řádku akcí u tohoto hesla; kopírování a úprava věty jsou skryty.</string>
     <string name="popup_pitch_colors">Barvy tónového přízvuku</string>
     <string name="popup_pitch_colors_hint">Obarví heslová slova podle hlavního tónového přízvuku a každý vzor zvlášť: heiban (modrá), atamadaka (červená), nakadaka (oranžová), odaka (zelená), kifuku (slovesa a i-adjektiva s poklesem, fialová). Vyžaduje slovník tónového přízvuku.</string>
     <string name="popup_tone_colors">Barvy tónů</string>

@@ -532,7 +532,7 @@
     <string name="yomitan_collection_import">Importer %1$d</string>
     <string name="yomitan_collection_queued">Import de %1$d dictionnaires en arrière-plan ; suivez la progression dans Dictionnaires.</string>
     <string name="popup_show_source">Afficher le texte reconnu au-dessus des entrées</string>
-    <string name="popup_show_source_hint">Quand cette option est désactivée, la fenêtre contextuelle commence à la première entrée. Ses commandes passent dans la rangée d’actions de cette entrée.</string>
+    <string name="popup_show_source_hint">Quand cette option est désactivée, la fenêtre contextuelle commence à la première entrée. Ses commandes passent dans la rangée d’actions de cette entrée ; la copie et la modification de la phrase sont masquées.</string>
     <string name="popup_pitch_colors">Couleurs de l’accent de hauteur</string>
     <string name="popup_pitch_colors_hint">Colore les mots-vedettes selon l’accent de hauteur principal et chaque schéma individuellement : heiban (bleu), atamadaka (rouge), nakadaka (orange), odaka (vert), kifuku (verbes et adjectifs en -i avec chute de hauteur, violet). Nécessite un dictionnaire d’accent de hauteur.</string>
     <string name="popup_tone_colors">Couleurs des tons</string>

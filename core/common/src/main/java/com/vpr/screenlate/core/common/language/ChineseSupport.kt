@@ -15,6 +15,7 @@ object ChineseSupport : LanguageSupport {
     override val hasCharacterEntries = true
     override val furiganaMarkers = true
     override val sentenceTerminators = setOf('。', '！', '？', '!', '?', '．', '…', '\n')
+    override val softClauseBreaks = setOf('、', '，', '；')
     override val quotePairs = mapOf(
         '“' to '”', '‘' to '’', '「' to '」', '『' to '』', '《' to '》', '〈' to '〉', '（' to '）', '(' to ')', '【' to '】',
     )

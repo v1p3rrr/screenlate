@@ -524,7 +524,7 @@
     <string name="yomitan_collection_import">导入 %1$d 个</string>
     <string name="yomitan_collection_queued">正在后台导入 %1$d 个词典；可在“词典”中查看进度。</string>
     <string name="popup_show_source">在词条上方显示识别文本</string>
-    <string name="popup_show_source_hint">关闭后，弹窗从第一条词条开始显示，弹窗控件移到该词条的操作栏。</string>
+    <string name="popup_show_source_hint">关闭后，弹窗从第一条词条开始显示，弹窗控件移到该词条的操作栏，同时隐藏复制句子和句子编辑功能。</string>
     <string name="popup_pitch_colors">音调颜色</string>
     <string name="popup_pitch_colors_hint">按主音调为词头着色，并分别为各音调类型着色：平板型（蓝）、头高型（红）、中高型（橙）、尾高型（绿）、起伏型（带降调的动词和い形容词，紫）。需要音调词典。</string>
     <string name="popup_tone_colors">声调颜色</string>

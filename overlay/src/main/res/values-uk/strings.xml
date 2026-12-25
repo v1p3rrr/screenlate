@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Тип запису не вибрано.</string>
     <string name="overlay_anki_no_fields">Шаблони полів не налаштовано.</string>
     <string name="overlay_audio_offline">Офлайн-аудіо</string>
+    <string name="overlay_sentence_editor_title">Речення</string>
+    <string name="overlay_edit_sentence">Редагувати речення</string>
+    <string name="overlay_edit_sentence_modified">Редагувати речення (змінено)</string>
+    <string name="overlay_sentence_expand_start">Додати попередній фрагмент</string>
+    <string name="overlay_sentence_shrink_start">Прибрати початковий фрагмент</string>
+    <string name="overlay_sentence_shrink_end">Прибрати кінцевий фрагмент</string>
+    <string name="overlay_sentence_expand_end">Додати наступний фрагмент</string>
+    <string name="overlay_sentence_load_more">Показати ще</string>
+    <string name="overlay_sentence_edit_text">Редагувати текст</string>
+    <string name="overlay_sentence_back_to_boundaries">До меж</string>
+    <string name="overlay_sentence_reset">Скинути</string>
+    <string name="overlay_sentence_done">Готово</string>
+    <string name="overlay_sentence_cancel">Скасувати</string>
+    <string name="overlay_sentence_discard_title">Скасувати зміни?</string>
+    <string name="overlay_sentence_discard_message">Зміни в цьому реченні буде втрачено.</string>
+    <string name="overlay_sentence_discard_confirm">Скасувати</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Скинути ручні правки?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Введений вручну текст буде замінено вибраними межами.</string>
+    <string name="overlay_sentence_word_missing">Шукане слово не знайдено в реченні; виділення в Anki буде порожнім.</string>
+    <string name="overlay_sentence_too_long">Максимум %1$d символів.</string>
+    <string name="overlay_ai_sentence_changed">Речення змінено</string>
 </resources>

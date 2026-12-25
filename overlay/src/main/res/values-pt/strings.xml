@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Nenhum tipo de nota selecionado.</string>
     <string name="overlay_anki_no_fields">Nenhum modelo de campo configurado.</string>
     <string name="overlay_audio_offline">Áudio offline</string>
+    <string name="overlay_sentence_editor_title">Frase</string>
+    <string name="overlay_edit_sentence">Editar frase</string>
+    <string name="overlay_edit_sentence_modified">Editar frase (editada)</string>
+    <string name="overlay_sentence_expand_start">Incluir trecho anterior</string>
+    <string name="overlay_sentence_shrink_start">Excluir trecho inicial</string>
+    <string name="overlay_sentence_shrink_end">Excluir trecho final</string>
+    <string name="overlay_sentence_expand_end">Incluir trecho seguinte</string>
+    <string name="overlay_sentence_load_more">Carregar mais</string>
+    <string name="overlay_sentence_edit_text">Editar texto</string>
+    <string name="overlay_sentence_back_to_boundaries">Voltar aos limites</string>
+    <string name="overlay_sentence_reset">Redefinir</string>
+    <string name="overlay_sentence_done">Concluir</string>
+    <string name="overlay_sentence_cancel">Cancelar</string>
+    <string name="overlay_sentence_discard_title">Descartar alterações?</string>
+    <string name="overlay_sentence_discard_message">As alterações nesta frase serão perdidas.</string>
+    <string name="overlay_sentence_discard_confirm">Descartar</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Descartar edição manual?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">O texto editado manualmente será substituído pela seleção de limites.</string>
+    <string name="overlay_sentence_word_missing">Palavra pesquisada não encontrada na frase; o destaque no Anki ficará vazio.</string>
+    <string name="overlay_sentence_too_long">Máximo de %1$d caracteres.</string>
+    <string name="overlay_ai_sentence_changed">Frase alterada</string>
 </resources>

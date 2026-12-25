@@ -315,4 +315,25 @@
     <string name="overlay_anki_no_model">Тип записи не выбран.</string>
     <string name="overlay_anki_no_fields">Шаблоны полей не настроены.</string>
     <string name="overlay_audio_offline">Офлайн-аудио</string>
+    <string name="overlay_sentence_editor_title">Предложение</string>
+    <string name="overlay_edit_sentence">Редактировать предложение</string>
+    <string name="overlay_edit_sentence_modified">Редактировать предложение (изменено)</string>
+    <string name="overlay_sentence_expand_start">Добавить фрагмент слева</string>
+    <string name="overlay_sentence_shrink_start">Убрать начальный фрагмент</string>
+    <string name="overlay_sentence_shrink_end">Убрать конечный фрагмент</string>
+    <string name="overlay_sentence_expand_end">Добавить фрагмент справа</string>
+    <string name="overlay_sentence_load_more">Показать ещё</string>
+    <string name="overlay_sentence_edit_text">Редактировать текст</string>
+    <string name="overlay_sentence_back_to_boundaries">К границам</string>
+    <string name="overlay_sentence_reset">Сбросить</string>
+    <string name="overlay_sentence_done">Готово</string>
+    <string name="overlay_sentence_cancel">Отмена</string>
+    <string name="overlay_sentence_discard_title">Отменить изменения?</string>
+    <string name="overlay_sentence_discard_message">Изменения в этом предложении будут потеряны.</string>
+    <string name="overlay_sentence_discard_confirm">Сбросить</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Сбросить ручные правки?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Текст, введённый вручную, будет заменён выбранными границами.</string>
+    <string name="overlay_sentence_word_missing">Искомое слово не найдено в предложении; выделение в Anki будет пустым.</string>
+    <string name="overlay_sentence_too_long">Максимум %1$d символов.</string>
+    <string name="overlay_ai_sentence_changed">Предложение изменено</string>
 </resources>

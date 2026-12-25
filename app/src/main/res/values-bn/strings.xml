@@ -520,7 +520,7 @@
     <string name="yomitan_collection_import">%1$dটি আমদানি করুন</string>
     <string name="yomitan_collection_queued">ব্যাকগ্রাউন্ডে %1$dটি অভিধান আমদানি হচ্ছে; অভিধান অংশে অগ্রগতি দেখুন।</string>
     <string name="popup_show_source">ভুক্তির ওপরে শনাক্তকৃত লেখা দেখান</string>
-    <string name="popup_show_source_hint">বন্ধ থাকলে পপআপ প্রথম এন্ট্রি থেকে শুরু হয়। পপআপের বোতামগুলো সেই এন্ট্রির অ্যাকশনের সারিতে চলে যায়।</string>
+    <string name="popup_show_source_hint">বন্ধ থাকলে পপআপ প্রথম এন্ট্রি থেকে শুরু হয়। পপআপের বোতামগুলো সেই এন্ট্রির অ্যাকশনের সারিতে চলে যায় এবং বাক্য কপি ও সম্পাদনা লুকানো থাকে।</string>
     <string name="popup_pitch_colors">পিচ অ্যাকসেন্টের রং</string>
     <string name="popup_pitch_colors_hint">প্রধান পিচ অ্যাকসেন্ট অনুযায়ী শিরোনাম শব্দ এবং প্রতিটি ধরন আলাদা রঙে দেখায়: হেইবান (নীল), আতামাদাকা (লাল), নাকাদাকা (কমলা), ওদাকা (সবুজ), কিফুকু (স্বরপতনযুক্ত ক্রিয়া ও i-বিশেষণ, বেগুনি)। পিচ অ্যাকসেন্ট অভিধান প্রয়োজন।</string>
     <string name="popup_tone_colors">সুরের রং</string>

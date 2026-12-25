@@ -520,7 +520,7 @@
     <string name="yomitan_collection_import">%1$d درآمد کریں</string>
     <string name="yomitan_collection_queued">%1$d لغات پس منظر میں درآمد ہو رہی ہیں؛ پیش رفت “لغات” میں دیکھیں۔</string>
     <string name="popup_show_source">اندراجات کے اوپر شناخت شدہ متن دکھائیں</string>
-    <string name="popup_show_source_hint">بند ہونے پر پاپ اپ پہلے اندراج سے شروع ہوتا ہے۔ پاپ اپ کے بٹن اسی اندراج کے اعمال کی قطار میں منتقل ہو جاتے ہیں۔</string>
+    <string name="popup_show_source_hint">بند ہونے پر پاپ اپ پہلے اندراج سے شروع ہوتا ہے۔ پاپ اپ کے بٹن اسی اندراج کے اعمال کی قطار میں منتقل ہو جاتے ہیں اور جملے کی کاپی و ترمیم پوشیدہ رہتی ہے۔</string>
     <string name="popup_pitch_colors">پچ ایکسنٹ کے رنگ</string>
     <string name="popup_pitch_colors_hint">بنیادی پچ ایکسنٹ کے مطابق سرنامہ الفاظ کو اور ہر پیٹرن کو الگ الگ رنگ دیتا ہے: ہیبان (نیلا)، اتاماداکا (سرخ)، ناکاداکا (نارنجی)، اوداکا (سبز)، کیفوکو (نزولی پچ والے افعال اور i-صفات، جامنی)۔ پچ ایکسنٹ لغت درکار ہے۔</string>
     <string name="popup_tone_colors">لہجے کے رنگ</string>

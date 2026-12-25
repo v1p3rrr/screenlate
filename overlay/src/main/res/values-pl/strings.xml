@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Nie wybrano typu notatki.</string>
     <string name="overlay_anki_no_fields">Nie skonfigurowano szablonów pól.</string>
     <string name="overlay_audio_offline">Dźwięk offline</string>
+    <string name="overlay_sentence_editor_title">Zdanie</string>
+    <string name="overlay_edit_sentence">Edytuj zdanie</string>
+    <string name="overlay_edit_sentence_modified">Edytuj zdanie (zmienione)</string>
+    <string name="overlay_sentence_expand_start">Dołącz poprzedni fragment</string>
+    <string name="overlay_sentence_shrink_start">Wyklucz początkowy fragment</string>
+    <string name="overlay_sentence_shrink_end">Wyklucz końcowy fragment</string>
+    <string name="overlay_sentence_expand_end">Dołącz następny fragment</string>
+    <string name="overlay_sentence_load_more">Wczytaj więcej</string>
+    <string name="overlay_sentence_edit_text">Edytuj tekst</string>
+    <string name="overlay_sentence_back_to_boundaries">Wróć do granic</string>
+    <string name="overlay_sentence_reset">Resetuj</string>
+    <string name="overlay_sentence_done">Gotowe</string>
+    <string name="overlay_sentence_cancel">Anuluj</string>
+    <string name="overlay_sentence_discard_title">Odrzucić zmiany?</string>
+    <string name="overlay_sentence_discard_message">Zmiany w tym zdaniu zostaną utracone.</string>
+    <string name="overlay_sentence_discard_confirm">Odrzuć</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Odrzucić ręczną edycję?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Ręcznie wpisany tekst zostanie zastąpiony wyborem granic.</string>
+    <string name="overlay_sentence_word_missing">Nie znaleziono wyszukiwanego słowa w zdaniu; wyróżnienie w Anki będzie puste.</string>
+    <string name="overlay_sentence_too_long">Maksymalnie %1$d znaków.</string>
+    <string name="overlay_ai_sentence_changed">Zdanie zmienione</string>
 </resources>

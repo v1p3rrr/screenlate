@@ -24,6 +24,7 @@ open class KhmerRules(segmenter: WordSegmenter = IcuWordSegmenter) : SegmentedLa
     override val flagCountries = listOf("kh")
     override val fontSubsets = setOf("khmer")
     override val sentenceTerminators = setOf('។', '៕', '!', '?', '…', '\n')
+    override val softClauseBreaks = setOf(' ', '\u00A0')
     override val quotePairs = mapOf('«' to '»', '“' to '”', '‘' to '’', '(' to ')', '[' to ']')
 
     /**

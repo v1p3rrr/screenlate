@@ -537,7 +537,7 @@
     <string name="yomitan_collection_import">Import %1$d</string>
     <string name="yomitan_collection_queued">Importing %1$d dictionaries in the background; check progress in Dictionaries.</string>
     <string name="popup_show_source">Show recognized text above entries</string>
-    <string name="popup_show_source_hint">When off, the popup starts with the first entry. Popup controls move to that entry’s action row.</string>
+    <string name="popup_show_source_hint">When off, the popup starts with the first entry. Popup controls move to that entry’s action row; sentence copy and sentence editing are hidden.</string>
     <string name="popup_pitch_colors">Pitch accent colors</string>
     <string name="popup_pitch_colors_hint">Colors headwords by primary pitch accent and each pattern individually: heiban (blue), atamadaka (red), nakadaka (orange), odaka (green), kifuku (verbs and i-adjectives with a downstep, purple). Requires a pitch accent dictionary.</string>
     <string name="popup_tone_colors">Tone colors</string>

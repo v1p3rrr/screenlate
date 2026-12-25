@@ -2539,3 +2539,135 @@ test('duplicate status updates with keepPreparing do not strip data-note-prepari
     Popup.cancelNotePreparation(request);
     assert.equal(add.hasAttribute('data-note-preparing'), false);
 });
+
+test('source header opens sentence editor when editable, shows modified badge, and guards pending/compact/pushed/embedded', () => {
+    const sourceEl = page.document.getElementById('source');
+    Popup.render(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '実は昔から猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: false,
+        noteSourceId: 'src-42',
+        labels: { ...labels, editSentence: 'Edit sentence', editSentenceModified: 'Edit sentence (edited)' },
+    }));
+    assert.equal(sourceEl.getAttribute('role'), 'button');
+    assert.equal(sourceEl.tabIndex, 0);
+    assert.equal(sourceEl.dataset.editable, 'true');
+    assert.equal(sourceEl.dataset.modified, 'false');
+    assert.equal(sourceEl.getAttribute('aria-label'), 'Edit sentence');
+    assert.equal(sourceEl.querySelector('.source-edit-badge'), null);
+
+    page.calls.length = 0;
+    sourceEl.click();
+    assert.deepEqual(page.calls.at(-1), ['onEditSentence', 'src-42']);
+
+    // Modified state displays ✎ badge and updated accessible label.
+    Popup.update(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '前から実は昔から猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: true,
+        sentenceRevision: 1,
+        noteSourceId: 'src-43',
+        labels: { ...labels, editSentence: 'Edit sentence', editSentenceModified: 'Edit sentence (edited)' },
+    }));
+    assert.equal(sourceEl.dataset.modified, 'true');
+    assert.equal(sourceEl.getAttribute('aria-label'), 'Edit sentence (edited)');
+    assert.ok(sourceEl.querySelector('.source-edit-badge'));
+
+    // Disabled while pending (draft OCR refining).
+    page.calls.length = 0;
+    Popup.update(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '前から実は昔から猫が好きだ。',
+        sentenceEditable: true,
+        pending: true,
+        noteSourceId: 'src-43',
+    }));
+    assert.equal(sourceEl.dataset.editable, undefined);
+    sourceEl.click();
+    assert.equal(page.calls.some(([name]) => name === 'onEditSentence'), false);
+
+    // Disabled on pushed views and in compact mode.
+    Popup.render(state({ sentenceEditable: true, sentence: '文', noteSourceId: 'src-44' }));
+    Popup.push(state({ results: [result('好き', 'すき')], sentenceEditable: true, sentence: '文', noteSourceId: 'src-44' }));
+    assert.equal(sourceEl.dataset.editable, undefined);
+
+    Popup.render(state({ hideSource: true, sentenceEditable: true, sentence: '文', noteSourceId: 'src-45' }));
+    assert.equal(sourceEl.dataset.editable, undefined);
+
+    // Disabled when embedded (in-app SearchScreen).
+    Popup.configure({ embedded: true });
+    Popup.render(state({ sentenceEditable: true, sentence: '文', noteSourceId: 'src-46' }));
+    assert.equal(sourceEl.dataset.editable, undefined);
+    Popup.configure({ embedded: false });
+});
+
+test('editing sentence hides visible translation and marks completed AI panel stale with Regenerate', () => {
+    Popup.setTranslation({ enabled: true });
+    Popup.setAiScenarios([{ id: 'word_ctx', title: 'Word in context' }]);
+    Popup.render(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '猫が好きだ。',
+        sentenceEditable: true,
+        noteSourceId: 'src-50',
+        labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate', copySentence: 'Copy sentence' },
+    }));
+
+    // Open translation and deliver a result.
+    tap(page.document.getElementById('translate'));
+    const trReq = page.calls.findLast(([name]) => name === 'onTranslate')[1];
+    Popup.showTranslation(trReq, { text: 'I like cats.', service: 'Bing', sentence: '猫が好きだ。' });
+    assert.equal(page.document.getElementById('translation').hidden, false);
+
+    // Open AI scenario and deliver a result.
+    page.document.getElementById('ai-action').click();
+    tap(page.document.querySelector('.ai-menu-row'));
+    const aiReq = page.calls.findLast(([name]) => name === 'onAiRun')[1];
+    Popup.showAiResult(aiReq, 'Explanation for original sentence.', false, false);
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, true);
+
+    // Commit edited sentence via Popup.update -> translation hides, AI panel stays open with stale banner + Regenerate.
+    page.calls.length = 0;
+    Popup.update(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '昔から猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: true,
+        sentenceRevision: 2,
+        noteSourceId: 'src-51',
+        labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate', copySentence: 'Copy sentence' },
+    }));
+    assert.equal(page.document.getElementById('translation').hidden, true);
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale-text').textContent, 'Sentence changed');
+    assert.equal(page.document.getElementById('ai-panel-stale-refresh').hidden, false);
+
+    // Copy sentence copies the edited sentence.
+    page.document.getElementById('copy-sentence').click();
+    assert.deepEqual(page.calls.at(-1), ['onCopy', '昔から猫が好きだ。']);
+
+    // Tapping Regenerate in stale banner re-runs scenario with forceRefresh=true and clears stale banner on reply.
+    page.document.getElementById('ai-panel-stale-refresh').click();
+    const regenCall = page.calls.findLast(([name]) => name === 'onAiRun');
+    assert.equal(regenCall[2], 'word_ctx');
+    assert.equal(regenCall[3], true);
+    Popup.showAiResult(regenCall[1], 'Updated explanation.', false, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, true);
+
+    // If scenario disappears from aiScenarios (e.g. lost sentence context), Regenerate button hides.
+    Popup.update(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '猫',
+        sentenceEditable: true,
+        sentenceModified: true,
+        sentenceRevision: 3,
+        noteSourceId: 'src-52',
+        labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate' },
+    }));
+    Popup.setAiScenarios([]);
+    assert.equal(page.document.getElementById('ai-panel-stale-refresh').hidden, true);
+    assert.equal(page.document.getElementById('ai-panel-regenerate').hidden, true);
+});

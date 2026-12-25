@@ -91,6 +91,9 @@ const Popup = (() => {
     const aiPanelCancel = document.getElementById('ai-panel-cancel');
     const aiPanelCancelNote = document.getElementById('ai-panel-cancel-note');
     const aiPanelError = document.getElementById('ai-panel-error');
+    const aiPanelStale = document.getElementById('ai-panel-stale');
+    const aiPanelStaleText = document.getElementById('ai-panel-stale-text');
+    const aiPanelStaleRefresh = document.getElementById('ai-panel-stale-refresh');
     const aiPanelContent = document.getElementById('ai-panel-content');
     const aiPanelTruncated = document.getElementById('ai-panel-truncated');
     const dictionaryStyles = document.getElementById('dictionary-styles');
@@ -244,6 +247,12 @@ const Popup = (() => {
         if (!aiPanelState || aiPanelState.loading) return;
         runAiScenario({ id: aiPanelState.scenarioId, title: aiPanelState.title }, true);
     });
+    if (aiPanelStaleRefresh) {
+        aiPanelStaleRefresh.addEventListener('click', () => {
+            if (!aiPanelState || aiPanelState.loading) return;
+            runAiScenario({ id: aiPanelState.scenarioId, title: aiPanelState.title }, true);
+        });
+    }
     aiPanelExpand.innerHTML = ICONS.expand;
     aiPanelExpand.addEventListener('click', toggleAiPanelExpand);
     aiPanelClose.addEventListener('click', () => closeAiPanel(true));
@@ -254,6 +263,14 @@ const Popup = (() => {
         if (sentence && sentence.trim()) ScreenlateBridge.onCopy(sentence);
     });
     backButton.addEventListener('click', back);
+    source.addEventListener('click', openSentenceEditor);
+    source.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+            if (!canEditSentence(current)) return;
+            event.preventDefault();
+            openSentenceEditor();
+        }
+    });
     for (const button of [aiButton, copySentenceButton, backButton, ocrErrorButton,
         aiPanelCopy, aiPanelRegenerate, aiPanelExpand, aiPanelClose,
         document.getElementById('close'), document.getElementById('info-close')]) {
@@ -299,6 +316,30 @@ const Popup = (() => {
         return ICONS.engineDevice;
     }
 
+    function canEditSentence(state) {
+        return document.documentElement.dataset.embedded !== 'true' &&
+            history.length === 0 &&
+            Boolean(state && state.sentenceEditable) &&
+            !state.pending &&
+            !compact(state);
+    }
+
+    function openSentenceEditor() {
+        if (!canEditSentence(current)) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed && selection.toString().trim().length > 0) return;
+        closeMenu();
+        if (typeof ScreenlateBridge.onEditSentence === 'function') {
+            ScreenlateBridge.onEditSentence((current && current.noteSourceId) || '');
+        }
+    }
+
+    function focusSourceHeader() {
+        if (source && source.dataset.editable === 'true' && typeof source.focus === 'function') {
+            source.focus();
+        }
+    }
+
     function drawHeader(state) {
         document.documentElement.dataset.theme = state.theme || 'light';
         document.documentElement.dataset.compact = String(compact(state));
@@ -329,9 +370,34 @@ const Popup = (() => {
         if (aiPanelState) renderAiPanel();
 
         source.replaceChildren();
+        const editable = canEditSentence(state);
+        const modified = editable && Boolean(state.sentenceModified);
+        if (editable) {
+            source.setAttribute('role', 'button');
+            source.tabIndex = 0;
+            source.dataset.editable = 'true';
+            source.dataset.modified = String(modified);
+            const editLabel = modified
+                ? ((state.labels && state.labels.editSentenceModified) || 'Edit sentence (edited)')
+                : ((state.labels && state.labels.editSentence) || 'Edit sentence');
+            source.setAttribute('aria-label', editLabel);
+            source.title = editLabel;
+        } else {
+            source.removeAttribute('role');
+            source.removeAttribute('tabindex');
+            delete source.dataset.editable;
+            delete source.dataset.modified;
+            source.removeAttribute('aria-label');
+            source.title = '';
+        }
         const sourceInfo = state.source || {};
         setLang(source, sourceInfo.lang);
         setDirection(source, state.rightToLeft ? 'rtl' : '');
+        if (modified) {
+            const badge = element('span', 'source-edit-badge', '✎');
+            badge.setAttribute('aria-hidden', 'true');
+            source.append(badge);
+        }
         const text = sourceInfo.text || '';
         const chars = Array.from(text);
         const matched = Math.min(sourceInfo.matched || 0, chars.length);
@@ -884,6 +950,7 @@ const Popup = (() => {
             closeMenu();
         }
         if (current) drawAiAction(current);
+        if (aiPanelState) renderAiPanel();
     }
 
     function runAiScenario(scenario, forceRefresh) {
@@ -901,6 +968,7 @@ const Popup = (() => {
             contextKey: aiContextKey(current),
             loading: true,
             regenerating: keepPrev,
+            sentenceStale: false,
             text: prevText,
             renderedText: keepPrev && aiPanelState ? aiPanelState.renderedText : null,
             truncated: prevTruncated,
@@ -926,12 +994,13 @@ const Popup = (() => {
         aiPanelTitle.dir = 'auto';
 
         const hasText = Boolean(aiPanelState.text);
+        const scenarioAvailable = aiScenarios.some(s => s.id === aiPanelState.scenarioId);
         aiPanelCopy.hidden = !hasText;
         aiPanelCopy.setAttribute('aria-label', labelOf('copy', 'Copy'));
         aiPanelCopy.title = labelOf('copy', 'Copy');
 
-        aiPanelRegenerate.hidden = !hasText && !aiPanelState.error;
-        aiPanelRegenerate.disabled = Boolean(aiPanelState.loading);
+        aiPanelRegenerate.hidden = (!hasText && !aiPanelState.error) || !scenarioAvailable;
+        aiPanelRegenerate.disabled = Boolean(aiPanelState.loading) || !scenarioAvailable;
         aiPanelRegenerate.setAttribute('aria-label', labelOf('aiRegenerate', 'Regenerate'));
         aiPanelRegenerate.title = labelOf('aiRegenerate', 'Regenerate');
 
@@ -957,6 +1026,18 @@ const Popup = (() => {
         } else {
             aiPanelError.textContent = '';
             aiPanelError.hidden = true;
+        }
+
+        if (aiPanelStale) {
+            const showStale = Boolean(aiPanelState.sentenceStale) && !aiPanelState.loading && hasText;
+            aiPanelStale.hidden = !showStale;
+            if (showStale) {
+                if (aiPanelStaleText) aiPanelStaleText.textContent = labelOf('aiSentenceChanged', 'Sentence changed');
+                if (aiPanelStaleRefresh) {
+                    aiPanelStaleRefresh.textContent = labelOf('aiRegenerate', 'Regenerate');
+                    aiPanelStaleRefresh.hidden = !scenarioAvailable;
+                }
+            }
         }
 
         if (hasText) {
@@ -993,6 +1074,7 @@ const Popup = (() => {
         }
         aiPanelState.loading = false;
         aiPanelState.regenerating = false;
+        aiPanelState.sentenceStale = false;
         aiPanelState.text = text || '';
         aiPanelState.truncated = Boolean(truncated);
         aiPanelState.error = '';
@@ -2496,17 +2578,42 @@ const Popup = (() => {
      */
     function update(state) {
         if (history.length) {
-            const { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId } = state;
-            const status = { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId };
+            const { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId, sentence, sentenceRevision, sentenceModified } = state;
+            const status = { theme, pending, noteWait, engine, engineKind, ocrError, noteSourceId, sentence, sentenceRevision, sentenceModified };
             history[0].state = state;
             for (let i = 1; i < history.length; i++) history[i].state = { ...history[i].state, ...status };
             current = { ...current, ...status };
             drawHeader(current);
             return;
         }
-        // Another word under the aim has another sentence; refined text around the same word keeps the translation.
-        if (termsKey(state) !== termsKey(current)) clearTranslation();
-        if (aiPanelState && aiPanelState.contextKey !== aiContextKey(state)) closeAiPanel(true);
+        // Another word under the aim has another sentence; edited sentence hides translation and marks completed AI stale.
+        const sameTerms = termsKey(state) === termsKey(current);
+        const prevSentence = (current && current.sentence) || '';
+        const nextSentence = (state && state.sentence) || '';
+        const sentenceChanged = sameTerms && prevSentence !== nextSentence;
+        if (!sameTerms || sentenceChanged) clearTranslation();
+        if (aiPanelState) {
+            if (!sameTerms) {
+                closeAiPanel(true);
+            } else if (sentenceChanged) {
+                if (aiPanelState.loading && !aiPanelState.text) {
+                    closeAiPanel(true);
+                } else {
+                    if (aiPanelState.loading) {
+                        if (typeof ScreenlateBridge.onAiCancel === 'function') {
+                            ScreenlateBridge.onAiCancel(aiPanelState.requestId);
+                        }
+                        aiRequestId += 1;
+                        aiPanelState.loading = false;
+                        aiPanelState.regenerating = false;
+                        aiPanelState.requestId = 0;
+                    }
+                    aiPanelState.sentenceStale = true;
+                }
+            } else if (aiPanelState.contextKey !== aiContextKey(state)) {
+                closeAiPanel(true);
+            }
+        }
         if (audioWordKey(state) !== audioWordKey(current)) {
             audioView++;
             closeMenu();
@@ -2873,6 +2980,7 @@ const Popup = (() => {
         showAiResult,
         showAiError,
         closeAiPanel,
+        focusSourceHeader,
         allNoteData,
         terms,
         showAudioMenu,

@@ -532,7 +532,7 @@
     <string name="yomitan_collection_import">Importa %1$d</string>
     <string name="yomitan_collection_queued">Importazione di %1$d dizionari in background; verifica l’avanzamento in Dizionari.</string>
     <string name="popup_show_source">Mostra il testo riconosciuto sopra le voci</string>
-    <string name="popup_show_source_hint">Con l’opzione disattivata, il popup inizia dalla prima voce. I comandi del popup passano alla riga delle azioni di quella voce.</string>
+    <string name="popup_show_source_hint">Con l’opzione disattivata, il popup inizia dalla prima voce. I comandi del popup passano alla riga delle azioni di quella voce; la copia e la modifica della frase restano nascoste.</string>
     <string name="popup_pitch_colors">Colori dell’accento tonale</string>
     <string name="popup_pitch_colors_hint">Colora i lemmi in base all’accento tonale principale e ciascuno schema singolarmente: heiban (blu), atamadaka (rosso), nakadaka (arancione), odaka (verde), kifuku (verbi e aggettivi in -i con calo tonale, viola). Richiede un dizionario di accento tonale.</string>
     <string name="popup_tone_colors">Colori dei toni</string>

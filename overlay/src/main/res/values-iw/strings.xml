@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">לא נבחר סוג הערה.</string>
     <string name="overlay_anki_no_fields">לא הוגדרו תבניות שדות.</string>
     <string name="overlay_audio_offline">שמע לא מקוון</string>
+    <string name="overlay_sentence_editor_title">משפט</string>
+    <string name="overlay_edit_sentence">עריכת משפט</string>
+    <string name="overlay_edit_sentence_modified">עריכת משפט (נערך)</string>
+    <string name="overlay_sentence_expand_start">הוספת המקטע הקודם</string>
+    <string name="overlay_sentence_shrink_start">הסרת מקטע ההתחלה</string>
+    <string name="overlay_sentence_shrink_end">הסרת מקטע הסיום</string>
+    <string name="overlay_sentence_expand_end">הוספת המקטע הבא</string>
+    <string name="overlay_sentence_load_more">טעינת עוד</string>
+    <string name="overlay_sentence_edit_text">עריכת טקסט</string>
+    <string name="overlay_sentence_back_to_boundaries">חזרה לגבולות</string>
+    <string name="overlay_sentence_reset">איפוס</string>
+    <string name="overlay_sentence_done">סיום</string>
+    <string name="overlay_sentence_cancel">ביטול</string>
+    <string name="overlay_sentence_discard_title">לבטל את השינויים?</string>
+    <string name="overlay_sentence_discard_message">השינויים במשפט זה יאבדו.</string>
+    <string name="overlay_sentence_discard_confirm">ביטול שינויים</string>
+    <string name="overlay_sentence_back_to_boundaries_title">לבטל עריכה ידנית?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">הטקסט שנערך ידנית יוחלף בבחירת הגבולות.</string>
+    <string name="overlay_sentence_word_missing">המילה שנבדקה לא נמצאה במשפט; ההדגשה ב-Anki תישאר ריקה.</string>
+    <string name="overlay_sentence_too_long">מקסימום %1$d תווים.</string>
+    <string name="overlay_ai_sentence_changed">המשפט השתנה</string>
 </resources>

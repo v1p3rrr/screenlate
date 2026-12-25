@@ -21,6 +21,23 @@ interface LanguageSupport {
     val wordSeparator: String
 
     /**
+     * Separator inserted between adjacent paragraphs when joining them into one sentence: [wordSeparator] by default,
+     * or a space for languages without spaces between words where spaces part clauses or sentences (Thai, Khmer).
+     */
+    val paragraphJoinSeparator: String get() = wordSeparator
+
+    /**
+     * Soft clause-break characters inside a sentence for fine boundary stepping in the sentence editor.
+     */
+    val softClauseBreaks: Set<Char> get() = emptySet()
+
+    /**
+     * Whether [index] in [text] is a valid manual-match boundary for scripts whose characters form indivisible
+     * clusters (Thai, Khmer); true by default.
+     */
+    fun isValidMatchBoundary(text: String, index: Int): Boolean = true
+
+    /**
      * Put after a line's last word that cloud recognition gives no separator although the paragraph goes on: the
      * [wordSeparator], or empty where text breaks words across lines without a hyphen, so such a line end may fall
      * inside a word.

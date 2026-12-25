@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Nincs jegyzettípus kiválasztva.</string>
     <string name="overlay_anki_no_fields">Nincsenek mezősablonok beállítva.</string>
     <string name="overlay_audio_offline">Offline hang</string>
+    <string name="overlay_sentence_editor_title">Mondat</string>
+    <string name="overlay_edit_sentence">Mondat szerkesztése</string>
+    <string name="overlay_edit_sentence_modified">Mondat szerkesztése (módosítva)</string>
+    <string name="overlay_sentence_expand_start">Előző szakasz felvétele</string>
+    <string name="overlay_sentence_shrink_start">Kezdő szakasz elhagyása</string>
+    <string name="overlay_sentence_shrink_end">Záró szakasz elhagyása</string>
+    <string name="overlay_sentence_expand_end">Következő szakasz felvétele</string>
+    <string name="overlay_sentence_load_more">Továbbiak betöltése</string>
+    <string name="overlay_sentence_edit_text">Szöveg szerkesztése</string>
+    <string name="overlay_sentence_back_to_boundaries">Vissza a határokhoz</string>
+    <string name="overlay_sentence_reset">Visszaállítás</string>
+    <string name="overlay_sentence_done">Kész</string>
+    <string name="overlay_sentence_cancel">Mégse</string>
+    <string name="overlay_sentence_discard_title">Elveti a módosításokat?</string>
+    <string name="overlay_sentence_discard_message">A mondat módosításai elvesznek.</string>
+    <string name="overlay_sentence_discard_confirm">Elvetés</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Elveti a kézi szerkesztést?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">A kézzel szerkesztett szöveget felülírja a határkijelölés.</string>
+    <string name="overlay_sentence_word_missing">A keresett szó nem található a mondatban; az Anki kiemelés üres marad.</string>
+    <string name="overlay_sentence_too_long">Legfeljebb %1$d karakter.</string>
+    <string name="overlay_ai_sentence_changed">A mondat megváltozott</string>
 </resources>

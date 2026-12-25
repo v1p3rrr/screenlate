@@ -524,7 +524,7 @@
     <string name="yomitan_collection_import">Nhập %1$d</string>
     <string name="yomitan_collection_queued">Đang nhập %1$d từ điển trong nền; xem tiến độ trong mục Từ điển.</string>
     <string name="popup_show_source">Hiện văn bản nhận dạng phía trên mục từ</string>
-    <string name="popup_show_source_hint">Khi tắt, cửa sổ bật lên bắt đầu từ mục từ đầu tiên. Các nút của cửa sổ chuyển vào hàng thao tác của mục từ đó.</string>
+    <string name="popup_show_source_hint">Khi tắt, cửa sổ bật lên bắt đầu từ mục từ đầu tiên. Các nút của cửa sổ chuyển vào hàng thao tác của mục từ đó; nút sao chép và chỉnh sửa câu sẽ bị ẩn.</string>
     <string name="popup_pitch_colors">Màu trọng âm cao độ</string>
     <string name="popup_pitch_colors_hint">Tô màu mục từ theo trọng âm cao độ chính và từng mẫu riêng lẻ: heiban (xanh dương), atamadaka (đỏ), nakadaka (cam), odaka (xanh lá), kifuku (động từ và tính từ đuôi -i có điểm hạ cao độ, tím). Cần từ điển trọng âm cao độ.</string>
     <string name="popup_tone_colors">Màu thanh điệu</string>

@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">কোনো নোটের ধরন নির্বাচিত নেই।</string>
     <string name="overlay_anki_no_fields">কোনো ফিল্ড টেমপ্লেট সেট করা নেই।</string>
     <string name="overlay_audio_offline">অফলাইন অডিও</string>
+    <string name="overlay_sentence_editor_title">বাক্য</string>
+    <string name="overlay_edit_sentence">বাক্য সম্পাদনা করুন</string>
+    <string name="overlay_edit_sentence_modified">বাক্য সম্পাদনা করুন (সম্পাদিত)</string>
+    <string name="overlay_sentence_expand_start">আগের অংশ যোগ করুন</string>
+    <string name="overlay_sentence_shrink_start">শুরুর অংশ বাদ দিন</string>
+    <string name="overlay_sentence_shrink_end">শেষের অংশ বাদ দিন</string>
+    <string name="overlay_sentence_expand_end">পরের অংশ যোগ করুন</string>
+    <string name="overlay_sentence_load_more">আরও লোড করুন</string>
+    <string name="overlay_sentence_edit_text">টেক্সট সম্পাদনা করুন</string>
+    <string name="overlay_sentence_back_to_boundaries">সীমা নির্বাচনে ফিরুন</string>
+    <string name="overlay_sentence_reset">রিসেট</string>
+    <string name="overlay_sentence_done">সম্পন্ন</string>
+    <string name="overlay_sentence_cancel">বাতিল</string>
+    <string name="overlay_sentence_discard_title">পরিবর্তন বাতিল করবেন?</string>
+    <string name="overlay_sentence_discard_message">এই বাক্যের পরিবর্তনগুলো হারিয়ে যাবে।</string>
+    <string name="overlay_sentence_discard_confirm">বাতিল করুন</string>
+    <string name="overlay_sentence_back_to_boundaries_title">ম্যানুয়াল সম্পাদনা বাতিল করবেন?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">ম্যানুয়াল টেক্সট সীমা নির্বাচন দিয়ে প্রতিস্থাপিত হবে।</string>
+    <string name="overlay_sentence_word_missing">খোঁজা শব্দটি বাক্যে পাওয়া যায়নি; Anki হাইলাইট খালি থাকবে।</string>
+    <string name="overlay_sentence_too_long">সর্বোচ্চ %1$d অক্ষর।</string>
+    <string name="overlay_ai_sentence_changed">বাক্য পরিবর্তিত হয়েছে</string>
 </resources>

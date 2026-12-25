@@ -524,7 +524,7 @@
     <string name="yomitan_collection_import">匯入 %1$d 個</string>
     <string name="yomitan_collection_queued">正在背景匯入 %1$d 個詞典；可在「詞典」頁面檢視進度。</string>
     <string name="popup_show_source">在詞條上方顯示辨識文字</string>
-    <string name="popup_show_source_hint">關閉後，彈出視窗從第一個詞條開始顯示，視窗控制項移到該詞條的操作列。</string>
+    <string name="popup_show_source_hint">關閉後，彈出視窗從第一個詞條開始顯示，視窗控制項移到該詞條的操作列，同時隱藏複製句子與句子編輯功能。</string>
     <string name="popup_pitch_colors">音調顏色</string>
     <string name="popup_pitch_colors_hint">依主要音調與各音調型態為詞頭著色：平板型（藍）、頭高型（紅）、中高型（橙）、尾高型（綠）、起伏型（含下降調的動詞與い形容詞，紫）。需安裝音調詞典。</string>
     <string name="popup_tone_colors">聲調顏色</string>

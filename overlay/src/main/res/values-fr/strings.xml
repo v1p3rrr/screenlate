@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">Aucun type de note sélectionné.</string>
     <string name="overlay_anki_no_fields">Aucun modèle de champ configuré.</string>
     <string name="overlay_audio_offline">Audio hors ligne</string>
+    <string name="overlay_sentence_editor_title">Phrase</string>
+    <string name="overlay_edit_sentence">Modifier la phrase</string>
+    <string name="overlay_edit_sentence_modified">Modifier la phrase (modifiée)</string>
+    <string name="overlay_sentence_expand_start">Inclure le segment précédent</string>
+    <string name="overlay_sentence_shrink_start">Exclure le segment de début</string>
+    <string name="overlay_sentence_shrink_end">Exclure le segment de fin</string>
+    <string name="overlay_sentence_expand_end">Inclure le segment suivant</string>
+    <string name="overlay_sentence_load_more">Charger plus</string>
+    <string name="overlay_sentence_edit_text">Modifier le texte</string>
+    <string name="overlay_sentence_back_to_boundaries">Retour aux limites</string>
+    <string name="overlay_sentence_reset">Réinitialiser</string>
+    <string name="overlay_sentence_done">Terminé</string>
+    <string name="overlay_sentence_cancel">Annuler</string>
+    <string name="overlay_sentence_discard_title">Abandonner les modifications ?</string>
+    <string name="overlay_sentence_discard_message">Les modifications apportées à cette phrase seront perdues.</string>
+    <string name="overlay_sentence_discard_confirm">Abandonner</string>
+    <string name="overlay_sentence_back_to_boundaries_title">Abandonner le texte saisi ?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">Les modifications manuelles seront remplacées par la sélection des limites.</string>
+    <string name="overlay_sentence_word_missing">Mot recherché introuvable dans la phrase ; la mise en évidence Anki sera vide.</string>
+    <string name="overlay_sentence_too_long">%1$d caractères maximum.</string>
+    <string name="overlay_ai_sentence_changed">Phrase modifiée</string>
 </resources>

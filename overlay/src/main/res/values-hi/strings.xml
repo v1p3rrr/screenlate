@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">कोई नोट प्रकार चयनित नहीं है।</string>
     <string name="overlay_anki_no_fields">कोई फ़ील्ड टेम्पलेट सेट नहीं है।</string>
     <string name="overlay_audio_offline">ऑफ़लाइन ऑडियो</string>
+    <string name="overlay_sentence_editor_title">वाक्य</string>
+    <string name="overlay_edit_sentence">वाक्य संपादित करें</string>
+    <string name="overlay_edit_sentence_modified">वाक्य संपादित करें (संपादित)</string>
+    <string name="overlay_sentence_expand_start">पिछला अंश शामिल करें</string>
+    <string name="overlay_sentence_shrink_start">शुरुआती अंश हटाएँ</string>
+    <string name="overlay_sentence_shrink_end">अंतिम अंश हटाएँ</string>
+    <string name="overlay_sentence_expand_end">अगला अंश शामिल करें</string>
+    <string name="overlay_sentence_load_more">और लोड करें</string>
+    <string name="overlay_sentence_edit_text">टेक्स्ट संपादित करें</string>
+    <string name="overlay_sentence_back_to_boundaries">सीमा चयन पर लौटें</string>
+    <string name="overlay_sentence_reset">रीसेट करें</string>
+    <string name="overlay_sentence_done">पूर्ण</string>
+    <string name="overlay_sentence_cancel">रद्द करें</string>
+    <string name="overlay_sentence_discard_title">बदलाव छोड़ें?</string>
+    <string name="overlay_sentence_discard_message">इस वाक्य में किए गए बदलाव खो जाएँगे।</string>
+    <string name="overlay_sentence_discard_confirm">छोड़ें</string>
+    <string name="overlay_sentence_back_to_boundaries_title">मैन्युअल संपादन छोड़ें?</string>
+    <string name="overlay_sentence_back_to_boundaries_message">मैन्युअल टेक्स्ट सीमा चयन से बदल दिया जाएगा।</string>
+    <string name="overlay_sentence_word_missing">खोजा गया शब्द वाक्य में नहीं मिला; Anki हाइलाइट खाली रहेगा।</string>
+    <string name="overlay_sentence_too_long">अधिकतम %1$d वर्ण।</string>
+    <string name="overlay_ai_sentence_changed">वाक्य बदला गया</string>
 </resources>

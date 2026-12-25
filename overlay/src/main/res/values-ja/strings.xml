@@ -314,4 +314,25 @@
     <string name="overlay_anki_no_model">ノートタイプが選択されていません。</string>
     <string name="overlay_anki_no_fields">フィールドテンプレートが設定されていません。</string>
     <string name="overlay_audio_offline">オフライン音声</string>
+    <string name="overlay_sentence_editor_title">文</string>
+    <string name="overlay_edit_sentence">文を編集</string>
+    <string name="overlay_edit_sentence_modified">文を編集（編集済み）</string>
+    <string name="overlay_sentence_expand_start">前の区分を含める</string>
+    <string name="overlay_sentence_shrink_start">先頭の区分を外す</string>
+    <string name="overlay_sentence_shrink_end">末尾の区分を外す</string>
+    <string name="overlay_sentence_expand_end">次の区分を含める</string>
+    <string name="overlay_sentence_load_more">さらに読み込む</string>
+    <string name="overlay_sentence_edit_text">テキストを編集</string>
+    <string name="overlay_sentence_back_to_boundaries">範囲選択に戻る</string>
+    <string name="overlay_sentence_reset">リセット</string>
+    <string name="overlay_sentence_done">完了</string>
+    <string name="overlay_sentence_cancel">キャンセル</string>
+    <string name="overlay_sentence_discard_title">変更を破棄しますか？</string>
+    <string name="overlay_sentence_discard_message">この文への変更は失われます。</string>
+    <string name="overlay_sentence_discard_confirm">破棄</string>
+    <string name="overlay_sentence_back_to_boundaries_title">手動編集を破棄しますか？</string>
+    <string name="overlay_sentence_back_to_boundaries_message">手動で編集したテキストは範囲選択の結果に置き換わります。</string>
+    <string name="overlay_sentence_word_missing">検索語が文内に見つかりません。Anki の強調表示は空になります。</string>
+    <string name="overlay_sentence_too_long">最大 %1$d 文字です。</string>
+    <string name="overlay_ai_sentence_changed">文が変更されました</string>
 </resources>
