@@ -16,6 +16,7 @@
 
 - Fixed reopening the already current saved photo from the live camera. History retains a completed selection until the route can return its result to Camera.
 - Review also fixed lost closure after saving camera history limits and incoming images landing behind a restored Camera child screen.
+- Verified ARM64 Dev APK from 94dd40e3 with R8 and diagnostics. Package com.vpr.screenlate.debug, version 1.2.0-94dd40e3-min, size 36105869 bytes, SHA-256 9FC277C8852A09BA725C26DE22D5307120C093FEC18272D8F1572AC08D90ABD1. The signature matches the previous Dev APK and ZIP alignment passed. APK and mappings are stored under testdata/local-research/builds.
 - Updated 16 verified settings and guide keys across all 27 locales. Checked XML and placeholders. Full Gradle verification and 330 page tests passed. The isolated API 30 shared-image navigation test passed. The revised history navigation instrumented test was assembled.
 
 
