@@ -100,7 +100,7 @@ class BackupFormatTest {
     }
 
     @Test
-    fun `per-section languages override top-level languages for encoding and restoring`() {
+    fun `per-section languages narrow the global selection during export and restore`() {
         val prefs = mutablePreferencesOf(
             stringPreferencesKey("anki_settings") to "ja anki",
             stringPreferencesKey("anki_settings_en") to "en anki",
@@ -108,17 +108,17 @@ class BackupFormatTest {
             intPreferencesKey("lookup_scan_length_en") to 24,
         )
         val sectionLanguages = mapOf(
-            BackupSection.ANKI to setOf(Language.JAPANESE),
+            BackupSection.ANKI to setOf(Language.JAPANESE, Language.ENGLISH),
             BackupSection.LOOKUP to setOf(Language.ENGLISH),
         )
-        // Top-level languages empty (no OCR models / dictionaries selected), yet per-section settings are included.
+        val selected = setOf(Language.JAPANESE)
         val encoded = BackupPreferences.encode(
             prefs,
             sections = setOf(BackupSection.ANKI, BackupSection.LOOKUP),
-            languages = emptySet(),
+            languages = selected,
             sectionLanguages = sectionLanguages,
         )
-        assertThat(encoded.keys).containsExactly("anki_settings", "lookup_scan_length_en")
+        assertThat(encoded.keys).containsExactly("anki_settings")
 
         val target = mutablePreferencesOf(
             stringPreferencesKey("anki_settings") to "old ja",
@@ -128,15 +128,15 @@ class BackupFormatTest {
         )
         BackupPreferences.restore(
             target,
-            BackupPreferences.decode(encoded),
+            BackupPreferences.decode(BackupPreferences.encode(prefs)),
             sections = setOf(BackupSection.ANKI, BackupSection.LOOKUP),
-            languages = emptySet(),
+            languages = selected,
             sectionLanguages = sectionLanguages,
         )
         assertThat(target[stringPreferencesKey("anki_settings")]).isEqualTo("ja anki")
         assertThat(target[stringPreferencesKey("anki_settings_en")]).isEqualTo("old en")
         assertThat(target[intPreferencesKey("lookup_scan_length")]).isEqualTo(9)
-        assertThat(target[intPreferencesKey("lookup_scan_length_en")]).isEqualTo(24)
+        assertThat(target[intPreferencesKey("lookup_scan_length_en")]).isEqualTo(9)
     }
 
     @Test

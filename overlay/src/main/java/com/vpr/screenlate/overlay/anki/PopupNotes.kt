@@ -211,9 +211,10 @@ class PopupNotes(
     /** `(expression, reading)` sequence last passed to [onResultsShown], to preserve [openableNotes] on refined redraws. */
     private var lastShownTerms: List<Pair<String, String>>? = null
 
-    /** Entry indices currently being added/updated, so [markNotes] does not overwrite their `"busy"` button state. */
-    private val addingEntries = mutableSetOf<Int>()
+    /** Entry with a prepared request in this view. Duplicate results can update its menu until the user commits. */
+    private var preparedEntry: Int? = null
     private val pendingNote = PendingNoteController(scope)
+    private val addingEntry: Int? get() = preparedEntry.takeIf { pendingNote.hasChoice }
     val retainsContext: Boolean get() = pendingNote.retainsContext
     internal val pendingToken: PendingNoteController.Token? get() = pendingNote.token
     val canFinish: Boolean get() = audioEditor?.canFinish == true || cropEditor?.canConfirm == true
@@ -317,7 +318,7 @@ class PopupNotes(
         audioPlayback.onResultsShown(results, position)
         if (terms != lastShownTerms) {
             openableNotes.clear()
-            addingEntries.clear()
+            preparedEntry = null
         }
         lastShownTerms = terms
         duplicateJob?.cancel()
@@ -384,7 +385,7 @@ class PopupNotes(
         statusCache.clear()
         lastAutoPlayed = null
         lastShownTerms = null
-        addingEntries.clear()
+        preparedEntry = null
         scanNotes.close()
         openableNotes.clear()
         chosenClips.clear()
@@ -405,7 +406,7 @@ class PopupNotes(
         }
         if (known.isNotEmpty()) page.setNoteStates(known)
         if (!settings.duplicateCheck) {
-            val cleared = terms.indices.filter { it !in known && it !in addingEntries }.associateWith { "" }
+            val cleared = terms.indices.filter { it !in known && it != addingEntry }.associateWith { "" }
             if (cleared.isNotEmpty()) page.setNoteStates(cleared)
             return
         }
@@ -421,10 +422,10 @@ class PopupNotes(
         } else {
             null
         }
-        val checking = entries.indices.filter { it !in known && it !in addingEntries }.associateWith { "duplicate_checking" }
+        val checking = entries.indices.filter { it !in known && it != addingEntry }.associateWith { "duplicate_checking" }
         if (checking.isNotEmpty()) page.setNoteStates(checking)
         entries.forEachIndexed { index, entry ->
-            if (index in known || index in addingEntries) return@forEachIndexed
+            if (index in known || index == addingEntry) return@forEachIndexed
             val lookup = try {
                 val values = entry.values.toMutableMap()
                 val alternate = entry.alternatePronunciation.toMutableMap()
@@ -437,7 +438,7 @@ class PopupNotes(
                 Log.w(TAG, "Duplicate check failed", e.redacted())
                 DuplicateLookup.FAILED
             }
-            if (index in addingEntries) return@forEachIndexed
+            if (index == addingEntry) return@forEachIndexed
             if (lookup.kind == DuplicateMatchKind.CHECK_FAILED) {
                 openableNotes.remove(index)
                 page.setNoteStates(mapOf(index to "duplicate_error"))
@@ -521,10 +522,10 @@ class PopupNotes(
         val noteLanguage = language()
         val targetAtPress = notes.cachedTarget(noteLanguage)
         val audioLease = source.retainAudio()
-        addingEntries += index
+        preparedEntry = index
         pendingNote.prepare(request, noteLanguage, onRetired = {
             try { audioLease?.close() } finally {
-                addingEntries -= index
+                preparedEntry = null
                 if (page.noteActions === this@PopupNotes) page.cancelNotePreparation(request)
                 onPreparationRetired()
             }
@@ -533,7 +534,7 @@ class PopupNotes(
             val state = try {
                 runPrepareNote(session, request, index, noteData, source, scan, noteLanguage, targetAtPress, defaultAudio)
             } catch (e: CancellationException) {
-                if (scan == scanNotes.scan) {
+                if (pendingNote.hasChoice && scan == scanNotes.scan) {
                     withContext(NonCancellable) {
                         withTimeoutOrNull(1000) { showState(scan, index, session.term, "", null) }
                     }
@@ -1239,6 +1240,10 @@ class PopupNotes(
             is AddResult.Added -> remember(scan, term, listOf(result.noteId))
             is AddResult.Updated -> remember(scan, term, listOf(result.noteId))
             is AddResult.Duplicate -> "open" to result.noteIds
+            AddResult.DuplicateCheckFailed -> {
+                toast(context.getString(R.string.overlay_duplicate_check_failed))
+                "duplicate_error" to null
+            }
             AddResult.ConfigurationChanged -> {
                 toast(context.getString(R.string.anki_operation_settings_changed))
                 "" to null

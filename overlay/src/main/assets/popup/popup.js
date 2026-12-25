@@ -162,6 +162,7 @@ const Popup = (() => {
     const defaultScreenshot = () => screenshotAvailable() && Boolean(noteConfig.screenshotByDefault);
     let menu = null;
     let menuDismiss = null;
+    let updateAddMenu = null;
     let noteRequest = 0;
     const noteSession = Array.from(window.crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join('-');
     let audioView = 0;
@@ -1532,49 +1533,63 @@ const Popup = (() => {
             scroll.append(header, element('div', 'add-menu-divider'));
         }
 
-        const statusKey = options.state === 'duplicate_checking' ? 'duplicateChecking'
-            : options.state === 'duplicate_error' ? 'duplicateCheckFailed'
-            : null;
-        if (statusKey) {
-            const note = element('div', 'add-menu-status', labelOf(statusKey));
-            if (options.state === 'duplicate_error') note.dataset.status = 'error';
-            scroll.append(note, element('div', 'add-menu-divider'));
-        }
-        menu.dataset.addEntryIndex = anchor.dataset.index !== undefined ? String(anchor.dataset.index) : '';
-
         const commitSelected = force => options.onCommit(
             options.hasPicture && pic,
             force,
             options.hasAudio ? audio : undefined,
         );
-        const menuActions = [];
-        if (options.state === 'added' || options.state === 'open') {
-            menuActions.push({ label: labelOf('addAnyway'), primary: true, action: () => commitSelected(true) });
-        } else if (options.state === 'duplicate_new' || options.state === 'duplicate_other_deck') {
-            menuActions.push({ label: labelOf('addNoteAction'), primary: true, action: () => commitSelected(false) });
-            const label = options.state === 'duplicate_other_deck' ? 'openInOtherDeck' : 'openInAnki';
-            menuActions.push({ label: labelOf(label), action: options.onOpenInAnki });
-        } else if (options.state === 'duplicate_overwrite') {
-            menuActions.push({ label: labelOf('updateNoteAction'), primary: true, action: () => commitSelected(false) });
-            menuActions.push({ label: labelOf('addAsNew'), action: () => commitSelected(true) });
-            menuActions.push({ label: labelOf('openInAnki'), action: options.onOpenInAnki });
-        } else {
-            menuActions.push({ label: labelOf('addNoteAction'), primary: true, action: () => commitSelected(false) });
-        }
+        const choices = element('div');
+        let shownState;
+        const renderChoices = state => {
+            if (state === shownState) return;
+            shownState = state;
+            choices.replaceChildren();
+            const checking = state === 'duplicate_checking';
+            const statusKey = checking ? 'duplicateChecking' : state === 'duplicate_error' ? 'duplicateCheckFailed' : null;
+            if (statusKey) {
+                const note = element('div', 'add-menu-status', labelOf(statusKey));
+                if (!checking) note.dataset.status = 'error';
+                choices.append(note, element('div', 'add-menu-divider'));
+            }
 
-        const actionsContainer = element('div', 'add-menu-actions');
-        for (const item of menuActions) {
-            const row = element('button', item.primary ? 'menu-item add-menu-primary' : 'menu-item');
-            row.type = 'button';
-            row.append(element('span', 'menu-label', item.label));
-            row.addEventListener('click', event => {
-                event.stopPropagation();
-                closeMenu(true);
-                item.action();
-            });
-            actionsContainer.append(row);
-        }
-        scroll.append(actionsContainer);
+            const actionsContainer = element('div', 'add-menu-actions');
+            const addAction = (label, action, primary = false) => {
+                const row = element('button', primary ? 'menu-item add-menu-primary' : 'menu-item');
+                row.type = 'button';
+                row.disabled = checking;
+                row.append(element('span', 'menu-label', labelOf(label)));
+                row.addEventListener('click', event => {
+                    if (checking || !row.isConnected) return;
+                    event.stopPropagation();
+                    closeMenu(true);
+                    action();
+                });
+                actionsContainer.append(row);
+            };
+            const addNew = () => commitSelected(true);
+            const add = () => commitSelected(false);
+            if (state === 'added' || state === 'open') {
+                addAction('addAnyway', addNew, true);
+            } else if (state === 'duplicate_new' || state === 'duplicate_other_deck') {
+                addAction('addNoteAction', add, true);
+                addAction(state === 'duplicate_other_deck' ? 'openInOtherDeck' : 'openInAnki', options.onOpenInAnki);
+            } else if (state === 'duplicate_overwrite') {
+                addAction('updateNoteAction', add, true);
+                addAction('addAsNew', addNew);
+                addAction('openInAnki', options.onOpenInAnki);
+            } else {
+                addAction('addNoteAction', add, true);
+            }
+            choices.append(actionsContainer);
+        };
+        renderChoices(options.state);
+        updateAddMenu = (button, state) => {
+            if (button !== anchor || state === shownState) return;
+            renderChoices(state);
+            positionMenu(anchor);
+            syncCue();
+        };
+        scroll.append(choices);
         menu.append(scroll, cue);
         document.body.append(menu);
         positionMenu(anchor);
@@ -1584,6 +1599,7 @@ const Popup = (() => {
     function closeMenu(chosen = false) {
         const dismiss = menuDismiss;
         menuDismiss = null;
+        updateAddMenu = null;
         if (!chosen && dismiss) dismiss();
         if (menu) menu.remove();
         menu = null;
@@ -2765,19 +2781,7 @@ const Popup = (() => {
             if (button) {
                 button.removeAttribute('data-note-preparing');
                 setButtonState(button, state);
-                if (menu && menu.dataset.addEntryIndex === String(index)) {
-                    const statusEl = menu.querySelector('.add-menu-status');
-                    if (state === 'duplicate_error') {
-                        if (statusEl) {
-                            statusEl.textContent = labelOf('duplicateCheckFailed');
-                            statusEl.dataset.status = 'error';
-                        }
-                    } else if (state !== 'duplicate_checking' && statusEl) {
-                        const divider = statusEl.nextElementSibling;
-                        if (divider && divider.classList.contains('add-menu-divider')) divider.remove();
-                        statusEl.remove();
-                    }
-                }
+                if (updateAddMenu) updateAddMenu(button, state);
             }
         }
     }

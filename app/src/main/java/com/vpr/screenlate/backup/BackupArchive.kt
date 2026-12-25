@@ -63,8 +63,16 @@ object BackupArchive {
 
     /** Writes [contents]; [onProgress] gets the bytes of model and dictionary files written so far. */
     fun write(output: OutputStream, contents: Contents, onProgress: (Long) -> Unit = {}) {
+        val manifest = contents.manifest.let {
+            // Version 1 readers ignore section language masks and clear all globally selected languages.
+            if (it.sectionLanguages.isNotEmpty() && it.format == BackupLayout.LEGACY_FORMAT) {
+                it.copy(format = BackupLayout.FORMAT)
+            } else {
+                it
+            }
+        }
         ZipOutputStream(output.buffered()).use { zip ->
-            zip.putText(BackupLayout.MANIFEST, json.encodeToString(BackupManifest.serializer(), contents.manifest))
+            zip.putText(BackupLayout.MANIFEST, json.encodeToString(BackupManifest.serializer(), manifest))
             zip.putText(BackupLayout.SETTINGS, contents.settings.toString())
             zip.putText(BackupLayout.DICTIONARIES, json.encodeToString(BackupDictionaryList.serializer(), contents.dictionaries))
             contents.fontIndex?.let { zip.putText(BackupLayout.FONTS + FontBackup.INDEX, it) }

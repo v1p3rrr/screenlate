@@ -59,6 +59,9 @@ sealed interface AddResult {
     /** Blocked by the duplicate check with [DuplicateBehavior.PREVENT]; [noteIds] are the existing notes. */
     data class Duplicate(val noteIds: List<Long>) : AddResult
 
+    /** An incomplete duplicate check prevented the note from being written. */
+    data object DuplicateCheckFailed : AddResult
+
     data object ConfigurationChanged : AddResult
 
     data object NotConfigured : AddResult
@@ -311,7 +314,7 @@ class AnkiNotes @Inject constructor(
         if (!settings.configured || !settings.duplicateCheck || settings.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
             return false
         }
-        val existing = duplicates(settings, values, alternatePronunciation)
+        val existing = duplicatesOrNull(settings, values, alternatePronunciation) ?: return false
         val target = resolveUpdateTarget(settings, existing) ?: return false
         val modelId = settings.modelId ?: return false
         val names = fieldNames(modelId)
@@ -406,8 +409,9 @@ class AnkiNotes @Inject constructor(
             if (decks.none { it.id == deckId }) {
                 return NotePreparationResult.Stopped(AddResult.NotConfigured)
             }
-            val existing = if (settings.duplicateCheck && !force) {
-                duplicates(settings, request.values, request.alternatePronunciation)
+            val existing = if (settings.duplicateCheck && !force && settings.duplicateBehavior != DuplicateBehavior.NEW) {
+                duplicatesOrNull(settings, request.values, request.alternatePronunciation)
+                    ?: return NotePreparationResult.Stopped(AddResult.DuplicateCheckFailed)
             } else {
                 emptyList()
             }
@@ -586,12 +590,6 @@ class AnkiNotes @Inject constructor(
         return decks.filter { it.name == root || it.name.startsWith(root + DECK_SEPARATOR) }.mapTo(mutableSetOf()) { it.id }
     }
 
-    private suspend fun duplicates(
-        settings: AnkiSettings,
-        values: Map<String, String>,
-        alternatePronunciation: Map<String, String>,
-    ): List<ExistingNote> = duplicatesOrNull(settings, values, alternatePronunciation).orEmpty()
-
     private suspend fun duplicatesOrNull(
         settings: AnkiSettings,
         values: Map<String, String>,
@@ -599,7 +597,7 @@ class AnkiNotes @Inject constructor(
     ): List<ExistingNote>? {
         val modelId = settings.modelId ?: return emptyList()
         val deckId = settings.deckId ?: return emptyList()
-        val firstFieldName = fieldNames(modelId).firstOrNull() ?: return emptyList()
+        val firstFieldName = fieldNames(modelId).firstOrNull() ?: return null
         val template = settings.fields[firstFieldName].orEmpty()
         // As when adding: a known marker without a value is empty, not a literal "{marker}" to search for.
         val missing = FieldTemplate.markersIn(template).filter { FieldTemplate.isKnown(it) && it !in values }
@@ -610,6 +608,7 @@ class AnkiNotes @Inject constructor(
         ).filter(String::isNotBlank)
         if (keys.isEmpty()) return emptyList()
         val models = if (settings.duplicateAllModels) anki.models().map { it.id } else listOf(modelId)
+        if (models.isEmpty()) return null
         val found = mutableListOf<ExistingNote>()
         for (key in keys) {
             val matches = anki.findDuplicatesOrNull(key, models, settings.duplicateScope, deckId) ?: return null

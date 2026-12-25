@@ -40,6 +40,7 @@ class AnkiNotesTest {
         var fieldQueries = 0
         var duplicateQuery: Triple<String, List<Long>, DuplicateScope>? = null
         var failDuplicateCheck = false
+        var failedDuplicateKey: String? = null
         var refuseNotes = false
         var cancelNotes = false
         var refuseMedia = false
@@ -98,7 +99,8 @@ class AnkiNotesTest {
             modelIds: List<Long>,
             scope: DuplicateScope,
             deckId: Long,
-        ): List<ExistingNote>? = if (failDuplicateCheck) null else findDuplicates(firstField, modelIds, scope, deckId)
+        ): List<ExistingNote>? =
+            if (failDuplicateCheck || firstField == failedDuplicateKey) null else findDuplicates(firstField, modelIds, scope, deckId)
 
         override suspend fun addMedia(file: File, preferredName: String, kind: AnkiDroid.MediaKind): String? {
             mediaAttempts += file.name
@@ -948,5 +950,23 @@ class AnkiNotesTest {
         configure()
         anki.failDuplicateCheck = true
         assertThat(notes.duplicateLookup(Language.JAPANESE, request.values)).isEqualTo(DuplicateLookup.FAILED)
+    }
+
+    @Test
+    fun `an incomplete duplicate check stops a protected write even after finding a match`() = runBlocking {
+        val input = request.copy(alternatePronunciation = mapOf("expression" to "alternate"))
+        anki.existing += ExistingNote(42, MODEL, listOf("猫", "old"), setOf(DECK))
+        anki.failedDuplicateKey = "alternate"
+
+        for (behavior in listOf(DuplicateBehavior.PREVENT, DuplicateBehavior.OVERWRITE)) {
+            configure { it.copy(duplicateCheck = true, duplicateBehavior = behavior) }
+            assertThat(notes.add(Language.JAPANESE, input)).isEqualTo(AddResult.DuplicateCheckFailed)
+        }
+        assertThat(anki.added).isEmpty()
+        assertThat(anki.updated).isEmpty()
+        assertThat(notes.add(Language.JAPANESE, input, force = true)).isEqualTo(AddResult.Added(101))
+
+        configure { it.copy(duplicateBehavior = DuplicateBehavior.NEW) }
+        assertThat(notes.add(Language.JAPANESE, input)).isEqualTo(AddResult.Added(102))
     }
 }

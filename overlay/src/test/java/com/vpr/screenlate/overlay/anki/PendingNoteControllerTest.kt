@@ -139,13 +139,17 @@ class PendingNoteControllerTest {
         pending.prepare("menu-a") { selections += attachments() }
         runCurrent()
         assertThat(pending.isActive).isTrue()
+        assertThat(pending.hasChoice).isFalse()
         assertThat(pending.choose("menu-old", PendingNoteController.Attachments(true, false, true))).isFalse()
+        assertThat(pending.hasChoice).isFalse()
         assertThat(selections).isEmpty()
         assertThat(pending.choose("menu-a", PendingNoteController.Attachments(false, true, true))).isTrue()
+        assertThat(pending.hasChoice).isTrue()
         assertThat(pending.choose("menu-a", PendingNoteController.Attachments(true, false, false))).isFalse()
         runCurrent()
         assertThat(selections).containsExactly(PendingNoteController.Attachments(false, true, true))
         assertThat(pending.isActive).isFalse()
+        assertThat(pending.hasChoice).isFalse()
     }
     @Test
     fun `context closure cancels audio preparation but preserves ordinary note writes`() = runTest {

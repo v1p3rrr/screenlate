@@ -917,6 +917,14 @@ Checked by the owner on the phone or not at all; listed so that nothing is forgo
 
 ## Run log
 
+### 2026-12-25, follow-up review fixes
+
+- Backup archive and restore tests cover format 2 for per-section language selections and preserve settings outside the intersection of the global selection, the section selection, and the archive mask. A legacy v1 fixture reads a settings-only language from its recorded section without enabling the language.
+- Anki tests cover a positive match followed by an unavailable response in both Prevent and Overwrite. The page test changes the open menu from Add to Checking and then to Update, preserving its request and attachment choice. The native controller test covers the transition from a reserved request to an accepted choice.
+- The DEX script regression supplies three release APKs with one oversized method. The script checks all three and identifies the failing APK.
+- API 30 emulator: after unchecking Esperanto in the global backup selection, the expanded Anki section offered Japanese only. Nine WebView and popup-window instrumented cases passed on the updated APK.
+- The packaged debug APK and all four R8 release APKs passed the DEX method size check.
+
 ### 2026-12-24, performance audit fixes
 
 - API 30 emulator: Dictionaries rendered queued work and installed entries, scrolled into the catalog as imports finished, and closed and reopened the English section. Hidden Apps moved the selected app to the first row, filtered by label, and updated the count on return. The bubble moved along its dock, pulled out, and returned to the edge.

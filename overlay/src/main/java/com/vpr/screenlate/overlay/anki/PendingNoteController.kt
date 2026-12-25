@@ -55,6 +55,7 @@ internal class PendingNoteController(
 
     private var active: Running? = null
     val isActive: Boolean get() = active != null
+    val hasChoice: Boolean get() = active?.choice?.isCompleted == true
     val retainsContext: Boolean get() = active?.requiresContext == true
     val token: Token? get() = active?.token
 

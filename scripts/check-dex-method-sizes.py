@@ -77,9 +77,42 @@ def iter_dex_methods(data: bytes):
         yield from walk_methods(virtual_methods, pos)
 
 
+def check_apk(apk: str, max_units: int, warn_units: int) -> bool:
+    oversized: list[tuple[int, int, str, str]] = []
+    warnings: list[tuple[int, int, str, str]] = []
+
+    with zipfile.ZipFile(apk) as zf:
+        dex_files = sorted(name for name in zf.namelist() if name.endswith(".dex"))
+        if not dex_files:
+            print(f"ERROR {apk}: no DEX files found.", file=sys.stderr)
+            return False
+        for name in dex_files:
+            data = zf.read(name)
+            for insns_size, tries, method in iter_dex_methods(data):
+                if insns_size > max_units:
+                    oversized.append((insns_size, tries, name, method))
+                elif insns_size > warn_units:
+                    warnings.append((insns_size, tries, name, method))
+
+    for insns_size, tries, dex_name, method in sorted(warnings, reverse=True):
+        print(f"WARN  {apk}:{dex_name}: {insns_size:6d} units (tries={tries:3d}) {method}")
+
+    if oversized:
+        for insns_size, tries, dex_name, method in sorted(oversized, reverse=True):
+            print(
+                f"ERROR {apk}:{dex_name}: {insns_size:6d} units (tries={tries:3d}) {method} "
+                f"(limit {max_units})",
+                file=sys.stderr,
+            )
+        return False
+
+    print(f"OK: all DEX methods in {apk} are <= {max_units} code units.")
+    return True
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("apk", help="Path to the APK file to inspect.")
+    parser.add_argument("apks", nargs="+", help="APK files to inspect.")
     parser.add_argument(
         "--max-units",
         type=int,
@@ -93,35 +126,11 @@ def main() -> int:
         help="Print methods above this size for visibility (default: 20000).",
     )
     args = parser.parse_args()
-
-    oversized: list[tuple[int, int, str, str]] = []
-    warnings: list[tuple[int, int, str, str]] = []
-
-    with zipfile.ZipFile(args.apk) as zf:
-        for name in sorted(zf.namelist()):
-            if not name.endswith(".dex"):
-                continue
-            data = zf.read(name)
-            for insns_size, tries, method in iter_dex_methods(data):
-                if insns_size > args.max_units:
-                    oversized.append((insns_size, tries, name, method))
-                elif insns_size > args.warn_units:
-                    warnings.append((insns_size, tries, name, method))
-
-    for insns_size, tries, dex_name, method in sorted(warnings, reverse=True):
-        print(f"WARN  {dex_name}: {insns_size:6d} units (tries={tries:3d}) {method}")
-
-    if oversized:
-        for insns_size, tries, dex_name, method in sorted(oversized, reverse=True):
-            print(
-                f"ERROR {dex_name}: {insns_size:6d} units (tries={tries:3d}) {method} "
-                f"(limit {args.max_units})",
-                file=sys.stderr,
-            )
-        return 1
-
-    print(f"OK: all DEX methods in {args.apk} are <= {args.max_units} code units.")
-    return 0
+    failed = False
+    for apk in args.apks:
+        if not check_apk(apk, args.max_units, args.warn_units):
+            failed = True
+    return int(failed)
 
 
 if __name__ == "__main__":

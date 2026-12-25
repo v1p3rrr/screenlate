@@ -2488,3 +2488,30 @@ test('duplicate_checking and duplicate_error update aria-label, open status menu
     Popup.setNoteStates({ 0: '' });
     assert.equal(page.document.querySelector('.add-menu-status'), null);
 });
+
+test('an open Add menu switches to overwrite actions and keeps the selected attachments', () => {
+    Popup.setActions({ anki: true, audio: false });
+    Popup.setNoteConfig({ markers: ['expression'], sentenceAudioEligible: true });
+    Popup.render(state({ labels: { ...labels, duplicateChecking: 'Checking duplicate…' } }));
+    hold(content.querySelector('.action-add'));
+    const menu = page.document.querySelector('.add-menu');
+    const request = menu.dataset.noteRequest;
+    const oldAdd = menu.querySelector('.add-menu-primary');
+    const audio = menu.querySelector('[data-attachment="audio"]');
+    audio.click();
+
+    Popup.setNoteStates({ 0: 'duplicate_checking' });
+    assert.equal(menu.querySelector('.add-menu-status').textContent, 'Checking duplicate…');
+    assert.equal(menu.querySelector('.add-menu-primary').disabled, true);
+    oldAdd.click();
+    assert.ok(!page.calls.some(([name]) => name === 'onCommitPreparedNote'));
+
+    Popup.setNoteStates({ 0: 'duplicate_overwrite' });
+    assert.equal(menu.querySelector('.add-menu-status'), null);
+    assert.deepEqual([...menu.querySelectorAll('.menu-item')].map(button => button.textContent),
+        ['Update note', 'Add as new', 'Open in AnkiDroid']);
+    assert.equal(audio.getAttribute('aria-pressed'), 'true');
+    assert.equal(menu.dataset.noteRequest, request);
+    [...menu.querySelectorAll('.menu-item')].find(button => button.textContent === 'Add as new').click();
+    assert.deepEqual(page.calls.at(-1), ['onCommitPreparedNote', request, false, true, 1]);
+});

@@ -74,7 +74,8 @@ enum class BackupSection {
  * Versions before the models skip their entries.
  */
 object BackupLayout {
-    const val FORMAT = 1
+    const val LEGACY_FORMAT = 1
+    const val FORMAT = 2
     const val MANIFEST = "screenlate-backup.json"
     const val SETTINGS = "settings.json"
     const val DICTIONARIES = "dictionaries.json"
@@ -117,14 +118,20 @@ object BackupLayout {
  */
 @Serializable
 data class BackupManifest(
-    val format: Int = BackupLayout.FORMAT,
+    val format: Int = BackupLayout.LEGACY_FORMAT,
     val appVersion: String,
     val createdAt: Long,
     val sections: List<BackupSection>,
     val languages: List<String>? = null,
     val models: List<BackupModel> = emptyList(),
     val sectionLanguages: Map<String, List<String>> = emptyMap(),
-)
+) {
+    /** Some version 1 writers allowed settings for languages omitted from the archive's general list. */
+    fun legacySectionOnlyLanguages(section: BackupSection): Set<String> {
+        if (format != BackupLayout.LEGACY_FORMAT || languages == null) return emptySet()
+        return sectionLanguages[section.name].orEmpty().toSet() - languages.toSet()
+    }
+}
 
 /**
  * A recognition model in a backup, with its files under `models/<id>/`.
@@ -192,12 +199,12 @@ object BackupPreferences {
     ): Boolean {
         val section = sectionOf(key) ?: return false
         if (section !in sections) return false
-        val effectiveLanguages = sectionLanguages[section] ?: languages
-        return SettingsKeys.languageOf(key).let { it == null || it in effectiveLanguages }
+        val selected = sectionLanguages[section] ?: languages
+        return SettingsKeys.languageOf(key).let { it == null || (it in languages && it in selected) }
     }
 
     /**
-     * The backed-up preferences of [sections] and [languages] (overridden per section by [sectionLanguages]) as
+     * The backed-up preferences of [sections] and [languages] (narrowed per section by [sectionLanguages]) as
      * `{"key": {"type": "int", "value": 3}}`. Without Japanese in the audio languages, its audio settings keep only
      * the values every language shares.
      */
@@ -207,9 +214,9 @@ object BackupPreferences {
         languages: Set<Language> = Language.entries.toSet(),
         sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
     ): JsonObject = buildJsonObject {
-        val audioLanguages = sectionLanguages[BackupSection.AUDIO] ?: languages
+        val includesJapaneseAudio = includes(AUDIO, sections, languages, sectionLanguages)
         for ((key, stored) in preferences.asMap().entries.sortedBy { it.key.name }) {
-            val sharedAudio = key.name == AUDIO && BackupSection.AUDIO in sections && Language.JAPANESE !in audioLanguages
+            val sharedAudio = key.name == AUDIO && BackupSection.AUDIO in sections && !includesJapaneseAudio
             if (!sharedAudio && !includes(key.name, sections, languages, sectionLanguages)) continue
             val value = if (sharedAudio && stored is String) SharedAudioSettings.only(stored) else stored
             val (type, json) = when (value) {
@@ -266,15 +273,18 @@ object BackupPreferences {
         sections: Set<BackupSection>,
         languages: Set<Language> = Language.entries.toSet(),
         sectionLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
+        legacySectionOnlyLanguages: Map<BackupSection, Set<Language>> = emptyMap(),
     ) {
         val current = if (preferences[LanguageProfiles.FIRST_RUN] == true) null else LanguageProfiles.read(preferences)
-        fun restores(key: String) = key !in profile && includes(key, sections, languages, sectionLanguages)
+        val expandedScopes = legacySectionOnlyLanguages.mapValues { (_, extra) -> languages + extra }
+        fun allows(key: String): Boolean =
+            includes(key, sections, expandedScopes[sectionOf(key)] ?: languages, sectionLanguages)
+        fun restores(key: String) = key !in profile && allows(key)
         preferences.asMap().keys.filter { restores(it.name) }.toList().forEach { preferences.remove(it) }
         for ((key, value) in backup) {
             if (restores(key.name)) preferences[key as Preferences.Key<Any>] = value
         }
-        val audioLanguages = sectionLanguages[BackupSection.AUDIO] ?: languages
-        if (BackupSection.AUDIO in sections && Language.JAPANESE !in audioLanguages) {
+        if (BackupSection.AUDIO in sections && !allows(AUDIO)) {
             val shared = backup.entries.firstOrNull { it.key.name == AUDIO }?.value as? String
             val key = stringPreferencesKey(AUDIO)
             if (shared != null) preferences[key] = SharedAudioSettings.with(preferences[key], shared)

@@ -41,6 +41,8 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicLong
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
@@ -58,6 +60,81 @@ class BackupManagerTest {
     @After
     fun tearDown() {
         temp.deleteRecursively()
+    }
+
+    @Test
+    fun `restoring section languages also respects the global selection and the recorded mask`() = runTest {
+        val ja = stringPreferencesKey("anki_settings")
+        val en = stringPreferencesKey("anki_settings_en")
+        val de = stringPreferencesKey("anki_settings_de")
+        val store = MemoryStore(mutablePreferencesOf(ja to "keep ja", en to "keep en", de to "keep de"))
+        val context = TestContext(File(temp, "partial"))
+        val storage = DictionaryStorage(context)
+        val repo = DictionaryRepository(FakeDao(), FakeEngine(), storage, store, DictionaryLanguageDetector(context))
+        val manager = createManager(context, store, repo, storage, FakeAiSecretStore())
+        val sections = setOf(BackupSection.ANKI)
+        val bytes = ByteArrayOutputStream().also {
+            BackupArchive.write(it, BackupArchive.Contents(
+                manifest = BackupManifest(
+                    appVersion = "1.2",
+                    createdAt = 1,
+                    sections = sections.toList(),
+                    languages = listOf("ja", "en", "de"),
+                    sectionLanguages = mapOf("ANKI" to listOf("en", "de")),
+                ),
+                settings = BackupPreferences.encode(mutablePreferencesOf(en to "restore en", de to "replace de")),
+                dictionaries = BackupDictionaryList(emptyList()),
+            ))
+        }.toByteArray()
+
+        manager.restoreFromStream(
+            ByteArrayInputStream(bytes), bytes.size.toLong(), sections,
+            fontIds = emptySet(), dictionaryIndices = emptySet(), languages = setOf("ja", "en"),
+            sectionLanguages = mapOf(BackupSection.ANKI to setOf("ja", "en", "de")),
+        )
+
+        val restored = store.data.first()
+        assertThat(restored[ja]).isEqualTo("keep ja")
+        assertThat(restored[en]).isEqualTo("restore en")
+        assertThat(restored[de]).isEqualTo("keep de")
+    }
+
+    @Test
+    fun `a legacy settings-only language is restored only in its recorded section`() = runTest {
+        val enAnki = stringPreferencesKey("anki_settings_en")
+        val enLookup = stringPreferencesKey("lookup_scan_length_en")
+        val store = MemoryStore(mutablePreferencesOf(enAnki to "old anki", enLookup to "keep lookup"))
+        val context = TestContext(File(temp, "legacy-section"))
+        val storage = DictionaryStorage(context)
+        val repo = DictionaryRepository(FakeDao(), FakeEngine(), storage, store, DictionaryLanguageDetector(context))
+        val manager = createManager(context, store, repo, storage, FakeAiSecretStore())
+        val entries = mapOf(
+            BackupLayout.MANIFEST to
+                """{"appVersion":"1.2","createdAt":0,"sections":["GENERAL","ANKI","LOOKUP"],"languages":["ja"],"sectionLanguages":{"ANKI":["en"]}}""",
+            BackupLayout.SETTINGS to BackupPreferences.encode(
+                mutablePreferencesOf(enAnki to "new anki", enLookup to "unexpected lookup"),
+            ).toString(),
+        )
+        val bytes = ByteArrayOutputStream().also { out ->
+            ZipOutputStream(out).use { zip ->
+                for ((name, value) in entries) {
+                    zip.putNextEntry(ZipEntry(name))
+                    zip.write(value.toByteArray())
+                    zip.closeEntry()
+                }
+            }
+        }.toByteArray()
+
+        manager.restoreFromStream(
+            ByteArrayInputStream(bytes), bytes.size.toLong(), setOf(BackupSection.GENERAL, BackupSection.ANKI, BackupSection.LOOKUP),
+            fontIds = emptySet(), dictionaryIndices = emptySet(), languages = setOf("ja"),
+            sectionLanguages = mapOf(BackupSection.ANKI to setOf("en"), BackupSection.LOOKUP to setOf("en")),
+        )
+
+        val restored = store.data.first()
+        assertThat(restored[enAnki]).isEqualTo("new anki")
+        assertThat(restored[enLookup]).isEqualTo("keep lookup")
+        assertThat(LanguageProfiles(store).current().turnedOn).doesNotContain(Language.ENGLISH)
     }
 
     @Test

@@ -1,5 +1,11 @@
 # Status
 
+## Review fixes (2026-12-25)
+
+- Added format 2 for backups with per-section language masks. The global backup selection bounds export and restore of all language-specific settings.
+- Incomplete Anki duplicate checks stop protected writes. The open Add menu follows duplicate state changes while keeping its prepared request and selected attachments.
+- The release workflow checks all packaged APKs for oversized DEX methods before publishing. Regression tests cover the backup, Anki, menu, and DEX changes.
+
 ## Performance audit fixes (2026-12-24)
 
 - Replaced per-language preference collectors for local audio URLs and dictionary sort choices. The catalog and import tasks use keyed lazy rows, and Bubble settings read the hidden app count off the UI thread.

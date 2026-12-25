@@ -20,6 +20,24 @@ class BackupArchiveTest {
     val temp = TemporaryFolder()
 
     @Test
+    fun `archives with per-section language selections declare the new format`() {
+        val manifest = BackupManifest(
+            appVersion = "1.2",
+            createdAt = 1,
+            sections = listOf(BackupSection.ANKI),
+            languages = listOf("ja", "en"),
+            sectionLanguages = mapOf("ANKI" to listOf("en")),
+        )
+        val bytes = ByteArrayOutputStream().also {
+            BackupArchive.write(it, BackupArchive.Contents(manifest, JsonObject(emptyMap()), BackupDictionaryList(emptyList())))
+        }.toByteArray()
+
+        val read = BackupArchive.readHead(ByteArrayInputStream(bytes)).manifest
+        assertThat(read.format).isEqualTo(2)
+        assertThat(read.sectionLanguages).isEqualTo(manifest.sectionLanguages)
+    }
+
+    @Test
     fun `a backup reads back with its fonts and dictionary files`() = runTest {
         val font = temp.newFile("font-0.ttf").apply { writeText("font") }
         val first = temp.newFolder("a").apply {

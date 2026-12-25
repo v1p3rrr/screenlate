@@ -293,6 +293,7 @@ class BackupManager internal constructor(
                 val chosenModels = models.models.value.filter { model -> modelLanguages(model.id).any { it in resourceCodes } }
                 val settings = TranslationSettingsRepository.withButton(preferences.data.first()).toMutablePreferences()
                 val profile = profiles.current()
+                val backupLanguages = profile.turnedOn.filter { it in chosen }.map { it.code }
                 val limited = BackupLanguages.limited(profile, chosen)
                 if (limited != null) LanguageProfiles.write(settings, limited) else PROFILE_KEYS.forEach { settings.remove(it) }
                 val contents = BackupArchive.Contents(
@@ -300,14 +301,17 @@ class BackupManager internal constructor(
                         appVersion = BuildConfig.VERSION_NAME,
                         createdAt = System.currentTimeMillis(),
                         sections = BackupSection.entries.filter { it in included },
-                        languages = profile.turnedOn.filter { it in chosen }.map { it.code },
+                        languages = backupLanguages,
                         models = chosenModels.map { model ->
                             BackupModel(model.id, model.version, model.engine, modelLanguages(model.id).filter { it in resourceCodes }, model.bytes)
                         },
                         sectionLanguages = resolvedSectionLanguages
                             .filterKeys { it in included }
                             .mapKeys { it.key.name }
-                            .mapValues { (_, langs) -> profile.turnedOn.filter { it in langs }.map { it.code } },
+                            .mapValues { (_, langs) ->
+                                profile.turnedOn.filter { it in chosen && it in langs }.map { it.code }
+                            }
+                            .filterValues { it != backupLanguages },
                     ),
                     settings = BackupPreferences.encode(settings, included, chosen, resolvedSectionLanguages),
                     dictionaries = BackupDictionaryList(
@@ -606,6 +610,11 @@ class BackupManager internal constructor(
                 if (section !in recordedSectionLanguages) put(section, requested)
             }
         }
+        val legacySectionOnlyLanguages = effectiveSectionLanguages.mapNotNull { (section, selected) ->
+            val extra = head.manifest.legacySectionOnlyLanguages(section).mapNotNull { Language.of(it) }.toSet()
+            val chosen = selected.intersect(extra)
+            if (chosen.isEmpty()) null else section to chosen
+        }.toMap()
         // E-ink mode turned off by the backup brings back the sizes it enlarged, as the switch does; sizes the backup
         // holds are written after that and win.
         if (BackupSection.GENERAL in sections && !BackupPreferences.eInk(backup) && appSettings.eInk.first()) eInkSizes.restore()
@@ -613,7 +622,9 @@ class BackupManager internal constructor(
             aiSecretStore.clearAll()
             aiService.invalidateCache()
         }
-        preferences.edit { BackupPreferences.restore(it, backup, sections, languages, effectiveSectionLanguages) }
+        preferences.edit {
+            BackupPreferences.restore(it, backup, sections, languages, effectiveSectionLanguages, legacySectionOnlyLanguages)
+        }
         if (BackupSection.AI in sections) {
             aiService.invalidateCache()
         }

@@ -369,6 +369,7 @@ private fun Checklist(state: BackupState.Loaded, choice: BackupChoice, viewModel
         listed = state.listed,
         languages = state.languages,
         sectionLanguages = state.sectionLanguages,
+        legacyManifest = state.manifest,
         enabled = true,
         onChange = viewModel::changeRestoreChoice,
     )
@@ -403,11 +404,13 @@ private fun ChoiceList(
     enabled: Boolean,
     onChange: (BackupChoice) -> Unit,
     sectionLanguages: Map<BackupSection, List<BackupFile>> = emptyMap(),
+    legacyManifest: BackupManifest? = null,
 ) {
     if (choice.offersLanguages(languages)) {
         LanguagesItem(languages, choice.languages, enabled) { onChange(choice.copy(languages = it)) }
     }
     val chosenLanguages = choice.chosenLanguages(languages)
+    val selectedLanguages = choice.selectedLanguages(languages)
     val listCount = listed.count { it == null || it in chosenLanguages }
     sections.forEach { section ->
         when (section) {
@@ -419,13 +422,19 @@ private fun ChoiceList(
             }
             in BackupChoice.PER_LANGUAGE_SECTIONS -> {
                 val sectionList = sectionLanguages[section] ?: languages
-                if (sectionList.size > 1) {
-                    SectionLanguagesItem(section, sectionList, choice, enabled, onChange)
+                val legacyLanguages = legacyManifest?.legacySectionOnlyLanguages(section).orEmpty()
+                val visibleLanguages = sectionList.filter { it.key in selectedLanguages || it.key in legacyLanguages }
+                if (sectionList.size > 1 && visibleLanguages.isNotEmpty()) {
+                    SectionLanguagesItem(section, visibleLanguages, sectionList.map { it.key }, choice, enabled, onChange)
                 } else {
                     CheckRow(
                         state = ToggleableState(section !in choice.off),
                         title = stringResource(sectionTitle(section)),
-                        hint = stringResource(sectionHint(section)),
+                        hint = if (legacyLanguages.isNotEmpty() && visibleLanguages.size == 1) {
+                            stringResource(sectionHint(section)) + "\n" + visibleLanguages.single().name
+                        } else {
+                            stringResource(sectionHint(section))
+                        },
                         enabled = enabled,
                         onClick = { onChange(choice.toggle(section)) },
                     )
@@ -450,6 +459,7 @@ private fun ChoiceList(
 private fun SectionLanguagesItem(
     section: BackupSection,
     languages: List<BackupFile>,
+    allCodes: List<String>,
     choice: BackupChoice,
     enabled: Boolean,
     onChange: (BackupChoice) -> Unit,
@@ -493,10 +503,10 @@ private fun SectionLanguagesItem(
                         val updated = if (!sectionOn) {
                             choice.toggle(section).withSectionLanguages(
                                 section,
-                                FileChoice(on = false).toggle(language.key, keys),
+                                FileChoice(on = false).toggle(language.key, allCodes),
                             )
                         } else {
-                            choice.toggleSectionLanguage(section, language.key, keys)
+                            choice.toggleSectionLanguage(section, language.key, allCodes)
                         }
                         onChange(updated)
                     },
