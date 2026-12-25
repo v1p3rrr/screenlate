@@ -691,7 +691,7 @@
     <string name="yomitan_summary_font_family">Fuente «%1$s» no importada; seleccionar una fuente en «Ventana emergente»</string>
     <string name="popup_font_system_missing">No se detectó ninguna fuente japonesa del sistema; los kanji pueden mostrarse con glifos chinos. Descargar Noto Sans JP abajo.</string>
     <string name="about_licenses">Licencias</string>
-    <string name="about_licenses_hint">Desarrollado con software de código abierto; los diccionarios conservan sus licencias respectivas.</string>
+    <string name="about_licenses_hint">Creado con software de código abierto. Los diccionarios, modelos de reconocimiento y paquetes de audio sin conexión son obras de terceros bajo sus propias licencias.</string>
     <string name="about_libraries">Bibliotecas de código abierto</string>
     <string name="about_notices">Avisos de terceros</string>
     <string name="about_dictionaries">Diccionarios instalados</string>
@@ -1302,4 +1302,7 @@
     <string name="audio_pack_help_ja">Japonés (.tar.xz): selecciona el archivo local-yomichan-audio-collection completo sin descomprimir. Incluye Forvo, JapanesePod101, NHK 2016 y Shinmeikai 8. Reserva alrededor de 1/3 de espacio libre adicional respecto al tamaño del archivo; la conversión se ejecuta en segundo plano y tarda varios minutos.</string>
     <string name="audio_pack_help_ja_note">Nota: Las colecciones japonesas de Local Audio solo pueden importarse en la pestaña de japonés. Los archivos de Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) y las bases SQLite listas funcionan para cualquier idioma.</string>
     <string name="audio_pack_help_general">Otros formatos: selecciona sin descomprimir un archivo .zip del idioma (por ejemplo, un ZIP de Forvo del torrent multilingüe enlazado en las instrucciones) o una base de datos SQLite lista (android.db) en la pestaña del idioma correspondiente. Actualmente hay paquetes descargables en la app para ruso y francés; los demás idiomas requieren importación manual.</string>
+    <string name="dictionaries_catalog_third_party">Los diccionarios del catálogo son obras de terceros creadas por sus respectivos autores bajo sus propias licencias, no por Screenlate.</string>
+    <string name="language_setup_third_party">Todos los diccionarios y modelos de reconocimiento mostrados aquí son obras de terceros distribuidas bajo las licencias de sus autores.</string>
+    <string name="ocr_models_third_party">Los modelos de reconocimiento en el dispositivo son obras de terceros (como ML Kit, PaddleOCR y Tesseract) distribuidas bajo sus propias licencias.</string>
 </resources>

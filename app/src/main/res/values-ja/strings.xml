@@ -683,7 +683,7 @@
     <string name="yomitan_summary_font_family">フォント「%1$s」は未インポート。「ポップアップ」でフォントを選択してください</string>
     <string name="popup_font_system_missing">日本語システムフォントが検出されないため、漢字が中国語字形で表示される場合があります。下から Noto Sans JP をダウンロードしてください。</string>
     <string name="about_licenses">ライセンス</string>
-    <string name="about_licenses_hint">オープンソースソフトウェアで構築されています。各辞書は独自のライセンスに従います。</string>
+    <string name="about_licenses_hint">オープンソースソフトウェアで構築されています。辞書・認識モデル・オフライン音声パックはいずれもサードパーティ製であり、それぞれのライセンスが適用されます。</string>
     <string name="about_libraries">オープンソースライブラリ</string>
     <string name="about_notices">サードパーティの権利表記</string>
     <string name="about_dictionaries">インストール済みの辞書</string>
@@ -1276,4 +1276,7 @@
     <string name="audio_pack_help_ja">日本語（.tar.xz）：local-yomichan-audio-collection のアーカイブを展開せずそのまま1ファイルとして選択してください。Forvo、JapanesePod101、NHK 2016、Shinmeikai 8 が含まれます。アーカイブ容量に加えて約1/3の空き容量が必要です。変換はバックグラウンドで数分かかります。</string>
     <string name="audio_pack_help_ja_note">注：日本語の Local Audio コレクションは日本語タブでのみインポートできます。Forvo アーカイブ（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）と作成済み SQLite データベースはどの言語でも利用できます。</string>
     <string name="audio_pack_help_general">その他の形式：対象言語のタブで、言語別 .zip アーカイブ（手順リンク先の多言語トレントにある Forvo ZIP など）または作成済み SQLite データベース（android.db）を展開せず選択してください。アプリ内からの直接ダウンロードは現在ロシア語とフランス語のみ対応しています。ほかの言語は手動インポートが必要です。</string>
+    <string name="dictionaries_catalog_third_party">カタログの辞書はすべて各作成者によるサードパーティ作品であり、Screenlate の著作物ではありません。各辞書のライセンスに従います。</string>
+    <string name="language_setup_third_party">ここに表示される辞書および認識モデルはすべてサードパーティ製であり、各作成者のライセンスのもとで配布されています。</string>
+    <string name="ocr_models_third_party">端末内認識モデル（ML Kit、PaddleOCR、Tesseract など）はサードパーティ製であり、それぞれのライセンスのもとで配布されています。</string>
 </resources>

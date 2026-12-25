@@ -672,7 +672,7 @@
     <string name="yomitan_summary_font_family">הגופן \"%1$s\" לא יובא; יש לבחור גופן ב-\"חלון קופץ\"</string>
     <string name="popup_font_system_missing">לא זוהה גופן מערכת יפני; קאנג׳י עלולים להופיע בצורות סיניות. ניתן להוריד את Noto Sans JP למטה.</string>
     <string name="about_licenses">רישיונות</string>
-    <string name="about_licenses_hint">מבוססת על תוכנת קוד פתוח; המילונים שומרים על רישיונותיהם.</string>
+    <string name="about_licenses_hint">נבנה באמצעות תוכנה בקוד פתוח. מילונים, מודלי זיהוי וחבילות שמע לא מקוונות הם יצירות של צד שלישי הכפופות לרישיונות שלהן.</string>
     <string name="about_libraries">ספריות בקוד פתוח</string>
     <string name="about_notices">הודעות של צד שלישי</string>
     <string name="about_dictionaries">מילונים מותקנים</string>
@@ -1303,4 +1303,7 @@
     <string name="audio_pack_help_ja">יפנית (.tar.xz): בחר את הארכיון local-yomichan-audio-collection כקובץ אחד ללא חילוץ. הוא כולל את Forvo, JapanesePod101, NHK 2016 ו-Shinmeikai 8. השאר בערך 1/3 נפח פנוי נוסף מעבר לגודל הארכיון; ההמרה מתבצעת ברקע ואורכת כמה דקות.</string>
     <string name="audio_pack_help_ja_note">הערה: ניתן לייבא אוספי Local Audio יפניים רק בלשונית יפנית. ארכיוני Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) ומסדי נתוני SQLite מוכנים עובדים עבור כל שפה.</string>
     <string name="audio_pack_help_general">פורמטים אחרים: בלשונית השפה המתאימה בחר ללא חילוץ ארכיון .zip של השפה (למשל ZIP של Forvo מהטורנט הרב-לשוני המקושר בהוראות) או מסד נתונים SQLite מוכן (android.db). חבילות להורדה ישירה מתוך האפליקציה זמינות כרגע לרוסית ולצרפתית; שפות אחרות דורשות ייבוא ידני.</string>
+    <string name="dictionaries_catalog_third_party">המילונים בקטלוג הם יצירות של צד שלישי שנוצרו על ידי מחבריהם תחת הרישיונות שלהם, ולא על ידי Screenlate.</string>
+    <string name="language_setup_third_party">כל המילונים ומודלי הזיהוי המוצגים כאן הם יצירות של צד שלישי המופצות תחת רישיונות מחבריהם.</string>
+    <string name="ocr_models_third_party">מודלי הזיהוי במכשיר הם יצירות של צד שלישי (כגון ML Kit, PaddleOCR ו-Tesseract) המופצות תחת הרישיונות שלהן.</string>
 </resources>

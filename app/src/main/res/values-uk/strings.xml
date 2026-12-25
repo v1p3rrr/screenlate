@@ -687,7 +687,7 @@
     <string name="yomitan_summary_font_family">Шрифт «%1$s» не імпортовано; оберіть шрифт у розділі «Спливне вікно»</string>
     <string name="popup_font_system_missing">Системний японський шрифт не виявлено; кандзі можуть відображатися з китайськими формами знаків. Завантажте Noto Sans JP нижче.</string>
     <string name="about_licenses">Ліцензії</string>
-    <string name="about_licenses_hint">Створено з використанням відкритого ПЗ; словники зберігають власні ліцензії.</string>
+    <string name="about_licenses_hint">Створено на базі ПЗ з відкритим вихідним кодом. Словники, моделі розпізнавання та офлайн-аудіопаки є сторонніми ресурсами і зберігають власні ліцензії.</string>
     <string name="about_libraries">Бібліотеки з відкритим кодом</string>
     <string name="about_notices">Повідомлення третіх сторін</string>
     <string name="about_dictionaries">Установлені словники</string>
@@ -1307,4 +1307,7 @@
     <string name="audio_pack_help_ja">Японська (.tar.xz): виберіть архів local-yomichan-audio-collection цілком без розпакування. У ньому є Forvo, JapanesePod101, NHK 2016 і Shinmeikai 8. Залиште приблизно на 1/3 більше вільного місця, ніж розмір архіву; конвертація триває у фоні кілька хвилин.</string>
     <string name="audio_pack_help_ja_note">Примітка: японські колекції Local Audio можна імпортувати лише на вкладці японської мови. Архіви Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) і готові бази SQLite працюють для будь-якої мови.</string>
     <string name="audio_pack_help_general">Інші формати: на вкладці потрібної мови виберіть цілком без розпакування мовний .zip-архів (наприклад, Forvo ZIP із багатомовного торента за посиланням в інструкції) або готову базу SQLite (android.db). Готові паки для завантаження прямо в застосунку зараз доступні для російської та французької мов; для інших потрібен ручний імпорт.</string>
+    <string name="dictionaries_catalog_third_party">Словники в каталозі — сторонні проєкти, створені їхніми авторами під власними ліцензіями; Screenlate не є їхнім автором.</string>
+    <string name="language_setup_third_party">Усі словники та моделі розпізнавання в цьому списку — сторонні проєкти, що поширюються за ліцензіями їхніх авторів.</string>
+    <string name="ocr_models_third_party">Моделі розпізнавання на пристрої — сторонні проєкти (ML Kit, PaddleOCR, Tesseract тощо), що поширюються за власними ліцензіями.</string>
 </resources>

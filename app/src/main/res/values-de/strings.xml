@@ -687,7 +687,7 @@
     <string name="yomitan_summary_font_family">Schrift „%1$s“ nicht importiert; Schrift unter „Popup“ wählen</string>
     <string name="popup_font_system_missing">Keine japanische Systemschrift erkannt; Kanji können chinesische Glyphen verwenden. Unten Noto Sans JP herunterladen.</string>
     <string name="about_licenses">Lizenzen</string>
-    <string name="about_licenses_hint">Basiert auf Open-Source-Software; Wörterbücher behalten ihre jeweiligen Lizenzen.</string>
+    <string name="about_licenses_hint">Erstellt mit Open-Source-Software. Wörterbücher, Erkennungsmodelle und Offline-Audiopakete sind Werke Dritter unter ihren jeweiligen Lizenzen.</string>
     <string name="about_libraries">Open-Source-Bibliotheken</string>
     <string name="about_notices">Hinweise zu Drittanbietern</string>
     <string name="about_dictionaries">Installierte Wörterbücher</string>
@@ -1289,4 +1289,7 @@
     <string name="audio_pack_help_ja">Japanisch (.tar.xz): Wähle das Archiv local-yomichan-audio-collection als einzelne Datei ohne Entpacken aus. Es enthält Forvo, JapanesePod101, NHK 2016 und Shinmeikai 8. Plane etwa 1/3 zusätzlichen Speicherplatz über die Archivgröße hinaus ein; die Konvertierung läuft im Hintergrund und dauert einige Minuten.</string>
     <string name="audio_pack_help_ja_note">Hinweis: Japanische Local-Audio-Sammlungen können nur auf dem Tab für Japanisch importiert werden. Forvo-Archive (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) und fertige SQLite-Datenbanken funktionieren für jede Sprache.</string>
     <string name="audio_pack_help_general">Andere Formate: Wähle im Tab der passenden Sprache eine einzelne .zip-Datei (z. B. ein Forvo-ZIP aus dem in der Anleitung verlinkten mehrsprachigen Torrent) oder eine fertige SQLite-Datenbank (android.db) ohne Entpacken aus. Fertige Pakete zum Herunterladen gibt es in der App derzeit für Russisch und Französisch; andere Sprachen müssen manuell importiert werden.</string>
+    <string name="dictionaries_catalog_third_party">Katalog-Wörterbücher sind Werke Dritter, die von ihren jeweiligen Autoren unter eigenen Lizenzen erstellt wurden, nicht von Screenlate.</string>
+    <string name="language_setup_third_party">Alle hier angezeigten Wörterbücher und Erkennungsmodelle sind Werke Dritter und unterliegen den Lizenzen ihrer Autoren.</string>
+    <string name="ocr_models_third_party">Lokale Erkennungsmodelle sind Werke Dritter (z. B. ML Kit, PaddleOCR und Tesseract) unter ihren jeweiligen Lizenzen.</string>
 </resources>

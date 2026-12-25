@@ -687,7 +687,7 @@
     <string name="yomitan_summary_font_family">“%1$s” yazı tipi içe aktarılmadı; Açılır pencere bölümünden bir yazı tipi seçin</string>
     <string name="popup_font_system_missing">Japonca sistem yazı tipi algılanmadı; kanjiler Çince gliflerle görünebilir. Aşağıdan Noto Sans JP indirin.</string>
     <string name="about_licenses">Lisanslar</string>
-    <string name="about_licenses_hint">Açık kaynak yazılımla geliştirilmiştir; sözlükler kendi lisanslarını korur.</string>
+    <string name="about_licenses_hint">Açık kaynaklı yazılımlarla geliştirilmiştir. Sözlükler, tanıma modelleri ve çevrimdışı ses paketleri üçüncü taraf çalışmalardır ve kendi lisanslarına tabidir.</string>
     <string name="about_libraries">Açık kaynak kütüphaneler</string>
     <string name="about_notices">Üçüncü taraf bildirimleri</string>
     <string name="about_dictionaries">Yüklü sözlükler</string>
@@ -1289,4 +1289,7 @@
     <string name="audio_pack_help_ja">Japonca (.tar.xz): local-yomichan-audio-collection arşivini açmadan tek bir dosya olarak seçin. Forvo, JapanesePod101, NHK 2016 ve Shinmeikai 8 kaynaklarını içerir. Arşiv boyutuna ek olarak yaklaşık 1/3 boş alan bırakın; dönüştürme arka planda çalışır ve birkaç dakika sürer.</string>
     <string name="audio_pack_help_ja_note">Not: Japonca Local Audio koleksiyonları yalnızca Japonca sekmesinde içe aktarılabilir. Forvo arşivleri (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) ve hazır SQLite veritabanları tüm diller için çalışır.</string>
     <string name="audio_pack_help_general">Diğer biçimler: ilgili dil sekmesinde açmadan bir dil .zip arşivi (örneğin talimatlardaki çok dilli torrentte bulunan Forvo ZIP) veya hazır SQLite veritabanı (android.db) seçin. Uygulama içinden indirilebilir hazır paketler şu anda Rusça ve Fransızca için mevcuttur; diğer dillerin elle içe aktarılması gerekir.</string>
+    <string name="dictionaries_catalog_third_party">Katalogdaki sözlükler Screenlate tarafından değil, ilgili yazarları tarafından kendi lisanslarıyla oluşturulan üçüncü taraf çalışmalardır.</string>
+    <string name="language_setup_third_party">Burada gösterilen tüm sözlükler ve tanıma modelleri, ilgili yazarlarının lisanslarıyla dağıtılan üçüncü taraf çalışmalardır.</string>
+    <string name="ocr_models_third_party">Cihaz içi tanıma modelleri (ML Kit, PaddleOCR ve Tesseract gibi) kendi lisanslarıyla dağıtılan üçüncü taraf çalışmalardır.</string>
 </resources>

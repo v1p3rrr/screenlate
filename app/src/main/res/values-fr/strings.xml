@@ -691,7 +691,7 @@
     <string name="yomitan_summary_font_family">Police « %1$s » non importée ; sélectionnez une police dans Fenêtre contextuelle</string>
     <string name="popup_font_system_missing">Aucune police système japonaise détectée ; les kanji peuvent s’afficher avec des glyphes chinois. Téléchargez Noto Sans JP ci-dessous.</string>
     <string name="about_licenses">Licences</string>
-    <string name="about_licenses_hint">Conçu avec des logiciels open source ; chaque dictionnaire conserve sa propre licence.</string>
+    <string name="about_licenses_hint">Construit avec des logiciels open source. Les dictionnaires, modèles de reconnaissance et packs audio hors ligne sont des œuvres tierces sous leurs propres licences.</string>
     <string name="about_libraries">Bibliothèques open source</string>
     <string name="about_notices">Mentions de tiers</string>
     <string name="about_dictionaries">Dictionnaires installés</string>
@@ -1302,4 +1302,7 @@
     <string name="audio_pack_help_ja">Japonais (.tar.xz) : sélectionnez l’archive local-yomichan-audio-collection en un seul fichier sans la décompresser. Elle inclut Forvo, JapanesePod101, NHK 2016 et Shinmeikai 8. Prévoyez environ 1/3 d’espace libre supplémentaire au-delà de la taille de l’archive ; la conversion s’exécute en arrière-plan et prend plusieurs minutes.</string>
     <string name="audio_pack_help_ja_note">Remarque : les collections japonaises Local Audio ne peuvent être importées que depuis l’onglet japonais. Les archives Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) et les bases SQLite prêtes fonctionnent pour toutes les langues.</string>
     <string name="audio_pack_help_general">Autres formats : dans l’onglet de la langue concernée, sélectionnez sans décompresser une archive .zip (par exemple un ZIP Forvo du torrent multilingue indiqué dans les instructions) ou une base SQLite prête (android.db). Des packs téléchargeables directement dans l’application sont actuellement disponibles pour le russe et le français ; les autres langues nécessitent un import manuel.</string>
+    <string name="dictionaries_catalog_third_party">Les dictionnaires du catalogue sont des œuvres tierces créées par leurs auteurs respectifs sous leurs propres licences, et non par Screenlate.</string>
+    <string name="language_setup_third_party">Tous les dictionnaires et modèles de reconnaissance présentés ici sont des œuvres tierces distribuées sous les licences de leurs auteurs.</string>
+    <string name="ocr_models_third_party">Les modèles de reconnaissance sur l’appareil sont des œuvres tierces (telles que ML Kit, PaddleOCR et Tesseract) distribuées sous leurs propres licences.</string>
 </resources>

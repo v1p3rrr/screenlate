@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">No disponible</string>
     <string name="audio_source_skipped_offline_only">Se omite con «Solo colecciones sin conexión» activado</string>
     <string name="audio_pack_error_title">Error de audio sin conexión</string>
+    <string name="audio_pack_third_party">Las colecciones de audio sin conexión son grabaciones de terceros creadas por sus respectivos autores y comunidades bajo sus propias licencias.</string>
 </resources>

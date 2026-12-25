@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">পাওয়া যাচ্ছে না</string>
     <string name="audio_source_skipped_offline_only">«শুধু অফলাইন সংগ্রহ» চালু থাকলে এড়িয়ে যাওয়া হয়</string>
     <string name="audio_pack_error_title">অফলাইন অডিও ত্রুটি</string>
+    <string name="audio_pack_third_party">অফলাইন অডিও সংগ্রহগুলো তৃতীয় পক্ষের রেকর্ডিং, যা সংশ্লিষ্ট লেখক ও কমিউনিটির নিজস্ব লাইসেন্সে প্রকাশিত।</string>
 </resources>

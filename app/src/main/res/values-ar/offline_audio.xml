@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">غير متاح</string>
     <string name="audio_source_skipped_offline_only">يُتخطّى عند تفعيل «المجموعات دون اتصال فقط»</string>
     <string name="audio_pack_error_title">خطأ في الصوت دون اتصال</string>
+    <string name="audio_pack_third_party">مجموعات الصوت دون اتصال هي تسجيلات لجهات خارجية أنشأها مؤلفوها ومجتمعاتها بموجب تراخيصها الخاصة.</string>
 </resources>

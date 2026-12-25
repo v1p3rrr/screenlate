@@ -675,7 +675,7 @@
     <string name="yomitan_summary_font_family">ไม่ได้นำเข้าฟอนต์ “%1$s” เลือกฟอนต์ในหน้าป๊อปอัป</string>
     <string name="popup_font_system_missing">ไม่พบฟอนต์ภาษาญี่ปุ่นของระบบ คันจิอาจแสดงเป็นรูปอักษรจีน ดาวน์โหลด Noto Sans JP ด้านล่าง</string>
     <string name="about_licenses">สัญญาอนุญาต</string>
-    <string name="about_licenses_hint">พัฒนาด้วยซอฟต์แวร์โอเพนซอร์ส พจนานุกรมแต่ละเล่มอยู่ภายใต้สัญญาอนุญาตของตนเอง</string>
+    <string name="about_licenses_hint">สร้างด้วยซอฟต์แวร์โอเพนซอร์ส พจนานุกรม โมเดลการรู้จำข้อความ และชุดเสียงออฟไลน์เป็นผลงานของบุคคลที่สามภายใต้สัญญาอนุญาตของแต่ละรายการ</string>
     <string name="about_libraries">ไลบรารีโอเพนซอร์ส</string>
     <string name="about_notices">ประกาศจากบุคคลที่สาม</string>
     <string name="about_dictionaries">พจนานุกรมที่ติดตั้งแล้ว</string>
@@ -1268,4 +1268,7 @@
     <string name="audio_pack_help_ja">ภาษาญี่ปุ่น (.tar.xz): เลือกไฟล์ local-yomichan-audio-collection ทั้งไฟล์โดยไม่ต้องแตกไฟล์ ภายในมี Forvo, JapanesePod101, NHK 2016 และ Shinmeikai 8 ควรเหลือพื้นที่ว่างเพิ่มประมาณ 1/3 ของขนาดไฟล์ การแปลงจะทำงานในพื้นหลังและใช้เวลาหลายนาที</string>
     <string name="audio_pack_help_ja_note">หมายเหตุ: ชุดเสียง Local Audio ภาษาญี่ปุ่นนำเข้าได้เฉพาะในแท็บภาษาญี่ปุ่นเท่านั้น ส่วนไฟล์ Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) และฐานข้อมูล SQLite สำเร็จรูปใช้ได้กับทุกภาษา</string>
     <string name="audio_pack_help_general">รูปแบบอื่น: ในแท็บของภาษาที่ต้องการ ให้เลือกไฟล์ .zip ของภาษานั้น (เช่น Forvo ZIP จากทอร์เรนต์หลายภาษาในลิงก์คู่มือ) หรือฐานข้อมูล SQLite (android.db) โดยไม่ต้องแตกไฟล์ ปัจจุบันสามารถดาวน์โหลดแพ็กในแอปได้โดยตรงสำหรับภาษารัสเซียและฝรั่งเศส ภาษาอื่นต้องนำเข้าด้วยตนเอง</string>
+    <string name="dictionaries_catalog_third_party">พจนานุกรมในแคตตาล็อกเป็นผลงานของบุคคลที่สามที่ผู้เขียนแต่ละรายสร้างขึ้นภายใต้สัญญาอนุญาตของตนเอง ไม่ใช่ของ Screenlate</string>
+    <string name="language_setup_third_party">พจนานุกรมและโมเดลการรู้จำทั้งหมดที่แสดงในที่นี้เป็นผลงานของบุคคลที่สามซึ่งเผยแพร่ภายใต้สัญญาอนุญาตของผู้เขียน</string>
+    <string name="ocr_models_third_party">โมเดลการรู้จำบนอุปกรณ์เป็นผลงานของบุคคลที่สาม (เช่น ML Kit, PaddleOCR และ Tesseract) ภายใต้สัญญาอนุญาตของแต่ละโครงการ</string>
 </resources>

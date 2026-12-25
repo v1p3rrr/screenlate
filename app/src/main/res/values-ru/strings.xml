@@ -701,7 +701,7 @@
     <string name="yomitan_summary_font_family">Шрифт «%1$s» не импортирован; выберите шрифт в разделе «Попап»</string>
     <string name="popup_font_system_missing">Системный японский шрифт не обнаружен; кандзи могут отображаться с китайскими начертаниями. Скачайте Noto Sans JP ниже.</string>
     <string name="about_licenses">Лицензии</string>
-    <string name="about_licenses_hint">Создано на базе ПО с открытым исходным кодом; словари сохраняют собственные лицензии.</string>
+    <string name="about_licenses_hint">Создано на базе ПО с открытым исходным кодом. Словари, модели распознавания и офлайн-аудиопаки являются сторонними ресурсами и сохраняют собственные лицензии.</string>
     <string name="about_libraries">Открытые библиотеки</string>
     <string name="about_notices">Сторонние компоненты</string>
     <string name="about_dictionaries">Установленные словари</string>
@@ -1316,4 +1316,7 @@
     <string name="audio_pack_help_ja">Японский (Local Audio): выберите архив local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar или .zip) целиком без распаковки. В нём есть Forvo, JapanesePod101, NHK 2016 и Shinmeikai 8. Оставьте примерно на 1/3 больше свободного места, чем размер архива; конвертация идёт в фоне.</string>
     <string name="audio_pack_help_ja_note">Примечание: японскую коллекцию Local Audio можно импортировать только на вкладке японского языка. Архивы Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) и готовые базы SQLite работают для любого языка.</string>
     <string name="audio_pack_help_general">Другие форматы: на вкладке нужного языка выберите целиком без распаковки языковой архив Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 или .tar — например, из мультиязычного торрента по ссылке в инструкции) или готовую базу SQLite (android.db). Готовые паки для скачивания прямо в приложении сейчас доступны для русского и французского языков; для остальных нужен ручной импорт.</string>
+    <string name="dictionaries_catalog_third_party">Словари в каталоге — сторонние проекты, созданные их авторами под собственными лицензиями; Screenlate не является их автором.</string>
+    <string name="language_setup_third_party">Все словари и модели распознавания в этом списке — сторонние проекты, распространяемые под лицензиями их авторов.</string>
+    <string name="ocr_models_third_party">Модели распознавания на устройстве — сторонние проекты (ML Kit, PaddleOCR, Tesseract и др.), распространяемые под собственными лицензиями.</string>
 </resources>

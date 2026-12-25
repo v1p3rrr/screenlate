@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Unavailable</string>
     <string name="audio_source_skipped_offline_only">Skipped while Offline collections only is on</string>
     <string name="audio_pack_error_title">Offline audio error</string>
+    <string name="audio_pack_third_party">Offline audio collections are third-party recordings created by their respective authors and communities under their own licenses.</string>
 </resources>

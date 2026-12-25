@@ -703,7 +703,7 @@
     <string name="yomitan_summary_font_family">الخط «%1$s» غير مستورد؛ حدّد خطًا في «النافذة المنبثقة»</string>
     <string name="popup_font_system_missing">لم يُكتشف خط نظام ياباني؛ قد يُعرض الكانجي بأشكال صينية. نزّل Noto Sans JP أدناه.</string>
     <string name="about_licenses">التراخيص</string>
-    <string name="about_licenses_hint">مبني ببرمجيات مفتوحة المصدر؛ وتحتفظ القواميس بتراخيصها الخاصة.</string>
+    <string name="about_licenses_hint">مبني على برمجيات مفتوحة المصدر. القواميس ونماذج التعرف وحزم الصوت دون اتصال هي أعمال لجهات خارجية وتحتفظ بتراخيصها الخاصة.</string>
     <string name="about_libraries">المكتبات مفتوحة المصدر</string>
     <string name="about_notices">إشعارات الجهات الخارجية</string>
     <string name="about_dictionaries">القواميس المثبّتة</string>
@@ -1341,4 +1341,7 @@
     <string name="audio_pack_help_ja">اليابانية (.tar.xz): اختر أرشيف local-yomichan-audio-collection كملف واحد دون فك الضغط. يشمل Forvo وJapanesePod101 وNHK 2016 وShinmeikai 8. وفّر مساحة حرة إضافية بنحو ثلث حجم الأرشيف؛ يعمل التحويل في الخلفية ويستغرق عدة دقائق.</string>
     <string name="audio_pack_help_ja_note">ملاحظة: يمكن استيراد مجموعات Local Audio اليابانية في تبويب اليابانية فقط. تعمل أرشيفات Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) وقواعد SQLite الجاهزة لأي لغة.</string>
     <string name="audio_pack_help_general">صيغ أخرى: اختر أرشيف .zip للغة (مثل ملف Forvo ZIP من التورنت متعدد اللغات المذكور في التعليمات) أو قاعدة بيانات SQLite جاهزة (android.db) كملف واحد دون فك الضغط من تبويب اللغة المناسبة. تتوفر حزم قابلة للتنزيل داخل التطبيق حالياً للروسية والفرنسية؛ وتحتاج اللغات الأخرى إلى استيراد يدوي.</string>
+    <string name="dictionaries_catalog_third_party">قواميس الدليل هي أعمال لجهات خارجية أنشأها مؤلفوها بموجب تراخيصهم الخاصة، وليست من تأليف Screenlate.</string>
+    <string name="language_setup_third_party">جميع القواميس ونماذج التعرف المعروضة هنا هي أعمال لجهات خارجية موزعة بموجب تراخيص مؤلفيها.</string>
+    <string name="ocr_models_third_party">نماذج التعرف على الجهاز هي أعمال لجهات خارجية (مثل ML Kit وPaddleOCR وTesseract) موزعة بموجب تراخيصها الخاصة.</string>
 </resources>

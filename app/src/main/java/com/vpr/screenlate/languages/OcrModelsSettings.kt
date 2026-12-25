@@ -124,6 +124,7 @@ private fun OcrModelDialog(
             )
         }
         if (list.options.isNotEmpty()) Hint(stringResource(R.string.ocr_models_dialog_hint))
+        Hint(stringResource(R.string.ocr_models_third_party))
     }
     deleting?.let { option ->
         val context = LocalContext.current

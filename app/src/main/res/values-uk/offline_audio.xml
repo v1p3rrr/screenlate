@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Недоступно</string>
     <string name="audio_source_skipped_offline_only">Пропускається в режимі «Лише офлайн-колекції»</string>
     <string name="audio_pack_error_title">Помилка офлайн-аудіо</string>
+    <string name="audio_pack_third_party">Офлайн-аудіоколекції — сторонні записи, створені їхніми авторами та спільнотами за власними ліцензіями.</string>
 </resources>

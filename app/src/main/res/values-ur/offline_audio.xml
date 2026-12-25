@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">دستیاب نہیں</string>
     <string name="audio_source_skipped_offline_only">«صرف آف لائن مجموعے» فعال ہونے پر چھوڑ دیا جاتا ہے</string>
     <string name="audio_pack_error_title">آف لائن آڈیو خرابی</string>
+    <string name="audio_pack_third_party">آف لائن آڈیو مجموعے تیسرے فریق کی ریکارڈنگز ہیں جو ان کے متعلقہ مصنفین اور کمیونٹیز نے اپنے لائسنس کے تحت بنائی ہیں۔</string>
 </resources>

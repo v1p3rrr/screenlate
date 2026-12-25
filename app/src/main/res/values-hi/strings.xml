@@ -679,7 +679,7 @@
     <string name="yomitan_summary_font_family">फ़ॉन्ट “%1$s” आयात नहीं किया गया; पॉप-अप में फ़ॉन्ट चुनें</string>
     <string name="popup_font_system_missing">कोई जापानी सिस्टम फ़ॉन्ट नहीं मिला; कांजी चीनी रूप में दिख सकते हैं। नीचे Noto Sans JP डाउनलोड करें।</string>
     <string name="about_licenses">लाइसेंस</string>
-    <string name="about_licenses_hint">ओपन-सोर्स सॉफ़्टवेयर से निर्मित; शब्दकोशों के अपने-अपने लाइसेंस लागू रहते हैं।</string>
+    <string name="about_licenses_hint">ओपन-सोर्स सॉफ़्टवेयर से निर्मित। शब्दकोश, पहचान मॉडल और ऑफ़लाइन ऑडियो पैक तृतीय-पक्ष के कार्य हैं और अपने-अपने लाइसेंस के अधीन रहते हैं।</string>
     <string name="about_libraries">ओपन-सोर्स लाइब्रेरी</string>
     <string name="about_notices">तृतीय-पक्ष सूचनाएँ</string>
     <string name="about_dictionaries">इंस्टॉल किए गए शब्दकोश</string>
@@ -1281,4 +1281,7 @@
     <string name="audio_pack_help_ja">जापानी (.tar.xz): बिना अनपैक किए पूरा local-yomichan-audio-collection आर्काइव फ़ाइल चुनें। इसमें Forvo, JapanesePod101, NHK 2016 और Shinmeikai 8 शामिल हैं। आर्काइव के आकार से लगभग 1/3 अतिरिक्त खाली जगह रखें; रूपांतरण पृष्ठभूमि में चलता है और कुछ मिनट लेता है।</string>
     <string name="audio_pack_help_ja_note">नोट: जापानी Local Audio संग्रह केवल जापानी टैब पर आयात किए जा सकते हैं। Forvo आर्काइव (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) और तैयार SQLite डेटाबेस किसी भी भाषा के लिए काम करते हैं।</string>
     <string name="audio_pack_help_general">अन्य प्रारूप: संबंधित भाषा के टैब पर बिना अनपैक किए एक .zip आर्काइव (जैसे निर्देशों में दिए गए बहुभाषी टोरेंट से Forvo ZIP) या तैयार SQLite डेटाबेस (android.db) चुनें। फ़िलहाल ऐप के अंदर रूसी और फ़्रेंच के लिए डाउनलोड करने योग्य पैक उपलब्ध हैं; अन्य भाषाओं के लिए मैन्युअल आयात आवश्यक है।</string>
+    <string name="dictionaries_catalog_third_party">कैटलॉग के शब्दकोश तृतीय-पक्ष के कार्य हैं जिन्हें उनके संबंधित लेखकों ने अपने लाइसेंस के तहत बनाया है, न कि Screenlate ने।</string>
+    <string name="language_setup_third_party">यहाँ दिखाए गए सभी शब्दकोश और पहचान मॉडल तृतीय-पक्ष के कार्य हैं जो उनके लेखकों के लाइसेंस के तहत वितरित किए जाते हैं।</string>
+    <string name="ocr_models_third_party">डिवाइस पर पहचान मॉडल तृतीय-पक्ष के कार्य हैं (जैसे ML Kit, PaddleOCR और Tesseract) जो अपने-अपने लाइसेंस के तहत वितरित हैं।</string>
 </resources>

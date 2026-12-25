@@ -683,7 +683,7 @@
     <string name="yomitan_summary_font_family">Chưa nhập phông “%1$s”; chọn phông trong Cửa sổ bật lên</string>
     <string name="popup_font_system_missing">Không phát hiện phông chữ tiếng Nhật hệ thống; kanji có thể hiển thị theo tự dạng Trung Quốc. Tải Noto Sans JP bên dưới.</string>
     <string name="about_licenses">Giấy phép</string>
-    <string name="about_licenses_hint">Xây dựng bằng phần mềm mã nguồn mở; các từ điển giữ giấy phép riêng.</string>
+    <string name="about_licenses_hint">Được xây dựng bằng phần mềm mã nguồn mở. Từ điển, mô hình nhận dạng và gói âm thanh ngoại tuyến là sản phẩm của bên thứ ba theo giấy phép riêng.</string>
     <string name="about_libraries">Thư viện mã nguồn mở</string>
     <string name="about_notices">Thông báo của bên thứ ba</string>
     <string name="about_dictionaries">Từ điển đã cài</string>
@@ -1276,4 +1276,7 @@
     <string name="audio_pack_help_ja">Tiếng Nhật (.tar.xz): chọn nguyên tệp local-yomichan-audio-collection mà không cần giải nén. Bao gồm Forvo, JapanesePod101, NHK 2016 và Shinmeikai 8. Nên để trống thêm khoảng 1/3 dung lượng tệp nén; quá trình chuyển đổi chạy nền và mất vài phút.</string>
     <string name="audio_pack_help_ja_note">Lưu ý: Bộ sưu tập Local Audio tiếng Nhật chỉ có thể nhập ở tab tiếng Nhật. Tệp nén Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) và cơ sở dữ liệu SQLite có sẵn hoạt động với mọi ngôn ngữ.</string>
     <string name="audio_pack_help_general">Định dạng khác: tại thẻ ngôn ngữ tương ứng, chọn nguyên tệp .zip (ví dụ Forvo ZIP từ torrent đa ngôn ngữ trong hướng dẫn) hoặc cơ sở dữ liệu SQLite (android.db) mà không cần giải nén. Hiện có gói tải trực tiếp trong ứng dụng cho tiếng Nga và tiếng Pháp; các ngôn ngữ khác cần nhập thủ công.</string>
+    <string name="dictionaries_catalog_third_party">Các từ điển trong danh mục là sản phẩm của bên thứ ba do các tác giả tương ứng tạo ra theo giấy phép riêng, không phải của Screenlate.</string>
+    <string name="language_setup_third_party">Tất cả từ điển và mô hình nhận dạng hiển thị tại đây là sản phẩm của bên thứ ba được phân phối theo giấy phép của tác giả.</string>
+    <string name="ocr_models_third_party">Các mô hình nhận dạng trên thiết bị là sản phẩm của bên thứ ba (như ML Kit, PaddleOCR và Tesseract) theo giấy phép riêng.</string>
 </resources>

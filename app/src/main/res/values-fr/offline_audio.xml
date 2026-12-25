@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Indisponible</string>
     <string name="audio_source_skipped_offline_only">Ignoré lorsque « Collections hors ligne uniquement » est activé</string>
     <string name="audio_pack_error_title">Erreur audio hors ligne</string>
+    <string name="audio_pack_third_party">Les collections audio hors ligne sont des enregistrements tiers créés par leurs auteurs et communautés respectifs sous leurs propres licences.</string>
 </resources>

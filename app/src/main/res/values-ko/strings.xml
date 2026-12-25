@@ -683,7 +683,7 @@
     <string name="yomitan_summary_font_family">‘%1$s’ 글꼴은 가져오지 않음. ‘팝업’에서 글꼴을 선택하세요</string>
     <string name="popup_font_system_missing">일본어 시스템 글꼴이 감지되지 않아 한자가 중국식 자형으로 표시될 수 있습니다. 아래에서 Noto Sans JP를 다운로드하세요.</string>
     <string name="about_licenses">라이선스</string>
-    <string name="about_licenses_hint">오픈 소스 소프트웨어로 제작되었습니다. 사전은 각자의 라이선스를 따릅니다.</string>
+    <string name="about_licenses_hint">오픈 소스 소프트웨어로 제작되었습니다. 사전, 인식 모델 및 오프라인 오디오 팩은 제3자 저작물이며 각자의 라이선스가 적용됩니다.</string>
     <string name="about_libraries">오픈 소스 라이브러리</string>
     <string name="about_notices">서드파티 고지</string>
     <string name="about_dictionaries">설치된 사전</string>
@@ -1276,4 +1276,7 @@
     <string name="audio_pack_help_ja">일본어(.tar.xz): 압축을 풀지 말고 local-yomichan-audio-collection 아카이브 전체를 하나의 파일로 선택하세요. Forvo, JapanesePod101, NHK 2016, Shinmeikai 8이 포함됩니다. 아카이브 크기 외에 약 1/3의 추가 여유 공간이 필요하며 변환은 백그라운드에서 몇 분 정도 걸립니다.</string>
     <string name="audio_pack_help_ja_note">참고: 일본어 Local Audio 모음은 일본어 탭에서만 가져올 수 있습니다. Forvo 아카이브(.zip, .tar.xz, .tar.gz, .tar.bz2, .tar)와 준비된 SQLite 데이터베이스는 모든 언어에서 작동합니다.</string>
     <string name="audio_pack_help_general">기타 형식: 해당 언어 탭에서 압축을 풀지 않은 언어별 .zip 아카이브(예: 안내 링크의 다국어 토렌트에 있는 Forvo ZIP) 또는 준비된 SQLite 데이터베이스(android.db)를 선택하세요. 현재 앱 내 다운로드는 러시아어와 프랑스어만 제공되며 다른 언어는 수동으로 가져와야 합니다.</string>
+    <string name="dictionaries_catalog_third_party">카탈로그의 사전은 Screenlate가 제작한 것이 아니라 각 작성자가 자체 라이선스로 배포하는 제3자 저작물입니다.</string>
+    <string name="language_setup_third_party">여기에 표시된 모든 사전과 인식 모델은 각 작성자의 라이선스로 배포되는 제3자 저작물입니다.</string>
+    <string name="ocr_models_third_party">기기 내 인식 모델(ML Kit, PaddleOCR, Tesseract 등)은 각자의 라이선스로 배포되는 제3자 저작물입니다.</string>
 </resources>

@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Không khả dụng</string>
     <string name="audio_source_skipped_offline_only">Bị bỏ qua khi bật «Chỉ bộ sưu tập ngoại tuyến»</string>
     <string name="audio_pack_error_title">Lỗi âm thanh ngoại tuyến</string>
+    <string name="audio_pack_third_party">Các bộ sưu tập âm thanh ngoại tuyến là bản ghi của bên thứ ba do các tác giả và cộng đồng tương ứng tạo ra theo giấy phép riêng.</string>
 </resources>

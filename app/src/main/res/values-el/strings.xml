@@ -679,7 +679,7 @@
     <string name="yomitan_summary_font_family">Η γραμματοσειρά «%1$s» δεν εισήχθη· επιλέξτε γραμματοσειρά στο «Αναδυόμενο»</string>
     <string name="popup_font_system_missing">Δεν εντοπίστηκε ιαπωνική γραμματοσειρά συστήματος· τα κάντζι ενδέχεται να εμφανίζονται με κινεζικούς γλύφους. Κατεβάστε τη Noto Sans JP παρακάτω.</string>
     <string name="about_licenses">Άδειες</string>
-    <string name="about_licenses_hint">Δημιουργήθηκε με λογισμικό ανοιχτού κώδικα· τα λεξικά διατηρούν τις αντίστοιχες άδειές τους.</string>
+    <string name="about_licenses_hint">Βασίζεται σε λογισμικό ανοιχτού κώδικα. Τα λεξικά, τα μοντέλα αναγνώρισης και τα πακέτα ήχου εκτός σύνδεσης είναι έργα τρίτων με τις δικές τους άδειες.</string>
     <string name="about_libraries">Βιβλιοθήκες ανοιχτού κώδικα</string>
     <string name="about_notices">Γνωστοποιήσεις τρίτων</string>
     <string name="about_dictionaries">Εγκατεστημένα λεξικά</string>
@@ -1281,4 +1281,7 @@
     <string name="audio_pack_help_ja">Ιαπωνικά (.tar.xz): επιλέξτε ολόκληρο το αρχείο local-yomichan-audio-collection χωρίς αποσυμπίεση. Περιλαμβάνει Forvo, JapanesePod101, NHK 2016 και Shinmeikai 8. Αφήστε περίπου 1/3 επιπλέον ελεύθερο χώρο πέρα από το μέγεθος του αρχείου· η μετατροπή γίνεται στο παρασκήνιο και διαρκεί λίγα λεπτά.</string>
     <string name="audio_pack_help_ja_note">Σημείωση: Οι ιαπωνικές συλλογές Local Audio εισάγονται μόνο στην καρτέλα των Ιαπωνικών. Τα αρχεία Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) και οι έτοιμες βάσεις SQLite λειτουργούν για κάθε γλώσσα.</string>
     <string name="audio_pack_help_general">Άλλες μορφές: στην καρτέλα της αντίστοιχης γλώσσας επιλέξτε χωρίς αποσυμπίεση ένα αρχείο .zip (π.χ. Forvo ZIP από το πολύγλωσσο torrent στις οδηγίες) ή μια έτοιμη βάση δεδομένων SQLite (android.db). Έτοιμα πακέτα για λήψη μέσα από την εφαρμογή διατίθενται προς το παρόν για ρωσικά και γαλλικά· οι άλλες γλώσσες απαιτούν χειροκίνητη εισαγωγή.</string>
+    <string name="dictionaries_catalog_third_party">Τα λεξικά του καταλόγου είναι έργα τρίτων που δημιουργήθηκαν από τους αντίστοιχους δημιουργούς με δικές τους άδειες, όχι από το Screenlate.</string>
+    <string name="language_setup_third_party">Όλα τα λεξικά και τα μοντέλα αναγνώρισης που εμφανίζονται εδώ είναι έργα τρίτων που διανέμονται με τις άδειες των δημιουργών τους.</string>
+    <string name="ocr_models_third_party">Τα τοπικά μοντέλα αναγνώρισης είναι έργα τρίτων (όπως ML Kit, PaddleOCR και Tesseract) που διανέμονται με τις δικές τους άδειες.</string>
 </resources>

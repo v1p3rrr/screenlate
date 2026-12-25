@@ -675,7 +675,7 @@
     <string name="yomitan_summary_font_family">Font “%1$s” tidak diimpor; pilih font di Pop-up</string>
     <string name="popup_font_system_missing">Font sistem Jepang tidak terdeteksi; kanji mungkin tampil dengan glif Tionghoa. Unduh Noto Sans JP di bawah.</string>
     <string name="about_licenses">Lisensi</string>
-    <string name="about_licenses_hint">Dibangun dengan perangkat lunak sumber terbuka; kamus tetap mengikuti lisensi masing-masing.</string>
+    <string name="about_licenses_hint">Dibangun dengan perangkat lunak sumber terbuka. Kamus, model pengenalan, dan paket audio luring adalah karya pihak ketiga dengan lisensi masing-masing.</string>
     <string name="about_libraries">Pustaka sumber terbuka</string>
     <string name="about_notices">Pemberitahuan pihak ketiga</string>
     <string name="about_dictionaries">Kamus terpasang</string>
@@ -1268,4 +1268,7 @@
     <string name="audio_pack_help_ja">Bahasa Jepang (.tar.xz): pilih seluruh arsip local-yomichan-audio-collection sebagai satu file tanpa diekstrak. Mencakup Forvo, JapanesePod101, NHK 2016, dan Shinmeikai 8. Sediakan sekitar 1/3 ruang kosong tambahan dari ukuran arsip; konversi berjalan di latar belakang dan memakan waktu beberapa menit.</string>
     <string name="audio_pack_help_ja_note">Catatan: Koleksi Local Audio Jepang hanya dapat diimpor di tab bahasa Jepang. Arsip Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) dan basis data SQLite siap pakai berfungsi untuk bahasa apa pun.</string>
     <string name="audio_pack_help_general">Format lain: di tab bahasa yang sesuai, pilih file .zip bahasa (misalnya ZIP Forvo dari torrent multibahasa di tautan petunjuk) atau basis data SQLite siap pakai (android.db) tanpa diekstrak. Paket yang dapat diunduh langsung di aplikasi saat ini tersedia untuk bahasa Rusia dan Prancis; bahasa lain perlu diimpor secara manual.</string>
+    <string name="dictionaries_catalog_third_party">Kamus di katalog adalah karya pihak ketiga yang dibuat oleh penulisnya masing-masing dengan lisensi sendiri, bukan oleh Screenlate.</string>
+    <string name="language_setup_third_party">Semua kamus dan model pengenalan yang ditampilkan di sini adalah karya pihak ketiga yang didistribusikan dengan lisensi penulisnya.</string>
+    <string name="ocr_models_third_party">Model pengenalan di perangkat adalah karya pihak ketiga (seperti ML Kit, PaddleOCR, dan Tesseract) dengan lisensi masing-masing.</string>
 </resources>

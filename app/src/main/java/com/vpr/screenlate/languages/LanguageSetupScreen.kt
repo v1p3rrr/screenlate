@@ -137,6 +137,7 @@ fun LanguageSetupScreen(onBack: () -> Unit, onDone: () -> Unit, viewModel: Langu
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Hint(stringResource(R.string.language_setup_hint))
+            Hint(stringResource(R.string.language_setup_third_party))
             GlossCard(state, viewModel::chooseGloss)
             state.categories.forEach { category ->
                 CategoryCard(state, category, onTick = viewModel::tick, onMain = viewModel::setMain, onMlKitMain = viewModel::setMlKitMain)

@@ -87,9 +87,9 @@ This README describes the current source tree. See the release notes for the cha
 
 Screenlate is free software under the GPL-3.0 ([LICENSE](LICENSE)). [NOTICE](NOTICE) lists the third-party code and data with their licenses; the app shows the same under About.
 
-Dictionaries from the catalog are downloaded from their authors' releases and show their license before downloading; imported dictionaries are subject to their own licenses.
+Dictionaries, on-device recognition models, and offline audio packs offered in the catalog or imported manually are third-party works created and maintained by their respective authors under their own licenses, not by Screenlate.
 
-Screenlate is an independent project, not affiliated with the dictionary authors, Anki, AnkiDroid, Yomitan or the cloud recognition provider.
+Screenlate is an independent project, not affiliated with the dictionary, model, or audio authors, Anki, AnkiDroid, Yomitan or the cloud recognition provider.
 
 ## Building from source
 

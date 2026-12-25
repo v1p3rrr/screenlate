@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">無法使用</string>
     <string name="audio_source_skipped_offline_only">開啟「僅使用離線音訊包」時略過</string>
     <string name="audio_pack_error_title">離線音訊錯誤</string>
+    <string name="audio_pack_third_party">離線音訊包均為第三方錄音，由各自作者與社群依其授權提供。</string>
 </resources>

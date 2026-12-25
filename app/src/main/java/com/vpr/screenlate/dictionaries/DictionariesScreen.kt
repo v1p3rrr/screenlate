@@ -369,6 +369,7 @@ fun DictionariesScreen(
 
             formItem("catalog-header") {
                 SectionTitle(stringResource(R.string.dictionaries_catalog))
+                Hint(stringResource(R.string.dictionaries_catalog_third_party))
                 if (state.offlineMode) {
                     com.vpr.screenlate.ui.components.OfflineNoticeCard(
                         message = stringResource(R.string.dictionaries_catalog_offline_notice),

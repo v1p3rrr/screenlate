@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Μη διαθέσιμο</string>
     <string name="audio_source_skipped_offline_only">Παραλείπεται όσο είναι ενεργό το «Μόνο συλλογές εκτός σύνδεσης»</string>
     <string name="audio_pack_error_title">Σφάλμα ήχου εκτός σύνδεσης</string>
+    <string name="audio_pack_third_party">Οι συλλογές ήχου εκτός σύνδεσης είναι ηχογραφήσεις τρίτων που δημιουργήθηκαν από τους αντίστοιχους δημιουργούς και κοινότητες με δικές τους άδειες.</string>
 </resources>

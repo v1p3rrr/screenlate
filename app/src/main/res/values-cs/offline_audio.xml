@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Nedostupné</string>
     <string name="audio_source_skipped_offline_only">Přeskočeno při zapnutém režimu „Pouze offline kolekce“</string>
     <string name="audio_pack_error_title">Chyba offline audia</string>
+    <string name="audio_pack_third_party">Offline zvukové kolekce jsou nahrávky třetích stran vytvořené jejich autory a komunitami pod vlastními licencemi.</string>
 </resources>

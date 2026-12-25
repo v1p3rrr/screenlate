@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">अनुपलब्ध</string>
     <string name="audio_source_skipped_offline_only">«केवल ऑफ़लाइन संग्रह» चालू होने पर छोड़ा जाता है</string>
     <string name="audio_pack_error_title">ऑफ़लाइन ऑडियो त्रुटि</string>
+    <string name="audio_pack_third_party">ऑफ़लाइन ऑडियो संग्रह तृतीय-पक्ष की रिकॉर्डिंग हैं जिन्हें उनके संबंधित लेखकों और समुदायों ने अपने लाइसेंस के तहत बनाया है।</string>
 </resources>

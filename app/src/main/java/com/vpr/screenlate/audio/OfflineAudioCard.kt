@@ -204,6 +204,7 @@ internal fun OfflineAudioCard(
             picker.launch(arrayOf("*/*"))
         }) { Text(stringResource(R.string.audio_pack_import)) }
         Hint(stringResource(if (language == Language.JAPANESE) R.string.audio_pack_formats_ja else R.string.audio_pack_formats))
+        Hint(stringResource(R.string.audio_pack_third_party))
         FlowRow {
             TextButton(onClick = { helpOpen = true }) {
                 Text(stringResource(R.string.audio_pack_help_title))

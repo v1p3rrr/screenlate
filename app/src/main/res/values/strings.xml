@@ -696,7 +696,7 @@
     <string name="yomitan_summary_font_family">Font “%1$s” not imported; select a font in Popup</string>
     <string name="popup_font_system_missing">No Japanese system font detected; kanji may render with Chinese glyphs. Download Noto Sans JP below.</string>
     <string name="about_licenses">Licenses</string>
-    <string name="about_licenses_hint">Built with open-source software; dictionaries retain their respective licenses.</string>
+    <string name="about_licenses_hint">Built with open-source software. Dictionaries, recognition models, and offline audio packs are third-party works that remain under their respective licenses.</string>
     <string name="about_libraries">Open-source libraries</string>
     <string name="about_notices">Third-party notices</string>
     <string name="about_dictionaries">Installed dictionaries</string>
@@ -1293,4 +1293,7 @@
     <string name="audio_pack_help_ja">Japanese (Local Audio): select the local-yomichan-audio-collection archive (.tar.xz, .tar.gz, .tar.bz2, .tar, or .zip) as a single file without unpacking. It includes Forvo, JapanesePod101, NHK 2016, and Shinmeikai 8. Allow about 1/3 extra free space beyond the archive size; conversion runs in the background.</string>
     <string name="audio_pack_help_ja_note">Note: Japanese Local Audio collections can only be imported on the Japanese tab. Forvo archives (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) and ready-made SQLite databases work for any language.</string>
     <string name="audio_pack_help_general">Other formats: select a language Forvo archive (.zip, .tar.xz, .tar.gz, .tar.bz2, or .tar — for example, from the multilingual torrent linked in the instructions) or a ready-made SQLite database (android.db) as a single file without unpacking, on the tab of the matching language. Ready-made downloadable packs are currently available inside the app for Russian and French; other languages require manual import.</string>
+    <string name="dictionaries_catalog_third_party">Catalog dictionaries are third-party works created by their respective authors under their own licenses, not by Screenlate.</string>
+    <string name="language_setup_third_party">All dictionaries and recognition models shown here are third-party works distributed under their respective authors\' licenses.</string>
+    <string name="ocr_models_third_party">On-device recognition models are third-party works (such as ML Kit, PaddleOCR, and Tesseract) distributed under their respective licenses.</string>
 </resources>

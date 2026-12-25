@@ -679,7 +679,7 @@
     <string name="yomitan_summary_font_family">A betűtípus („%1$s”) nincs importálva; kiválasztás a Felugró ablak beállításaiban</string>
     <string name="popup_font_system_missing">Nem található japán rendszerbetűtípus; a kandzsik kínai írásképpel jelenhetnek meg. A Noto Sans JP letölthető alább.</string>
     <string name="about_licenses">Licencek</string>
-    <string name="about_licenses_hint">Nyílt forráskódú szoftverekkel készült; a szótárak megtartják saját licencüket.</string>
+    <string name="about_licenses_hint">Nyílt forráskódú szoftverre épül. A szótárak, felismerési modellek és offline hangcsomagok harmadik féltől származó művek, saját licenceik alatt.</string>
     <string name="about_libraries">Nyílt forráskódú könyvtárak</string>
     <string name="about_notices">Harmadik fél jogi közleményei</string>
     <string name="about_dictionaries">Telepített szótárak</string>
@@ -1281,4 +1281,7 @@
     <string name="audio_pack_help_ja">Japán (.tar.xz): válaszd ki a teljes local-yomichan-audio-collection archívumot kicsomagolás nélkül. Tartalmazza a Forvo, JapanesePod101, NHK 2016 és Shinmeikai 8 forrásokat. Hagyj kb. 1/3-dal több szabad helyet az archívum méreténél; az átalakítás a háttérben fut és több percig tart.</string>
     <string name="audio_pack_help_ja_note">Megjegyzés: A japán Local Audio gyűjtemények csak a japán lapon importálhatók. A Forvo archívumok (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) és a kész SQLite-adatbázisok bármely nyelvnél működnek.</string>
     <string name="audio_pack_help_general">Más formátumok: a megfelelő nyelv fülén válassz ki kicsomagolás nélkül egy nyelvi .zip archívumot (például az útmutatóban linkelt többnyelvű torrent Forvo ZIP fájlját) vagy egy kész SQLite adatbázist (android.db). Az alkalmazáson belül jelenleg oroszhoz és franciához érhetők el letölthető csomagok; más nyelveknél kézi importálás szükséges.</string>
+    <string name="dictionaries_catalog_third_party">A katalógus szótárai harmadik féltől származó művek, amelyeket saját szerzőik készítettek saját licencük alatt, nem a Screenlate.</string>
+    <string name="language_setup_third_party">Az itt látható összes szótár és felismerési modell harmadik féltől származó mű, szerzőik licencei alatt.</string>
+    <string name="ocr_models_third_party">Az eszközön futó felismerési modellek harmadik féltől származó művek (például ML Kit, PaddleOCR és Tesseract), saját licenceik alatt.</string>
 </resources>

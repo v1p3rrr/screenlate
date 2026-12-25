@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Kullanılamıyor</string>
     <string name="audio_source_skipped_offline_only">«Yalnızca çevrimdışı koleksiyonlar» açıkken atlanır</string>
     <string name="audio_pack_error_title">Çevrimdışı ses hatası</string>
+    <string name="audio_pack_third_party">Çevrimdışı ses koleksiyonları, ilgili yazarları ve toplulukları tarafından kendi lisanslarıyla oluşturulan üçüncü taraf kayıtlardır.</string>
 </resources>

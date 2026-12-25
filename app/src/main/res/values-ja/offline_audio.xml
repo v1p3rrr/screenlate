@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">利用不可</string>
     <string name="audio_source_skipped_offline_only">「オフラインコレクションのみ」がオンの間はスキップされます</string>
     <string name="audio_pack_error_title">オフライン音声エラー</string>
+    <string name="audio_pack_third_party">オフライン音声コレクションは、各作成者やコミュニティによるサードパーティ録音であり、それぞれのライセンスが適用されます。</string>
 </resources>

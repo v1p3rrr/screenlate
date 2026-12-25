@@ -37,4 +37,5 @@
     <string name="audio_source_unavailable">Non disponibile</string>
     <string name="audio_source_skipped_offline_only">Ignorato mentre «Solo raccolte offline» è attivo</string>
     <string name="audio_pack_error_title">Errore audio offline</string>
+    <string name="audio_pack_third_party">Le raccolte audio offline sono registrazioni di terze parti create dai rispettivi autori e comunità sotto le proprie licenze.</string>
 </resources>
