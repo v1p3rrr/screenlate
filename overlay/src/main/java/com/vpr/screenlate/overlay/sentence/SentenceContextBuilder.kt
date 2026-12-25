@@ -28,7 +28,7 @@ object SentenceContextBuilder {
         val candidates = layout.readingParagraphs.mapIndexedNotNull { index, paragraph ->
             if (isAccessibilityParagraph(layout, index) != targetIsAppText) return@mapIndexedNotNull null
             val text = paragraphText(layout, index)
-            if (text.isBlank() && index != targetParagraphIndex) return@mapIndexedNotNull null
+            if (!SentenceSegments.isMeaningfulText(text) && index != targetParagraphIndex) return@mapIndexedNotNull null
             val nonBlankLines = paragraph.lines.filter { it.text.isNotBlank() }
             val box = Box.unionOf(nonBlankLines.map { it.box }) ?: Box.unionOf(paragraph.lines.map { it.box })
             val vertical = nonBlankLines.isNotEmpty() && nonBlankLines.all { it.vertical }

@@ -216,4 +216,36 @@ class SentenceEditorStateTest {
         assertThat(state.session.loadMoreBefore()).isTrue()
         assertThat(state.session.loadedStartListIndex).isEqualTo(0)
     }
+
+    @Test
+    fun nbspOnlyNeighborIsSkippedDuringAutoLoadExpand() {
+        val paragraphs = listOf(
+            "Far before.",
+            "\u00A0\u200B",
+            "Near before.",
+            "Target word.",
+            "Near after.",
+            "\u00A0",
+            "Far after.",
+        )
+        val state = makeState(paragraphs = paragraphs, targetIndex = 3, word = "word")
+        assertThat(state.session.expandStartOrLoad()).isTrue() // Near before.
+        assertThat(state.session.expandStartOrLoad()).isTrue() // skips NBSP-only index 1 and loads Far before.
+        assertThat(state.session.assemble().sentence.text).startsWith("Far before.")
+
+        assertThat(state.session.expandEndOrLoad()).isTrue() // Near after.
+        assertThat(state.session.expandEndOrLoad()).isTrue() // skips NBSP-only index 5 and loads Far after.
+        assertThat(state.session.assemble().sentence.text).endsWith("Far after.")
+    }
+
+    @Test
+    fun oversizedAutoSentenceEditedAndRevertedIsClean() {
+        val huge = "word " + "a".repeat(SentenceSegments.MAX_SENTENCE_CHARS + 50)
+        val state = makeState(paragraphs = listOf(huge), targetIndex = 0, word = "word", language = Language.ENGLISH)
+        state.enterManualMode()
+        state.updateManualText("$huge!")
+        assertThat(state.isDirty).isTrue()
+        state.updateManualText(huge)
+        assertThat(state.isDirty).isFalse()
+    }
 }

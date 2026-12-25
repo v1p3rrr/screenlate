@@ -351,10 +351,12 @@ object SentenceSegments {
             return true
         }
 
-        /** Expands the start boundary by one segment, auto-loading the previous paragraph if already at the edge. */
+        /** Expands the start boundary by one segment, auto-loading preceding paragraphs (skipping empty ones) if at edge. */
         fun expandStartOrLoad(): Boolean {
             if (canExpandStart) return expandStart()
-            if (!loadMoreBefore()) return false
+            while (!canExpandStart && loadMoreBefore()) {
+                // Keep loading if a neighbor paragraph yielded 0 trimmed segments.
+            }
             return expandStart()
         }
 
@@ -376,10 +378,12 @@ object SentenceSegments {
             return true
         }
 
-        /** Expands the end boundary by one segment, auto-loading the next paragraph if already at the edge. */
+        /** Expands the end boundary by one segment, auto-loading following paragraphs (skipping empty ones) if at edge. */
         fun expandEndOrLoad(): Boolean {
             if (canExpandEnd) return expandEnd()
-            if (!loadMoreAfter()) return false
+            while (!canExpandEnd && loadMoreAfter()) {
+                // Keep loading if a neighbor paragraph yielded 0 trimmed segments.
+            }
             return expandEnd()
         }
 
@@ -701,11 +705,13 @@ object SentenceSegments {
         while (s < e && isSpace(paragraph[s])) s++
         while (e > s && isSpace(paragraph[e - 1])) e--
         if (s >= e) return
+        val text = paragraph.substring(s, e)
+        if (!isMeaningfulText(text)) return
         out += SentenceSegment(
             paragraphIndex = paragraphIndex,
             startOffset = s,
             endOffset = e,
-            text = paragraph.substring(s, e),
+            text = text,
             isParagraphStart = false,
             containsTarget = false,
         )

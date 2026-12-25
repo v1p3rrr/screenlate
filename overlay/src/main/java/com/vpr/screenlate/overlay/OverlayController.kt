@@ -2127,9 +2127,24 @@ class OverlayController(
      */
     private fun onLookupSource(source: LookupSource) {
         showGlyph()
-        if (externalImageUiActive || popupNotes.retainsContext) return
+        if (externalImageUiActive || popupNotes.retainsContext || sentenceEditor.isShowing || sentenceEditorReturning) return
         // Null while docked.
         val open = scanSource ?: return
+        if (open is LookupSource.Photo &&
+            source is LookupSource.Photo &&
+            open.documentId == source.documentId &&
+            open.revision == source.revision &&
+            open.generation != source.generation
+        ) {
+            // Returning from a translucent helper Activity (e.g., sentence editor or gallery) to the same photo
+            // recognition bumps LookupSource.generation; adopt the live generation without dropping overrides/popup.
+            if (open.viewport != source.viewport) {
+                onPhotoMoved(source)
+            } else {
+                scanSource = source
+            }
+            return
+        }
         when (sourceChange(open, source)) {
             SourceChange.NONE -> Unit
             SourceChange.MOVED -> onPhotoMoved(source as LookupSource.Photo)
@@ -2504,8 +2519,14 @@ class OverlayController(
 
     /** Pushes OCR status, sentence override, and theme changes into the popup without a new lookup. */
     private fun refreshPopup(onUpdated: (() -> Unit)? = null) {
-        val view = shownLookup ?: return
-        if (!popup.isShowing || popup.isAudioEditorActive) return
+        val view = shownLookup ?: run {
+            onUpdated?.invoke()
+            return
+        }
+        if (!popup.isShowing || popup.isAudioEditorActive) {
+            onUpdated?.invoke()
+            return
+        }
         val expectedRevision = sentenceOverrides.revision
         popupRefreshJob?.cancel()
         popupRefreshJob = scope.launch {
@@ -2515,8 +2536,8 @@ class OverlayController(
                 sentenceOverrides.revision == expectedRevision
             ) {
                 popup.update(state)
-                onUpdated?.invoke()
             }
+            onUpdated?.invoke()
         }
     }
 
@@ -2611,6 +2632,7 @@ class OverlayController(
         val wasOpen = sentenceEditor.isShowing
         if (!wasOpen) return
         sentenceEditor.dismiss(notifyDismiss = false)
+        beginSentenceEditorReturnWindow()
         popup.isSentenceEditorActive = false
         if (!externalImageUiActive) popup.setConcealedForDeferred(false)
         if (restoreBubble) restoreBubbleAfterForcedEditorDismiss()
@@ -2629,6 +2651,8 @@ class OverlayController(
         sentenceEditorReturnJob = scope.launch {
             delay(SENTENCE_EDITOR_RETURN_FOCUS_MS)
             sentenceEditorReturning = false
+            currentForegroundPackage()?.let(::onForegroundApp)
+            reconcileLookupSource()
         }
     }
 
@@ -3316,19 +3340,30 @@ class OverlayController(
                 onDismiss = {
                     beginSentenceEditorReturnWindow()
                     popup.isSentenceEditorActive = false
-                    if (!externalImageUiActive) popup.setConcealedForDeferred(false)
-                    if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
-                        setBubbleVisible(true)
-                        updateAimVisuals()
+                    val reveal = {
+                        if (!externalImageUiActive && !sentenceEditor.isShowing) {
+                            popup.setConcealedForDeferred(false)
+                        }
+                        if (attached && !deferredCaptureActive && !popup.isAudioEditorActive &&
+                            !textSelection.isShowing && !sentenceEditor.isShowing
+                        ) {
+                            setBubbleVisible(true)
+                            updateAimVisuals()
+                        }
+                        val touchExploration = service
+                            .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+                            ?.isTouchExplorationEnabled == true
+                        if (touchExploration && popup.isShowing && !popup.isAudioEditorActive) {
+                            popup.page.focusSourceHeader()
+                        }
                     }
                     if (committedChange) {
-                        refreshPopup { popupNotes.onSentenceChanged() }
-                    }
-                    val touchExploration = service
-                        .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
-                        ?.isTouchExplorationEnabled == true
-                    if (touchExploration && popup.isShowing && !popup.isAudioEditorActive) {
-                        popup.page.focusSourceHeader()
+                        refreshPopup {
+                            popupNotes.onSentenceChanged()
+                            reveal()
+                        }
+                    } else {
+                        reveal()
                     }
                 },
             )

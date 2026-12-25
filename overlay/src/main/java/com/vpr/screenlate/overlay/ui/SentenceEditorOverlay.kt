@@ -31,6 +31,7 @@ internal class SentenceEditorOverlay(
         onCommit: (SentenceEditorState.CommitResult) -> Unit,
         onDismiss: () -> Unit,
     ): Boolean {
+        unregisterScreenOff()
         val launched = SentenceEditorCoordinator.launch(
             context = context,
             state = state,

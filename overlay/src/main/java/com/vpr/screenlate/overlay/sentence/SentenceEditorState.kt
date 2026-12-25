@@ -73,6 +73,9 @@ class SentenceEditorState(
             ) {
                 return false
             }
+            if (phase == Phase.MANUAL && session.currentSpan == openedSpan && manualText == manualOriginText) {
+                return false
+            }
             return when (commitResult()) {
                 CommitResult.NoOp -> false
                 CommitResult.Invalid, CommitResult.ResetToAuto, is CommitResult.Apply -> true

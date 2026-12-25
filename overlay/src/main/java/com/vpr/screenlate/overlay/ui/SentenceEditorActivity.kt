@@ -254,7 +254,15 @@ class SentenceEditorActivity : Activity() {
                 controller.setSystemBarsAppearance(if (dark) 0 else lightFlag, lightFlag)
             }
         } else {
-            var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
+            (findViewById<View>(android.R.id.content).parent as? View)?.fitsSystemWindows = false
+            var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
+                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
             if (!dark) {
                 flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -317,7 +325,11 @@ class SentenceEditorActivity : Activity() {
         fun intent(context: Context, sessionId: String): Intent =
             Intent(context, SentenceEditorActivity::class.java)
                 .putExtra(EXTRA_SESSION_ID, sessionId)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+                .addFlags(
+                    Intent.FLAG_ACTIVITY_NEW_TASK or
+                        Intent.FLAG_ACTIVITY_MULTIPLE_TASK or
+                        Intent.FLAG_ACTIVITY_NO_ANIMATION,
+                )
     }
 }
 
@@ -360,6 +372,7 @@ internal class SentenceEditorView(
     private val warnColor = if (eInk) Color.BLACK else if (dark) 0xFFFFB74D.toInt() else 0xFFB26A00.toInt()
 
     private val rtlSentence = state.language.support.rightToLeft
+    private val rtlUi = themed.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
     private val outerMargin = (14 * density).roundToInt()
 
     private var confirmMode: ConfirmMode? = null
@@ -367,6 +380,8 @@ internal class SentenceEditorView(
     private var outsideDown = false
     private val cardRect = Rect()
     private var segmentCharRanges: List<SegmentRange> = emptyList()
+    private var selectedCharStart = 0
+    private var selectedCharEnd = 0
 
     private data class SegmentRange(val start: Int, val end: Int, val segIndex: Int)
 
@@ -382,7 +397,7 @@ internal class SentenceEditorView(
     private val counterView = TextView(themed).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
         setTextColor(muted)
-        setPadding(0, 0, (6 * density).roundToInt(), 0)
+        setPaddingRelative(0, 0, (6 * density).roundToInt(), 0)
         visibility = View.GONE
     }
 
@@ -442,9 +457,9 @@ internal class SentenceEditorView(
         background = roundedDrawable(Color.TRANSPARENT, borderColor, cornerDp = if (eInk) 4f else 20f, strokeDp = if (eInk) 1.5f else 1f)
         val pad = (2 * density).roundToInt()
         setPadding(pad, pad, pad, pad)
-        addView(boundariesTab, LinearLayout.LayoutParams(0, (38 * density).roundToInt(), 1f))
+        addView(boundariesTab, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         addView(tabDivider)
-        addView(textTab, LinearLayout.LayoutParams(0, (38 * density).roundToInt(), 1f))
+        addView(textTab, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
     }
     private val tabsWrapper = FrameLayout(themed).apply {
         setPadding(0, 0, 0, (12 * density).roundToInt())
@@ -471,16 +486,34 @@ internal class SentenceEditorView(
     }
 
     private val expandStartButton = stepperHalfButton("+", themed.getString(R.string.overlay_sentence_expand_start)) {
-        if (state.session.expandStartOrLoad()) render()
+        val before = state.session.canExpandStartOrLoad
+        if (state.session.expandStartOrLoad()) {
+            render()
+            scrollPreviewTo(focusEnd = false)
+        } else if (state.session.canExpandStartOrLoad != before) {
+            render()
+        }
     }
     private val shrinkStartButton = stepperHalfButton("−", themed.getString(R.string.overlay_sentence_shrink_start)) {
-        if (state.session.shrinkStart()) render()
+        if (state.session.shrinkStart()) {
+            render()
+            scrollPreviewTo(focusEnd = false)
+        }
     }
     private val shrinkEndButton = stepperHalfButton("−", themed.getString(R.string.overlay_sentence_shrink_end)) {
-        if (state.session.shrinkEnd()) render()
+        if (state.session.shrinkEnd()) {
+            render()
+            scrollPreviewTo(focusEnd = true)
+        }
     }
     private val expandEndButton = stepperHalfButton("+", themed.getString(R.string.overlay_sentence_expand_end)) {
-        if (state.session.expandEndOrLoad()) render()
+        val before = state.session.canExpandEndOrLoad
+        if (state.session.expandEndOrLoad()) {
+            render()
+            scrollPreviewTo(focusEnd = true)
+        } else if (state.session.canExpandEndOrLoad != before) {
+            render()
+        }
     }
 
     private val boundaryControlsRow = LinearLayout(themed).apply {
@@ -577,11 +610,18 @@ internal class SentenceEditorView(
             null -> Unit
         }
     }
-    private val confirmContainer = LinearLayout(themed).apply {
-        orientation = LinearLayout.VERTICAL
-        visibility = View.GONE
-        addView(confirmTitle)
-        addView(confirmMessage)
+    private val confirmTextScroll = ScrollView(themed).apply {
+        isFillViewport = false
+        val inner = LinearLayout(themed).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(confirmTitle)
+            addView(confirmMessage)
+        }
+        addView(inner, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    private val confirmButtonsScroll = HorizontalScrollView(themed).apply {
+        isFillViewport = true
+        isHorizontalScrollBarEnabled = false
         val row = LinearLayout(themed).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -590,12 +630,10 @@ internal class SentenceEditorView(
             addView(spacerDp(8))
             addView(confirmProceedButton)
         }
-        val rowScroll = HorizontalScrollView(themed).apply {
-            isFillViewport = true
-            isHorizontalScrollBarEnabled = false
-            addView(row, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        }
-        addView(rowScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(row, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+    private val confirmContainer = BoundedSectionLayout(themed, confirmTextScroll, confirmButtonsScroll).apply {
+        visibility = View.GONE
     }
 
     private val bodyHost = FrameLayout(themed).apply {
@@ -664,6 +702,8 @@ internal class SentenceEditorView(
         requestApplyInsets()
         if (state.phase == SentenceEditorState.Phase.MANUAL) {
             focusManualInput()
+        } else {
+            scrollPreviewTo(focusEnd = false)
         }
     }
 
@@ -678,6 +718,14 @@ internal class SentenceEditorView(
                 outerMargin + combined.top,
                 outerMargin + combined.right,
                 outerMargin + combined.bottom,
+            )
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            val cutout = insets.displayCutout
+            setPadding(
+                outerMargin + maxOf(insets.systemWindowInsetLeft, cutout?.safeInsetLeft ?: 0),
+                outerMargin + maxOf(insets.systemWindowInsetTop, cutout?.safeInsetTop ?: 0),
+                outerMargin + maxOf(insets.systemWindowInsetRight, cutout?.safeInsetRight ?: 0),
+                outerMargin + maxOf(insets.systemWindowInsetBottom, cutout?.safeInsetBottom ?: 0),
             )
         } else {
             setPadding(
@@ -768,6 +816,27 @@ internal class SentenceEditorView(
         manualEditText.clearFocus()
         state.resetToAuto()
         render()
+        scrollPreviewTo(focusEnd = false)
+    }
+
+    private fun scrollPreviewTo(focusEnd: Boolean) {
+        previewText.post {
+            val layout = previewText.layout ?: return@post
+            val len = previewText.text?.length ?: 0
+            if (len == 0) return@post
+            val offset = (if (focusEnd) selectedCharEnd else selectedCharStart).coerceIn(0, len - 1)
+            val line = layout.getLineForOffset(offset)
+            val top = previewText.totalPaddingTop + layout.getLineTop(line)
+            val bottom = previewText.totalPaddingTop + layout.getLineBottom(line)
+            val viewH = previewScroll.height
+            if (viewH <= 0) return@post
+            val curY = previewScroll.scrollY
+            val pad = (16 * density).roundToInt()
+            when {
+                top - pad < curY -> previewScroll.scrollTo(0, (top - pad).coerceAtLeast(0))
+                bottom + pad > curY + viewH -> previewScroll.scrollTo(0, (bottom + pad - viewH).coerceAtLeast(0))
+            }
+        }
     }
 
     private fun focusManualInput() {
@@ -816,8 +885,8 @@ internal class SentenceEditorView(
         }
 
         val inBoundaries = state.phase == SentenceEditorState.Phase.BOUNDARIES
-        styleTab(boundariesTab, active = inBoundaries, label = themed.getString(R.string.overlay_sentence_tab_boundaries), isLeft = true)
-        styleTab(textTab, active = !inBoundaries, label = themed.getString(R.string.overlay_sentence_tab_text), isLeft = false)
+        styleTab(boundariesTab, active = inBoundaries, label = themed.getString(R.string.overlay_sentence_tab_boundaries), isStart = true)
+        styleTab(textTab, active = !inBoundaries, label = themed.getString(R.string.overlay_sentence_tab_text), isStart = false)
         setButtonEnabled(resetHeaderButton, state.canReset)
 
         if (inBoundaries) {
@@ -926,6 +995,8 @@ internal class SentenceEditorView(
             ranges += SegmentRange(pieceStart, pieceEnd, i)
 
             if (selected) {
+                if (i == selStart) selectedCharStart = pieceStart
+                if (i == selEnd) selectedCharEnd = pieceEnd
                 sb.setSpan(BackgroundColorSpan(highlightBg), pieceStart, pieceEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 sb.setSpan(ForegroundColorSpan(ink), pieceStart, pieceEnd, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 if (!wordHighlighted && seg.paragraphIndex == session.targetParagraphIndex &&
@@ -999,20 +1070,23 @@ internal class SentenceEditorView(
             isAllCaps = false
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             gravity = Gravity.CENTER
-            minHeight = 0
-            minimumHeight = 0
+            minHeight = (38 * density).roundToInt()
+            minimumHeight = minHeight
             minWidth = 0
             minimumWidth = 0
-            setPadding((10 * density).roundToInt(), 0, (10 * density).roundToInt(), 0)
+            val hPad = (10 * density).roundToInt()
+            val vPad = (8 * density).roundToInt()
+            setPadding(hPad, vPad, hPad, vPad)
             setOnClickListener { onClick() }
         }
 
-    private fun styleTab(button: Button, active: Boolean, label: String, isLeft: Boolean) {
+    private fun styleTab(button: Button, active: Boolean, label: String, isStart: Boolean) {
         button.text = if (active) "✓  $label" else label
         button.setTextColor(if (active) tabActiveInk else muted)
         button.typeface = if (active) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
         val r = (if (eInk) 3f else 18f) * density
-        val radii = if (isLeft) {
+        val roundLeft = isStart xor rtlUi
+        val radii = if (roundLeft) {
             floatArrayOf(r, r, 0f, 0f, 0f, 0f, r, r)
         } else {
             floatArrayOf(0f, 0f, r, r, r, r, 0f, 0f)
