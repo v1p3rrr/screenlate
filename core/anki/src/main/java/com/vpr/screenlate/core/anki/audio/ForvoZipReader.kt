@@ -1,6 +1,7 @@
 package com.vpr.screenlate.core.anki.audio
 
 import com.vpr.screenlate.core.common.Language
+import java.io.EOFException
 import java.io.File
 import java.io.InputStream
 import java.io.RandomAccessFile
@@ -10,6 +11,7 @@ import java.util.zip.CRC32
 import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 import java.util.zip.InflaterInputStream
+import java.util.zip.ZipException
 
 /** Reads ZIP metadata and audio by offset with a single reused [Inflater], supporting both Forvo and Japanese Local Audio layouts. */
 internal fun readAudioZip(
@@ -114,8 +116,14 @@ internal fun readAudioZip(
                     else -> invalidArchive()
                 }
                 val verifying = VerifyingEntryInputStream(rawStream, payload.size, entry.unsignedInt(16))
-                onIndex(indexPath, verifying)
-                verifying.drainAndVerify()
+                try {
+                    onIndex(indexPath, verifying)
+                    verifying.drainAndVerify(checkActive)
+                } catch (e: ZipException) {
+                    throw InvalidOfflineAudioException(e)
+                } catch (e: EOFException) {
+                    throw InvalidOfflineAudioException(e)
+                }
                 if (method == 8 && (!inflater.finished() || inflater.remaining != 0 || slice.remaining != 0L)) {
                     invalidArchive()
                 }
@@ -337,10 +345,10 @@ private class VerifyingEntryInputStream(
         return count
     }
 
-    fun drainAndVerify() {
+    fun drainAndVerify(checkActive: () -> Unit) {
         val scratch = ByteArray(8192)
         while (read(scratch) >= 0) {
-            // Drain any remaining whitespace or trailer bytes.
+            checkActive()
         }
         if (readBytes != expectedSize || crc.value != expectedCrc) invalidArchive()
     }

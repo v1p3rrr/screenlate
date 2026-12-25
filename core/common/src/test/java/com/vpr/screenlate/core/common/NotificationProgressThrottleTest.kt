@@ -26,6 +26,9 @@ class NotificationProgressThrottleTest {
         // Reaching 100% passes immediately without waiting for interval; repeated 100% does not.
         assertThat(throttle.shouldNotify(stage = 1, percent = 100)).isTrue()
         assertThat(throttle.shouldNotify(stage = 1, percent = 100)).isFalse()
+        // Switching from determinate back to indeterminate within the same stage passes once.
+        assertThat(throttle.shouldNotify(stage = 1, percent = -1)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, percent = -1)).isFalse()
 
         // Transitioning to validating stage passes immediately.
         assertThat(throttle.shouldNotify(stage = 2, percent = -1)).isTrue()

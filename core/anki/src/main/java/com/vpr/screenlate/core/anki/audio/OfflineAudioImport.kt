@@ -320,6 +320,11 @@ private class ClipWritePipeline(private val target: File) {
                         is Op.Run -> {
                             try {
                                 op.block(writer)
+                            } catch (t: Throwable) {
+                                if (t !is InterruptedException) {
+                                    error.compareAndSet(null, t)
+                                }
+                                throw t
                             } finally {
                                 op.done.countDown()
                             }
@@ -397,7 +402,6 @@ private class ClipWritePipeline(private val target: File) {
 
     fun finishAndJoin(withJapaneseIndexes: Boolean, checkActive: () -> Unit) {
         if (joined) return
-        joined = true
         lock.withLock {
             if (!closed) {
                 queue.addLast(Op.Finish(withJapaneseIndexes))
@@ -408,6 +412,7 @@ private class ClipWritePipeline(private val target: File) {
             checkActive()
             worker.join(100)
         }
+        joined = true
         rethrowIfFailed()
     }
 

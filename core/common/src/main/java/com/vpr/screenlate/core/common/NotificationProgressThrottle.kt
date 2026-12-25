@@ -25,7 +25,12 @@ class NotificationProgressThrottle(
             lastAtMs = now
             return true
         }
-        if (normalized < 0) return false
+        if (normalized < 0) {
+            if (lastPercent < 0) return false
+            lastPercent = -1
+            lastAtMs = now
+            return true
+        }
         if (normalized == lastPercent) return false
         if (lastAtMs != Long.MIN_VALUE && now - lastAtMs < minIntervalMs && normalized < 100) {
             return false
