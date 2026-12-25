@@ -74,6 +74,9 @@ class SentenceEditorState(
             ) {
                 return false
             }
+            if (phase == Phase.BOUNDARIES && initialPhase == Phase.BOUNDARIES && session.currentSpan == openedSpan) {
+                return false
+            }
             if (phase == Phase.MANUAL && session.currentSpan == openedSpan && manualText == openedText) {
                 return false
             }

@@ -247,6 +247,8 @@ class SentenceEditorStateTest {
         assertThat(state.isDirty).isTrue()
         state.updateManualText(huge)
         assertThat(state.isDirty).isFalse()
+        state.backToBoundaries()
+        assertThat(state.isDirty).isFalse()
     }
 
     @Test

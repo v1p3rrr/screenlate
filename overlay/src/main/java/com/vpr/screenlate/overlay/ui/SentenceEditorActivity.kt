@@ -811,12 +811,20 @@ internal class SentenceEditorView(
     }
 
     private var pendingPreDrawScroll: ViewTreeObserver.OnPreDrawListener? = null
+    private var pendingLayoutScroll: View.OnLayoutChangeListener? = null
 
     private fun clearPendingPreDrawScroll() {
-        val listener = pendingPreDrawScroll ?: return
-        pendingPreDrawScroll = null
-        if (previewText.viewTreeObserver.isAlive) {
-            previewText.viewTreeObserver.removeOnPreDrawListener(listener)
+        val preDraw = pendingPreDrawScroll
+        if (preDraw != null) {
+            pendingPreDrawScroll = null
+            if (previewText.viewTreeObserver.isAlive) {
+                previewText.viewTreeObserver.removeOnPreDrawListener(preDraw)
+            }
+        }
+        val layoutListener = pendingLayoutScroll
+        if (layoutListener != null) {
+            pendingLayoutScroll = null
+            previewScroll.removeOnLayoutChangeListener(layoutListener)
         }
     }
 
@@ -871,7 +879,28 @@ internal class SentenceEditorView(
                     previewText.viewTreeObserver.removeOnPreDrawListener(this)
                 }
                 if (pendingPreDrawScroll === this) pendingPreDrawScroll = null
-                applyScroll()
+                if (!applyScroll() && boundariesContainer.visibility == View.VISIBLE) {
+                    val layoutRetry = object : View.OnLayoutChangeListener {
+                        override fun onLayoutChange(
+                            v: View,
+                            left: Int,
+                            top: Int,
+                            right: Int,
+                            bottom: Int,
+                            oldLeft: Int,
+                            oldTop: Int,
+                            oldRight: Int,
+                            oldBottom: Int,
+                        ) {
+                            if (bottom - top <= 0) return
+                            previewScroll.removeOnLayoutChangeListener(this)
+                            if (pendingLayoutScroll === this) pendingLayoutScroll = null
+                            applyScroll()
+                        }
+                    }
+                    pendingLayoutScroll = layoutRetry
+                    previewScroll.addOnLayoutChangeListener(layoutRetry)
+                }
                 return true
             }
         }
@@ -1249,6 +1278,18 @@ internal class SentenceEditorView(
             addView(pinnedBottom, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
+        fun measurePinnedBottomHeight(widthMeasureSpec: Int, maxHeightPx: Int): Int {
+            if (pinnedBottom.visibility == View.GONE) return 0
+            val w = MeasureSpec.getSize(widthMeasureSpec)
+            val innerW = (w - paddingLeft - paddingRight).coerceAtLeast(0)
+            val innerMaxH = (maxHeightPx - paddingTop - paddingBottom).coerceAtLeast(0)
+            pinnedBottom.measure(
+                MeasureSpec.makeMeasureSpec(innerW, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(innerMaxH, MeasureSpec.AT_MOST),
+            )
+            return pinnedBottom.measuredHeight
+        }
+
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
             val w = MeasureSpec.getSize(widthMeasureSpec)
             val innerW = (w - paddingLeft - paddingRight).coerceAtLeast(0)
@@ -1267,11 +1308,13 @@ internal class SentenceEditorView(
                 pinnedBottom.measuredHeight
             }
             val topBudget = (innerMaxH - bottomH).coerceAtLeast(0)
+            scrollableTop.measure(childW, MeasureSpec.makeMeasureSpec(topBudget, MeasureSpec.AT_MOST))
             if (scrollableTop is EditText) {
                 val desiredMin = (84 * resources.displayMetrics.density).roundToInt()
-                scrollableTop.minHeight = if (topBudget >= desiredMin) desiredMin else 0
+                if (topBudget >= desiredMin && scrollableTop.measuredHeight < desiredMin) {
+                    scrollableTop.measure(childW, MeasureSpec.makeMeasureSpec(desiredMin, MeasureSpec.EXACTLY))
+                }
             }
-            scrollableTop.measure(childW, MeasureSpec.makeMeasureSpec(topBudget, MeasureSpec.AT_MOST))
             val totalH = paddingTop + paddingBottom + scrollableTop.measuredHeight + bottomH
             setMeasuredDimension(w, min(maxH, totalH))
         }
@@ -1280,13 +1323,13 @@ internal class SentenceEditorView(
     /**
      * Wraps tightly to content when short, caps width to 440dp, and bounds [bodyView] between pinned header/tabs and
      * footer when tall or when the soft keyboard shrinks available height. In tight vertical viewports (e.g. landscape
-     * with soft keyboard open), preserves [footerView] and a usable [bodyView] height by collapsing non-essential
-     * chrome first so the text field and Cancel/Done actions never clip.
+     * with soft keyboard open), preserves [footerView] and a usable scrollable [bodyView] area by collapsing
+     * non-essential chrome first so the preview/input and Cancel/Done actions never clip.
      */
     private inner class DialogCardLayout(
         context: Context,
-        private val headerView: View,
-        private val tabsView: View,
+        private val headerView: ViewGroup,
+        private val tabsView: ViewGroup,
         private val bodyView: View,
         private val footerView: View,
     ) : LinearLayout(context) {
@@ -1294,6 +1337,17 @@ internal class SentenceEditorView(
             orientation = VERTICAL
             clipChildren = true
             clipToPadding = true
+        }
+
+        private fun setChromeCollapsed(v: ViewGroup, collapsed: Boolean) {
+            val focusMode = if (collapsed) FOCUS_BLOCK_DESCENDANTS else FOCUS_BEFORE_DESCENDANTS
+            if (v.descendantFocusability != focusMode) v.descendantFocusability = focusMode
+            val a11yMode = if (collapsed) {
+                IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+            } else {
+                IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            }
+            if (v.importantForAccessibility != a11yMode) v.importantForAccessibility = a11yMode
         }
 
         override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -1306,7 +1360,6 @@ internal class SentenceEditorView(
             val heightMode = MeasureSpec.getMode(heightMeasureSpec)
             val maxH = if (heightMode == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(heightMeasureSpec)
             val innerMaxH = (maxH - paddingTop - paddingBottom).coerceAtLeast(0)
-            val minBodyPx = (64 * density).roundToInt()
             val zeroHeightSpec = MeasureSpec.makeMeasureSpec(0, MeasureSpec.EXACTLY)
 
             var remaining = innerMaxH
@@ -1320,13 +1373,26 @@ internal class SentenceEditorView(
             // Always reserve the pinned footer first so Cancel/Done are never clipped.
             val footerH = measureEssential(footerView)
 
-            fun measureOptionalChrome(v: View): Int {
-                if (v.visibility == View.GONE) return 0
+            val activeSection = (bodyView as? ViewGroup)?.let { group ->
+                (0 until group.childCount)
+                    .map { group.getChildAt(it) }
+                    .firstOrNull { it.visibility == View.VISIBLE && it is BoundedSectionLayout } as? BoundedSectionLayout
+            }
+            val pinnedBottomH = activeSection?.measurePinnedBottomHeight(childWidthSpec, remaining) ?: 0
+            val minBodyPx = pinnedBottomH + (68 * density).roundToInt()
+
+            fun measureOptionalChrome(v: ViewGroup): Int {
+                if (v.visibility == View.GONE) {
+                    setChromeCollapsed(v, false)
+                    return 0
+                }
                 v.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
                 if (bodyView.visibility != View.GONE && remaining - v.measuredHeight < minBodyPx) {
+                    setChromeCollapsed(v, true)
                     v.measure(childWidthSpec, zeroHeightSpec)
                     return 0
                 }
+                setChromeCollapsed(v, false)
                 remaining = (remaining - v.measuredHeight).coerceAtLeast(0)
                 return v.measuredHeight
             }

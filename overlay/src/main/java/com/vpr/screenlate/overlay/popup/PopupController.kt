@@ -188,6 +188,7 @@ class PopupController(
             catcherAttached = false
             visible = false
             isSentenceEditorActive = false
+            deferredConcealed = false
             if (isAudioEditorActive) {
                 normalBounds = null
                 resetAudioEditorPresentation()

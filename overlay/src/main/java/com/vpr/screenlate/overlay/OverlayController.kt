@@ -981,6 +981,9 @@ class OverlayController(
             runCatching { diagnosticsHud.hide() }
             runCatching { bubbleMenu.dismiss() }
             runCatching { textSelection.dismiss() }
+            sentenceEditorReturnJob?.cancel()
+            sentenceEditorReturnJob = null
+            sentenceEditorReturning = false
             pendingSentenceReturnReveal = null
             runCatching { dismissSentenceEditorForced(restoreBubble = false, startReturnWindow = false) }
             pushedViewDepth = 0
@@ -2152,7 +2155,9 @@ class OverlayController(
                 pendingSentenceReturnReveal = null
                 reveal?.invoke()
             }
-            if (open.viewport != source.viewport) {
+            if (externalImageUiActive || popupNotes.retainsContext) {
+                scanSource = open.copy(generation = source.generation)
+            } else if (open.viewport != source.viewport) {
                 onPhotoMoved(source)
             } else {
                 scanSource = source
@@ -3384,10 +3389,10 @@ class OverlayController(
                 onDismiss = { backgrounded ->
                     popup.isSentenceEditorActive = false
                     val reveal = {
-                        if (attached && !externalImageUiActive && !sentenceEditor.isShowing) {
+                        if (!externalImageUiActive && !sentenceEditor.isShowing) {
                             popup.setConcealedForDeferred(false)
                         }
-                        if (attached && !deferredCaptureActive && !popup.isAudioEditorActive &&
+                        if (attached && !externalImageUiActive && !popup.isAudioEditorActive &&
                             !textSelection.isShowing && !sentenceEditor.isShowing
                         ) {
                             setBubbleVisible(true)
