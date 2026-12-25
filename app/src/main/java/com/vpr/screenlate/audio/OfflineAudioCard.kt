@@ -81,7 +81,7 @@ internal fun OfflineAudioCard(
             Text(stringResource(resolvedError.messageRes), color = MaterialTheme.colorScheme.error)
             TextButton(onClick = {
                 acknowledgedErrorId = resolvedError.id
-                viewModel.offlineAudio.dismissFailed(resolvedError.workId)
+                viewModel.offlineAudio.dismissFailed(resolvedError.workId ?: currentForLanguage?.id)
             }) {
                 Text(stringResource(R.string.action_dismiss))
             }
@@ -217,10 +217,7 @@ internal fun OfflineAudioCard(
 
     if (!busy && resolvedError != null && acknowledgedErrorId != resolvedError.id) {
         AlertDialog(
-            onDismissRequest = {
-                acknowledgedErrorId = resolvedError.id
-                viewModel.offlineAudio.dismissFailed(resolvedError.workId)
-            },
+            onDismissRequest = { acknowledgedErrorId = resolvedError.id },
             title = { Text(stringResource(R.string.audio_pack_error_title)) },
             text = {
                 Text(
@@ -229,10 +226,7 @@ internal fun OfflineAudioCard(
                 )
             },
             confirmButton = {
-                TextButton(onClick = {
-                    acknowledgedErrorId = resolvedError.id
-                    viewModel.offlineAudio.dismissFailed(resolvedError.workId)
-                }) {
+                TextButton(onClick = { acknowledgedErrorId = resolvedError.id }) {
                     Text(stringResource(R.string.action_close))
                 }
             },

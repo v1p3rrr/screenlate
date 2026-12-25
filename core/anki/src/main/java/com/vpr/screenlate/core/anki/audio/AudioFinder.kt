@@ -346,7 +346,11 @@ class AudioFinder internal constructor(
     ): CandidateLookup = withContext(Dispatchers.IO) {
         offlineCollections?.refresh()
         val profile = settings.current(language)
-        val requested = if (profile.offlineCollectionsOnly) profile.wordSources() else sources ?: profile.sources
+        val requested = if (profile.offlineCollectionsOnly) {
+            profile.wordSources()
+        } else {
+            (sources ?: profile.wordSources()).filter { it.type != AudioSourceType.OFFLINE_COLLECTION || it.enabled }
+        }
         if (isOffline()) {
             val cached = if (profile.offlineCollectionsOnly) null else cachedClip(term, reading, language)
             val asked = requested.withIndex()

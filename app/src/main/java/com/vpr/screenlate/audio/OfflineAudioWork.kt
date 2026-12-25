@@ -120,7 +120,6 @@ class OfflineAudioWork @Inject constructor(
     suspend fun enqueue(uri: Uri, language: Language, replaces: String?) = withContext(Dispatchers.IO) {
         observeGrants()
         lock.withLock {
-            _queueError.value = null
             val request = OneTimeWorkRequestBuilder<OfflineAudioWorker>()
                 .addTag(OfflineAudioWorker.languageTag(language))
                 .setInputData(
@@ -134,8 +133,12 @@ class OfflineAudioWork @Inject constructor(
             val uriValue = uri.toString()
             var newlyAcquired = false
             try {
-                if (language !in profiles.current().turnedOn) return@withLock
+                if (language !in profiles.current().turnedOn) {
+                    _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.FILE, language)
+                    return@withLock
+                }
                 if (!readyToQueue()) return@withLock
+                _queueError.value = null
                 val alreadyHeld = resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
                 val managed = uriValue in grants.all.values
                 if (!alreadyHeld) {
@@ -158,10 +161,13 @@ class OfflineAudioWork @Inject constructor(
     suspend fun download(pack: CatalogAudioPack, replaces: String?) = withContext(Dispatchers.IO) {
         observeGrants()
         lock.withLock {
-            _queueError.value = null
             try {
-                if (pack.language !in profiles.current().turnedOn) return@withLock
+                if (pack.language !in profiles.current().turnedOn) {
+                    _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.DOWNLOAD, pack.language)
+                    return@withLock
+                }
                 if (!readyToQueue()) return@withLock
+                _queueError.value = null
                 val request = OneTimeWorkRequestBuilder<OfflineAudioWorker>()
                     .addTag(OfflineAudioWorker.DOWNLOAD_TAG)
                     .addTag(OfflineAudioWorker.languageTag(pack.language))
@@ -276,12 +282,19 @@ class OfflineAudioWork @Inject constructor(
         collections.remove(id)
     }
 
-    suspend fun move(id: String, delta: Int) {
-        collections.move(id, delta)
-    }
-
     fun reportError(kind: OfflineAudioQueueError.Kind, language: Language) {
         _queueError.value = OfflineAudioQueueError(kind, language)
+        scope.launch {
+            val tag = OfflineAudioWorker.languageTag(language)
+            val staleFailed = runCatching { manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).get() }
+                .getOrNull().orEmpty()
+                .firstOrNull { it.state == WorkInfo.State.FAILED && tag in it.tags }
+            if (staleFailed != null) {
+                val value = staleFailed.id.toString()
+                grants.edit().putString(DISMISSED_FAILURE, value).apply()
+                dismissedFailure.value = value
+            }
+        }
     }
 
     suspend fun checkSupportedHeader(uri: Uri): OfflineAudioHeaderCheck = withContext(Dispatchers.IO) {

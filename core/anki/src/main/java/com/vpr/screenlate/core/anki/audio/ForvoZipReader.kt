@@ -1,7 +1,6 @@
 package com.vpr.screenlate.core.anki.audio
 
 import com.vpr.screenlate.core.common.Language
-import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.InputStream
 import java.io.RandomAccessFile
@@ -10,6 +9,7 @@ import java.nio.ByteOrder
 import java.util.zip.CRC32
 import java.util.zip.DataFormatException
 import java.util.zip.Inflater
+import java.util.zip.InflaterInputStream
 
 /** Reads ZIP metadata and audio by offset with a single reused [Inflater], supporting both Forvo and Japanese Local Audio layouts. */
 internal fun readAudioZip(
@@ -81,8 +81,12 @@ internal fun readAudioZip(
             val forvoPath = if (!sawJapaneseLayout) forvoArchivePath(norm) else null
             if (!isJpIndex && jpMedia == null && forvoPath == null) return@repeat
 
-            val maxSize = if (isJpIndex) MAX_INDEX_BYTES else MAX_CLIP_BYTES
-            if (payload.size !in 1..maxSize || payload.compressed !in 1..maxSize + 65_536) invalidArchive()
+            if (!isJpIndex) {
+                if (payload.size !in 1..MAX_CLIP_BYTES) return@repeat
+                if (payload.compressed !in 1..MAX_CLIP_BYTES + 65_536) invalidArchive()
+            } else {
+                if (payload.size !in 1..MAX_INDEX_BYTES || payload.compressed !in 1..MAX_INDEX_BYTES + 65_536) invalidArchive()
+            }
             expanded += payload.size
             if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
 
@@ -96,22 +100,37 @@ internal fun readAudioZip(
             if (dataOffset > directory.offset - payload.compressed) invalidArchive()
             if (!ByteArray(nameLength).also(file::readFully).contentEquals(name)) invalidArchive()
             file.seek(dataOffset)
-            val compressed = ByteArray(payload.compressed.toInt()).also(file::readFully)
-            val data = when (method) {
-                0 -> compressed
-                8 -> inflate(inflater, compressed, payload.size.toInt())
-                else -> invalidArchive()
-            }
-            if (data.size.toLong() != payload.size || CRC32().apply { update(data) }.value != entry.unsignedInt(16)) invalidArchive()
 
-            when {
-                isJpIndex -> {
-                    val indexPath = requireNotNull(jpPath)
-                    if (!seenIndexes.add(indexPath)) invalidArchive()
-                    onIndex(indexPath, ByteArrayInputStream(data))
+            if (isJpIndex) {
+                val indexPath = requireNotNull(jpPath)
+                if (!seenIndexes.add(indexPath)) invalidArchive()
+                val slice = BoundedFileInputStream(file, payload.compressed)
+                val rawStream: InputStream = when (method) {
+                    0 -> slice
+                    8 -> {
+                        inflater.reset()
+                        InflaterInputStream(slice, inflater, 64 * 1024)
+                    }
+                    else -> invalidArchive()
                 }
-                jpMedia != null -> onClip(jpMedia.first, jpMedia.second, data)
-                forvoPath != null -> onClip("forvo", forvoPath, data)
+                val verifying = VerifyingEntryInputStream(rawStream, payload.size, entry.unsignedInt(16))
+                onIndex(indexPath, verifying)
+                verifying.drainAndVerify()
+                if (method == 8 && (!inflater.finished() || inflater.remaining != 0 || slice.remaining != 0L)) {
+                    invalidArchive()
+                }
+            } else {
+                val compressed = ByteArray(payload.compressed.toInt()).also(file::readFully)
+                val data = when (method) {
+                    0 -> compressed
+                    8 -> inflate(inflater, compressed, payload.size.toInt())
+                    else -> invalidArchive()
+                }
+                if (data.size.toLong() != payload.size || CRC32().apply { update(data) }.value != entry.unsignedInt(16)) invalidArchive()
+                when {
+                    jpMedia != null -> onClip(jpMedia.first, jpMedia.second, data)
+                    forvoPath != null -> onClip("forvo", forvoPath, data)
+                }
             }
         }
     } finally {
@@ -264,6 +283,68 @@ internal fun forvoArchivePath(name: String): String? {
 private fun ByteBuffer.unsignedInt(offset: Int): Long = getInt(offset).toLong() and 0xffffffffL
 
 private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
+
+/** Reads at most [remaining] bytes from the current position of [file] without closing [file]. */
+private class BoundedFileInputStream(
+    private val file: RandomAccessFile,
+    length: Long,
+) : InputStream() {
+    var remaining: Long = length
+        private set
+
+    override fun read(): Int {
+        if (remaining <= 0L) return -1
+        val b = file.read()
+        if (b >= 0) remaining--
+        return b
+    }
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        if (remaining <= 0L) return -1
+        val toRead = minOf(len.toLong(), remaining).toInt()
+        val count = file.read(b, off, toRead)
+        if (count > 0) remaining -= count
+        return count
+    }
+}
+
+/** Verifies exact uncompressed size and CRC-32 while streaming a ZIP entry without buffering it on heap. */
+private class VerifyingEntryInputStream(
+    private val delegate: InputStream,
+    private val expectedSize: Long,
+    private val expectedCrc: Long,
+) : InputStream() {
+    private val crc = CRC32()
+    private var readBytes = 0L
+
+    override fun read(): Int {
+        val b = delegate.read()
+        if (b >= 0) {
+            readBytes++
+            if (readBytes > expectedSize) invalidArchive()
+            crc.update(b)
+        }
+        return b
+    }
+
+    override fun read(b: ByteArray, off: Int, len: Int): Int {
+        val count = delegate.read(b, off, len)
+        if (count > 0) {
+            readBytes += count
+            if (readBytes > expectedSize) invalidArchive()
+            crc.update(b, off, count)
+        }
+        return count
+    }
+
+    fun drainAndVerify() {
+        val scratch = ByteArray(8192)
+        while (read(scratch) >= 0) {
+            // Drain any remaining whitespace or trailer bytes.
+        }
+        if (readBytes != expectedSize || crc.value != expectedCrc) invalidArchive()
+    }
+}
 
 private val JAPANESE_ROOTS = setOf("forvo_files", "jpod_files", "shinmeikai8_files", "nhk16_files", "jmdict_forms.json")
 private val FORVO_EXTENSIONS = setOf("opus", "ogg", "oga", "mp3", "wav", "flac", "m4a")

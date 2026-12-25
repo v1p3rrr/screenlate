@@ -16,11 +16,12 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.text.Normalizer
 import java.util.Locale
-import java.util.concurrent.ArrayBlockingQueue
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
+import java.util.concurrent.locks.ReentrantLock
 import java.util.zip.GZIPInputStream
+import kotlin.concurrent.withLock
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -55,7 +56,8 @@ object OfflineAudioImport {
     internal fun detectContainer(header: ByteArray, read: Int): Container? = when {
         read >= 6 && header.copyOf(6).contentEquals(XZ_MAGIC) -> Container.TAR_XZ
         read >= 2 && header[0] == 0x1f.toByte() && header[1] == 0x8b.toByte() -> Container.TAR_GZ
-        read >= 3 && header[0] == 'B'.code.toByte() && header[1] == 'Z'.code.toByte() && header[2] == 'h'.code.toByte() -> Container.TAR_BZ2
+        read >= 4 && header[0] == 'B'.code.toByte() && header[1] == 'Z'.code.toByte() &&
+            header[2] == 'h'.code.toByte() && header[3] in '1'.code.toByte()..'9'.code.toByte() -> Container.TAR_BZ2
         read >= 4 && header.copyOf(4).contentEquals(ZIP_MAGIC) -> Container.ZIP
         read >= 16 && header.copyOf(16).decodeToString() == "SQLite format 3\u0000" -> Container.SQLITE
         read >= 263 && isUstarMagic(header) -> Container.TAR
@@ -157,62 +159,59 @@ object OfflineAudioImport {
                 override fun onRead(total: Long) = checkActive()
             }
             AudioTarInput(expanded).use { tar ->
-                LocalAudioArchive(target).use { writer ->
-                    val pipeline = ClipWritePipeline(writer)
-                    try {
-                        val indexes = mutableSetOf<String>()
-                        var sawJapaneseLayout = false
-                        var sawRootIndexJson = false
-                        var sawYomitanBank = false
-                        var count = 0
-                        while (true) {
-                            val entry = tar.nextEntry ?: break
-                            if (++count > MAX_ENTRIES || !entry.isCheckSumOK || entry.isSparse) invalidArchive()
-                            if (entry.isDirectory) continue
-                            if (!entry.isFile || entry.isLink || entry.isSymbolicLink) continue
-                            val norm = entry.name.replace('\\', '/').removePrefix("./")
-                            if (isNonAudioMarker(norm)) invalidArchive()
-                            if (norm == "index.json") sawRootIndexJson = true
-                            if (isYomitanBankFile(norm)) sawYomitanBank = true
-                            if (sawRootIndexJson && sawYomitanBank) invalidArchive()
+                val pipeline = ClipWritePipeline(target)
+                try {
+                    val indexes = mutableSetOf<String>()
+                    var sawJapaneseLayout = false
+                    var sawRootIndexJson = false
+                    var sawYomitanBank = false
+                    var count = 0
+                    while (true) {
+                        val entry = tar.nextEntry ?: break
+                        if (++count > MAX_ENTRIES || !entry.isCheckSumOK || entry.isSparse) invalidArchive()
+                        if (entry.isDirectory) continue
+                        if (!entry.isFile || entry.isLink || entry.isSymbolicLink) continue
+                        val norm = entry.name.replace('\\', '/').removePrefix("./")
+                        if (isNonAudioMarker(norm)) invalidArchive()
+                        if (norm == "index.json") sawRootIndexJson = true
+                        if (isYomitanBankFile(norm)) sawYomitanBank = true
+                        if (sawRootIndexJson && sawYomitanBank) invalidArchive()
 
-                            val jpPath = japaneseArchivePath(norm)
-                            val isJpIndex = jpPath != null && jpPath in LocalAudioArchive.indexPaths
-                            val jpMedia = if (jpPath != null && !isJpIndex) LocalAudioArchive.media(jpPath) else null
-                            if (isJpIndex || jpMedia != null) {
-                                if (language != Language.JAPANESE) throw OfflineAudioLanguageException()
-                                sawJapaneseLayout = true
-                            }
-                            if (isJpIndex) {
-                                val indexPath = requireNotNull(jpPath)
-                                if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(indexPath)) invalidArchive()
-                                val recordLimit = indexPath != "jpod_files/index.json" && indexPath != "shinmeikai8_files/index.json"
-                                pipeline.pauseWhile {
-                                    writer.index(indexPath, AudioIndexInput(tar, recordLimit = recordLimit), checkActive)
-                                }
-                            } else if (jpMedia != null && entry.size in 1..MAX_CLIP_BYTES) {
-                                val data = readExact(tar, entry.size.toInt(), checkActive)
-                                pipeline.enqueueClip(jpMedia.first, jpMedia.second, data, Language.JAPANESE)
-                            } else if (!sawJapaneseLayout && entry.size in 1..MAX_CLIP_BYTES) {
-                                val forvoPath = forvoArchivePath(norm) ?: continue
-                                val data = readExact(tar, entry.size.toInt(), checkActive)
-                                pipeline.enqueueClip("forvo", forvoPath, data, language)
-                            }
+                        val jpPath = japaneseArchivePath(norm)
+                        val isJpIndex = jpPath != null && jpPath in LocalAudioArchive.indexPaths
+                        val jpMedia = if (jpPath != null && !isJpIndex) LocalAudioArchive.media(jpPath) else null
+                        if (isJpIndex || jpMedia != null) {
+                            if (language != Language.JAPANESE) throw OfflineAudioLanguageException()
+                            sawJapaneseLayout = true
                         }
-                        // Consume the remainder so decompressor validates its footer and trailing non-padding bytes.
-                        val padding = ByteArray(8192)
-                        while (true) {
-                            val countRead = expanded.read(padding)
-                            if (countRead < 0) break
-                            if ((0 until countRead).any { padding[it] != 0.toByte() }) invalidArchive()
+                        if (isJpIndex) {
+                            val indexPath = requireNotNull(jpPath)
+                            if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(indexPath)) invalidArchive()
+                            val recordLimit = indexPath != "jpod_files/index.json" && indexPath != "shinmeikai8_files/index.json"
+                            pipeline.runOnWriter(checkActive) { writer ->
+                                writer.index(indexPath, AudioIndexInput(tar, recordLimit = recordLimit), checkActive)
+                            }
+                        } else if (jpMedia != null && entry.size in 1..MAX_CLIP_BYTES) {
+                            val data = readExact(tar, entry.size.toInt(), checkActive)
+                            pipeline.enqueueClip(jpMedia.first, jpMedia.second, data, Language.JAPANESE, checkActive)
+                        } else if (!sawJapaneseLayout && entry.size in 1..MAX_CLIP_BYTES) {
+                            val forvoPath = forvoArchivePath(norm) ?: continue
+                            val data = readExact(tar, entry.size.toInt(), checkActive)
+                            pipeline.enqueueClip("forvo", forvoPath, data, language, checkActive)
                         }
-                        pipeline.finishAndJoin()
-                        checkActive()
-                        writer.finish(withJapaneseIndexes = sawJapaneseLayout)
-                    } catch (t: Throwable) {
-                        pipeline.abortAndJoin()
-                        throw t
                     }
+                    // Consume the remainder so decompressor validates its footer and trailing non-padding bytes.
+                    val padding = ByteArray(8192)
+                    while (true) {
+                        val countRead = expanded.read(padding)
+                        if (countRead < 0) break
+                        if ((0 until countRead).any { padding[it] != 0.toByte() }) invalidArchive()
+                    }
+                    checkActive()
+                    pipeline.finishAndJoin(withJapaneseIndexes = sawJapaneseLayout, checkActive = checkActive)
+                } catch (t: Throwable) {
+                    pipeline.abortAndJoin()
+                    throw t
                 }
             }
         } catch (e: IllegalArgumentException) {
@@ -290,85 +289,139 @@ private fun readExact(input: InputStream, size: Int, checkActive: () -> Unit): B
 
 /**
  * Bounded 2-thread pipeline overlapping archive decompression with SQLite BLOB inserts.
- * Ensures strict single-threaded SQLite access via a pause barrier whenever the producer parses index JSONs.
+ * The dedicated writer thread exclusively owns [LocalAudioArchive] (open, transaction, clip inserts, index parsing,
+ * finish, and close) so Android's thread-local `SQLiteSession` never crosses threads.
  */
-private class ClipWritePipeline(private val writer: LocalAudioArchive) {
+private class ClipWritePipeline(private val target: File) {
     private sealed interface Op {
         class Clip(val source: String, val path: String, val data: ByteArray, val language: Language) : Op
-        class Barrier(val drained: CountDownLatch, val resume: CountDownLatch) : Op
-        data object Done : Op
+        class Run(val block: (LocalAudioArchive) -> Unit, val done: CountDownLatch) : Op
+        class Finish(val withJapaneseIndexes: Boolean) : Op
+        data object Abort : Op
     }
 
-    private val queue = ArrayBlockingQueue<Op>(QUEUE_CAPACITY)
+    private val lock = ReentrantLock()
+    private val notEmpty = lock.newCondition()
+    private val notFull = lock.newCondition()
+    private val queue = ArrayDeque<Op>(MAX_ITEMS)
+    private var queuedBytes = 0L
+    private var closed = false
     private val error = AtomicReference<Throwable?>(null)
     @Volatile
-    private var finished = false
+    private var joined = false
 
     private val worker = Thread({
         try {
-            while (true) {
-                when (val op = queue.take()) {
-                    is Op.Clip -> writer.clip(op.source, op.path, op.data, op.language)
-                    is Op.Barrier -> {
-                        op.drained.countDown()
-                        op.resume.await()
+            LocalAudioArchive(target).use { writer ->
+                while (true) {
+                    val op = takeOp() ?: break
+                    when (op) {
+                        is Op.Clip -> writer.clip(op.source, op.path, op.data, op.language)
+                        is Op.Run -> {
+                            try {
+                                op.block(writer)
+                            } finally {
+                                op.done.countDown()
+                            }
+                        }
+                        is Op.Finish -> {
+                            writer.finish(withJapaneseIndexes = op.withJapaneseIndexes)
+                            break
+                        }
+                        Op.Abort -> break
                     }
-                    Op.Done -> break
                 }
             }
         } catch (t: Throwable) {
             if (t !is InterruptedException) {
                 error.compareAndSet(null, t)
             }
-            // Drain waiting producers so offer/put cannot deadlock on consumer failure.
-            queue.clear()
+        } finally {
+            lock.withLock {
+                closed = true
+                queue.clear()
+                queuedBytes = 0L
+                notFull.signalAll()
+            }
         }
     }, "offline-audio-db").apply { start() }
 
-    fun enqueueClip(source: String, path: String, data: ByteArray, language: Language) {
-        rethrowIfFailed()
-        val op = Op.Clip(source, path, data, language)
-        while (!queue.offer(op, 100, TimeUnit.MILLISECONDS)) {
-            rethrowIfFailed()
-            if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+    private fun takeOp(): Op? = lock.withLock {
+        while (queue.isEmpty() && !closed) {
+            notEmpty.await()
         }
+        if (queue.isEmpty()) return null
+        val op = queue.removeFirst()
+        if (op is Op.Clip) queuedBytes -= op.data.size
+        notFull.signalAll()
+        op
     }
 
-    fun pauseWhile(block: () -> Unit) {
-        rethrowIfFailed()
-        val drained = CountDownLatch(1)
-        val resume = CountDownLatch(1)
-        val barrier = Op.Barrier(drained, resume)
-        while (!queue.offer(barrier, 100, TimeUnit.MILLISECONDS)) {
-            rethrowIfFailed()
-            if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
-        }
-        try {
-            while (!drained.await(100, TimeUnit.MILLISECONDS)) {
+    fun enqueueClip(source: String, path: String, data: ByteArray, language: Language, checkActive: () -> Unit) {
+        val op = Op.Clip(source, path, data, language)
+        lock.withLock {
+            while (!closed && (queue.size >= MAX_ITEMS || (queue.isNotEmpty() && queuedBytes + data.size > MAX_QUEUED_BYTES))) {
+                checkActive()
                 rethrowIfFailed()
-                if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+                notFull.await(100, TimeUnit.MILLISECONDS)
             }
             rethrowIfFailed()
-            block()
-        } finally {
-            resume.countDown()
+            if (closed) throw error.get() ?: IOException("Offline audio writer stopped")
+            queue.addLast(op)
+            queuedBytes += data.size
+            notEmpty.signal()
         }
     }
 
-    fun finishAndJoin() {
-        if (finished) return
-        finished = true
-        while (worker.isAlive && !queue.offer(Op.Done, 100, TimeUnit.MILLISECONDS)) {
-            if (error.get() != null) break
+    fun runOnWriter(checkActive: () -> Unit, block: (LocalAudioArchive) -> Unit) {
+        val done = CountDownLatch(1)
+        val op = Op.Run(block, done)
+        lock.withLock {
+            while (!closed && queue.size >= MAX_ITEMS) {
+                checkActive()
+                rethrowIfFailed()
+                notFull.await(100, TimeUnit.MILLISECONDS)
+            }
+            rethrowIfFailed()
+            if (closed) throw error.get() ?: IOException("Offline audio writer stopped")
+            queue.addLast(op)
+            notEmpty.signal()
         }
-        worker.join()
+        while (!done.await(100, TimeUnit.MILLISECONDS)) {
+            checkActive()
+            rethrowIfFailed()
+            if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+        }
+        rethrowIfFailed()
+    }
+
+    fun finishAndJoin(withJapaneseIndexes: Boolean, checkActive: () -> Unit) {
+        if (joined) return
+        joined = true
+        lock.withLock {
+            if (!closed) {
+                queue.addLast(Op.Finish(withJapaneseIndexes))
+                notEmpty.signal()
+            }
+        }
+        while (worker.isAlive) {
+            checkActive()
+            worker.join(100)
+        }
         rethrowIfFailed()
     }
 
     fun abortAndJoin() {
-        if (finished) return
-        finished = true
-        queue.clear()
+        if (joined) return
+        joined = true
+        lock.withLock {
+            closed = true
+            queue.clear()
+            queuedBytes = 0L
+            queue.addLast(Op.Abort)
+            notEmpty.signalAll()
+            notFull.signalAll()
+        }
         worker.interrupt()
         worker.join()
     }
@@ -378,7 +431,8 @@ private class ClipWritePipeline(private val writer: LocalAudioArchive) {
     }
 
     private companion object {
-        const val QUEUE_CAPACITY = 16
+        const val MAX_ITEMS = 16
+        const val MAX_QUEUED_BYTES = 4L * 1024 * 1024
     }
 }
 
@@ -475,7 +529,11 @@ private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
 
 /** SQLite writer for the Japanese collection's indexes and individual Forvo recordings. */
 internal class LocalAudioArchive(file: File) : AutoCloseable {
-    private val db = SQLiteDatabase.openOrCreateDatabase(file, null)
+    private val db = SQLiteDatabase.openDatabase(
+        file.path,
+        null,
+        SQLiteDatabase.CREATE_IF_NECESSARY or SQLiteDatabase.NO_LOCALIZED_COLLATORS,
+    )
     private val insertClip: SQLiteStatement
     private val insertEntry: SQLiteStatement
     private val insertMediaInfo: SQLiteStatement

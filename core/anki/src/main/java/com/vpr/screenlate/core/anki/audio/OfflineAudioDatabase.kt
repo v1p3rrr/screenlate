@@ -160,7 +160,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
                 SELECT a.id, substr(e.source, 1, 120), substr(coalesce(nullif(e.speaker, ''), e.display, ''), 1, 120)
                 FROM entries AS e CROSS JOIN android AS a ON a.file = e.file AND a.source = e.source
                 WHERE e.expression IN (${terms.joinToString { "?" }}) AND ($condition)
-                  AND substr(e.source, 1, 120) = ?
+                  AND trim(substr(e.source, 1, 120)) = ?
                   AND typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
                 GROUP BY a.id
                 ORDER BY min(e.id), a.id

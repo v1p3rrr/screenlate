@@ -88,6 +88,11 @@ class DictionaryImportWorker @AssistedInject constructor(
     private var cancelHidden = false
     @Volatile
     private var foregroundStarted = false
+    @Volatile
+    private var channelCreated = false
+    @Volatile
+    private var lastNotificationPercent = -1
+    private val cancelIntent by lazy { ImportCancelReceiver.intent(applicationContext, id) }
     private val notificationThrottle = NotificationProgressThrottle()
 
     /**
@@ -199,10 +204,14 @@ class DictionaryImportWorker @AssistedInject constructor(
 
     private suspend fun work(): Result {
         val name = inputData.getString(KEY_NAME).orEmpty()
-        runCatching {
+        try {
             setForeground(foregroundInfo(shownName()))
             foregroundStarted = true
-        }.onFailure { Log.w(TAG, "Task $id runs without a foreground service: ${it.javaClass.simpleName}") }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.w(TAG, "Task $id runs without a foreground service: ${e.javaClass.simpleName}")
+        }
         val started = System.currentTimeMillis()
         // Failures are results with an error: a failed work would fail every import queued after it unrun.
         val output = try {
@@ -445,9 +454,10 @@ class DictionaryImportWorker @AssistedInject constructor(
             Log.i(TAG, "Wrote ${archives.size} archives in ${System.currentTimeMillis() - started} ms")
             started = System.currentTimeMillis()
             val titles = importEach(archives, backup::titleOf) { index, archive ->
+                if (cancelHidden) updateNotification(cancellable = true)
                 val percent = index * 100 / archives.size
-                setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT, KEY_PERCENT to percent))
                 updateNotificationProgress(NOTIFY_STAGE_IMPORT_COLLECTION, percent)
+                setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT, KEY_PERCENT to percent))
                 importArchive(archive).title
             }
             Log.i(TAG, "Imported ${titles.size} dictionaries in ${System.currentTimeMillis() - started} ms")
@@ -594,8 +604,8 @@ class DictionaryImportWorker @AssistedInject constructor(
                 ) { copied, total ->
                     val percent = if (total > 0) (copied * 100 / total).toInt() else -1
                     if (throttle.pass(percent)) {
-                        setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD, KEY_PERCENT to percent))
                         updateNotificationProgress(NOTIFY_STAGE_DOWNLOAD, percent)
+                        setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD, KEY_PERCENT to percent))
                     }
                 }
                 break
@@ -729,7 +739,7 @@ class DictionaryImportWorker @AssistedInject constructor(
     private suspend fun updateNotification(cancellable: Boolean) {
         cancelHidden = !cancellable
         try {
-            setForeground(foregroundInfo(shownName(), cancellable))
+            setForeground(foregroundInfo(shownName(), cancellable, lastNotificationPercent))
             foregroundStarted = true
         } catch (e: CancellationException) {
             throw e
@@ -740,13 +750,14 @@ class DictionaryImportWorker @AssistedInject constructor(
 
     @SuppressLint("MissingPermission")
     private fun updateNotificationProgress(stage: Int, percent: Int) {
+        lastNotificationPercent = if (percent in 0..100) percent else -1
         if (!foregroundStarted) return
         if (!notificationThrottle.shouldNotify(stage, percent)) return
         val manager = NotificationManagerCompat.from(applicationContext)
         if (!manager.areNotificationsEnabled()) return
         val chain = tags.tagValue(DictionaryImports.CHAIN_TAG_PREFIX)?.toIntOrNull() ?: 0
         runCatching {
-            manager.notify(NOTIFICATION_ID + chain, buildNotification(shownName(), !cancelHidden, percent))
+            manager.notify(NOTIFICATION_ID + chain, buildNotification(shownName(), !cancelHidden, lastNotificationPercent))
         }
     }
 
@@ -775,7 +786,7 @@ class DictionaryImportWorker @AssistedInject constructor(
     }
 
     private fun buildNotification(name: String, cancellable: Boolean, percent: Int): android.app.Notification {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (!channelCreated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = applicationContext.getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(
                 NotificationChannel(
@@ -784,6 +795,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     NotificationManager.IMPORTANCE_LOW,
                 ),
             )
+            channelCreated = true
         }
         val builder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_dictionary_import)
@@ -793,7 +805,7 @@ class DictionaryImportWorker @AssistedInject constructor(
             .setOnlyAlertOnce(true)
             .setSilent(true)
             .apply {
-                if (cancellable) addAction(0, applicationContext.getString(R.string.dictionary_import_cancel), ImportCancelReceiver.intent(applicationContext, id))
+                if (cancellable) addAction(0, applicationContext.getString(R.string.dictionary_import_cancel), cancelIntent)
             }
         if (percent in 0..100) {
             builder.setProgress(100, percent, false).setSubText("$percent%")

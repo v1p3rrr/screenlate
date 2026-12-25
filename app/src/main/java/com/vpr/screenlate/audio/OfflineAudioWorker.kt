@@ -65,8 +65,11 @@ class OfflineAudioWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, parameters) {
     private val downloadClient = httpClient.newBuilder().readTimeout(20, TimeUnit.SECONDS).build()
     private val notificationThrottle = NotificationProgressThrottle()
+    private val cancelIntent by lazy { WorkManager.getInstance(context).createCancelPendingIntent(id) }
     @Volatile
     private var foregroundStarted = false
+    @Volatile
+    private var channelCreated = false
 
     init { work.observeGrants() }
 
@@ -258,8 +261,9 @@ class OfflineAudioWorker @AssistedInject constructor(
     @SuppressLint("MissingPermission")
     private fun updateNotificationProgress(copied: Long, total: Long, validating: Boolean) {
         if (!foregroundStarted) return
-        val determinate = total > 0L && !validating && copied < total
-        val percent = if (determinate) ((copied * 100L) / total).toInt().coerceIn(0, 100) else -1
+        val determinate = total > 0L && !validating
+        val clampedCopied = if (determinate) copied.coerceAtMost(total) else copied
+        val percent = if (determinate) ((clampedCopied * 100L) / total).toInt().coerceIn(0, 100) else -1
         val stage = when {
             validating -> STAGE_VALIDATING
             determinate -> STAGE_PROGRESS
@@ -269,7 +273,7 @@ class OfflineAudioWorker @AssistedInject constructor(
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         runCatching {
-            manager.notify(NOTIFICATION, buildNotification(copied, total, validating, percent))
+            manager.notify(NOTIFICATION, buildNotification(clampedCopied, total, validating, percent))
         }
     }
 
@@ -288,11 +292,12 @@ class OfflineAudioWorker @AssistedInject constructor(
     }
 
     private fun buildNotification(copied: Long, total: Long, validating: Boolean, percent: Int): Notification {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+        if (!channelCreated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL, context.getString(R.string.audio_pack_title), NotificationManager.IMPORTANCE_LOW),
             )
+            channelCreated = true
         }
         val titleRes = when {
             validating -> R.string.audio_pack_validating
@@ -308,7 +313,7 @@ class OfflineAudioWorker @AssistedInject constructor(
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 context.getString(R.string.action_cancel),
-                WorkManager.getInstance(context).createCancelPendingIntent(id),
+                cancelIntent,
             )
         if (percent in 0..100 && total > 0L && !validating) {
             builder
@@ -405,6 +410,19 @@ internal class CountingNonClosingInputStream(input: InputStream) : FilterInputSt
         val count = super.read(b, off, len)
         if (count > 0) totalBytes += count
         return count
+    }
+
+    override fun skip(n: Long): Long {
+        if (n <= 0L) return 0L
+        val scratch = ByteArray(minOf(n, 8192L).toInt())
+        var skipped = 0L
+        while (skipped < n) {
+            val toRead = minOf(scratch.size.toLong(), n - skipped).toInt()
+            val count = read(scratch, 0, toRead)
+            if (count < 0) break
+            skipped += count
+        }
+        return skipped
     }
 
     override fun close() = Unit

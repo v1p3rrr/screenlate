@@ -14,12 +14,16 @@ import java.io.FilterInputStream
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.zip.GZIPOutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorOutputStream
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.tukaani.xz.LZMA2Options
@@ -286,16 +290,110 @@ class OfflineAudioSortingDeviceTest {
             assertThat(clip1.file.name).contains("-1.")
             assertThat(clip1.offlineGeneration).isEqualTo(id1.toString())
 
-            // Changing offlineSubSources to put forvo first invalidates ClipKey immediately -> row 2 in Pack 1.
-            repo.update(Language.JAPANESE) { it.copy(offlineSubSources = listOf("forvo", "nhk16")) }
+            // Unified source order: move Pack 1 forvo ahead of Pack 1 nhk16 -> row 2 in Pack 1.
+            repo.update(Language.JAPANESE) { current ->
+                val reordered = current.sources.toMutableList()
+                val forvoIdx = reordered.indexOfFirst { it.collectionId == id1.toString() && it.subSource == "forvo" }
+                val moved = reordered.removeAt(forvoIdx)
+                reordered.add(0, moved)
+                current.copy(sources = reordered)
+            }
             val clip2 = requireNotNull(finder.find("猫", "ねこ", Language.JAPANESE))
             assertThat(clip2.file.name).contains("-2.")
             assertThat(clip2.offlineGeneration).isEqualTo(id1.toString())
 
-            // Reordering Pack 2 above Pack 1 invalidates ClipKey immediately -> Pack 2's generation.
-            collections.move(id2.toString(), -1)
+            // Disable Pack 1 forvo and move Pack 2 nhk16 to the top -> Pack 2's generation.
+            repo.update(Language.JAPANESE) { current ->
+                val updated = current.sources.map {
+                    if (it.collectionId == id1.toString() && it.subSource == "forvo") it.copy(enabled = false) else it
+                }.toMutableList()
+                val p2Idx = updated.indexOfFirst { it.collectionId == id2.toString() && it.subSource == "nhk16" }
+                val moved = updated.removeAt(p2Idx)
+                updated.add(0, moved)
+                current.copy(sources = updated)
+            }
             val clip3 = requireNotNull(finder.find("猫", "ねこ", Language.JAPANESE))
             assertThat(clip3.offlineGeneration).isEqualTo(id2.toString())
+
+            // Disabled Pack 1 forvo is omitted from findCandidates as well.
+            val offlineCandidates = finder.candidates("猫", "ねこ", Language.JAPANESE).filter { it.offline != null }
+            assertThat(offlineCandidates.map { it.source.subSource to it.source.collectionId })
+                .containsExactly("nhk16" to id2.toString(), "nhk16" to id1.toString())
+                .inOrder()
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun universalContainersTarGzTarBz2TarAndJapaneseZipImportWith16KbPagesAndRejectNonAudioZips() = runBlocking {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val root = File(context.cacheDir, "offline-audio-containers-${UUID.randomUUID()}")
+        try {
+            root.mkdirs()
+            val opusBytes = InstrumentationRegistry.getInstrumentation().context.assets
+                .open("sentence-440.opus").use { it.readBytes() }
+
+            // 1. Japanese Local Audio in .tar.gz, .tar.bz2, plain .tar, and .zip
+            val tarGz = File(root, "ja.tar.gz").also { createTarGzArchive(it, opusBytes) }
+            val tarBz2 = File(root, "ja.tar.bz2").also { createTarBz2Archive(it, opusBytes) }
+            val plainTar = File(root, "ja.tar").also { createPlainTarArchive(it, opusBytes) }
+            val jpZip = File(root, "ja.zip").also { createJapaneseZipArchive(it, opusBytes) }
+
+            for (archive in listOf(tarGz, tarBz2, plainTar, jpZip)) {
+                val outDb = File(root, "${archive.name}.db")
+                val builtLocally = archive.inputStream().use {
+                    OfflineAudioImport.write(it, archive.length(), Language.JAPANESE, outDb) { _, _ -> }
+                }
+                assertThat(builtLocally).isTrue()
+                // Verify PRAGMA page_size = 16384 took effect on Android SQLite.
+                SQLiteDatabase.openDatabase(outDb.path, null, SQLiteDatabase.OPEN_READONLY).use { db ->
+                    val pageSize = db.rawQuery("PRAGMA page_size", null).use { c ->
+                        c.moveToFirst(); c.getInt(0)
+                    }
+                    assertThat(pageSize).isEqualTo(16384)
+                }
+                OfflineAudioDatabase(outDb).use { db ->
+                    val matches = db.matches("猫", "ねこ", Language.JAPANESE)
+                    assertThat(matches).isNotEmpty()
+                    assertThat(matches.first().source).isEqualTo("shinmeikai8")
+                }
+            }
+
+            // 2. Forvo archive in .tar.gz works for non-Japanese languages (e.g. English).
+            val forvoTarGz = File(root, "en-forvo.tar.gz").also { createForvoTarGzArchive(it, opusBytes) }
+            val enDb = File(root, "en.db")
+            forvoTarGz.inputStream().use {
+                OfflineAudioImport.write(it, forvoTarGz.length(), Language.ENGLISH, enDb) { _, _ -> }
+            }
+            OfflineAudioDatabase(enDb).use { db ->
+                val matches = db.matches("hello", "", Language.ENGLISH)
+                assertThat(matches).hasSize(1)
+                assertThat(matches.first().source).isEqualTo("forvo")
+                assertThat(matches.first().label).isEqualTo("alice")
+            }
+
+            // 3. Non-audio ZIPs (APK with audio, Yomitan dictionary with audio) are rejected.
+            val fakeApk = File(root, "fake.apk").also { file ->
+                ZipOutputStream(file.outputStream()).use { z ->
+                    z.putNextEntry(ZipEntry("AndroidManifest.xml")); z.write(byteArrayOf(1, 2, 3)); z.closeEntry()
+                    z.putNextEntry(ZipEntry("res/raw/beep.opus")); z.write(opusBytes); z.closeEntry()
+                }
+            }
+            val fakeYomitan = File(root, "dict.zip").also { file ->
+                ZipOutputStream(file.outputStream()).use { z ->
+                    z.putNextEntry(ZipEntry("index.json")); z.write("""{"title":"Dict"}""".toByteArray()); z.closeEntry()
+                    z.putNextEntry(ZipEntry("term_bank_1.json")); z.write("[]".toByteArray()); z.closeEntry()
+                    z.putNextEntry(ZipEntry("media/clip.opus")); z.write(opusBytes); z.closeEntry()
+                }
+            }
+            for (bad in listOf(fakeApk, fakeYomitan)) {
+                val out = File(root, "${bad.name}.db")
+                val err = runCatching {
+                    bad.inputStream().use { OfflineAudioImport.write(it, bad.length(), Language.JAPANESE, out) { _, _ -> } }
+                }.exceptionOrNull()
+                assertThat(err).isInstanceOf(InvalidOfflineAudioException::class.java)
+            }
         } finally {
             root.deleteRecursively()
         }
@@ -311,26 +409,78 @@ class OfflineAudioSortingDeviceTest {
         }
     }
 
+    private fun writeJapaneseTarEntries(tar: TarArchiveOutputStream, audio: ByteArray) {
+        tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX)
+        fun addEntry(name: String, content: ByteArray) {
+            val entry = TarArchiveEntry(name)
+            entry.size = content.size.toLong()
+            entry.mode = TarArchiveEntry.DEFAULT_FILE_MODE
+            tar.putArchiveEntry(entry)
+            tar.write(content)
+            tar.closeArchiveEntry()
+        }
+        addEntry("user_files/README.txt", "skipped readme".toByteArray())
+        addEntry(
+            "user_files/shinmeikai8_files/index.json",
+            """{"headwords":{"猫":["smk.opus"]},"files":{"smk.opus":{"kana_reading":"ねこ"}}}""".toByteArray(),
+        )
+        addEntry("user_files/shinmeikai8_files/media/smk.opus", audio)
+    }
+
     private fun createTarXzArchive(file: File, audio: ByteArray) {
         file.outputStream().use { out ->
             XZOutputStream(out, LZMA2Options(1)).use { xz ->
-                TarArchiveOutputStream(xz).use { tar ->
+                TarArchiveOutputStream(xz).use { writeJapaneseTarEntries(it, audio) }
+            }
+        }
+    }
+
+    private fun createTarGzArchive(file: File, audio: ByteArray) {
+        file.outputStream().use { out ->
+            GZIPOutputStream(out).use { gz ->
+                TarArchiveOutputStream(gz).use { writeJapaneseTarEntries(it, audio) }
+            }
+        }
+    }
+
+    private fun createTarBz2Archive(file: File, audio: ByteArray) {
+        file.outputStream().use { out ->
+            BZip2CompressorOutputStream(out, 1).use { bz2 ->
+                TarArchiveOutputStream(bz2).use { writeJapaneseTarEntries(it, audio) }
+            }
+        }
+    }
+
+    private fun createPlainTarArchive(file: File, audio: ByteArray) {
+        file.outputStream().use { out ->
+            TarArchiveOutputStream(out).use { writeJapaneseTarEntries(it, audio) }
+        }
+    }
+
+    private fun createForvoTarGzArchive(file: File, audio: ByteArray) {
+        file.outputStream().use { out ->
+            GZIPOutputStream(out).use { gz ->
+                TarArchiveOutputStream(gz).use { tar ->
                     tar.setLongFileMode(TarArchiveOutputStream.LONGFILE_POSIX)
-                    fun addEntry(name: String, content: ByteArray) {
-                        val entry = TarArchiveEntry(name)
-                        entry.size = content.size.toLong()
-                        entry.mode = TarArchiveEntry.DEFAULT_FILE_MODE
-                        tar.putArchiveEntry(entry)
-                        tar.write(content)
-                        tar.closeArchiveEntry()
-                    }
-                    addEntry(
-                        "user_files/shinmeikai8_files/index.json",
-                        """{"headwords":{"猫":["smk.opus"]},"files":{"smk.opus":{"kana_reading":"ねこ"}}}""".toByteArray(),
-                    )
-                    addEntry("user_files/shinmeikai8_files/media/smk.opus", audio)
+                    val entry = TarArchiveEntry("alice/hello.opus")
+                    entry.size = audio.size.toLong()
+                    entry.mode = TarArchiveEntry.DEFAULT_FILE_MODE
+                    tar.putArchiveEntry(entry)
+                    tar.write(audio)
+                    tar.closeArchiveEntry()
                 }
             }
+        }
+    }
+
+    private fun createJapaneseZipArchive(file: File, audio: ByteArray) {
+        ZipOutputStream(file.outputStream()).use { z ->
+            z.putNextEntry(ZipEntry("user_files/shinmeikai8_files/index.json"))
+            z.write("""{"headwords":{"猫":["smk.opus"]},"files":{"smk.opus":{"kana_reading":"ねこ"}}}""".toByteArray())
+            z.closeEntry()
+            z.putNextEntry(ZipEntry("user_files/shinmeikai8_files/media/smk.opus"))
+            z.write(audio)
+            z.closeEntry()
         }
     }
 
