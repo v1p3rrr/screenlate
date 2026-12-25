@@ -58,7 +58,9 @@ internal fun OfflineAudioCard(
     val removeFailed by viewModel.offlineAudioRemoveFailed.collectAsStateWithLifecycle()
     val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
     val pendingConflict by viewModel.pendingImportConflict.collectAsStateWithLifecycle()
-    val busy = current?.state?.isFinished == false
+    val checkingImport by viewModel.checkingImport.collectAsStateWithLifecycle()
+    val jobRunning = current?.state?.isFinished == false
+    val busy = jobRunning || checkingImport
     val currentForLanguage = current?.takeIf { OfflineAudioWorker.languageTag(language) in it.tags }
     val queueErrorForLanguage = queueError?.takeIf { it.language == language }
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
@@ -209,7 +211,11 @@ internal fun OfflineAudioCard(
             }
             status?.let { Hint(stringResource(it)) }
         }
-        if (busy) {
+        if (checkingImport && !jobRunning) {
+            Text(stringResource(R.string.audio_pack_validating))
+            LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        }
+        if (jobRunning) {
             val job = currentForLanguage
             if (job != null) {
                 val copied = job.progress.getLong(OfflineAudioWorker.COPIED, 0)

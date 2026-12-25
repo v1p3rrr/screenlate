@@ -98,12 +98,13 @@ class OfflineAudioCollections internal constructor(
             collections.filter { it.sources.isEmpty() && it.generation !in sourcesChecked && usable(it) }
         }
         if (needsSources.isEmpty()) return@withContext
-        val discovered = needsSources.mapNotNull { pack ->
+        val discovered = needsSources.map { pack ->
             val found = runCatching { readSources(databaseFile(pack.generation)) }.getOrDefault(emptyList())
             pack.generation to found
         }.toMap()
-        synchronized(lock) {
-            sourcesChecked.addAll(discovered.keys)
+        val emptySources = discovered.filterValues { it.isEmpty() }.keys
+        if (emptySources.isNotEmpty()) {
+            synchronized(lock) { sourcesChecked.addAll(emptySources) }
         }
         val nonEmpty = discovered.filterValues { it.isNotEmpty() }
         if (nonEmpty.isEmpty()) return@withContext
@@ -123,9 +124,13 @@ class OfflineAudioCollections internal constructor(
                     }
                 }
                 if (changed) {
-                    runCatching { commit(next) }.onFailure {
+                    runCatching { commit(next) }.onSuccess {
+                        sourcesChecked.addAll(nonEmpty.keys)
+                    }.onFailure {
                         Log.w(TAG, "Persisting discovered offline audio sources failed", it.redacted())
                     }
+                } else {
+                    sourcesChecked.addAll(nonEmpty.keys)
                 }
             }
         } finally {
@@ -172,14 +177,20 @@ class OfflineAudioCollections internal constructor(
                 var effectiveReplaces = replaces
                 if (resolvedSha256 != null) {
                     synchronized(lock) {
-                        val duplicate = collections.firstOrNull {
+                        val hasUsableDuplicate = collections.any {
                             it.language == language &&
                                 it.id != effectiveReplaces &&
-                                it.sourceSha256.equals(resolvedSha256, ignoreCase = true)
+                                it.sourceSha256.equals(resolvedSha256, ignoreCase = true) &&
+                                usable(it)
                         }
-                        if (duplicate != null) {
-                            if (usable(duplicate)) throw DuplicateOfflineAudioException()
-                            if (effectiveReplaces == null) effectiveReplaces = duplicate.id
+                        if (hasUsableDuplicate) throw DuplicateOfflineAudioException()
+                        if (effectiveReplaces == null) {
+                            val brokenMatch = collections.firstOrNull {
+                                it.language == language &&
+                                    it.sourceSha256.equals(resolvedSha256, ignoreCase = true) &&
+                                    !usable(it)
+                            }
+                            if (brokenMatch != null) effectiveReplaces = brokenMatch.id
                         }
                     }
                 }
@@ -199,12 +210,13 @@ class OfflineAudioCollections internal constructor(
                 synchronized(lock) {
                     job.ensureActive()
                     if (resolvedSha256 != null) {
-                        val duplicate = collections.firstOrNull {
+                        val hasUsableDuplicate = collections.any {
                             it.language == language &&
                                 it.id != id &&
-                                it.sourceSha256.equals(resolvedSha256, ignoreCase = true)
+                                it.sourceSha256.equals(resolvedSha256, ignoreCase = true) &&
+                                usable(it)
                         }
-                        if (duplicate != null && usable(duplicate)) throw DuplicateOfflineAudioException()
+                        if (hasUsableDuplicate) throw DuplicateOfflineAudioException()
                     }
                     val otherNames = collections
                         .filter { it.language == language && it.id != id }

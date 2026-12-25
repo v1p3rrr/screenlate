@@ -20,6 +20,8 @@ import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.AudioRegion
 import com.vpr.screenlate.core.common.language.support
+import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.media.RecordingLimits
@@ -133,6 +135,8 @@ class AudioSettingsViewModel @Inject constructor(
     }
 
     val pendingImportConflict = MutableStateFlow<PendingImportConflict?>(null)
+    val checkingImport = MutableStateFlow(false)
+    private var importCheckJob: Job? = null
 
     fun importOfflineAudio(uri: Uri, language: Language, replaces: String?) {
         viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
@@ -140,25 +144,40 @@ class AudioSettingsViewModel @Inject constructor(
 
     /** Checks for duplicate content or an existing usable manual pack with the same filename before enqueuing. */
     fun pickOfflineAudioToImport(uri: Uri, language: Language) {
-        viewModelScope.launch {
-            val meta = offlineAudio.fileMeta(uri)
-            val usableManualPacks = offlineAudio.installed.value
-                .filter { it.available && it.collection.language == language && it.collection.catalogId == null }
-                .map { it.collection }
-            val existing = meta.displayName?.let { name ->
-                usableManualPacks.firstOrNull { it.name.equals(name, ignoreCase = true) }
-            }
-            if (existing != null) {
-                val expectedSha = existing.sourceSha256
-                if (meta.size != null && existing.sourceSize == meta.size && !expectedSha.isNullOrBlank() &&
-                    offlineAudio.matchesSha256(uri, expectedSha)
-                ) {
-                    offlineAudio.reportDuplicate(language)
-                    return@launch
+        importCheckJob?.cancel()
+        importCheckJob = viewModelScope.launch {
+            checkingImport.value = true
+            try {
+                val meta = offlineAudio.fileMeta(uri)
+                val usableManualPacks = offlineAudio.installed.value
+                    .filter { it.available && it.collection.language == language && it.collection.catalogId == null }
+                    .map { it.collection }
+                val existing = meta.displayName?.let { name ->
+                    usableManualPacks.firstOrNull { it.name.equals(name, ignoreCase = true) }
                 }
-                pendingImportConflict.value = PendingImportConflict(uri, language, existing)
-            } else {
-                offlineAudio.enqueue(uri, language, replaces = null)
+                if (existing != null) {
+                    val expectedSha = existing.sourceSha256
+                    if (meta.size != null && existing.sourceSize == meta.size && !expectedSha.isNullOrBlank() &&
+                        offlineAudio.matchesSha256(uri, expectedSha)
+                    ) {
+                        offlineAudio.reportDuplicate(language)
+                        return@launch
+                    }
+                    val stillInstalled = offlineAudio.installed.value.firstOrNull {
+                        it.available && it.collection.id == existing.id && it.collection.language == language
+                    }?.collection
+                    if (stillInstalled != null) {
+                        pendingImportConflict.value = PendingImportConflict(uri, language, stillInstalled)
+                    } else {
+                        offlineAudio.enqueue(uri, language, replaces = null)
+                    }
+                } else {
+                    offlineAudio.enqueue(uri, language, replaces = null)
+                }
+            } finally {
+                if (importCheckJob === coroutineContext[Job]) {
+                    checkingImport.value = false
+                }
             }
         }
     }
@@ -178,7 +197,15 @@ class AudioSettingsViewModel @Inject constructor(
     }
 
     fun moveOfflineCollection(id: String, delta: Int) {
-        viewModelScope.launch { offlineAudio.move(id, delta) }
+        viewModelScope.launch {
+            try {
+                offlineAudio.move(id, delta)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Reordering offline audio failed", e.redacted())
+            }
+        }
     }
 
     fun moveOfflineSubSource(index: Int, delta: Int) {
@@ -205,6 +232,7 @@ class AudioSettingsViewModel @Inject constructor(
     val offlineAudioRemoveFailed = MutableStateFlow(false)
 
     fun removeOfflineAudio(id: String) {
+        importCheckJob?.cancel()
         if (pendingImportConflict.value?.existing?.id == id) {
             pendingImportConflict.value = null
         }
@@ -316,6 +344,7 @@ class AudioSettingsViewModel @Inject constructor(
         testedLanguage = language
         testWord.value = testWordAfter(testWord.value, previous, language)
         testJob?.cancel()
+        importCheckJob?.cancel()
         tests.value = emptyList()
         played.value = PlayState()
         pendingImportConflict.value = null
@@ -448,6 +477,7 @@ class AudioSettingsViewModel @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "AudioSettingsViewModel"
         /** The route argument with the code of the language the page opens on. */
         const val ARG_LANGUAGE = "language"
     }

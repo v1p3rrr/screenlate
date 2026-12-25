@@ -151,6 +151,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         val orderedSources = (preferredSubSources + OfflineAudioOrdering.DEFAULT_SUB_SOURCES)
             .filter(String::isNotBlank)
             .distinct()
+            .take(MAX_SQL_SUB_SOURCES)
         val orderCase = buildString {
             append("CASE substr(e.source, 1, 120)")
             orderedSources.indices.forEach { idx -> append(" WHEN ? THEN $idx") }
@@ -200,6 +201,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
     private companion object {
         const val MAX_RESULTS = 32
         const val VALIDATION_CLIPS = 32
+        const val MAX_SQL_SUB_SOURCES = 256
         // Keep a selected recording, including the row overhead, within a legacy Android CursorWindow.
         const val MAX_CLIP_BYTES = 1_048_576
     }
