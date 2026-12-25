@@ -12,6 +12,8 @@ import com.vpr.screenlate.core.anki.audio.AudioSettings
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.audio.AudioSource
 import com.vpr.screenlate.core.anki.audio.AudioSourceType
+import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
+import com.vpr.screenlate.core.anki.audio.OfflineAudioOrdering
 import com.vpr.screenlate.core.anki.audio.Pronunciation
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
@@ -71,6 +73,12 @@ enum class AudioCatalogCheck { IDLE, CHECKING, DONE, FAILED }
 
 data class PlayState(val candidateId: String? = null, val sourceIndex: Int = -1, val missing: Boolean = false)
 
+data class PendingImportConflict(
+    val uri: Uri,
+    val language: Language,
+    val existing: OfflineAudioCollection,
+)
+
 /** Audio settings of the language the Audio page shows: its sources, and the auto play and volume all languages share. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -124,9 +132,69 @@ class AudioSettingsViewModel @Inject constructor(
         update { it.copy(offlineCollectionsOnly = enabled) }
     }
 
+    val pendingImportConflict = MutableStateFlow<PendingImportConflict?>(null)
+
     fun importOfflineAudio(uri: Uri, language: Language, replaces: String?) {
         viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
     }
+
+    /** Checks for an existing manual pack with the same filename before enqueuing a new import. */
+    fun pickOfflineAudioToImport(uri: Uri, language: Language) {
+        viewModelScope.launch {
+            val pickedName = offlineAudio.displayName(uri)
+            val existing = pickedName?.let { name ->
+                offlineAudio.installed.value
+                    .map { it.collection }
+                    .firstOrNull {
+                        it.language == language && it.catalogId == null && it.name.equals(name, ignoreCase = true)
+                    }
+            }
+            if (existing != null) {
+                pendingImportConflict.value = PendingImportConflict(uri, language, existing)
+            } else {
+                offlineAudio.enqueue(uri, language, replaces = null)
+            }
+        }
+    }
+
+    fun resolveImportConflict(replaceExisting: Boolean) {
+        val conflict = pendingImportConflict.value ?: return
+        pendingImportConflict.value = null
+        importOfflineAudio(
+            uri = conflict.uri,
+            language = conflict.language,
+            replaces = if (replaceExisting) conflict.existing.id else null,
+        )
+    }
+
+    fun dismissImportConflict() {
+        pendingImportConflict.value = null
+    }
+
+    fun moveOfflineCollection(id: String, delta: Int) {
+        viewModelScope.launch { offlineAudio.move(id, delta) }
+    }
+
+    fun moveOfflineSubSource(index: Int, delta: Int) {
+        val language = shown.language.value
+        val installedSources = offlineAudio.installed.value
+            .filter { it.available && it.collection.language == language }
+            .flatMap { it.collection.sources }
+            .distinct()
+        if (installedSources.size < 2) return
+        update { audio ->
+            audio.copy(
+                offlineSubSources = OfflineAudioOrdering.moveSubSource(
+                    installedSources = installedSources,
+                    savedOrder = audio.offlineSubSources,
+                    index = index,
+                    delta = delta,
+                ),
+            )
+        }
+    }
+
+    fun resetOfflineSubSources() = update { it.copy(offlineSubSources = emptyList()) }
 
     val offlineAudioRemoveFailed = MutableStateFlow(false)
 

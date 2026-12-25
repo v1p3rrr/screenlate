@@ -176,8 +176,9 @@ class AudioFinder internal constructor(
         val offline = isOffline()
         val generations = offlineCollections?.generations(language).orEmpty()
         val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
+        val offlineSubSources = profile.offlineSubSources
         // Other sources may have the clip, or no longer have it.
-        val key = ClipKey(requested, regions, language, term, reading, generations, offline)
+        val key = ClipKey(requested, regions, language, term, reading, generations, offline, offlineSubSources)
         synchronized(clipCache) {
             val kept = clipCache[key]
             if (kept != null && kept.fresh() && kept.value?.file?.isFile != false) return@withContext kept.value to null
@@ -187,7 +188,7 @@ class AudioFinder internal constructor(
         val candidates = effectiveSources.withIndex().filter { it.value.type != AudioSourceType.TEXT_TO_SPEECH }
         val leadingLocal = candidates.firstOrNull()?.takeIf { it.value.type == AudioSourceType.OFFLINE_COLLECTION }
         val firstLocalResult = leadingLocal?.let {
-            firstClip(it.index, it.value, term, reading, language, regions)
+            firstClip(it.index, it.value, term, reading, language, regions, offlineSubSources)
         }
         firstLocalResult?.getOrNull()?.let { return@withContext it.clip to null }
         if (offline && !profile.offlineCollectionsOnly) {
@@ -208,7 +209,9 @@ class AudioFinder internal constructor(
             return@withContext null to offlineFailure.takeUnless { normalMiss }
         }
         val best = coroutineScope {
-            val answers = asked.map { (index, source) -> async { firstClip(index, source, term, reading, language, regions) } }
+            val answers = asked.map { (index, source) ->
+                async { firstClip(index, source, term, reading, language, regions, offlineSubSources) }
+            }
             var best: Ranked? = null
             for ((n, answer) in answers.withIndex()) {
                 val result = answer.await()
@@ -280,6 +283,9 @@ class AudioFinder internal constructor(
         offlineCollections?.installed?.value.orEmpty()
             .filter { it.available && it.collection.language == language }.map { it.collection.generation }
 
+    fun offlineCollectionCount(language: Language): Int =
+        offlineCollections?.availableCount(language) ?: 0
+
     suspend fun canReuse(clip: AudioClip, language: Language): Boolean {
         if (!clip.file.isFile) return false
         val generation = clip.offlineGeneration ?: return !settings.current(language).offlineCollectionsOnly
@@ -340,7 +346,7 @@ class AudioFinder internal constructor(
                 val regions = AudioRegion.ordered(profile.regions, language.support.audioRegions)
                 val localResults = coroutineScope {
                     localAsked.map { (index, source) ->
-                        async { candidatesResult(index, source, term, reading, language, regions) }
+                        async { candidatesResult(index, source, term, reading, language, regions, profile.offlineSubSources) }
                     }.awaitAll()
                 }
                 val localClips = mutableListOf<AudioCandidate>()
@@ -379,7 +385,7 @@ class AudioFinder internal constructor(
         val askedSources = requested.withIndex().toList()
         val results = coroutineScope {
             askedSources.map { (index, source) ->
-                async { candidatesResult(index, source, term, reading, language, regions) }
+                async { candidatesResult(index, source, term, reading, language, regions, profile.offlineSubSources) }
             }.awaitAll()
         }
         val found = mutableListOf<AudioCandidate>()
@@ -459,7 +465,7 @@ class AudioFinder internal constructor(
             val deadline = Deadline()
             val regions = AudioRegion.ordered(settings.regions, language.support.audioRegions)
             attempt(source, language) {
-                val candidates = candidatesOf(0, source, term, reading, language, regions, deadline)
+                val candidates = candidatesOf(0, source, term, reading, language, regions, deadline, settings.offlineSubSources)
                 if (source.type != AudioSourceType.URL) candidates
                 else candidates.filter { downloadChecked(it, term, reading, deadline) != null }
             }.onSuccess { failures.remove(source to language) }
@@ -489,10 +495,11 @@ class AudioFinder internal constructor(
         reading: String,
         language: Language,
         regions: List<AudioRegion>,
+        offlineSubSources: List<String>,
     ): Result<Ranked?> {
         val deadline = Deadline()
         return attempt(source, language) {
-            val candidates = candidatesOf(index, source, term, reading, language, regions, deadline)
+            val candidates = candidatesOf(index, source, term, reading, language, regions, deadline, offlineSubSources)
             candidates.firstNotNullOfOrNull { candidate ->
                 downloadChecked(candidate, term, reading, deadline)?.let { Ranked(it, candidate.rank) }
             }
@@ -506,8 +513,9 @@ class AudioFinder internal constructor(
         reading: String,
         language: Language,
         regions: List<AudioRegion>,
+        offlineSubSources: List<String>,
     ): Result<List<AudioCandidate>> = attempt(source, language) {
-        candidatesOf(index, source, term, reading, language, regions, Deadline())
+        candidatesOf(index, source, term, reading, language, regions, Deadline(), offlineSubSources)
     }.onSuccess { failures.remove(source to language) }
 
     /**
@@ -555,13 +563,14 @@ class AudioFinder internal constructor(
         language: Language,
         regions: List<AudioRegion>,
         deadline: Deadline,
+        offlineSubSources: List<String>,
     ): List<AudioCandidate> {
         fun candidates(found: List<AudioPages.Found>) =
             found.mapIndexed { n, it -> AudioCandidate("$index:$n", index, source, it.url, it.name, language, it.rank) }
         val marks = language.support.recordingMarks
         return when (source.type) {
             AudioSourceType.OFFLINE_COLLECTION ->
-                offlineCollections?.matches(index, source, term, reading, language).orEmpty()
+                offlineCollections?.matches(index, source, term, reading, language, offlineSubSources).orEmpty()
             AudioSourceType.JAPANESE_POD_101 -> {
                 val kana = reading.ifEmpty { term }
                 val url = buildString {
@@ -796,6 +805,7 @@ class AudioFinder internal constructor(
         val reading: String,
         val generations: List<String> = emptyList(),
         val offline: Boolean = false,
+        val offlineSubSources: List<String> = emptyList(),
     )
 
     /** Tracked error state for a source and language pair. */

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Δεν επιλέχθηκε τράπουλα.</string>
     <string name="overlay_anki_no_model">Δεν επιλέχθηκε τύπος σημείωσης.</string>
     <string name="overlay_anki_no_fields">Δεν έχουν ρυθμιστεί πρότυπα πεδίων.</string>
+    <string name="overlay_audio_offline">Ήχος εκτός σύνδεσης</string>
 </resources>

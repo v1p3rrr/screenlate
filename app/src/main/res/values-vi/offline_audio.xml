@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Không kiểm tra được bản cập nhật. Hãy thử lại khi có kết nối mạng.</string>
     <string name="audio_pack_download_error">Không tải được bộ âm thanh. Hãy thử lại.</string>
     <string name="audio_pack_remove_error">Không xóa được bộ âm thanh.</string>
+    <string name="audio_pack_duplicate">Bộ âm thanh này đã được nhập rồi.</string>
+    <string name="audio_pack_conflict_title">Bộ âm thanh đã được cài đặt</string>
+    <string name="audio_pack_conflict_message">Bộ âm thanh tên “%1$s” đã được cài đặt cho ngôn ngữ này. Thay thế hay thêm riêng?</string>
+    <string name="audio_pack_conflict_replace">Thay thế</string>
+    <string name="audio_pack_conflict_add_separate">Thêm riêng</string>
+    <string name="audio_pack_sub_sources_title">Thứ tự nguồn trong bộ âm thanh</string>
+    <string name="audio_pack_sub_sources_hint">Khi bộ âm thanh có nhiều nguồn ghi âm, chúng sẽ được thử theo thứ tự này.</string>
 </resources>

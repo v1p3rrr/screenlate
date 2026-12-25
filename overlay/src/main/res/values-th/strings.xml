@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">ยังไม่ได้เลือกสำรับ</string>
     <string name="overlay_anki_no_model">ยังไม่ได้เลือกประเภทโน้ต</string>
     <string name="overlay_anki_no_fields">ยังไม่ได้ตั้งค่าเทมเพลตฟิลด์</string>
+    <string name="overlay_audio_offline">เสียงออฟไลน์</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Aucun paquet sélectionné.</string>
     <string name="overlay_anki_no_model">Aucun type de note sélectionné.</string>
     <string name="overlay_anki_no_fields">Aucun modèle de champ configuré.</string>
+    <string name="overlay_audio_offline">Audio hors ligne</string>
 </resources>

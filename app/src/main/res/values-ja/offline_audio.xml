@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">更新を確認できませんでした。インターネットに接続して再試行してください。</string>
     <string name="audio_pack_download_error">コレクションをダウンロードできませんでした。再試行してください。</string>
     <string name="audio_pack_remove_error">音声コレクションを削除できませんでした。</string>
+    <string name="audio_pack_duplicate">この音声コレクションはすでにインポートされています。</string>
+    <string name="audio_pack_conflict_title">コレクションはすでにインストールされています</string>
+    <string name="audio_pack_conflict_message">この言語には「%1$s」というコレクションがすでにあります。置き換えますか、それとも別に追加しますか？</string>
+    <string name="audio_pack_conflict_replace">置き換え</string>
+    <string name="audio_pack_conflict_add_separate">別に追加</string>
+    <string name="audio_pack_sub_sources_title">コレクション内のソース順</string>
+    <string name="audio_pack_sub_sources_hint">コレクションに複数の録音ソースが含まれる場合、この順で検索します。</string>
 </resources>

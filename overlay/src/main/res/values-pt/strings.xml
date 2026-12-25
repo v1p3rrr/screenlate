@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Nenhum baralho selecionado.</string>
     <string name="overlay_anki_no_model">Nenhum tipo de nota selecionado.</string>
     <string name="overlay_anki_no_fields">Nenhum modelo de campo configurado.</string>
+    <string name="overlay_audio_offline">Áudio offline</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Kein Stapel ausgewählt.</string>
     <string name="overlay_anki_no_model">Kein Notiztyp ausgewählt.</string>
     <string name="overlay_anki_no_fields">Keine Feldvorlagen eingerichtet.</string>
+    <string name="overlay_audio_offline">Offline-Audio</string>
 </resources>

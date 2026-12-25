@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Güncellemeler denetlenemedi. İnternete bağlanıp yeniden deneyin.</string>
     <string name="audio_pack_download_error">Koleksiyon indirilemedi. Yeniden deneyin.</string>
     <string name="audio_pack_remove_error">Ses koleksiyonu kaldırılamadı.</string>
+    <string name="audio_pack_duplicate">Bu ses koleksiyonu zaten içe aktarıldı.</string>
+    <string name="audio_pack_conflict_title">Koleksiyon zaten yüklü</string>
+    <string name="audio_pack_conflict_message">Bu dil için “%1$s” adlı bir koleksiyon zaten yüklü. Değiştirilsin mi yoksa ayrı olarak mı eklensin?</string>
+    <string name="audio_pack_conflict_replace">Değiştir</string>
+    <string name="audio_pack_conflict_add_separate">Ayrı ekle</string>
+    <string name="audio_pack_sub_sources_title">Koleksiyon içi kaynak sırası</string>
+    <string name="audio_pack_sub_sources_hint">Bir koleksiyonda birden fazla kayıt kaynağı varsa bu sırayla denenir.</string>
 </resources>

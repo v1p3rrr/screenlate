@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">デッキが選択されていません。</string>
     <string name="overlay_anki_no_model">ノートタイプが選択されていません。</string>
     <string name="overlay_anki_no_fields">フィールドテンプレートが設定されていません。</string>
+    <string name="overlay_audio_offline">オフライン音声</string>
 </resources>

@@ -322,4 +322,5 @@
     <string name="overlay_anki_no_deck">No deck selected.</string>
     <string name="overlay_anki_no_model">No note type selected.</string>
     <string name="overlay_anki_no_fields">No field templates configured.</string>
+    <string name="overlay_audio_offline">Offline audio</string>
 </resources>

@@ -99,7 +99,7 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
             enabled = !isDefaultSources,
         ) { Text(stringResource(R.string.audio_reset_sources)) }
     }
-    OfflineAudioCard(language, audio.offlineCollectionsOnly, viewModel)
+    OfflineAudioCard(language, audio.offlineCollectionsOnly, audio.offlineSubSources, viewModel)
     val regions = AudioRegion.ordered(audio.regions, language.support.audioRegions)
     if (regions.isNotEmpty() && regionsUsed(audio.sources, transcriptions)) {
         SectionCard(title = stringResource(R.string.audio_regions)) {

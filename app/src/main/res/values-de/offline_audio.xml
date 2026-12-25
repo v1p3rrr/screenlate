@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Updates konnten nicht geprüft werden. Versuche es mit Internetverbindung erneut.</string>
     <string name="audio_pack_download_error">Download fehlgeschlagen. Versuche es erneut.</string>
     <string name="audio_pack_remove_error">Audiosammlung konnte nicht entfernt werden.</string>
+    <string name="audio_pack_duplicate">Diese Audiosammlung wurde bereits importiert.</string>
+    <string name="audio_pack_conflict_title">Sammlung bereits installiert</string>
+    <string name="audio_pack_conflict_message">Eine Sammlung namens „%1$s“ ist für diese Sprache bereits installiert. Ersetzen oder separat hinzufügen?</string>
+    <string name="audio_pack_conflict_replace">Ersetzen</string>
+    <string name="audio_pack_conflict_add_separate">Separat hinzufügen</string>
+    <string name="audio_pack_sub_sources_title">Quellenreihenfolge in Sammlungen</string>
+    <string name="audio_pack_sub_sources_hint">Wenn eine Sammlung mehrere Aufnahmequellen enthält, werden sie in dieser Reihenfolge geprüft.</string>
 </resources>

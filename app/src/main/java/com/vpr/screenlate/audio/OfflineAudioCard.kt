@@ -6,10 +6,13 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -21,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -29,15 +33,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.work.WorkInfo
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
+import com.vpr.screenlate.core.anki.audio.OfflineAudioOrdering
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.settings.openUrl
 import com.vpr.screenlate.ui.components.ConfirmDelete
 import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SwitchRow
+import com.vpr.screenlate.ui.components.WithTooltip
 
 @Composable
-internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, viewModel: AudioSettingsViewModel) {
+internal fun OfflineAudioCard(
+    language: Language,
+    onlyCollections: Boolean,
+    offlineSubSources: List<String>,
+    viewModel: AudioSettingsViewModel,
+) {
     val context = LocalContext.current
     val current by viewModel.offlineAudioJob.collectAsStateWithLifecycle()
     val collections by viewModel.offlineAudio.installed.collectAsStateWithLifecycle()
@@ -46,6 +57,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
     val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
     val removeFailed by viewModel.offlineAudioRemoveFailed.collectAsStateWithLifecycle()
     val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
+    val pendingConflict by viewModel.pendingImportConflict.collectAsStateWithLifecycle()
     val busy = current?.state?.isFinished == false
     val currentForLanguage = current?.takeIf { OfflineAudioWorker.languageTag(language) in it.tags }
     val queueErrorForLanguage = queueError?.takeIf { it.language == language }
@@ -55,8 +67,13 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
     var helpOpen by rememberSaveable { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         val pickedLanguage = Language.of(pickerLanguage)
+        val replacing = replaceId
         if (uri != null && pickedLanguage != null) {
-            viewModel.importOfflineAudio(uri, pickedLanguage, replaceId)
+            if (replacing != null) {
+                viewModel.importOfflineAudio(uri, pickedLanguage, replacing)
+            } else {
+                viewModel.pickOfflineAudioToImport(uri, pickedLanguage)
+            }
         }
         pickerLanguage = null
         replaceId = null
@@ -67,16 +84,37 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
         Hint(stringResource(R.string.audio_pack_only_hint))
         val languagePacks = collections.filter { it.collection.language == language }
         val catalogPacks = catalog.filter { it.language == language }
-        languagePacks.forEach { installed ->
+        languagePacks.forEachIndexed { packIndex, installed ->
             val pack = installed.collection
-            Text(pack.name, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                stringResource(
-                    if (pack.catalogId == null) R.string.audio_pack_imported else R.string.audio_pack_downloaded,
-                    Formatter.formatFileSize(context, pack.bytes),
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        if (languagePacks.size > 1) "${packIndex + 1}. ${pack.name}" else pack.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        stringResource(
+                            if (pack.catalogId == null) R.string.audio_pack_imported else R.string.audio_pack_downloaded,
+                            Formatter.formatFileSize(context, pack.bytes),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                if (languagePacks.size > 1) {
+                    WithTooltip(stringResource(R.string.action_move_up)) {
+                        TextButton(
+                            onClick = { viewModel.moveOfflineCollection(pack.id, -1) },
+                            enabled = !busy && packIndex > 0,
+                        ) { Text("↑") }
+                    }
+                    WithTooltip(stringResource(R.string.action_move_down)) {
+                        TextButton(
+                            onClick = { viewModel.moveOfflineCollection(pack.id, 1) },
+                            enabled = !busy && packIndex < languagePacks.lastIndex,
+                        ) { Text("↓") }
+                    }
+                }
+            }
             if (!installed.available) {
                 Text(
                     stringResource(if (pack.catalogId == null) R.string.audio_pack_missing else R.string.audio_pack_missing_download),
@@ -110,6 +148,40 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
                 }
                 TextButton(enabled = !busy, onClick = { removing = pack }) {
                     Text(stringResource(R.string.action_delete))
+                }
+            }
+        }
+        val installedSubSources = languagePacks.filter { it.available }.flatMap { it.collection.sources }.distinct()
+        if (installedSubSources.size >= 2) {
+            val orderedSubSources = OfflineAudioOrdering.orderedSubSources(installedSubSources, offlineSubSources)
+            val isDefaultSubOrder = OfflineAudioOrdering.isDefaultSubSourceOrder(installedSubSources, offlineSubSources)
+            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+            Text(stringResource(R.string.audio_pack_sub_sources_title), style = MaterialTheme.typography.titleSmall)
+            Hint(stringResource(R.string.audio_pack_sub_sources_hint))
+            orderedSubSources.forEachIndexed { subIndex, subSource ->
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        "${subIndex + 1}. ${OfflineAudioOrdering.subSourceLabel(subSource) ?: subSource}",
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    WithTooltip(stringResource(R.string.action_move_up)) {
+                        TextButton(
+                            onClick = { viewModel.moveOfflineSubSource(subIndex, -1) },
+                            enabled = subIndex > 0,
+                        ) { Text("↑") }
+                    }
+                    WithTooltip(stringResource(R.string.action_move_down)) {
+                        TextButton(
+                            onClick = { viewModel.moveOfflineSubSource(subIndex, 1) },
+                            enabled = subIndex < orderedSubSources.lastIndex,
+                        ) { Text("↓") }
+                    }
+                }
+            }
+            if (!isDefaultSubOrder) {
+                TextButton(onClick = viewModel::resetOfflineSubSources) {
+                    Text(stringResource(R.string.action_reset))
                 }
             }
         }
@@ -180,6 +252,7 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
             error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
             error == OfflineAudioWorker.WRONG_LANGUAGE -> R.string.audio_pack_wrong_language
+            error == OfflineAudioWorker.DUPLICATE -> R.string.audio_pack_duplicate
             error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
             error != null -> R.string.audio_pack_invalid
             currentForLanguage?.state == WorkInfo.State.FAILED ->
@@ -218,6 +291,32 @@ internal fun OfflineAudioCard(language: Language, onlyCollections: Boolean, view
             text = pack.name,
             onDelete = { viewModel.removeOfflineAudio(pack.id) },
             onDismiss = { removing = null },
+        )
+    }
+
+    pendingConflict?.takeIf { it.language == language }?.let { conflict ->
+        AlertDialog(
+            onDismissRequest = viewModel::dismissImportConflict,
+            title = { Text(stringResource(R.string.audio_pack_conflict_title)) },
+            text = {
+                Text(
+                    stringResource(R.string.audio_pack_conflict_message, conflict.existing.name),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = { viewModel.resolveImportConflict(replaceExisting = true) }) {
+                    Text(stringResource(R.string.audio_pack_conflict_replace))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = viewModel::dismissImportConflict) {
+                    Text(stringResource(R.string.action_cancel))
+                }
+                TextButton(onClick = { viewModel.resolveImportConflict(replaceExisting = false) }) {
+                    Text(stringResource(R.string.audio_pack_conflict_add_separate))
+                }
+            },
         )
     }
 }

@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Actualizările nu au putut fi verificate. Încearcă din nou când ai conexiune la internet.</string>
     <string name="audio_pack_download_error">Colecția nu a putut fi descărcată. Încearcă din nou.</string>
     <string name="audio_pack_remove_error">Colecția audio nu a putut fi ștearsă.</string>
+    <string name="audio_pack_duplicate">Această colecție audio este deja importată.</string>
+    <string name="audio_pack_conflict_title">Colecția este deja instalată</string>
+    <string name="audio_pack_conflict_message">O colecție numită „%1$s” este deja instalată pentru această limbă. O înlocuiești sau o adaugi separat?</string>
+    <string name="audio_pack_conflict_replace">Înlocuiește</string>
+    <string name="audio_pack_conflict_add_separate">Adaugă separat</string>
+    <string name="audio_pack_sub_sources_title">Ordinea surselor din colecții</string>
+    <string name="audio_pack_sub_sources_hint">Când o colecție are mai multe surse de înregistrare, acestea sunt încercate în această ordine.</string>
 </resources>

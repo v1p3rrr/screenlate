@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Не вдалося перевірити оновлення. Повторіть спробу з підключенням до інтернету.</string>
     <string name="audio_pack_download_error">Не вдалося завантажити колекцію. Повторіть спробу.</string>
     <string name="audio_pack_remove_error">Не вдалося видалити аудіоколекцію.</string>
+    <string name="audio_pack_duplicate">Цю аудіоколекцію вже імпортовано.</string>
+    <string name="audio_pack_conflict_title">Колекцію вже встановлено</string>
+    <string name="audio_pack_conflict_message">Колекція «%1$s» вже встановлена для цієї мови. Замінити її чи додати окремо?</string>
+    <string name="audio_pack_conflict_replace">Замінити</string>
+    <string name="audio_pack_conflict_add_separate">Додати окремо</string>
+    <string name="audio_pack_sub_sources_title">Порядок джерел у колекціях</string>
+    <string name="audio_pack_sub_sources_hint">Якщо колекція містить кілька джерел записів, вони перевіряються в цьому порядку.</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Není vybrán balíček.</string>
     <string name="overlay_anki_no_model">Není vybrán typ poznámky.</string>
     <string name="overlay_anki_no_fields">Nejsou nastaveny šablony polí.</string>
+    <string name="overlay_audio_offline">Zvuk offline</string>
 </resources>

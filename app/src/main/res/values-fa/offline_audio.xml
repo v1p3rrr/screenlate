@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">بررسی به‌روزرسانی‌ها انجام نشد. پس از اتصال به اینترنت دوباره تلاش کنید.</string>
     <string name="audio_pack_download_error">مجموعه بارگیری نشد. دوباره تلاش کنید.</string>
     <string name="audio_pack_remove_error">مجموعهٔ صوتی حذف نشد.</string>
+    <string name="audio_pack_duplicate">این مجموعه صوتی قبلاً وارد شده است.</string>
+    <string name="audio_pack_conflict_title">مجموعه قبلاً نصب شده است</string>
+    <string name="audio_pack_conflict_message">مجموعه‌ای با نام «%1$s» قبلاً برای این زبان نصب شده است. جایگزین شود یا به‌صورت جداگانه اضافه شود؟</string>
+    <string name="audio_pack_conflict_replace">جایگزینی</string>
+    <string name="audio_pack_conflict_add_separate">افزودن جداگانه</string>
+    <string name="audio_pack_sub_sources_title">ترتیب منابع داخل مجموعه‌ها</string>
+    <string name="audio_pack_sub_sources_hint">وقتی مجموعه‌ای چند منبع ضبط دارد، به این ترتیب بررسی می‌شوند.</string>
 </resources>

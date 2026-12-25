@@ -3,6 +3,7 @@ package com.vpr.screenlate.audio
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
@@ -264,6 +265,19 @@ class OfflineAudioWork @Inject constructor(
 
     suspend fun remove(id: String) {
         collections.remove(id)
+    }
+
+    suspend fun move(id: String, delta: Int) {
+        collections.move(id, delta)
+    }
+
+    suspend fun displayName(uri: Uri): String? = withContext(Dispatchers.IO) {
+        runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use null
+                cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let(cursor::getString)
+            }
+        }.getOrNull()?.takeIf(String::isNotBlank)
     }
 
     private companion object {

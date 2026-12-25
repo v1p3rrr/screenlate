@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Não foi possível verificar as atualizações. Tente novamente com conexão à internet.</string>
     <string name="audio_pack_download_error">Não foi possível baixar a coleção. Tente novamente.</string>
     <string name="audio_pack_remove_error">Não foi possível excluir a coleção de áudio.</string>
+    <string name="audio_pack_duplicate">Esta coleção de áudio já foi importada.</string>
+    <string name="audio_pack_conflict_title">Coleção já instalada</string>
+    <string name="audio_pack_conflict_message">Uma coleção chamada “%1$s” já está instalada para este idioma. Substituir ou adicionar separadamente?</string>
+    <string name="audio_pack_conflict_replace">Substituir</string>
+    <string name="audio_pack_conflict_add_separate">Adicionar separadamente</string>
+    <string name="audio_pack_sub_sources_title">Ordem das fontes nas coleções</string>
+    <string name="audio_pack_sub_sources_hint">Quando uma coleção tem várias fontes de gravação, elas são tentadas nesta ordem.</string>
 </resources>

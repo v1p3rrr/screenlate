@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">আপডেট যাচাই করা যায়নি। ইন্টারনেট সংযোগ পেলে আবার চেষ্টা করুন।</string>
     <string name="audio_pack_download_error">সংগ্রহটি ডাউনলোড করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="audio_pack_remove_error">অডিও সংগ্রহ সরানো যায়নি।</string>
+    <string name="audio_pack_duplicate">এই অডিও সংগ্রহটি ইতিমধ্যেই আমদানি করা হয়েছে।</string>
+    <string name="audio_pack_conflict_title">সংগ্রহ ইতিমধ্যেই ইনস্টল করা আছে</string>
+    <string name="audio_pack_conflict_message">এই ভাষার জন্য “%1$s” নামের একটি সংগ্রহ ইতিমধ্যেই ইনস্টল করা আছে। এটি প্রতিস্থাপন করবেন নাকি আলাদা সংগ্রহ হিসেবে যোগ করবেন?</string>
+    <string name="audio_pack_conflict_replace">প্রতিস্থাপন করুন</string>
+    <string name="audio_pack_conflict_add_separate">আলাদাভাবে যোগ করুন</string>
+    <string name="audio_pack_sub_sources_title">সংগ্রহের ভেতরে উৎসের ক্রম</string>
+    <string name="audio_pack_sub_sources_hint">কোনো সংগ্রহে একাধিক রেকর্ডিং উৎস থাকলে সেগুলো এই ক্রমে চেষ্টা করা হয়।</string>
 </resources>

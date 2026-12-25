@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">未选择牌组。</string>
     <string name="overlay_anki_no_model">未选择笔记类型。</string>
     <string name="overlay_anki_no_fields">未配置字段模板。</string>
+    <string name="overlay_audio_offline">离线音频</string>
 </resources>

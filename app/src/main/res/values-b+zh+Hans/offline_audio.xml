@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">无法检查更新。请连接网络后重试。</string>
     <string name="audio_pack_download_error">无法下载录音库。请重试。</string>
     <string name="audio_pack_remove_error">无法移除录音库。</string>
+    <string name="audio_pack_duplicate">此音频合集已导入。</string>
+    <string name="audio_pack_conflict_title">合集已安装</string>
+    <string name="audio_pack_conflict_message">此语言已安装名为“%1$s”的合集。要替换它，还是作为单独合集添加？</string>
+    <string name="audio_pack_conflict_replace">替换</string>
+    <string name="audio_pack_conflict_add_separate">单独添加</string>
+    <string name="audio_pack_sub_sources_title">合集内音源顺序</string>
+    <string name="audio_pack_sub_sources_hint">当合集包含多个录音来源时，将按此顺序尝试。</string>
 </resources>

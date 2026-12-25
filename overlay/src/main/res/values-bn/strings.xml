@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">কোনো ডেক নির্বাচিত নেই।</string>
     <string name="overlay_anki_no_model">কোনো নোটের ধরন নির্বাচিত নেই।</string>
     <string name="overlay_anki_no_fields">কোনো ফিল্ড টেমপ্লেট সেট করা নেই।</string>
+    <string name="overlay_audio_offline">অফলাইন অডিও</string>
 </resources>

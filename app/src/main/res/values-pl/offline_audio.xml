@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Nie udało się sprawdzić aktualizacji. Spróbuj ponownie po połączeniu z internetem.</string>
     <string name="audio_pack_download_error">Nie udało się pobrać kolekcji. Spróbuj ponownie.</string>
     <string name="audio_pack_remove_error">Nie udało się usunąć kolekcji nagrań.</string>
+    <string name="audio_pack_duplicate">Ta kolekcja audio została już zaimportowana.</string>
+    <string name="audio_pack_conflict_title">Kolekcja jest już zainstalowana</string>
+    <string name="audio_pack_conflict_message">Kolekcja o nazwie „%1$s” jest już zainstalowana dla tego języka. Zastąpić ją czy dodać jako osobną?</string>
+    <string name="audio_pack_conflict_replace">Zastąp</string>
+    <string name="audio_pack_conflict_add_separate">Dodaj osobno</string>
+    <string name="audio_pack_sub_sources_title">Kolejność źródeł w kolekcjach</string>
+    <string name="audio_pack_sub_sources_hint">Gdy kolekcja zawiera kilka źródeł nagrań, są one sprawdzane w tej kolejności.</string>
 </resources>

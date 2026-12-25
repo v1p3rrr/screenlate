@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Niciun pachet selectat.</string>
     <string name="overlay_anki_no_model">Niciun tip de notă selectat.</string>
     <string name="overlay_anki_no_fields">Niciun șablon de câmp configurat.</string>
+    <string name="overlay_audio_offline">Audio offline</string>
 </resources>

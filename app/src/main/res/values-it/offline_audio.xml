@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Impossibile verificare gli aggiornamenti. Riprova quando sei online.</string>
     <string name="audio_pack_download_error">Impossibile scaricare la raccolta. Riprova.</string>
     <string name="audio_pack_remove_error">Impossibile rimuovere la raccolta audio.</string>
+    <string name="audio_pack_duplicate">Questa raccolta audio è già stata importata.</string>
+    <string name="audio_pack_conflict_title">Raccolta già installata</string>
+    <string name="audio_pack_conflict_message">Una raccolta chiamata «%1$s» è già installata per questa lingua. Sostituirla o aggiungerla separatamente?</string>
+    <string name="audio_pack_conflict_replace">Sostituisci</string>
+    <string name="audio_pack_conflict_add_separate">Aggiungi separatamente</string>
+    <string name="audio_pack_sub_sources_title">Ordine delle fonti nelle raccolte</string>
+    <string name="audio_pack_sub_sources_hint">Quando una raccolta include più fonti di registrazione, vengono provate in questo ordine.</string>
 </resources>

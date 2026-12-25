@@ -35,10 +35,15 @@ data class OfflineAudioCollection internal constructor(
     val bytes: Long,
     internal val generation: String,
     val release: OfflineAudioRelease? = null,
+    val sources: List<String> = emptyList(),
+    val sourceSha256: String? = null,
+    val sourceSize: Long? = null,
 ) {
     val catalogId: String? get() = release?.id
     val revision: Long? get() = release?.revision
 }
+
+class DuplicateOfflineAudioException : IOException("Offline audio collection is already imported")
 
 @Serializable
 data class OfflineAudioRelease(
@@ -63,6 +68,7 @@ class OfflineAudioCollections internal constructor(
     private val cache: File,
     private val moveFile: (File, File) -> Unit = ::rename,
     private val validateDatabase: suspend (File, Language, OfflineAudioRelease?, (ByteArray) -> Boolean) -> Unit = ::validateOfflineAudio,
+    private val readSources: (File) -> List<String> = ::readOfflineAudioSources,
 ) {
     @Inject
     constructor(@ApplicationContext context: Context) : this(
@@ -85,8 +91,32 @@ class OfflineAudioCollections internal constructor(
     }
 
     suspend fun refresh() = withContext(Dispatchers.IO) {
-        synchronized(lock) {
-            if (loadForLookup()) publish()
+        val needsSources = synchronized(lock) {
+            if (!loadForLookup()) return@withContext
+            publish()
+            collections.filter { it.sources.isEmpty() && usable(it) }
+        }
+        if (needsSources.isEmpty()) return@withContext
+        val discovered = needsSources.mapNotNull { pack ->
+            val found = runCatching { readSources(databaseFile(pack.generation)) }.getOrDefault(emptyList())
+            if (found.isEmpty()) null else pack.generation to found
+        }.toMap()
+        if (discovered.isEmpty()) return@withContext
+        writer.withLock {
+            synchronized(lock) {
+                if (!loadForLookup()) return@withLock
+                var changed = false
+                val next = collections.map { pack ->
+                    val found = discovered[pack.generation]
+                    if (found != null && pack.sources.isEmpty()) {
+                        changed = true
+                        pack.copy(sources = found)
+                    } else {
+                        pack
+                    }
+                }
+                if (changed) commit(next)
+            }
         }
     }
 
@@ -97,6 +127,8 @@ class OfflineAudioCollections internal constructor(
         replaces: String?,
         operationId: UUID,
         release: OfflineAudioRelease? = null,
+        sourceSize: Long? = null,
+        sourceSha256: () -> String? = { null },
         build: suspend (File) -> Unit,
     ) = withContext(Dispatchers.IO) {
         writer.withLock {
@@ -114,7 +146,6 @@ class OfflineAudioCollections internal constructor(
                     throw IOException("Offline audio collection is no longer installed")
                 }
             }
-            val id = replaces ?: operationId.toString()
             val generation = operationId.toString()
             val stage = File(root, "$generation.partial")
             val file = databaseFile(generation)
@@ -123,6 +154,19 @@ class OfflineAudioCollections internal constructor(
             try {
                 build(stage)
                 job.ensureActive()
+                val resolvedSha256 = sourceSha256()?.lowercase()?.takeIf(String::isNotBlank)
+                var effectiveReplaces = replaces
+                if (effectiveReplaces == null && resolvedSha256 != null) {
+                    synchronized(lock) {
+                        val duplicate = collections.firstOrNull {
+                            it.language == language && it.sourceSha256.equals(resolvedSha256, ignoreCase = true)
+                        }
+                        if (duplicate != null) {
+                            if (usable(duplicate)) throw DuplicateOfflineAudioException()
+                            effectiveReplaces = duplicate.id
+                        }
+                    }
+                }
                 validateDatabase(stage, language, release) { data ->
                     job.ensureActive()
                     if (offlineAudioExtension(data) == null) {
@@ -133,12 +177,36 @@ class OfflineAudioCollections internal constructor(
                     }
                 }
                 job.ensureActive()
+                val discoveredSources = readSources(stage)
                 FileOutputStream(stage, true).use { it.fd.sync() }
-                val collection = OfflineAudioCollection(
-                    id, name.take(120), language, stage.length(), generation, release,
-                )
+                val id = effectiveReplaces ?: operationId.toString()
                 synchronized(lock) {
                     job.ensureActive()
+                    if (effectiveReplaces == null && resolvedSha256 != null) {
+                        val duplicate = collections.firstOrNull {
+                            it.language == language && it.sourceSha256.equals(resolvedSha256, ignoreCase = true)
+                        }
+                        if (duplicate != null && usable(duplicate)) throw DuplicateOfflineAudioException()
+                    }
+                    val otherNames = collections
+                        .filter { it.language == language && it.id != id }
+                        .map { it.name }
+                    val finalName = if (release != null) {
+                        name.take(120)
+                    } else {
+                        OfflineAudioOrdering.disambiguateCollectionName(name, otherNames)
+                    }
+                    val collection = OfflineAudioCollection(
+                        id = id,
+                        name = finalName,
+                        language = language,
+                        bytes = stage.length(),
+                        generation = generation,
+                        release = release,
+                        sources = discoveredSources,
+                        sourceSha256 = resolvedSha256,
+                        sourceSize = sourceSize?.takeIf { it > 0 },
+                    )
                     moveFile(stage, file)
                     val prior = collections.firstOrNull { it.id == id }
                     val next = if (prior == null) collections + collection else collections.map {
@@ -158,6 +226,41 @@ class OfflineAudioCollections internal constructor(
         }
     }
 
+    /** Moves the installed collection with [id] by [delta] (-1 up, +1 down) within its language's priority order. */
+    suspend fun move(id: String, delta: Int) = withContext(Dispatchers.IO) {
+        if (delta == 0) return@withContext
+        writer.withLock {
+            synchronized(lock) {
+                load()
+                val moved = collections.firstOrNull { it.id == id } ?: return@synchronized
+                val sameLanguage = collections.filter { it.language == moved.language }.toMutableList()
+                val pos = sameLanguage.indexOfFirst { it.id == id }
+                val target = pos + delta
+                if (pos < 0 || target !in sameLanguage.indices) return@synchronized
+                val item = sameLanguage.removeAt(pos)
+                sameLanguage.add(target, item)
+                val reordered = sameLanguage.iterator()
+                val next = collections.map { if (it.language == moved.language) reordered.next() else it }
+                commit(next)
+            }
+        }
+    }
+
+    fun hasMatchingSourceSize(language: Language, size: Long): Boolean = synchronized(lock) {
+        if (size <= 0L || !loadForLookup()) return false
+        collections.any { it.language == language && usable(it) && it.sourceSize == size && !it.sourceSha256.isNullOrBlank() }
+    }
+
+    fun hasDuplicateSource(language: Language, sha256: String): Boolean = synchronized(lock) {
+        if (sha256.isBlank() || !loadForLookup()) return false
+        collections.any { it.language == language && usable(it) && it.sourceSha256.equals(sha256, ignoreCase = true) }
+    }
+
+    fun availableCount(language: Language): Int = synchronized(lock) {
+        if (!loadForLookup()) return 0
+        collections.count { it.language == language && usable(it) }
+    }
+
     suspend fun remove(id: String) = withContext(Dispatchers.IO) {
         writer.withLock {
             synchronized(lock) {
@@ -174,22 +277,38 @@ class OfflineAudioCollections internal constructor(
         collections.filter { it.language == language && usable(it) }.map { it.generation }
     }
 
-    internal fun matches(index: Int, source: AudioSource, term: String, reading: String, language: Language):
-        List<AudioCandidate> = synchronized(lock) {
+    internal fun matches(
+        index: Int,
+        source: AudioSource,
+        term: String,
+        reading: String,
+        language: Language,
+        preferredSubSources: List<String> = emptyList(),
+    ): List<AudioCandidate> = synchronized(lock) {
         if (!loadForLookup()) return emptyList()
-        val matches = collections.filter { it.language == language && usable(it) }.flatMap { collection ->
+        val languagePacks = collections.filter { it.language == language && usable(it) }
+        val matches = languagePacks.flatMapIndexed { packIndex, collection ->
             read(collection) { database ->
-                database.matches(term, reading, language).map { collection to it }
+                database.matches(term, reading, language).map { Triple(packIndex, collection, it) }
             }.orEmpty()
-        }.sortedWith(compareBy({ it.second.rank }, { preferredSource(it.second.source) }))
-        matches.take(64).map { (collection, match) ->
+        }.sortedWith(
+            compareBy<Triple<Int, OfflineAudioCollection, OfflineAudioDatabase.Match>>(
+                { it.third.rank },
+                { it.first },
+                { OfflineAudioOrdering.subSourcePriority(it.third.source, preferredSubSources) },
+            ),
+        )
+        matches.take(64).map { (_, collection, match) ->
             val reference = OfflineAudioReference(collection.generation, match.rowId, collection.name)
             AudioCandidate(
                 id = "local:${collection.generation}:${match.rowId}",
                 sourceIndex = index,
                 source = source,
                 url = "",
-                name = listOfNotNull(sourceName(match.source), match.label.takeIf(String::isNotBlank)).joinToString(" · "),
+                name = listOfNotNull(
+                    OfflineAudioOrdering.subSourceLabel(match.source),
+                    match.label.takeIf(String::isNotBlank),
+                ).joinToString(" · "),
                 language = language,
                 offline = reference,
             )
@@ -301,24 +420,6 @@ class OfflineAudioCollections internal constructor(
             } catch (e: ErrnoException) {
                 throw IOException("Cannot activate offline audio file", e)
             }
-        }
-
-        fun preferredSource(source: String): Int = when (source) {
-            "nhk16" -> 0
-            "shinmeikai8" -> 1
-            "forvo" -> 2
-            "jpod" -> 3
-            "jpod_alternate" -> 4
-            else -> 5
-        }
-
-        fun sourceName(source: String): String? = when (source) {
-            "nhk16" -> "NHK 2016"
-            "shinmeikai8" -> "Shinmeikai 8"
-            "forvo" -> "Forvo"
-            "jpod" -> "JapanesePod101"
-            "jpod_alternate" -> "JapanesePod101 Alt"
-            else -> source.takeIf(String::isNotBlank)
         }
     }
 }

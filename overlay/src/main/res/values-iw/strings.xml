@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">לא נבחרה חפיסה.</string>
     <string name="overlay_anki_no_model">לא נבחר סוג הערה.</string>
     <string name="overlay_anki_no_fields">לא הוגדרו תבניות שדות.</string>
+    <string name="overlay_audio_offline">שמע לא מקוון</string>
 </resources>

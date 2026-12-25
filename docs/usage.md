@@ -496,9 +496,9 @@ text-to-speech is rendered to a private file and played by Screenlate, keeping i
 
 The Offline audio card below the source list manages recordings for the selected language. Download an available collection, select a per-language ZIP of recordings, or import an Android audio database. For Japanese, you can also select the original TAR.XZ audio archive. The download guide identifies the original archives. The app builds its own database from each archive and keeps a private copy. You can move the input file after the import finishes.
 
-The first installed collection adds **Offline collections** to the top of the source list. Move the source to change its priority. Hold the popup speaker to choose a recording for playback or export to a note. **Offline collections only** uses installed recordings with system speech as fallback. Turning it off restores the configured source order.
+The first installed collection adds **Offline collections** to the top of the source list. Move the source to change its priority. When several collections are installed for the same language, use their `↑`/`↓` buttons to change pack priority; when installed collections contain several recording sources (such as NHK 2016, Shinmeikai 8, Forvo, or JapanesePod101), **Source order inside collections** sets their priority order. Hold the popup speaker to choose a recording for playback or export to a note; with one collection installed the popup labels it as **Offline audio**, and with multiple collections appends the cleaned collection name. **Offline collections only** uses installed recordings with system speech as fallback. Turning it off restores the configured source order.
 
-Choose **Import replacement** to replace a file import. Installed downloads can check for updates. A replacement needs storage alongside the installed collection until it passes validation.
+Choose **Import replacement** to replace a file import. Importing an archive with the same filename asks whether to replace the existing collection or add it separately, while importing an identical archive again is blocked instead of storing a duplicate copy. Installed downloads can check for updates. A replacement needs storage alongside the installed collection until it passes validation.
 
 ### Audio sources
 

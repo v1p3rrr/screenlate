@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">अपडेट की जाँच नहीं हो सकी। इंटरनेट से जुड़कर फिर कोशिश करें।</string>
     <string name="audio_pack_download_error">संग्रह डाउनलोड नहीं हो सका। फिर कोशिश करें।</string>
     <string name="audio_pack_remove_error">ऑडियो संग्रह हटाया नहीं जा सका।</string>
+    <string name="audio_pack_duplicate">यह ऑडियो संग्रह पहले से आयात किया जा चुका है।</string>
+    <string name="audio_pack_conflict_title">संग्रह पहले से इंस्टॉल है</string>
+    <string name="audio_pack_conflict_message">इस भाषा के लिए “%1$s” नाम का संग्रह पहले से इंस्टॉल है। इसे बदलें या अलग संग्रह के रूप में जोड़ें?</string>
+    <string name="audio_pack_conflict_replace">बदलें</string>
+    <string name="audio_pack_conflict_add_separate">अलग से जोड़ें</string>
+    <string name="audio_pack_sub_sources_title">संग्रह के भीतर स्रोतों का क्रम</string>
+    <string name="audio_pack_sub_sources_hint">जब किसी संग्रह में कई रिकॉर्डिंग स्रोत होते हैं, तो उन्हें इस क्रम में आज़माया जाता है।</string>
 </resources>

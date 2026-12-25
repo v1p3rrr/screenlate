@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Deste seçilmedi.</string>
     <string name="overlay_anki_no_model">Not türü seçilmedi.</string>
     <string name="overlay_anki_no_fields">Alan şablonu ayarlanmadı.</string>
+    <string name="overlay_audio_offline">Çevrimdışı ses</string>
 </resources>

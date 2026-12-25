@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">تعذّر البحث عن التحديثات. أعِد المحاولة عند الاتصال بالإنترنت.</string>
     <string name="audio_pack_download_error">تعذّر تنزيل المجموعة. حاوِل مجددًا.</string>
     <string name="audio_pack_remove_error">تعذّرت إزالة مجموعة الصوت.</string>
+    <string name="audio_pack_duplicate">تم استيراد مجموعة الصوت هذه بالفعل.</string>
+    <string name="audio_pack_conflict_title">المجموعة مثبتة بالفعل</string>
+    <string name="audio_pack_conflict_message">توجد بالفعل مجموعة باسم «%1$s» لهذه اللغة. هل تريد استبدالها أم إضافتها كمجموعة منفصلة؟</string>
+    <string name="audio_pack_conflict_replace">استبدال</string>
+    <string name="audio_pack_conflict_add_separate">إضافة بشكل منفصل</string>
+    <string name="audio_pack_sub_sources_title">ترتيب المصادر داخل المجموعات</string>
+    <string name="audio_pack_sub_sources_hint">عندما تحتوي المجموعة على عدة مصادر تسجيل، يتم تجربتها بهذا الترتيب.</string>
 </resources>

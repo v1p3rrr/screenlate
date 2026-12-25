@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">دسته‌ای انتخاب نشده است.</string>
     <string name="overlay_anki_no_model">نوع یادداشت انتخاب نشده است.</string>
     <string name="overlay_anki_no_fields">الگوهای فیلد تنظیم نشده‌اند.</string>
+    <string name="overlay_audio_offline">صدای آفلاین</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Chưa chọn bộ thẻ.</string>
     <string name="overlay_anki_no_model">Chưa chọn loại ghi chú.</string>
     <string name="overlay_anki_no_fields">Chưa thiết lập mẫu trường.</string>
+    <string name="overlay_audio_offline">Âm thanh ngoại tuyến</string>
 </resources>

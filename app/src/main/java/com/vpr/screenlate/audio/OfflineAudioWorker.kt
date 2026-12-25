@@ -20,6 +20,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.R
+import com.vpr.screenlate.core.anki.audio.DuplicateOfflineAudioException
 import com.vpr.screenlate.core.anki.audio.InvalidOfflineAudioException
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
 import com.vpr.screenlate.core.anki.audio.OfflineAudioImport
@@ -31,6 +32,8 @@ import com.vpr.screenlate.dictionary.api.imports.NotEnoughSpaceException
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.dictionary.api.imports.ResumableDownload
 import java.io.File
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import okhttp3.OkHttpClient
 import kotlinx.serialization.json.Json
@@ -88,6 +91,8 @@ class OfflineAudioWorker @AssistedInject constructor(
             throw e
         } catch (_: OfflineAudioLanguageException) {
             failure(WRONG_LANGUAGE, downloadPackId)
+        } catch (_: DuplicateOfflineAudioException) {
+            failure(DUPLICATE, downloadPackId)
         } catch (_: OfflineAudioSpaceException) {
             failure(NO_SPACE, downloadPackId)
         } catch (_: NotEnoughSpaceException) {
@@ -131,14 +136,59 @@ class OfflineAudioWorker @AssistedInject constructor(
                 name to size
             }
         val name = data?.first?.takeIf(String::isNotBlank)?.take(120) ?: context.getString(R.string.audio_pack_title)
-        collections.install(name, language, inputData.getString(REPLACES), id) { target ->
-            resolver.openInputStream(uri)?.use { input ->
+        val size = data?.second
+        val replaces = inputData.getString(REPLACES)
+        var computedSha256: String? = null
+        // Fast pre-check avoids wasting minutes decompressing an already-imported multi-GB archive.
+        if (replaces == null && size != null && collections.hasMatchingSourceSize(language, size)) {
+            val preHash = resolver.openInputStream(uri)?.use { stream ->
+                sha256Of(stream)
+            } ?: throw FileNotFoundException()
+            if (collections.hasDuplicateSource(language, preHash)) {
+                throw DuplicateOfflineAudioException()
+            }
+            computedSha256 = preHash
+        }
+        collections.install(
+            name = name,
+            language = language,
+            replaces = replaces,
+            operationId = id,
+            sourceSize = size,
+            sourceSha256 = { computedSha256 },
+        ) { target ->
+            resolver.openInputStream(uri)?.use { raw ->
                 val progress = Progress()
-                OfflineAudioImport.write(input, data?.second, language, target, progress::report)
+                if (computedSha256 != null) {
+                    OfflineAudioImport.write(raw, size, language, target, progress::report)
+                } else {
+                    val digest = MessageDigest.getInstance("SHA-256")
+                    val hashing = DigestInputStream(raw, digest)
+                    OfflineAudioImport.write(hashing, size, language, target, progress::report)
+                    // Drain any trailing bytes so the digest reflects the exact full input file.
+                    val tail = ByteArray(8192)
+                    while (hashing.read(tail) >= 0) {
+                        // Consume trailing bytes so the digest covers the full stream.
+                    }
+                    computedSha256 = digest.digest().toHexString()
+                }
                 progress.validating()
             } ?: throw FileNotFoundException()
         }
     }
+
+    private fun sha256Of(input: java.io.InputStream): String {
+        val digest = MessageDigest.getInstance("SHA-256")
+        val buffer = ByteArray(64 * 1024)
+        while (true) {
+            val count = input.read(buffer)
+            if (count < 0) break
+            digest.update(buffer, 0, count)
+        }
+        return digest.digest().toHexString()
+    }
+
+    private fun ByteArray.toHexString(): String = joinToString("") { "%02x".format(it) }
 
     private suspend fun download(pack: CatalogAudioPack) {
         val dir = downloadDir(context)
@@ -238,6 +288,7 @@ class OfflineAudioWorker @AssistedInject constructor(
         const val VALIDATING = "validating"
         const val ERROR = "error"
         const val WRONG_LANGUAGE = "language"
+        const val DUPLICATE = "duplicate"
         const val NO_SPACE = "space"
         const val FILE_MISSING = "file"
         const val INVALID = "invalid"

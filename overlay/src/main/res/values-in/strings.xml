@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Tidak ada dek dipilih.</string>
     <string name="overlay_anki_no_model">Tidak ada jenis catatan dipilih.</string>
     <string name="overlay_anki_no_fields">Tidak ada templat kolom diatur.</string>
+    <string name="overlay_audio_offline">Audio luring</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">No hay mazo seleccionado.</string>
     <string name="overlay_anki_no_model">No hay tipo de nota seleccionado.</string>
     <string name="overlay_anki_no_fields">No hay plantillas de campos configuradas.</string>
+    <string name="overlay_audio_offline">Audio sin conexión</string>
 </resources>

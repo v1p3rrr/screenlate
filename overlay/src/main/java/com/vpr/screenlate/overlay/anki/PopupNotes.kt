@@ -25,6 +25,7 @@ import com.vpr.screenlate.core.anki.audio.AudioLookupFailure
 import com.vpr.screenlate.core.anki.audio.PronunciationLookup
 import com.vpr.screenlate.core.common.network.LocalNetwork
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
+import com.vpr.screenlate.core.anki.audio.OfflineAudioOrdering
 import com.vpr.screenlate.core.anki.audio.Pronunciation
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.AnkiStatus
@@ -1061,17 +1062,25 @@ class PopupNotes(
 
     override fun onAudioMenu(view: Int, request: Int, expression: String, reading: String) {
         val language = language()
-        val settings = audioSettings.cachedSettings(language)?.wordSources()
-        audioMenu.open(view, request, expression, reading, language, settings to audio.collectionVersions(language))
+        val settings = audioSettings.cachedSettings(language)
+        audioMenu.open(
+            view,
+            request,
+            expression,
+            reading,
+            language,
+            Triple(settings?.wordSources(), settings?.offlineSubSources, audio.collectionVersions(language)),
+        )
     }
 
     private suspend fun loadAudioMenu(expression: String, reading: String, language: Language): PopupAudioMenu.Clips {
         val sources = audioSettings.current(language).wordSources()
         val (candidates, failure) = audio.findCandidates(expression, reading, language)
+        val offlinePackCount = audio.offlineCollectionCount(language)
         val items = buildJsonArray {
             for (candidate in candidates) {
                 add(buildJsonObject {
-                    val source = sourceLabel(candidate, sources.size)
+                    val source = sourceLabel(candidate, sources.size, offlinePackCount)
                     put("id", candidate.id)
                     put("label", candidate.name.ifEmpty { source })
                     put("detail", if (candidate.name.isEmpty()) hostOf(candidate.url) else source)
@@ -1279,8 +1288,14 @@ class PopupNotes(
         return "added" to ids
     }
 
-    private fun sourceLabel(candidate: AudioCandidate, sourceCount: Int): String {
-        val name = candidate.offline?.collectionName ?: context.getString(candidate.source.type.label)
+    private fun sourceLabel(candidate: AudioCandidate, sourceCount: Int, offlinePackCount: Int): String {
+        val name = candidate.offline?.let { offline ->
+            OfflineAudioOrdering.offlinePopupSourceLabel(
+                collectionName = offline.collectionName,
+                offlinePackCount = offlinePackCount,
+                defaultLabel = context.getString(R.string.overlay_audio_offline),
+            )
+        } ?: context.getString(candidate.source.type.label)
         return if (sourceCount > 1) "${candidate.sourceIndex + 1}. $name" else name
     }
 

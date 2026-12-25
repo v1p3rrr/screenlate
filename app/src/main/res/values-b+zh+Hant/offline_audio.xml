@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">無法檢查更新。請連線後再試。</string>
     <string name="audio_pack_download_error">無法下載錄音庫。請再試一次。</string>
     <string name="audio_pack_remove_error">無法移除錄音庫。</string>
+    <string name="audio_pack_duplicate">此音訊合集已匯入。</string>
+    <string name="audio_pack_conflict_title">合集已安裝</string>
+    <string name="audio_pack_conflict_message">此語言已安裝名為「%1$s」的合集。要取代它，還是作為單獨合集新增？</string>
+    <string name="audio_pack_conflict_replace">取代</string>
+    <string name="audio_pack_conflict_add_separate">單獨新增</string>
+    <string name="audio_pack_sub_sources_title">合集內音源順序</string>
+    <string name="audio_pack_sub_sources_hint">當合集包含多個錄音來源時，將依此順序嘗試。</string>
 </resources>

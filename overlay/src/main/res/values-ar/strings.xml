@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">لم تُحدد مجموعة.</string>
     <string name="overlay_anki_no_model">لم يُحدد نوع ملاحظة.</string>
     <string name="overlay_anki_no_fields">لم تُضبط قوالب الحقول.</string>
+    <string name="overlay_audio_offline">صوت بلا اتصال</string>
 </resources>

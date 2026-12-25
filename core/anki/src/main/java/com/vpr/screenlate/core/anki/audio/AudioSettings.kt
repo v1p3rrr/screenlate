@@ -90,6 +90,7 @@ data class AudioSettings(
     val volume: Int = 100,
     val regions: List<String> = emptyList(),
     val offlineCollectionsOnly: Boolean = false,
+    val offlineSubSources: List<String> = emptyList(),
 ) {
     fun wordSources(): List<AudioSource> = if (offlineCollectionsOnly) {
         listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION), AudioSource(AudioSourceType.TEXT_TO_SPEECH))

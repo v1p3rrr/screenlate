@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Nie wybrano talii.</string>
     <string name="overlay_anki_no_model">Nie wybrano typu notatki.</string>
     <string name="overlay_anki_no_fields">Nie skonfigurowano szablonów pól.</string>
+    <string name="overlay_audio_offline">Dźwięk offline</string>
 </resources>

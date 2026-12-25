@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Tidak dapat memeriksa pembaruan. Coba lagi saat terhubung ke internet.</string>
     <string name="audio_pack_download_error">Koleksi tidak dapat diunduh. Coba lagi.</string>
     <string name="audio_pack_remove_error">Koleksi audio tidak dapat dihapus.</string>
+    <string name="audio_pack_duplicate">Koleksi audio ini sudah diimpor.</string>
+    <string name="audio_pack_conflict_title">Koleksi sudah terpasang</string>
+    <string name="audio_pack_conflict_message">Koleksi bernama “%1$s” sudah terpasang untuk bahasa ini. Ganti atau tambahkan sebagai koleksi terpisah?</string>
+    <string name="audio_pack_conflict_replace">Ganti</string>
+    <string name="audio_pack_conflict_add_separate">Tambahkan terpisah</string>
+    <string name="audio_pack_sub_sources_title">Urutan sumber di dalam koleksi</string>
+    <string name="audio_pack_sub_sources_hint">Saat koleksi memiliki beberapa sumber rekaman, sumber dicoba dalam urutan ini.</string>
 </resources>

@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Колоду не вибрано.</string>
     <string name="overlay_anki_no_model">Тип запису не вибрано.</string>
     <string name="overlay_anki_no_fields">Шаблони полів не налаштовано.</string>
+    <string name="overlay_audio_offline">Офлайн-аудіо</string>
 </resources>

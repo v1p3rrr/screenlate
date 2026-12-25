@@ -163,6 +163,18 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         arrayOf(rowId.toString()),
     ).use { if (it.moveToFirst()) it.getBlob(0) else null }
 
+    fun distinctSources(): List<String> = database.rawQuery(
+        "SELECT DISTINCT substr(source, 1, 120) FROM entries WHERE source IS NOT NULL AND source != ''",
+        null,
+    ).use { cursor ->
+        buildList {
+            while (cursor.moveToNext()) {
+                val value = cursor.getString(0)?.trim()
+                if (!value.isNullOrEmpty()) add(value)
+            }
+        }
+    }.distinct().sortedWith(compareBy<String>(OfflineAudioOrdering::defaultSubSourcePriority).thenBy { it })
+
     override fun close() = database.close()
 
     private fun invalid(): Nothing = throw InvalidOfflineAudioException()
@@ -191,6 +203,14 @@ internal fun validateOfflineAudio(
     } catch (e: SQLiteException) {
         throw InvalidOfflineAudioException(e)
     }
+}
+
+internal fun readOfflineAudioSources(file: File): List<String> = try {
+    OfflineAudioDatabase(file).use { it.distinctSources() }
+} catch (_: SQLiteException) {
+    emptyList()
+} catch (_: RuntimeException) {
+    emptyList()
 }
 
 internal fun playableAudioFile(file: File): Boolean {

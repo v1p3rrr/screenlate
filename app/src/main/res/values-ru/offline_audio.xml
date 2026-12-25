@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Не удалось проверить обновления. Повторите попытку, когда появится интернет.</string>
     <string name="audio_pack_download_error">Не удалось скачать коллекцию. Повторите попытку.</string>
     <string name="audio_pack_remove_error">Не удалось удалить аудиоколлекцию.</string>
+    <string name="audio_pack_duplicate">Эта аудиоколлекция уже импортирована.</string>
+    <string name="audio_pack_conflict_title">Коллекция уже установлена</string>
+    <string name="audio_pack_conflict_message">Коллекция «%1$s» уже установлена для этого языка. Заменить её или добавить как отдельную?</string>
+    <string name="audio_pack_conflict_replace">Заменить</string>
+    <string name="audio_pack_conflict_add_separate">Добавить отдельно</string>
+    <string name="audio_pack_sub_sources_title">Порядок источников в коллекциях</string>
+    <string name="audio_pack_sub_sources_hint">Если в коллекции несколько источников записей, они проверяются в этом порядке.</string>
 </resources>

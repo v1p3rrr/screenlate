@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">Aktualizace se nepodařilo zkontrolovat. Zkuste to znovu s připojením k internetu.</string>
     <string name="audio_pack_download_error">Sbírku se nepodařilo stáhnout. Zkuste to znovu.</string>
     <string name="audio_pack_remove_error">Sbírku nahrávek se nepodařilo odstranit.</string>
+    <string name="audio_pack_duplicate">Tato zvuková sbírka je již importována.</string>
+    <string name="audio_pack_conflict_title">Sbírka je již nainstalována</string>
+    <string name="audio_pack_conflict_message">Sbírka s názvem „%1$s“ je pro tento jazyk již nainstalována. Nahradit ji, nebo přidat jako samostatnou?</string>
+    <string name="audio_pack_conflict_replace">Nahradit</string>
+    <string name="audio_pack_conflict_add_separate">Přidat samostatně</string>
+    <string name="audio_pack_sub_sources_title">Pořadí zdrojů ve sbírkách</string>
+    <string name="audio_pack_sub_sources_hint">Pokud sbírka obsahuje více zdrojů nahrávek, zkoušejí se v tomto pořadí.</string>
 </resources>

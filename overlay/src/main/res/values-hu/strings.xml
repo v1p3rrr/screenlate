@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">Nincs pakli kiválasztva.</string>
     <string name="overlay_anki_no_model">Nincs jegyzettípus kiválasztva.</string>
     <string name="overlay_anki_no_fields">Nincsenek mezősablonok beállítva.</string>
+    <string name="overlay_audio_offline">Offline hang</string>
 </resources>

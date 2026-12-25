@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">A frissítések nem ellenőrizhetők. Próbáld újra internetkapcsolattal.</string>
     <string name="audio_pack_download_error">A gyűjtemény nem tölthető le. Próbáld újra.</string>
     <string name="audio_pack_remove_error">A hanggyűjtemény nem távolítható el.</string>
+    <string name="audio_pack_duplicate">Ez a hanggyűjtemény már importálva van.</string>
+    <string name="audio_pack_conflict_title">A gyűjtemény már telepítve van</string>
+    <string name="audio_pack_conflict_message">Már telepítve van egy „%1$s” nevű gyűjtemény ehhez a nyelvhez. Lecseréli, vagy külön gyűjteményként adja hozzá?</string>
+    <string name="audio_pack_conflict_replace">Csere</string>
+    <string name="audio_pack_conflict_add_separate">Hozzáadás külön</string>
+    <string name="audio_pack_sub_sources_title">Források sorrendje a gyűjteményeken belül</string>
+    <string name="audio_pack_sub_sources_hint">Ha egy gyűjtemény több felvételi forrást tartalmaz, ebben a sorrendben próbálja meg őket.</string>
 </resources>

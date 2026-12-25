@@ -26,4 +26,11 @@
     <string name="audio_pack_check_error">ตรวจสอบการอัปเดตไม่ได้ โปรดลองอีกครั้งเมื่อเชื่อมต่ออินเทอร์เน็ต</string>
     <string name="audio_pack_download_error">ดาวน์โหลดชุดเสียงไม่ได้ โปรดลองอีกครั้ง</string>
     <string name="audio_pack_remove_error">นำชุดเสียงออกไม่ได้</string>
+    <string name="audio_pack_duplicate">นำเข้าชุดเสียงนี้แล้ว</string>
+    <string name="audio_pack_conflict_title">ติดตั้งชุดเสียงนี้แล้ว</string>
+    <string name="audio_pack_conflict_message">มีชุดเสียงชื่อ “%1$s” ติดตั้งไว้สำหรับภาษานี้แล้ว ต้องการแทนที่หรือเพิ่มแยกต่างหาก?</string>
+    <string name="audio_pack_conflict_replace">แทนที่</string>
+    <string name="audio_pack_conflict_add_separate">เพิ่มแยกต่างหาก</string>
+    <string name="audio_pack_sub_sources_title">ลำดับแหล่งเสียงภายในชุดเสียง</string>
+    <string name="audio_pack_sub_sources_hint">เมื่อชุดเสียงมีแหล่งบันทึกเสียงหลายแหล่ง ระบบจะลองตามลำดับนี้</string>
 </resources>

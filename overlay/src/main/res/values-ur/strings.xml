@@ -313,4 +313,5 @@
     <string name="overlay_anki_no_deck">کوئی ڈیک منتخب نہیں کیا گیا۔</string>
     <string name="overlay_anki_no_model">کوئی نوٹ قسم منتخب نہیں کی گئی۔</string>
     <string name="overlay_anki_no_fields">کوئی فیلڈ ٹیمپلیٹ ترتیب نہیں دیا گیا۔</string>
+    <string name="overlay_audio_offline">آف لائن آڈیو</string>
 </resources>
