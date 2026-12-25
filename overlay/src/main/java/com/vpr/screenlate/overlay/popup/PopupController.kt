@@ -187,6 +187,7 @@ class PopupController(
             attached = false
             catcherAttached = false
             visible = false
+            isSentenceEditorActive = false
             if (isAudioEditorActive) {
                 normalBounds = null
                 resetAudioEditorPresentation()
@@ -346,6 +347,7 @@ class PopupController(
     fun hide() {
         if (!visible) return
         visible = false
+        isSentenceEditorActive = false
         resetAudioEditorPresentation()
         BackgroundDiagnostics.update("popup_hidden") { it.copy(popupVisible = false) }
         bounds = null

@@ -292,6 +292,7 @@ class OverlayController(
     private val textSelection = TextSelectionOverlay(service, windowManager)
     private val sentenceEditor = SentenceEditorOverlay(service, windowManager)
     private val sentenceOverrides = SentenceOverrides()
+    private var pushedViewDepth = 0
     // The screenshot callback copies the image into a bitmap, which should not hold up the main thread.
     private val capturer = ScreenCapturer.create(service, Dispatchers.Default.asExecutor())
     private val accessibilityText = AccessibilityText(service)
@@ -369,7 +370,7 @@ class OverlayController(
         private fun concealLookupForImageSource() {
             bubbleMenu.dismiss()
             textSelection.dismiss()
-            sentenceEditor.dismiss()
+            dismissSentenceEditorForced(restoreBubble = false)
             setBubbleVisible(false)
             popup.setConcealedForDeferred(true)
         }
@@ -744,8 +745,9 @@ class OverlayController(
         cancelAiPanelJob()
         cancelTranslateJob()
         popupNotes.release()
-        sentenceEditor.dismiss()
+        dismissSentenceEditorForced(restoreBubble = false)
         sentenceOverrides.clear()
+        pushedViewDepth = 0
         diagnosticsHud.hide()
         releaseCurrentScanAudioContext()
         mainHandler.removeCallbacksAndMessages(null)
@@ -763,7 +765,8 @@ class OverlayController(
         val screen = screenBounds()
         val resized = screen != lastScreen
         lastScreen = screen
-        if (resized) sentenceEditor.dismiss()
+        val editorWasOpen = resized && sentenceEditor.isShowing
+        if (editorWasOpen) dismissSentenceEditorForced(restoreBubble = false)
         if (deferredCaptureActive) {
             if (resized) {
                 floatingCaptureBar.reclamp()
@@ -773,6 +776,7 @@ class OverlayController(
         }
         if (!attached) return
         if (resized && popupNotes.retainsContext) {
+            if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
             floatingCaptureBar.reclamp()
             popup.relayout(usableBounds(), MAX_POPUP_DP * density)
             val (cx, cy) = bubbleCenter()
@@ -780,7 +784,12 @@ class OverlayController(
                 cy.coerceIn(screen.top + bubbleSize / 2f, screen.bottom - bubbleSize / 2f))
             return
         }
-        if (resized && !touching) dock() else refreshPopup()
+        if (resized && !touching) {
+            dock()
+        } else {
+            if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
+            refreshPopup()
+        }
     }
 
     /**
@@ -793,8 +802,12 @@ class OverlayController(
         videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(packageName), service.packageName)
         bubbleMenu.dismiss()
         textSelection.dismiss()
-        sentenceEditor.dismiss()
+        val editorWasOpen = sentenceEditor.isShowing
+        if (editorWasOpen) dismissSentenceEditorForced(restoreBubble = false)
         applySettings(settings)
+        if (editorWasOpen && attached && shouldShowBubble()) {
+            restoreBubbleAfterForcedEditorDismiss()
+        }
     }
 
     private fun currentForegroundPackage(): String? =
@@ -861,7 +874,7 @@ class OverlayController(
     private fun takeActiveLanguage(warmUp: Boolean = true) {
         if (scanLanguage.value == activeLanguage) return
         Log.d(TAG, "Scan language ${activeLanguage.code}")
-        sentenceEditor.dismiss()
+        dismissSentenceEditorForced(restoreBubble = true)
         sentenceOverrides.clear()
         scanLanguage.value = activeLanguage
         if (warmUp && onDeviceLoaded) scope.launch { ocr.warmUp(activeLanguage) }
@@ -951,7 +964,8 @@ class OverlayController(
             runCatching { diagnosticsHud.hide() }
             runCatching { bubbleMenu.dismiss() }
             runCatching { textSelection.dismiss() }
-            runCatching { sentenceEditor.dismiss() }
+            runCatching { dismissSentenceEditorForced(restoreBubble = false) }
+            pushedViewDepth = 0
             // A finger on the bubble gets no up or cancel once its window is gone.
             touching = false
             dockOnRelease = false
@@ -1062,7 +1076,7 @@ class OverlayController(
     private fun onAudioEditorVisibilityChanged(active: Boolean) {
         if (active) {
             textSelection.dismiss()
-            sentenceEditor.dismiss()
+            dismissSentenceEditorForced(restoreBubble = false)
             lookupDeferredByEditor = lookupJob?.isActive == true
             lookupJob?.cancel()
             popupRefreshJob?.cancel()
@@ -1266,7 +1280,9 @@ class OverlayController(
      * at once, the same word included.
      */
     private fun closePopup() {
-        sentenceEditor.dismiss()
+        val editorWasOpen = sentenceEditor.isShowing
+        if (editorWasOpen) dismissSentenceEditorForced(restoreBubble = false)
+        pushedViewDepth = 0
         lookupJob?.cancel()
         lookupJob = null
         cancelAiPanelJob()
@@ -1278,6 +1294,7 @@ class OverlayController(
         setShownLookup(null)
         hapticWord = null
         hit = null
+        if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
     }
 
     /**
@@ -1326,13 +1343,16 @@ class OverlayController(
         cancelPendingSingleTap()
         bubbleMenu.dismiss()
         textSelection.dismiss()
-        sentenceEditor.dismiss()
+        val editorWasOpen = sentenceEditor.isShowing
+        if (editorWasOpen) dismissSentenceEditorForced(restoreBubble = false)
+        pushedViewDepth = 0
         resetScan()
         popup.hide()
         popupNotes.onClosed()
         releaseCurrentScanAudioContext()
         layerView.clearAll()
         bubbleView.showCenterDot = false
+        if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
     }
 
     private fun aimPoint(): Pair<Float, Float> {
@@ -1532,7 +1552,7 @@ class OverlayController(
     }
 
     private fun openTextSelection(layout: TextLayout) {
-        sentenceEditor.dismiss()
+        dismissSentenceEditorForced(restoreBubble = false)
         val model = TextSelectionModel.from(layout, frame, frame.clip, Locale.forLanguageTag(language.support.languageTag))
         if (model.chars.isEmpty()) return
         val shown = textSelection.show(
@@ -1722,8 +1742,9 @@ class OverlayController(
         BackgroundDiagnostics.update("scan_closed") { it.copy(scanOpen = false) }
         ProcessDiagnostics.setLifecycleState(OverlayLifecycleState.IDLE)
         scanId++
-        sentenceEditor.dismiss()
+        dismissSentenceEditorForced(restoreBubble = false)
         sentenceOverrides.clear()
+        pushedViewDepth = 0
         scanJob?.cancel()
         scanJob = null
         bandTimer?.cancel()
@@ -2163,7 +2184,7 @@ class OverlayController(
      */
     private fun onPhotoMoved(source: LookupSource.Photo) {
         textSelection.dismiss()
-        sentenceEditor.dismiss()
+        dismissSentenceEditorForced(restoreBubble = true)
         scanSource = source
         val layout = layout ?: return
         if (layerView.linesShown) layerView.moveLines(layout.lineBoxes().mapNotNull(frame::toScreen))
@@ -2337,7 +2358,13 @@ class OverlayController(
             hapticWord = word
             popupNotes.refreshActions()
             val state = popupStateOffMain(view)
-            if (popup.isAudioEditorActive) return@launch
+            if (popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
+            val sameShownTerms = popup.isShowing && shownLookup?.let { prev ->
+                prev.message == view.message &&
+                    prev.kanji?.character == view.kanji?.character &&
+                    prev.results.map { it.term } == view.results.map { it.term }
+            } == true
+            if (!sameShownTerms) pushedViewDepth = 0
             setShownLookup(view)
             if (popup.show(state, anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)) {
                 popupNotes.onResultsShown(results, position)
@@ -2410,7 +2437,8 @@ class OverlayController(
             val message = if (results.isEmpty() && kanji == null) noResultsMessage() else null
             val state = popupStateOffMain(LookupView(query, matched, results, message, kanji = kanji, noteSourceId = shown?.noteSourceId))
             // A lookup of another word replaced the popup meanwhile; the link belonged to the old one.
-            if (shownLookup !== shown || popup.isAudioEditorActive) return@launch
+            if (shownLookup !== shown || popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
+            pushedViewDepth++
             popup.push(state)
             popupNotes.onResultsShown(results)
         }
@@ -2433,6 +2461,7 @@ class OverlayController(
         lookupJob = null
         cancelAiPanelJob()
         cancelTranslateJob()
+        pushedViewDepth = 0
         val (x, y) = aim ?: aimPoint()
         val anchor = Box.fromCenter(x, y, 1f, 1f)
         val view = LookupView("", 0, emptyList(), message)
@@ -2553,12 +2582,27 @@ class OverlayController(
         hasSentenceContextFlow.value = computeHasSentenceContext(view)
     }
 
-    private fun computeHasSentenceContext(view: LookupView?): Boolean {
+    private fun computeHasSentenceContext(view: LookupView?, precomputedSentence: Sentence? = null): Boolean {
         if (view == null) return false
-        val sentence = sentenceOf(view)
+        val sentence = precomputedSentence ?: sentenceOf(view)
         val matchedWord = sentence?.body?.ifBlank { null } ?: matchedPrefix(view.text, view.matched)
         val headword = view.results.firstOrNull()?.term?.expression ?: view.kanji?.character
         return AiContextHelper.hasSentenceContext(sentence?.text, matchedWord, headword)
+    }
+
+    private fun dismissSentenceEditorForced(restoreBubble: Boolean) {
+        val wasOpen = sentenceEditor.isShowing
+        if (!wasOpen) return
+        sentenceEditor.dismiss(notifyDismiss = false)
+        popup.isSentenceEditorActive = false
+        if (restoreBubble) restoreBubbleAfterForcedEditorDismiss()
+    }
+
+    private fun restoreBubbleAfterForcedEditorDismiss() {
+        if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
+            setBubbleVisible(true)
+            updateAimVisuals()
+        }
     }
 
     private fun matchedPrefix(text: String, matchedCodePoints: Int): String {
@@ -2685,7 +2729,7 @@ class OverlayController(
         val sentenceEditable = effective != null && !hideSource && view.message == null
         val sentenceModified = effective?.isModified == true
         val sentenceRevision = sentenceOverrides.revision
-        val hasContext = computeHasSentenceContext(view)
+        val hasContext = computeHasSentenceContext(view, effective?.sentence)
         val currentLanguage = language
         return withContext(Dispatchers.Default) {
             PageState.build(
@@ -2758,7 +2802,7 @@ class OverlayController(
             sentenceEditable = effective != null && !hideSource && view.message == null,
             sentenceModified = effective?.isModified == true,
             sentenceRevision = sentenceOverrides.revision,
-            hasSentenceContext = computeHasSentenceContext(view),
+            hasSentenceContext = computeHasSentenceContext(view, effective?.sentence),
             language = language,
             wordPosition = view.start,
             noteSourceId = view.noteSourceId,
@@ -2855,7 +2899,8 @@ class OverlayController(
                 } catch (e: Exception) {
                     KanjiResult(character)
                 }
-                if (shownLookup !== shown || popup.isAudioEditorActive) return@launch
+                if (shownLookup !== shown || popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
+                pushedViewDepth++
                 popupNotes.onResultsHidden()
                 popup.push(PageState.kanji(service, pageTheme(), result, service.getString(R.string.overlay_no_kanji), language))
             }
@@ -3175,12 +3220,16 @@ class OverlayController(
             scope.launch { pageAppearance.setDictionaryCollapsed(dictionary, collapsed) }
         }
 
+        override fun onViewRestored() {
+            if (pushedViewDepth > 0) pushedViewDepth--
+        }
+
         override fun onEditSentence(noteSourceId: String?) {
             val view = shownLookup ?: return
             val viewLayout = view.layout ?: return
             val viewStart = view.start ?: return
             val pending = scanJob?.isActive == true && !ocrFinal
-            if (pending || !settings.showSourceText || view.message != null) return
+            if (pending || !settings.showSourceText || view.message != null || pushedViewDepth > 0) return
             if (noteSourceId == null || view.noteSourceId != noteSourceId) return
             if (popup.isAudioEditorActive || textSelection.isShowing || sentenceEditor.isShowing ||
                 externalImageUiActive || popupNotes.retainsContext
@@ -3214,7 +3263,9 @@ class OverlayController(
                 dark = isDarkTheme(),
                 eInk = eInk,
                 onCommit = { result ->
-                    if (scanId != expectedScanId || shownLookup?.noteSourceId != expectedNoteSourceId) return@show
+                    if (scanId != expectedScanId || shownLookup?.noteSourceId != expectedNoteSourceId || pushedViewDepth > 0) {
+                        return@show
+                    }
                     val changed = when (result) {
                         SentenceEditorState.CommitResult.Invalid,
                         SentenceEditorState.CommitResult.NoOp,

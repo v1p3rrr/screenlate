@@ -80,7 +80,12 @@ internal class SentenceEditorOverlay(
             uiMode = (uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or
                 if (dark && !eInk) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
         }
-        val themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight).apply {
+        val themeRes = when {
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q -> android.R.style.Theme_DeviceDefault_DayNight
+            dark && !eInk -> android.R.style.Theme_DeviceDefault
+            else -> android.R.style.Theme_DeviceDefault_Light
+        }
+        val themed = ContextThemeWrapper(context, themeRes).apply {
             applyOverrideConfiguration(night)
         }
         val params = OverlayWindows.sentenceEditorParams(keyboardInput = state.phase == SentenceEditorState.Phase.MANUAL)
@@ -160,6 +165,7 @@ internal class SentenceEditorOverlay(
         }
 
         private var imeVisible = false
+        private var receivedWindowInsets = false
         private var confirmMode: ConfirmMode? = null
         private var updatingEditText = false
         private val outerMargin = (12 * density).roundToInt()
@@ -202,7 +208,7 @@ internal class SentenceEditorOverlay(
             description = themed.getString(R.string.overlay_sentence_expand_start),
         ) {
             if (state.session.expandStart()) render()
-        }
+        }.apply { textDirection = View.TEXT_DIRECTION_LTR }
         private val shrinkStartButton = boundaryButton(
             label = "−",
             description = themed.getString(R.string.overlay_sentence_shrink_start),
@@ -220,7 +226,7 @@ internal class SentenceEditorOverlay(
             description = themed.getString(R.string.overlay_sentence_expand_end),
         ) {
             if (state.session.expandEnd()) render()
-        }
+        }.apply { textDirection = View.TEXT_DIRECTION_LTR }
 
         private val editTextLinkButton = textActionButton("✎  ${themed.getString(R.string.overlay_sentence_edit_text)}", accent) {
             state.enterManualMode()
@@ -266,8 +272,7 @@ internal class SentenceEditorOverlay(
             setHintTextColor(muted)
             gravity = Gravity.TOP or Gravity.START
             minLines = 3
-            maxLines = 6
-            isVerticalScrollBarEnabled = true
+            isVerticalScrollBarEnabled = false
             textDirection = View.TEXT_DIRECTION_ANY_RTL
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             imeOptions = EditorInfo.IME_FLAG_NO_EXTRACT_UI or
@@ -477,25 +482,23 @@ internal class SentenceEditorOverlay(
         }
 
         fun updateLegacyInsets() {
+            requestApplyInsets()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val insets = windowManager.currentWindowMetrics.windowInsets
-                applyInsetsValues(
-                    insets.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()),
-                    insets.isVisible(WindowInsets.Type.ime()),
-                )
-            } else {
+                rootWindowInsets?.let { applyWindowInsets(it) }
+            } else if (!receivedWindowInsets) {
                 val bar = WindowMetricsCompat.systemBarInsets(themed, windowManager)
                 setPadding(
                     outerMargin + bar.left,
                     outerMargin + bar.top,
                     outerMargin + bar.right,
-                    maxOf(paddingBottom, outerMargin + bar.bottom),
+                    outerMargin + bar.bottom,
                 )
             }
         }
 
         @Suppress("DEPRECATION")
         private fun applyWindowInsets(insets: WindowInsets) {
+            receivedWindowInsets = true
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 val combined = insets.getInsets(
                     WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime(),

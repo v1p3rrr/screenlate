@@ -56,7 +56,7 @@ object SentenceSegments {
     const val INITIAL_NEIGHBOR_RADIUS = 2
 
     private val LINE_BREAK_RUN = Regex("[\r\n\u2028\u2029]+")
-    private const val WORD_CONNECTORS = "'’-֊\u05BE"
+    private const val APOSTROPHES = "'’"
 
     /**
      * Joins two non-empty paragraph texts using [language]'s paragraph join separator, preserving punctuation and
@@ -73,7 +73,7 @@ object SentenceSegments {
     /** The separator inserted between [previous] and [next] across a paragraph or collapsed line break. */
     fun separatorBetween(previous: String, next: String, language: Language): String {
         if (previous.isEmpty() || next.isEmpty()) return ""
-        if (previous.last().isWhitespace() || next.first().isWhitespace()) return ""
+        if (isSpace(previous.last()) || isSpace(next.first())) return ""
         val sep = language.support.paragraphJoinSeparator
         if (sep.isNotEmpty()) return sep
         return if (isAsciiAlphaNum(previous.codePointBefore(previous.length)) && isAsciiAlphaNum(next.codePointAt(0))) {
@@ -90,7 +90,7 @@ object SentenceSegments {
     fun normalizeManualText(raw: String, language: Language): String {
         if (raw.isEmpty()) return ""
         val pieces = LINE_BREAK_RUN.split(raw)
-        if (pieces.size == 1) return raw.trim()
+        if (pieces.size == 1) return raw.trim { isSpace(it) }
         val out = StringBuilder(raw.length)
         for (piece in pieces) {
             val cleaned = piece.trim { isHorizontalSpace(it) }
@@ -100,7 +100,7 @@ object SentenceSegments {
             }
             out.append(cleaned)
         }
-        return out.toString().trim()
+        return out.toString().trim { isSpace(it) }
     }
 
     /**
@@ -194,7 +194,6 @@ object SentenceSegments {
         language: Language,
         variantMatched: String? = null,
     ): AssembledSentence? {
-        val byIndex = allParagraphs.associateBy(ContextParagraph::paragraphIndex)
         val startListIdx = allParagraphs.indexOfFirst { it.paragraphIndex == span.start.paragraphIndex }
         val endListIdx = allParagraphs.indexOfFirst { it.paragraphIndex == span.end.paragraphIndex }
         if (startListIdx < 0 || endListIdx < 0 || startListIdx > endListIdx) return null
@@ -207,22 +206,23 @@ object SentenceSegments {
             val pText = paragraph.text
             val from = if (listIdx == startListIdx) span.start.utf16Offset.coerceIn(0, pText.length) else 0
             val to = if (listIdx == endListIdx) span.end.utf16Offset.coerceIn(from, pText.length) else pText.length
-            val rawSlice = pText.substring(from, to)
-            val sliceStartTrimmed = from + (rawSlice.length - rawSlice.trimStart().length)
-            val trimmedSlice = rawSlice.trim()
-            if (trimmedSlice.isEmpty()) continue
-            val sliceEndTrimmed = sliceStartTrimmed + trimmedSlice.length
-            if (assembled.isNotEmpty()) {
-                assembled.append(separatorBetween(assembled.toString(), trimmedSlice, language))
-            }
-            val paraBase = assembled.length
-            assembled.append(trimmedSlice)
-            if (listIdx == targetListIdx &&
-                extracted.wordStart >= sliceStartTrimmed &&
-                extracted.wordEnd <= sliceEndTrimmed
-            ) {
-                wordStartInAssembled = paraBase + (extracted.wordStart - sliceStartTrimmed)
-                wordEndInAssembled = paraBase + (extracted.wordEnd - sliceStartTrimmed)
+            var trimStart = from
+            var trimEnd = to
+            while (trimStart < trimEnd && isSpace(pText[trimStart])) trimStart++
+            while (trimEnd > trimStart && isSpace(pText[trimEnd - 1])) trimEnd--
+            if (trimStart >= trimEnd) continue
+            val mapped = appendCollapsedSlice(
+                out = assembled,
+                paragraph = pText,
+                sliceStart = trimStart,
+                sliceEnd = trimEnd,
+                language = language,
+                targetWordStart = if (listIdx == targetListIdx) extracted.wordStart else null,
+                targetWordEnd = if (listIdx == targetListIdx) extracted.wordEnd else null,
+            )
+            if (mapped != null) {
+                wordStartInAssembled = mapped.first
+                wordEndInAssembled = mapped.second
             }
         }
         val text = assembled.toString()
@@ -392,18 +392,18 @@ object SentenceSegments {
                 val pText = paragraphByIndex.getValue(pIdx)
                 val sliceStart = segments[i].startOffset
                 val sliceEnd = segments[j].endOffset
-                val slice = pText.substring(sliceStart, sliceEnd)
-                if (assembled.isNotEmpty()) {
-                    assembled.append(separatorBetween(assembled.toString(), slice, language))
-                }
-                val base = assembled.length
-                assembled.append(slice)
-                if (pIdx == targetParagraphIndex &&
-                    extracted.wordStart >= sliceStart &&
-                    extracted.wordEnd <= sliceEnd
-                ) {
-                    wordStartInAssembled = base + (extracted.wordStart - sliceStart)
-                    wordEndInAssembled = base + (extracted.wordEnd - sliceStart)
+                val mapped = appendCollapsedSlice(
+                    out = assembled,
+                    paragraph = pText,
+                    sliceStart = sliceStart,
+                    sliceEnd = sliceEnd,
+                    language = language,
+                    targetWordStart = if (pIdx == targetParagraphIndex) extracted.wordStart else null,
+                    targetWordEnd = if (pIdx == targetParagraphIndex) extracted.wordEnd else null,
+                )
+                if (mapped != null) {
+                    wordStartInAssembled = mapped.first
+                    wordEndInAssembled = mapped.second
                 }
                 i = j + 1
             }
@@ -589,14 +589,14 @@ object SentenceSegments {
                 continue
             }
             var cut = i + 1
-            if (c.isWhitespace()) {
-                // Whitespace separator (e.g. Thai/Khmer space or newline): consume contiguous whitespace.
-                while (cut < rangeEnd && paragraph[cut].isWhitespace()) cut++
+            if (isSpace(c)) {
+                // Whitespace separator (e.g. Thai/Khmer space, NBSP, or newline): consume contiguous spaces.
+                while (cut < rangeEnd && isSpace(paragraph[cut])) cut++
             } else {
                 // Punctuation terminator or soft break: keep immediately following closing quotes/terminators attached.
                 while (cut < rangeEnd) {
                     val next = paragraph[cut]
-                    if (next.isWhitespace()) break
+                    if (isSpace(next)) break
                     val attached = next in closing || next in Sentence.CLOSING_ONLY ||
                         (hard && next in terminators) || (soft && next in softBreaks)
                     if (!attached) break
@@ -628,8 +628,8 @@ object SentenceSegments {
     ) {
         var s = rawStart
         var e = rawEnd
-        while (s < e && paragraph[s].isWhitespace()) s++
-        while (e > s && paragraph[e - 1].isWhitespace()) e--
+        while (s < e && isSpace(paragraph[s])) s++
+        while (e > s && isSpace(paragraph[e - 1])) e--
         if (s >= e) return
         out += SentenceSegment(
             paragraphIndex = paragraphIndex,
@@ -694,25 +694,104 @@ object SentenceSegments {
         return depth
     }
 
+    /**
+     * Appends `paragraph[sliceStart..sliceEnd)` onto [out], collapsing internal line-break runs with
+     * [separatorBetween] while tracking the exact mapped UTF-16 range of `[targetWordStart, targetWordEnd)` if present.
+     */
+    private fun appendCollapsedSlice(
+        out: StringBuilder,
+        paragraph: String,
+        sliceStart: Int,
+        sliceEnd: Int,
+        language: Language,
+        targetWordStart: Int?,
+        targetWordEnd: Int?,
+    ): Pair<Int, Int>? {
+        val slice = paragraph.substring(sliceStart, sliceEnd)
+        val hasTarget = targetWordStart != null && targetWordEnd != null &&
+            targetWordStart >= sliceStart && targetWordEnd <= sliceEnd
+        if (!LINE_BREAK_RUN.containsMatchIn(slice)) {
+            if (out.isNotEmpty()) {
+                out.append(separatorBetween(out.toString(), slice, language))
+            }
+            val base = out.length
+            out.append(slice)
+            return if (hasTarget) {
+                (base + (targetWordStart - sliceStart)) to (base + (targetWordEnd - sliceStart))
+            } else {
+                null
+            }
+        }
+        var mappedStart: Int? = null
+        var mappedEnd: Int? = null
+        var pieceStart = sliceStart
+        for (match in LINE_BREAK_RUN.findAll(slice)) {
+            val pieceEnd = sliceStart + match.range.first
+            val mapped = appendTrimmedPiece(out, paragraph, pieceStart, pieceEnd, language, hasTarget, targetWordStart, targetWordEnd)
+            if (mapped.first != null && mappedStart == null) mappedStart = mapped.first
+            if (mapped.second != null) mappedEnd = mapped.second
+            pieceStart = sliceStart + match.range.last + 1
+        }
+        val mapped = appendTrimmedPiece(out, paragraph, pieceStart, sliceEnd, language, hasTarget, targetWordStart, targetWordEnd)
+        if (mapped.first != null && mappedStart == null) mappedStart = mapped.first
+        if (mapped.second != null) mappedEnd = mapped.second
+        return if (mappedStart != null && mappedEnd != null) mappedStart to mappedEnd else null
+    }
+
+    private fun appendTrimmedPiece(
+        out: StringBuilder,
+        paragraph: String,
+        rawStart: Int,
+        rawEnd: Int,
+        language: Language,
+        hasTarget: Boolean,
+        targetWordStart: Int?,
+        targetWordEnd: Int?,
+    ): Pair<Int?, Int?> {
+        var s = rawStart
+        var e = rawEnd
+        while (s < e && isHorizontalSpace(paragraph[s])) s++
+        while (e > s && isHorizontalSpace(paragraph[e - 1])) e--
+        if (s >= e) return null to null
+        val piece = paragraph.substring(s, e)
+        if (out.isNotEmpty()) {
+            out.append(separatorBetween(out.toString(), piece, language))
+        }
+        val base = out.length
+        out.append(piece)
+        if (!hasTarget) return null to null
+        val start = if (targetWordStart!! in s..e) base + (targetWordStart - s) else null
+        val end = if (targetWordEnd!! in s..e) base + (targetWordEnd - s) else null
+        return start to end
+    }
+
     private fun isWholeWordMatch(text: String, start: Int, end: Int): Boolean {
-        if (start > 0 && isWordInterior(text.codePointBefore(start))) return false
-        if (end < text.length && isWordInterior(text.codePointAt(end))) return false
+        if (start > 0 && isWordCore(text.codePointBefore(start))) return false
+        if (end < text.length) {
+            val after = text.codePointAt(end)
+            if (isWordCore(after)) return false
+            // Reject contractions like "don" inside "don't", while still allowing quoted words like 'cat' / ‘cat’.
+            if (after < 0x10000 && after.toChar() in APOSTROPHES) {
+                val afterNext = end + Character.charCount(after)
+                if (afterNext < text.length && isWordCore(text.codePointAt(afterNext))) return false
+            }
+        }
         return true
     }
 
-    private fun isWordInterior(cp: Int): Boolean {
+    private fun isWordCore(cp: Int): Boolean {
         if (Character.isLetterOrDigit(cp)) return true
         val type = Character.getType(cp)
-        if (type == Character.NON_SPACING_MARK.toInt() ||
+        return type == Character.NON_SPACING_MARK.toInt() ||
             type == Character.COMBINING_SPACING_MARK.toInt() ||
             type == Character.ENCLOSING_MARK.toInt()
-        ) {
-            return true
-        }
-        return cp < 0x10000 && cp.toChar() in WORD_CONNECTORS
     }
 
-    private fun isHorizontalSpace(c: Char): Boolean = c.isWhitespace() && c != '\n' && c != '\r'
+    private fun isSpace(c: Char): Boolean =
+        c.isWhitespace() || Character.getType(c) == Character.SPACE_SEPARATOR.toInt()
+
+    private fun isHorizontalSpace(c: Char): Boolean =
+        isSpace(c) && c != '\n' && c != '\r' && c != '\u2028' && c != '\u2029'
 
     private fun isAsciiAlphaNum(cp: Int): Boolean =
         cp in '0'.code..'9'.code || cp in 'A'.code..'Z'.code || cp in 'a'.code..'z'.code

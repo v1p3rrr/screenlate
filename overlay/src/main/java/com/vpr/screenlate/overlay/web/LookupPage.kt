@@ -114,6 +114,9 @@ class LookupPage internal constructor(
         /** The popup header source text was tapped to open the native sentence editor. */
         fun onEditSentence(noteSourceId: String?) {}
 
+        /** A pushed popup view was popped back to the previous view. */
+        fun onViewRestored() {}
+
         /** Reports whether recreating the WebView after renderer loss succeeded. */
         fun onRendererReset(available: Boolean) {}
     }
@@ -636,7 +639,10 @@ class LookupPage internal constructor(
         fun onOpenApp() = post { noteActions?.onOpenApp() }
 
         @JavascriptInterface
-        fun onViewRestored() = post { noteActions?.onViewRestored() }
+        fun onViewRestored() = post {
+            callbacks.onViewRestored()
+            noteActions?.onViewRestored()
+        }
 
         @JavascriptInterface
         fun onKanji(character: String) = post { callbacks.onKanji(character) }

@@ -2671,3 +2671,98 @@ test('editing sentence hides visible translation and marks completed AI panel st
     assert.equal(page.document.getElementById('ai-panel-stale-refresh').hidden, true);
     assert.equal(page.document.getElementById('ai-panel-regenerate').hidden, true);
 });
+
+test('sentence editor: subsequent Popup.update keeps stale AI panel, revert clears stale banner, and non-text AI closes', () => {
+    const base = {
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: false,
+        sentenceRevision: 0,
+        noteSourceId: 'src-60',
+        labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate' },
+    };
+    Popup.setAiScenarios([{ id: 'explain', title: 'Explain' }]);
+    Popup.render(state(base));
+
+    // Completed AI panel stays open across sentence edit AND subsequent theme/status Popup.update calls.
+    page.document.getElementById('ai-action').click();
+    tap(page.document.querySelector('.ai-menu-row'));
+    const req1 = page.calls.findLast(([name]) => name === 'onAiRun')[1];
+    Popup.showAiResult(req1, 'Initial explanation', false, false);
+
+    const edited = { ...base, sentence: '白い猫が好きだ。', sentenceModified: true, sentenceRevision: 1, noteSourceId: 'src-61' };
+    Popup.update(state(edited));
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+
+    // Subsequent Popup.update with same edited sentence (e.g. theme flip) must NOT close the stale AI panel.
+    Popup.update(state({ ...edited, theme: 'dark' }));
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+
+    // Reverting sentence back to original clears the stale banner.
+    Popup.update(state({ ...base, theme: 'dark', sentenceRevision: 2, noteSourceId: 'src-62' }));
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, true);
+
+    // Regenerating in-flight cancels spinner and marks existing answer stale on sentence change.
+    const cancelsBefore = page.calls.filter(([name]) => name === 'onAiCancel').length;
+    page.document.getElementById('ai-panel-regenerate').click();
+    assert.equal(page.document.getElementById('ai-panel-loading').hidden, false);
+    Popup.update(state({ ...edited, theme: 'dark', sentenceRevision: 3, noteSourceId: 'src-63' }));
+    assert.ok(page.calls.filter(([name]) => name === 'onAiCancel').length > cancelsBefore);
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    assert.equal(page.document.getElementById('ai-panel-loading').hidden, true);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+
+    // Loading without prior text closes on sentence change.
+    page.document.getElementById('ai-panel-close').click();
+    page.document.getElementById('ai-action').click();
+    tap(page.document.querySelector('.ai-menu-row'));
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    Popup.update(state({ ...base, theme: 'dark', sentenceRevision: 4, noteSourceId: 'src-64' }));
+    assert.equal(page.document.getElementById('ai-panel').hidden, true);
+
+    // Error-only AI panel closes on sentence change.
+    page.document.getElementById('ai-action').click();
+    tap(page.document.querySelector('.ai-menu-row'));
+    const errReq = page.calls.findLast(([name]) => name === 'onAiRun')[1];
+    Popup.showAiError(errReq, 'Network error');
+    assert.equal(page.document.getElementById('ai-panel').hidden, false);
+    Popup.update(state({ ...edited, theme: 'dark', sentenceRevision: 5, noteSourceId: 'src-65' }));
+    assert.equal(page.document.getElementById('ai-panel').hidden, true);
+});
+
+test('sentence editor: selection guard, keyboard activation, focus restoration, and root kanji card', () => {
+    // Root kanji card enables #source editing.
+    Popup.render(state({
+        source: { text: '猫', matched: 1 },
+        results: [],
+        kanji: { character: '猫', entries: [{ dictionary: 'KANJIDIC', definitions: ['cat'] }] },
+        sentence: '猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: false,
+        noteSourceId: 'src-kanji',
+    }));
+    const source = page.document.getElementById('source');
+    assert.equal(source.dataset.editable, 'true');
+
+    // Non-empty text selection suppresses opening the sentence editor.
+    const editCountBefore = page.calls.filter(([name]) => name === 'onEditSentence').length;
+    const origGetSelection = page.window.getSelection;
+    page.window.getSelection = () => ({ toString: () => '猫' });
+    source.click();
+    assert.equal(page.calls.filter(([name]) => name === 'onEditSentence').length, editCountBefore);
+    page.window.getSelection = origGetSelection;
+
+    // Keyboard Enter and Space activate sentence editing.
+    source.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    source.dispatchEvent(new page.window.KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }));
+    const editCalls = page.calls.filter(([name]) => name === 'onEditSentence').slice(editCountBefore);
+    assert.deepEqual(editCalls, [['onEditSentence', 'src-kanji'], ['onEditSentence', 'src-kanji']]);
+
+    // focusSourceHeader restores keyboard focus to #source when editable.
+    Popup.focusSourceHeader();
+    assert.equal(page.document.activeElement, source);
+});

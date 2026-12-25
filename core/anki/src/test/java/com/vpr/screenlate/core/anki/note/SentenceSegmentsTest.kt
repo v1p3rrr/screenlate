@@ -217,4 +217,122 @@ class SentenceSegmentsTest {
         assertThat(resolved!!.sentence).isEqualTo(Sentence("", "", "朝、"))
         assertThat(resolved.wordFound).isFalse()
     }
+
+    @Test
+    fun withinParagraphLineBreaksCollapseOnBoundaryAssemblyAndPreserveClozeOffsets() {
+        val para = "Line one.\nLine two."
+        val extracted = Sentence.extractWithRanges(para, para.indexOf("one"), 3, Language.ENGLISH)
+        val session = SentenceSegments.Session(
+            allParagraphs = listOf(ContextParagraph(0, para)),
+            targetParagraphIndex = 0,
+            extracted = extracted,
+            language = Language.ENGLISH,
+        )
+        assertThat(session.assemble().sentence).isEqualTo(Sentence("Line ", "one", "."))
+        assertThat(session.expandEnd()).isTrue()
+        val expanded = session.assemble()
+        assertThat(expanded.sentence).isEqualTo(Sentence("Line ", "one", ". Line two."))
+        assertThat(expanded.wordFound).isTrue()
+        assertThat(expanded.wordStartOffset).isEqualTo(5)
+
+        val resolved = SentenceSegments.resolveBoundaries(
+            allParagraphs = listOf(ContextParagraph(0, para)),
+            targetParagraphIndex = 0,
+            extracted = extracted,
+            span = expanded.span,
+            language = Language.ENGLISH,
+        )
+        assertThat(resolved?.sentence).isEqualTo(Sentence("Line ", "one", ". Line two."))
+        assertThat(resolved?.wordStartOffset).isEqualTo(5)
+
+        // Japanese collapses within-paragraph newlines without adding a space.
+        val jpPara = "最初の行。\n次の行。"
+        val jpExtracted = Sentence.extractWithRanges(jpPara, jpPara.indexOf("次"), 1, Language.JAPANESE)
+        val jpSession = SentenceSegments.Session(
+            allParagraphs = listOf(ContextParagraph(0, jpPara)),
+            targetParagraphIndex = 0,
+            extracted = jpExtracted,
+            language = Language.JAPANESE,
+        )
+        assertThat(jpSession.expandStart()).isTrue()
+        val jpExpanded = jpSession.assemble()
+        assertThat(jpExpanded.sentence).isEqualTo(Sentence("最初の行。", "次", "の行。"))
+        assertThat(jpExpanded.wordStartOffset).isEqualTo(5)
+    }
+
+    @Test
+    fun nonBreakingSpaceInThaiAndKhmerSplitsCleanlyWithoutTrailingNbspOrDoubleSpaces() {
+        val khmer = "ខ្ញុំទៅ\u00A0សាលារៀន។"
+        val khmerExtracted = Sentence.extractWithRanges(khmer, 0, "ខ្ញុំទៅ".length, Language.KHMER)
+        val khmerSession = SentenceSegments.Session(
+            allParagraphs = listOf(ContextParagraph(0, khmer)),
+            targetParagraphIndex = 0,
+            extracted = khmerExtracted,
+            language = Language.KHMER,
+        )
+        assertThat(khmerSession.shrinkEnd()).isTrue()
+        assertThat(khmerSession.assemble().sentence.text).isEqualTo("ខ្ញុំទៅ")
+
+        val thai = "หนึ่ง\u00A0สอง\u00A0สาม"
+        val thaiExtracted = Sentence.extractWithRanges(thai, 0, "หนึ่ง".length, Language.THAI)
+        val thaiSession = SentenceSegments.Session(
+            allParagraphs = listOf(ContextParagraph(0, thai)),
+            targetParagraphIndex = 0,
+            extracted = thaiExtracted,
+            language = Language.THAI,
+        )
+        assertThat(thaiSession.assemble().sentence.text).isEqualTo("หนึ่ง")
+        assertThat(thaiSession.expandEnd()).isTrue()
+        assertThat(thaiSession.assemble().sentence.text).isEqualTo("หนึ่ง\u00A0สอง")
+        assertThat(SentenceSegments.joinParagraphs("หนึ่ง\u00A0", "สอง", Language.THAI)).isEqualTo("หนึ่ง\u00A0สอง")
+        assertThat(SentenceSegments.normalizeManualText("\u00A0hello\u00A0", Language.ENGLISH)).isEqualTo("hello")
+    }
+
+    @Test
+    fun manualRematchAllowsQuotesElisionsAndHyphensWhileRejectingSubstringsAndContractions() {
+        val asciiQuoted = SentenceSegments.resolveManualSentence("She said 'cat' today.", "cat", 10, Language.ENGLISH)
+        assertThat(asciiQuoted.wordFound).isTrue()
+        assertThat(asciiQuoted.sentence).isEqualTo(Sentence("She said '", "cat", "' today."))
+
+        val curlyQuoted = SentenceSegments.resolveManualSentence("She said ‘cat’ today.", "cat", 10, Language.ENGLISH)
+        assertThat(curlyQuoted.wordFound).isTrue()
+        assertThat(curlyQuoted.sentence).isEqualTo(Sentence("She said ‘", "cat", "’ today."))
+
+        val elided = SentenceSegments.resolveManualSentence("J'ai vu l'homme hier.", "homme", 10, Language.FRENCH)
+        assertThat(elided.wordFound).isTrue()
+        assertThat(elided.sentence).isEqualTo(Sentence("J'ai vu l'", "homme", " hier."))
+
+        val hyphenated = SentenceSegments.resolveManualSentence("It is well-known.", "known", 11, Language.ENGLISH)
+        assertThat(hyphenated.wordFound).isTrue()
+        assertThat(hyphenated.sentence).isEqualTo(Sentence("It is well-", "known", "."))
+
+        // Contraction stem "don" must not match inside "don't", while standalone "don" matches.
+        val contraction = SentenceSegments.resolveManualSentence("I don't don hats.", "don", 2, Language.ENGLISH)
+        assertThat(contraction.wordFound).isTrue()
+        assertThat(contraction.sentence).isEqualTo(Sentence("I don't ", "don", " hats."))
+
+        // Non-BMP prefix preserves UTF-16 offsets accurately.
+        val emoji = SentenceSegments.resolveManualSentence("😀 cat 😀", "cat", 3, Language.ENGLISH)
+        assertThat(emoji.wordFound).isTrue()
+        assertThat(emoji.wordStartOffset).isEqualTo(3)
+        assertThat(emoji.sentence).isEqualTo(Sentence("😀 ", "cat", " 😀"))
+
+        // Thai cluster boundary check rejects a match that splits a combining vowel off its base consonant.
+        val thaiCluster = SentenceSegments.resolveManualSentence("กิ", "ก", 0, Language.THAI)
+        assertThat(thaiCluster.wordFound).isFalse()
+    }
+
+    @Test
+    fun loadMoreStopsAtPreviewCharacterCap() {
+        val big = "x".repeat(1_500) + "."
+        val paragraphs = List(10) { i -> ContextParagraph(i, if (i == 5) "Target word." else big) }
+        val extracted = Sentence.extractWithRanges("Target word.", 0, 6, Language.ENGLISH)
+        val session = SentenceSegments.Session(paragraphs, 5, extracted, Language.ENGLISH)
+        // Initial ±2 already loads 4 big paragraphs (6,004 chars) + target -> cap reached.
+        assertThat(session.loadedCharCount).isAtLeast(SentenceSegments.MAX_PREVIEW_CHARS)
+        assertThat(session.canLoadMoreBefore).isFalse()
+        assertThat(session.canLoadMoreAfter).isFalse()
+        assertThat(session.loadMoreBefore()).isFalse()
+        assertThat(session.loadMoreAfter()).isFalse()
+    }
 }

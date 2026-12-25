@@ -961,11 +961,14 @@ const Popup = (() => {
         const prevTruncated = keepPrev ? Boolean(aiPanelState.truncated) : false;
         const prevExpanded = aiPanelState ? Boolean(aiPanelState.expanded) : false;
         const prevSavedScroll = aiPanelState ? aiPanelState.savedScrollTop : null;
+        const prevRenderedContextKey = keepPrev && aiPanelState ? aiPanelState.renderedContextKey : null;
+        const currentKey = aiContextKey(current);
         aiPanelState = {
             requestId: req,
             scenarioId: scenario.id,
             title: scenario.title,
-            contextKey: aiContextKey(current),
+            contextKey: currentKey,
+            renderedContextKey: prevRenderedContextKey || currentKey,
             loading: true,
             regenerating: keepPrev,
             sentenceStale: false,
@@ -1074,6 +1077,7 @@ const Popup = (() => {
         }
         aiPanelState.loading = false;
         aiPanelState.regenerating = false;
+        aiPanelState.renderedContextKey = aiPanelState.contextKey;
         aiPanelState.sentenceStale = false;
         aiPanelState.text = text || '';
         aiPanelState.truncated = Boolean(truncated);
@@ -2596,7 +2600,7 @@ const Popup = (() => {
             if (!sameTerms) {
                 closeAiPanel(true);
             } else if (sentenceChanged) {
-                if (aiPanelState.loading && !aiPanelState.text) {
+                if (!aiPanelState.text) {
                     closeAiPanel(true);
                 } else {
                     if (aiPanelState.loading) {
@@ -2608,7 +2612,9 @@ const Popup = (() => {
                         aiPanelState.regenerating = false;
                         aiPanelState.requestId = 0;
                     }
-                    aiPanelState.sentenceStale = true;
+                    const nextKey = aiContextKey(state);
+                    aiPanelState.contextKey = nextKey;
+                    aiPanelState.sentenceStale = nextKey !== aiPanelState.renderedContextKey;
                 }
             } else if (aiPanelState.contextKey !== aiContextKey(state)) {
                 closeAiPanel(true);

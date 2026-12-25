@@ -107,4 +107,56 @@ class SentenceEditorStateTest {
         state.updateManualText("Second sentence.")
         assertThat(state.commitResult()).isEqualTo(SentenceEditorState.CommitResult.ResetToAuto)
     }
+
+    @Test
+    fun reopeningBoundariesAndEnteringManualWithoutTypingIsCleanNoOp() {
+        val initial = makeState()
+        assertThat(initial.session.expandStart()).isTrue()
+        val saved = (initial.commitResult() as SentenceEditorState.CommitResult.Apply).override as SentenceOverride.Boundaries
+
+        val reopened = makeState(initialOverride = saved)
+        assertThat(reopened.phase).isEqualTo(SentenceEditorState.Phase.BOUNDARIES)
+        assertThat(reopened.canReset).isTrue()
+        reopened.enterManualMode()
+        assertThat(reopened.isDirty).isFalse()
+        assertThat(reopened.commitResult()).isEqualTo(SentenceEditorState.CommitResult.NoOp)
+
+        // Reset in Phase 1 disables canReset once back at default boundaries.
+        reopened.backToBoundaries()
+        reopened.resetToAuto()
+        assertThat(reopened.canReset).isFalse()
+        assertThat(reopened.commitResult()).isEqualTo(SentenceEditorState.CommitResult.ResetToAuto)
+    }
+
+    @Test
+    fun expandingBoundariesThenEnteringManualWithoutTypingKeepsBoundariesOverride() {
+        val state = makeState()
+        assertThat(state.session.expandStart()).isTrue()
+        state.enterManualMode()
+        val result = state.commitResult()
+        assertThat(result).isInstanceOf(SentenceEditorState.CommitResult.Apply::class.java)
+        val applied = (result as SentenceEditorState.CommitResult.Apply).override
+        assertThat(applied).isInstanceOf(SentenceOverride.Boundaries::class.java)
+        assertThat(applied.text).isEqualTo("First sentence. Second sentence.")
+    }
+
+    @Test
+    fun reopeningShrunkBoundariesOnDifferentWordInSameSentenceIsNotDirtyOnOpen() {
+        val para = "朝、昼、夜。"
+        val morning = makeState(paragraphs = listOf(para), targetIndex = 0, word = "朝", language = Language.JAPANESE)
+        assertThat(morning.session.shrinkEnd()).isTrue()
+        assertThat(morning.session.shrinkEnd()).isTrue()
+        val shrunk = (morning.commitResult() as SentenceEditorState.CommitResult.Apply).override as SentenceOverride.Boundaries
+        assertThat(shrunk.text).isEqualTo("朝、")
+
+        // Moving aim to 夜 snaps preview to include 夜 without falsely marking the untouched dialog dirty.
+        val night = makeState(
+            paragraphs = listOf(para),
+            targetIndex = 0,
+            word = "夜",
+            language = Language.JAPANESE,
+            initialOverride = shrunk,
+        )
+        assertThat(night.isDirty).isFalse()
+    }
 }

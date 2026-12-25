@@ -34,7 +34,11 @@ class SentenceEditorState(
 
     val language: Language get() = session.language
 
-    var phase: Phase = if (initialOverride is SentenceOverride.Manual) Phase.MANUAL else Phase.BOUNDARIES
+    private val initialPhase: Phase = if (initialOverride is SentenceOverride.Manual) Phase.MANUAL else Phase.BOUNDARIES
+    private val openedSpan: SourceSpan = session.currentSpan
+    private var userMutated: Boolean = false
+
+    var phase: Phase = initialPhase
         private set
 
     var manualText: String = (initialOverride as? SentenceOverride.Manual)?.text.orEmpty()
@@ -45,7 +49,7 @@ class SentenceEditorState(
 
     val canReset: Boolean
         get() = when (phase) {
-            Phase.BOUNDARIES -> !session.isAtDefault || initialOverride != null
+            Phase.BOUNDARIES -> !session.isAtDefault
             Phase.MANUAL -> true
         }
 
@@ -60,7 +64,7 @@ class SentenceEditorState(
     /** True when closing without tapping Done would discard unsaved changes in this editing session. */
     val isDirty: Boolean
         get() {
-            if (phase == Phase.MANUAL && manualText != manualOriginText) return true
+            if (!userMutated && phase == initialPhase && session.currentSpan == openedSpan) return false
             return when (commitResult()) {
                 CommitResult.NoOp -> false
                 CommitResult.Invalid, CommitResult.ResetToAuto, is CommitResult.Apply -> true
@@ -112,12 +116,14 @@ class SentenceEditorState(
 
     fun updateManualText(text: String) {
         if (phase != Phase.MANUAL) return
+        if (text != manualText) userMutated = true
         manualText = text
     }
 
     /** Discards manual text and returns to Phase 1 using the boundaries from before entering Phase 2 (or auto). */
     fun backToBoundaries() {
         if (phase != Phase.MANUAL) return
+        userMutated = true
         // Reopening from a saved manual override sets boundariesBeforeManual to defaultSpan; session is already there.
         if (session.currentSpan != boundariesBeforeManual) {
             session.resetToDefault()
@@ -129,6 +135,7 @@ class SentenceEditorState(
 
     /** Resets the draft to the auto-extracted OCR sentence (applied only when Done is tapped). */
     fun resetToAuto() {
+        userMutated = true
         session.resetToDefault()
         boundariesBeforeManual = session.defaultSpan
         phase = Phase.BOUNDARIES
@@ -153,6 +160,13 @@ class SentenceEditorState(
                 val normalized = SentenceSegments.normalizeManualText(manualText, language)
                 if (normalized == session.extracted.sentence.text) {
                     if (initialOverride == null) CommitResult.NoOp else CommitResult.ResetToAuto
+                } else if (initialOverride is SentenceOverride.Boundaries && normalized == initialOverride.text) {
+                    // Opening manual mode from a saved boundary override and committing without editing keeps Boundaries.
+                    CommitResult.NoOp
+                } else if (!session.isAtDefault && manualText == manualOriginText && normalized == session.assemble().sentence.text) {
+                    val assembled = session.assemble()
+                    val candidate = SentenceOverride.Boundaries(assembled.span, assembled.sentence.text)
+                    if (initialOverride == candidate) CommitResult.NoOp else CommitResult.Apply(candidate)
                 } else {
                     val candidate = SentenceOverride.Manual(normalized)
                     if (initialOverride == candidate) CommitResult.NoOp else CommitResult.Apply(candidate)
