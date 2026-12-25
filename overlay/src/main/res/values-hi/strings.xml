@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">कोई फ़ील्ड टेम्पलेट सेट नहीं है।</string>
     <string name="overlay_audio_offline">ऑफ़लाइन ऑडियो</string>
     <string name="overlay_sentence_editor_title">वाक्य</string>
+    <string name="overlay_sentence_tab_boundaries">सीमाएँ</string>
+    <string name="overlay_sentence_tab_text">टेक्स्ट</string>
     <string name="overlay_edit_sentence">वाक्य संपादित करें</string>
     <string name="overlay_edit_sentence_modified">वाक्य संपादित करें (संपादित)</string>
     <string name="overlay_sentence_expand_start">पिछला अंश शामिल करें</string>

@@ -8,8 +8,14 @@ import org.junit.Test
 
 class ForegroundWindowTest {
 
-    private fun window(name: String, type: Int, focused: Boolean = false, layer: Int = 0, pip: Boolean = false) =
-        ForegroundWindow.Window(name, type, focused, layer, pip)
+    private fun window(
+        name: String,
+        type: Int,
+        focused: Boolean = false,
+        layer: Int = 0,
+        pip: Boolean = false,
+        overlayChild: Boolean = false,
+    ) = ForegroundWindow.Window(name, type, focused, layer, pip, overlayChild)
 
     @Test
     fun `the focused application window wins over a higher one`() {
@@ -49,5 +55,29 @@ class ForegroundWindowTest {
             listOf(window("shade", TYPE_SYSTEM, focused = true, layer = 9), window("reader", TYPE_APPLICATION, layer = 2)),
         )
         assertThat(picked).isNull()
+    }
+
+    @Test
+    fun `overlay sub-panel layered above focused overlay does not hijack foreground app`() {
+        val picked = ForegroundWindow.pick(
+            listOf(
+                window("handle", TYPE_APPLICATION, focused = false, layer = 32),
+                window("editor", TYPE_ACCESSIBILITY_OVERLAY, focused = true, layer = 31),
+                window("reader", TYPE_APPLICATION, layer = 2),
+            ),
+        )
+        assertThat(picked).isEqualTo("reader")
+    }
+
+    @Test
+    fun `focused overlay child sub-panel is ignored in favor of real app underneath`() {
+        val picked = ForegroundWindow.pick(
+            listOf(
+                window("toolbar", TYPE_APPLICATION, focused = true, layer = 32, overlayChild = true),
+                window("editor", TYPE_ACCESSIBILITY_OVERLAY, focused = true, layer = 31),
+                window("reader", TYPE_APPLICATION, layer = 2),
+            ),
+        )
+        assertThat(picked).isEqualTo("reader")
     }
 }

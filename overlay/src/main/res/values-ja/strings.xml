@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">フィールドテンプレートが設定されていません。</string>
     <string name="overlay_audio_offline">オフライン音声</string>
     <string name="overlay_sentence_editor_title">文</string>
+    <string name="overlay_sentence_tab_boundaries">範囲</string>
+    <string name="overlay_sentence_tab_text">テキスト</string>
     <string name="overlay_edit_sentence">文を編集</string>
     <string name="overlay_edit_sentence_modified">文を編集（編集済み）</string>
     <string name="overlay_sentence_expand_start">前の区分を含める</string>

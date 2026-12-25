@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Nie skonfigurowano szablonów pól.</string>
     <string name="overlay_audio_offline">Dźwięk offline</string>
     <string name="overlay_sentence_editor_title">Zdanie</string>
+    <string name="overlay_sentence_tab_boundaries">Granice</string>
+    <string name="overlay_sentence_tab_text">Tekst</string>
     <string name="overlay_edit_sentence">Edytuj zdanie</string>
     <string name="overlay_edit_sentence_modified">Edytuj zdanie (zmienione)</string>
     <string name="overlay_sentence_expand_start">Dołącz poprzedni fragment</string>

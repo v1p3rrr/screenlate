@@ -170,10 +170,7 @@ class ScreenlateAccessibilityService : AccessibilityService() {
 
     /** Package of the app in the foreground; see [ForegroundWindow.pick]. */
     private fun foregroundAppPackage(): String? = ForegroundWindow
-        .pick(windows.map {
-            val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) it.isInPictureInPictureMode else false
-            ForegroundWindow.Window(it, it.type, it.isFocused, it.layer, inPip)
-        })
+        .pick(windows.map(::toForegroundWindow))
         ?.root
         ?.packageName
         ?.toString()
@@ -181,21 +178,48 @@ class ScreenlateAccessibilityService : AccessibilityService() {
     /** Visible application window packages, primary foreground first then PiP/split windows by layer. */
     private fun visibleAppPackages(): List<String> {
         val currentWindows = windows
+        val mapped = currentWindows.map(::toForegroundWindow)
+        val focusedOverlayLayer = mapped
+            .filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY && it.focused }
+            .minOfOrNull { it.layer }
         val primary = ForegroundWindow
-            .pick(currentWindows.map {
-                val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) it.isInPictureInPictureMode else false
-                ForegroundWindow.Window(it, it.type, it.isFocused, it.layer, inPip)
-            })
+            .pick(mapped)
             ?.root
             ?.packageName
             ?.toString()
         return buildList {
             if (!primary.isNullOrBlank()) add(primary)
-            currentWindows
-                .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
+            mapped
+                .filter {
+                    it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                        !it.overlayChild &&
+                        (focusedOverlayLayer == null || it.layer < focusedOverlayLayer)
+                }
                 .sortedByDescending { it.layer }
-                .mapNotNullTo(this) { it.root?.packageName?.toString() }
+                .mapNotNullTo(this) { it.value.root?.packageName?.toString() }
         }.distinct()
+    }
+
+    private fun toForegroundWindow(window: AccessibilityWindowInfo): ForegroundWindow.Window<AccessibilityWindowInfo> {
+        val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.isInPictureInPictureMode else false
+        return ForegroundWindow.Window(
+            value = window,
+            type = window.type,
+            focused = window.isFocused,
+            layer = window.layer,
+            pictureInPicture = inPip,
+            overlayChild = isOverlayDescendant(window),
+        )
+    }
+
+    private fun isOverlayDescendant(window: AccessibilityWindowInfo): Boolean {
+        var parent = runCatching { window.parent }.getOrNull()
+        var hops = 0
+        while (parent != null && hops++ < 8) {
+            if (parent.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return true
+            parent = runCatching { parent.parent }.getOrNull()
+        }
+        return false
     }
 
     /** Windows that open and close are kept for the log of a stop; moved and resized ones are not. */

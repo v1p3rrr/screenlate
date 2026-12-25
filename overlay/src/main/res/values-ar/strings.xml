@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">لم تُضبط قوالب الحقول.</string>
     <string name="overlay_audio_offline">صوت بلا اتصال</string>
     <string name="overlay_sentence_editor_title">الجملة</string>
+    <string name="overlay_sentence_tab_boundaries">الحدود</string>
+    <string name="overlay_sentence_tab_text">النص</string>
     <string name="overlay_edit_sentence">تعديل الجملة</string>
     <string name="overlay_edit_sentence_modified">تعديل الجملة (معدّلة)</string>
     <string name="overlay_sentence_expand_start">تضمين المقطع السابق</string>

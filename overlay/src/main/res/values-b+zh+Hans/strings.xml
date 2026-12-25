@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">未配置字段模板。</string>
     <string name="overlay_audio_offline">离线音频</string>
     <string name="overlay_sentence_editor_title">句子</string>
+    <string name="overlay_sentence_tab_boundaries">边界</string>
+    <string name="overlay_sentence_tab_text">文本</string>
     <string name="overlay_edit_sentence">编辑句子</string>
     <string name="overlay_edit_sentence_modified">编辑句子（已修改）</string>
     <string name="overlay_sentence_expand_start">包含前一段</string>

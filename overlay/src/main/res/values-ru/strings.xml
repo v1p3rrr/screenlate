@@ -316,6 +316,8 @@
     <string name="overlay_anki_no_fields">Шаблоны полей не настроены.</string>
     <string name="overlay_audio_offline">Офлайн-аудио</string>
     <string name="overlay_sentence_editor_title">Предложение</string>
+    <string name="overlay_sentence_tab_boundaries">Границы</string>
+    <string name="overlay_sentence_tab_text">Текст</string>
     <string name="overlay_edit_sentence">Редактировать предложение</string>
     <string name="overlay_edit_sentence_modified">Редактировать предложение (изменено)</string>
     <string name="overlay_sentence_expand_start">Добавить фрагмент слева</string>

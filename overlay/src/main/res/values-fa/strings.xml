@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">الگوهای فیلد تنظیم نشده‌اند.</string>
     <string name="overlay_audio_offline">صدای آفلاین</string>
     <string name="overlay_sentence_editor_title">جمله</string>
+    <string name="overlay_sentence_tab_boundaries">مرزها</string>
+    <string name="overlay_sentence_tab_text">متن</string>
     <string name="overlay_edit_sentence">ویرایش جمله</string>
     <string name="overlay_edit_sentence_modified">ویرایش جمله (ویرایش‌شده)</string>
     <string name="overlay_sentence_expand_start">افزودن بخش قبلی</string>

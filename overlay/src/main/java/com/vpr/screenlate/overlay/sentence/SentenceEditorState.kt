@@ -61,6 +61,10 @@ class SentenceEditorState(
             return normalized != session.assemble().sentence.text
         }
 
+    /** True when tapping Reset would discard unsaved manual edits. */
+    val needsResetConfirmation: Boolean
+        get() = phase == Phase.MANUAL && needsBackToBoundariesConfirmation
+
     /** True when closing without tapping Done would discard unsaved changes in this editing session. */
     val isDirty: Boolean
         get() {
@@ -162,7 +166,8 @@ class SentenceEditorState(
             }
             Phase.MANUAL -> {
                 val normalized = SentenceSegments.normalizeManualText(manualText, language)
-                if (normalized == session.extracted.sentence.text) {
+                val autoNormalized = SentenceSegments.normalizeManualText(session.extracted.sentence.text, language)
+                if (normalized == session.extracted.sentence.text || normalized == autoNormalized) {
                     if (initialOverride == null) CommitResult.NoOp else CommitResult.ResetToAuto
                 } else if (initialOverride is SentenceOverride.Boundaries && normalized == initialOverride.text) {
                     // Opening manual mode from a saved boundary override and committing without editing keeps Boundaries.

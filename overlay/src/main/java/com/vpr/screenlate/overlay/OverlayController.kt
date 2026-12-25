@@ -290,8 +290,10 @@ class OverlayController(
     private val popup = PopupController(service, windowManager, PopupCallbacks(), isOffline = { appSettings.cachedOfflineMode == true })
     private val bubbleMenu = BubbleMenu(service, windowManager)
     private val textSelection = TextSelectionOverlay(service, windowManager)
-    private val sentenceEditor = SentenceEditorOverlay(service, windowManager)
+    private val sentenceEditor = SentenceEditorOverlay(service)
     private val sentenceOverrides = SentenceOverrides()
+    private var sentenceEditorReturning = false
+    private var sentenceEditorReturnJob: Job? = null
     private var pushedViewDepth = 0
     // The screenshot callback copies the image into a bitmap, which should not hold up the main thread.
     private val capturer = ScreenCapturer.create(service, Dispatchers.Default.asExecutor())
@@ -599,6 +601,7 @@ class OverlayController(
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         lastScreen = screenBounds()
+        foregroundPackage = foregroundPackageProvider()
         bubbleView.setOnTouchListener(BubbleTouchListener())
         showGlyph()
         val initialPalette = (appSettings.cachedPaletteConfig ?: AppPaletteConfig()).withWallpaperColor(service)
@@ -798,9 +801,15 @@ class OverlayController(
      * does not take its focus, and its items belong to the screen it was opened on.
      */
     fun onForegroundApp(packageName: String) {
+        if (packageName == service.packageName && (sentenceEditor.isShowing || sentenceEditorReturning)) return
         if (packageName == foregroundPackage) return
+        val previous = foregroundPackage
         foregroundPackage = packageName
         videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(packageName), service.packageName)
+        if (previous == null) {
+            applySettings(settings)
+            return
+        }
         bubbleMenu.dismiss()
         textSelection.dismiss()
         val editorWasOpen = sentenceEditor.isShowing
@@ -1267,7 +1276,6 @@ class OverlayController(
      */
     fun onWindowsChanged() {
         videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(), service.packageName)
-        sentenceEditor.onWindowsChanged()
         if (attached && state == State.DOCKED && !touching) placeDocked()
     }
 
@@ -2069,6 +2077,7 @@ class OverlayController(
                 shot.release()
             }
             val current = layout ?: return@launch
+            if (sentenceEditor.isShowing) return@launch
             val added = found?.offset(screen.left.toFloat(), screen.top + band.top) ?: return@launch
             val merged = current.page.withMissingFrom(added)
             Log.d(TAG, "Band $index added ${merged.paragraphs.size - current.page.paragraphs.size} paragraphs")
@@ -2494,7 +2503,7 @@ class OverlayController(
     }
 
     /** Pushes OCR status, sentence override, and theme changes into the popup without a new lookup. */
-    private fun refreshPopup() {
+    private fun refreshPopup(onUpdated: (() -> Unit)? = null) {
         val view = shownLookup ?: return
         if (!popup.isShowing || popup.isAudioEditorActive) return
         val expectedRevision = sentenceOverrides.revision
@@ -2506,6 +2515,7 @@ class OverlayController(
                 sentenceOverrides.revision == expectedRevision
             ) {
                 popup.update(state)
+                onUpdated?.invoke()
             }
         }
     }
@@ -2602,6 +2612,7 @@ class OverlayController(
         if (!wasOpen) return
         sentenceEditor.dismiss(notifyDismiss = false)
         popup.isSentenceEditorActive = false
+        if (!externalImageUiActive) popup.setConcealedForDeferred(false)
         if (restoreBubble) restoreBubbleAfterForcedEditorDismiss()
     }
 
@@ -2609,6 +2620,15 @@ class OverlayController(
         if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
             setBubbleVisible(true)
             updateAimVisuals()
+        }
+    }
+
+    private fun beginSentenceEditorReturnWindow() {
+        sentenceEditorReturnJob?.cancel()
+        sentenceEditorReturning = true
+        sentenceEditorReturnJob = scope.launch {
+            delay(SENTENCE_EDITOR_RETURN_FOCUS_MS)
+            sentenceEditorReturning = false
         }
     }
 
@@ -3261,9 +3281,13 @@ class OverlayController(
             val expectedKey = effective.key
 
             bubbleMenu.dismiss()
+            sentenceEditorReturnJob?.cancel()
+            sentenceEditorReturning = false
             popup.isSentenceEditorActive = true
+            popup.setConcealedForDeferred(true)
             setBubbleVisible(false)
             updateAimVisuals()
+            var committedChange = false
             val shown = sentenceEditor.show(
                 state = editorState,
                 primaryColor = layerView.primaryColor,
@@ -3281,28 +3305,36 @@ class OverlayController(
                         is SentenceEditorState.CommitResult.Apply -> sentenceOverrides.put(expectedKey, result.override)
                     }
                     if (!changed) return@show
+                    committedChange = true
                     cancelTranslateJob()
                     translateRequestId++
                     cancelAiPanelJob()
                     val currentView = shownLookup ?: return@show
                     val updatedView = currentView.copy(noteSourceId = (++noteSourceSequence).toString())
                     setShownLookup(updatedView)
-                    refreshPopup()
-                    popupNotes.onSentenceChanged()
                 },
                 onDismiss = {
+                    beginSentenceEditorReturnWindow()
                     popup.isSentenceEditorActive = false
+                    if (!externalImageUiActive) popup.setConcealedForDeferred(false)
                     if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
                         setBubbleVisible(true)
                         updateAimVisuals()
                     }
-                    if (popup.isShowing && !popup.isAudioEditorActive) {
+                    if (committedChange) {
+                        refreshPopup { popupNotes.onSentenceChanged() }
+                    }
+                    val touchExploration = service
+                        .getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+                        ?.isTouchExplorationEnabled == true
+                    if (touchExploration && popup.isShowing && !popup.isAudioEditorActive) {
                         popup.page.focusSourceHeader()
                     }
                 },
             )
             if (!shown) {
                 popup.isSentenceEditorActive = false
+                if (!externalImageUiActive) popup.setConcealedForDeferred(false)
                 if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
                     setBubbleVisible(true)
                     updateAimVisuals()
@@ -3332,6 +3364,7 @@ class OverlayController(
         const val FLASH_HOLD_MS = 2500L
         const val HIDE_FRAME_MS = 48L
         const val GALLERY_RETURN_FOCUS_MS = 250L
+        const val SENTENCE_EDITOR_RETURN_FOCUS_MS = 350L
         const val FOCUS_PADDING_DP = 48f
         const val BAND_DELAY_MS = 300L
 

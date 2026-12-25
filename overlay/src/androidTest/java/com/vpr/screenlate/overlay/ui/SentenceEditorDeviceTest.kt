@@ -1,23 +1,18 @@
 package com.vpr.screenlate.overlay.ui
 
+import android.app.Activity
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.SystemClock
-import android.provider.Settings
 import android.text.SpannableString
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
-import android.view.InputDevice
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.TextView
-import androidx.test.filters.SdkSuppress
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.note.ContextParagraph
@@ -27,50 +22,24 @@ import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.overlay.R
 import com.vpr.screenlate.overlay.sentence.SentenceEditorState
 import com.vpr.screenlate.overlay.sentence.SentenceOverride
-import java.lang.reflect.Proxy
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
-import org.junit.Assume.assumeTrue
 import org.junit.Test
 
-@SdkSuppress(minSdkVersion = 30)
 class SentenceEditorDeviceTest {
 
-    private fun overlayWindowManager(
-        real: WindowManager,
-        onAdd: (View, WindowManager.LayoutParams) -> Unit,
-    ): WindowManager = Proxy.newProxyInstance(
-        WindowManager::class.java.classLoader,
-        arrayOf(WindowManager::class.java),
-    ) { _, method, args ->
-        if (method.name == "addView") {
-            val view = args!![0] as View
-            val params = (args[1] as WindowManager.LayoutParams).apply {
-                type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
-            }
-            onAdd(view, params)
-            real.addView(view, params)
-            null
-        } else {
-            method.invoke(real, *(args ?: emptyArray()))
-        }
-    } as WindowManager
+    private suspend fun awaitActivity(monitor: android.app.Instrumentation.ActivityMonitor): SentenceEditorActivity {
+        val activity = withContext(Dispatchers.IO) { monitor.waitForActivityWithTimeout(5_000) }
+        assertThat(activity).isInstanceOf(SentenceEditorActivity::class.java)
+        return activity as SentenceEditorActivity
+    }
 
     @Test
-    fun phase1BoundarySteppingOutsideTapIgnoreAndCommit() = runBlocking {
+    fun boundariesAutoLoadOutsideTapCloseAndCommitInRealActivity() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        assumeTrue("Requires the test package's overlay permission", Settings.canDrawOverlays(context))
-        val real = context.getSystemService(WindowManager::class.java)
-        lateinit var root: View
-        lateinit var addedParams: WindowManager.LayoutParams
-        val manager = overlayWindowManager(real) { v, p ->
-            root = v
-            addedParams = p
-        }
-
         val paragraphs = listOf(
             ContextParagraph(0, "Far before."),
             ContextParagraph(1, "Near before."),
@@ -81,120 +50,142 @@ class SentenceEditorDeviceTest {
             ContextParagraph(6, "Far after."),
         )
         val extracted = Sentence.extractWithRanges("Target word here.", 7, 4, Language.ENGLISH)
-        val session = SentenceSegments.Session(paragraphs, 3, extracted, Language.ENGLISH)
-        val state = SentenceEditorState(session, initialOverride = null)
-        val editor = SentenceEditorOverlay(context, manager)
-        var committed: SentenceEditorState.CommitResult? = null
-        var dismissed = false
 
-        try {
-            withContext(Dispatchers.Main) {
-                assertThat(
-                    editor.show(
-                        state = state,
-                        primaryColor = Color.BLUE,
-                        dark = false,
-                        eInk = false,
-                        onCommit = { committed = it },
-                        onDismiss = { dismissed = true },
-                    ),
-                ).isTrue()
-            }
-            instrumentation.waitForIdleSync()
-            delay(150)
-
-            withContext(Dispatchers.Main) {
-                // Edge-to-edge fitInsetsTypes(0) + subtle dim scrim.
-                assertThat(addedParams.fitInsetsTypes).isEqualTo(0)
-                val bg = root.background as ColorDrawable
-                assertThat(Color.alpha(bg.color)).isGreaterThan(0)
-                assertThat(Color.alpha(bg.color)).isLessThan(0x60)
-
-                // Card wraps tightly around a short 1-line sentence instead of stretching to 100% height,
-                // and footer Cancel/Done fit fully inside screen bounds without clipping or double-inset crushing.
-                val card = (root as ViewGroup).getChildAt(0)
-                val screen = real.currentWindowMetrics.bounds
-                assertThat(card.height).isGreaterThan(0)
-                assertThat(card.height).isLessThan((screen.height() * 0.75f).toInt())
-                assertThat(card.width).isAtMost(screen.width())
-
-                val done = root.findButtonByText(context.getString(R.string.overlay_sentence_done))
-                val reset = root.findButtonByText(context.getString(R.string.overlay_sentence_reset))
-                val loc = IntArray(2).also(done::getLocationOnScreen)
-                assertThat(reset.width).isGreaterThan(0)
-                assertThat(done.width).isGreaterThan(0)
-                assertThat(done.height).isGreaterThan(0)
-                assertThat(loc[1] + done.height).isAtMost(screen.bottom)
-                assertThat(loc[0] + done.width).isAtMost(screen.right)
-            }
-
-            // Tapping the outside backdrop corner does NOT dismiss the editor.
-            val now = SystemClock.uptimeMillis()
-            val down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, 12f, 12f, 0).apply {
-                source = InputDevice.SOURCE_TOUCHSCREEN
-            }
-            val up = MotionEvent.obtain(now, now + 30, MotionEvent.ACTION_UP, 12f, 12f, 0).apply {
-                source = InputDevice.SOURCE_TOUCHSCREEN
-            }
+        // 1. Clean outside tap closes immediately without confirmation (even from Text tab).
+        run {
+            val monitor = instrumentation.addMonitor(SentenceEditorActivity::class.java.name, null, false)
+            val state = SentenceEditorState(SentenceSegments.Session(paragraphs, 3, extracted, Language.ENGLISH), null)
+            var dismissed = false
             try {
-                instrumentation.uiAutomation.injectInputEvent(down, true)
-                instrumentation.uiAutomation.injectInputEvent(up, true)
+                withContext(Dispatchers.Main) {
+                    assertThat(
+                        SentenceEditorCoordinator.launch(
+                            context = context,
+                            state = state,
+                            primaryColor = Color.BLUE,
+                            dark = false,
+                            eInk = false,
+                            onCommit = {},
+                            onDismiss = { dismissed = true },
+                        ),
+                    ).isTrue()
+                }
+                val activity = awaitActivity(monitor)
+                instrumentation.waitForIdleSync()
+                delay(120)
+
+                withContext(Dispatchers.Main) {
+                    val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as SentenceEditorView
+                    val bg = root.background as ColorDrawable
+                    assertThat(Color.alpha(bg.color)).isGreaterThan(0)
+                    assertThat(Color.alpha(bg.color)).isLessThan(0x60)
+
+                    // Switch to Text tab without making changes; outside tap must still close immediately.
+                    root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_text)).performClick()
+                    assertThat(state.phase).isEqualTo(SentenceEditorState.Phase.MANUAL)
+                    assertThat(state.isDirty).isFalse()
+
+                    val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 4f, 4f, 0)
+                    val up = MotionEvent.obtain(0, 10, MotionEvent.ACTION_UP, 4f, 4f, 0)
+                    try {
+                        root.dispatchTouchEvent(down)
+                        root.dispatchTouchEvent(up)
+                    } finally {
+                        down.recycle()
+                        up.recycle()
+                    }
+                }
+                instrumentation.waitForIdleSync()
+                delay(150)
+                assertThat(dismissed).isTrue()
+                assertThat(SentenceEditorCoordinator.isShowing).isFalse()
             } finally {
-                down.recycle()
-                up.recycle()
+                instrumentation.removeMonitor(monitor)
+                withContext(Dispatchers.Main) { SentenceEditorCoordinator.dismiss(notifyDismiss = false) }
             }
-            instrumentation.waitForIdleSync()
-            delay(100)
-            withContext(Dispatchers.Main) {
-                assertThat(editor.isShowing).isTrue()
-                assertThat(dismissed).isFalse()
+        }
 
-                // Expand start once, expand end once, and commit.
-                root.findViewByContentDescription(context.getString(R.string.overlay_sentence_expand_start)).performClick()
-                root.findViewByContentDescription(context.getString(R.string.overlay_sentence_expand_end)).performClick()
-                assertThat(state.session.assemble().sentence.text).isEqualTo("Before one. Target word here. After one.")
+        // 2. Boundary stepping auto-loads beyond ±2, renders without inline ↵, confirms dirty outside tap, and commits.
+        run {
+            val monitor = instrumentation.addMonitor(SentenceEditorActivity::class.java.name, null, false)
+            val state = SentenceEditorState(SentenceSegments.Session(paragraphs, 3, extracted, Language.ENGLISH), null)
+            var committed: SentenceEditorState.CommitResult? = null
+            try {
+                withContext(Dispatchers.Main) {
+                    assertThat(
+                        SentenceEditorCoordinator.launch(
+                            context = context,
+                            state = state,
+                            primaryColor = Color.BLUE,
+                            dark = true,
+                            eInk = false,
+                            onCommit = { committed = it },
+                            onDismiss = {},
+                        ),
+                    ).isTrue()
+                }
+                val activity = awaitActivity(monitor)
+                instrumentation.waitForIdleSync()
+                delay(120)
 
-                // Load more before reveals paragraph 0.
-                assertThat(state.session.canLoadMoreBefore).isTrue()
-                root.findButtonsByText(context.getString(R.string.overlay_sentence_load_more)).first().performClick()
-                assertThat(state.session.loadedStartListIndex).isEqualTo(0)
+                withContext(Dispatchers.Main) {
+                    val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as SentenceEditorView
+                    val previewText = root.findAllViews<TextView>().first { it.text.toString().contains("Target word here.") }
+                    // Clean newline separation instead of inline ↵ clutter.
+                    assertThat(previewText.text.toString()).doesNotContain("↵")
+                    assertThat(previewText.text.toString()).contains("\n")
 
-                root.findButtonByText(context.getString(R.string.overlay_sentence_done)).performClick()
-                assertThat(editor.isShowing).isFalse()
+                    // Expand start 3 times -> auto-loads paragraph 0 without needing a "Load more" button.
+                    val expandStart = root.findViewByContentDescription(context.getString(R.string.overlay_sentence_expand_start))
+                    expandStart.performClick()
+                    expandStart.performClick()
+                    expandStart.performClick()
+                    assertThat(state.session.loadedStartListIndex).isEqualTo(0)
+                    assertThat(state.session.assemble().sentence.text).startsWith("Far before.")
+
+                    // Dirty outside tap opens confirmation instead of silently closing.
+                    val down = MotionEvent.obtain(0, 0, MotionEvent.ACTION_DOWN, 4f, 4f, 0)
+                    val up = MotionEvent.obtain(0, 10, MotionEvent.ACTION_UP, 4f, 4f, 0)
+                    try {
+                        root.dispatchTouchEvent(down)
+                        root.dispatchTouchEvent(up)
+                    } finally {
+                        down.recycle()
+                        up.recycle()
+                    }
+                    assertThat(SentenceEditorCoordinator.isShowing).isTrue()
+                    root.findButtonByText(context.getString(R.string.audio_editor_keep_editing)).performClick()
+
+                    // Commit updated boundaries.
+                    root.findButtonByText(context.getString(R.string.overlay_sentence_done)).performClick()
+                }
+                instrumentation.waitForIdleSync()
+                delay(150)
+                assertThat(SentenceEditorCoordinator.isShowing).isFalse()
                 assertThat(committed).isInstanceOf(SentenceEditorState.CommitResult.Apply::class.java)
                 val applied = (committed as SentenceEditorState.CommitResult.Apply).override as SentenceOverride.Boundaries
-                assertThat(applied.text).isEqualTo("Before one. Target word here. After one.")
+                assertThat(applied.text).isEqualTo("Far before. Near before. Before one. Target word here.")
+            } finally {
+                instrumentation.removeMonitor(monitor)
+                withContext(Dispatchers.Main) { SentenceEditorCoordinator.dismiss(notifyDismiss = false) }
             }
-        } finally {
-            withContext(Dispatchers.Main) { editor.dismiss(notifyDismiss = false) }
         }
     }
 
     @Test
-    fun phase2ManualTypingRichSpanStripDirtyConfirmAndEInkRtl() = runBlocking {
+    fun textTabRichSpanStripResetConfirmationAndEInkRtl() = runBlocking {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        assumeTrue("Requires the test package's overlay permission", Settings.canDrawOverlays(context))
-        val real = context.getSystemService(WindowManager::class.java)
-        lateinit var root: View
-        lateinit var addedParams: WindowManager.LayoutParams
-        val manager = overlayWindowManager(real) { v, p ->
-            root = v
-            addedParams = p
-        }
-
-        val arabic = "الجملة الأولى. الكلمة هنا."
-        val word = "الكلمة"
-        val extracted = Sentence.extractWithRanges(arabic, arabic.indexOf(word), word.length, Language.ARABIC)
-        val session = SentenceSegments.Session(listOf(ContextParagraph(0, arabic)), 0, extracted, Language.ARABIC)
-        val state = SentenceEditorState(session, initialOverride = null)
-        val editor = SentenceEditorOverlay(context, manager)
+        val paragraphs = listOf(ContextParagraph(0, "مرحبا بالعالم"))
+        val extracted = Sentence.extractWithRanges("مرحبا بالعالم", 0, 5, Language.ARABIC)
+        val state = SentenceEditorState(SentenceSegments.Session(paragraphs, 0, extracted, Language.ARABIC), null)
+        val monitor = instrumentation.addMonitor(SentenceEditorActivity::class.java.name, null, false)
         var committed: SentenceEditorState.CommitResult? = null
-
         try {
             withContext(Dispatchers.Main) {
                 assertThat(
-                    editor.show(
+                    SentenceEditorCoordinator.launch(
+                        context = context,
                         state = state,
                         primaryColor = Color.BLUE,
                         dark = false,
@@ -204,84 +195,76 @@ class SentenceEditorDeviceTest {
                     ),
                 ).isTrue()
             }
+            val activity = awaitActivity(monitor)
             instrumentation.waitForIdleSync()
-            delay(100)
+            delay(120)
 
             withContext(Dispatchers.Main) {
-                // E-ink mode uses transparent scrim.
+                val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as SentenceEditorView
                 val bg = root.background as ColorDrawable
                 assertThat(bg.color).isEqualTo(Color.TRANSPARENT)
 
-                // RTL arrow button enforces LTR textDirection so bidi does not flip "+ →".
-                val expandStart = root.findViewByContentDescription(context.getString(R.string.overlay_sentence_expand_start))
-                assertThat(expandStart.textDirection).isEqualTo(View.TEXT_DIRECTION_LTR)
+                // Switch to Text tab, paste styled spans, and verify spans are stripped.
+                root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_text)).performClick()
+                val editText = root.findAllViews<EditText>().single()
+                assertThat(editText.isVerticalScrollBarEnabled).isTrue()
+                assertThat(editText.textDirection).isEqualTo(View.TEXT_DIRECTION_RTL)
 
-                // Enter Phase 2 manual edit mode.
-                root.findButtonContaining(context.getString(R.string.overlay_sentence_edit_text)).performClick()
-                assertThat(state.phase).isEqualTo(SentenceEditorState.Phase.MANUAL)
-                assertThat(addedParams.flags and WindowManager.LayoutParams.FLAG_ALT_FOCUSABLE_IM).isEqualTo(0)
-
-                val edit = root.findEditText()
-                // Simulate rich paste -> rich spans must be stripped cleanly.
-                val rich = SpannableString("نص جديد\nمع سطر ثاني").apply {
-                    setSpan(ForegroundColorSpan(Color.RED), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                val rich = SpannableString("نص جديد\nالسطر الثاني").apply {
                     setSpan(StyleSpan(android.graphics.Typeface.BOLD), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                    setSpan(ForegroundColorSpan(Color.RED), 0, 2, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
-                edit.setText(rich)
-                assertThat(edit.text.getSpans(0, edit.text.length, ForegroundColorSpan::class.java)).isEmpty()
-                assertThat(edit.text.getSpans(0, edit.text.length, StyleSpan::class.java)).isEmpty()
+                editText.setText(rich)
+                assertThat(editText.text.getSpans(0, editText.text.length, ForegroundColorSpan::class.java)).isEmpty()
+                assertThat(editText.text.getSpans(0, editText.text.length, StyleSpan::class.java)).isEmpty()
 
-                // Missing-word notice appears while Done remains enabled.
-                val done = root.findButtonByText(context.getString(R.string.overlay_sentence_done))
-                assertThat(done.isEnabled).isTrue()
-                assertThat(root.allTextViews().any {
-                    it.visibility == View.VISIBLE &&
-                        it.text.toString() == context.getString(R.string.overlay_sentence_word_missing)
-                }).isTrue()
+                // Missing looked-up word shows inline notice.
+                val missingVisible = root.findAllViews<TextView>().any {
+                    it.visibility == View.VISIBLE && it.text == context.getString(R.string.overlay_sentence_word_missing)
+                }
+                assertThat(missingVisible).isTrue()
 
-                // Tapping Cancel when dirty shows inline discard confirmation instead of immediately closing.
-                root.findButtonByText(context.getString(R.string.overlay_sentence_cancel)).performClick()
-                assertThat(editor.isShowing).isTrue()
-                assertThat(root.allTextViews().any {
-                    it.visibility == View.VISIBLE &&
-                        it.text.toString() == context.getString(R.string.overlay_sentence_discard_title)
-                }).isTrue()
+                // Header Reset with manual edits asks confirmation before wiping text.
+                root.findViewByContentDescription(context.getString(R.string.overlay_sentence_reset)).performClick()
+                assertThat(root.findButtonByText(context.getString(R.string.audio_editor_keep_editing)).visibility)
+                    .isEqualTo(View.VISIBLE)
+                root.findButtonByText(context.getString(R.string.audio_editor_keep_editing)).performClick()
+                assertThat(state.phase).isEqualTo(SentenceEditorState.Phase.MANUAL)
 
-                // Back key dismisses the inline confirmation and returns to editing.
-                root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK))
-                root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
-                assertThat(editor.isShowing).isTrue()
-
-                // Done commits collapsed single-line Manual override.
-                done.performClick()
-                assertThat(editor.isShowing).isFalse()
-                val applied = (committed as SentenceEditorState.CommitResult.Apply).override as SentenceOverride.Manual
-                assertThat(applied.text).isEqualTo("نص جديد مع سطر ثاني")
+                // Commit collapses multiline into single line.
+                root.findButtonByText(context.getString(R.string.overlay_sentence_done)).performClick()
             }
+            instrumentation.waitForIdleSync()
+            delay(150)
+            assertThat(committed).isInstanceOf(SentenceEditorState.CommitResult.Apply::class.java)
+            val applied = (committed as SentenceEditorState.CommitResult.Apply).override as SentenceOverride.Manual
+            assertThat(applied.text).isEqualTo("نص جديد السطر الثاني")
         } finally {
-            withContext(Dispatchers.Main) { editor.dismiss(notifyDismiss = false) }
+            instrumentation.removeMonitor(monitor)
+            withContext(Dispatchers.Main) { SentenceEditorCoordinator.dismiss(notifyDismiss = false) }
         }
     }
 
-    private fun View.allTextViews(): List<TextView> = when (this) {
-        is TextView -> listOf(this)
-        is ViewGroup -> (0 until childCount).flatMap { getChildAt(it).allTextViews() }
-        else -> emptyList()
+    private inline fun <reified T : View> View.findAllViews(): List<T> {
+        val out = mutableListOf<T>()
+        val queue = ArrayDeque<View>()
+        queue.addLast(this)
+        while (queue.isNotEmpty()) {
+            val v = queue.removeFirst()
+            if (v is T) out += v
+            if (v is ViewGroup) {
+                for (i in 0 until v.childCount) queue.addLast(v.getChildAt(i))
+            }
+        }
+        return out
     }
 
-    private fun View.allButtons(): List<Button> = allTextViews().filterIsInstance<Button>()
+    private fun View.findButtonByText(label: String): Button =
+        findAllViews<Button>().first { it.text.toString() == label }
 
-    private fun View.findButtonByText(text: String): Button =
-        allButtons().first { it.visibility == View.VISIBLE && it.text.toString() == text }
-
-    private fun View.findButtonsByText(text: String): List<Button> =
-        allButtons().filter { it.visibility == View.VISIBLE && it.text.toString() == text }
-
-    private fun View.findButtonContaining(substring: String): Button =
-        allButtons().first { it.visibility == View.VISIBLE && it.text.toString().contains(substring) }
+    private fun View.findButtonContaining(label: String): Button =
+        findAllViews<Button>().first { it.text.toString().contains(label) }
 
     private fun View.findViewByContentDescription(desc: String): View =
-        allTextViews().first { it.visibility == View.VISIBLE && it.contentDescription?.toString() == desc }
-
-    private fun View.findEditText(): EditText = allTextViews().filterIsInstance<EditText>().first()
+        findAllViews<View>().first { it.contentDescription?.toString() == desc }
 }

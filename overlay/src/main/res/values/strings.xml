@@ -326,6 +326,8 @@
 
     <!-- Popup sentence editor -->
     <string name="overlay_sentence_editor_title">Sentence</string>
+    <string name="overlay_sentence_tab_boundaries">Boundaries</string>
+    <string name="overlay_sentence_tab_text">Text</string>
     <string name="overlay_edit_sentence">Edit sentence</string>
     <string name="overlay_edit_sentence_modified">Edit sentence (edited)</string>
     <string name="overlay_sentence_expand_start">Include earlier segment</string>

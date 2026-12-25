@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">کوئی فیلڈ ٹیمپلیٹ ترتیب نہیں دیا گیا۔</string>
     <string name="overlay_audio_offline">آف لائن آڈیو</string>
     <string name="overlay_sentence_editor_title">جملہ</string>
+    <string name="overlay_sentence_tab_boundaries">حدود</string>
+    <string name="overlay_sentence_tab_text">متن</string>
     <string name="overlay_edit_sentence">جملے میں ترمیم کریں</string>
     <string name="overlay_edit_sentence_modified">جملے میں ترمیم کریں (ترمیم شدہ)</string>
     <string name="overlay_sentence_expand_start">پچھلا حصہ شامل کریں</string>

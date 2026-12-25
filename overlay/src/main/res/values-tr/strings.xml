@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Alan şablonu ayarlanmadı.</string>
     <string name="overlay_audio_offline">Çevrimdışı ses</string>
     <string name="overlay_sentence_editor_title">Cümle</string>
+    <string name="overlay_sentence_tab_boundaries">Sınırlar</string>
+    <string name="overlay_sentence_tab_text">Metin</string>
     <string name="overlay_edit_sentence">Cümleyi düzenle</string>
     <string name="overlay_edit_sentence_modified">Cümleyi düzenle (düzenlendi)</string>
     <string name="overlay_sentence_expand_start">Önceki bölümü ekle</string>

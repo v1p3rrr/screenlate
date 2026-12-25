@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Chưa thiết lập mẫu trường.</string>
     <string name="overlay_audio_offline">Âm thanh ngoại tuyến</string>
     <string name="overlay_sentence_editor_title">Câu</string>
+    <string name="overlay_sentence_tab_boundaries">Ranh giới</string>
+    <string name="overlay_sentence_tab_text">Văn bản</string>
     <string name="overlay_edit_sentence">Chỉnh sửa câu</string>
     <string name="overlay_edit_sentence_modified">Chỉnh sửa câu (đã sửa)</string>
     <string name="overlay_sentence_expand_start">Thêm đoạn trước</string>

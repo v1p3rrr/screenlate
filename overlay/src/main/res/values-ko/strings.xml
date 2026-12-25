@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">필드 템플릿이 설정되지 않았습니다.</string>
     <string name="overlay_audio_offline">오프라인 오디오</string>
     <string name="overlay_sentence_editor_title">문장</string>
+    <string name="overlay_sentence_tab_boundaries">범위</string>
+    <string name="overlay_sentence_tab_text">텍스트</string>
     <string name="overlay_edit_sentence">문장 편집</string>
     <string name="overlay_edit_sentence_modified">문장 편집(수정됨)</string>
     <string name="overlay_sentence_expand_start">앞 구간 포함</string>

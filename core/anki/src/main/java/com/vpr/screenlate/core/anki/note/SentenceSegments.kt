@@ -52,6 +52,9 @@ object SentenceSegments {
     /** Soft cap on total loaded preview context characters for "Load more". */
     const val MAX_PREVIEW_CHARS = 6_000
 
+    /** Per-side cap on loaded neighbor characters so a huge paragraph on one side does not block the opposite side. */
+    const val MAX_SIDE_PREVIEW_CHARS = MAX_PREVIEW_CHARS / 2
+
     /** Default number of neighboring paragraphs loaded on each side of the target paragraph. */
     const val INITIAL_NEIGHBOR_RADIUS = 2
 
@@ -144,35 +147,43 @@ object SentenceSegments {
         }
         val support = language.support
         val spaced = support.wordSeparator.isNotEmpty()
-        var bestIndex = -1
-        var bestDistance = Int.MAX_VALUE
-        var searchFrom = 0
-        while (searchFrom <= normalized.length - originalBody.length) {
-            val found = normalized.indexOf(originalBody, searchFrom)
-            if (found < 0) break
-            val end = found + originalBody.length
-            val valid = if (spaced) {
-                isWholeWordMatch(normalized, found, end)
-            } else {
-                support.isValidMatchBoundary(normalized, found) && support.isValidMatchBoundary(normalized, end)
-            }
-            if (valid) {
-                val distance = abs(found - expectedOffset)
-                // Strict `<` breaks ties in favor of the earlier occurrence.
-                if (distance < bestDistance) {
-                    bestDistance = distance
-                    bestIndex = found
+        fun findBestMatch(ignoreCase: Boolean): Int {
+            var bestIndex = -1
+            var bestDistance = Int.MAX_VALUE
+            var searchFrom = 0
+            while (searchFrom <= normalized.length - originalBody.length) {
+                val found = normalized.indexOf(originalBody, searchFrom, ignoreCase = ignoreCase)
+                if (found < 0) break
+                val end = found + originalBody.length
+                val valid = if (spaced) {
+                    isWholeWordMatch(normalized, found, end)
+                } else {
+                    support.isValidMatchBoundary(normalized, found) && support.isValidMatchBoundary(normalized, end)
                 }
+                if (valid) {
+                    val distance = abs(found - expectedOffset)
+                    // Strict `<` breaks ties in favor of the earlier occurrence.
+                    if (distance < bestDistance) {
+                        bestDistance = distance
+                        bestIndex = found
+                    }
+                }
+                searchFrom = found + 1
             }
-            searchFrom = found + 1
+            return bestIndex
+        }
+        var bestIndex = findBestMatch(ignoreCase = false)
+        if (bestIndex < 0 && spaced) {
+            bestIndex = findBestMatch(ignoreCase = true)
         }
         if (bestIndex < 0) {
             return ManualSentenceResolution(Sentence("", "", normalized), wordFound = false, wordStartOffset = null)
         }
+        val matchedBody = normalized.substring(bestIndex, bestIndex + originalBody.length)
         return ManualSentenceResolution(
             sentence = Sentence(
                 prefix = normalized.substring(0, bestIndex),
-                body = originalBody,
+                body = matchedBody,
                 suffix = normalized.substring(bestIndex + originalBody.length),
             ),
             wordFound = true,
@@ -319,16 +330,32 @@ object SentenceSegments {
         val loadedCharCount: Int
             get() = (loadedStartListIndex..loadedEndListIndex).sumOf { allParagraphs[it].text.length }
 
+        private val beforeLoadedCharCount: Int
+            get() = (loadedStartListIndex until targetListIndex).sumOf { allParagraphs[it].text.length }
+
+        private val afterLoadedCharCount: Int
+            get() = ((targetListIndex + 1)..loadedEndListIndex).sumOf { allParagraphs[it].text.length }
+
         val canLoadMoreBefore: Boolean
-            get() = loadedStartListIndex > 0 && loadedCharCount < MAX_PREVIEW_CHARS
+            get() = loadedStartListIndex > 0 && beforeLoadedCharCount < MAX_SIDE_PREVIEW_CHARS
 
         val canLoadMoreAfter: Boolean
-            get() = loadedEndListIndex < allParagraphs.lastIndex && loadedCharCount < MAX_PREVIEW_CHARS
+            get() = loadedEndListIndex < allParagraphs.lastIndex && afterLoadedCharCount < MAX_SIDE_PREVIEW_CHARS
+
+        val canExpandStartOrLoad: Boolean get() = canExpandStart || canLoadMoreBefore
+        val canExpandEndOrLoad: Boolean get() = canExpandEnd || canLoadMoreAfter
 
         fun expandStart(): Boolean {
             if (!canExpandStart) return false
             selectedStartSeg--
             return true
+        }
+
+        /** Expands the start boundary by one segment, auto-loading the previous paragraph if already at the edge. */
+        fun expandStartOrLoad(): Boolean {
+            if (canExpandStart) return expandStart()
+            if (!loadMoreBefore()) return false
+            return expandStart()
         }
 
         fun shrinkStart(): Boolean {
@@ -347,6 +374,49 @@ object SentenceSegments {
             if (!canExpandEnd) return false
             selectedEndSeg++
             return true
+        }
+
+        /** Expands the end boundary by one segment, auto-loading the next paragraph if already at the edge. */
+        fun expandEndOrLoad(): Boolean {
+            if (canExpandEnd) return expandEnd()
+            if (!loadMoreAfter()) return false
+            return expandEnd()
+        }
+
+        /**
+         * Adjusts selection boundaries when the user taps a preview segment directly:
+         * tapping outside expands to that segment; tapping an outer selected edge excludes it;
+         * tapping an inner selected segment before/after the looked-up word pulls that edge to it.
+         */
+        fun toggleSegment(index: Int): Boolean {
+            if (index !in segments.indices) return false
+            return when {
+                index < selectedStartSeg -> {
+                    selectedStartSeg = index
+                    true
+                }
+                index > selectedEndSeg -> {
+                    selectedEndSeg = index
+                    true
+                }
+                index == selectedStartSeg && canShrinkStart -> {
+                    selectedStartSeg++
+                    true
+                }
+                index == selectedEndSeg && canShrinkEnd -> {
+                    selectedEndSeg--
+                    true
+                }
+                index in (selectedStartSeg + 1) until targetSegStart -> {
+                    selectedStartSeg = index
+                    true
+                }
+                index in (targetSegEnd + 1) until selectedEndSeg -> {
+                    selectedEndSeg = index
+                    true
+                }
+                else -> false
+            }
         }
 
         fun resetToDefault() {
@@ -760,8 +830,17 @@ object SentenceSegments {
         val base = out.length
         out.append(piece)
         if (!hasTarget) return null to null
-        val start = if (targetWordStart!! in s..e) base + (targetWordStart - s) else null
-        val end = if (targetWordEnd!! in s..e) base + (targetWordEnd - s) else null
+        val emptyWord = targetWordStart!! == targetWordEnd!!
+        val start = if (targetWordStart in s until e || (emptyWord && targetWordStart in s..e)) {
+            base + (targetWordStart - s)
+        } else {
+            null
+        }
+        val end = if (targetWordEnd in (s + 1)..e || (emptyWord && targetWordEnd in s..e)) {
+            base + (targetWordEnd - s)
+        } else {
+            null
+        }
         return start to end
     }
 

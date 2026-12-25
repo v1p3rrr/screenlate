@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">לא הוגדרו תבניות שדות.</string>
     <string name="overlay_audio_offline">שמע לא מקוון</string>
     <string name="overlay_sentence_editor_title">משפט</string>
+    <string name="overlay_sentence_tab_boundaries">גבולות</string>
+    <string name="overlay_sentence_tab_text">טקסט</string>
     <string name="overlay_edit_sentence">עריכת משפט</string>
     <string name="overlay_edit_sentence_modified">עריכת משפט (נערך)</string>
     <string name="overlay_sentence_expand_start">הוספת המקטע הקודם</string>

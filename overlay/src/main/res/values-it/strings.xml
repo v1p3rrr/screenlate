@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Nessun modello di campo configurato.</string>
     <string name="overlay_audio_offline">Audio offline</string>
     <string name="overlay_sentence_editor_title">Frase</string>
+    <string name="overlay_sentence_tab_boundaries">Limiti</string>
+    <string name="overlay_sentence_tab_text">Testo</string>
     <string name="overlay_edit_sentence">Modifica frase</string>
     <string name="overlay_edit_sentence_modified">Modifica frase (modificata)</string>
     <string name="overlay_sentence_expand_start">Includi segmento precedente</string>

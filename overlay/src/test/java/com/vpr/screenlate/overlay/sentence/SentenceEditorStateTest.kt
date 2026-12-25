@@ -169,4 +169,51 @@ class SentenceEditorStateTest {
         state.enterManualMode()
         assertThat(state.isDirty).isFalse()
     }
+
+    @Test
+    fun autoLoadOnEdgeExpandDirectSegmentToggleAndCaseInsensitiveManualCloze() {
+        val paragraphs = listOf("Far before.", "Near before.", "Before one.", "Target word here.", "After one.", "Near after.", "Far after.")
+        val state = makeState(paragraphs = paragraphs, targetIndex = 3, word = "word")
+        // Initial radius is ±2 (indices 1..5). Expanding start 3 times auto-loads paragraph 0.
+        assertThat(state.session.loadedStartListIndex).isEqualTo(1)
+        assertThat(state.session.expandStartOrLoad()).isTrue() // includes para 2
+        assertThat(state.session.expandStartOrLoad()).isTrue() // includes para 1
+        assertThat(state.session.canExpandStart).isFalse()
+        assertThat(state.session.canExpandStartOrLoad).isTrue()
+        assertThat(state.session.expandStartOrLoad()).isTrue() // auto-loads para 0 and includes it!
+        assertThat(state.session.loadedStartListIndex).isEqualTo(0)
+        assertThat(state.session.assemble().sentence.text).startsWith("Far before.")
+
+        // Direct segment tap shrinks outer edge and expands to tapped segment.
+        val beforeStart = state.session.selectedStartSeg
+        assertThat(state.session.toggleSegment(beforeStart)).isTrue()
+        assertThat(state.session.selectedStartSeg).isEqualTo(beforeStart + 1)
+
+        // Manual mode Reset confirmation and case-insensitive cloze matching on capitalization edit.
+        state.enterManualMode()
+        assertThat(state.needsResetConfirmation).isFalse()
+        state.updateManualText("Word here.")
+        assertThat(state.needsResetConfirmation).isTrue()
+        assertThat(state.validation().wordMissing).isFalse()
+        val resolved = SentenceSegments.resolveManualSentence("Word here.", "word", 7, Language.ENGLISH)
+        assertThat(resolved.wordFound).isTrue()
+        assertThat(resolved.sentence.body).isEqualTo("Word")
+        assertThat(resolved.sentence.text).isEqualTo("Word here.")
+    }
+
+    @Test
+    fun hugeParagraphOnOneSideDoesNotBlockLoadingOppositeSide() {
+        val paragraphs = listOf(
+            "Tiny far before.",
+            "Near before 1.",
+            "Near before 2.",
+            "Target word.",
+            "x".repeat(SentenceSegments.MAX_PREVIEW_CHARS + 500),
+        )
+        val state = makeState(paragraphs = paragraphs, targetIndex = 3, word = "word")
+        // Right side exceeds MAX_PREVIEW_CHARS, yet left side can still load paragraph 0!
+        assertThat(state.session.canLoadMoreBefore).isTrue()
+        assertThat(state.session.loadMoreBefore()).isTrue()
+        assertThat(state.session.loadedStartListIndex).isEqualTo(0)
+    }
 }

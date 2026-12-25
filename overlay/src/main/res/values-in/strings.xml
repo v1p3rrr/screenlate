@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Tidak ada templat kolom diatur.</string>
     <string name="overlay_audio_offline">Audio luring</string>
     <string name="overlay_sentence_editor_title">Kalimat</string>
+    <string name="overlay_sentence_tab_boundaries">Batas</string>
+    <string name="overlay_sentence_tab_text">Teks</string>
     <string name="overlay_edit_sentence">Edit kalimat</string>
     <string name="overlay_edit_sentence_modified">Edit kalimat (diedit)</string>
     <string name="overlay_sentence_expand_start">Sertakan segmen sebelumnya</string>

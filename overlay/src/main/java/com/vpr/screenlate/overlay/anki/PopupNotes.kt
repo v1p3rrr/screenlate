@@ -400,7 +400,6 @@ class PopupNotes(
     /** Re-evaluates duplicate marks after the active view's sentence was edited. */
     fun onSentenceChanged() {
         duplicateJob?.cancel()
-        openableNotes.clear()
         if (!isShowing()) return
         duplicateJob = scope.launch { markNotes() }
     }
@@ -410,6 +409,7 @@ class PopupNotes(
         val settings = notes.settings(language())
         if (ankiStatus() != AnkiStatus.Ready) return
         val terms = currentTerms() ?: return
+        openableNotes.clear()
         val markers = notes.duplicateCheckMarkers(language())
         val firstFieldUsesSentence = markers.any { it in SENTENCE_DUPLICATE_MARKERS }
         val currentSentence = if (firstFieldUsesSentence) {

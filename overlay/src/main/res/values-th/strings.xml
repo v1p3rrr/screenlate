@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">ยังไม่ได้ตั้งค่าเทมเพลตฟิลด์</string>
     <string name="overlay_audio_offline">เสียงออฟไลน์</string>
     <string name="overlay_sentence_editor_title">ประโยค</string>
+    <string name="overlay_sentence_tab_boundaries">ขอบเขต</string>
+    <string name="overlay_sentence_tab_text">ข้อความ</string>
     <string name="overlay_edit_sentence">แก้ไขประโยค</string>
     <string name="overlay_edit_sentence_modified">แก้ไขประโยค (แก้ไขแล้ว)</string>
     <string name="overlay_sentence_expand_start">รวมส่วนก่อนหน้า</string>

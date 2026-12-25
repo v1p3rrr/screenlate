@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Nincsenek mezősablonok beállítva.</string>
     <string name="overlay_audio_offline">Offline hang</string>
     <string name="overlay_sentence_editor_title">Mondat</string>
+    <string name="overlay_sentence_tab_boundaries">Határok</string>
+    <string name="overlay_sentence_tab_text">Szöveg</string>
     <string name="overlay_edit_sentence">Mondat szerkesztése</string>
     <string name="overlay_edit_sentence_modified">Mondat szerkesztése (módosítva)</string>
     <string name="overlay_sentence_expand_start">Előző szakasz felvétele</string>

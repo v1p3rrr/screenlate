@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Δεν έχουν ρυθμιστεί πρότυπα πεδίων.</string>
     <string name="overlay_audio_offline">Ήχος εκτός σύνδεσης</string>
     <string name="overlay_sentence_editor_title">Πρόταση</string>
+    <string name="overlay_sentence_tab_boundaries">Όρια</string>
+    <string name="overlay_sentence_tab_text">Κείμενο</string>
     <string name="overlay_edit_sentence">Επεξεργασία πρότασης</string>
     <string name="overlay_edit_sentence_modified">Επεξεργασία πρότασης (τροποποιημένη)</string>
     <string name="overlay_sentence_expand_start">Προσθήκη προηγούμενου τμήματος</string>

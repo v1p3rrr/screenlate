@@ -327,7 +327,13 @@ const Popup = (() => {
     function openSentenceEditor() {
         if (!canEditSentence(current)) return;
         const selection = window.getSelection();
-        if (selection && !selection.isCollapsed && selection.toString().trim().length > 0) return;
+        if (selection && !selection.isCollapsed && selection.toString().trim().length > 0) {
+            const overlapsSource = (typeof selection.containsNode === 'function' && selection.containsNode(source, true)) ||
+                (selection.anchorNode && source.contains(selection.anchorNode)) ||
+                (selection.focusNode && source.contains(selection.focusNode));
+            if (overlapsSource) return;
+            selection.removeAllRanges();
+        }
         closeMenu();
         if (typeof ScreenlateBridge.onEditSentence === 'function') {
             ScreenlateBridge.onEditSentence((current && current.noteSourceId) || '');

@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Nejsou nastaveny šablony polí.</string>
     <string name="overlay_audio_offline">Zvuk offline</string>
     <string name="overlay_sentence_editor_title">Věta</string>
+    <string name="overlay_sentence_tab_boundaries">Hranice</string>
+    <string name="overlay_sentence_tab_text">Text</string>
     <string name="overlay_edit_sentence">Upravit větu</string>
     <string name="overlay_edit_sentence_modified">Upravit větu (upraveno)</string>
     <string name="overlay_sentence_expand_start">Přidat předchozí úsek</string>

@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Niciun șablon de câmp configurat.</string>
     <string name="overlay_audio_offline">Audio offline</string>
     <string name="overlay_sentence_editor_title">Propoziție</string>
+    <string name="overlay_sentence_tab_boundaries">Limite</string>
+    <string name="overlay_sentence_tab_text">Text</string>
     <string name="overlay_edit_sentence">Editează propoziția</string>
     <string name="overlay_edit_sentence_modified">Editează propoziția (modificată)</string>
     <string name="overlay_sentence_expand_start">Include segmentul anterior</string>

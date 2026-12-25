@@ -315,6 +315,8 @@
     <string name="overlay_anki_no_fields">Шаблони полів не налаштовано.</string>
     <string name="overlay_audio_offline">Офлайн-аудіо</string>
     <string name="overlay_sentence_editor_title">Речення</string>
+    <string name="overlay_sentence_tab_boundaries">Межі</string>
+    <string name="overlay_sentence_tab_text">Текст</string>
     <string name="overlay_edit_sentence">Редагувати речення</string>
     <string name="overlay_edit_sentence_modified">Редагувати речення (змінено)</string>
     <string name="overlay_sentence_expand_start">Додати попередній фрагмент</string>

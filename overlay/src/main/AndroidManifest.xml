@@ -52,6 +52,15 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity
+            android:name=".ui.SentenceEditorActivity"
+            android:configChanges="keyboard|keyboardHidden|orientation|screenSize|smallestScreenSize|screenLayout|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:taskAffinity=""
+            android:theme="@style/Theme.Screenlate.SentenceEditor"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+
         <service
             android:name=".BubbleTileService"
             android:exported="true"
