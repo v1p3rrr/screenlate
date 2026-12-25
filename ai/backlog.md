@@ -64,7 +64,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.1.6. Editable Sentence Scope in the Popup
 
 * **Plan:** [Editable sentence scope in the popup](plans/2026-12-24-popup-sentence-editor.md).
-* **Status:** Implemented and verified on `features/popup-sentence-editor` (rebased onto `main` `af23d0d36`, 4 rounds of adversarial review closed with 0 CRITICAL / 0 HIGH, full Gradle gate + 338 JS page tests + API 30 `SentenceEditorDeviceTest` passed; physical phone check pending). Native two-phase modal editor (boundary stepping across neighboring reading-order paragraphs + manual text editing) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy.
+* **Status:** Implemented and verified on `features/popup-sentence-editor` (rebased onto `features/offline-audio-sorting` `b10333a23` over `main` `af23d0d36`, 4 rounds of adversarial review + post-rebase seam review closed with 0 CRITICAL / 0 HIGH / 0 MEDIUM, full Gradle gate + 338 JS page tests + API 30 `SentenceEditorDeviceTest` passed; combined Dev APK `1.2.0-4e956f3f-min` built and verified; physical phone check pending). Native two-phase modal editor (boundary stepping across neighboring reading-order paragraphs + manual text editing) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy.
 
 ---
 
