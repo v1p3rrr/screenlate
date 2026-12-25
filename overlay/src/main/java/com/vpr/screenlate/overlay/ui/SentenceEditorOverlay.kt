@@ -378,12 +378,18 @@ internal class SentenceEditorOverlay(
             addView(confirmMessage)
             val row = LinearLayout(themed).apply {
                 orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.END or Gravity.CENTER_VERTICAL
+                gravity = Gravity.CENTER_VERTICAL
+                addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
                 addView(confirmKeepButton)
                 addView(spacerDp(8))
                 addView(confirmProceedButton)
             }
-            addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            val rowScroll = HorizontalScrollView(themed).apply {
+                isFillViewport = true
+                isHorizontalScrollBarEnabled = false
+                addView(row, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
+            addView(rowScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         // Pinned footer
@@ -404,11 +410,8 @@ internal class SentenceEditorOverlay(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, (8 * density).roundToInt(), 0, 0)
-            resetPhase1Button.gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            addView(
-                resetPhase1Button,
-                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-            )
+            addView(resetPhase1Button)
+            addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
             addView(spacerDp(6))
             addView(cancelButton)
             addView(spacerDp(6))

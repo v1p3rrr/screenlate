@@ -119,7 +119,9 @@ class SentenceEditorDeviceTest {
                 assertThat(card.width).isAtMost(screen.width())
 
                 val done = root.findButtonByText(context.getString(R.string.overlay_sentence_done))
+                val reset = root.findButtonByText(context.getString(R.string.overlay_sentence_reset))
                 val loc = IntArray(2).also(done::getLocationOnScreen)
+                assertThat(reset.width).isGreaterThan(0)
                 assertThat(done.width).isGreaterThan(0)
                 assertThat(done.height).isGreaterThan(0)
                 assertThat(loc[1] + done.height).isAtMost(screen.bottom)

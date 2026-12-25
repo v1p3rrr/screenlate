@@ -948,6 +948,8 @@ class OverlayController(
      */
     private fun attachWindows() {
         placeDocked()
+        bubbleParams.flags = bubbleParams.flags and WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE.inv()
+        bubbleView.visibility = View.VISIBLE
         attached = OverlayWindows.addAll(
             OverlayWindows.Entry({ OverlayWindows.add(windowManager, layerView, layerParams) }, { windowManager.removeView(layerView) }),
             OverlayWindows.Entry(popup::attach, popup::detach),
