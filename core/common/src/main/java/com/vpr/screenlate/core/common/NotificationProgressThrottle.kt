@@ -36,7 +36,10 @@ class NotificationProgressThrottle(
             return true
         }
         if (normalized == lastProgress) return false
-        if (lastAtMs != Long.MIN_VALUE && now - lastAtMs < minIntervalMs && normalized < maxProgress) {
+        if (lastAtMs != Long.MIN_VALUE &&
+            now - lastAtMs < minIntervalMs &&
+            normalized in (lastProgress + 1) until maxProgress
+        ) {
             return false
         }
         lastProgress = normalized

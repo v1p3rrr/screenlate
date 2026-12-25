@@ -4,7 +4,7 @@ project(screenlate_xz LANGUAGES C)
 
 # Decompression is CPU-bound, so debug builds compile liblzma with optimization too (-O2 per upstream XZ recommendation).
 set(CMAKE_BUILD_TYPE Release)
-set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG" CACHE STRING "" FORCE)
+set(CMAKE_C_FLAGS_RELEASE "-O2 -DNDEBUG")
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
 # Static decoder-only liblzma with POSIX multithreading (0BSD).

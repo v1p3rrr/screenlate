@@ -51,6 +51,9 @@ class NotificationProgressThrottleTest {
         // Reaching maxProgress (1000) passes immediately.
         assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isTrue()
         assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isFalse()
+        // Progress regression (e.g., download restart from 0 after 100%) passes immediately without waiting.
+        now += 50L
+        assertThat(throttle.shouldNotify(stage = 1, progress = 0)).isTrue()
     }
 
     @Test(expected = IllegalArgumentException::class)

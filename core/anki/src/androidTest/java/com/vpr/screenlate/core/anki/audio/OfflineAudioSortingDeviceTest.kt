@@ -514,12 +514,11 @@ class OfflineAudioSortingDeviceTest {
                 out.write(streamHeader)
             }
             val oldBhSize = ((single[12].toInt() and 0xFF) + 1) * 4
-            val backwardSize = (
-                ((single[single.size - 8].toInt() and 0xFF)) or
-                    ((single[single.size - 7].toInt() and 0xFF) shl 8) or
-                    ((single[single.size - 6].toInt() and 0xFF) shl 16) or
-                    ((single[single.size - 5].toInt() and 0xFF) shl 24) + 1
-                ) * 4
+            val backwardField = (single[single.size - 8].toInt() and 0xFF) or
+                ((single[single.size - 7].toInt() and 0xFF) shl 8) or
+                ((single[single.size - 6].toInt() and 0xFF) shl 16) or
+                ((single[single.size - 5].toInt() and 0xFF) shl 24)
+            val backwardSize = (backwardField + 1) * 4
             val indexStart = single.size - 12 - backwardSize
             val (numRecs, p1) = decodeVli(single, indexStart + 1)
             require(numRecs == 1L)

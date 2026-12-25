@@ -87,7 +87,7 @@ class OfflineAudioWorker @AssistedInject constructor(
                 setProgressAsync(workDataOf(COPIED to initialCopied, TOTAL to initialTotal))
             }
             try {
-                setForeground(foregroundInfo(initialCopied, initialTotal))
+                setForeground(foregroundInfo(initialCopied to initialTotal))
                 foregroundStarted = true
                 if (initialTotal > 0L) {
                     val initialPermille = ((initialCopied.coerceAtMost(initialTotal) * PROGRESS_MAX) / initialTotal)
@@ -228,7 +228,7 @@ class OfflineAudioWorker @AssistedInject constructor(
                 0L
             }
             if (dir.usableSpace < pack.bytes - reusable) throw OfflineAudioSpaceException()
-            val progress = Progress()
+            val progress = Progress(copied = reusable, total = pack.bytes)
             ResumableDownload(downloadClient).fetch(
                 url = pack.archiveUrl,
                 file = partial,
@@ -248,15 +248,16 @@ class OfflineAudioWorker @AssistedInject constructor(
         }
     }
 
-    private inner class Progress {
-        private var copied = 0L
-        private var total = 0L
+    private inner class Progress(
+        private var copied: Long = 0L,
+        private var total: Long = 0L,
+    ) {
         private var last = -PROGRESS_TICK
 
         fun report(bytes: Long, length: Long?) {
             copied = bytes
             total = length ?: 0L
-            if (copied - last >= PROGRESS_TICK) {
+            if (copied < last || copied - last >= PROGRESS_TICK) {
                 last = copied
                 setProgressAsync(workDataOf(COPIED to copied, TOTAL to total))
             }
@@ -298,6 +299,7 @@ class OfflineAudioWorker @AssistedInject constructor(
             val pack = runCatching {
                 inputData.getString(PACK)?.let { Json.decodeFromString<CatalogAudioPack>(it) }
             }.getOrNull() ?: return 0L to 0L
+            if (!pack.valid()) return 0L to 0L
             val total = pack.bytes.coerceAtLeast(0L)
             if (total <= 0L) return 0L to 0L
             val dir = downloadDir(context)
@@ -325,14 +327,10 @@ class OfflineAudioWorker @AssistedInject constructor(
     }
 
     private fun foregroundInfo(
-        initialCopied: Long = 0L,
-        initialTotal: Long = 0L,
+        initial: Pair<Long, Long> = resolveInitialProgress(inputData.getString(URI)?.toUri()),
     ): ForegroundInfo {
-        val (copied, total) = if (initialTotal > 0L) {
-            initialCopied.coerceIn(0L, initialTotal) to initialTotal
-        } else {
-            resolveInitialProgress(inputData.getString(URI)?.toUri())
-        }
+        val total = initial.second.coerceAtLeast(0L)
+        val copied = if (total > 0L) initial.first.coerceIn(0L, total) else 0L
         val permille = if (total > 0L) ((copied * PROGRESS_MAX) / total).toInt().coerceIn(0, PROGRESS_MAX) else -1
         val notification = buildNotification(copied = copied, total = total, validating = false, permille = permille)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

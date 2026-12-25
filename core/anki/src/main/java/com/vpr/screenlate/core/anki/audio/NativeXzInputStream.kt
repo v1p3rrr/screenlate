@@ -36,6 +36,8 @@ internal class NativeXzInputStream private constructor(
     private var handle: Long,
 ) : InputStream() {
     private val nativeLock = Any()
+    @Volatile
+    private var closed = false
     private val inBuf = ByteArray(BUFFER_SIZE)
     private var inPos = 0
     private var inLimit = 0
@@ -54,11 +56,13 @@ internal class NativeXzInputStream private constructor(
             throw IndexOutOfBoundsException()
         }
         if (len == 0) return 0
+        if (closed) throw IOException("XZ stream closed")
         if (streamFinished) return -1
 
         var zeroProgressCalls = 0
         while (true) {
             while (inPos >= inLimit && !inputEof) {
+                if (closed) throw IOException("XZ stream closed")
                 val read = upstream.read(inBuf, 0, inBuf.size)
                 if (read < 0) {
                     inputEof = true
@@ -112,6 +116,7 @@ internal class NativeXzInputStream private constructor(
     }
 
     override fun close() {
+        closed = true
         // Close upstream first to unblock any thread waiting in upstream.read(), then release native state under lock.
         try {
             upstream.close()
