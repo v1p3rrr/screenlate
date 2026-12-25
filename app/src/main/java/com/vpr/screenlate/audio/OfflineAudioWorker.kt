@@ -64,7 +64,7 @@ class OfflineAudioWorker @AssistedInject constructor(
     private val work: OfflineAudioWork,
 ) : CoroutineWorker(context, parameters) {
     private val downloadClient = httpClient.newBuilder().readTimeout(20, TimeUnit.SECONDS).build()
-    private val notificationThrottle = NotificationProgressThrottle()
+    private val notificationThrottle = NotificationProgressThrottle(maxProgress = PROGRESS_MAX)
     private val cancelIntent by lazy { WorkManager.getInstance(context).createCancelPendingIntent(id) }
     @Volatile
     private var foregroundStarted = false
@@ -81,10 +81,17 @@ class OfflineAudioWorker @AssistedInject constructor(
         val language = Language.of(inputData.getString(LANGUAGE)) ?: return Result.failure()
         val uri = inputData.getString(URI)?.toUri()
         var downloadPackId: String? = null
+        val initialTotal = resolveInitialTotalBytes(uri)
         return try {
             try {
-                setForeground(foregroundInfo())
+                setForeground(foregroundInfo(initialTotal))
                 foregroundStarted = true
+                if (initialTotal > 0L) {
+                    notificationThrottle.shouldNotify(STAGE_PROGRESS, 0)
+                    setProgressAsync(workDataOf(COPIED to 0L, TOTAL to initialTotal))
+                } else {
+                    notificationThrottle.shouldNotify(STAGE_INDETERMINATE, -1)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -263,17 +270,17 @@ class OfflineAudioWorker @AssistedInject constructor(
         if (!foregroundStarted) return
         val determinate = total > 0L && !validating
         val clampedCopied = if (determinate) copied.coerceAtMost(total) else copied
-        val percent = if (determinate) ((clampedCopied * 100L) / total).toInt().coerceIn(0, 100) else -1
+        val permille = if (determinate) ((clampedCopied * PROGRESS_MAX) / total).toInt().coerceIn(0, PROGRESS_MAX) else -1
         val stage = when {
             validating -> STAGE_VALIDATING
             determinate -> STAGE_PROGRESS
             else -> STAGE_INDETERMINATE
         }
-        if (!notificationThrottle.shouldNotify(stage, percent)) return
+        if (!notificationThrottle.shouldNotify(stage, permille)) return
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return
         runCatching {
-            manager.notify(NOTIFICATION, buildNotification(clampedCopied, total, validating, percent))
+            manager.notify(NOTIFICATION, buildNotification(clampedCopied, total, validating, permille))
         }
     }
 
@@ -282,8 +289,26 @@ class OfflineAudioWorker @AssistedInject constructor(
         return Result.failure(workDataOf(ERROR to code))
     }
 
-    private fun foregroundInfo(): ForegroundInfo {
-        val notification = buildNotification(copied = 0L, total = 0L, validating = false, percent = -1)
+    private fun resolveInitialTotalBytes(uri: android.net.Uri?): Long {
+        val fromInput = inputData.getLong(TOTAL, 0L)
+        if (fromInput > 0L) return fromInput
+        if (uri == null) {
+            return runCatching {
+                inputData.getString(PACK)?.let { Json.decodeFromString<CatalogAudioPack>(it).bytes }
+            }.getOrNull()?.takeIf { it > 0L } ?: 0L
+        }
+        return runCatching {
+            context.contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { cursor ->
+                if (!cursor.moveToFirst()) return@use 0L
+                val col = cursor.getColumnIndex(OpenableColumns.SIZE)
+                if (col >= 0 && !cursor.isNull(col)) cursor.getLong(col).coerceAtLeast(0L) else 0L
+            }
+        }.getOrNull() ?: 0L
+    }
+
+    private fun foregroundInfo(initialTotal: Long = resolveInitialTotalBytes(inputData.getString(URI)?.toUri())): ForegroundInfo {
+        val permille = if (initialTotal > 0L) 0 else -1
+        val notification = buildNotification(copied = 0L, total = initialTotal, validating = false, permille = permille)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             ForegroundInfo(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
         } else {
@@ -291,7 +316,7 @@ class OfflineAudioWorker @AssistedInject constructor(
         }
     }
 
-    private fun buildNotification(copied: Long, total: Long, validating: Boolean, percent: Int): Notification {
+    private fun buildNotification(copied: Long, total: Long, validating: Boolean, permille: Int): Notification {
         if (!channelCreated && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
@@ -315,10 +340,10 @@ class OfflineAudioWorker @AssistedInject constructor(
                 context.getString(R.string.action_cancel),
                 cancelIntent,
             )
-        if (percent in 0..100 && total > 0L && !validating) {
+        if (permille in 0..PROGRESS_MAX && total > 0L && !validating) {
             builder
-                .setProgress(100, percent, false)
-                .setSubText("$percent%")
+                .setProgress(PROGRESS_MAX, permille, false)
+                .setSubText("${permille / 10}%")
                 .setContentText(
                     context.getString(
                         R.string.audio_pack_progress,
@@ -356,6 +381,7 @@ class OfflineAudioWorker @AssistedInject constructor(
         private const val STAGE_INDETERMINATE = 0
         private const val STAGE_PROGRESS = 1
         private const val STAGE_VALIDATING = 2
+        private const val PROGRESS_MAX = 1_000
         private const val PROGRESS_TICK = 512L * 1024
         private const val MAX_DOWNLOAD_RETRIES = 4
 

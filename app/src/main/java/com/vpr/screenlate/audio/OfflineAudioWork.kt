@@ -119,6 +119,7 @@ class OfflineAudioWork @Inject constructor(
 
     suspend fun enqueue(uri: Uri, language: Language, replaces: String?) = withContext(Dispatchers.IO) {
         observeGrants()
+        val initialSize = fileMeta(uri).size ?: 0L
         lock.withLock {
             val request = OneTimeWorkRequestBuilder<OfflineAudioWorker>()
                 .addTag(OfflineAudioWorker.languageTag(language))
@@ -127,6 +128,7 @@ class OfflineAudioWork @Inject constructor(
                         OfflineAudioWorker.URI to uri.toString(),
                         OfflineAudioWorker.LANGUAGE to language.code,
                         OfflineAudioWorker.REPLACES to replaces,
+                        OfflineAudioWorker.TOTAL to initialSize,
                     ),
                 ).build()
             val resolver = context.contentResolver

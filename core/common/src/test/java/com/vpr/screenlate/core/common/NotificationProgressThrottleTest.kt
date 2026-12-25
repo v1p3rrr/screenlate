@@ -10,28 +10,46 @@ class NotificationProgressThrottleTest {
         val throttle = NotificationProgressThrottle(minIntervalMs = 500L, nowMs = { now })
 
         // First indeterminate stage passes once; repeats are suppressed.
-        assertThat(throttle.shouldNotify(stage = 0, percent = -1)).isTrue()
-        assertThat(throttle.shouldNotify(stage = 0, percent = -1)).isFalse()
+        assertThat(throttle.shouldNotify(stage = 0, progress = -1)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 0, progress = -1)).isFalse()
 
         // Switching to determinate stage passes immediately.
-        assertThat(throttle.shouldNotify(stage = 1, percent = 10)).isTrue()
-        // Same percent is skipped even after interval.
+        assertThat(throttle.shouldNotify(stage = 1, progress = 10)).isTrue()
+        // Same progress is skipped even after interval.
         now += 600L
-        assertThat(throttle.shouldNotify(stage = 1, percent = 10)).isFalse()
-        // Different percent within 500ms of last emitted (last emitted at 1000L, now is 1600L -> passes!).
-        assertThat(throttle.shouldNotify(stage = 1, percent = 12)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 10)).isFalse()
+        // Different progress after 500ms interval passes.
+        assertThat(throttle.shouldNotify(stage = 1, progress = 12)).isTrue()
         // Rapid bump 100ms later is throttled.
         now += 100L
-        assertThat(throttle.shouldNotify(stage = 1, percent = 15)).isFalse()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 15)).isFalse()
         // Reaching 100% passes immediately without waiting for interval; repeated 100% does not.
-        assertThat(throttle.shouldNotify(stage = 1, percent = 100)).isTrue()
-        assertThat(throttle.shouldNotify(stage = 1, percent = 100)).isFalse()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 100)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 100)).isFalse()
         // Switching from determinate back to indeterminate within the same stage passes once.
-        assertThat(throttle.shouldNotify(stage = 1, percent = -1)).isTrue()
-        assertThat(throttle.shouldNotify(stage = 1, percent = -1)).isFalse()
+        assertThat(throttle.shouldNotify(stage = 1, progress = -1)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, progress = -1)).isFalse()
 
         // Transitioning to validating stage passes immediately.
-        assertThat(throttle.shouldNotify(stage = 2, percent = -1)).isTrue()
-        assertThat(throttle.shouldNotify(stage = 2, percent = -1)).isFalse()
+        assertThat(throttle.shouldNotify(stage = 2, progress = -1)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 2, progress = -1)).isFalse()
+    }
+
+    @Test
+    fun `supports custom maxProgress permille scale for large archives`() {
+        var now = 1_000L
+        val throttle = NotificationProgressThrottle(minIntervalMs = 500L, maxProgress = 1_000, nowMs = { now })
+
+        assertThat(throttle.shouldNotify(stage = 1, progress = 0)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 0)).isFalse()
+        // Sub-percent step (1 permille = 0.1%) passes after throttle window.
+        now += 500L
+        assertThat(throttle.shouldNotify(stage = 1, progress = 1)).isTrue()
+        // 100 out of 1000 is 10%, NOT completion, so rapid update is still throttled.
+        now += 100L
+        assertThat(throttle.shouldNotify(stage = 1, progress = 100)).isFalse()
+        // Reaching maxProgress (1000) passes immediately.
+        assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isTrue()
+        assertThat(throttle.shouldNotify(stage = 1, progress = 1_000)).isFalse()
     }
 }
