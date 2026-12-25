@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="yomitan_help_body">Yomitan 是一款瀏覽器擴充功能，可在閱讀時查詢單字。Screenlate 可以匯入其設定和字典。</string>
+    <string name="yomitan_help_body">Yomitan 是一款瀏覽器擴充功能，可在閱讀時查詢單字。Screenlate 可以匯入其設定和詞典。</string>
     <string name="tips_popup_icons">彈出視窗圖示</string>
 </resources>

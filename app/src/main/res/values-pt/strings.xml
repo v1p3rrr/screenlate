@@ -1092,7 +1092,7 @@
     <string name="sentence_recording_toggle">Gravar áudio da reprodução</string>
     <string name="sentence_recording_toggle_hint">Captura áudio de mídia em segundo plano para salvar o áudio de frases nas notas.</string>
     <string name="sentence_audio_default_editor">Editor de áudio por padrão</string>
-    <string name="sentence_audio_default_editor_hint">Abrir com um toque comum em «Adicionar». Quando desativado, escolha o áudio no menu de toque longo. Requer gravação de áudio.</string>
+    <string name="sentence_audio_default_editor_hint">Abrir com um toque comum em “Adicionar”. Quando desativado, escolha o áudio no menu de toque longo. Requer gravação de áudio.</string>
     <string name="sentence_recording_limits_label">Limites de duração</string>
     <string name="sentence_recording_limits_hint">Aplicados a partir da próxima varredura.</string>
     <string name="sentence_recording_limit_history">Histórico antes da varredura</string>
@@ -1103,7 +1103,7 @@
     <string name="sentence_recording_min_pause">Pausa mínima, s</string>
     <string name="sentence_recording_edge_margin">Margem em cada borda, ms</string>
     <string name="sentence_recording_info_title">Gravação de frases</string>
-    <string name="sentence_recording_info_body">O histórico de áudio é protegido durante a varredura. «Atualizar» adiciona a continuação retida sem alterar as edições. Lacunas de gravação nunca são unidas.</string>
+    <string name="sentence_recording_info_body">O histórico de áudio é protegido durante a varredura. “Atualizar” adiciona a continuação retida sem alterar as edições. Lacunas de gravação nunca são unidas.</string>
     <string name="sentence_recording_missing_marker_hint">Nenhum dos seus tipos de nota do Anki inclui {sentence-audio}. Adicione-o nas configurações do Anki para anexar gravações.</string>
     <string name="anki_marker_sentence_audio">Áudio da frase gravado da reprodução</string>
     <string name="sentence_recording_duration_seconds">%1$d s</string>
@@ -1270,12 +1270,12 @@
     <string name="ai_target_copy_prompt">Copiar prompt</string>
     <string name="ai_target_copy_prompt_hint">Copie o prompt pronto para colar em qualquer lugar.</string>
     <string name="ai_scenario_target_label">Destino</string>
-    <string name="ai_scenario_translate_external_hint">Destinos externos aparecem no menu de IA do popup e não são usados na tradução automática nem no Anki.</string>
+    <string name="ai_scenario_translate_external_hint">Destinos externos aparecem no menu de IA do pop-up e não são usados na tradução automática nem no Anki.</string>
     <string name="ai_preview_external_label">Prompt enviado ao app / área de transferência</string>
     <string name="tips_popup_ai_title">Ações de IA</string>
-    <string name="tips_popup_ai_body">Toque no botão de brilho no popup para executar prompts de palavras ou frases via API, app instalado ou cópia. Segure qualquer cenário no menu para copiar o prompt pronto sem chamar a API.</string>
+    <string name="tips_popup_ai_body">Toque no botão de brilho no pop-up para executar prompts de palavras ou frases via API, app instalado ou cópia. Segure qualquer cenário no menu para copiar o prompt pronto sem chamar a API.</string>
     <string name="tips_popup_ocr_badges_title">Ícones de origem do reconhecimento</string>
-    <string name="tips_popup_ocr_badges_body">O ícone compacto no cabeçalho do popup mostra como o texto foi lido. Toque nele para ver a origem exata.</string>
+    <string name="tips_popup_ocr_badges_body">O ícone compacto no cabeçalho do pop-up mostra como o texto foi lido. Toque nele para ver a origem exata.</string>
     <string name="tips_engine_device_short">Reconhecido no dispositivo</string>
     <string name="tips_engine_cloud_short">Reconhecido na nuvem</string>
     <string name="tips_engine_app_text_short">Lido do texto do app</string>
@@ -1289,7 +1289,7 @@
     <string name="problems_translator_app_missing">O aplicativo de tradução externo selecionado (%1$s) não está mais instalado. A tradução de frases usará os serviços integrados.</string>
     <string name="problems_open_translation">Abrir configurações de tradução</string>
     <string name="translation_external_app_title">Aplicativo de tradução externo</string>
-    <string name="translation_external_app_hint">Abre um aplicativo de tradução instalado ao tocar em vez de traduzir no popup. As notas do Anki continuam usando serviços integrados ou IA.</string>
+    <string name="translation_external_app_hint">Abre um aplicativo de tradução instalado ao tocar em vez de traduzir no pop-up. As notas do Anki continuam usando serviços integrados ou IA.</string>
     <string name="translation_external_app_none">Desativado</string>
     <string name="backup_cancel_imports_title">Cancelar downloads ativos?</string>
     <string name="backup_cancel_imports_message">Os downloads ativos de dicionários ou modelos de reconhecimento serão cancelados antes de restaurar o backup.</string>
@@ -1299,9 +1299,9 @@
     <string name="language_setup_no_network">Sem conexão com a internet. Conecte-se a uma rede ou desmarque os downloads para continuar.</string>
     <string name="sentence_recording_audio_permission_blocked">A permissão de gravação de áudio está bloqueada. Ative-a nas configurações do app.</string>
     <string name="audio_pack_help_title">Como importar áudio</string>
-    <string name="audio_pack_help_ja">Japonês (.tar.xz): selecione o arquivo local-yomichan-audio-collection completo sem extrair. Inclui Forvo, JapanesePod101, NHK 2016 e Shinmeikai 8. Reserve cerca de 1/3 de espaço livre adicional além do tamanho do arquivo; a conversão ocorre em segundo plano e leva alguns minutos.</string>
+    <string name="audio_pack_help_ja">Japonês (Local Audio): escolha o arquivo local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar ou .zip) inteiro, sem descompactar. Ele inclui Forvo, JapanesePod101, NHK 2016 e Shinmeikai 8. Deixe cerca de 1/3 de espaço livre extra além do tamanho do arquivo; a conversão ocorre em segundo plano.</string>
     <string name="audio_pack_help_ja_note">Observação: coleções japonesas do Local Audio só podem ser importadas na aba de japonês. Arquivos do Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) e bancos SQLite prontos funcionam para qualquer idioma.</string>
-    <string name="audio_pack_help_general">Outros formatos: na aba do idioma correspondente, selecione sem extrair um arquivo .zip do idioma (por exemplo, um ZIP do Forvo do torrent multilíngue nas instruções) ou um banco de dados SQLite pronto (android.db). Pacotes para download direto no app estão disponíveis atualmente para russo e francês; outros idiomas exigem importação manual.</string>
+    <string name="audio_pack_help_general">Outros formatos: na aba do idioma correspondente, escolha um arquivo Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 ou .tar — por exemplo, do torrent multilíngue nas instruções) ou um banco SQLite pronto (android.db) sem descompactar. Pacotes para baixar no app estão disponíveis para russo e francês; outros idiomas exigem importação manual.</string>
     <string name="dictionaries_catalog_third_party">Os dicionários do catálogo são obras de terceiros criadas por seus respectivos autores sob suas próprias licenças, não pelo Screenlate.</string>
     <string name="language_setup_third_party">Todos os dicionários e modelos de reconhecimento exibidos aqui são obras de terceiros distribuídas sob as licenças de seus autores.</string>
     <string name="ocr_models_third_party">Os modelos de reconhecimento no dispositivo são obras de terceiros (como ML Kit, PaddleOCR e Tesseract) distribuídas sob suas próprias licenças.</string>

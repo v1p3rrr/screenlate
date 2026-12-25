@@ -173,10 +173,10 @@
     <string name="audio_editor_edge_margin">Margem em cada borda, ms</string>
     <string name="audio_editor_save">Salvar</string>
     <string name="audio_editor_info_title">Gravação de frases</string>
-    <string name="audio_editor_info_body">O histórico de áudio é protegido durante a varredura. «Atualizar» adiciona a continuação retida sem alterar as edições. Lacunas de gravação nunca são unidas.</string>
+    <string name="audio_editor_info_body">O histórico de áudio é protegido durante a varredura. “Atualizar” adiciona a continuação retida sem alterar as edições. Lacunas de gravação nunca são unidas.</string>
     <string name="audio_editor_understood">Entendi</string>
     <string name="audio_editor_no_silence">Nenhuma pausa confiável encontrada na seleção.</string>
-    <string name="audio_editor_found_pauses">%1$d pausas encontradas</string>
+    <string name="audio_editor_found_pauses">Pausas encontradas: %1$d</string>
     <string name="audio_editor_apply">Aplicar</string>
     <string name="audio_editor_dismiss">Dispensar</string>
     <string name="audio_editor_collapse">Recolher editor</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Salvar cartão e digitalizar</string>
     <string name="audio_scan_discard">Descartar cartão e digitalizar</string>
     <string name="audio_scan_write_in_progress">O salvamento do cartão já começou.</string>
-    <string name="audio_editor_transfer_failed">Não foi possível transferir o áudio para o Anki. Tente novamente ou escolha «Sem áudio».</string>
+    <string name="audio_editor_transfer_failed">Não foi possível transferir o áudio para o Anki. Tente novamente ou escolha “Sem áudio”.</string>
     <string name="audio_editor_retry">Tentar novamente</string>
     <string name="anki_sentence_fields_preserved">Os campos com áudio de frases foram mantidos sem alterações, incluindo o texto.</string>
     <string name="overlay_recording_start_failed">Não foi possível iniciar a gravação do áudio da frase. Tente novamente.</string>

@@ -144,8 +144,8 @@
     <string name="audio_editor_recording_active">録音中</string>
     <string name="audio_editor_recording_stopped">録音停止</string>
     <string name="audio_editor_limit_reached">上限に達しました</string>
-    <string name="audio_editor_remaining">残り時間: %1$s</string>
-    <string name="audio_editor_retained">保存時間: %1$s</string>
+    <string name="audio_editor_remaining">残り時間：%1$s</string>
+    <string name="audio_editor_retained">保存時間：%1$s</string>
     <string name="audio_editor_marker_legend">マーカー — スキャン</string>
     <string name="audio_editor_from_scan">スキャンから</string>
     <string name="audio_editor_start">開始</string>
@@ -158,7 +158,7 @@
     <string name="audio_editor_cut">カット</string>
     <string name="audio_editor_find_silence">無音を検出</string>
     <string name="audio_editor_undo">元に戻す</string>
-    <string name="audio_editor_new_sound">新しい音声: %1$s</string>
+    <string name="audio_editor_new_sound">新しい音声：%1$s</string>
     <string name="audio_editor_refresh">更新</string>
     <string name="audio_editor_cancel">キャンセル</string>
     <string name="audio_editor_without">音声なし</string>

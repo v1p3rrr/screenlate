@@ -169,14 +169,14 @@
     <string name="audio_editor_discard">ביטול הרשומה</string>
     <string name="audio_editor_silence_title">חיפוש שקט</string>
     <string name="audio_editor_silence_params">הגדרות חיפוש שקט</string>
-    <string name="audio_editor_min_pause">הפסקה מזערית, שנ\'</string>
-    <string name="audio_editor_edge_margin">שוליים בכל קצה, מ\"ש</string>
+    <string name="audio_editor_min_pause">הפסקה מזערית, שנ׳</string>
+    <string name="audio_editor_edge_margin">שוליים בכל קצה, מ״ש</string>
     <string name="audio_editor_save">שמירה</string>
     <string name="audio_editor_info_title">הקלטת משפטים</string>
-    <string name="audio_editor_info_body">היסטוריית השמע מוגנת בעת הסריקה. «רענן» מוסיף את ההמשך שנשמר מבלי לשנות עריכות קודמות. מקטעי שמע שנקטעו לעולם אינם מחוברים.</string>
+    <string name="audio_editor_info_body">היסטוריית השמע מוגנת בעת הסריקה. \"רענן\" מוסיף את ההמשך שנשמר מבלי לשנות עריכות קודמות. מקטעי שמע שנקטעו לעולם אינם מחוברים.</string>
     <string name="audio_editor_understood">הבנתי</string>
     <string name="audio_editor_no_silence">לא נמצאו הפסקות ודאיות בבחירה.</string>
-    <string name="audio_editor_found_pauses">נמצאו %1$d הפסקות</string>
+    <string name="audio_editor_found_pauses">הפסקות שנמצאו: %1$d</string>
     <string name="audio_editor_apply">החלה</string>
     <string name="audio_editor_dismiss">סגירה</string>
     <string name="audio_editor_collapse">כיווץ העורך</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">שמירת הכרטיס וסריקה</string>
     <string name="audio_scan_discard">ביטול הכרטיס וסריקה</string>
     <string name="audio_scan_write_in_progress">שמירת הכרטיס כבר התחילה.</string>
-    <string name="audio_editor_transfer_failed">לא ניתן להעביר את השמע ל-Anki. נסו שוב או בחרו «ללא שמע».</string>
+    <string name="audio_editor_transfer_failed">לא ניתן להעביר את השמע ל-Anki. נסו שוב או בחרו \"ללא שמע\".</string>
     <string name="audio_editor_retry">ניסיון חוזר</string>
     <string name="anki_sentence_fields_preserved">שדות עם שמע של משפט נשמרו ללא שינוי, כולל הטקסט שלהם.</string>
     <string name="overlay_recording_start_failed">לא ניתן להתחיל בהקלטת האודיו של המשפט. אפשר לנסות שוב.</string>

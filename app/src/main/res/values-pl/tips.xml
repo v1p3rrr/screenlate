@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Autopauza wideo</string>
     <string name="tips_more_video_auto_pause_body">Domyślnie wyłączona. Wstrzymuje odtwarzanie wideo na pierwszym planie przy wyciągnięciu dymka z krawędzi i wznawia po powrocie do krawędzi.</string>
     <string name="tips_more_background_title">Gdy dymek sam znika</string>
-    <string name="tips_more_background_body">Jeśli pływający dymek sam się zamyka i trzeba ponownie włączać ułatwienia dostępu, sprawdź «Praca w tle»: optymalizację baterii, autostart i stałe powiadomienie.</string>
+    <string name="tips_more_background_body">Jeśli pływający dymek sam się zamyka i trzeba ponownie włączać ułatwienia dostępu, sprawdź „Praca w tle”: optymalizację baterii, autostart i stałe powiadomienie.</string>
     <string name="first_run_intro_title">Jak działa Screenlate</string>
     <string name="first_run_intro_popup_title">Słownik wyskakujący, nie tłumacz ekranu</string>
     <string name="first_run_intro_popup_body">Wyświetla hasła słownikowe dla pojedynczych słów nad dowolną aplikacją zamiast tłumaczyć cały ekran.</string>

@@ -1275,12 +1275,12 @@
     <string name="ai_target_copy_prompt">Копіювати промпт</string>
     <string name="ai_target_copy_prompt_hint">Скопіювати готовий промпт для вставлення будь-куди.</string>
     <string name="ai_scenario_target_label">Куди надсилати</string>
-    <string name="ai_scenario_translate_external_hint">Зовнішні цілі з\'являються в меню ШІ попапу й не використовуються для автоперекладу та Anki.</string>
+    <string name="ai_scenario_translate_external_hint">Зовнішні цілі з\'являються в меню ШІ спливного вікна й не використовуються для автоперекладу та Anki.</string>
     <string name="ai_preview_external_label">Текст, що надсилається в застосунок / буфер</string>
     <string name="tips_popup_ai_title">Дії ШІ</string>
-    <string name="tips_popup_ai_body">Торкніться кнопки із зірочкою в попапі, щоб запустити сценарій для слова чи речення через API, зовнішній застосунок або копіювання. Утримуйте будь-який пункт у меню, щоб одразу скопіювати готовий промпт без виклику API.</string>
+    <string name="tips_popup_ai_body">Торкніться кнопки із зірочкою у спливному вікні, щоб запустити сценарій для слова чи речення через API, зовнішній застосунок або копіювання. Утримуйте будь-який пункт у меню, щоб одразу скопіювати готовий промпт без виклику API.</string>
     <string name="tips_popup_ocr_badges_title">Значки джерела розпізнавання</string>
-    <string name="tips_popup_ocr_badges_body">Невеликий значок у шапці попапу показує, як було зчитано текст. Торкніться його, щоб побачити точне джерело.</string>
+    <string name="tips_popup_ocr_badges_body">Невеликий значок у шапці спливного вікна показує, як було зчитано текст. Торкніться його, щоб побачити точне джерело.</string>
     <string name="tips_engine_device_short">Розпізнано на пристрої</string>
     <string name="tips_engine_cloud_short">Розпізнано в хмарі</string>
     <string name="tips_engine_app_text_short">Зчитано з тексту застосунку</string>
@@ -1304,9 +1304,9 @@
     <string name="language_setup_no_network">Немає підключення до інтернету. Підключіться до мережі або зніміть позначки завантажень, щоб продовжити.</string>
     <string name="sentence_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
     <string name="audio_pack_help_title">Як імпортувати аудіо</string>
-    <string name="audio_pack_help_ja">Японська (.tar.xz): виберіть архів local-yomichan-audio-collection цілком без розпакування. У ньому є Forvo, JapanesePod101, NHK 2016 і Shinmeikai 8. Залиште приблизно на 1/3 більше вільного місця, ніж розмір архіву; конвертація триває у фоні кілька хвилин.</string>
+    <string name="audio_pack_help_ja">Японська (Local Audio): виберіть архів local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar або .zip) цілком без розпакування. Він містить Forvo, JapanesePod101, NHK 2016 і Shinmeikai 8. Залиште приблизно на 1/3 більше вільного місця, ніж розмір архіву; конвертація виконується у фоні.</string>
     <string name="audio_pack_help_ja_note">Примітка: японські колекції Local Audio можна імпортувати лише на вкладці японської мови. Архіви Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) і готові бази SQLite працюють для будь-якої мови.</string>
-    <string name="audio_pack_help_general">Інші формати: на вкладці потрібної мови виберіть цілком без розпакування мовний .zip-архів (наприклад, Forvo ZIP із багатомовного торента за посиланням в інструкції) або готову базу SQLite (android.db). Готові паки для завантаження прямо в застосунку зараз доступні для російської та французької мов; для інших потрібен ручний імпорт.</string>
+    <string name="audio_pack_help_general">Інші формати: на вкладці потрібної мови виберіть цілком без розпакування архів Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 або .tar — наприклад, із багатомовного торента за посиланням в інструкції) або готову базу SQLite (android.db). Готові колекції для завантаження в застосунку наразі доступні для російської та французької мов; для інших потрібен ручний імпорт.</string>
     <string name="dictionaries_catalog_third_party">Словники в каталозі — сторонні проєкти, створені їхніми авторами під власними ліцензіями; Screenlate не є їхнім автором.</string>
     <string name="language_setup_third_party">Усі словники та моделі розпізнавання в цьому списку — сторонні проєкти, що поширюються за ліцензіями їхніх авторів.</string>
     <string name="ocr_models_third_party">Моделі розпізнавання на пристрої — сторонні проєкти (ML Kit, PaddleOCR, Tesseract тощо), що поширюються за власними ліцензіями.</string>

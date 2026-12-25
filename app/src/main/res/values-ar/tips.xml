@@ -42,7 +42,7 @@
     <string name="tips_more_recognition_body">إذا كان التعرّف على الخط الصغير أو الخلفيات المزدحمة أو شاشات الحبر الإلكتروني ضعيفاً، فراجع إعدادات التعرّف على النص للمحركات وتعزيز النص الصغير وأوضاع نص التطبيقات.</string>
     <string name="tips_bubble_hold_body_audio">اضغط مطولاً على الفقاعة للتبديل بين ما يصل إلى 3 لغات مميّزة بنجمة، أو نسخ الفقرة تحت التصويب، أو تحديد النص المتعرَّف عليه، أو بدء/إيقاف تسجيل صوت الجملة، أو فتح Screenlate.</string>
     <string name="tips_popup_anki_hold_body_audio">اضغط مطولًا على ➕ لعرض خيارات الصور وصوت الجملة. اضغط مطولًا على 📖 لعرض إجراءات الملاحظة الحالية.</string>
-    <string name="tips_more_sentence_audio_body">معطّل افتراضياً. يسجّل صوت التشغيل على الجهاز في مخزن مؤقت مع محرر موجة صوتية داخل النافذة المنبثقة لحقل {sentence-audio}.</string>
+    <string name="tips_more_sentence_audio_body">معطّل افتراضياً. يسجّل صوت التشغيل داخل الجهاز في مخزن مؤقت مع محرر موجة صوتية داخل النافذة المنبثقة لحقل {sentence-audio}.</string>
     <string name="tips_more_sentence_audio_title">تسجيل صوت الجمل</string>
     <string name="tips_more_video_auto_pause_title">إيقاف الفيديو مؤقتاً تلقائياً</string>
     <string name="tips_more_video_auto_pause_body">معطّل افتراضياً. يوقف تشغيل الفيديو في المقدمة مؤقتاً عند سحب الفقاعة من الحافة ويستأنفه عند إعادتها للحافة.</string>

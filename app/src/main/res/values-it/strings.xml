@@ -1281,7 +1281,7 @@
     <string name="tips_engine_app_text_short">Letto dal testo dell\'app</string>
     <string name="tips_engine_device_detail">Il testo visualizzato è stato riconosciuto su questo dispositivo.</string>
     <string name="tips_engine_draft_detail">Bozza sul dispositivo: risultato offline rapido mentre il riconoscimento cloud rifinisce il testo; Anki, traduzione e IA attendono il completamento.</string>
-    <string name="tips_engine_cloud_detail">Cloud: riconosciuto nel cloud; maggiore precisione sui font stilizzati, usa la rete.</string>
+    <string name="tips_engine_cloud_detail">Cloud: riconosciuto nel cloud; maggiore precisione sui caratteri stilizzati, usa la rete.</string>
     <string name="tips_engine_app_text_detail">Testo dell\'app: letto direttamente dall\'app senza screenshot né OCR; istantaneo ed esatto quando supportato.</string>
     <string name="ai_external_app_not_installed">Non installata</string>
     <string name="problems_ai_external_apps_missing">L’app IA esterna configurata non è più installata:</string>
@@ -1299,9 +1299,9 @@
     <string name="language_setup_no_network">Nessuna connessione Internet. Connettiti a una rete o deseleziona i download per continuare.</string>
     <string name="sentence_recording_audio_permission_blocked">L’autorizzazione per registrare l’audio è bloccata. Attivala nelle impostazioni dell’app.</string>
     <string name="audio_pack_help_title">Come importare l’audio</string>
-    <string name="audio_pack_help_ja">Giapponese (.tar.xz): seleziona l’intero archivio local-yomichan-audio-collection come file unico senza estrarlo. Include Forvo, JapanesePod101, NHK 2016 e Shinmeikai 8. Lascia circa 1/3 di spazio libero in più rispetto alla dimensione dell’archivio; la conversione avviene in background e richiede alcuni minuti.</string>
+    <string name="audio_pack_help_ja">Giapponese (Local Audio): seleziona l’archivio local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar o .zip) come singolo file senza estrarlo. Include Forvo, JapanesePod101, NHK 2016 e Shinmeikai 8. Lascia circa 1/3 di spazio libero in più rispetto all’archivio; la conversione avviene in background.</string>
     <string name="audio_pack_help_ja_note">Nota: le raccolte giapponesi Local Audio possono essere importate solo nella scheda giapponese. Gli archivi Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) e i database SQLite pronti funzionano per qualsiasi lingua.</string>
-    <string name="audio_pack_help_general">Altri formati: nella scheda della lingua corrispondente seleziona senza estrarre un archivio .zip della lingua (ad esempio uno ZIP Forvo dal torrent multilingue indicato nelle istruzioni) o un database SQLite pronto (android.db). I pacchetti scaricabili direttamente nell’app sono attualmente disponibili per russo e francese; le altre lingue richiedono l’importazione manuale.</string>
+    <string name="audio_pack_help_general">Altri formati: nella scheda della lingua corrispondente seleziona un archivio Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 o .tar — ad esempio dal torrent multilingua nelle istruzioni) o un database SQLite pronto (android.db) senza estrarlo. I pacchetti scaricabili nell’app sono al momento disponibili per russo e francese; le altre lingue richiedono l’importazione manuale.</string>
     <string name="dictionaries_catalog_third_party">I dizionari del catalogo sono opere di terze parti create dai rispettivi autori sotto le proprie licenze, non da Screenlate.</string>
     <string name="language_setup_third_party">Tutti i dizionari e i modelli di riconoscimento mostrati qui sono opere di terze parti distribuite sotto le licenze dei rispettivi autori.</string>
     <string name="ocr_models_third_party">I modelli di riconoscimento sul dispositivo sono opere di terze parti (come ML Kit, PaddleOCR e Tesseract) distribuite sotto le rispettive licenze.</string>

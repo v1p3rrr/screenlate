@@ -1154,7 +1154,7 @@
     <string name="ai_advanced_title">고급</string>
     <string name="ai_timeout_label">요청 시간 제한 (초)</string>
     <string name="ai_max_tokens_label">최대 출력 토큰</string>
-    <string name="ai_temperature_label">Temperature</string>
+    <string name="ai_temperature_label">온도</string>
     <string name="ai_blank_default_hint">비워 두면 모델 기본값 사용</string>
     <string name="ai_test_connection">연결 테스트</string>
     <string name="ai_test_running">테스트 중…</string>
@@ -1273,9 +1273,9 @@
     <string name="language_setup_no_network">인터넷 연결이 없습니다. 계속하려면 네트워크에 연결하거나 다운로드 선택을 해제하세요.</string>
     <string name="sentence_recording_audio_permission_blocked">오디오 녹음 권한이 차단되었습니다. 앱 설정에서 허용해 주세요.</string>
     <string name="audio_pack_help_title">오디오 가져오기 방법</string>
-    <string name="audio_pack_help_ja">일본어(.tar.xz): 압축을 풀지 말고 local-yomichan-audio-collection 아카이브 전체를 하나의 파일로 선택하세요. Forvo, JapanesePod101, NHK 2016, Shinmeikai 8이 포함됩니다. 아카이브 크기 외에 약 1/3의 추가 여유 공간이 필요하며 변환은 백그라운드에서 몇 분 정도 걸립니다.</string>
+    <string name="audio_pack_help_ja">일본어(Local Audio): 압축을 풀지 말고 local-yomichan-audio-collection 아카이브(.tar.xz, .tar.gz, .tar.bz2, .tar 또는 .zip)를 파일 하나로 선택하세요. Forvo, JapanesePod101, NHK 2016, Shinmeikai 8이 포함되어 있습니다. 아카이브 크기 외에 약 1/3의 여유 공간을 확보하세요. 변환은 백그라운드에서 진행됩니다.</string>
     <string name="audio_pack_help_ja_note">참고: 일본어 Local Audio 모음은 일본어 탭에서만 가져올 수 있습니다. Forvo 아카이브(.zip, .tar.xz, .tar.gz, .tar.bz2, .tar)와 준비된 SQLite 데이터베이스는 모든 언어에서 작동합니다.</string>
-    <string name="audio_pack_help_general">기타 형식: 해당 언어 탭에서 압축을 풀지 않은 언어별 .zip 아카이브(예: 안내 링크의 다국어 토렌트에 있는 Forvo ZIP) 또는 준비된 SQLite 데이터베이스(android.db)를 선택하세요. 현재 앱 내 다운로드는 러시아어와 프랑스어만 제공되며 다른 언어는 수동으로 가져와야 합니다.</string>
+    <string name="audio_pack_help_general">기타 형식: 해당 언어 탭에서 압축을 풀지 말고 Forvo 아카이브(.zip, .tar.xz, .tar.gz, .tar.bz2, .tar — 안내 링크의 다국어 토렌트 등)나 준비된 SQLite 데이터베이스(android.db)를 선택하세요. 앱 내 다운로드 팩은 현재 러시아어와 프랑스어만 제공되며 다른 언어는 수동으로 가져와야 합니다.</string>
     <string name="dictionaries_catalog_third_party">카탈로그의 사전은 Screenlate가 제작한 것이 아니라 각 작성자가 자체 라이선스로 배포하는 제3자 저작물입니다.</string>
     <string name="language_setup_third_party">여기에 표시된 모든 사전과 인식 모델은 각 작성자의 라이선스로 배포되는 제3자 저작물입니다.</string>
     <string name="ocr_models_third_party">기기 내 인식 모델(ML Kit, PaddleOCR, Tesseract 등)은 각자의 라이선스로 배포되는 제3자 저작물입니다.</string>

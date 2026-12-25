@@ -21,6 +21,6 @@
     <string name="sentence_guide_controls_title">Más controles</string>
     <string name="sentence_guide_controls_body">Pellizca para hacer zoom, arrastra la onda para desplazarte, toca para mover el cursor o usa el botón de enfoque junto al zoom para encuadrar el fragmento o corte activo. Toca el botón con los dos tiradores de recorte debajo de la onda para ajustar los límites paso a paso con reproducción automática opcional al mover un borde. Expande o contrae el editor para acceder al reproductor (la barra contraída se puede arrastrar). La velocidad cambia tanto la vista previa de Resultado como el fragmento guardado.</string>
     <string name="sentence_guide_recovery_title">Detener la grabación</string>
-    <string name="sentence_guide_recovery_body">Mantén pulsada la burbuja y elige «%1$s». Puedes seguir añadiendo con + el audio que ya se haya grabado para el escaneo abierto.</string>
+    <string name="sentence_guide_recovery_body">Mantén pulsada la burbuja y elige «%1$s». Puedes seguir añadiendo con + el audio que ya se haya grabado para el análisis abierto.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

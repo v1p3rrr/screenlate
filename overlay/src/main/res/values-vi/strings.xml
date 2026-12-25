@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Khoảng đệm mỗi rìa, ms</string>
     <string name="audio_editor_save">Lưu</string>
     <string name="audio_editor_info_title">Ghi âm câu</string>
-    <string name="audio_editor_info_body">Lịch sử âm thanh được bảo vệ khi quét. «Làm mới» sẽ thêm phần tiếp tục được giữ lại mà không làm mất chỉnh sửa. Khoảng ngắt ghi âm không bao giờ bị ghép nối.</string>
+    <string name="audio_editor_info_body">Lịch sử âm thanh được bảo vệ khi quét. “Làm mới” sẽ thêm phần tiếp tục được giữ lại mà không làm mất chỉnh sửa. Khoảng ngắt ghi âm không bao giờ bị ghép nối.</string>
     <string name="audio_editor_understood">Đã hiểu</string>
     <string name="audio_editor_no_silence">Không tìm thấy khoảng dừng rõ ràng trong vùng chọn.</string>
     <string name="audio_editor_found_pauses">Tìm thấy %1$d khoảng dừng</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Lưu thẻ rồi quét</string>
     <string name="audio_scan_discard">Hủy thẻ rồi quét</string>
     <string name="audio_scan_write_in_progress">Quá trình lưu thẻ đã bắt đầu.</string>
-    <string name="audio_editor_transfer_failed">Không thể chuyển âm thanh sang Anki. Hãy thử lại hoặc chọn «Không có âm thanh».</string>
+    <string name="audio_editor_transfer_failed">Không thể chuyển âm thanh sang Anki. Hãy thử lại hoặc chọn “Không có âm thanh”.</string>
     <string name="audio_editor_retry">Thử lại</string>
     <string name="anki_sentence_fields_preserved">Các trường có âm thanh câu được giữ nguyên, kể cả phần văn bản.</string>
     <string name="overlay_recording_start_failed">Không thể bắt đầu ghi âm câu. Hãy thử lại.</string>

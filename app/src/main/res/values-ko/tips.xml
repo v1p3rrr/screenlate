@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">동영상 자동 일시정지</string>
     <string name="tips_more_video_auto_pause_body">기본값은 꺼짐입니다. 가장자리에서 버블을 당기면 실행 중인 동영상을 일시정지하고, 가장자리로 되돌리면 다시 재생합니다.</string>
     <string name="tips_more_background_title">버블이 저절로 사라질 때</string>
-    <string name="tips_more_background_body">플로팅 버블이 스스로 닫혀 접근성을 다시 켜야 한다면 «백그라운드 작업»에서 배터리 최적화, 자동 실행, 고정 알림을 확인하세요.</string>
+    <string name="tips_more_background_body">플로팅 버블이 스스로 닫혀 접근성을 다시 켜야 한다면 “백그라운드 작업”에서 배터리 최적화, 자동 실행, 고정 알림을 확인하세요.</string>
     <string name="first_run_intro_title">Screenlate 작동 방식</string>
     <string name="first_run_intro_popup_title">화면 번역기가 아닌 팝업 사전</string>
     <string name="first_run_intro_popup_body">화면 전체를 번역하는 대신 어떤 앱 위에서든 개별 단어의 사전 항목을 보여줍니다.</string>

@@ -1244,12 +1244,12 @@
     <string name="ai_target_copy_prompt">複製提示詞</string>
     <string name="ai_target_copy_prompt_hint">複製產生的提示詞以貼上到任意位置。</string>
     <string name="ai_scenario_target_label">目標</string>
-    <string name="ai_scenario_translate_external_hint">外部目標會顯示在彈窗 AI 選單中，不會用於自動翻譯或 Anki。</string>
+    <string name="ai_scenario_translate_external_hint">外部目標會顯示在彈出視窗 AI 選單中，不會用於自動翻譯或 Anki。</string>
     <string name="ai_preview_external_label">傳送到應用程式 / 剪貼簿的提示詞</string>
     <string name="tips_popup_ai_title">AI 操作</string>
-    <string name="tips_popup_ai_body">點擊彈窗中的星形按鈕，即可透過 API、外部應用程式或複製提示詞執行詞彙或句子情境。長按選單中的任一情境可直接複製產生的提示詞，不呼叫 API。</string>
+    <string name="tips_popup_ai_body">輕觸彈出視窗中的星形按鈕，即可透過 API、外部應用程式或複製提示詞執行詞彙或句子情境。長按選單中的任一情境可直接複製產生的提示詞，不呼叫 API。</string>
     <string name="tips_popup_ocr_badges_title">辨識來源圖示</string>
-    <string name="tips_popup_ocr_badges_body">彈窗頂部的小圖示顯示文字的讀取方式。點擊可查看確切來源。</string>
+    <string name="tips_popup_ocr_badges_body">彈出視窗頂部的小圖示顯示文字的讀取方式。輕觸可查看確切來源。</string>
     <string name="tips_engine_device_short">裝置端辨識</string>
     <string name="tips_engine_cloud_short">雲端辨識</string>
     <string name="tips_engine_app_text_short">從應用程式文字讀取</string>
@@ -1263,7 +1263,7 @@
     <string name="problems_translator_app_missing">所選的外部翻譯應用程式（%1$s）已解除安裝。句子翻譯將改用內建服務。</string>
     <string name="problems_open_translation">開啟翻譯設定</string>
     <string name="translation_external_app_title">外部翻譯應用程式</string>
-    <string name="translation_external_app_hint">點擊時開啟已安裝的翻譯應用程式，而不在彈窗內翻譯。Anki 筆記仍使用內建服務或 AI。</string>
+    <string name="translation_external_app_hint">輕觸時開啟已安裝的翻譯應用程式，而不在彈出視窗內翻譯。Anki 筆記仍使用內建服務或 AI。</string>
     <string name="translation_external_app_none">關閉</string>
     <string name="backup_cancel_imports_title">取消進行中的下載？</string>
     <string name="backup_cancel_imports_message">還原備份前將取消進行中的詞典或辨識模型下載。</string>
@@ -1273,9 +1273,9 @@
     <string name="language_setup_no_network">無網路連線。請連線至網路或取消勾選下載項目後繼續。</string>
     <string name="sentence_recording_audio_permission_blocked">錄音權限已遭封鎖。請在應用程式設定中開啟。</string>
     <string name="audio_pack_help_title">如何匯入音訊</string>
-    <string name="audio_pack_help_ja">日語（.tar.xz）：直接選擇整個 local-yomichan-audio-collection 壓縮檔，無需解壓。包含 Forvo、JapanesePod101、NHK 2016 與 Shinmeikai 8。請預留約為壓縮檔大小 1/3 的額外空間；轉換在背景進行，需數分鐘。</string>
+    <string name="audio_pack_help_ja">日語（Local Audio）：直接選擇整個 local-yomichan-audio-collection 壓縮檔（.tar.xz、.tar.gz、.tar.bz2、.tar 或 .zip），無需解壓縮。包含 Forvo、JapanesePod101、NHK 2016 與 Shinmeikai 8。請預留約為壓縮檔大小 1/3 的額外空間；轉換在背景進行。</string>
     <string name="audio_pack_help_ja_note">說明：日語 Local Audio 音訊包只能在日語分頁匯入。Forvo 壓縮檔（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）與現成的 SQLite 資料庫適用於任何語言。</string>
-    <string name="audio_pack_help_general">其他格式：在對應語言分頁直接選擇整個語言 .zip 壓縮檔（例如說明中連結的多語言種子內的 Forvo ZIP）或現成的 SQLite 資料庫（android.db），無需解壓。目前應用程式內提供俄語和法語的可下載音訊包；其他語言需手動匯入。</string>
+    <string name="audio_pack_help_general">其他格式：在對應語言分頁直接選擇整個 Forvo 壓縮檔（.zip、.tar.xz、.tar.gz、.tar.bz2 或 .tar，例如說明中連結的多語言種子）或現成的 SQLite 資料庫（android.db），無需解壓縮。目前應用程式內提供俄語和法語的可下載音訊包；其他語言需手動匯入。</string>
     <string name="dictionaries_catalog_third_party">目錄中的詞典均為第三方作品，由各自作者依其授權發布，並非 Screenlate 製作。</string>
     <string name="language_setup_third_party">此處列出的所有詞典與辨識模型均為第三方作品，遵循各自作者的授權條款。</string>
     <string name="ocr_models_third_party">裝置端辨識模型均為第三方作品（如 ML Kit、PaddleOCR 與 Tesseract），依各自授權條款分發。</string>

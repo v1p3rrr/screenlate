@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Pauză automată video</string>
     <string name="tips_more_video_auto_pause_body">Dezactivată implicit. Pune pe pauză redarea video din prim-plan când tragi bula de la margine și o reia la revenirea la margine.</string>
     <string name="tips_more_background_title">Dacă bula dispare singură</string>
-    <string name="tips_more_background_body">Dacă bula plutitoare se închide singură și accesibilitatea trebuie reactivată, verifică «Lucru în fundal»: optimizarea bateriei, pornirea automată și notificarea persistentă.</string>
+    <string name="tips_more_background_body">Dacă bula plutitoare se închide singură și accesibilitatea trebuie reactivată, verifică „Lucru în fundal”: optimizarea bateriei, pornirea automată și notificarea persistentă.</string>
     <string name="first_run_intro_title">Cum funcționează Screenlate</string>
     <string name="first_run_intro_popup_title">Dicționar pop-up, nu traducător de ecran</string>
     <string name="first_run_intro_popup_body">Afișează articole de dicționar pentru cuvinte individuale peste orice aplicație, în loc să traducă tot ecranul.</string>

@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">ভিডিও অটো-পজ</string>
     <string name="tips_more_video_auto_pause_body">ডিফল্টভাবে বন্ধ। প্রান্ত থেকে বাবল টানলে সামনে চলা ভিডিও থামায় এবং প্রান্তে ফিরিয়ে দিলে আবার চালায়।</string>
     <string name="tips_more_background_title">বাবল নিজে থেকে উধাও হলে</string>
-    <string name="tips_more_background_body">ভাসমান বাবল নিজে থেকে বন্ধ হয়ে গেলে এবং অ্যাক্সেসিবিলিটি আবার চালু করতে হলে «পটভূমির কাজ» পরীক্ষা করুন: ব্যাটারি অপ্টিমাইজেশন, অটোস্টার্ট ও স্থায়ী বিজ্ঞপ্তি।</string>
+    <string name="tips_more_background_body">ভাসমান বাবল নিজে থেকে বন্ধ হয়ে গেলে এবং অ্যাক্সেসিবিলিটি আবার চালু করতে হলে “পটভূমির কাজ” পরীক্ষা করুন: ব্যাটারি অপ্টিমাইজেশন, অটোস্টার্ট ও স্থায়ী বিজ্ঞপ্তি।</string>
     <string name="first_run_intro_title">Screenlate কীভাবে কাজ করে</string>
     <string name="first_run_intro_popup_title">পপ-আপ অভিধান, স্ক্রিন অনুবাদক নয়</string>
     <string name="first_run_intro_popup_body">পুরো স্ক্রিন অনুবাদ করার বদলে যেকোনো অ্যাপের উপরে আলাদা শব্দের অভিধান ভুক্তি দেখায়।</string>

@@ -229,7 +229,7 @@
     <string name="bubble_aim_center">Orta</string>
     <string name="bubble_aim_below">Alt</string>
     <string name="bubble_aim_cycle">Çift dokunarak geçiş yap</string>
-    <string name="bubble_aim_hint">Baloncuk parmağın üstündeki, ortasındaki veya altındaki metni okur. Seçili konumlar (en az iki) arasında geçmek için yüzen baloncuğa çift dokun.</string>
+    <string name="bubble_aim_hint">Baloncuk parmağın üstündeki, ortasındaki veya altındaki metni okur. Seçili konumlar (en az iki) arasında geçmek için yüzen baloncuğa çift dokunun.</string>
     <string name="bubble_dock_side">Kenar</string>
     <string name="bubble_dock_left">Sol</string>
     <string name="bubble_dock_right">Sağ</string>
@@ -1079,7 +1079,7 @@
     <string name="sentence_recording_toggle">Oynatma sesini kaydet</string>
     <string name="sentence_recording_toggle_hint">Cümle sesini notlara kaydetmek için arka planda medya sesini yakalar.</string>
     <string name="sentence_audio_default_editor">Varsayılan olarak ses düzenleyici</string>
-    <string name="sentence_audio_default_editor_hint">«Ekle»ye normal dokunulduğunda açılır. Kapalıyken basılı tutma menüsünden sesi seçin. Ses kaydı gerektirir.</string>
+    <string name="sentence_audio_default_editor_hint">“Ekle”ye normal dokunulduğunda açılır. Kapalıyken basılı tutma menüsünden sesi seçin. Ses kaydı gerektirir.</string>
     <string name="sentence_recording_limits_label">Süre sınırları</string>
     <string name="sentence_recording_limits_hint">Bir sonraki taramadan itibaren uygulanır.</string>
     <string name="sentence_recording_limit_history">Taramadan önceki geçmiş</string>
@@ -1090,7 +1090,7 @@
     <string name="sentence_recording_min_pause">En kısa duraklama, sn</string>
     <string name="sentence_recording_edge_margin">Her kenardaki pay, ms</string>
     <string name="sentence_recording_info_title">Cümle kaydı</string>
-    <string name="sentence_recording_info_body">Tarama sırasında ses geçmişi korunur. «Yenile», düzenlemeleri değiştirmeden korunan devam kısmını ekler. Kayıt kesintileri asla birleştirilmez.</string>
+    <string name="sentence_recording_info_body">Tarama sırasında ses geçmişi korunur. “Yenile”, düzenlemeleri değiştirmeden korunan devam kısmını ekler. Kayıt kesintileri asla birleştirilmez.</string>
     <string name="sentence_recording_missing_marker_hint">Anki not türlerinizin hiçbiri {sentence-audio} içermiyor. Kayıtları eklemek için Anki ayarlarından ekleyin.</string>
     <string name="anki_marker_sentence_audio">Oynatma kaydından cümle sesi</string>
     <string name="sentence_recording_duration_seconds">%1$d sn</string>
@@ -1132,7 +1132,7 @@
     <string name="yomitan_open_in_dictionaries">Yomitan sözlüklerini aç</string>
     <string name="anki_help_tooltip">Anki hakkında</string>
     <string name="anki_help_title">Anki hakkında</string>
-    <string name="anki_help_body">Anki, aralıklı tekrar kullanan bir bilgi kartı programıdır. Screenlate sözcükleri, tanımları, cümleleri, sesi ve ekran görüntülerini AnkiDroid’e gönderir. AnkiWeb ile AnkiDroid’i diğer cihazlarınızdaki Anki ile eşitleyebilirsiniz. Bilgisayar için Anki ve Android için AnkiDroid ücretsizdir.</string>
+    <string name="anki_help_body">Anki, aralıklı tekrar kullanan bir bilgi kartı programıdır. Screenlate kelimeleri, tanımları, cümleleri, sesi ve ekran görüntülerini AnkiDroid’e gönderir. AnkiWeb ile AnkiDroid’i diğer cihazlarınızdaki Anki ile eşitleyebilirsiniz. Bilgisayar için Anki ve Android için AnkiDroid ücretsizdir.</string>
     <string name="anki_help_downloads">Anki’yi indir</string>
     <string name="search_language">Arama dili</string>
     <string name="search_language_label">Arama dili: %1$s</string>
@@ -1286,9 +1286,9 @@
     <string name="language_setup_no_network">İnternet bağlantısı yok. Devam etmek için bir ağa bağlanın veya indirmelerin işaretini kaldırın.</string>
     <string name="sentence_recording_audio_permission_blocked">Ses kaydı izni engellendi. Uygulama ayarlarından etkinleştirin.</string>
     <string name="audio_pack_help_title">Ses nasıl içe aktarılır</string>
-    <string name="audio_pack_help_ja">Japonca (.tar.xz): local-yomichan-audio-collection arşivini açmadan tek bir dosya olarak seçin. Forvo, JapanesePod101, NHK 2016 ve Shinmeikai 8 kaynaklarını içerir. Arşiv boyutuna ek olarak yaklaşık 1/3 boş alan bırakın; dönüştürme arka planda çalışır ve birkaç dakika sürer.</string>
+    <string name="audio_pack_help_ja">Japonca (Local Audio): local-yomichan-audio-collection arşivini (.tar.xz, .tar.gz, .tar.bz2, .tar veya .zip) açmadan tek dosya olarak seçin. Forvo, JapanesePod101, NHK 2016 ve Shinmeikai 8 içerir. Arşiv boyutunun yaklaşık 1/3’ü kadar ek boş alan bırakın; dönüştürme arka planda çalışır.</string>
     <string name="audio_pack_help_ja_note">Not: Japonca Local Audio koleksiyonları yalnızca Japonca sekmesinde içe aktarılabilir. Forvo arşivleri (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) ve hazır SQLite veritabanları tüm diller için çalışır.</string>
-    <string name="audio_pack_help_general">Diğer biçimler: ilgili dil sekmesinde açmadan bir dil .zip arşivi (örneğin talimatlardaki çok dilli torrentte bulunan Forvo ZIP) veya hazır SQLite veritabanı (android.db) seçin. Uygulama içinden indirilebilir hazır paketler şu anda Rusça ve Fransızca için mevcuttur; diğer dillerin elle içe aktarılması gerekir.</string>
+    <string name="audio_pack_help_general">Diğer biçimler: ilgili dil sekmesinde bir Forvo arşivini (.zip, .tar.xz, .tar.gz, .tar.bz2 veya .tar — örneğin yönergelerdeki çok dilli torrentten) veya hazır SQLite veritabanını (android.db) açmadan seçin. Uygulama içinden indirilebilir paketler şu anda Rusça ve Fransızca için mevcuttur; diğer diller manuel içe aktarma gerektirir.</string>
     <string name="dictionaries_catalog_third_party">Katalogdaki sözlükler Screenlate tarafından değil, ilgili yazarları tarafından kendi lisanslarıyla oluşturulan üçüncü taraf çalışmalardır.</string>
     <string name="language_setup_third_party">Burada gösterilen tüm sözlükler ve tanıma modelleri, ilgili yazarlarının lisanslarıyla dağıtılan üçüncü taraf çalışmalardır.</string>
     <string name="ocr_models_third_party">Cihaz içi tanıma modelleri (ML Kit, PaddleOCR ve Tesseract gibi) kendi lisanslarıyla dağıtılan üçüncü taraf çalışmalardır.</string>

@@ -21,6 +21,6 @@
     <string name="sentence_guide_controls_title">Outros controles</string>
     <string name="sentence_guide_controls_body">Faça pinça para ampliar, arraste a forma de onda para rolar, toque para avançar ou use o botão de foco ao lado do zoom para enquadrar o trecho ou corte ativo. Toque no botão com as duas alças de corte abaixo da forma de onda para ajustar os limites passo a passo com reprodução Auto opcional após mover uma borda. Expanda ou recolha o editor para alcançar o player (a barra recolhida pode ser arrastada). A velocidade altera tanto a prévia do Resultado quanto o trecho salvo.</string>
     <string name="sentence_guide_recovery_title">Parar a gravação</string>
-    <string name="sentence_guide_recovery_body">Mantenha a bolha pressionada e escolha «%1$s». Você ainda pode anexar com + o áudio já gravado para a captura aberta.</string>
+    <string name="sentence_guide_recovery_body">Mantenha a bolha pressionada e escolha “%1$s”. Você ainda pode anexar com + o áudio já gravado para a captura aberta.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

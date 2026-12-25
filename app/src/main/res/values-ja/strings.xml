@@ -1154,7 +1154,7 @@
     <string name="ai_advanced_title">詳細設定</string>
     <string name="ai_timeout_label">タイムアウト（秒）</string>
     <string name="ai_max_tokens_label">最大出力トークン数</string>
-    <string name="ai_temperature_label">Temperature</string>
+    <string name="ai_temperature_label">温度</string>
     <string name="ai_blank_default_hint">空欄でモデルの初期値</string>
     <string name="ai_test_connection">接続テスト</string>
     <string name="ai_test_running">テスト中…</string>
@@ -1273,9 +1273,9 @@
     <string name="language_setup_no_network">インターネットに接続されていません。続行するにはネットワークに接続するか、ダウンロードの選択を外してください。</string>
     <string name="sentence_recording_audio_permission_blocked">録音の権限がブロックされています。アプリ設定で有効にしてください。</string>
     <string name="audio_pack_help_title">音声のインポート方法</string>
-    <string name="audio_pack_help_ja">日本語（.tar.xz）：local-yomichan-audio-collection のアーカイブを展開せずそのまま1ファイルとして選択してください。Forvo、JapanesePod101、NHK 2016、Shinmeikai 8 が含まれます。アーカイブ容量に加えて約1/3の空き容量が必要です。変換はバックグラウンドで数分かかります。</string>
+    <string name="audio_pack_help_ja">日本語（Local Audio）：local-yomichan-audio-collection のアーカイブ（.tar.xz、.tar.gz、.tar.bz2、.tar、.zip）を展開せずそのまま選択します。Forvo、JapanesePod101、NHK 2016、Shinmeikai 8 が含まれます。アーカイブ容量に加えて約 1/3 の空き容量が必要です。変換はバックグラウンドで進みます。</string>
     <string name="audio_pack_help_ja_note">注：日本語の Local Audio コレクションは日本語タブでのみインポートできます。Forvo アーカイブ（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）と作成済み SQLite データベースはどの言語でも利用できます。</string>
-    <string name="audio_pack_help_general">その他の形式：対象言語のタブで、言語別 .zip アーカイブ（手順リンク先の多言語トレントにある Forvo ZIP など）または作成済み SQLite データベース（android.db）を展開せず選択してください。アプリ内からの直接ダウンロードは現在ロシア語とフランス語のみ対応しています。ほかの言語は手動インポートが必要です。</string>
+    <string name="audio_pack_help_general">その他の形式：該当言語のタブで Forvo アーカイブ（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar — 案内リンク先の多言語トレントなど）または作成済みの SQLite データベース（android.db）を展開せずそのまま選択します。アプリ内で直接ダウンロードできるパックは現在ロシア語とフランス語に対応しており、他の言語は手動インポートが必要です。</string>
     <string name="dictionaries_catalog_third_party">カタログの辞書はすべて各作成者によるサードパーティ作品であり、Screenlate の著作物ではありません。各辞書のライセンスに従います。</string>
     <string name="language_setup_third_party">ここに表示される辞書および認識モデルはすべてサードパーティ製であり、各作成者のライセンスのもとで配布されています。</string>
     <string name="ocr_models_third_party">端末内認識モデル（ML Kit、PaddleOCR、Tesseract など）はサードパーティ製であり、それぞれのライセンスのもとで配布されています。</string>

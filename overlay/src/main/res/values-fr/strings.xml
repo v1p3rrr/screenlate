@@ -3,9 +3,9 @@
     <string name="overlay_tile_label">Bulle Screenlate</string>
     <string name="overlay_engine_lens">Reconnu avec Lens</string>
     <string name="overlay_engine_draft">Brouillon sur l’appareil</string>
-    <string name="overlay_engine_device">Reconnu sur l\'appareil (Lens indisponible)</string>
-    <string name="overlay_engine_device_only">Reconnu sur l\'appareil</string>
-    <string name="overlay_engine_offline">Reconnu sur l\'appareil (hors ligne)</string>
+    <string name="overlay_engine_device">Reconnu sur l’appareil (Lens indisponible)</string>
+    <string name="overlay_engine_device_only">Reconnu sur l’appareil</string>
+    <string name="overlay_engine_offline">Reconnu sur l’appareil (hors ligne)</string>
 
     <string name="overlay_no_text">Aucun texte trouvé à l’écran.</string>
     <string name="overlay_no_text_photo">Aucun texte trouvé sur la photo.</string>
@@ -66,7 +66,7 @@
     <string name="overlay_kanji_strokes">Traits</string>
     <string name="overlay_kanji_grade">Niveau scolaire</string>
     <string name="overlay_kanji_frequency">Fréquence</string>
-    <string name="overlay_engine_app_text">Lu depuis le texte de l\'application</string>
+    <string name="overlay_engine_app_text">Lu depuis le texte de l’application</string>
     <string name="overlay_copy">Copier</string>
     <string name="overlay_copy_definition">Copier la définition</string>
     <string name="overlay_copy_sentence">Copier la phrase</string>
@@ -176,7 +176,7 @@
     <string name="audio_editor_info_body">L’historique audio est protégé lors de l’analyse. « Actualiser » ajoute le prolongement conservé sans modifier les retouches. Les interruptions d’enregistrement ne sont jamais fusionnées.</string>
     <string name="audio_editor_understood">Compris</string>
     <string name="audio_editor_no_silence">Aucune pause fiable trouvée dans la sélection.</string>
-    <string name="audio_editor_found_pauses">%1$d pauses trouvées</string>
+    <string name="audio_editor_found_pauses">Pauses trouvées : %1$d</string>
     <string name="audio_editor_apply">Appliquer</string>
     <string name="audio_editor_dismiss">Ignorer</string>
     <string name="audio_editor_collapse">Réduire l’éditeur</string>
@@ -203,8 +203,8 @@
     <string name="audio_editor_empty_output">La plage sélectionnée est vide. Ajustez la sélection ou les coupures.</string>
     <string name="audio_editor_export_failed">Échec de l’exportation de l’audio. Réessayez ou appuyez sur Sans audio.</string>
     <string name="audio_editor_duplicate_keep_warning">L’audio de phrase existant a été conservé conformément aux règles de mise à jour.</string>
-    <string name="audio_editor_quiet_warning">L\'audio enregistré est très faible.</string>
-    <string name="audio_editor_active_scan_warning">Terminez ou annulez l\'édition audio avant de numériser.</string>
+    <string name="audio_editor_quiet_warning">L’audio enregistré est très faible.</string>
+    <string name="audio_editor_active_scan_warning">Terminez ou annulez l’édition audio avant d’analyser.</string>
     <string name="audio_editor_duplicate_keep_title">Audio existant conservé</string>
     <string name="audio_editor_duplicate_keep_body">Cette note contient déjà un audio de phrase, qui sera conservé selon vos paramètres de mise à jour des champs.</string>
     <string name="audio_editor_duplicate_keep_continue">Continuer sans audio</string>
@@ -293,8 +293,8 @@
     <string name="overlay_ai_error_malformed">Format de réponse inattendu du serveur IA.</string>
     <string name="overlay_ai_error_cancelled">Requête annulée.</string>
     <string name="overlay_ai_prompt_copied">Prompt copié</string>
-    <string name="overlay_ai_prompt_copied_opening">Prompt copié ; ouverture de l\'application…</string>
-    <string name="overlay_ai_app_unavailable">L\'application sélectionnée n\'est pas disponible.</string>
+    <string name="overlay_ai_prompt_copied_opening">Prompt copié ; ouverture de l’application…</string>
+    <string name="overlay_ai_app_unavailable">L’application sélectionnée n’est pas disponible.</string>
     <string name="overlay_ai_share_title">Envoyer le prompt IA</string>
     <string name="webview_unavailable_title">WebView indisponible</string>
     <string name="webview_unavailable_message">Android System WebView est en cours de mise à jour ou désactivé. Patientez un instant et réessayez, ou activez-le dans les paramètres système.</string>

@@ -46,13 +46,13 @@
     <string name="tips_more_sentence_audio_title">Запис аудіо речень</string>
     <string name="tips_more_video_auto_pause_title">Автопауза відео</string>
     <string name="tips_more_video_auto_pause_body">Вимкнена за замовчуванням. Ставить на паузу відео в активному додатку під час витягування кнопки від краю та відновлює при поверненні до краю.</string>
-    <string name="tips_more_background_title">Якщо кружок зникає сам</string>
-    <string name="tips_more_background_body">Якщо плаваючий кружок зникає і спецдоступ доводиться вмикати знову, перевірте «Роботу у фоні»: оптимізацію батареї, автозапуск і постійне сповіщення.</string>
+    <string name="tips_more_background_title">Якщо рухома кнопка зникає сама</string>
+    <string name="tips_more_background_body">Якщо рухома кнопка зникає і спеціальні можливості доводиться вмикати знову, перевірте «Роботу у фоні»: оптимізацію батареї, автозапуск і постійне сповіщення.</string>
     <string name="first_run_intro_title">Як працює Screenlate</string>
     <string name="first_run_intro_popup_title">Словник у спливному вікні, а не перекладач екрана</string>
     <string name="first_run_intro_popup_body">Показує словникові статті для окремих слів поверх будь-яких застосунків, а не перекладає весь екран.</string>
-    <string name="first_run_intro_bubble_title">Витягніть кружок, наведіть на слово</string>
-    <string name="first_run_intro_bubble_body">Відведіть плаваючий кружок від краю, щоб один раз просканувати екран, і наводьте на слова. Натисніть на нього для повторного сканування, якщо текст змінився.</string>
+    <string name="first_run_intro_bubble_title">Витягніть рухому кнопку, наведіть на слово</string>
+    <string name="first_run_intro_bubble_body">Відведіть рухому кнопку від краю, щоб один раз просканувати екран, і наводьте на слова. Натисніть на неї для повторного сканування, якщо текст змінився.</string>
     <string name="first_run_intro_dicts_title">Мови та словники</string>
     <string name="first_run_intro_dicts_body">Далі оберіть мову для вивчення та завантажте словники з каталогу або імпортуйте власні у форматі Yomitan.</string>
     <string name="first_run_intro_anki_title">Експорт в Anki</string>

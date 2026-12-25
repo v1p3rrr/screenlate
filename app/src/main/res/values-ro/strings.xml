@@ -1084,7 +1084,7 @@
     <string name="sentence_recording_toggle">Înregistrează redarea audio</string>
     <string name="sentence_recording_toggle_hint">Captează sunetul media în fundal pentru a salva audio-ul propozițiilor cu notițele.</string>
     <string name="sentence_audio_default_editor">Editor audio în mod implicit</string>
-    <string name="sentence_audio_default_editor_hint">Se deschide la o atingere normală pe «Adaugă». Când este dezactivat, alege audio din meniul de apăsare lungă. Necesită înregistrare audio.</string>
+    <string name="sentence_audio_default_editor_hint">Se deschide la o atingere normală pe „Adaugă”. Când este dezactivat, alege audio din meniul de apăsare lungă. Necesită înregistrare audio.</string>
     <string name="sentence_recording_limits_label">Limite de durată</string>
     <string name="sentence_recording_limits_hint">Se aplică începând cu următoarea scanare.</string>
     <string name="sentence_recording_limit_history">Istoric înainte de scanare</string>
@@ -1095,7 +1095,7 @@
     <string name="sentence_recording_min_pause">Pauză minimă, s</string>
     <string name="sentence_recording_edge_margin">Margine la fiecare capăt, ms</string>
     <string name="sentence_recording_info_title">Înregistrarea propozițiilor</string>
-    <string name="sentence_recording_info_body">Istoricul audio este protejat în timpul scanării. «Reîmprospătează» adaugă continuarea păstrată fără a modifica editările. Pauzele de înregistrare nu sunt unite niciodată.</string>
+    <string name="sentence_recording_info_body">Istoricul audio este protejat în timpul scanării. „Reîmprospătează” adaugă continuarea păstrată fără a modifica editările. Pauzele de înregistrare nu sunt unite niciodată.</string>
     <string name="sentence_recording_missing_marker_hint">Niciunul dintre tipurile tale de notițe Anki nu include {sentence-audio}. Adaugă-l în setările Anki pentru a atașa înregistrările.</string>
     <string name="anki_marker_sentence_audio">Audio al propoziției din înregistrarea redării</string>
     <string name="sentence_recording_duration_seconds">%1$d s</string>
@@ -1291,9 +1291,9 @@
     <string name="language_setup_no_network">Fără conexiune la internet. Conectați-vă la o rețea sau debifați descărcările pentru a continua.</string>
     <string name="sentence_recording_audio_permission_blocked">Permisiunea de înregistrare audio este blocată. Activați-o în setările aplicației.</string>
     <string name="audio_pack_help_title">Cum să imporți audio</string>
-    <string name="audio_pack_help_ja">Japoneză (.tar.xz): selectează întreaga arhivă local-yomichan-audio-collection ca un singur fișier, fără dezarhivare. Include Forvo, JapanesePod101, NHK 2016 și Shinmeikai 8. Lasă aproximativ 1/3 spațiu liber în plus față de dimensiunea arhivei; conversia rulează în fundal și durează câteva minute.</string>
+    <string name="audio_pack_help_ja">Japoneză (Local Audio): alege arhiva local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar sau .zip) ca un singur fișier, fără dezarhivare. Include Forvo, JapanesePod101, NHK 2016 și Shinmeikai 8. Păstrează aproximativ 1/3 spațiu liber suplimentar față de dimensiunea arhivei; conversia rulează în fundal.</string>
     <string name="audio_pack_help_ja_note">Notă: colecțiile japoneze Local Audio pot fi importate doar în fila pentru japoneză. Arhivele Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) și bazele SQLite gata făcute funcționează pentru orice limbă.</string>
-    <string name="audio_pack_help_general">Alte formate: pe fila limbii corespunzătoare selectează fără dezarhivare o arhivă .zip (de exemplu un ZIP Forvo din torrentul multilingv menționat în instrucțiuni) sau o bază de date SQLite gata pregătită (android.db). Pachete descărcabile direct în aplicație sunt disponibile momentan pentru rusă și franceză; celelalte limbi necesită import manual.</string>
+    <string name="audio_pack_help_general">Alte formate: pe fila limbii potrivite, alege o arhivă Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 sau .tar — de exemplu, din torrentul multilingv din instrucțiuni) sau o bază de date SQLite pregătită (android.db) fără dezarhivare. Pachete descărcabile în aplicație sunt disponibile acum pentru rusă și franceză; celelalte limbi necesită import manual.</string>
     <string name="dictionaries_catalog_third_party">Dicționarele din catalog sunt lucrări ale unor terți create de autorii lor sub propriile licențe, nu de Screenlate.</string>
     <string name="language_setup_third_party">Toate dicționarele și modelele de recunoaștere afișate aici sunt lucrări ale unor terți distribuite sub licențele autorilor lor.</string>
     <string name="ocr_models_third_party">Modelele de recunoaștere pe dispozitiv sunt lucrări ale unor terți (precum ML Kit, PaddleOCR și Tesseract) distribuite sub propriile licențe.</string>

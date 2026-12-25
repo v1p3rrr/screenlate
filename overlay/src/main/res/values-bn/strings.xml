@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">প্রতিটি প্রান্তের মার্জিন, মিলিসেকেন্ড</string>
     <string name="audio_editor_save">সংরক্ষণ</string>
     <string name="audio_editor_info_title">বাক্য রেকর্ডিং</string>
-    <string name="audio_editor_info_body">স্ক্যান করার সময় অডিও ইতিহাস সুরক্ষিত থাকে। «রিফ্রেশ» পূর্ববর্তী সম্পাদনা পরিবর্তন না করেই সংরক্ষিত অংশ যুক্ত করে। রেকর্ডিংয়ের ফাঁক কখনই জোড়া লাগানো হয় না।</string>
+    <string name="audio_editor_info_body">স্ক্যান করার সময় অডিও ইতিহাস সুরক্ষিত থাকে। “রিফ্রেশ” পূর্ববর্তী সম্পাদনা পরিবর্তন না করেই সংরক্ষিত অংশ যুক্ত করে। রেকর্ডিংয়ের ফাঁক কখনই জোড়া লাগানো হয় না।</string>
     <string name="audio_editor_understood">বুঝেছি</string>
     <string name="audio_editor_no_silence">নির্বাচনে নিশ্চিত বিরতি পাওয়া যায়নি।</string>
     <string name="audio_editor_found_pauses">%1$dটি বিরতি পাওয়া গেছে</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">কার্ড সংরক্ষণ করে স্ক্যান করুন</string>
     <string name="audio_scan_discard">কার্ড বাতিল করে স্ক্যান করুন</string>
     <string name="audio_scan_write_in_progress">কার্ড সংরক্ষণ শুরু হয়ে গেছে।</string>
-    <string name="audio_editor_transfer_failed">Anki-তে অডিও পাঠানো যায়নি। আবার চেষ্টা করুন অথবা «অডিও ছাড়া» বেছে নিন।</string>
+    <string name="audio_editor_transfer_failed">Anki-তে অডিও পাঠানো যায়নি। আবার চেষ্টা করুন অথবা “অডিও ছাড়া” বেছে নিন।</string>
     <string name="audio_editor_retry">আবার চেষ্টা করুন</string>
     <string name="anki_sentence_fields_preserved">বাক্যের অডিও থাকা ফিল্ডগুলো, সেগুলোর লেখাসহ, অপরিবর্তিত রাখা হয়েছে।</string>
     <string name="overlay_recording_start_failed">বাক্যের অডিও রেকর্ডিং শুরু করা যায়নি। আবার চেষ্টা করুন।</string>

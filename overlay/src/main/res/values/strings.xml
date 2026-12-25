@@ -161,7 +161,7 @@
     <string name="audio_editor_from_scan">From scan</string>
     <string name="audio_editor_start">Start</string>
     <string name="audio_editor_end">End</string>
-    <string name="audio_editor_to_card">To card</string>
+    <string name="audio_editor_to_card">To note</string>
     <string name="audio_editor_listen">Listen</string>
     <string name="audio_editor_pause">Pause</string>
     <string name="audio_editor_result">Result</string>
@@ -185,9 +185,9 @@
     <string name="audio_editor_save">Save</string>
     <string name="audio_editor_info_title">Sentence recording</string>
     <string name="audio_editor_info_body">Audio history is protected when scanning. Refresh appends retained continuation without altering edits. Recording gaps are never joined.</string>
-    <string name="audio_editor_understood">Got it</string>
-    <string name="audio_editor_no_silence">No confident pauses found in selection.</string>
-    <string name="audio_editor_found_pauses">Found %1$d pauses</string>
+    <string name="audio_editor_understood">OK</string>
+    <string name="audio_editor_no_silence">No pauses detected in selection.</string>
+    <string name="audio_editor_found_pauses">Pauses found: %1$d</string>
     <string name="audio_editor_apply">Apply</string>
     <string name="audio_editor_dismiss">Dismiss</string>
     <string name="audio_editor_collapse">Collapse editor</string>
@@ -221,10 +221,10 @@
     <string name="audio_editor_duplicate_keep_continue">Continue without audio</string>
     <string name="audio_editor_duplicate_keep_change_settings">Change settings</string>
     <string name="audio_editor_preview_failed">Could not play the recording. Try again.</string>
-    <string name="anki_operation_settings_changed">Anki settings changed. Adding the card was cancelled.</string>
-    <string name="audio_scan_finish">Save card and scan</string>
-    <string name="audio_scan_discard">Discard card and scan</string>
-    <string name="audio_scan_write_in_progress">Card saving has already started.</string>
+    <string name="anki_operation_settings_changed">Anki settings changed. Adding the note was cancelled.</string>
+    <string name="audio_scan_finish">Save note and scan</string>
+    <string name="audio_scan_discard">Discard note and scan</string>
+    <string name="audio_scan_write_in_progress">Note saving has already started.</string>
     <string name="audio_editor_transfer_failed">Could not transfer audio to Anki. Retry or choose Without audio.</string>
     <string name="audio_editor_retry">Retry</string>
     <string name="anki_sentence_fields_preserved">Fields with sentence audio were kept unchanged, including their text.</string>
@@ -240,7 +240,7 @@
     <string name="crop_find_image">Find image</string>
     <string name="crop_another_screen">Another screen</string>
     <string name="crop_gallery">Gallery</string>
-    <string name="anki_image_picker_launch_failed">Couldn’t open the image picker.</string>
+    <string name="anki_image_picker_launch_failed">Could not open the image picker.</string>
     <string name="crop_clipboard">Clipboard</string>
     <string name="deferred_capture_button">Capture</string>
     <string name="deferred_back_to_original">Back to original screenshot</string>
@@ -268,13 +268,13 @@
     <string name="flag_region_gb_sct">Scotland</string>
     <string name="flag_region_ru_ta">Tatarstan</string>
     <string name="flag_region_ru_ba">Bashkortostan</string>
-    <string name="anki_image_unreadable">Couldn’t open the image.</string>
-    <string name="anki_image_search_failed">Couldn’t open image search.</string>
-    <string name="anki_image_transfer_failed">Couldn’t attach the selected image.</string>
-    <string name="anki_sentence_audio_open_failed">Couldn’t open the recording for this card. Try again.</string>
-    <string name="anki_pronunciation_transfer_failed">Couldn’t attach the pronunciation audio.</string>
-    <string name="anki_note_write_delayed">AnkiDroid hasn’t confirmed the save yet. It may still finish.</string>
-    <string name="anki_note_write_confirmed">AnkiDroid confirmed the card was saved.</string>
+    <string name="anki_image_unreadable">Could not open the image.</string>
+    <string name="anki_image_search_failed">Could not open image search.</string>
+    <string name="anki_image_transfer_failed">Could not attach the selected image.</string>
+    <string name="anki_sentence_audio_open_failed">Could not open the recording for this note. Try again.</string>
+    <string name="anki_pronunciation_transfer_failed">Could not attach the pronunciation audio.</string>
+    <string name="anki_note_write_delayed">AnkiDroid has not confirmed the save yet. It may still finish.</string>
+    <string name="anki_note_write_confirmed">AnkiDroid confirmed the note was saved.</string>
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
@@ -282,13 +282,13 @@
     <string name="overlay_ai_scenario_word_context">Word in context</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Sentence breakdown</string>
     <string name="overlay_ai_regenerate">Regenerate</string>
-    <string name="overlay_ai_loading">Thinking…</string>
+    <string name="overlay_ai_loading">Processing…</string>
     <string name="overlay_ai_cancel">Cancel</string>
     <string name="overlay_ai_cancel_note">Cancelling stops waiting; the provider may still bill an in-flight request.</string>
     <string name="overlay_ai_truncated">Response truncated (token limit reached).</string>
     <string name="overlay_ai_expand">Expand</string>
     <string name="overlay_ai_collapse">Collapse</string>
-    <string name="overlay_ai_error_offline">Offline mode is on.</string>
+    <string name="overlay_ai_error_offline">Forced Offline Mode is active.</string>
     <string name="overlay_ai_error_not_configured">No AI connection profile is configured.</string>
     <string name="overlay_ai_error_local_network">Local network permission is required for this address.</string>
     <string name="overlay_ai_error_invalid_endpoint">Invalid base URL.</string>

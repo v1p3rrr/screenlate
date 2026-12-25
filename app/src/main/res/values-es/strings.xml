@@ -1273,9 +1273,9 @@
     <string name="ai_scenario_translate_external_hint">Los destinos externos aparecen en el menú de IA emergente y no se usan para traducción automática ni Anki.</string>
     <string name="ai_preview_external_label">Prompt enviado a la app / portapapeles</string>
     <string name="tips_popup_ai_title">Acciones de IA</string>
-    <string name="tips_popup_ai_body">Toca el botón de destellos en el popup para ejecutar prompts de palabras o frases con tu API, abrir una app instalada o copiar el prompt. Mantén pulsado cualquier escenario del menú para copiar el prompt listo sin llamar a la API.</string>
+    <string name="tips_popup_ai_body">Toca el botón de destellos en la ventana emergente para ejecutar prompts de palabras o frases con tu API, abrir una app instalada o copiar el prompt. Mantén pulsado cualquier escenario del menú para copiar el prompt listo sin llamar a la API.</string>
     <string name="tips_popup_ocr_badges_title">Iconos de fuente de reconocimiento</string>
-    <string name="tips_popup_ocr_badges_body">El icono compacto en la cabecera del popup muestra cómo se leyó el texto. Tócalo para ver la fuente exacta.</string>
+    <string name="tips_popup_ocr_badges_body">El icono compacto en la cabecera de la ventana emergente muestra cómo se leyó el texto. Tócalo para ver la fuente exacta.</string>
     <string name="tips_engine_device_short">Reconocido en el dispositivo</string>
     <string name="tips_engine_cloud_short">Reconocido en la nube</string>
     <string name="tips_engine_app_text_short">Leído del texto de la app</string>
@@ -1299,9 +1299,9 @@
     <string name="language_setup_no_network">Sin conexión a internet. Conéctate a una red o desmarca las descargas para continuar.</string>
     <string name="sentence_recording_audio_permission_blocked">El permiso de grabación de audio está bloqueado. Actívalo en los ajustes de la aplicación.</string>
     <string name="audio_pack_help_title">Cómo importar audio</string>
-    <string name="audio_pack_help_ja">Japonés (.tar.xz): selecciona el archivo local-yomichan-audio-collection completo sin descomprimir. Incluye Forvo, JapanesePod101, NHK 2016 y Shinmeikai 8. Reserva alrededor de 1/3 de espacio libre adicional respecto al tamaño del archivo; la conversión se ejecuta en segundo plano y tarda varios minutos.</string>
+    <string name="audio_pack_help_ja">Japonés (Local Audio): elige el archivo local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar o .zip) como un único archivo sin descomprimir. Incluye Forvo, JapanesePod101, NHK 2016 y Shinmeikai 8. Reserva alrededor de 1/3 de espacio libre adicional respecto al tamaño del archivo; la conversión se realiza en segundo plano.</string>
     <string name="audio_pack_help_ja_note">Nota: Las colecciones japonesas de Local Audio solo pueden importarse en la pestaña de japonés. Los archivos de Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) y las bases SQLite listas funcionan para cualquier idioma.</string>
-    <string name="audio_pack_help_general">Otros formatos: selecciona sin descomprimir un archivo .zip del idioma (por ejemplo, un ZIP de Forvo del torrent multilingüe enlazado en las instrucciones) o una base de datos SQLite lista (android.db) en la pestaña del idioma correspondiente. Actualmente hay paquetes descargables en la app para ruso y francés; los demás idiomas requieren importación manual.</string>
+    <string name="audio_pack_help_general">Otros formatos: en la pestaña del idioma correspondiente, elige un archivo Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 o .tar — por ejemplo, del torrent multilingüe en las instrucciones) o una base de datos SQLite lista (android.db) sin descomprimir. Actualmente hay paquetes descargables en la app para ruso y francés; los demás idiomas requieren importación manual.</string>
     <string name="dictionaries_catalog_third_party">Los diccionarios del catálogo son obras de terceros creadas por sus respectivos autores bajo sus propias licencias, no por Screenlate.</string>
     <string name="language_setup_third_party">Todos los diccionarios y modelos de reconocimiento mostrados aquí son obras de terceros distribuidas bajo las licencias de sus autores.</string>
     <string name="ocr_models_third_party">Los modelos de reconocimiento en el dispositivo son obras de terceros (como ML Kit, PaddleOCR y Tesseract) distribuidas bajo sus propias licencias.</string>

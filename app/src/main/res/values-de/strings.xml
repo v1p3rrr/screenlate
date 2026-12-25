@@ -1091,7 +1091,7 @@
     <string name="sentence_recording_edge_margin">Rand an jeder Seite, ms</string>
     <string name="sentence_recording_info_title">Satzaufnahme</string>
     <string name="sentence_recording_info_body">Der Audioverlauf ist beim Scannen geschützt. „Aktualisieren“ hängt die verbliebene Fortsetzung an, ohne Bearbeitungen zu ändern. Aufnahmelücken werden nie zusammengefügt.</string>
-    <string name="sentence_recording_missing_marker_hint">Keiner Ihrer Anki-Notiztypen enthält {sentence-audio}. Fügen Sie es in den Anki-Einstellungen hinzu, um Aufnahmen anzuhängen.</string>
+    <string name="sentence_recording_missing_marker_hint">Füge {sentence-audio} in den Anki-Einstellungen einem Feld hinzu, um Satz-Audio in Notizen zu speichern.</string>
     <string name="anki_marker_sentence_audio">Satz-Audio aus der Wiedergabeaufnahme</string>
     <string name="sentence_recording_duration_seconds">%1$d s</string>
     <string name="sentence_recording_duration_minutes">%1$d min</string>
@@ -1282,13 +1282,13 @@
     <string name="backup_cancel_imports_message">Aktive Downloads von Wörterbüchern oder Erkennungsmodellen werden vor der Wiederherstellung der Sicherung abgebrochen.</string>
     <string name="backup_cancel_imports_confirm">Downloads abbrechen &amp; wiederherstellen</string>
     <string name="audio_pack_other_busy">Eine Audiosammlung für eine andere Sprache wird derzeit heruntergeladen oder importiert.</string>
-    <string name="language_setup_offline_mode">Der Offline-Modus ist aktiviert. Deaktivieren Sie ihn oder entfernen Sie die Auswahl der Downloads, um fortzufahren.</string>
-    <string name="language_setup_no_network">Keine Internetverbindung. Stellen Sie eine Verbindung her oder entfernen Sie die Auswahl der Downloads, um fortzufahren.</string>
+    <string name="language_setup_offline_mode">Der erzwungene Offline-Modus ist aktiv. Deaktiviere ihn oder wähle Downloads ab, um fortzufahren.</string>
+    <string name="language_setup_no_network">Keine Netzwerkverbindung. Stelle eine Verbindung her oder wähle Downloads ab, um fortzufahren.</string>
     <string name="sentence_recording_audio_permission_blocked">Berechtigung für Audioaufnahmen ist blockiert. Aktiviere sie in den App-Einstellungen.</string>
     <string name="audio_pack_help_title">Audio importieren</string>
-    <string name="audio_pack_help_ja">Japanisch (.tar.xz): Wähle das Archiv local-yomichan-audio-collection als einzelne Datei ohne Entpacken aus. Es enthält Forvo, JapanesePod101, NHK 2016 und Shinmeikai 8. Plane etwa 1/3 zusätzlichen Speicherplatz über die Archivgröße hinaus ein; die Konvertierung läuft im Hintergrund und dauert einige Minuten.</string>
+    <string name="audio_pack_help_ja">Japanisch (Local Audio): Wähle das Archiv local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar oder .zip) als einzelne Datei ohne Entpacken. Es enthält Forvo, JapanesePod101, NHK 2016 und Shinmeikai 8. Halte etwa 1/3 zusätzlichen freien Speicherplatz bereit; die Umwandlung läuft im Hintergrund.</string>
     <string name="audio_pack_help_ja_note">Hinweis: Japanische Local-Audio-Sammlungen können nur auf dem Tab für Japanisch importiert werden. Forvo-Archive (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) und fertige SQLite-Datenbanken funktionieren für jede Sprache.</string>
-    <string name="audio_pack_help_general">Andere Formate: Wähle im Tab der passenden Sprache eine einzelne .zip-Datei (z. B. ein Forvo-ZIP aus dem in der Anleitung verlinkten mehrsprachigen Torrent) oder eine fertige SQLite-Datenbank (android.db) ohne Entpacken aus. Fertige Pakete zum Herunterladen gibt es in der App derzeit für Russisch und Französisch; andere Sprachen müssen manuell importiert werden.</string>
+    <string name="audio_pack_help_general">Weitere Formate: Wähle auf dem Tab der passenden Sprache ein Forvo-Archiv (.zip, .tar.xz, .tar.gz, .tar.bz2 oder .tar — z. B. aus dem mehrsprachigen Torrent in der Anleitung) oder eine fertige SQLite-Datenbank (android.db) als einzelne Datei ohne Entpacken. Fertige Pakete zum Herunterladen in der App gibt es derzeit für Russisch und Französisch; andere Sprachen erfordern einen manuellen Import.</string>
     <string name="dictionaries_catalog_third_party">Katalog-Wörterbücher sind Werke Dritter, die von ihren jeweiligen Autoren unter eigenen Lizenzen erstellt wurden, nicht von Screenlate.</string>
     <string name="language_setup_third_party">Alle hier angezeigten Wörterbücher und Erkennungsmodelle sind Werke Dritter und unterliegen den Lizenzen ihrer Autoren.</string>
     <string name="ocr_models_third_party">Lokale Erkennungsmodelle sind Werke Dritter (z. B. ML Kit, PaddleOCR und Tesseract) unter ihren jeweiligen Lizenzen.</string>

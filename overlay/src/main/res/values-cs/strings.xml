@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Okraj na každé straně, ms</string>
     <string name="audio_editor_save">Uložit</string>
     <string name="audio_editor_info_title">Nahrávání vět</string>
-    <string name="audio_editor_info_body">Historie zvuku je při skenování chráněna. «Obnovit» připojí zachované pokračování beze změny úprav. Přerušení nahrávání se nikdy nespojují.</string>
+    <string name="audio_editor_info_body">Historie zvuku je při skenování chráněna. „Obnovit“ připojí zachované pokračování beze změny úprav. Přerušení nahrávání se nikdy nespojují.</string>
     <string name="audio_editor_understood">Rozumím</string>
     <string name="audio_editor_no_silence">Ve výběru nebyly nalezeny žádné spolehlivé pauzy.</string>
     <string name="audio_editor_found_pauses">Nalezeno pauz: %1$d</string>

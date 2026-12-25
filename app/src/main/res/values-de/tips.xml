@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Video-Autopause</string>
     <string name="tips_more_video_auto_pause_body">Standardmäßig aus. Pausiert die Videowiedergabe im Vordergrund beim Herausziehen der Blase und setzt sie beim Andocken wieder fort.</string>
     <string name="tips_more_background_title">Wenn die Blase verschwindet</string>
-    <string name="tips_more_background_body">Wenn sich die schwebende Blase von selbst schließt und die Bedienungshilfe neu aktiviert werden muss, prüfe «Hintergrundaktivität»: Akkuoptimierung, Autostart und die dauerhafte Benachrichtigung.</string>
+    <string name="tips_more_background_body">Wenn sich die schwebende Blase von selbst schließt und die Bedienungshilfe neu aktiviert werden muss, prüfe „Hintergrundaktivität“: Akkuoptimierung, Autostart und die dauerhafte Benachrichtigung.</string>
     <string name="first_run_intro_title">So funktioniert Screenlate</string>
     <string name="first_run_intro_popup_title">Popup-Wörterbuch statt Bildschirmübersetzer</string>
     <string name="first_run_intro_popup_body">Zeigt Wörterbucheinträge für einzelne Wörter über jeder App an, statt den gesamten Bildschirm zu übersetzen.</string>

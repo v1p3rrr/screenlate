@@ -28,14 +28,14 @@
     <string name="audio_pack_remove_error">לא ניתן להסיר את אוסף השמע.</string>
     <string name="audio_pack_duplicate">אוסף השמע הזה כבר יובא.</string>
     <string name="audio_pack_conflict_title">האוסף כבר מותקן</string>
-    <string name="audio_pack_conflict_message">אוסף בשם «%1$s» כבר מותקן עבור שפה זו. להחליף אותו או להוסיף כאוסף נפרד?</string>
+    <string name="audio_pack_conflict_message">אוסף בשם \"%1$s\" כבר מותקן עבור שפה זו. להחליף אותו או להוסיף כאוסף נפרד?</string>
     <string name="audio_pack_conflict_replace">החלפה</string>
     <string name="audio_pack_conflict_add_separate">הוספה בנפרד</string>
     <string name="audio_source_enable">הפעלת מקור</string>
     <string name="audio_source_disable">השבתת מקור</string>
     <string name="audio_source_disabled">מושבת</string>
     <string name="audio_source_unavailable">לא זמין</string>
-    <string name="audio_source_skipped_offline_only">מדולג כשמופעל «אוספים לא מקוונים בלבד»</string>
+    <string name="audio_source_skipped_offline_only">מדולג כשמופעל \"אוספים לא מקוונים בלבד\"</string>
     <string name="audio_pack_error_title">שגיאת שמע לא מקוון</string>
     <string name="audio_pack_third_party">אוספי שמע לא מקוונים הם הקלטות של צד שלישי שנוצרו על ידי מחבריהן וקהילותיהן תחת הרישיונות שלהן.</string>
 </resources>

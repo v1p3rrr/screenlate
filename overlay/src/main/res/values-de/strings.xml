@@ -176,7 +176,7 @@
     <string name="audio_editor_info_body">Der Audioverlauf wird beim Scannen geschützt. Aktualisieren hängt neue Aufnahmen an, ohne Bearbeitungen zu verändern.</string>
     <string name="audio_editor_understood">Verstanden</string>
     <string name="audio_editor_no_silence">Keine Pausen in der Auswahl gefunden.</string>
-    <string name="audio_editor_found_pauses">%1$d Pausen gefunden</string>
+    <string name="audio_editor_found_pauses">Gefundene Pausen: %1$d</string>
     <string name="audio_editor_apply">Anwenden</string>
     <string name="audio_editor_dismiss">Verwerfen</string>
     <string name="audio_editor_collapse">Editor einklappen</string>
@@ -204,12 +204,12 @@
     <string name="audio_editor_export_failed">Audiodatei konnte nicht exportiert werden. Erneut versuchen oder „Ohne Audio“ wählen.</string>
     <string name="audio_editor_duplicate_keep_warning">Bestehendes Satz-Audio wurde gemäß den Aktualisierungsregeln beibehalten.</string>
     <string name="audio_editor_quiet_warning">Das aufgenommene Audio ist sehr leise.</string>
-    <string name="audio_editor_active_scan_warning">Beenden oder verwerfen Sie die Audiobearbeitung vor dem Scannen.</string>
+    <string name="audio_editor_active_scan_warning">Beende oder verwirf die Audiobearbeitung vor dem Scannen.</string>
     <string name="audio_editor_duplicate_keep_title">Bestehendes Audio behalten</string>
-    <string name="audio_editor_duplicate_keep_body">Diese Notiz enthält bereits ein Satz-Audio, das gemäß Ihren Feldaktualisierungseinstellungen beibehalten wird.</string>
+    <string name="audio_editor_duplicate_keep_body">Diese Notiz hat bereits Satz-Audio, das gemäß deinen Einstellungen zur Feldaktualisierung behalten wird.</string>
     <string name="audio_editor_duplicate_keep_continue">Ohne Audio fortfahren</string>
     <string name="audio_editor_duplicate_keep_change_settings">Einstellungen ändern</string>
-    <string name="audio_editor_preview_failed">Die Aufnahme konnte nicht abgespielt werden. Versuchen Sie es erneut.</string>
+    <string name="audio_editor_preview_failed">Die Aufnahme konnte nicht abgespielt werden. Versuche es erneut.</string>
     <string name="anki_operation_settings_changed">Die Anki-Einstellungen wurden geändert. Das Hinzufügen der Karte wurde abgebrochen.</string>
     <string name="audio_scan_finish">Karte speichern und scannen</string>
     <string name="audio_scan_discard">Karte verwerfen und scannen</string>
@@ -297,7 +297,7 @@
     <string name="overlay_ai_app_unavailable">Ausgewählte App ist nicht verfügbar.</string>
     <string name="overlay_ai_share_title">KI-Prompt senden</string>
     <string name="webview_unavailable_title">WebView nicht verfügbar</string>
-    <string name="webview_unavailable_message">Android System WebView wird aktualisiert oder ist deaktiviert. Warten Sie kurz und versuchen Sie es erneut, oder aktivieren Sie Android System WebView in den Systemeinstellungen.</string>
+    <string name="webview_unavailable_message">Android System WebView wird aktualisiert oder ist deaktiviert. Warte kurz und versuche es erneut, oder aktiviere Android System WebView in den Systemeinstellungen.</string>
     <string name="overlay_recording_failed_source_start">Wiedergabe-Audioaufnahme konnte nicht gestartet werden.</string>
     <string name="overlay_recording_failed_source_read">Wiedergabe-Audioaufnahme wurde unterbrochen.</string>
     <string name="overlay_recording_failed_source_stop">Wiedergabe-Audioaufnahme wurde nicht sauber beendet.</string>

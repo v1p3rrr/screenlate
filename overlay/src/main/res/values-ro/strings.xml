@@ -173,10 +173,10 @@
     <string name="audio_editor_edge_margin">Margine la fiecare capăt, ms</string>
     <string name="audio_editor_save">Salvează</string>
     <string name="audio_editor_info_title">Înregistrarea propozițiilor</string>
-    <string name="audio_editor_info_body">Istoricul audio este protejat în timpul scanării. «Reîmprospătează» adaugă continuarea păstrată fără a modifica editările. Pauzele de înregistrare nu sunt unite niciodată.</string>
+    <string name="audio_editor_info_body">Istoricul audio este protejat în timpul scanării. „Reîmprospătează” adaugă continuarea păstrată fără a modifica editările. Pauzele de înregistrare nu sunt unite niciodată.</string>
     <string name="audio_editor_understood">Am înțeles</string>
     <string name="audio_editor_no_silence">Nu s-au găsit pauze sigure în selecție.</string>
-    <string name="audio_editor_found_pauses">S-au găsit %1$d pauze</string>
+    <string name="audio_editor_found_pauses">Pauze găsite: %1$d</string>
     <string name="audio_editor_apply">Aplică</string>
     <string name="audio_editor_dismiss">Ascunde</string>
     <string name="audio_editor_collapse">Restrânge editorul</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Salvează cardul și scanează</string>
     <string name="audio_scan_discard">Anulează cardul și scanează</string>
     <string name="audio_scan_write_in_progress">Salvarea cardului a început deja.</string>
-    <string name="audio_editor_transfer_failed">Nu s-a putut transfera sunetul în Anki. Reîncercați sau alegeți «Fără sunet».</string>
+    <string name="audio_editor_transfer_failed">Nu s-a putut transfera sunetul în Anki. Reîncercați sau alegeți „Fără sunet”.</string>
     <string name="audio_editor_retry">Reîncercați</string>
     <string name="anki_sentence_fields_preserved">Câmpurile cu înregistrări ale propozițiilor au rămas neschimbate, inclusiv textul lor.</string>
     <string name="overlay_recording_start_failed">Nu s-a putut porni înregistrarea audio a propoziției. Încearcă din nou.</string>

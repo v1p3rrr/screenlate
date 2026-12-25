@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">หยุดวิดีโอชั่วคราวอัตโนมัติ</string>
     <string name="tips_more_video_auto_pause_body">ปิดไว้โดยค่าเริ่มต้น หยุดเล่นวิดีโอเบื้องหน้าชั่วคราวเมื่อดึงลูกบอลออกจากขอบ และเล่นต่อเมื่อนำกลับไปชิดขอบ</string>
     <string name="tips_more_background_title">หากฟองลอยหายไปเอง</string>
-    <string name="tips_more_background_body">หากฟองลอยปิดตัวเองและต้องเปิดการช่วยการเข้าถึงใหม่ ให้ตรวจสอบ «การทำงานเบื้องหลัง»: การเพิ่มประสิทธิภาพแบตเตอรี่ การเริ่มอัตโนมัติ และการแจ้งเตือนแบบถาวร</string>
+    <string name="tips_more_background_body">หากฟองลอยปิดตัวเองและต้องเปิดการช่วยการเข้าถึงใหม่ ให้ตรวจสอบ “การทำงานเบื้องหลัง”: การเพิ่มประสิทธิภาพแบตเตอรี่ การเริ่มอัตโนมัติ และการแจ้งเตือนแบบถาวร</string>
     <string name="first_run_intro_title">Screenlate ทำงานอย่างไร</string>
     <string name="first_run_intro_popup_title">พจนานุกรมป๊อปอัป ไม่ใช่เครื่องมือแปลทั้งหน้าจอ</string>
     <string name="first_run_intro_popup_body">แสดงคำอธิบายพจนานุกรมของคำแต่ละคำเหนือแอปใดก็ได้ แทนการแปลทั้งหน้าจอ</string>

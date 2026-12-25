@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">השהיית וידאו אוטומטית</string>
     <string name="tips_more_video_auto_pause_body">כבוי כברירת מחדל. משהה ניגון וידאו בחזית בעת משיכת הבועה מהקצה ומחדש אותו עם החזרתה לקצה.</string>
     <string name="tips_more_background_title">אם הבועה נעלמת מעצמה</string>
-    <string name="tips_more_background_body">אם הבועה הצפה נסגרת מעצמה ויש להפעיל מחדש את הנגישות, בדקו את «עבודה ברקע»: אופטימיזציית סוללה, הפעלה אוטומטית והתראה קבועה.</string>
+    <string name="tips_more_background_body">אם הבועה הצפה נסגרת מעצמה ויש להפעיל מחדש את הנגישות, בדקו את \"עבודה ברקע\": אופטימיזציית סוללה, הפעלה אוטומטית והתראה קבועה.</string>
     <string name="first_run_intro_title">איך Screenlate עובד</string>
     <string name="first_run_intro_popup_title">מילון קופץ, לא מתרגם מסך</string>
     <string name="first_run_intro_popup_body">מציג ערכי מילון למילים בודדות מעל כל אפליקציה במקום לתרגם את כל המסך.</string>

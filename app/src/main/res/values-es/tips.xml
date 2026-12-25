@@ -51,14 +51,14 @@
     <string name="first_run_intro_title">Cómo funciona Screenlate</string>
     <string name="first_run_intro_popup_title">Diccionario emergente, no traductor de pantalla</string>
     <string name="first_run_intro_popup_body">Muestra definiciones de diccionario para palabras concretas sobre cualquier aplicación en lugar de traducir toda la pantalla.</string>
-    <string name="first_run_intro_bubble_title">Tira para escanear, apunta a la palabra</string>
-    <string name="first_run_intro_bubble_body">Separa la burbuja flotante del borde para escanear una vez y muévela sobre las palabras. Tócala para volver a escanear si cambia el texto.</string>
+    <string name="first_run_intro_bubble_title">Tira para analizar, apunta a la palabra</string>
+    <string name="first_run_intro_bubble_body">Separa la burbuja flotante del borde para analizar una vez y muévela sobre las palabras. Tócala para volver a analizar si cambia el texto.</string>
     <string name="first_run_intro_dicts_title">Idiomas y diccionarios</string>
     <string name="first_run_intro_dicts_body">A continuación, elige un idioma de estudio y descarga diccionarios del catálogo o importa los tuyos en formato Yomitan.</string>
     <string name="first_run_intro_anki_title">Exportación a Anki</string>
     <string name="first_run_intro_anki_body">Opcionalmente guarda palabras con definiciones, frases, audio y capturas directamente en AnkiDroid.</string>
     <string name="tips_more_yomitan_title">Importar desde Yomitan</string>
-    <string name="tips_more_yomitan_body">Importa un perfil o una colección de diccionarios de Yomitan desde un JSON. El perfil puede incluir el orden de los diccionarios, las plantillas de Anki, las fuentes de audio y la longitud de escaneo. Importa los diccionarios ZIP individuales en Diccionarios.</string>
+    <string name="tips_more_yomitan_body">Importa un perfil o una colección de diccionarios de Yomitan desde un JSON. El perfil puede incluir el orden de los diccionarios, las plantillas de Anki, las fuentes de audio y la longitud de análisis. Importa los diccionarios ZIP individuales en Diccionarios.</string>
     <string name="tips_more_backup_title">Copia de seguridad y restauración</string>
     <string name="tips_more_backup_body">Guarda o restaura los ajustes de Screenlate, diccionarios, fuentes y modelos de reconocimiento en un archivo ZIP.</string>
 </resources>

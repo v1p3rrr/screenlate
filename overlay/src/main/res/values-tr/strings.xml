@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Her kenardaki pay, ms</string>
     <string name="audio_editor_save">Kaydet</string>
     <string name="audio_editor_info_title">Cümle kaydı</string>
-    <string name="audio_editor_info_body">Tarama sırasında ses geçmişi korunur. «Yenile», düzenlemeleri değiştirmeden korunan devam kısmını ekler. Kayıt kesintileri asla birleştirilmez.</string>
+    <string name="audio_editor_info_body">Tarama sırasında ses geçmişi korunur. “Yenile”, düzenlemeleri değiştirmeden korunan devam kısmını ekler. Kayıt kesintileri asla birleştirilmez.</string>
     <string name="audio_editor_understood">Anladım</string>
     <string name="audio_editor_no_silence">Seçimde güvenilir duraklama bulunamadı.</string>
     <string name="audio_editor_found_pauses">%1$d duraklama bulundu</string>
@@ -194,12 +194,12 @@
     <string name="audio_editor_refreshed_toast">%1$s eklendi. Seçim ve kesimler korundu.</string>
     <string name="audio_editor_no_new_toast">Henüz yeni ses yok.</string>
     <string name="overlay_add_with_audio">Sesle ekle</string>
-    <string name="overlay_add_with_picture_and_audio">Resim ve sesle ekle</string>
+    <string name="overlay_add_with_picture_and_audio">Görsel ve sesle ekle</string>
     <string name="overlay_add_without_audio">Ses olmadan ekle</string>
     <string name="overlay_update_with_audio">Sesle güncelle</string>
-    <string name="overlay_update_with_picture_and_audio">Resim ve sesle güncelle</string>
+    <string name="overlay_update_with_picture_and_audio">Görsel ve sesle güncelle</string>
     <string name="overlay_add_anyway_audio">Yine de sesle ekle</string>
-    <string name="overlay_add_anyway_picture_audio">Yine de resim ve sesle ekle</string>
+    <string name="overlay_add_anyway_picture_audio">Yine de görsel ve sesle ekle</string>
     <string name="audio_editor_empty_output">Seçilen aralık boş. Seçimi veya kesimleri ayarlayın.</string>
     <string name="audio_editor_export_failed">Ses klibi dışa aktarılamadı. Yeniden deneyin veya Sesi olmadan öğesine dokunun.</string>
     <string name="audio_editor_duplicate_keep_warning">Mevcut cümle sesi güncelleme ilkesine göre korundu.</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Kartı kaydet ve tara</string>
     <string name="audio_scan_discard">Kartı iptal et ve tara</string>
     <string name="audio_scan_write_in_progress">Kartın kaydedilmesi zaten başladı.</string>
-    <string name="audio_editor_transfer_failed">Ses Anki’ye aktarılamadı. Yeniden deneyin veya «Ses olmadan» seçeneğini seçin.</string>
+    <string name="audio_editor_transfer_failed">Ses Anki’ye aktarılamadı. Yeniden deneyin veya “Ses olmadan” seçeneğini seçin.</string>
     <string name="audio_editor_retry">Yeniden dene</string>
     <string name="anki_sentence_fields_preserved">Cümle sesi içeren alanlar, metinleri dahil değiştirilmeden korundu.</string>
     <string name="overlay_recording_start_failed">Cümle sesi kaydedilmeye başlanamadı. Tekrar deneyin.</string>

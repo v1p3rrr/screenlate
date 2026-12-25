@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Automatikus videószünet</string>
     <string name="tips_more_video_auto_pause_body">Alapértelmezés szerint ki van kapcsolva. Szünetelteti az előtérben futó videót a gomb szélről való lehúzásakor, és folytatja a szélre visszahelyezéskor.</string>
     <string name="tips_more_background_title">Ha a buborék eltűnik</string>
-    <string name="tips_more_background_body">Ha a lebegő buborék magától bezárul, és újra be kell kapcsolni a kisegítő lehetőségeket, ellenőrizze a «Háttérmunka» beállításait: akkumulátor-optimalizálás, automatikus indítás és állandó értesítés.</string>
+    <string name="tips_more_background_body">Ha a lebegő buborék magától bezárul, és újra be kell kapcsolni a kisegítő lehetőségeket, ellenőrizze a „Háttérmunka” beállításait: akkumulátor-optimalizálás, automatikus indítás és állandó értesítés.</string>
     <string name="first_run_intro_title">Hogyan működik a Screenlate</string>
     <string name="first_run_intro_popup_title">Felugró szótár, nem képernyőfordító</string>
     <string name="first_run_intro_popup_body">A teljes képernyő lefordítása helyett egyes szavak szótári szócikkeit jeleníti meg bármely alkalmazás felett.</string>

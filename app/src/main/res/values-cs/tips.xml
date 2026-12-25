@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Automatické pozastavení videa</string>
     <string name="tips_more_video_auto_pause_body">Ve výchozím nastavení vypnuto. Pozastaví přehrávání videa v popředí při vytažení bubliny od okraje a obnoví jej po návratu k okraji.</string>
     <string name="tips_more_background_title">Pokud bublina sama mizí</string>
-    <string name="tips_more_background_body">Pokud se plovoucí bublina sama zavírá a je nutné znovu zapínat přístupnost, zkontrolujte «Práce na pozadí»: optimalizaci baterie, automatické spuštění a trvalé oznámení.</string>
+    <string name="tips_more_background_body">Pokud se plovoucí bublina sama zavírá a je nutné znovu zapínat přístupnost, zkontrolujte „Práce na pozadí“: optimalizaci baterie, automatické spuštění a trvalé oznámení.</string>
     <string name="first_run_intro_title">Jak Screenlate funguje</string>
     <string name="first_run_intro_popup_title">Vyskakovací slovník, ne překladač obrazovky</string>
     <string name="first_run_intro_popup_body">Zobrazuje slovníková hesla pro jednotlivá slova nad libovolnou aplikací místo překladu celé obrazovky.</string>

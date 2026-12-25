@@ -1058,7 +1058,7 @@
     <string name="sentence_recording_toggle">บันทึกเสียงที่เล่น</string>
     <string name="sentence_recording_toggle_hint">บันทึกเสียงสื่อในพื้นหลังเพื่อบันทึกเสียงประโยคลงในการ์ด</string>
     <string name="sentence_audio_default_editor">เปิดตัวแก้ไขเสียงเป็นค่าเริ่มต้น</string>
-    <string name="sentence_audio_default_editor_hint">เปิดเมื่อแตะ «เพิ่ม» ตามปกติ หากปิดอยู่ ให้เลือกเสียงจากเมนูกดค้าง ต้องเปิดการบันทึกเสียง</string>
+    <string name="sentence_audio_default_editor_hint">เปิดเมื่อแตะ “เพิ่ม” ตามปกติ หากปิดอยู่ ให้เลือกเสียงจากเมนูกดค้าง ต้องเปิดการบันทึกเสียง</string>
     <string name="sentence_recording_limits_label">ขีดจำกัดระยะเวลา</string>
     <string name="sentence_recording_limits_hint">มีผลตั้งแต่การสแกนครั้งถัดไป</string>
     <string name="sentence_recording_limit_history">ประวัติก่อนการสแกน</string>
@@ -1069,7 +1069,7 @@
     <string name="sentence_recording_min_pause">ช่วงหยุดขั้นต่ำ, วินาที</string>
     <string name="sentence_recording_edge_margin">ระยะขอบแต่ละด้าน, มิลลิวินาที</string>
     <string name="sentence_recording_info_title">การบันทึกเสียงประโยค</string>
-    <string name="sentence_recording_info_body">ประวัติเสียงจะได้รับการปกป้องเมื่อสแกน «รีเฟรช» จะเพิ่มส่วนต่อที่เก็บไว้โดยไม่เปลี่ยนการแก้ไข ช่วงที่ขาดหายไปจะไม่ถูกต่อเข้าด้วยกัน</string>
+    <string name="sentence_recording_info_body">ประวัติเสียงจะได้รับการปกป้องเมื่อสแกน “รีเฟรช” จะเพิ่มส่วนต่อที่เก็บไว้โดยไม่เปลี่ยนการแก้ไข ช่วงที่ขาดหายไปจะไม่ถูกต่อเข้าด้วยกัน</string>
     <string name="sentence_recording_missing_marker_hint">ไม่มีประเภทโน้ต Anki ใดที่มี {sentence-audio} เพิ่มในตั้งค่า Anki เพื่อแนบเสียงที่บันทึก</string>
     <string name="anki_marker_sentence_audio">เสียงประโยคจากการบันทึกขณะเล่น</string>
     <string name="sentence_recording_duration_seconds">%1$d วินาที</string>
@@ -1146,7 +1146,7 @@
     <string name="ai_advanced_title">ขั้นสูง</string>
     <string name="ai_timeout_label">หมดเวลาคำขอ (วินาที)</string>
     <string name="ai_max_tokens_label">โทเค็นเอาต์พุตสูงสุด</string>
-    <string name="ai_temperature_label">Temperature</string>
+    <string name="ai_temperature_label">อุณหภูมิ</string>
     <string name="ai_blank_default_hint">เว้นว่างเพื่อใช้ค่าเริ่มต้นของโมเดล</string>
     <string name="ai_test_connection">ทดสอบการเชื่อมต่อ</string>
     <string name="ai_test_running">กำลังทดสอบ…</string>
@@ -1265,9 +1265,9 @@
     <string name="language_setup_no_network">ไม่มีการเชื่อมต่ออินเทอร์เน็ต เชื่อมต่อเครือข่ายหรือยกเลิกการเลือกรายการดาวน์โหลดเพื่อดำเนินการต่อ</string>
     <string name="sentence_recording_audio_permission_blocked">สิทธิ์การบันทึกเสียงถูกบล็อก โปรดเปิดในการตั้งค่าแอป</string>
     <string name="audio_pack_help_title">วิธีนำเข้าไฟล์เสียง</string>
-    <string name="audio_pack_help_ja">ภาษาญี่ปุ่น (.tar.xz): เลือกไฟล์ local-yomichan-audio-collection ทั้งไฟล์โดยไม่ต้องแตกไฟล์ ภายในมี Forvo, JapanesePod101, NHK 2016 และ Shinmeikai 8 ควรเหลือพื้นที่ว่างเพิ่มประมาณ 1/3 ของขนาดไฟล์ การแปลงจะทำงานในพื้นหลังและใช้เวลาหลายนาที</string>
+    <string name="audio_pack_help_ja">ภาษาญี่ปุ่น (Local Audio): เลือกไฟล์บีบอัด local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar หรือ .zip) ทั้งไฟล์โดยไม่ต้องแตกไฟล์ ประกอบด้วย Forvo, JapanesePod101, NHK 2016 และ Shinmeikai 8 ควรเหลือพื้นที่ว่างเพิ่มประมาณ 1/3 ของขนาดไฟล์ การแปลงทำงานในพื้นหลัง</string>
     <string name="audio_pack_help_ja_note">หมายเหตุ: ชุดเสียง Local Audio ภาษาญี่ปุ่นนำเข้าได้เฉพาะในแท็บภาษาญี่ปุ่นเท่านั้น ส่วนไฟล์ Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) และฐานข้อมูล SQLite สำเร็จรูปใช้ได้กับทุกภาษา</string>
-    <string name="audio_pack_help_general">รูปแบบอื่น: ในแท็บของภาษาที่ต้องการ ให้เลือกไฟล์ .zip ของภาษานั้น (เช่น Forvo ZIP จากทอร์เรนต์หลายภาษาในลิงก์คู่มือ) หรือฐานข้อมูล SQLite (android.db) โดยไม่ต้องแตกไฟล์ ปัจจุบันสามารถดาวน์โหลดแพ็กในแอปได้โดยตรงสำหรับภาษารัสเซียและฝรั่งเศส ภาษาอื่นต้องนำเข้าด้วยตนเอง</string>
+    <string name="audio_pack_help_general">รูปแบบอื่น: ในแท็บของภาษาที่ตรงกัน เลือกไฟล์บีบอัด Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 หรือ .tar เช่น จากทอร์เรนต์หลายภาษาในคำแนะนำ) หรือฐานข้อมูล SQLite สำเร็จรูป (android.db) โดยไม่ต้องแตกไฟล์ ปัจจุบันมีชุดเสียงให้ดาวน์โหลดในแอปสำหรับภาษารัสเซียและฝรั่งเศส ภาษาอื่นต้องนำเข้าด้วยตนเอง</string>
     <string name="dictionaries_catalog_third_party">พจนานุกรมในแคตตาล็อกเป็นผลงานของบุคคลที่สามที่ผู้เขียนแต่ละรายสร้างขึ้นภายใต้สัญญาอนุญาตของตนเอง ไม่ใช่ของ Screenlate</string>
     <string name="language_setup_third_party">พจนานุกรมและโมเดลการรู้จำทั้งหมดที่แสดงในที่นี้เป็นผลงานของบุคคลที่สามซึ่งเผยแพร่ภายใต้สัญญาอนุญาตของผู้เขียน</string>
     <string name="ocr_models_third_party">โมเดลการรู้จำบนอุปกรณ์เป็นผลงานของบุคคลที่สาม (เช่น ML Kit, PaddleOCR และ Tesseract) ภายใต้สัญญาอนุญาตของแต่ละโครงการ</string>

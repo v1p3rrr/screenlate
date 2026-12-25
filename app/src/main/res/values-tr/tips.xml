@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Otomatik video duraklatma</string>
     <string name="tips_more_video_auto_pause_body">Varsayılan olarak kapalıdır. Baloncuğu kenardan çektiğinizde ön plandaki videoyu duraklatır, kenara geri bıraktığınızda devam ettirir.</string>
     <string name="tips_more_background_title">Baloncuk kendiliğinden kayboluyorsa</string>
-    <string name="tips_more_background_body">Yüzen baloncuk kendiliğinden kapanıyor ve erişilebilirliği yeniden açmanız gerekiyorsa «Arka plan çalışması» bölümünü kontrol edin: pil optimizasyonu, otomatik başlatma ve kalıcı bildirim.</string>
+    <string name="tips_more_background_body">Yüzen baloncuk kendiliğinden kapanıyor ve erişilebilirliği yeniden açmanız gerekiyorsa “Arka plan çalışması” bölümünü kontrol edin: pil optimizasyonu, otomatik başlatma ve kalıcı bildirim.</string>
     <string name="first_run_intro_title">Screenlate nasıl çalışır</string>
     <string name="first_run_intro_popup_title">Açılır sözlük, ekran çevirmeni değil</string>
     <string name="first_run_intro_popup_body">Tüm ekranı çevirmek yerine herhangi bir uygulamanın üzerinde tek tek kelimeler için sözlük maddelerini gösterir.</string>

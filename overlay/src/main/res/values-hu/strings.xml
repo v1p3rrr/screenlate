@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Margó a széleken, ms</string>
     <string name="audio_editor_save">Mentés</string>
     <string name="audio_editor_info_title">Mondatok felvétele</string>
-    <string name="audio_editor_info_body">A hangelőzmények védve vannak a beolvasáskor. A «Frissítés» a szerkesztések módosítása nélkül fűzi hozzá a megőrzött folytatást. A felvételi hézagok soha nem kapcsolódnak össze.</string>
+    <string name="audio_editor_info_body">A hangelőzmények védve vannak a beolvasáskor. A „Frissítés” a szerkesztések módosítása nélkül fűzi hozzá a megőrzött folytatást. A felvételi hézagok soha nem kapcsolódnak össze.</string>
     <string name="audio_editor_understood">Rendben</string>
     <string name="audio_editor_no_silence">Nem található megbízható szünet a kijelölésben.</string>
     <string name="audio_editor_found_pauses">%1$d szünet található</string>

@@ -21,6 +21,6 @@
     <string name="sentence_guide_controls_title">Altri comandi</string>
     <string name="sentence_guide_controls_body">Pizzica per ingrandire, trascina la forma d’onda per scorrere, tocca per spostarti o usa il pulsante di centratura accanto allo zoom per inquadrare il frammento o il taglio attivo. Tocca il pulsante con le due maniglie di ritaglio sotto la forma d’onda per regolare i limiti passo dopo passo con riproduzione Auto facoltativa dopo lo spostamento. Espandi o riduci l’editor per accedere al lettore (la barra ridotta può essere trascinata). La velocità modifica sia l’anteprima Risultato sia il frammento salvato.</string>
     <string name="sentence_guide_recovery_title">Interrompi la registrazione</string>
-    <string name="sentence_guide_recovery_body">Tieni premuta la bolla e scegli «%1$s». Puoi ancora aggiungere con + l’audio già registrato per la scansione aperta.</string>
+    <string name="sentence_guide_recovery_body">Tieni premuta la bolla e scegli “%1$s”. Puoi ancora aggiungere con + l’audio già registrato per la scansione aperta.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

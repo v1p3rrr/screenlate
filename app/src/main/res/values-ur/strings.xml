@@ -1071,7 +1071,7 @@
     <string name="sentence_recording_toggle">پلے بیک آڈیو ریکارڈ کریں</string>
     <string name="sentence_recording_toggle_hint">کارڈز کے ساتھ جملے کی آڈیو محفوظ کرنے کے لیے پس منظر میں میڈیا آڈیو ریکارڈ کرتا ہے۔</string>
     <string name="sentence_audio_default_editor">بنیادی طور پر آڈیو ایڈیٹر</string>
-    <string name="sentence_audio_default_editor_hint">«شامل کریں» پر عام ٹیپ کرنے پر کھولیں۔ بند ہونے پر، دیر تک دبانے والے مینو سے آڈیو منتخب کریں۔ آڈیو ریکارڈنگ درکار ہے۔</string>
+    <string name="sentence_audio_default_editor_hint">“شامل کریں” پر عام ٹیپ کرنے پر کھولیں۔ بند ہونے پر، دیر تک دبانے والے مینو سے آڈیو منتخب کریں۔ آڈیو ریکارڈنگ درکار ہے۔</string>
     <string name="sentence_recording_limits_label">مدت کی حدیں</string>
     <string name="sentence_recording_limits_hint">اگلے اسکین سے لاگو ہوں گی۔</string>
     <string name="sentence_recording_limit_history">اسکین سے پہلے کی ہسٹری</string>
@@ -1082,7 +1082,7 @@
     <string name="sentence_recording_min_pause">کم از کم وقفہ، سیکنڈ</string>
     <string name="sentence_recording_edge_margin">ہر کنارے پر مارجن، ملی سیکنڈ</string>
     <string name="sentence_recording_info_title">جملے کی ریکارڈنگ</string>
-    <string name="sentence_recording_info_body">اسکین کے دوران آڈیو ہسٹری محفوظ رہتی ہے۔ «ریفریش» ترامیم کو تبدیل کیے بغیر باقی ماندہ آڈیو شامل کرتا ہے۔ ریکارڈنگ کے وقفے کبھی نہیں جوڑے جاتے۔</string>
+    <string name="sentence_recording_info_body">اسکین کے دوران آڈیو ہسٹری محفوظ رہتی ہے۔ “ریفریش” ترامیم کو تبدیل کیے بغیر باقی ماندہ آڈیو شامل کرتا ہے۔ ریکارڈنگ کے وقفے کبھی نہیں جوڑے جاتے۔</string>
     <string name="sentence_recording_missing_marker_hint">آپ کی کسی بھی Anki نوٹ کی قسم میں {sentence-audio} شامل نہیں ہے۔ ریکارڈنگز منسلک کرنے کے لیے اسے Anki ترتیبات میں شامل کریں۔</string>
     <string name="anki_marker_sentence_audio">پلے بیک ریکارڈنگ سے جملے کی آڈیو</string>
     <string name="sentence_recording_duration_seconds">%1$d سیکنڈ</string>
@@ -1278,9 +1278,9 @@
     <string name="language_setup_no_network">انٹرنیٹ کنکشن نہیں ہے۔ جاری رکھنے کے لیے نیٹ ورک سے جڑیں یا ڈاؤن لوڈز کو غیر منتخب کریں۔</string>
     <string name="sentence_recording_audio_permission_blocked">آڈیو ریکارڈنگ کی اجازت مسدود ہے۔ اسے ایپ کی ترتیبات میں فعال کریں۔</string>
     <string name="audio_pack_help_title">آڈیو کیسے درآمد کریں</string>
-    <string name="audio_pack_help_ja">جاپانی (.tar.xz): local-yomichan-audio-collection آرکائیو کو کھولے بغیر ایک ہی فائل کے طور پر منتخب کریں۔ اس میں Forvo، JapanesePod101، NHK 2016 اور Shinmeikai 8 شامل ہیں۔ آرکائیو کے سائز کے علاوہ تقریباً 1/3 اضافی خالی جگہ رکھیں؛ تبدیلی پس منظر میں ہوتی ہے اور چند منٹ لیتی ہے۔</string>
+    <string name="audio_pack_help_ja">جاپانی (Local Audio): بغیر ان پیک کیے پورا local-yomichan-audio-collection آرکائیو (.tar.xz, .tar.gz, .tar.bz2, .tar یا .zip) منتخب کریں۔ اس میں Forvo، JapanesePod101، NHK 2016 اور Shinmeikai 8 شامل ہیں۔ آرکائیو کے سائز سے تقریباً 1/3 اضافی خالی جگہ رکھیں؛ تبدیلی پس منظر میں چلتی ہے۔</string>
     <string name="audio_pack_help_ja_note">نوٹ: جاپانی Local Audio مجموعے صرف جاپانی ٹیب میں درآمد کیے جا سکتے ہیں۔ Forvo آرکائیوز (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) اور تیار SQLite ڈیٹابیس کسی بھی زبان کے لیے کام کرتے ہیں۔</string>
-    <string name="audio_pack_help_general">دیگر فارمیٹس: متعلقہ زبان کے ٹیب پر کھولے بغیر زبان کا .zip آرکائیو (مثلاً ہدایات میں دیے گئے کثیر لسانی ٹورینٹ کا Forvo ZIP) یا تیار شدہ SQLite ڈیٹابیس (android.db) منتخب کریں۔ ایپ کے اندر ڈاؤن لوڈ کے قابل تیار پیکس فی الحال روسی اور فرانسیسی کے لیے دستیاب ہیں؛ دیگر زبانوں کو دستی طور پر درآمد کرنا ہوگا۔</string>
+    <string name="audio_pack_help_general">دیگر فارمیٹس: متعلقہ زبان کے ٹیب پر بغیر ان پیک کیے Forvo آرکائیو (.zip, .tar.xz, .tar.gz, .tar.bz2 یا .tar — مثلاً ہدایات میں موجود کثیر لسانی ٹورنٹ سے) یا تیار SQLite ڈیٹابیس (android.db) منتخب کریں۔ ایپ کے اندر ڈاؤن لوڈ کے قابل پیک فی الحال روسی اور فرانسیسی کے لیے دستیاب ہیں؛ دیگر زبانوں کے لیے دستی درآمد درکار ہے۔</string>
     <string name="dictionaries_catalog_third_party">کیٹلاگ کی لغات تیسرے فریق کے کام ہیں جو ان کے متعلقہ مصنفین نے اپنے لائسنس کے تحت بنائے ہیں، Screenlate نے نہیں۔</string>
     <string name="language_setup_third_party">یہاں دکھائے گئے تمام لغات اور شناختی ماڈلز تیسرے فریق کے کام ہیں جو ان کے مصنفین کے لائسنس کے تحت تقسیم کیے جاتے ہیں۔</string>
     <string name="ocr_models_third_party">ڈیوائس پر شناختی ماڈلز تیسرے فریق کے کام ہیں (جیسے ML Kit، PaddleOCR اور Tesseract) جو اپنے متعلقہ لائسنس کے تحت تقسیم کیے جاتے ہیں۔</string>

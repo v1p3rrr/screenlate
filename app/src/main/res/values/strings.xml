@@ -232,7 +232,7 @@
     <string name="bubble_aim_above">Above</string>
     <string name="bubble_aim_center">Center</string>
     <string name="bubble_aim_below">Below</string>
-    <string name="bubble_aim_cycle">Double-tap switches between</string>
+    <string name="bubble_aim_cycle">Double-tap cycle</string>
     <string name="bubble_aim_hint">Where the bubble reads text: above the finger, at the center, or below the finger. Double-tap the floating bubble to switch between the checked positions (at least two).</string>
     <string name="bubble_dock_side">Dock</string>
     <string name="bubble_dock_left">Left</string>
@@ -1081,7 +1081,7 @@
     <string name="sentence_recording_card_title">Recording sentences</string>
     <string name="sentence_recording_unsupported_hint">Sentence audio recording requires Android 10 or newer.</string>
     <string name="sentence_recording_toggle">Record playback audio</string>
-    <string name="sentence_recording_toggle_hint">Captures media audio in the background for saving sentence audio with cards.</string>
+    <string name="sentence_recording_toggle_hint">Captures media audio in the background for saving sentence audio with notes.</string>
     <string name="sentence_audio_default_editor">Audio editor by default</string>
     <string name="sentence_audio_default_editor_hint">Open on a normal tap of Add. When off, choose audio from the Add hold menu. Requires audio recording.</string>
     <string name="sentence_recording_limits_label">Duration limits</string>
@@ -1104,7 +1104,7 @@
     <string name="sentence_recording_duration_increase">Increase duration</string>
     <string name="video_auto_pause_card_title">Video auto-pause</string>
     <string name="video_auto_pause_toggle">Pause on pull-out</string>
-    <string name="video_auto_pause_toggle_hint">Takes a clean screenshot first, then pauses playback when pulling the bubble from the edge. Tapping a floating bubble leaves playback alone.</string>
+    <string name="video_auto_pause_toggle_hint">Takes a clean screenshot first, then pauses playback when pulling the bubble from the edge. Tapping a floating bubble does not affect playback.</string>
     <string name="video_auto_resume_toggle">Resume on return to edge</string>
     <string name="video_auto_resume_toggle_hint">Resumes when returning the bubble to the edge only if Screenlate paused playback and the same app is in front. Controlling playback manually (such as pressing Play) cancels auto-resume.</string>
     <string name="video_pause_notification_granted">Notification access granted. Screenlate only lists active media sessions and never reads notifications.</string>
@@ -1143,11 +1143,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">AI</string>
-    <string name="settings_ai_summary">API profiles, external apps, answer language, and prompts.</string>
+    <string name="settings_ai_summary">API profiles, external apps, answer language, prompts</string>
     <string name="reset_ai_text">AI connection profiles, stored API keys, answer language, and prompt scenarios are reset to their defaults.</string>
     <string name="backup_section_ai">AI</string>
     <string name="backup_section_ai_hint">Connection profiles, answer language, and prompt scenarios. API keys are not included.</string>
-    <string name="ai_offline_notice">Offline mode is on. API requests are blocked; prompt copy and external apps still work.</string>
+    <string name="ai_offline_notice">Forced Offline Mode is active. API requests are blocked; prompt copy and external apps still work.</string>
     <string name="ai_keystore_corrupted">Saved API keys could not be decrypted and were cleared. Enter your API key again.</string>
     <string name="ai_answer_language_title">AI answer language</string>
     <string name="ai_answer_language_hint">Language used for explanations and custom scenarios. Sentence translation uses Translation settings.</string>
@@ -1212,7 +1212,7 @@
     <string name="ai_reset_scenario_text">System and user prompts will be restored to their default text.</string>
     <string name="ai_scenario_delete_title">Delete scenario?</string>
     <string name="ai_scenario_delete_text">%1$s will be deleted.</string>
-    <string name="ai_error_offline">Offline mode is on.</string>
+    <string name="ai_error_offline">Forced Offline Mode is active.</string>
     <string name="ai_error_not_configured">No AI connection profile is configured.</string>
     <string name="ai_error_local_network">Local network permission is required for this address.</string>
     <string name="ai_error_invalid_endpoint">Invalid base URL.</string>
@@ -1264,7 +1264,7 @@
     <string name="ai_scenario_translate_external_hint">External targets appear in the popup AI menu and are not used for automatic translation or Anki.</string>
     <string name="ai_preview_external_label">Prompt sent to app / clipboard</string>
     <string name="tips_popup_ai_title">AI actions</string>
-    <string name="tips_popup_ai_body">Tap the sparkle button in the popup to run word or sentence prompts via your API, open an installed app, or copy the prompt. Hold any scenario in the menu to copy its rendered prompt directly without calling the API.</string>
+    <string name="tips_popup_ai_body">Tap the AI button in the popup to run word or sentence prompts via your API, open an installed app, or copy the prompt. Hold any scenario in the menu to copy its rendered prompt directly without calling the API.</string>
     <string name="tips_popup_ocr_badges_title">Recognition source badges</string>
     <string name="tips_popup_ocr_badges_body">The compact icon in the popup header shows how the text was read. Tap it to see the exact source.</string>
     <string name="tips_engine_device_short">Recognized on device</string>
@@ -1286,10 +1286,10 @@
     <string name="backup_cancel_imports_message">Active dictionary or recognition model downloads will be cancelled before restoring the backup.</string>
     <string name="backup_cancel_imports_confirm">Cancel downloads &amp; restore</string>
     <string name="audio_pack_other_busy">An audio collection is currently downloading or importing for another language.</string>
-    <string name="language_setup_offline_mode">Offline mode is enabled. Disable it or uncheck downloads to continue.</string>
+    <string name="language_setup_offline_mode">Forced Offline Mode is active. Disable it or uncheck downloads to continue.</string>
     <string name="language_setup_no_network">No internet connection. Connect to a network or uncheck downloads to continue.</string>
     <string name="sentence_recording_audio_permission_blocked">Audio recording permission is blocked. Enable it in App Settings.</string>
-    <string name="audio_pack_help_title">How to import audio</string>
+    <string name="audio_pack_help_title">Audio import guide</string>
     <string name="audio_pack_help_ja">Japanese (Local Audio): select the local-yomichan-audio-collection archive (.tar.xz, .tar.gz, .tar.bz2, .tar, or .zip) as a single file without unpacking. It includes Forvo, JapanesePod101, NHK 2016, and Shinmeikai 8. Allow about 1/3 extra free space beyond the archive size; conversion runs in the background.</string>
     <string name="audio_pack_help_ja_note">Note: Japanese Local Audio collections can only be imported on the Japanese tab. Forvo archives (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) and ready-made SQLite databases work for any language.</string>
     <string name="audio_pack_help_general">Other formats: select a language Forvo archive (.zip, .tar.xz, .tar.gz, .tar.bz2, or .tar — for example, from the multilingual torrent linked in the instructions) or a ready-made SQLite database (android.db) as a single file without unpacking, on the tab of the matching language. Ready-made downloadable packs are currently available inside the app for Russian and French; other languages require manual import.</string>

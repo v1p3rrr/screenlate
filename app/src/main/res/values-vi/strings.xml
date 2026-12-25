@@ -1066,7 +1066,7 @@
     <string name="sentence_recording_toggle">Ghi âm phát lại</string>
     <string name="sentence_recording_toggle_hint">Ghi lại âm thanh phát trong nền để lưu âm thanh câu vào ghi chú.</string>
     <string name="sentence_audio_default_editor">Mặc định mở trình chỉnh sửa âm thanh</string>
-    <string name="sentence_audio_default_editor_hint">Mở khi chạm bình thường vào «Thêm». Khi tắt, chọn âm thanh từ menu nhấn giữ. Yêu cầu bật ghi âm.</string>
+    <string name="sentence_audio_default_editor_hint">Mở khi chạm bình thường vào “Thêm”. Khi tắt, chọn âm thanh từ menu nhấn giữ. Yêu cầu bật ghi âm.</string>
     <string name="sentence_recording_limits_label">Giới hạn thời lượng</string>
     <string name="sentence_recording_limits_hint">Áp dụng từ lần quét tiếp theo.</string>
     <string name="sentence_recording_limit_history">Lịch sử trước khi quét</string>
@@ -1077,7 +1077,7 @@
     <string name="sentence_recording_min_pause">Khoảng dừng tối thiểu, giây</string>
     <string name="sentence_recording_edge_margin">Khoảng đệm mỗi rìa, ms</string>
     <string name="sentence_recording_info_title">Ghi âm câu</string>
-    <string name="sentence_recording_info_body">Lịch sử âm thanh được bảo vệ khi quét. «Làm mới» sẽ thêm phần tiếp tục được giữ lại mà không làm mất chỉnh sửa. Khoảng ngắt ghi âm không bao giờ bị ghép nối.</string>
+    <string name="sentence_recording_info_body">Lịch sử âm thanh được bảo vệ khi quét. “Làm mới” sẽ thêm phần tiếp tục được giữ lại mà không làm mất chỉnh sửa. Khoảng ngắt ghi âm không bao giờ bị ghép nối.</string>
     <string name="sentence_recording_missing_marker_hint">Không có loại ghi chú Anki nào chứa {sentence-audio}. Hãy thêm thẻ này trong cài đặt Anki để đính kèm bản ghi âm.</string>
     <string name="anki_marker_sentence_audio">Âm thanh câu từ bản ghi phát lại</string>
     <string name="sentence_recording_duration_seconds">%1$d giây</string>
@@ -1154,7 +1154,7 @@
     <string name="ai_advanced_title">Nâng cao</string>
     <string name="ai_timeout_label">Thời gian chờ (giây)</string>
     <string name="ai_max_tokens_label">Token đầu ra tối đa</string>
-    <string name="ai_temperature_label">Temperature</string>
+    <string name="ai_temperature_label">Nhiệt độ</string>
     <string name="ai_blank_default_hint">Để trống để dùng mặc định của mô hình</string>
     <string name="ai_test_connection">Kiểm tra kết nối</string>
     <string name="ai_test_running">Đang kiểm tra…</string>
@@ -1273,9 +1273,9 @@
     <string name="language_setup_no_network">Không có kết nối internet. Hãy kết nối mạng hoặc bỏ chọn các mục tải xuống để tiếp tục.</string>
     <string name="sentence_recording_audio_permission_blocked">Quyền ghi âm đã bị chặn. Hãy bật quyền này trong Cài đặt ứng dụng.</string>
     <string name="audio_pack_help_title">Cách nhập âm thanh</string>
-    <string name="audio_pack_help_ja">Tiếng Nhật (.tar.xz): chọn nguyên tệp local-yomichan-audio-collection mà không cần giải nén. Bao gồm Forvo, JapanesePod101, NHK 2016 và Shinmeikai 8. Nên để trống thêm khoảng 1/3 dung lượng tệp nén; quá trình chuyển đổi chạy nền và mất vài phút.</string>
+    <string name="audio_pack_help_ja">Tiếng Nhật (Local Audio): chọn nguyên tệp nén local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar hoặc .zip) mà không giải nén. Gồm Forvo, JapanesePod101, NHK 2016 và Shinmeikai 8. Chừa thêm khoảng 1/3 dung lượng trống so với tệp nén; quá trình chuyển đổi chạy ở nền.</string>
     <string name="audio_pack_help_ja_note">Lưu ý: Bộ sưu tập Local Audio tiếng Nhật chỉ có thể nhập ở tab tiếng Nhật. Tệp nén Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) và cơ sở dữ liệu SQLite có sẵn hoạt động với mọi ngôn ngữ.</string>
-    <string name="audio_pack_help_general">Định dạng khác: tại thẻ ngôn ngữ tương ứng, chọn nguyên tệp .zip (ví dụ Forvo ZIP từ torrent đa ngôn ngữ trong hướng dẫn) hoặc cơ sở dữ liệu SQLite (android.db) mà không cần giải nén. Hiện có gói tải trực tiếp trong ứng dụng cho tiếng Nga và tiếng Pháp; các ngôn ngữ khác cần nhập thủ công.</string>
+    <string name="audio_pack_help_general">Định dạng khác: trên tab ngôn ngữ tương ứng, chọn nguyên tệp nén Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 hoặc .tar — ví dụ từ torrent đa ngôn ngữ trong hướng dẫn) hoặc cơ sở dữ liệu SQLite có sẵn (android.db) mà không giải nén. Gói tải trực tiếp trong ứng dụng hiện có cho tiếng Nga và tiếng Pháp; các ngôn ngữ khác cần nhập thủ công.</string>
     <string name="dictionaries_catalog_third_party">Các từ điển trong danh mục là sản phẩm của bên thứ ba do các tác giả tương ứng tạo ra theo giấy phép riêng, không phải của Screenlate.</string>
     <string name="language_setup_third_party">Tất cả từ điển và mô hình nhận dạng hiển thị tại đây là sản phẩm của bên thứ ba được phân phối theo giấy phép của tác giả.</string>
     <string name="ocr_models_third_party">Các mô hình nhận dạng trên thiết bị là sản phẩm của bên thứ ba (như ML Kit, PaddleOCR và Tesseract) theo giấy phép riêng.</string>

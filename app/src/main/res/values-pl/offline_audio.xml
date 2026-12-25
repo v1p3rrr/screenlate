@@ -35,7 +35,7 @@
     <string name="audio_source_disable">Wyłącz źródło</string>
     <string name="audio_source_disabled">Wyłączone</string>
     <string name="audio_source_unavailable">Niedostępne</string>
-    <string name="audio_source_skipped_offline_only">Pomijane, gdy włączono «Tylko kolekcje offline»</string>
+    <string name="audio_source_skipped_offline_only">Pomijane, gdy włączono „Tylko kolekcje offline”</string>
     <string name="audio_pack_error_title">Błąd dźwięku offline</string>
     <string name="audio_pack_third_party">Kolekcje audio offline to nagrania osób trzecich utworzone przez ich autorów i społeczności na własnych licencjach.</string>
 </resources>

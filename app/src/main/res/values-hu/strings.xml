@@ -1071,7 +1071,7 @@
     <string name="sentence_recording_toggle">Lejátszott hang felvétele</string>
     <string name="sentence_recording_toggle_hint">Médiahangot rögzít a háttérben a mondathangok kártyákhoz mentéséhez.</string>
     <string name="sentence_audio_default_editor">Alapértelmezés szerint hangszerkesztő</string>
-    <string name="sentence_audio_default_editor_hint">Megnyitás a «Hozzáadás» normál megérintésekor. Ha ki van kapcsolva, válassza a hangot a hosszan nyomva tartás menüjéből. Hangfelvételt igényel.</string>
+    <string name="sentence_audio_default_editor_hint">Megnyitás a „Hozzáadás” normál megérintésekor. Ha ki van kapcsolva, válassza a hangot a hosszan nyomva tartás menüjéből. Hangfelvételt igényel.</string>
     <string name="sentence_recording_limits_label">Időtartam-korlátok</string>
     <string name="sentence_recording_limits_hint">A következő beolvasástól érvényes.</string>
     <string name="sentence_recording_limit_history">Előzmények a beolvasás előtt</string>
@@ -1082,7 +1082,7 @@
     <string name="sentence_recording_min_pause">Minimális szünet, mp</string>
     <string name="sentence_recording_edge_margin">Margó a széleken, ms</string>
     <string name="sentence_recording_info_title">Mondatok felvétele</string>
-    <string name="sentence_recording_info_body">A hangelőzmények védve vannak a beolvasáskor. A «Frissítés» a szerkesztések módosítása nélkül fűzi hozzá a megőrzött folytatást. A felvételi hézagok soha nem kapcsolódnak össze.</string>
+    <string name="sentence_recording_info_body">A hangelőzmények védve vannak a beolvasáskor. A „Frissítés” a szerkesztések módosítása nélkül fűzi hozzá a megőrzött folytatást. A felvételi hézagok soha nem kapcsolódnak össze.</string>
     <string name="sentence_recording_missing_marker_hint">Az Anki-jegyzettípusok egyike sem tartalmazza a {sentence-audio} jelölőt. Adja hozzá az Anki beállításaiban a felvételek csatolásához.</string>
     <string name="anki_marker_sentence_audio">Mondat hangja a lejátszási felvételből</string>
     <string name="sentence_recording_duration_seconds">%1$d mp</string>
@@ -1278,9 +1278,9 @@
     <string name="language_setup_no_network">Nincs internetkapcsolat. A folytatáshoz csatlakozzon hálózathoz, vagy törölje a letöltések kijelölését.</string>
     <string name="sentence_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
     <string name="audio_pack_help_title">Hang importálása</string>
-    <string name="audio_pack_help_ja">Japán (.tar.xz): válaszd ki a teljes local-yomichan-audio-collection archívumot kicsomagolás nélkül. Tartalmazza a Forvo, JapanesePod101, NHK 2016 és Shinmeikai 8 forrásokat. Hagyj kb. 1/3-dal több szabad helyet az archívum méreténél; az átalakítás a háttérben fut és több percig tart.</string>
+    <string name="audio_pack_help_ja">Japán (Local Audio): válassza ki a local-yomichan-audio-collection archívumot (.tar.xz, .tar.gz, .tar.bz2, .tar vagy .zip) egyetlen fájlként, kicsomagolás nélkül. Tartalmazza a Forvo, JapanesePod101, NHK 2016 és Shinmeikai 8 forrásokat. Hagyjon az archívum méreténél kb. 1/3-dal több szabad helyet; az átalakítás a háttérben fut.</string>
     <string name="audio_pack_help_ja_note">Megjegyzés: A japán Local Audio gyűjtemények csak a japán lapon importálhatók. A Forvo archívumok (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) és a kész SQLite-adatbázisok bármely nyelvnél működnek.</string>
-    <string name="audio_pack_help_general">Más formátumok: a megfelelő nyelv fülén válassz ki kicsomagolás nélkül egy nyelvi .zip archívumot (például az útmutatóban linkelt többnyelvű torrent Forvo ZIP fájlját) vagy egy kész SQLite adatbázist (android.db). Az alkalmazáson belül jelenleg oroszhoz és franciához érhetők el letölthető csomagok; más nyelveknél kézi importálás szükséges.</string>
+    <string name="audio_pack_help_general">Egyéb formátumok: a megfelelő nyelv lapján válasszon Forvo archívumot (.zip, .tar.xz, .tar.gz, .tar.bz2 vagy .tar — például az útmutatóban linkelt többnyelvű torrentből) vagy kész SQLite-adatbázist (android.db) kicsomagolás nélkül. Az alkalmazáson belül jelenleg orosz és francia csomag tölthető le; a többi nyelvhez kézi importálás szükséges.</string>
     <string name="dictionaries_catalog_third_party">A katalógus szótárai harmadik féltől származó művek, amelyeket saját szerzőik készítettek saját licencük alatt, nem a Screenlate.</string>
     <string name="language_setup_third_party">Az itt látható összes szótár és felismerési modell harmadik féltől származó mű, szerzőik licencei alatt.</string>
     <string name="ocr_models_third_party">Az eszközön futó felismerési modellek harmadik féltől származó művek (például ML Kit, PaddleOCR és Tesseract), saját licenceik alatt.</string>

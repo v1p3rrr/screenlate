@@ -2,7 +2,7 @@
 <resources>
     <string name="audio_pack_title">Офлайн-аудио</string>
     <string name="audio_pack_only">Только офлайн-коллекции</string>
-    <string name="audio_pack_only_hint">Если записи в коллекциях нет, слово озвучит система.</string>
+    <string name="audio_pack_only_hint">Использовать установленные записи; при их отсутствии — системный синтез речи.</string>
     <string name="audio_pack_import">Импортировать коллекцию</string>
     <string name="audio_pack_replace">Импортировать замену</string>
     <string name="audio_pack_imported">Из файла · %1$s</string>
@@ -16,7 +16,7 @@
     <string name="audio_pack_invalid">Не удалось импортировать коллекцию. Проверьте формат файла или скачайте его заново.</string>
     <string name="audio_pack_formats_ja">Выберите японский архив Local Audio (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), архив Forvo или базу Android (android.db).</string>
     <string name="audio_pack_formats">Выберите архив Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) для этого языка или аудиобазу Android (android.db).</string>
-    <string name="audio_pack_instructions">Где скачать архивы</string>
+    <string name="audio_pack_instructions">Инструкция по загрузке архивов</string>
     <string name="audio_pack_remove_title">Удалить аудиоколлекцию?</string>
     <string name="audio_pack_downloading">Загрузка офлайн-аудио…</string>
     <string name="audio_pack_downloaded">Скачано · %1$s</string>

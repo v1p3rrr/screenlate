@@ -4,7 +4,7 @@
     <string name="sentence_guide_setup_action">Configurer le champ Anki</string>
     <string name="sentence_guide_skip">Passer</string>
     <string name="sentence_guide_done">Terminer</string>
-    <string name="sentence_guide_missing_field">Ajoutez {sentence-audio} au modèle d’un champ pour cette langue dans les réglages Anki.</string>
+    <string name="sentence_guide_missing_field">Ajoutez {sentence-audio} au modèle d’un champ pour cette langue dans les paramètres Anki.</string>
     <string name="anki_screenshot_missing_marker">Ajoutez {screenshot} au modèle d’un champ pour joindre des images.</string>
     <string name="sentence_guide_setup_title">Configurer un champ Anki</string>
     <string name="sentence_guide_setup_body">Dans Screenlate, choisissez la langue, le paquet et le type de note, puis ajoutez {sentence-audio} au modèle d’un champ. Si besoin, créez un champ dans AnkiDroid et actualisez la liste. Pour une image, utilisez {screenshot}.</string>

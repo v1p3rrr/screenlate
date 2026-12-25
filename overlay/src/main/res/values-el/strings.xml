@@ -176,7 +176,7 @@
     <string name="audio_editor_info_body">Το ιστορικό ήχου προστατεύεται κατά τη σάρωση. Η «Ανανέωση» προσθέτει τη διατηρημένη συνέχεια χωρίς να τροποποιεί τις αλλαγές. Τα κενά εγγραφής δεν ενώνονται ποτέ.</string>
     <string name="audio_editor_understood">Κατάλαβα</string>
     <string name="audio_editor_no_silence">Δεν βρέθηκαν σίγουρες παύσεις στην επιλογή.</string>
-    <string name="audio_editor_found_pauses">Βρέθηκαν %1$d παύσεις</string>
+    <string name="audio_editor_found_pauses">Παύσεις που βρέθηκαν: %1$d</string>
     <string name="audio_editor_apply">Εφαρμογή</string>
     <string name="audio_editor_dismiss">Απόρριψη</string>
     <string name="audio_editor_collapse">Σύμπτυξη επεξεργαστή</string>

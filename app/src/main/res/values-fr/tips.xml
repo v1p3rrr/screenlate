@@ -47,11 +47,11 @@
     <string name="tips_more_video_auto_pause_title">Pause vidéo automatique</string>
     <string name="tips_more_video_auto_pause_body">Désactivée par défaut. Met en pause la lecture vidéo au premier plan lorsque vous tirez la bulle du bord et la reprend quand elle y revient.</string>
     <string name="tips_more_background_title">Si la bulle disparaît</string>
-    <string name="tips_more_background_body">Si la bulle flottante se ferme seule et qu\'il faut réactiver l\'accessibilité, vérifiez « Travail en arrière-plan » : optimisation de batterie, démarrage automatique et notification persistante.</string>
+    <string name="tips_more_background_body">Si la bulle flottante se ferme seule et qu’il faut réactiver l’accessibilité, vérifiez « Travail en arrière-plan » : optimisation de batterie, démarrage automatique et notification persistante.</string>
     <string name="first_run_intro_title">Fonctionnement de Screenlate</string>
-    <string name="first_run_intro_popup_title">Dictionnaire contextuel, pas traducteur d\'écran</string>
-    <string name="first_run_intro_popup_body">Affiche les entrées de dictionnaire pour des mots précis par-dessus n\'importe quelle application au lieu de traduire tout l\'écran.</string>
-    <string name="first_run_intro_bubble_title">Tirez pour scanner, visez un mot</string>
+    <string name="first_run_intro_popup_title">Dictionnaire contextuel, pas traducteur d’écran</string>
+    <string name="first_run_intro_popup_body">Affiche les entrées de dictionnaire pour des mots précis par-dessus n’importe quelle application au lieu de traduire tout l’écran.</string>
+    <string name="first_run_intro_bubble_title">Tirez pour analyser, visez un mot</string>
     <string name="first_run_intro_bubble_body">Écartez la bulle flottante du bord pour scanner une fois, puis déplacez-la sur les mots. Touchez-la pour rescanner si le texte change.</string>
     <string name="first_run_intro_dicts_title">Langues et dictionnaires</string>
     <string name="first_run_intro_dicts_body">Ensuite, choisissez une langue à étudier et téléchargez des dictionnaires depuis le catalogue ou importez les vôtres au format Yomitan.</string>

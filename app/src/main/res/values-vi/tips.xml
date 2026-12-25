@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Tự động tạm dừng video</string>
     <string name="tips_more_video_auto_pause_body">Mặc định tắt. Tạm dừng phát video đang mở khi kéo bong bóng khỏi cạnh và phát tiếp khi đưa về cạnh.</string>
     <string name="tips_more_background_title">Nếu bong bóng tự biến mất</string>
-    <string name="tips_more_background_body">Nếu bong bóng nổi tự đóng và phải bật lại trợ năng, hãy kiểm tra «Chạy nền»: tối ưu hóa pin, tự khởi chạy và thông báo cố định.</string>
+    <string name="tips_more_background_body">Nếu bong bóng nổi tự đóng và phải bật lại hỗ trợ tiếp cận, hãy kiểm tra “Chạy nền”: tối ưu hóa pin, tự khởi chạy và thông báo cố định.</string>
     <string name="first_run_intro_title">Screenlate hoạt động ra sao</string>
     <string name="first_run_intro_popup_title">Từ điển bật lên, không phải trình dịch màn hình</string>
     <string name="first_run_intro_popup_body">Hiển thị mục từ điển cho từng từ riêng lẻ phía trên mọi ứng dụng thay vì dịch toàn bộ màn hình.</string>

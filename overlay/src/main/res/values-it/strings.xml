@@ -176,7 +176,7 @@
     <string name="audio_editor_info_body">La cronologia audio è protetta durante la scansione. “Aggiorna” aggiunge il proseguimento conservato senza modificare i tagli. Le interruzioni di registrazione non vengono mai unite.</string>
     <string name="audio_editor_understood">Ho capito</string>
     <string name="audio_editor_no_silence">Nessuna pausa affidabile nella selezione.</string>
-    <string name="audio_editor_found_pauses">%1$d pause trovate</string>
+    <string name="audio_editor_found_pauses">Pause trovate: %1$d</string>
     <string name="audio_editor_apply">Applica</string>
     <string name="audio_editor_dismiss">Ignora</string>
     <string name="audio_editor_collapse">Comprimi editor</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Salva la scheda e scansiona</string>
     <string name="audio_scan_discard">Annulla la scheda e scansiona</string>
     <string name="audio_scan_write_in_progress">Il salvataggio della scheda è già iniziato.</string>
-    <string name="audio_editor_transfer_failed">Impossibile trasferire l’audio ad Anki. Riprova o scegli «Senza audio».</string>
+    <string name="audio_editor_transfer_failed">Impossibile trasferire l’audio ad Anki. Riprova o scegli “Senza audio”.</string>
     <string name="audio_editor_retry">Riprova</string>
     <string name="anki_sentence_fields_preserved">I campi con l’audio della frase sono rimasti invariati, compreso il testo.</string>
     <string name="overlay_recording_start_failed">Impossibile avviare la registrazione audio della frase. Riprova.</string>

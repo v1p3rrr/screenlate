@@ -1097,7 +1097,7 @@
     <string name="sentence_recording_toggle">Nahrávat zvuk přehrávání</string>
     <string name="sentence_recording_toggle_hint">Zaznamenává zvuk médií na pozadí pro uložení zvuku vět ke kartám.</string>
     <string name="sentence_audio_default_editor">Editor zvuku ve výchozím nastavení</string>
-    <string name="sentence_audio_default_editor_hint">Otevřít běžným klepnutím na «Přidat». Při vypnutí vyberte zvuk v nabídce dlouhého stisku. Vyžaduje nahrávání zvuku.</string>
+    <string name="sentence_audio_default_editor_hint">Otevřít běžným klepnutím na „Přidat“. Při vypnutí vyberte zvuk v nabídce dlouhého stisku. Vyžaduje nahrávání zvuku.</string>
     <string name="sentence_recording_limits_label">Limity trvání</string>
     <string name="sentence_recording_limits_hint">Platí od příštího skenu.</string>
     <string name="sentence_recording_limit_history">Historie před skenem</string>
@@ -1108,7 +1108,7 @@
     <string name="sentence_recording_min_pause">Minimální pauza, s</string>
     <string name="sentence_recording_edge_margin">Okraj na každé straně, ms</string>
     <string name="sentence_recording_info_title">Nahrávání vět</string>
-    <string name="sentence_recording_info_body">Historie zvuku je při skenování chráněna. «Obnovit» připojí zachované pokračování beze změny úprav. Přerušení nahrávání se nikdy nespojují.</string>
+    <string name="sentence_recording_info_body">Historie zvuku je při skenování chráněna. „Obnovit“ připojí zachované pokračování beze změny úprav. Přerušení nahrávání se nikdy nespojují.</string>
     <string name="sentence_recording_missing_marker_hint">Žádný z vašich typů poznámek Anki neobsahuje {sentence-audio}. Přidejte jej v nastavení Anki pro připojení nahrávek.</string>
     <string name="anki_marker_sentence_audio">Zvuk věty z nahrávky přehrávání</string>
     <string name="sentence_recording_duration_seconds">%1$d s</string>
@@ -1304,9 +1304,9 @@
     <string name="language_setup_no_network">Není připojení k internetu. Chcete-li pokračovat, připojte se k síti nebo zrušte výběr stahování.</string>
     <string name="sentence_recording_audio_permission_blocked">Oprávnění k nahrávání zvuku je zablokováno. Povolte ho v nastavení aplikace.</string>
     <string name="audio_pack_help_title">Jak importovat zvuk</string>
-    <string name="audio_pack_help_ja">Japonština (.tar.xz): vyberte celý archiv local-yomichan-audio-collection bez rozbalování. Obsahuje Forvo, JapanesePod101, NHK 2016 a Shinmeikai 8. Počítejte asi s 1/3 místa navíc oproti velikosti archivu; převod běží na pozadí a trvá několik minut.</string>
+    <string name="audio_pack_help_ja">Japonština (Local Audio): vyberte archiv local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar nebo .zip) jako jeden soubor bez rozbalování. Obsahuje Forvo, JapanesePod101, NHK 2016 a Shinmeikai 8. Ponechte asi o 1/3 více volného místa než velikost archivu; převod probíhá na pozadí.</string>
     <string name="audio_pack_help_ja_note">Poznámka: Japonskou kolekci Local Audio lze importovat pouze na kartě japonštiny. Archivy Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) a hotové databáze SQLite fungují pro jakýkoli jazyk.</string>
-    <string name="audio_pack_help_general">Ostatní formáty: na kartě příslušného jazyka vyberte bez rozbalování jazykový archiv .zip (např. Forvo ZIP z vícejazyčného torrentu uvedeného v návodu) nebo hotovou databázi SQLite (android.db). Přímo v aplikaci jsou nyní ke stažení balíčky pro ruštinu a francouzštinu; ostatní jazyky je třeba importovat ručně.</string>
+    <string name="audio_pack_help_general">Další formáty: na kartě příslušného jazyka vyberte archiv Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 nebo .tar — např. z vícejazyčného torrentu v instrukcích) nebo hotovou databázi SQLite (android.db) jako jeden soubor bez rozbalování. Připravené balíčky ke stažení v aplikaci jsou zatím pro ruštinu a francouzštinu; ostatní jazyky vyžadují ruční import.</string>
     <string name="dictionaries_catalog_third_party">Slovníky v katalogu jsou díla třetích stran vytvořená jejich autory pod vlastními licencemi, nikoli autorem Screenlate.</string>
     <string name="language_setup_third_party">Všechny zde zobrazené slovníky a modely rozpoznávání jsou díla třetích stran šířená pod licencemi jejich autorů.</string>
     <string name="ocr_models_third_party">Lokální modely rozpoznávání jsou díla třetích stran (např. ML Kit, PaddleOCR a Tesseract) šířená pod vlastními licencemi.</string>

@@ -1058,7 +1058,7 @@
     <string name="sentence_recording_toggle">Rekam audio pemutaran</string>
     <string name="sentence_recording_toggle_hint">Merekam audio media di latar belakang untuk menyimpan audio kalimat bersama kartu.</string>
     <string name="sentence_audio_default_editor">Editor audio secara default</string>
-    <string name="sentence_audio_default_editor_hint">Buka dengan ketukan biasa pada «Tambah». Jika nonaktif, pilih audio dari menu tekan lama. Memerlukan perekaman audio.</string>
+    <string name="sentence_audio_default_editor_hint">Buka dengan ketukan biasa pada “Tambah”. Jika nonaktif, pilih audio dari menu tekan lama. Memerlukan perekaman audio.</string>
     <string name="sentence_recording_limits_label">Batas durasi</string>
     <string name="sentence_recording_limits_hint">Diterapkan mulai pemindaian berikutnya.</string>
     <string name="sentence_recording_limit_history">Riwayat sebelum pemindaian</string>
@@ -1069,7 +1069,7 @@
     <string name="sentence_recording_min_pause">Jeda minimum, dtk</string>
     <string name="sentence_recording_edge_margin">Batas di setiap tepi, md</string>
     <string name="sentence_recording_info_title">Perekaman kalimat</string>
-    <string name="sentence_recording_info_body">Riwayat audio dilindungi saat memindai. «Segarkan» menambahkan kelanjutan yang disimpan tanpa mengubah editan. Jeda perekaman tidak pernah disambung.</string>
+    <string name="sentence_recording_info_body">Riwayat audio dilindungi saat memindai. “Segarkan” menambahkan kelanjutan yang disimpan tanpa mengubah editan. Jeda perekaman tidak pernah disambung.</string>
     <string name="sentence_recording_missing_marker_hint">Tidak ada tipe catatan Anki Anda yang menyertakan {sentence-audio}. Tambahkan di pengaturan Anki untuk melampirkan rekaman.</string>
     <string name="anki_marker_sentence_audio">Audio kalimat dari rekaman pemutaran</string>
     <string name="sentence_recording_duration_seconds">%1$d dtk</string>
@@ -1171,7 +1171,7 @@
     <string name="ai_scenario_new_title">Skenario baru</string>
     <string name="ai_scenario_copy_title">%1$s (salinan)</string>
     <string name="ai_scenario_title_label">Judul</string>
-    <string name="ai_target_default">Default</string>
+    <string name="ai_target_default">Bawaan</string>
     <string name="ai_target_default_named">Bawaan (%1$s)</string>
     <string name="ai_scenario_translate_language_hint">Terjemahan kalimat selalu menggunakan bahasa tujuan di pengaturan Terjemahan.</string>
     <string name="ai_open_translation_language">Buka bahasa terjemahan</string>
@@ -1235,7 +1235,7 @@
     <string name="ai_target_share_sheet_hint">Pilih aplikasi setiap kali lewat fitur Bagikan Android.</string>
     <string name="ai_target_copy_prompt">Salin prompt</string>
     <string name="ai_target_copy_prompt_hint">Salin prompt yang sudah jadi untuk ditempel di mana saja.</string>
-    <string name="ai_scenario_target_label">Target</string>
+    <string name="ai_scenario_target_label">Tujuan</string>
     <string name="ai_scenario_translate_external_hint">Target eksternal muncul di menu AI popup dan tidak digunakan untuk terjemahan otomatis atau Anki.</string>
     <string name="ai_preview_external_label">Prompt yang dikirim ke aplikasi / papan klip</string>
     <string name="tips_popup_ai_title">Tindakan AI</string>
@@ -1265,9 +1265,9 @@
     <string name="language_setup_no_network">Tidak ada koneksi internet. Hubungkan ke jaringan atau hapus centang unduhan untuk melanjutkan.</string>
     <string name="sentence_recording_audio_permission_blocked">Izin perekaman audio diblokir. Aktifkan di Pengaturan Aplikasi.</string>
     <string name="audio_pack_help_title">Cara mengimpor audio</string>
-    <string name="audio_pack_help_ja">Bahasa Jepang (.tar.xz): pilih seluruh arsip local-yomichan-audio-collection sebagai satu file tanpa diekstrak. Mencakup Forvo, JapanesePod101, NHK 2016, dan Shinmeikai 8. Sediakan sekitar 1/3 ruang kosong tambahan dari ukuran arsip; konversi berjalan di latar belakang dan memakan waktu beberapa menit.</string>
+    <string name="audio_pack_help_ja">Jepang (Local Audio): pilih arsip local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar, atau .zip) sebagai satu file tanpa mengekstrak. Isinya mencakup Forvo, JapanesePod101, NHK 2016, dan Shinmeikai 8. Sediakan ruang kosong tambahan sekitar 1/3 dari ukuran arsip; konversi berjalan di latar belakang.</string>
     <string name="audio_pack_help_ja_note">Catatan: Koleksi Local Audio Jepang hanya dapat diimpor di tab bahasa Jepang. Arsip Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) dan basis data SQLite siap pakai berfungsi untuk bahasa apa pun.</string>
-    <string name="audio_pack_help_general">Format lain: di tab bahasa yang sesuai, pilih file .zip bahasa (misalnya ZIP Forvo dari torrent multibahasa di tautan petunjuk) atau basis data SQLite siap pakai (android.db) tanpa diekstrak. Paket yang dapat diunduh langsung di aplikasi saat ini tersedia untuk bahasa Rusia dan Prancis; bahasa lain perlu diimpor secara manual.</string>
+    <string name="audio_pack_help_general">Format lain: pada tab bahasa yang sesuai, pilih arsip Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, atau .tar — misalnya dari torrent multibahasa di petunjuk) atau basis data SQLite siap pakai (android.db) tanpa mengekstrak. Paket siap unduh di dalam aplikasi saat ini tersedia untuk bahasa Rusia dan Prancis; bahasa lain memerlukan impor manual.</string>
     <string name="dictionaries_catalog_third_party">Kamus di katalog adalah karya pihak ketiga yang dibuat oleh penulisnya masing-masing dengan lisensi sendiri, bukan oleh Screenlate.</string>
     <string name="language_setup_third_party">Semua kamus dan model pengenalan yang ditampilkan di sini adalah karya pihak ketiga yang didistribusikan dengan lisensi penulisnya.</string>
     <string name="ocr_models_third_party">Model pengenalan di perangkat adalah karya pihak ketiga (seperti ML Kit, PaddleOCR, dan Tesseract) dengan lisensi masing-masing.</string>

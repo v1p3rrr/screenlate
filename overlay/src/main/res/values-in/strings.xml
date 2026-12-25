@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Batas di setiap tepi, md</string>
     <string name="audio_editor_save">Simpan</string>
     <string name="audio_editor_info_title">Perekaman kalimat</string>
-    <string name="audio_editor_info_body">Riwayat audio dilindungi saat memindai. «Segarkan» menambahkan kelanjutan yang disimpan tanpa mengubah editan. Jeda perekaman tidak pernah disambung.</string>
+    <string name="audio_editor_info_body">Riwayat audio dilindungi saat memindai. “Segarkan” menambahkan kelanjutan yang disimpan tanpa mengubah editan. Jeda perekaman tidak pernah disambung.</string>
     <string name="audio_editor_understood">Mengerti</string>
     <string name="audio_editor_no_silence">Tidak ada jeda yang meyakinkan dalam pilihan.</string>
     <string name="audio_editor_found_pauses">Ditemukan %1$d jeda</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">Simpan kartu lalu pindai</string>
     <string name="audio_scan_discard">Batalkan kartu lalu pindai</string>
     <string name="audio_scan_write_in_progress">Penyimpanan kartu sudah dimulai.</string>
-    <string name="audio_editor_transfer_failed">Audio tidak dapat ditransfer ke Anki. Coba lagi atau pilih «Tanpa audio».</string>
+    <string name="audio_editor_transfer_failed">Audio tidak dapat ditransfer ke Anki. Coba lagi atau pilih “Tanpa audio”.</string>
     <string name="audio_editor_retry">Coba lagi</string>
     <string name="anki_sentence_fields_preserved">Kolom dengan audio kalimat dibiarkan tetap sama, termasuk teksnya.</string>
     <string name="overlay_recording_start_failed">Perekaman audio kalimat tidak dapat dimulai. Coba lagi.</string>

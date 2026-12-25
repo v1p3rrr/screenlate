@@ -193,7 +193,7 @@
     <string name="anki_duplicate_deck_only">Изменять только в текущей колоде</string>
     <string name="anki_duplicate_deck_only_hint">Дубликаты в других колодах остаются без изменений; новая карточка создаётся в активной колоде.</string>
     <string name="anki_duplicate_deck_only_prevent">Только в текущей колоде</string>
-    <string name="anki_duplicate_deck_only_prevent_hint">Подсказка показывает дубликаты в других колодах. Нажатие добавляет новую запись в текущую колоду.</string>
+    <string name="anki_duplicate_deck_only_prevent_hint">Подсказка показывает дубликаты в других колодах. Нажатие добавляет новую карточку в текущую колоду.</string>
     <string name="anki_pitch_colors">Цвета питч-акцента в HTML</string>
     <string name="anki_tone_colors">Цвета тонов пиньиня в HTML</string>
     <string name="anki_tone_colors_yue">Цвета тонов ютпхина в HTML</string>
@@ -222,7 +222,7 @@
     <string name="dictionaries_checking_integrity">Проверка целостности словарей…</string>
     <string name="dictionaries_integrity_ok">Все словари (%1$d) прошли проверку.</string>
     <string name="dictionaries_integrity_sha_count">Проверено по SHA-256: %1$d</string>
-    <string name="dictionaries_integrity_legacy_count">Проверено структурно (хэши сохранены): %1$d</string>
+    <string name="dictionaries_integrity_legacy_count">Проверено структурно (хеши сохранены): %1$d</string>
     <string name="dictionaries_integrity_damaged_title">Повреждённые или неполные (%1$d):</string>
     <string name="dictionaries_damaged_status">⚠ Файлы отсутствуют или повреждены.</string>
     <string name="dictionaries_repair">Восстановить</string>
@@ -233,8 +233,8 @@
     <string name="bubble_aim_above">Сверху</string>
     <string name="bubble_aim_center">В центре</string>
     <string name="bubble_aim_below">Снизу</string>
-    <string name="bubble_aim_cycle">Двойной тап переключает</string>
-    <string name="bubble_aim_hint">Точка чтения относительно бабла: сверху, в центре или снизу. Двойной тап по раскрытому баблу переключает отмеченные варианты (минимум два).</string>
+    <string name="bubble_aim_cycle">Переключение двойным нажатием</string>
+    <string name="bubble_aim_hint">Точка чтения относительно плавающей кнопки: сверху, в центре или снизу. Двойное нажатие по раскрытой кнопке переключает отмеченные положения (минимум два).</string>
     <string name="bubble_dock_side">Сторона</string>
     <string name="bubble_dock_left">Слева</string>
     <string name="bubble_dock_right">Справа</string>
@@ -328,7 +328,7 @@
     <string name="recognition_title">Распознавание текста</string>
     <string name="settings_recognition_summary">Движки, усиление OCR, модели на устройстве, текст приложения</string>
     <string name="settings_audio_summary">Воспроизведение, источники звука, запись предложений</string>
-    <string name="reset_audio_text">Настройки воспроизведения, источников звука, порядка регионов и записи предложений вернутся к значениям по умолчанию.</string>
+    <string name="reset_audio_text">Настройки воспроизведения, источников звука, порядка регионов и записи предложений будут сброшены к значениям по умолчанию.</string>
     <string name="reset_recognition_text">Движки, усиление OCR, снижение нагрузки, выбранные модели на устройстве и настройки текста приложения будут сброшены к значениям по умолчанию. Скачанные модели сохраняются.</string>
         <string name="recognition_app_text_title">Текст приложения</string>
 <string name="recognition_test_title">Проверка</string>
@@ -701,7 +701,7 @@
     <string name="yomitan_summary_font_family">Шрифт «%1$s» не импортирован; выберите шрифт в разделе «Попап»</string>
     <string name="popup_font_system_missing">Системный японский шрифт не обнаружен; кандзи могут отображаться с китайскими начертаниями. Скачайте Noto Sans JP ниже.</string>
     <string name="about_licenses">Лицензии</string>
-    <string name="about_licenses_hint">Создано на базе ПО с открытым исходным кодом. Словари, модели распознавания и офлайн-аудиопаки являются сторонними ресурсами и сохраняют собственные лицензии.</string>
+    <string name="about_licenses_hint">Создано на базе ПО с открытым исходным кодом. Словари, модели распознавания и офлайн-аудиоколлекции являются сторонними ресурсами и сохраняют собственные лицензии.</string>
     <string name="about_libraries">Открытые библиотеки</string>
     <string name="about_notices">Сторонние компоненты</string>
     <string name="about_dictionaries">Установленные словари</string>
@@ -915,7 +915,7 @@
     <string name="tooltip_more_info">Подробнее</string>
     <string name="reset_all_tooltip">Сбросить все настройки</string>
     <string name="reset_all_title">Сбросить все настройки?</string>
-    <string name="reset_all_text">Настройки вернутся к значениям по умолчанию, а сохранённые ключи API ИИ будут удалены. Закрытые подсказки появятся снова. Словари, включённые языки, установленные шрифты и язык приложения сохранятся.</string>
+    <string name="reset_all_text">Настройки будут сброшены к значениям по умолчанию, а сохранённые ключи API ИИ будут удалены. Закрытые подсказки появятся снова. Словари, включённые языки, установленные шрифты и язык приложения сохранятся.</string>
     <string name="reset_section_tooltip">Сбросить раздел</string>
     <string name="reset_section_title">Сбросить этот раздел?</string>
     <string name="reset_bubble_text">Настройки плавающей кнопки, скрытые приложения, размер и положение на экране будут сброшены к значениям по умолчанию. Если кнопка скрыта, она снова станет видимой.</string>
@@ -1101,10 +1101,10 @@
     <string name="dictionaries_download_source_screenlate">Screenlate</string>
     <string name="dictionaries_download_source_hint_original">Загрузка с исходного сервера; при недоступности — с зеркала Screenlate (применимо только к некоторым источникам).</string>
     <string name="dictionaries_download_source_hint_screenlate">Загрузка сразу с зеркал Screenlate — при недоступности или низкой скорости оригинального источника (применимо только к некоторым источникам).</string>
-    <string name="sentence_recording_card_title">Запись реплик</string>
-    <string name="sentence_recording_unsupported_hint">Запись реплик требует Android 10 или новее.</string>
+    <string name="sentence_recording_card_title">Запись предложений</string>
+    <string name="sentence_recording_unsupported_hint">Запись предложений требует Android 10 или новее.</string>
     <string name="sentence_recording_toggle">Запись звука приложений</string>
-    <string name="sentence_recording_toggle_hint">Записывает воспроизводимый звук в фоне для прикрепления аудио реплик к карточкам.</string>
+    <string name="sentence_recording_toggle_hint">Записывает воспроизводимый звук в фоне для прикрепления аудио предложений к карточкам.</string>
     <string name="sentence_audio_default_editor">Аудиоредактор по умолчанию</string>
     <string name="sentence_audio_default_editor_hint">Открывать при обычном нажатии на «Добавить». Если выключено, звук можно выбрать в меню долгого нажатия. Требуется запись звука.</string>
     <string name="sentence_recording_limits_label">Ограничения длительности</string>
@@ -1116,10 +1116,10 @@
     <string name="sentence_recording_silence_title">Поиск тишины</string>
     <string name="sentence_recording_min_pause">Минимальная пауза, с</string>
     <string name="sentence_recording_edge_margin">Запас с каждой стороны, мс</string>
-    <string name="sentence_recording_info_title">Запись реплики</string>
+    <string name="sentence_recording_info_title">Запись предложений</string>
     <string name="sentence_recording_info_body">История защищена при сканировании. «Обновить» добавляет сохранённое продолжение, не меняя правки. Пропуски записи не соединяются.</string>
     <string name="sentence_recording_missing_marker_hint">Ни один из типов записей Anki не содержит {sentence-audio}. Добавьте его в настройках Anki, чтобы прикреплять записи.</string>
-    <string name="anki_marker_sentence_audio">Аудио реплики из записи звука</string>
+    <string name="anki_marker_sentence_audio">Аудио предложения из записи звука</string>
     <string name="sentence_recording_duration_seconds">%1$d с</string>
     <string name="sentence_recording_duration_minutes">%1$d мин</string>
     <string name="sentence_recording_duration_minutes_seconds">%1$d мин %2$d с</string>
@@ -1140,9 +1140,9 @@
     <string name="video_pause_permission_unavailable">Не удалось открыть настройки доступа к уведомлениям на этом устройстве.</string>
     <string name="recognition_multi_window_capture">Сканировать мини-окна и PiP</string>
     <string name="recognition_multi_window_capture_hint">Снимает весь экран целиком, когда открыты разделение экрана, картинка в картинке (PiP) или плавающее окно приложения.</string>
-    <string name="recognition_multi_window_capture_info">По умолчанию на Android 14+ Screenlate снимает только одно окно под плавающей кнопкой — так оверлеи не моргают, но мини-окна и режим «картинка в картинке» (PiP) могут не попадать в кадр.\n\nКогда переключатель включён и на экране открыто несколько окон приложений или PiP, Screenlate на миг скрывает свои оверлеи и снимает весь экран целиком (на ~50 мс дольше и с лёгким миганием кнопки).\n\nСистемные и боковые панели, а также виджеты игнорируются, поэтому в полноэкранных приложениях сохраняется быстрый захват. Защищённые от скриншотов окна не считываются.</string>
+    <string name="recognition_multi_window_capture_info">По умолчанию на Android 14+ Screenlate снимает только одно окно под плавающей кнопкой — так элементы наложения не мигают, но мини-окна и режим «картинка в картинке» (PiP) могут не попадать в кадр.\n\nКогда переключатель включён и на экране открыто несколько окон приложений или PiP, Screenlate кратковременно скрывает элементы наложения и снимает весь экран целиком (на ~50 мс дольше и с лёгким миганием кнопки).\n\nСистемные и боковые панели, а также виджеты игнорируются, поэтому в полноэкранных приложениях сохраняется быстрый захват. Защищённые от скриншотов окна не считываются.</string>
     <string name="sentence_audio_normalize">Нормализация громкости</string>
-    <string name="sentence_audio_normalize_hint">Выравнивает громкость речи и предотвращает перегруз при прослушивании и сохранении реплик.</string>
+    <string name="sentence_audio_normalize_hint">Выравнивает громкость речи и предотвращает перегруз при прослушивании и сохранении записей предложений.</string>
     <string name="backup_screenlate_title">Резервная копия Screenlate</string>
     <string name="backup_wrong_file_settings">Это экспорт настроек Yomitan.</string>
     <string name="backup_wrong_file_collection">Это коллекция словарей Yomitan.</string>
@@ -1166,11 +1166,11 @@
 
     <!-- AI settings and translation integration -->
     <string name="ai_title">ИИ</string>
-    <string name="settings_ai_summary">API-профили, внешние приложения, язык ответов и промпты.</string>
+    <string name="settings_ai_summary">API-профили, внешние приложения, язык ответов, промпты</string>
     <string name="reset_ai_text">Профили подключения ИИ, сохранённые API-ключи, язык ответов и сценарии промптов будут сброшены к значениям по умолчанию.</string>
     <string name="backup_section_ai">ИИ</string>
     <string name="backup_section_ai_hint">Профили подключения, язык ответов и сценарии промптов. API-ключи не включаются.</string>
-    <string name="ai_offline_notice">Автономный режим включён. Запросы к API заблокированы; копирование промпта и внешние приложения продолжают работать.</string>
+    <string name="ai_offline_notice">Включён принудительный офлайн-режим. Запросы к API заблокированы; копирование промпта и внешние приложения продолжают работать.</string>
     <string name="ai_keystore_corrupted">Не удалось расшифровать сохранённые API-ключи, они очищены. Введите API-ключ заново.</string>
     <string name="ai_answer_language_title">Язык ответов ИИ</string>
     <string name="ai_answer_language_hint">Язык для пояснений и пользовательских сценариев. Для перевода предложения используется язык из настроек перевода.</string>
@@ -1235,7 +1235,7 @@
     <string name="ai_reset_scenario_text">Системный и пользовательский промпты будут возвращены к исходному тексту.</string>
     <string name="ai_scenario_delete_title">Удалить сценарий?</string>
     <string name="ai_scenario_delete_text">Сценарий «%1$s» будет удалён.</string>
-    <string name="ai_error_offline">Включён офлайн-режим.</string>
+    <string name="ai_error_offline">Включён принудительный офлайн-режим.</string>
     <string name="ai_error_not_configured">Профиль подключения ИИ не настроен.</string>
     <string name="ai_error_local_network">Для этого адреса требуется доступ к локальной сети.</string>
     <string name="ai_error_invalid_endpoint">Некорректный базовый URL.</string>
@@ -1282,12 +1282,12 @@
     <string name="ai_target_share_sheet">Системное «Поделиться»</string>
     <string name="ai_target_share_sheet_hint">Выбирать приложение каждый раз через меню Android.</string>
     <string name="ai_target_copy_prompt">Копировать промпт</string>
-    <string name="ai_target_copy_prompt_hint">Скопировать готовый промпт для вставки куда угодно.</string>
-    <string name="ai_scenario_target_label">Куда отправлять</string>
+    <string name="ai_target_copy_prompt_hint">Скопировать готовый промпт для вставки в любое приложение.</string>
+    <string name="ai_scenario_target_label">Назначение</string>
     <string name="ai_scenario_translate_external_hint">Внешние цели отображаются в меню ИИ попапа и не используются для автоперевода и Anki.</string>
     <string name="ai_preview_external_label">Текст, отправляемый в приложение / буфер</string>
     <string name="tips_popup_ai_title">Действия ИИ</string>
-    <string name="tips_popup_ai_body">Нажмите на кнопку со звёздочкой в попапе, чтобы запустить сценарий для слова или предложения через API, внешнее приложение или копирование. Удерживайте любой пункт в меню, чтобы сразу скопировать готовый промпт без вызова API.</string>
+    <string name="tips_popup_ai_body">Нажмите кнопку ИИ в попапе, чтобы запустить сценарий для слова или предложения через API, внешнее приложение или копирование. Удерживайте любой сценарий в меню, чтобы скопировать готовый промпт без вызова API.</string>
     <string name="tips_popup_ocr_badges_title">Значки источника распознавания</string>
     <string name="tips_popup_ocr_badges_body">Небольшой значок в шапке попапа показывает, как был считан текст. Нажмите на него, чтобы увидеть точный источник.</string>
     <string name="tips_engine_device_short">Распознано на устройстве</string>
@@ -1303,19 +1303,19 @@
     <string name="problems_translator_app_missing">Выбранное внешнее приложение-переводчик (%1$s) больше не установлено. Для перевода предложений будут использоваться встроенные сервисы.</string>
     <string name="problems_open_translation">Открыть настройки перевода</string>
     <string name="translation_external_app_title">Внешнее приложение-переводчик</string>
-    <string name="translation_external_app_hint">Открывать установленный переводчик по нажатию вместо перевода в окне. Заметки Anki по-прежнему используют встроенные сервисы или ИИ.</string>
+    <string name="translation_external_app_hint">Открывать установленный переводчик по нажатию вместо перевода в попапе. Карточки Anki по-прежнему используют встроенные сервисы или ИИ.</string>
     <string name="translation_external_app_none">Выкл</string>
     <string name="backup_cancel_imports_title">Отменить активные загрузки?</string>
     <string name="backup_cancel_imports_message">Активные загрузки словарей и моделей распознавания будут отменены перед восстановлением резервной копии.</string>
     <string name="backup_cancel_imports_confirm">Отменить и восстановить</string>
     <string name="audio_pack_other_busy">Сейчас скачивается или импортируется аудиоколлекция для другого языка.</string>
-    <string name="language_setup_offline_mode">Включён автономный режим. Отключите его или снимите отметки загрузок, чтобы продолжить.</string>
+    <string name="language_setup_offline_mode">Включён принудительный офлайн-режим. Отключите его или снимите отметки загрузок, чтобы продолжить.</string>
     <string name="language_setup_no_network">Нет подключения к интернету. Подключитесь к сети или снимите отметки загрузок, чтобы продолжить.</string>
     <string name="sentence_recording_audio_permission_blocked">Разрешение на запись звука заблокировано. Включите его в настройках приложения.</string>
-    <string name="audio_pack_help_title">Как импортировать аудио</string>
+    <string name="audio_pack_help_title">Справка по импорту аудио</string>
     <string name="audio_pack_help_ja">Японский (Local Audio): выберите архив local-yomichan-audio-collection (.tar.xz, .tar.gz, .tar.bz2, .tar или .zip) целиком без распаковки. В нём есть Forvo, JapanesePod101, NHK 2016 и Shinmeikai 8. Оставьте примерно на 1/3 больше свободного места, чем размер архива; конвертация идёт в фоне.</string>
     <string name="audio_pack_help_ja_note">Примечание: японскую коллекцию Local Audio можно импортировать только на вкладке японского языка. Архивы Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) и готовые базы SQLite работают для любого языка.</string>
-    <string name="audio_pack_help_general">Другие форматы: на вкладке нужного языка выберите целиком без распаковки языковой архив Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 или .tar — например, из мультиязычного торрента по ссылке в инструкции) или готовую базу SQLite (android.db). Готовые паки для скачивания прямо в приложении сейчас доступны для русского и французского языков; для остальных нужен ручной импорт.</string>
+    <string name="audio_pack_help_general">Другие форматы: на вкладке нужного языка выберите целиком без распаковки языковой архив Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2 или .tar — например, из мультиязычного торрента по ссылке в инструкции) или готовую базу SQLite (android.db). Готовые коллекции для скачивания прямо в приложении сейчас доступны для русского и французского языков; для остальных нужен ручной импорт.</string>
     <string name="dictionaries_catalog_third_party">Словари в каталоге — сторонние проекты, созданные их авторами под собственными лицензиями; Screenlate не является их автором.</string>
     <string name="language_setup_third_party">Все словари и модели распознавания в этом списке — сторонние проекты, распространяемые под лицензиями их авторов.</string>
     <string name="ocr_models_third_party">Модели распознавания на устройстве — сторонние проекты (ML Kit, PaddleOCR, Tesseract и др.), распространяемые под собственными лицензиями.</string>

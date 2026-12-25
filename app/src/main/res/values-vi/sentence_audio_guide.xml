@@ -21,6 +21,6 @@
     <string name="sentence_guide_controls_title">Các điều khiển khác</string>
     <string name="sentence_guide_controls_body">Chụm để thu phóng, kéo dạng sóng để cuộn, chạm để tua hoặc dùng nút tập trung cạnh nút thu phóng để căn vừa đoạn hoặc đoạn cắt đang chọn. Chạm nút có hai tay nắm cắt dưới dạng sóng để tinh chỉnh ranh giới theo từng bước và bật tùy chọn Tự động phát sau khi dời biên. Mở rộng hoặc thu gọn trình chỉnh sửa để thao tác trình phát (thanh thu gọn có thể kéo di chuyển). Tốc độ áp dụng cho cả phần nghe thử Kết quả và đoạn đã lưu.</string>
     <string name="sentence_guide_recovery_title">Dừng ghi âm</string>
-    <string name="sentence_guide_recovery_body">Nhấn giữ bong bóng rồi chọn «%1$s». Bạn vẫn có thể dùng + để đính kèm âm thanh đã ghi cho bản quét đang mở.</string>
+    <string name="sentence_guide_recovery_body">Nhấn giữ bong bóng rồi chọn “%1$s”. Bạn vẫn có thể dùng + để đính kèm âm thanh đã ghi cho bản quét đang mở.</string>
     <string name="sentence_guide_page">%1$d / %2$d</string>
 </resources>

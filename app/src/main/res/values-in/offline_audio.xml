@@ -35,7 +35,7 @@
     <string name="audio_source_disable">Nonaktifkan sumber</string>
     <string name="audio_source_disabled">Nonaktif</string>
     <string name="audio_source_unavailable">Tidak tersedia</string>
-    <string name="audio_source_skipped_offline_only">Dilewati saat «Hanya koleksi luring» aktif</string>
+    <string name="audio_source_skipped_offline_only">Dilewati saat “Hanya koleksi luring” aktif</string>
     <string name="audio_pack_error_title">Kesalahan audio luring</string>
     <string name="audio_pack_third_party">Koleksi audio luring adalah rekaman pihak ketiga yang dibuat oleh penulis dan komunitas masing-masing dengan lisensi sendiri.</string>
 </resources>

@@ -1071,7 +1071,7 @@
     <string name="sentence_recording_toggle">প্লেব্যাক অডিও রেকর্ড করুন</string>
     <string name="sentence_recording_toggle_hint">কার্ডের সাথে বাক্যের অডিও সংরক্ষণ করতে পটভূমিতে মিডিয়া অডিও ধারণ করে।</string>
     <string name="sentence_audio_default_editor">ডিফল্টভাবে অডিও সম্পাদক</string>
-    <string name="sentence_audio_default_editor_hint">«যোগ করুন»-এ সাধারণ ট্যাপে খুলুন। বন্ধ থাকলে, চেপে ধরে রাখা মেনু থেকে অডিও বেছে নিন। অডিও রেকর্ডিং প্রয়োজন।</string>
+    <string name="sentence_audio_default_editor_hint">“যোগ করুন”-এ সাধারণ ট্যাপে খুলুন। বন্ধ থাকলে, চেপে ধরে রাখা মেনু থেকে অডিও বেছে নিন। অডিও রেকর্ডিং প্রয়োজন।</string>
     <string name="sentence_recording_limits_label">স্থায়িত্বের সীমা</string>
     <string name="sentence_recording_limits_hint">পরবর্তী স্ক্যান থেকে প্রযোজ্য হবে।</string>
     <string name="sentence_recording_limit_history">স্ক্যানের পূর্বের ইতিহাস</string>
@@ -1082,7 +1082,7 @@
     <string name="sentence_recording_min_pause">ন্যূনতম বিরতি, সেকেন্ড</string>
     <string name="sentence_recording_edge_margin">প্রতিটি প্রান্তের মার্জিন, মিলিসেকেন্ড</string>
     <string name="sentence_recording_info_title">বাক্য রেকর্ডিং</string>
-    <string name="sentence_recording_info_body">স্ক্যান করার সময় অডিও ইতিহাস সুরক্ষিত থাকে। «রিফ্রেশ» পূর্ববর্তী সম্পাদনা পরিবর্তন না করেই সংরক্ষিত অংশ যুক্ত করে। রেকর্ডিংয়ের ফাঁক কখনই জোড়া লাগানো হয় না।</string>
+    <string name="sentence_recording_info_body">স্ক্যান করার সময় অডিও ইতিহাস সুরক্ষিত থাকে। “রিফ্রেশ” পূর্ববর্তী সম্পাদনা পরিবর্তন না করেই সংরক্ষিত অংশ যুক্ত করে। রেকর্ডিংয়ের ফাঁক কখনই জোড়া লাগানো হয় না।</string>
     <string name="sentence_recording_missing_marker_hint">আপনার কোনো Anki নোটের প্রকারে {sentence-audio} নেই। রেকর্ডিং সংযুক্ত করতে Anki সেটিংসে এটি যোগ করুন।</string>
     <string name="anki_marker_sentence_audio">প্লেব্যাক রেকর্ডিং থেকে বাক্যের অডিও</string>
     <string name="sentence_recording_duration_seconds">%1$d সেকেন্ড</string>
@@ -1278,9 +1278,9 @@
     <string name="language_setup_no_network">ইন্টারনেট সংযোগ নেই। চালিয়ে যেতে নেটওয়ার্কে যুক্ত হন বা ডাউনলোডগুলো আনচেক করুন।</string>
     <string name="sentence_recording_audio_permission_blocked">অডিও রেকর্ডিং অনুমতি ব্লক করা হয়েছে। অ্যাপ সেটিংস থেকে এটি চালু করুন।</string>
     <string name="audio_pack_help_title">অডিও আমদানি করার নিয়ম</string>
-    <string name="audio_pack_help_ja">জাপানি (.tar.xz): আনপ্যাক না করে পুরো local-yomichan-audio-collection আর্কাইভ ফাইলটি নির্বাচন করুন। এতে Forvo, JapanesePod101, NHK 2016 ও Shinmeikai 8 রয়েছে। আর্কাইভের আকারের প্রায় ১/৩ অংশ অতিরিক্ত ফাঁকা জায়গা রাখুন; রূপান্তর ব্যাকগ্রাউন্ডে চলে এবং কয়েক মিনিট সময় নেয়।</string>
+    <string name="audio_pack_help_ja">জাপানি (Local Audio): আনপ্যাক না করে পুরো local-yomichan-audio-collection আর্কাইভ (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip) নির্বাচন করুন। এতে Forvo, JapanesePod101, NHK 2016 ও Shinmeikai 8 রয়েছে। আর্কাইভের আকারের প্রায় ১/৩ অংশ অতিরিক্ত ফাঁকা জায়গা রাখুন; রূপান্তর ব্যাকগ্রাউন্ডে চলে।</string>
     <string name="audio_pack_help_ja_note">দ্রষ্টব্য: জাপানি Local Audio সংগ্রহ কেবল জাপানি ট্যাবে আমদানি করা যাবে। Forvo আর্কাইভ (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) এবং তৈরি SQLite ডাটাবেস যেকোনো ভাষায় কাজ করে।</string>
-    <string name="audio_pack_help_general">অন্যান্য ফরম্যাট: সংশ্লিষ্ট ভাষার ট্যাবে আনপ্যাক না করে একটি .zip আর্কাইভ (যেমন নির্দেশনায় থাকা বহুভাষিক টরেন্টের Forvo ZIP) বা তৈরি SQLite ডাটাবেস (android.db) নির্বাচন করুন। বর্তমানে অ্যাপের ভেতর রুশ ও ফরাসির জন্য ডাউনলোডযোগ্য প্যাক রয়েছে; অন্য ভাষা ম্যানুয়ালি আমদানি করতে হবে।</string>
+    <string name="audio_pack_help_general">অন্যান্য ফরম্যাট: সংশ্লিষ্ট ভাষার ট্যাবে আনপ্যাক না করে পুরো Forvo আর্কাইভ (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar — যেমন নির্দেশনায় থাকা বহুভাষিক টরেন্ট) বা তৈরি SQLite ডাটাবেস (android.db) নির্বাচন করুন। অ্যাপের ভেতরে বর্তমানে রুশ ও ফরাসির জন্য ডাউনলোডযোগ্য প্যাক রয়েছে; অন্যান্য ভাষার জন্য ম্যানুয়াল আমদানি প্রয়োজন।</string>
     <string name="dictionaries_catalog_third_party">ক্যাটালগের অভিধানগুলো তৃতীয় পক্ষের কাজ, যেগুলো সংশ্লিষ্ট লেখকদের নিজস্ব লাইসেন্সে প্রকাশিত; এগুলো Screenlate-এর তৈরি নয়।</string>
     <string name="language_setup_third_party">এখানে দেখানো সব অভিধান ও শনাক্তকরণ মডেল তৃতীয় পক্ষের কাজ এবং নিজ নিজ লেখকের লাইসেন্সে বিতরণ করা হয়।</string>
     <string name="ocr_models_third_party">ডিভাইস-ভিত্তিক শনাক্তকরণ মডেলগুলো তৃতীয় পক্ষের কাজ (যেমন ML Kit, PaddleOCR ও Tesseract), যা নিজ নিজ লাইসেন্সে বিতরণ করা হয়।</string>

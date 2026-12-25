@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">Jeda video otomatis</string>
     <string name="tips_more_video_auto_pause_body">Nonaktif secara default. Menjeda pemutaran video latar depan saat gelembung ditarik dari tepi dan melanjutkannya saat dikembalikan ke tepi.</string>
     <string name="tips_more_background_title">Jika gelembung hilang sendiri</string>
-    <string name="tips_more_background_body">Jika gelembung mengambang menutup sendiri dan aksesibilitas harus diaktifkan ulang, periksa «Kerja latar belakang»: optimasi baterai, mulai otomatis, dan notifikasi persisten.</string>
+    <string name="tips_more_background_body">Jika gelembung mengambang menutup sendiri dan aksesibilitas harus diaktifkan ulang, periksa “Kerja latar belakang”: optimasi baterai, mulai otomatis, dan notifikasi persisten.</string>
     <string name="first_run_intro_title">Cara kerja Screenlate</string>
     <string name="first_run_intro_popup_title">Kamus sembul, bukan penerjemah layar</string>
     <string name="first_run_intro_popup_body">Menampilkan entri kamus untuk kata tertentu di atas aplikasi apa pun, bukan menerjemahkan seluruh layar.</string>

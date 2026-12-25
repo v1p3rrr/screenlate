@@ -47,7 +47,7 @@
     <string name="tips_more_video_auto_pause_title">वीडियो ऑटो-पॉज़</string>
     <string name="tips_more_video_auto_pause_body">डिफ़ॉल्ट रूप से बंद। किनारे से बबल खींचने पर अग्रभूमि वीडियो रोकता है और किनारे लौटाने पर फिर से चलाता है।</string>
     <string name="tips_more_background_title">यदि बबल अपने आप गायब हो जाए</string>
-    <string name="tips_more_background_body">यदि फ्लोटिंग बबल अपने आप बंद हो जाता है और एक्सेसिबिलिटी फिर से चालू करनी पड़ती है, तो «पृष्ठभूमि कार्य» जांचें: बैटरी अनुकूलन, ऑटोस्टार्ट और स्थायी सूचना।</string>
+    <string name="tips_more_background_body">यदि फ्लोटिंग बबल अपने आप बंद हो जाता है और एक्सेसिबिलिटी फिर से चालू करनी पड़ती है, तो “पृष्ठभूमि कार्य” जांचें: बैटरी अनुकूलन, ऑटोस्टार्ट और स्थायी सूचना।</string>
     <string name="first_run_intro_title">Screenlate कैसे काम करता है</string>
     <string name="first_run_intro_popup_title">पॉप-अप शब्दकोश, स्क्रीन अनुवादक नहीं</string>
     <string name="first_run_intro_popup_body">पूरी स्क्रीन का अनुवाद करने के बजाय किसी भी ऐप के ऊपर अलग-अलग शब्दों की शब्दकोश प्रविष्टियाँ दिखाता है।</string>

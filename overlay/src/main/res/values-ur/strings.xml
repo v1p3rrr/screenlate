@@ -173,10 +173,10 @@
     <string name="audio_editor_edge_margin">ہر کنارے پر مارجن، ملی سیکنڈ</string>
     <string name="audio_editor_save">محفوظ کریں</string>
     <string name="audio_editor_info_title">جملے کی ریکارڈنگ</string>
-    <string name="audio_editor_info_body">اسکین کے دوران آڈیو ہسٹری محفوظ رہتی ہے۔ «ریفریش» ترامیم کو تبدیل کیے بغیر باقی ماندہ آڈیو شامل کرتا ہے۔ ریکارڈنگ کے وقفے کبھی نہیں جوڑے جاتے۔</string>
+    <string name="audio_editor_info_body">اسکین کے دوران آڈیو ہسٹری محفوظ رہتی ہے۔ “ریفریش” ترامیم کو تبدیل کیے بغیر باقی ماندہ آڈیو شامل کرتا ہے۔ ریکارڈنگ کے وقفے کبھی نہیں جوڑے جاتے۔</string>
     <string name="audio_editor_understood">سمجھ گیا</string>
     <string name="audio_editor_no_silence">منتخب حصے میں کوئی یقینی وقفہ نہیں ملا۔</string>
-    <string name="audio_editor_found_pauses">%1$d وقفے ملے</string>
+    <string name="audio_editor_found_pauses">ملے وقفے: %1$d</string>
     <string name="audio_editor_apply">لاگو کریں</string>
     <string name="audio_editor_dismiss">بند کریں</string>
     <string name="audio_editor_collapse">ایڈیٹر سمیٹیں</string>
@@ -214,7 +214,7 @@
     <string name="audio_scan_finish">کارڈ محفوظ کر کے اسکین کریں</string>
     <string name="audio_scan_discard">کارڈ منسوخ کر کے اسکین کریں</string>
     <string name="audio_scan_write_in_progress">کارڈ محفوظ کرنا شروع ہو چکا ہے۔</string>
-    <string name="audio_editor_transfer_failed">آڈیو Anki میں منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں یا «آڈیو کے بغیر» منتخب کریں۔</string>
+    <string name="audio_editor_transfer_failed">آڈیو Anki میں منتقل نہیں ہو سکا۔ دوبارہ کوشش کریں یا “آڈیو کے بغیر” منتخب کریں۔</string>
     <string name="audio_editor_retry">دوبارہ کوشش کریں</string>
     <string name="anki_sentence_fields_preserved">جملے کی آڈیو والے خانے، ان کے متن سمیت، بغیر تبدیلی کے رکھے گئے ہیں۔</string>
     <string name="overlay_recording_start_failed">جملے کی آڈیو ریکارڈنگ شروع نہیں ہو سکی۔ دوبارہ کوشش کریں۔</string>

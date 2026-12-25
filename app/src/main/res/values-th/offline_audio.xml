@@ -35,7 +35,7 @@
     <string name="audio_source_disable">ปิดใช้แหล่งเสียง</string>
     <string name="audio_source_disabled">ปิดอยู่</string>
     <string name="audio_source_unavailable">ไม่พร้อมใช้งาน</string>
-    <string name="audio_source_skipped_offline_only">ข้ามเมื่อเปิด «ใช้เฉพาะชุดเสียงออฟไลน์»</string>
+    <string name="audio_source_skipped_offline_only">ข้ามเมื่อเปิด “ใช้เฉพาะชุดเสียงออฟไลน์”</string>
     <string name="audio_pack_error_title">ข้อผิดพลาดเสียงออฟไลน์</string>
     <string name="audio_pack_third_party">ชุดเสียงออฟไลน์เป็นไฟล์เสียงของบุคคลที่สามที่ผู้เขียนและชุมชนแต่ละแห่งสร้างขึ้นภายใต้สัญญาอนุญาตของตนเอง</string>
 </resources>

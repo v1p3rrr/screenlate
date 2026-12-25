@@ -3,9 +3,9 @@
     <string name="overlay_tile_label">فقاعة Screenlate</string>
     <string name="overlay_engine_lens">تم التعرف عبر Lens</string>
     <string name="overlay_engine_draft">مسودة داخل الجهاز</string>
-    <string name="overlay_engine_device">تم التعرف على الجهاز (Lens غير متاح)</string>
-    <string name="overlay_engine_device_only">تم التعرف على الجهاز</string>
-    <string name="overlay_engine_offline">تم التعرف على الجهاز (دون اتصال)</string>
+    <string name="overlay_engine_device">تم التعرف داخل الجهاز (Lens غير متاح)</string>
+    <string name="overlay_engine_device_only">تم التعرف داخل الجهاز</string>
+    <string name="overlay_engine_offline">تم التعرف داخل الجهاز (دون اتصال)</string>
 
     <string name="overlay_no_text">لم يُعثر على نص على الشاشة.</string>
     <string name="overlay_no_text_photo">لم يُعثر على نص في الصورة.</string>
@@ -176,7 +176,7 @@
     <string name="audio_editor_info_body">سجل الصوت محمي أثناء الفحص. يؤدي «تحديث» إلى إلحاق المتابعة المحفوظة دون تغيير التعديلات. لا تُدمج انقطاعات التسجيل مطلقًا.</string>
     <string name="audio_editor_understood">فهمت</string>
     <string name="audio_editor_no_silence">لم يُعثر على توقفات مؤكدة في التحديد.</string>
-    <string name="audio_editor_found_pauses">تم العثور على %1$d توقفات</string>
+    <string name="audio_editor_found_pauses">التوقفات التي تم العثور عليها: %1$d</string>
     <string name="audio_editor_apply">تطبيق</string>
     <string name="audio_editor_dismiss">تجاهل</string>
     <string name="audio_editor_collapse">طي المحرر</string>
