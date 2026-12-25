@@ -399,6 +399,51 @@ class OfflineAudioSortingDeviceTest {
         }
     }
 
+    @Test
+    fun nativeLiblzmaMultiBlockConcatenatedAndErrorCasesWorkOnDevice() {
+        assertThat(NativeXzInputStream.isAvailable).isTrue()
+
+        // 1. Multi-block XZ stream + concatenated second XZ stream (tests lzma_stream_decoder_mt + LZMA_CONCATENATED).
+        val part1 = ByteArray(1_024 * 1024) { ((it * 31) xor (it ushr 7)).toByte() }
+        val part2 = ByteArray(256 * 1024) { ((it * 17) + 5).toByte() }
+        val compressed = java.io.ByteArrayOutputStream().apply {
+            org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1)).use { xz ->
+                var off = 0
+                val chunk = 256 * 1024
+                while (off < part1.size) {
+                    xz.write(part1, off, minOf(chunk, part1.size - off))
+                    xz.endBlock()
+                    off += chunk
+                }
+            }
+            org.tukaani.xz.XZOutputStream(this, org.tukaani.xz.LZMA2Options(1)).use { xz ->
+                xz.write(part2)
+            }
+        }.toByteArray()
+
+        val expected = part1 + part2
+        val decoded = NativeXzInputStream.openOrNull(compressed.inputStream())!!.use { xz ->
+            val out = xz.readBytes()
+            xz.close() // Verify double close is idempotent and safe.
+            out
+        }
+        assertThat(decoded).isEqualTo(expected)
+
+        // 2. Truncated XZ stream must fail with IOException.
+        val truncated = compressed.copyOf(compressed.size - 16)
+        val truncErr = runCatching {
+            NativeXzInputStream.openOrNull(truncated.inputStream())!!.use { it.readBytes() }
+        }.exceptionOrNull()
+        assertThat(truncErr).isInstanceOf(java.io.IOException::class.java)
+
+        // 3. Trailing non-zero garbage after valid XZ stream must fail with IOException.
+        val withGarbage = compressed + byteArrayOf(0x12, 0x34, 0x56, 0x78)
+        val garbageErr = runCatching {
+            NativeXzInputStream.openOrNull(withGarbage.inputStream())!!.use { it.readBytes() }
+        }.exceptionOrNull()
+        assertThat(garbageErr).isInstanceOf(java.io.IOException::class.java)
+    }
+
     private class InMemoryPrefsStore : DataStore<Preferences> {
         private val state = MutableStateFlow(emptyPreferences())
         override val data: Flow<Preferences> = state

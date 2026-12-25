@@ -1,3 +1,4 @@
+import com.vpr.screenlate.buildlogic.ScreenlateSdk
 import com.vpr.screenlate.buildlogic.enableNioDesugaring
 import com.vpr.screenlate.buildlogic.disableAnkiDroidLintChecks
 plugins {
@@ -8,6 +9,20 @@ plugins {
 
 android {
     namespace = "com.vpr.screenlate.core.anki"
+
+    defaultConfig {
+        ndk {
+            abiFilters += ScreenlateSdk.ABIS
+        }
+        consumerProguardFiles("consumer-rules.pro")
+    }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.31.6"
+        }
+    }
 }
 
 dependencies {

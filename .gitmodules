@@ -8,3 +8,7 @@
 	path = core/ocr-mnn/src/main/cpp/MNN
 	url = https://github.com/alibaba/MNN.git
 	shallow = true
+[submodule "core/anki/src/main/cpp/xz"]
+	shallow = true
+	path = core/anki/src/main/cpp/xz
+	url = https://github.com/tukaani-project/xz.git

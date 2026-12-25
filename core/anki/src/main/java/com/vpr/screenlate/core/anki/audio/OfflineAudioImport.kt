@@ -110,7 +110,7 @@ object OfflineAudioImport {
         val builtLocally = try {
             when (container) {
                 Container.TAR_XZ -> {
-                    XZInputStream(stream, 96 * 1024).use { xz ->
+                    openXzInputStream(stream).use { xz ->
                         convertTar(xz, language, target, job::ensureActive)
                     }
                     true
@@ -271,6 +271,9 @@ object OfflineAudioImport {
 }
 
 private const val MAX_CLIP_BYTES = 1_048_576L
+
+private fun openXzInputStream(stream: InputStream): InputStream =
+    NativeXzInputStream.openOrNull(stream) ?: XZInputStream(stream, 96 * 1024)
 
 /** Reads exactly [size] bytes into a single pre-sized array, avoiding intermediate buffer copies. */
 private fun readExact(input: InputStream, size: Int, checkActive: () -> Unit): ByteArray {
