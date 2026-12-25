@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">يحتوي هذا الأرشيف على تسجيلات يابانية. اختَر اليابانية في إعدادات الصوت ثم أعِد الاستيراد.</string>
     <string name="audio_pack_storage_error">حرّر مساحة وحاوِل مجددًا. يتطلب الاستبدال مساحة للإصدارين معًا.</string>
     <string name="audio_pack_invalid">تعذّر استيراد المجموعة. تحقّق من صيغة الملف أو نزّله مجددًا.</string>
-    <string name="audio_pack_formats_ja">اختَر أرشيف TAR.XZ الياباني أو Forvo ZIP أو قاعدة بيانات Android ‏(android.db).</string>
-    <string name="audio_pack_formats">اختَر Forvo ZIP أو قاعدة بيانات صوت Android ‏(android.db) لهذه اللغة.</string>
+    <string name="audio_pack_formats_ja">اختر أرشيف Local Audio الياباني (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip) أو أرشيف Forvo أو قاعدة بيانات Android (android.db).</string>
+    <string name="audio_pack_formats">اختر أرشيف Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) أو قاعدة بيانات صوتية لنظام Android (android.db) لهذه اللغة.</string>
     <string name="audio_pack_instructions">طريقة تنزيل الأرشيفات</string>
     <string name="audio_pack_remove_title">إزالة مجموعة الصوت؟</string>
     <string name="audio_pack_downloading">جارٍ تنزيل الصوت بلا اتصال…</string>

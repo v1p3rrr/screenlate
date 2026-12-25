@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">ארכיון זה מכיל הקלטות ביפנית. יש לבחור ביפנית בהגדרות השמע ולייבא שוב.</string>
     <string name="audio_pack_storage_error">יש לפנות מקום ולנסות שוב. החלפה דורשת מקום לשתי הגרסאות.</string>
     <string name="audio_pack_invalid">לא ניתן לייבא את האוסף. יש לבדוק את פורמט הקובץ או להוריד אותו שוב.</string>
-    <string name="audio_pack_formats_ja">יש לבחור בארכיון TAR.XZ יפני, בקובץ ZIP של Forvo או במסד נתונים של Android ‏(android.db).</string>
-    <string name="audio_pack_formats">יש לבחור בקובץ ZIP של Forvo או במסד נתוני שמע של Android ‏(android.db) לשפה זו.</string>
+    <string name="audio_pack_formats_ja">בחר ארכיון Local Audio יפני (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), ארכיון Forvo או מסד נתונים ל-Android (android.db).</string>
+    <string name="audio_pack_formats">בחר ארכיון Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) או מסד נתוני שמע ל-Android (android.db) עבור שפה זו.</string>
     <string name="audio_pack_instructions">הוראות להורדת ארכיונים</string>
     <string name="audio_pack_remove_title">להסיר את אוסף השמע?</string>
     <string name="audio_pack_downloading">שמע לא מקוון יורד…</string>

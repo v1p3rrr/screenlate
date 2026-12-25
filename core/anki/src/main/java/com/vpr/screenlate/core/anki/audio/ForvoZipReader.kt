@@ -1,6 +1,9 @@
 package com.vpr.screenlate.core.anki.audio
 
+import com.vpr.screenlate.core.common.Language
+import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.InputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -8,58 +11,113 @@ import java.util.zip.CRC32
 import java.util.zip.DataFormatException
 import java.util.zip.Inflater
 
-/** Reads ZIP metadata and audio by offset, without loading a directory or extracting member files. */
-internal fun readForvoZip(
+/** Reads ZIP metadata and audio by offset with a single reused [Inflater], supporting both Forvo and Japanese Local Audio layouts. */
+internal fun readAudioZip(
     archive: File,
+    language: Language,
     checkActive: () -> Unit,
-    addClip: (String, ByteArray) -> Unit,
-): Unit = RandomAccessFile(archive, "r").use { file ->
+    onIndex: (String, InputStream) -> Unit,
+    onClip: (source: String, path: String, data: ByteArray) -> Unit,
+): Boolean = RandomAccessFile(archive, "r").use { file ->
     val directory = zipDirectory(file)
     val end = directory.offset + directory.size
-    var nextEntry = directory.offset
-    var expanded = 0L
+
+    // Pass 1: lightweight central-directory metadata scan (zero decompression) to classify layout & reject non-audio ZIPs.
+    var sawJapaneseLayout = false
+    var sawRootIndexJson = false
+    var sawYomitanBank = false
+    var scanEntry = directory.offset
     repeat(directory.count.toInt()) {
         checkActive()
-        if (nextEntry > end - 46) invalidArchive()
-        val entry = file.readLittleEndian(nextEntry, 46)
+        if (scanEntry > end - 46) invalidArchive()
+        val entry = file.readLittleEndian(scanEntry, 46)
         if (entry.getInt(0) != 0x02014b50 || entry.unsignedShort(34) != 0) invalidArchive()
         val nameLength = entry.unsignedShort(28)
         val extraLength = entry.unsignedShort(30)
         val commentLength = entry.unsignedShort(32)
-        nextEntry += 46L + nameLength + extraLength + commentLength
-        if (nextEntry > end) invalidArchive()
-        val name = ByteArray(nameLength).also(file::readFully)
-        val extra = ByteBuffer.allocate(extraLength).order(ByteOrder.LITTLE_ENDIAN).also { file.readFully(it.array()) }
-        val payload = entry.payload(extra)
-        if (payload.offset !in 0..directory.offset - 30) invalidArchive()
-        val path = forvoZipPath(name.decodeToString(throwOnInvalidSequence = true)) ?: return@repeat
-        if (payload.size !in 1..MAX_CLIP_BYTES || payload.compressed !in 1..MAX_CLIP_BYTES + 65_536) invalidArchive()
-        expanded += payload.size
-        if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
-        val local = file.readLittleEndian(payload.offset, 30)
-        val flags = entry.unsignedShort(8)
-        val method = entry.unsignedShort(10)
-        if (local.getInt(0) != 0x04034b50 || local.unsignedShort(6) != flags || flags and 1 != 0 ||
-            local.unsignedShort(8) != method || local.unsignedShort(26) != nameLength
-        ) invalidArchive()
-        val dataOffset = payload.offset + 30L + nameLength + local.unsignedShort(28)
-        if (dataOffset > directory.offset - payload.compressed) invalidArchive()
-        if (!ByteArray(nameLength).also(file::readFully).contentEquals(name)) invalidArchive()
-        file.seek(dataOffset)
-        val compressed = ByteArray(payload.compressed.toInt()).also(file::readFully)
-        val data = when (method) {
-            0 -> compressed
-            8 -> inflate(compressed, payload.size.toInt())
-            else -> invalidArchive()
+        scanEntry += 46L + nameLength + extraLength + commentLength
+        if (scanEntry > end) invalidArchive()
+        val nameBytes = ByteArray(nameLength).also(file::readFully)
+        val rawName = nameBytes.decodeToString(throwOnInvalidSequence = true)
+        val norm = rawName.replace('\\', '/').removePrefix("./")
+        if (isNonAudioMarker(norm)) invalidArchive()
+        if (norm == "index.json") sawRootIndexJson = true
+        if (isYomitanBankFile(norm)) sawYomitanBank = true
+        val jpPath = japaneseArchivePath(norm)
+        if (jpPath != null && (jpPath in LocalAudioArchive.indexPaths || LocalAudioArchive.media(jpPath) != null)) {
+            sawJapaneseLayout = true
         }
-        if (data.size.toLong() != payload.size || CRC32().apply { update(data) }.value != entry.unsignedInt(16)) invalidArchive()
-        addClip(path, data)
     }
-    if (nextEntry != end) {
-        if (nextEntry > end - 6) invalidArchive()
-        val signature = file.readLittleEndian(nextEntry, 6)
-        if (signature.getInt(0) != 0x05054b50 || nextEntry + 6 + signature.unsignedShort(4) != end) invalidArchive()
+    if (scanEntry != end) {
+        if (scanEntry > end - 6) invalidArchive()
+        val signature = file.readLittleEndian(scanEntry, 6)
+        if (signature.getInt(0) != 0x05054b50 || scanEntry + 6 + signature.unsignedShort(4) != end) invalidArchive()
     }
+    if (sawRootIndexJson && sawYomitanBank) invalidArchive()
+    if (sawJapaneseLayout && language != Language.JAPANESE) throw OfflineAudioLanguageException()
+
+    // Pass 2: decompress only matching entries, reusing a single Inflater instance.
+    val inflater = Inflater(true)
+    try {
+        val seenIndexes = mutableSetOf<String>()
+        var nextEntry = directory.offset
+        var expanded = 0L
+        repeat(directory.count.toInt()) {
+            checkActive()
+            val entry = file.readLittleEndian(nextEntry, 46)
+            val nameLength = entry.unsignedShort(28)
+            val extraLength = entry.unsignedShort(30)
+            val commentLength = entry.unsignedShort(32)
+            nextEntry += 46L + nameLength + extraLength + commentLength
+            val name = ByteArray(nameLength).also(file::readFully)
+            val extra = ByteBuffer.allocate(extraLength).order(ByteOrder.LITTLE_ENDIAN).also { file.readFully(it.array()) }
+            val payload = entry.payload(extra)
+            if (payload.offset !in 0..directory.offset - 30) invalidArchive()
+            val norm = name.decodeToString(throwOnInvalidSequence = true).replace('\\', '/').removePrefix("./")
+
+            val jpPath = if (sawJapaneseLayout) japaneseArchivePath(norm) else null
+            val isJpIndex = jpPath != null && jpPath in LocalAudioArchive.indexPaths
+            val jpMedia = if (jpPath != null && !isJpIndex) LocalAudioArchive.media(jpPath) else null
+            val forvoPath = if (!sawJapaneseLayout) forvoArchivePath(norm) else null
+            if (!isJpIndex && jpMedia == null && forvoPath == null) return@repeat
+
+            val maxSize = if (isJpIndex) MAX_INDEX_BYTES else MAX_CLIP_BYTES
+            if (payload.size !in 1..maxSize || payload.compressed !in 1..maxSize + 65_536) invalidArchive()
+            expanded += payload.size
+            if (expanded > MAX_EXPANDED_BYTES) invalidArchive()
+
+            val local = file.readLittleEndian(payload.offset, 30)
+            val flags = entry.unsignedShort(8)
+            val method = entry.unsignedShort(10)
+            if (local.getInt(0) != 0x04034b50 || local.unsignedShort(6) != flags || flags and 1 != 0 ||
+                local.unsignedShort(8) != method || local.unsignedShort(26) != nameLength
+            ) invalidArchive()
+            val dataOffset = payload.offset + 30L + nameLength + local.unsignedShort(28)
+            if (dataOffset > directory.offset - payload.compressed) invalidArchive()
+            if (!ByteArray(nameLength).also(file::readFully).contentEquals(name)) invalidArchive()
+            file.seek(dataOffset)
+            val compressed = ByteArray(payload.compressed.toInt()).also(file::readFully)
+            val data = when (method) {
+                0 -> compressed
+                8 -> inflate(inflater, compressed, payload.size.toInt())
+                else -> invalidArchive()
+            }
+            if (data.size.toLong() != payload.size || CRC32().apply { update(data) }.value != entry.unsignedInt(16)) invalidArchive()
+
+            when {
+                isJpIndex -> {
+                    val indexPath = requireNotNull(jpPath)
+                    if (!seenIndexes.add(indexPath)) invalidArchive()
+                    onIndex(indexPath, ByteArrayInputStream(data))
+                }
+                jpMedia != null -> onClip(jpMedia.first, jpMedia.second, data)
+                forvoPath != null -> onClip("forvo", forvoPath, data)
+            }
+        }
+    } finally {
+        inflater.end()
+    }
+    sawJapaneseLayout
 }
 
 private data class EntryPayload(val size: Long, val compressed: Long, val offset: Long)
@@ -89,8 +147,8 @@ private fun ByteBuffer.payload(extra: ByteBuffer): EntryPayload {
     invalidArchive()
 }
 
-private fun inflate(compressed: ByteArray, expected: Int): ByteArray {
-    val inflater = Inflater(true)
+private fun inflate(inflater: Inflater, compressed: ByteArray, expected: Int): ByteArray {
+    inflater.reset()
     try {
         inflater.setInput(compressed)
         val data = ByteArray(expected)
@@ -105,8 +163,6 @@ private fun inflate(compressed: ByteArray, expected: Int): ByteArray {
         return data
     } catch (e: DataFormatException) {
         throw InvalidOfflineAudioException(e)
-    } finally {
-        inflater.end()
     }
 }
 
@@ -166,7 +222,36 @@ private data class ZipDirectory(
     val boundary: Long,
 )
 
-private fun forvoZipPath(name: String): String? {
+internal fun isNonAudioMarker(normalizedPath: String): Boolean =
+    normalizedPath == "AndroidManifest.xml" || normalizedPath == "manifest.json"
+
+internal fun isYomitanBankFile(normalizedPath: String): Boolean {
+    if ('/' in normalizedPath) return false
+    return normalizedPath.endsWith(".json") && (
+        normalizedPath.startsWith("term_bank_") ||
+            normalizedPath.startsWith("kanji_bank_") ||
+            normalizedPath.startsWith("tag_bank_") ||
+            normalizedPath.startsWith("term_meta_bank_") ||
+            normalizedPath.startsWith("kanji_meta_bank_")
+        )
+}
+
+/** Extracts the Japanese Local Audio relative path (allowing optional `./`, `user_files/`, or one wrapper folder). */
+internal fun japaneseArchivePath(normalizedPath: String): String? {
+    if (normalizedPath.length > 512) return null
+    val parts = normalizedPath.split('/')
+    if (parts.any { it == ".." || it.isEmpty() }) return null
+    val stripped = when {
+        parts.first() == "user_files" && parts.size > 1 -> parts.drop(1)
+        parts.size > 2 && parts[1] == "user_files" -> parts.drop(2)
+        parts.first() in JAPANESE_ROOTS -> parts
+        parts.size > 1 && parts[1] in JAPANESE_ROOTS -> parts.drop(1)
+        else -> return null
+    }
+    return stripped.joinToString("/")
+}
+
+internal fun forvoArchivePath(name: String): String? {
     val path = name.replace('\\', '/').removePrefix("./")
     if (path.length > 512) return null
     val parts = path.split('/')
@@ -176,12 +261,13 @@ private fun forvoZipPath(name: String): String? {
     return parts.joinToString("/")
 }
 
-
 private fun ByteBuffer.unsignedInt(offset: Int): Long = getInt(offset).toLong() and 0xffffffffL
 
 private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
 
+private val JAPANESE_ROOTS = setOf("forvo_files", "jpod_files", "shinmeikai8_files", "nhk16_files", "jmdict_forms.json")
 private val FORVO_EXTENSIONS = setOf("opus", "ogg", "oga", "mp3", "wav", "flac", "m4a")
 private const val MAX_CLIP_BYTES = 1_048_576L
+private const val MAX_INDEX_BYTES = 128L * 1024 * 1024
 private const val MAX_EXPANDED_BYTES = 20L * 1024 * 1024 * 1024
 private const val MAX_ENTRIES = 2_000_000L

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Arsip ini berisi rekaman bahasa Jepang. Pilih bahasa Jepang di pengaturan audio, lalu impor ulang.</string>
     <string name="audio_pack_storage_error">Kosongkan ruang penyimpanan dan coba lagi. Penggantian memerlukan ruang untuk kedua versi.</string>
     <string name="audio_pack_invalid">Koleksi tidak dapat diimpor. Periksa format berkas atau unduh ulang.</string>
-    <string name="audio_pack_formats_ja">Pilih TAR.XZ bahasa Jepang, ZIP Forvo, atau basis data Android (android.db).</string>
-    <string name="audio_pack_formats">Pilih ZIP Forvo atau basis data audio Android (android.db) untuk bahasa ini.</string>
+    <string name="audio_pack_formats_ja">Pilih arsip Local Audio Jepang (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), arsip Forvo, atau basis data Android (android.db).</string>
+    <string name="audio_pack_formats">Pilih arsip Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) atau basis data audio Android (android.db) untuk bahasa ini.</string>
     <string name="audio_pack_instructions">Petunjuk mengunduh arsip</string>
     <string name="audio_pack_remove_title">Hapus koleksi audio?</string>
     <string name="audio_pack_downloading">Mengunduh audio luring…</string>

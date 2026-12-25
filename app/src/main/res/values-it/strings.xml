@@ -1300,6 +1300,6 @@
     <string name="sentence_recording_audio_permission_blocked">L’autorizzazione per registrare l’audio è bloccata. Attivala nelle impostazioni dell’app.</string>
     <string name="audio_pack_help_title">Come importare l’audio</string>
     <string name="audio_pack_help_ja">Giapponese (.tar.xz): seleziona l’intero archivio local-yomichan-audio-collection come file unico senza estrarlo. Include Forvo, JapanesePod101, NHK 2016 e Shinmeikai 8. Lascia circa 1/3 di spazio libero in più rispetto alla dimensione dell’archivio; la conversione avviene in background e richiede alcuni minuti.</string>
-    <string name="audio_pack_help_ja_note">Nota: gli archivi .tar.xz sono supportati solo per il giapponese. Per le altre lingue importa un archivio .zip o un database SQLite pronto.</string>
+    <string name="audio_pack_help_ja_note">Nota: le raccolte giapponesi Local Audio possono essere importate solo nella scheda giapponese. Gli archivi Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) e i database SQLite pronti funzionano per qualsiasi lingua.</string>
     <string name="audio_pack_help_general">Altri formati: nella scheda della lingua corrispondente seleziona senza estrarre un archivio .zip della lingua (ad esempio uno ZIP Forvo dal torrent multilingue indicato nelle istruzioni) o un database SQLite pronto (android.db). I pacchetti scaricabili direttamente nell’app sono attualmente disponibili per russo e francese; le altre lingue richiedono l’importazione manuale.</string>
 </resources>

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">اس آرکائیو میں جاپانی ریکارڈنگ ہیں۔ آڈیو ترتیبات میں جاپانی منتخب کر کے دوبارہ درآمد کریں۔</string>
     <string name="audio_pack_storage_error">جگہ خالی کر کے دوبارہ کوشش کریں۔ متبادل کے لیے دونوں نسخوں کی جگہ چاہیے۔</string>
     <string name="audio_pack_invalid">مجموعہ درآمد نہیں ہو سکا۔ فائل کی ساخت دیکھیں یا اسے دوبارہ ڈاؤن لوڈ کریں۔</string>
-    <string name="audio_pack_formats_ja">جاپانی TAR.XZ، Forvo ZIP یا Android ڈیٹابیس (android.db) منتخب کریں۔</string>
-    <string name="audio_pack_formats">اس زبان کے لیے Forvo ZIP یا Android آڈیو ڈیٹابیس (android.db) منتخب کریں۔</string>
+    <string name="audio_pack_formats_ja">جاپانی Local Audio آرکائیو (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip)، Forvo آرکائیو، یا Android ڈیٹابیس (android.db) منتخب کریں۔</string>
+    <string name="audio_pack_formats">اس زبان کے لیے Forvo آرکائیو (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) یا Android آڈیو ڈیٹابیس (android.db) منتخب کریں۔</string>
     <string name="audio_pack_instructions">آرکائیو ڈاؤن لوڈ کرنے کی ہدایات</string>
     <string name="audio_pack_remove_title">آڈیو مجموعہ ہٹا دیں؟</string>
     <string name="audio_pack_downloading">آف لائن آڈیو ڈاؤن لوڈ ہو رہا ہے…</string>

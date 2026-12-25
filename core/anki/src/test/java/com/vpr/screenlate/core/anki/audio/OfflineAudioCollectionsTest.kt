@@ -34,11 +34,22 @@ class OfflineAudioCollectionsTest {
             stage.writeBytes(byteArrayOf(1, 2, 3, 4))
         }
 
+        // Simulate materialized clip & SQLite sidecars for the installed generation.
+        val cachedClip = File(cache, "$opId-1.opus").apply { writeBytes(byteArrayOf(9, 9)) }
+        val otherClip = File(cache, "other-gen-1.opus").apply { writeBytes(byteArrayOf(8, 8)) }
+        val walFile = File(root, "$opId.db-wal").apply { writeBytes(byteArrayOf(7)) }
+        val shmFile = File(root, "$opId.db-shm").apply { writeBytes(byteArrayOf(6)) }
+
         assertThat(collections.installed.value).hasSize(1)
         assertThat(collections.installed.value.single().collection.id).isEqualTo(opId.toString())
 
         collections.remove(opId.toString())
         assertThat(collections.installed.value).isEmpty()
+        assertThat(File(root, "$opId.db").exists()).isFalse()
+        assertThat(walFile.exists()).isFalse()
+        assertThat(shmFile.exists()).isFalse()
+        assertThat(cachedClip.exists()).isFalse()
+        assertThat(otherClip.exists()).isTrue()
     }
 
     @Test
@@ -173,7 +184,7 @@ class OfflineAudioCollectionsTest {
         moveFile = { src, dst ->
             Files.move(src.toPath(), dst.toPath(), StandardCopyOption.REPLACE_EXISTING)
         },
-        validateDatabase = { _, _, _, _ -> },
+        validateDatabase = { _, _, _, _, _ -> },
         readSources = readSources,
     )
 }

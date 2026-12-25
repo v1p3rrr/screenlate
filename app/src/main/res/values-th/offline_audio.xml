@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">ไฟล์บีบอัดนี้มีเสียงภาษาญี่ปุ่น เลือกภาษาญี่ปุ่นในการตั้งค่าเสียงแล้วนำเข้าใหม่</string>
     <string name="audio_pack_storage_error">เพิ่มพื้นที่ว่างแล้วลองอีกครั้ง การเปลี่ยนชุดเสียงต้องมีพื้นที่สำหรับทั้งสองเวอร์ชัน</string>
     <string name="audio_pack_invalid">นำเข้าชุดเสียงไม่ได้ ตรวจสอบรูปแบบไฟล์หรือดาวน์โหลดไฟล์ใหม่</string>
-    <string name="audio_pack_formats_ja">เลือก TAR.XZ ภาษาญี่ปุ่น, ZIP ของ Forvo หรือฐานข้อมูล Android (android.db)</string>
-    <string name="audio_pack_formats">เลือก ZIP ของ Forvo หรือฐานข้อมูลเสียง Android (android.db) สำหรับภาษานี้</string>
+    <string name="audio_pack_formats_ja">เลือกไฟล์บีบอัด Local Audio ภาษาญี่ปุ่น (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), ไฟล์ Forvo หรือฐานข้อมูล Android (android.db)</string>
+    <string name="audio_pack_formats">เลือกไฟล์บีบอัด Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) หรือฐานข้อมูลเสียง Android (android.db) สำหรับภาษานี้</string>
     <string name="audio_pack_instructions">วิธีดาวน์โหลดไฟล์บีบอัด</string>
     <string name="audio_pack_remove_title">นำชุดเสียงออกไหม</string>
     <string name="audio_pack_downloading">กำลังดาวน์โหลดเสียงออฟไลน์…</string>

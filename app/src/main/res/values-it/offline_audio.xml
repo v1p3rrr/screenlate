@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Questo archivio contiene audio giapponese. Seleziona il giapponese nelle impostazioni audio e riprova.</string>
     <string name="audio_pack_storage_error">Libera spazio e riprova. Per una sostituzione serve spazio per entrambe le versioni.</string>
     <string name="audio_pack_invalid">Impossibile importare la raccolta. Verifica il formato o scarica nuovamente il file.</string>
-    <string name="audio_pack_formats_ja">Scegli un TAR.XZ giapponese, uno ZIP Forvo o una banca dati Android (android.db).</string>
-    <string name="audio_pack_formats">Scegli uno ZIP Forvo o una banca dati audio Android (android.db) per questa lingua.</string>
+    <string name="audio_pack_formats_ja">Scegli un archivio giapponese Local Audio (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), un archivio Forvo o un database Android (android.db).</string>
+    <string name="audio_pack_formats">Scegli un archivio Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) o un database audio Android (android.db) per questa lingua.</string>
     <string name="audio_pack_instructions">Dove scaricare gli archivi</string>
     <string name="audio_pack_remove_title">Rimuovere la raccolta audio?</string>
     <string name="audio_pack_downloading">Download dell’audio offline…</string>

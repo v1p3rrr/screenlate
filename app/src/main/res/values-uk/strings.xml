@@ -1305,6 +1305,6 @@
     <string name="sentence_recording_audio_permission_blocked">Дозвіл на запис звуку заблоковано. Увімкніть його в налаштуваннях застосунку.</string>
     <string name="audio_pack_help_title">Як імпортувати аудіо</string>
     <string name="audio_pack_help_ja">Японська (.tar.xz): виберіть архів local-yomichan-audio-collection цілком без розпакування. У ньому є Forvo, JapanesePod101, NHK 2016 і Shinmeikai 8. Залиште приблизно на 1/3 більше вільного місця, ніж розмір архіву; конвертація триває у фоні кілька хвилин.</string>
-    <string name="audio_pack_help_ja_note">Примітка: архіви .tar.xz підтримуються лише для японської мови. Для інших мов імпортуйте .zip-архів або готову базу SQLite.</string>
+    <string name="audio_pack_help_ja_note">Примітка: японські колекції Local Audio можна імпортувати лише на вкладці японської мови. Архіви Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) і готові бази SQLite працюють для будь-якої мови.</string>
     <string name="audio_pack_help_general">Інші формати: на вкладці потрібної мови виберіть цілком без розпакування мовний .zip-архів (наприклад, Forvo ZIP із багатомовного торента за посиланням в інструкції) або готову базу SQLite (android.db). Готові паки для завантаження прямо в застосунку зараз доступні для російської та французької мов; для інших потрібен ручний імпорт.</string>
 </resources>

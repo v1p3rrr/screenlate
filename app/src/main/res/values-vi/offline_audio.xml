@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Tệp nén này chứa bản thu tiếng Nhật. Hãy chọn tiếng Nhật trong cài đặt âm thanh rồi nhập lại.</string>
     <string name="audio_pack_storage_error">Hãy giải phóng dung lượng rồi thử lại. Cần đủ chỗ cho cả hai phiên bản khi thay thế.</string>
     <string name="audio_pack_invalid">Không nhập được bộ âm thanh. Hãy kiểm tra định dạng hoặc tải lại tệp.</string>
-    <string name="audio_pack_formats_ja">Chọn TAR.XZ tiếng Nhật, ZIP Forvo hoặc cơ sở dữ liệu Android (android.db).</string>
-    <string name="audio_pack_formats">Chọn ZIP Forvo hoặc cơ sở dữ liệu âm thanh Android (android.db) cho ngôn ngữ này.</string>
+    <string name="audio_pack_formats_ja">Chọn tệp nén Local Audio tiếng Nhật (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), tệp nén Forvo hoặc cơ sở dữ liệu Android (android.db).</string>
+    <string name="audio_pack_formats">Chọn tệp nén Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) hoặc cơ sở dữ liệu âm thanh Android (android.db) cho ngôn ngữ này.</string>
     <string name="audio_pack_instructions">Hướng dẫn tải tệp nén</string>
     <string name="audio_pack_remove_title">Xóa bộ âm thanh?</string>
     <string name="audio_pack_downloading">Đang tải âm thanh ngoại tuyến…</string>

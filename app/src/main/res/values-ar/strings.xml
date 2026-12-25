@@ -1339,6 +1339,6 @@
     <string name="sentence_recording_audio_permission_blocked">إذن تسجيل الصوت محظور. فعّله من إعدادات التطبيق.</string>
     <string name="audio_pack_help_title">كيفية استيراد الصوت</string>
     <string name="audio_pack_help_ja">اليابانية (.tar.xz): اختر أرشيف local-yomichan-audio-collection كملف واحد دون فك الضغط. يشمل Forvo وJapanesePod101 وNHK 2016 وShinmeikai 8. وفّر مساحة حرة إضافية بنحو ثلث حجم الأرشيف؛ يعمل التحويل في الخلفية ويستغرق عدة دقائق.</string>
-    <string name="audio_pack_help_ja_note">ملاحظة: أرشيفات .tar.xz مدعومة للغة اليابانية فقط. للغات الأخرى استورد أرشيف .zip أو قاعدة بيانات SQLite جاهزة.</string>
+    <string name="audio_pack_help_ja_note">ملاحظة: يمكن استيراد مجموعات Local Audio اليابانية في تبويب اليابانية فقط. تعمل أرشيفات Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) وقواعد SQLite الجاهزة لأي لغة.</string>
     <string name="audio_pack_help_general">صيغ أخرى: اختر أرشيف .zip للغة (مثل ملف Forvo ZIP من التورنت متعدد اللغات المذكور في التعليمات) أو قاعدة بيانات SQLite جاهزة (android.db) كملف واحد دون فك الضغط من تبويب اللغة المناسبة. تتوفر حزم قابلة للتنزيل داخل التطبيق حالياً للروسية والفرنسية؛ وتحتاج اللغات الأخرى إلى استيراد يدوي.</string>
 </resources>

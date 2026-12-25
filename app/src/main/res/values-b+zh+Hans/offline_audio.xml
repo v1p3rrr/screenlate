@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">此压缩包包含日语录音。请在音频设置中选择日语，然后重新导入。</string>
     <string name="audio_pack_storage_error">请释放存储空间后重试。替换时需要同时存放两个版本。</string>
     <string name="audio_pack_invalid">无法导入录音库。请检查文件格式，或重新下载文件。</string>
-    <string name="audio_pack_formats_ja">请选择日语 TAR.XZ、Forvo ZIP 或 Android 数据库（android.db）。</string>
-    <string name="audio_pack_formats">请选择此语言的 Forvo ZIP 或 Android 音频数据库（android.db）。</string>
+    <string name="audio_pack_formats_ja">选择日语 Local Audio 压缩包（.tar.xz、.tar.gz、.tar.bz2、.tar、.zip）、Forvo 压缩包或 Android 数据库（android.db）。</string>
+    <string name="audio_pack_formats">选择此语言的 Forvo 压缩包（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）或 Android 音频数据库（android.db）。</string>
     <string name="audio_pack_instructions">压缩包下载说明</string>
     <string name="audio_pack_remove_title">移除录音库？</string>
     <string name="audio_pack_downloading">正在下载离线音频…</string>

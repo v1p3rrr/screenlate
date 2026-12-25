@@ -1288,6 +1288,6 @@
     <string name="sentence_recording_audio_permission_blocked">مجوز ضبط صدا مسدود شده است. آن را در تنظیمات برنامه فعال کنید.</string>
     <string name="audio_pack_help_title">نحوه درون‌ریزی صدا</string>
     <string name="audio_pack_help_ja">ژاپنی (.tar.xz): فایل فشرده local-yomichan-audio-collection را به‌صورت یک فایل کامل و بدون استخراج انتخاب کنید. شامل Forvo، JapanesePod101، NHK 2016 و Shinmeikai 8 است. حدود ۱/۳ فضای خالی بیشتر از حجم فایل در نظر بگیرید؛ تبدیل در پس‌زمینه انجام می‌شود و چند دقیقه طول می‌کشد.</string>
-    <string name="audio_pack_help_ja_note">توجه: فایل‌های .tar.xz فقط برای زبان ژاپنی پشتیبانی می‌شوند. برای سایر زبان‌ها یک فایل .zip یا پایگاه داده SQLite آماده را درون‌ریزی کنید.</string>
+    <string name="audio_pack_help_ja_note">توجه: مجموعه‌های Local Audio ژاپنی فقط در برگه ژاپنی وارد می‌شوند. آرشیوهای Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) و پایگاه‌داده‌های آماده SQLite برای هر زبانی کار می‌کنند.</string>
     <string name="audio_pack_help_general">سایر قالب‌ها: در زبانه زبان مربوطه، یک فایل .zip زبان (مثلاً Forvo ZIP از تورنت چندزبانه لینک‌شده در راهنما) یا یک پایگاه داده SQLite آماده (android.db) را بدون استخراج انتخاب کنید. بسته‌های قابل دانلود درون برنامه فعلاً برای روسی و فرانسوی در دسترس هستند؛ سایر زبان‌ها نیاز به درون‌ریزی دستی دارند.</string>
 </resources>

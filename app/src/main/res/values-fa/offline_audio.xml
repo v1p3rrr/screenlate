@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">این بایگانی شامل ضبط‌های ژاپنی است. در تنظیمات صدا زبان ژاپنی را انتخاب و دوباره وارد کنید.</string>
     <string name="audio_pack_storage_error">فضا آزاد کنید و دوباره تلاش کنید. برای جایگزینی باید برای هر دو نسخه فضا باشد.</string>
     <string name="audio_pack_invalid">مجموعه وارد نشد. قالب فایل را بررسی کنید یا آن را دوباره بارگیری کنید.</string>
-    <string name="audio_pack_formats_ja">بایگانی ژاپنی TAR.XZ، فایل ZIP فورْوو یا پایگاه دادهٔ Android ‏(android.db) را انتخاب کنید.</string>
-    <string name="audio_pack_formats">برای این زبان، ZIP فورْوو یا پایگاه دادهٔ صوتی Android ‏(android.db) را انتخاب کنید.</string>
+    <string name="audio_pack_formats_ja">یک آرشیو Local Audio ژاپنی (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip)، آرشیو Forvo یا پایگاه‌داده Android (android.db) انتخاب کنید.</string>
+    <string name="audio_pack_formats">یک آرشیو Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) یا پایگاه‌داده صوتی Android (android.db) برای این زبان انتخاب کنید.</string>
     <string name="audio_pack_instructions">راهنمای بارگیری بایگانی‌ها</string>
     <string name="audio_pack_remove_title">مجموعهٔ صوتی حذف شود؟</string>
     <string name="audio_pack_downloading">در حال بارگیری صدای آفلاین…</string>

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Το αρχείο περιέχει ιαπωνικές ηχογραφήσεις. Επιλέξτε ιαπωνικά στις ρυθμίσεις ήχου και επαναλάβετε την εισαγωγή.</string>
     <string name="audio_pack_storage_error">Ελευθερώστε χώρο και δοκιμάστε ξανά. Για την αντικατάσταση χρειάζεται χώρος για τις δύο εκδόσεις.</string>
     <string name="audio_pack_invalid">Αποτυχία εισαγωγής συλλογής. Ελέγξτε τη μορφή ή κατεβάστε ξανά το αρχείο.</string>
-    <string name="audio_pack_formats_ja">Επιλέξτε ιαπωνικό TAR.XZ, ZIP Forvo ή βάση Android (android.db).</string>
-    <string name="audio_pack_formats">Επιλέξτε ZIP Forvo ή βάση ήχου Android (android.db) για αυτή τη γλώσσα.</string>
+    <string name="audio_pack_formats_ja">Επιλέξτε ιαπωνικό αρχείο Local Audio (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), αρχείο Forvo ή βάση δεδομένων Android (android.db).</string>
+    <string name="audio_pack_formats">Επιλέξτε αρχείο Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) ή βάση ήχου Android (android.db) για αυτή τη γλώσσα.</string>
     <string name="audio_pack_instructions">Οδηγίες λήψης αρχείων</string>
     <string name="audio_pack_remove_title">Να αφαιρεθεί η συλλογή ήχου;</string>
     <string name="audio_pack_downloading">Λήψη ήχου εκτός σύνδεσης…</string>

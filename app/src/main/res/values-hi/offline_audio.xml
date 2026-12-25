@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">इस आर्काइव में जापानी रिकॉर्डिंग हैं। ऑडियो सेटिंग में जापानी चुनें और दोबारा इंपोर्ट करें।</string>
     <string name="audio_pack_storage_error">स्टोरेज खाली करें और फिर कोशिश करें। बदलते समय दोनों संस्करणों के लिए जगह चाहिए।</string>
     <string name="audio_pack_invalid">संग्रह इंपोर्ट नहीं हो सका। फ़ाइल का फ़ॉर्मैट जाँचें या उसे फिर से डाउनलोड करें।</string>
-    <string name="audio_pack_formats_ja">जापानी TAR.XZ, Forvo ZIP या Android डेटाबेस (android.db) चुनें।</string>
-    <string name="audio_pack_formats">इस भाषा का Forvo ZIP या Android ऑडियो डेटाबेस (android.db) चुनें।</string>
+    <string name="audio_pack_formats_ja">जापानी Local Audio आर्काइव (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), Forvo आर्काइव या Android डेटाबेस (android.db) चुनें।</string>
+    <string name="audio_pack_formats">इस भाषा के लिए Forvo आर्काइव (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) या Android ऑडियो डेटाबेस (android.db) चुनें।</string>
     <string name="audio_pack_instructions">आर्काइव डाउनलोड करने के निर्देश</string>
     <string name="audio_pack_remove_title">ऑडियो संग्रह हटाएँ?</string>
     <string name="audio_pack_downloading">ऑफ़लाइन ऑडियो डाउनलोड हो रहा है…</string>

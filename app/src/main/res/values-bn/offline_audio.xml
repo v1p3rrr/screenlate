@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">এই আর্কাইভে জাপানি রেকর্ডিং আছে। অডিও সেটিংসে জাপানি বেছে নিয়ে আবার আমদানি করুন।</string>
     <string name="audio_pack_storage_error">স্টোরেজে জায়গা খালি করে আবার চেষ্টা করুন। প্রতিস্থাপনের জন্য দুই সংস্করণের জায়গা প্রয়োজন।</string>
     <string name="audio_pack_invalid">সংগ্রহটি আমদানি করা যায়নি। ফাইলের ধরন যাচাই করুন বা আবার ডাউনলোড করুন।</string>
-    <string name="audio_pack_formats_ja">জাপানি TAR.XZ, Forvo ZIP বা Android ডেটাবেস (android.db) বেছে নিন।</string>
-    <string name="audio_pack_formats">এই ভাষার Forvo ZIP বা Android অডিও ডেটাবেস (android.db) বেছে নিন।</string>
+    <string name="audio_pack_formats_ja">একটি জাপানি Local Audio আর্কাইভ (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), Forvo আর্কাইভ বা Android ডেটাবেস (android.db) নির্বাচন করুন।</string>
+    <string name="audio_pack_formats">এই ভাষার জন্য একটি Forvo আর্কাইভ (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) বা Android অডিও ডেটাবেস (android.db) নির্বাচন করুন।</string>
     <string name="audio_pack_instructions">আর্কাইভ ডাউনলোডের নির্দেশনা</string>
     <string name="audio_pack_remove_title">অডিও সংগ্রহ সরাবেন?</string>
     <string name="audio_pack_downloading">অফলাইন অডিও ডাউনলোড হচ্ছে…</string>

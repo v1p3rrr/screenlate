@@ -16,6 +16,11 @@ import java.io.InputStream
 import java.io.InputStreamReader
 import java.text.Normalizer
 import java.util.Locale
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
+import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -25,6 +30,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeToSequence
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.apache.commons.compress.compressors.bzip2.BZip2CompressorInputStream
 import org.tukaani.xz.XZInputStream
 
 class OfflineAudioSpaceException : IOException("Insufficient space for offline audio")
@@ -32,17 +38,45 @@ class OfflineAudioLanguageException : IOException("This archive contains Japanes
 
 /** Writes an imported archive or database directly into the collection's staging file. */
 object OfflineAudioImport {
+    internal enum class Container { TAR_XZ, TAR_GZ, TAR_BZ2, TAR, ZIP, SQLITE }
+
+    /** Quick magic-header check (reads at most 512 bytes) to reject unsupported files before prompting or queuing. */
+    fun isSupportedHeader(input: InputStream): Boolean {
+        val header = ByteArray(HEADER_PEEK_BYTES)
+        var read = 0
+        while (read < header.size) {
+            val count = input.read(header, read, header.size - read)
+            if (count < 0) break
+            read += count
+        }
+        return detectContainer(header, read) != null
+    }
+
+    internal fun detectContainer(header: ByteArray, read: Int): Container? = when {
+        read >= 6 && header.copyOf(6).contentEquals(XZ_MAGIC) -> Container.TAR_XZ
+        read >= 2 && header[0] == 0x1f.toByte() && header[1] == 0x8b.toByte() -> Container.TAR_GZ
+        read >= 3 && header[0] == 'B'.code.toByte() && header[1] == 'Z'.code.toByte() && header[2] == 'h'.code.toByte() -> Container.TAR_BZ2
+        read >= 4 && header.copyOf(4).contentEquals(ZIP_MAGIC) -> Container.ZIP
+        read >= 16 && header.copyOf(16).decodeToString() == "SQLite format 3\u0000" -> Container.SQLITE
+        read >= 263 && isUstarMagic(header) -> Container.TAR
+        else -> null
+    }
+
+    /**
+     * Imports [input] into [target]. Returns `true` when [target] was freshly constructed by [LocalAudioArchive]
+     * (so a redundant full-file `PRAGMA quick_check` can be skipped), or `false` when [input] was a raw SQLite DB.
+     */
     suspend fun write(
         input: InputStream,
         size: Long?,
         language: Language,
         target: File,
         progress: (Long, Long?) -> Unit,
-    ) {
+    ): Boolean {
         val job = currentCoroutineContext()
-        val buffered = BufferedInputStream(input, 128 * 1024)
-        buffered.mark(16)
-        val header = ByteArray(16)
+        val buffered = BufferedInputStream(input, 256 * 1024)
+        buffered.mark(HEADER_PEEK_BYTES)
+        val header = ByteArray(HEADER_PEEK_BYTES)
         var read = 0
         while (read < header.size) {
             val count = buffered.read(header, read, header.size - read)
@@ -50,17 +84,13 @@ object OfflineAudioImport {
             read += count
         }
         buffered.reset()
-        val tarXz = read >= 6 && header.copyOf(6).contentEquals(XZ_MAGIC)
-        val zip = read >= 4 && header.copyOf(4).contentEquals(ZIP_MAGIC)
-        val sqlite = read == 16 && header.decodeToString() == "SQLite format 3\u0000"
-        if (!tarXz && !zip && !sqlite) throw InvalidOfflineAudioException()
-        if (tarXz && language != Language.JAPANESE) throw OfflineAudioLanguageException()
+        val container = detectContainer(header, read) ?: throw InvalidOfflineAudioException()
 
         val estimate = size?.takeIf { it in 1..MAX_INPUT_BYTES }?.let {
-            when {
-                zip -> it * 2
-                tarXz -> it + it / 3
-                else -> it
+            when (container) {
+                Container.ZIP -> it * 2
+                Container.TAR_XZ, Container.TAR_GZ, Container.TAR_BZ2 -> it + it / 3
+                Container.TAR, Container.SQLITE -> it
             }
         }
         if (size != null && size > MAX_INPUT_BYTES) throw InvalidOfflineAudioException()
@@ -75,55 +105,113 @@ object OfflineAudioImport {
                 }
             }
         }
-        try {
-            when {
-                tarXz -> convertArchive(stream, target, job::ensureActive)
-                zip -> convertZip(stream, language, target, job::ensureActive)
-                else -> FileOutputStream(target).use { stream.copyTo(it, 128 * 1024) }
+        val builtLocally = try {
+            when (container) {
+                Container.TAR_XZ -> {
+                    XZInputStream(stream, 96 * 1024).use { xz ->
+                        convertTar(xz, language, target, job::ensureActive)
+                    }
+                    true
+                }
+                Container.TAR_GZ -> {
+                    GZIPInputStream(stream, 128 * 1024).use { gz ->
+                        convertTar(gz, language, target, job::ensureActive)
+                    }
+                    true
+                }
+                Container.TAR_BZ2 -> {
+                    BZip2CompressorInputStream(stream, true).use { bz2 ->
+                        convertTar(bz2, language, target, job::ensureActive)
+                    }
+                    true
+                }
+                Container.TAR -> {
+                    convertTar(stream, language, target, job::ensureActive)
+                    true
+                }
+                Container.ZIP -> {
+                    convertZip(stream, language, target, job::ensureActive)
+                    true
+                }
+                Container.SQLITE -> {
+                    FileOutputStream(target).use { stream.copyTo(it, 256 * 1024) }
+                    false
+                }
             }
         } catch (_: SQLiteFullException) {
             throw OfflineAudioSpaceException()
         }
         progress(stream.readBytes, size)
+        return builtLocally
     }
 
-    private fun convertArchive(input: InputStream, target: File, checkActive: () -> Unit) {
+    private fun convertTar(
+        decompressed: InputStream,
+        language: Language,
+        target: File,
+        checkActive: () -> Unit,
+    ) {
         try {
-            XZInputStream(input, 96 * 1024).use { xz ->
-                val expanded = object : LimitedAudioInput(xz, MAX_EXPANDED_BYTES) {
-                    override fun onRead(total: Long) = checkActive()
-                }
-                AudioTarInput(expanded).use { tar ->
-                    LocalAudioArchive(target).use { writer ->
+            val bufferedTar = BufferedInputStream(decompressed, 256 * 1024)
+            val expanded = object : LimitedAudioInput(bufferedTar, MAX_EXPANDED_BYTES) {
+                override fun onRead(total: Long) = checkActive()
+            }
+            AudioTarInput(expanded).use { tar ->
+                LocalAudioArchive(target).use { writer ->
+                    val pipeline = ClipWritePipeline(writer)
+                    try {
                         val indexes = mutableSetOf<String>()
+                        var sawJapaneseLayout = false
+                        var sawRootIndexJson = false
+                        var sawYomitanBank = false
                         var count = 0
                         while (true) {
                             val entry = tar.nextEntry ?: break
                             if (++count > MAX_ENTRIES || !entry.isCheckSumOK || entry.isSparse) invalidArchive()
                             if (entry.isDirectory) continue
                             if (!entry.isFile || entry.isLink || entry.isSymbolicLink) continue
-                            val path = entry.name.removePrefix("./").removePrefix("user_files/")
-                            if (path.length > 512 || path.split('/').any { it == ".." || it.isEmpty() }) continue
-                            val index = path in LocalAudioArchive.indexPaths
-                            if (index) {
-                                if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(path)) invalidArchive()
-                                writer.index(path, AudioIndexInput(tar, recordLimit = path != "jpod_files/index.json" && path != "shinmeikai8_files/index.json"), checkActive)
-                            } else if (entry.size in 1..MAX_CLIP_BYTES) {
-                                val media = LocalAudioArchive.media(path) ?: continue
-                                val data = tar.readBytes()
-                                if (data.size.toLong() != entry.size) invalidArchive()
-                                writer.clip(media.first, media.second, data)
+                            val norm = entry.name.replace('\\', '/').removePrefix("./")
+                            if (isNonAudioMarker(norm)) invalidArchive()
+                            if (norm == "index.json") sawRootIndexJson = true
+                            if (isYomitanBankFile(norm)) sawYomitanBank = true
+                            if (sawRootIndexJson && sawYomitanBank) invalidArchive()
+
+                            val jpPath = japaneseArchivePath(norm)
+                            val isJpIndex = jpPath != null && jpPath in LocalAudioArchive.indexPaths
+                            val jpMedia = if (jpPath != null && !isJpIndex) LocalAudioArchive.media(jpPath) else null
+                            if (isJpIndex || jpMedia != null) {
+                                if (language != Language.JAPANESE) throw OfflineAudioLanguageException()
+                                sawJapaneseLayout = true
+                            }
+                            if (isJpIndex) {
+                                val indexPath = requireNotNull(jpPath)
+                                if (entry.size !in 1..MAX_INDEX_BYTES || !indexes.add(indexPath)) invalidArchive()
+                                val recordLimit = indexPath != "jpod_files/index.json" && indexPath != "shinmeikai8_files/index.json"
+                                pipeline.pauseWhile {
+                                    writer.index(indexPath, AudioIndexInput(tar, recordLimit = recordLimit), checkActive)
+                                }
+                            } else if (jpMedia != null && entry.size in 1..MAX_CLIP_BYTES) {
+                                val data = readExact(tar, entry.size.toInt(), checkActive)
+                                pipeline.enqueueClip(jpMedia.first, jpMedia.second, data, Language.JAPANESE)
+                            } else if (!sawJapaneseLayout && entry.size in 1..MAX_CLIP_BYTES) {
+                                val forvoPath = forvoArchivePath(norm) ?: continue
+                                val data = readExact(tar, entry.size.toInt(), checkActive)
+                                pipeline.enqueueClip("forvo", forvoPath, data, language)
                             }
                         }
-                        // Consume the remainder so XZ validates its footer and any trailing non-padding bytes.
-                        val padding = ByteArray(4096)
+                        // Consume the remainder so decompressor validates its footer and trailing non-padding bytes.
+                        val padding = ByteArray(8192)
                         while (true) {
                             val countRead = expanded.read(padding)
                             if (countRead < 0) break
                             if ((0 until countRead).any { padding[it] != 0.toByte() }) invalidArchive()
                         }
+                        pipeline.finishAndJoin()
                         checkActive()
-                        writer.finish()
+                        writer.finish(withJapaneseIndexes = sawJapaneseLayout)
+                    } catch (t: Throwable) {
+                        pipeline.abortAndJoin()
+                        throw t
                     }
                 }
             }
@@ -137,21 +225,45 @@ object OfflineAudioImport {
     private fun convertZip(input: InputStream, language: Language, target: File, checkActive: () -> Unit) {
         val archive = File(target.path + ".zip")
         try {
-            FileOutputStream(archive).use { input.copyTo(it, 128 * 1024) }
+            FileOutputStream(archive).use { input.copyTo(it, 256 * 1024) }
             LocalAudioArchive(target).use { writer ->
-                readForvoZip(archive, checkActive) { path, data -> writer.clip("forvo", path, data, language) }
+                val japaneseLayout = readAudioZip(
+                    archive = archive,
+                    language = language,
+                    checkActive = checkActive,
+                    onIndex = { path, stream ->
+                        val recordLimit = path != "jpod_files/index.json" && path != "shinmeikai8_files/index.json"
+                        writer.index(path, AudioIndexInput(stream, recordLimit = recordLimit), checkActive)
+                    },
+                    onClip = { source, path, data ->
+                        writer.clip(source, path, data, language)
+                    },
+                )
                 checkActive()
-                writer.finish(withJapaneseIndexes = false)
+                writer.finish(withJapaneseIndexes = japaneseLayout)
             }
         } catch (e: IllegalArgumentException) {
+            throw InvalidOfflineAudioException(e)
+        } catch (e: IllegalStateException) {
             throw InvalidOfflineAudioException(e)
         } finally {
             archive.delete()
         }
     }
 
+    private fun isUstarMagic(header: ByteArray): Boolean {
+        val u = header[257].toInt().toChar()
+        val s = header[258].toInt().toChar()
+        val t = header[259].toInt().toChar()
+        val a = header[260].toInt().toChar()
+        val r = header[261].toInt().toChar()
+        val end = header[262].toInt()
+        return u == 'u' && s == 's' && t == 't' && a == 'a' && r == 'r' && (end == 0 || end == ' '.code)
+    }
+
     private val ZIP_MAGIC = byteArrayOf(0x50, 0x4b, 3, 4)
     private val XZ_MAGIC = byteArrayOf(0xfd.toByte(), 0x37, 0x7a, 0x58, 0x5a, 0)
+    private const val HEADER_PEEK_BYTES = 512
     private const val REPORT_BYTES = 2L * 1024 * 1024
     private const val MAX_INPUT_BYTES = 16L * 1024 * 1024 * 1024
     private const val MAX_EXPANDED_BYTES = 20L * 1024 * 1024 * 1024
@@ -160,6 +272,115 @@ object OfflineAudioImport {
 }
 
 private const val MAX_CLIP_BYTES = 1_048_576L
+
+/** Reads exactly [size] bytes into a single pre-sized array, avoiding intermediate buffer copies. */
+private fun readExact(input: InputStream, size: Int, checkActive: () -> Unit): ByteArray {
+    val buffer = ByteArray(size)
+    var offset = 0
+    while (offset < size) {
+        val count = input.read(buffer, offset, size - offset)
+        if (count < 0) invalidArchive()
+        offset += count
+    }
+    // Confirm the entry has no unexpected extra bytes.
+    if (input.read() >= 0) invalidArchive()
+    checkActive()
+    return buffer
+}
+
+/**
+ * Bounded 2-thread pipeline overlapping archive decompression with SQLite BLOB inserts.
+ * Ensures strict single-threaded SQLite access via a pause barrier whenever the producer parses index JSONs.
+ */
+private class ClipWritePipeline(private val writer: LocalAudioArchive) {
+    private sealed interface Op {
+        class Clip(val source: String, val path: String, val data: ByteArray, val language: Language) : Op
+        class Barrier(val drained: CountDownLatch, val resume: CountDownLatch) : Op
+        data object Done : Op
+    }
+
+    private val queue = ArrayBlockingQueue<Op>(QUEUE_CAPACITY)
+    private val error = AtomicReference<Throwable?>(null)
+    @Volatile
+    private var finished = false
+
+    private val worker = Thread({
+        try {
+            while (true) {
+                when (val op = queue.take()) {
+                    is Op.Clip -> writer.clip(op.source, op.path, op.data, op.language)
+                    is Op.Barrier -> {
+                        op.drained.countDown()
+                        op.resume.await()
+                    }
+                    Op.Done -> break
+                }
+            }
+        } catch (t: Throwable) {
+            if (t !is InterruptedException) {
+                error.compareAndSet(null, t)
+            }
+            // Drain waiting producers so offer/put cannot deadlock on consumer failure.
+            queue.clear()
+        }
+    }, "offline-audio-db").apply { start() }
+
+    fun enqueueClip(source: String, path: String, data: ByteArray, language: Language) {
+        rethrowIfFailed()
+        val op = Op.Clip(source, path, data, language)
+        while (!queue.offer(op, 100, TimeUnit.MILLISECONDS)) {
+            rethrowIfFailed()
+            if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+        }
+    }
+
+    fun pauseWhile(block: () -> Unit) {
+        rethrowIfFailed()
+        val drained = CountDownLatch(1)
+        val resume = CountDownLatch(1)
+        val barrier = Op.Barrier(drained, resume)
+        while (!queue.offer(barrier, 100, TimeUnit.MILLISECONDS)) {
+            rethrowIfFailed()
+            if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+        }
+        try {
+            while (!drained.await(100, TimeUnit.MILLISECONDS)) {
+                rethrowIfFailed()
+                if (!worker.isAlive) throw error.get() ?: IOException("Offline audio writer stopped")
+            }
+            rethrowIfFailed()
+            block()
+        } finally {
+            resume.countDown()
+        }
+    }
+
+    fun finishAndJoin() {
+        if (finished) return
+        finished = true
+        while (worker.isAlive && !queue.offer(Op.Done, 100, TimeUnit.MILLISECONDS)) {
+            if (error.get() != null) break
+        }
+        worker.join()
+        rethrowIfFailed()
+    }
+
+    fun abortAndJoin() {
+        if (finished) return
+        finished = true
+        queue.clear()
+        worker.interrupt()
+        worker.join()
+    }
+
+    private fun rethrowIfFailed() {
+        error.get()?.let { throw it }
+    }
+
+    private companion object {
+        const val QUEUE_CAPACITY = 16
+    }
+}
 
 private abstract class LimitedAudioInput(input: InputStream, private val limit: Long) : FilterInputStream(input) {
     var readBytes: Long = 0
@@ -253,16 +474,22 @@ private class AudioIndexInput(input: InputStream, private val recordLimit: Boole
 private fun invalidArchive(): Nothing = throw InvalidOfflineAudioException()
 
 /** SQLite writer for the Japanese collection's indexes and individual Forvo recordings. */
-private class LocalAudioArchive(file: File) : AutoCloseable {
+internal class LocalAudioArchive(file: File) : AutoCloseable {
     private val db = SQLiteDatabase.openOrCreateDatabase(file, null)
     private val insertClip: SQLiteStatement
     private val insertEntry: SQLiteStatement
+    private val insertMediaInfo: SQLiteStatement
     private var clips = 0
 
     init {
         try {
+            // Configure page size before creating any tables to reduce overflow pages for 5-25 KB audio clips.
+            db.execSQL("PRAGMA page_size=16384")
             db.rawQuery("PRAGMA journal_mode=OFF", null).use { it.moveToFirst() }
             db.execSQL("PRAGMA synchronous=OFF")
+            db.execSQL("PRAGMA temp_store=MEMORY")
+            db.execSQL("PRAGMA cache_size=-32768")
+            db.rawQuery("PRAGMA locking_mode=EXCLUSIVE", null).use { it.moveToFirst() }
             db.execSQL("CREATE TABLE android(id INTEGER PRIMARY KEY, file TEXT NOT NULL, source TEXT NOT NULL, data BLOB NOT NULL)")
             db.execSQL(
                 """
@@ -281,6 +508,7 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
             insertEntry = db.compileStatement(
                 "INSERT INTO entries(expression, reading, source, speaker, display, file) VALUES (?, ?, ?, ?, ?, ?)",
             )
+            insertMediaInfo = db.compileStatement("INSERT OR REPLACE INTO media_info VALUES (?, ?, ?, ?)")
         } catch (e: Exception) {
             db.close()
             throw e
@@ -346,12 +574,15 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
                         }
                         reader.endObject()
                         if (file.length <= 256) {
-                            db.execSQL(
-                                "INSERT OR REPLACE INTO media_info VALUES (?, ?, ?, ?)",
-                                arrayOf(source, "media/$file", reading?.let(::hiraganaKey), pitch?.takeIf { it != "?" }?.let {
-                                    reading?.let { kana -> "$kana [$it]" }
-                                }),
-                            )
+                            insertMediaInfo.clearBindings()
+                            insertMediaInfo.bindString(1, source)
+                            insertMediaInfo.bindString(2, "media/$file")
+                            reading?.let(::hiraganaKey)?.let { insertMediaInfo.bindString(3, it) }
+                            val display = pitch?.takeIf { it != "?" }?.let {
+                                reading?.let { kana -> "$kana [$it]" }
+                            }
+                            display?.let { insertMediaInfo.bindString(4, it) }
+                            insertMediaInfo.executeInsert()
                         }
                     }
                     reader.endObject()
@@ -472,6 +703,7 @@ private class LocalAudioArchive(file: File) : AutoCloseable {
         try {
             insertClip.close()
             insertEntry.close()
+            insertMediaInfo.close()
             db.endTransaction()
         } finally {
             db.close()

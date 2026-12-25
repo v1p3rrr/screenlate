@@ -154,6 +154,7 @@ class OfflineAudioWorker @AssistedInject constructor(
             }
             computedSha256 = preHash
         }
+        var builtLocally = false
         collections.install(
             name = name,
             language = language,
@@ -161,20 +162,21 @@ class OfflineAudioWorker @AssistedInject constructor(
             operationId = id,
             sourceSize = { measuredSize },
             sourceSha256 = { computedSha256 },
+            runQuickCheck = { !builtLocally },
         ) { target ->
             resolver.openInputStream(uri)?.use { raw ->
                 val progress = Progress()
                 val job = currentCoroutineContext()
                 if (computedSha256 != null) {
                     val counting = CountingNonClosingInputStream(raw)
-                    OfflineAudioImport.write(counting, size, language, target, progress::report)
+                    builtLocally = OfflineAudioImport.write(counting, size, language, target, progress::report)
                     if (measuredSize == null && counting.totalBytes > 0L) measuredSize = counting.totalBytes
                 } else {
                     val digest = MessageDigest.getInstance("SHA-256")
                     val hashing = DigestInputStream(raw, digest)
                     // Non-closing wrapper keeps raw/hashing open after XZInputStream.use closes itself.
                     val counting = CountingNonClosingInputStream(hashing)
-                    OfflineAudioImport.write(counting, size, language, target, progress::report)
+                    builtLocally = OfflineAudioImport.write(counting, size, language, target, progress::report)
                     // Drain any trailing bytes so the digest and byte count reflect the exact full input file.
                     val tail = ByteArray(8192)
                     while (true) {

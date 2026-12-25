@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Arhiva conține înregistrări în japoneză. Selectează japoneza în setările audio și repetă importul.</string>
     <string name="audio_pack_storage_error">Eliberează spațiu și încearcă din nou. Înlocuirea necesită spațiu pentru ambele versiuni.</string>
     <string name="audio_pack_invalid">Colecția nu a putut fi importată. Verifică formatul sau descarcă fișierul din nou.</string>
-    <string name="audio_pack_formats_ja">Alege o arhivă japoneză TAR.XZ, un ZIP Forvo sau o bază Android (android.db).</string>
-    <string name="audio_pack_formats">Alege un ZIP Forvo sau o bază audio Android (android.db) pentru această limbă.</string>
+    <string name="audio_pack_formats_ja">Alege o arhivă japoneză Local Audio (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), o arhivă Forvo sau o bază de date Android (android.db).</string>
+    <string name="audio_pack_formats">Alege o arhivă Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) sau o bază de date audio Android (android.db) pentru această limbă.</string>
     <string name="audio_pack_instructions">Unde găsești arhivele</string>
     <string name="audio_pack_remove_title">Ștergi colecția audio?</string>
     <string name="audio_pack_downloading">Se descarcă audio offline…</string>

@@ -1274,6 +1274,6 @@
     <string name="sentence_recording_audio_permission_blocked">录音权限已被阻止。请在应用设置中开启。</string>
     <string name="audio_pack_help_title">如何导入音频</string>
     <string name="audio_pack_help_ja">日语（.tar.xz）：直接选择整个 local-yomichan-audio-collection 压缩包，无需解压。包含 Forvo、JapanesePod101、NHK 2016 和 Shinmeikai 8。请预留约为压缩包大小 1/3 的额外可用空间；转换在后台进行，需要几分钟。</string>
-    <string name="audio_pack_help_ja_note">说明：.tar.xz 压缩包仅支持日语。其他语言请导入 .zip 压缩包或现成的 SQLite 数据库。</string>
+    <string name="audio_pack_help_ja_note">说明：日语 Local Audio 音频包只能在日语标签页导入。Forvo 压缩包（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）和现成的 SQLite 数据库适用于任何语言。</string>
     <string name="audio_pack_help_general">其他格式：在对应语言的标签页中直接选择整个语言 .zip 压缩包（例如说明中链接的多语言种子里的 Forvo ZIP）或现成的 SQLite 数据库（android.db），无需解压。目前应用内提供俄语和法语的可下载音频包；其他语言需手动导入。</string>
 </resources>

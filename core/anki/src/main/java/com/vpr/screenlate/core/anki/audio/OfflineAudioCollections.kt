@@ -68,7 +68,7 @@ class OfflineAudioCollections internal constructor(
     private val root: File,
     private val cache: File,
     private val moveFile: (File, File) -> Unit = ::rename,
-    private val validateDatabase: suspend (File, Language, OfflineAudioRelease?, (ByteArray) -> Boolean) -> Unit = ::validateOfflineAudio,
+    private val validateDatabase: suspend (File, Language, OfflineAudioRelease?, Boolean, (ByteArray) -> Boolean) -> Unit = ::validateOfflineAudio,
     private val readSources: (File) -> List<String> = ::readOfflineAudioSources,
 ) {
     @Inject
@@ -148,6 +148,7 @@ class OfflineAudioCollections internal constructor(
         release: OfflineAudioRelease? = null,
         sourceSize: () -> Long? = { null },
         sourceSha256: () -> String? = { null },
+        runQuickCheck: () -> Boolean = { true },
         build: suspend (File) -> Unit,
     ) = withContext(Dispatchers.IO) {
         writer.withLock {
@@ -195,7 +196,7 @@ class OfflineAudioCollections internal constructor(
                         }
                     }
                 }
-                validateDatabase(stage, language, release) { data ->
+                validateDatabase(stage, language, release, runQuickCheck()) { data ->
                     job.ensureActive()
                     if (offlineAudioExtension(data) == null) {
                         false
@@ -244,14 +245,17 @@ class OfflineAudioCollections internal constructor(
                         if (it.id == id) collection else it
                     }
                     commit(next)
-                    prior?.let { databaseFile(it.generation).delete() }
+                    prior?.let { deleteGenerationFiles(it.generation) }
                 }
             } finally {
                 probe.delete()
                 stage.delete()
                 File(root, "$generation.partial-journal").delete()
+                File(root, "$generation.partial-wal").delete()
+                File(root, "$generation.partial-shm").delete()
+                File(root, "$generation.partial.zip").delete()
                 synchronized(lock) {
-                    if (collections.none { it.generation == generation }) file.delete()
+                    if (collections.none { it.generation == generation }) deleteGenerationFiles(generation)
                 }
             }
         }
@@ -309,7 +313,7 @@ class OfflineAudioCollections internal constructor(
                 load()
                 val prior = collections.firstOrNull { it.id == id } ?: return@synchronized
                 commit(collections.filterNot { it.id == id })
-                databaseFile(prior.generation).delete()
+                deleteGenerationFiles(prior.generation)
             }
         }
     }
@@ -461,6 +465,18 @@ class OfflineAudioCollections internal constructor(
     }
 
     private fun databaseFile(generation: String) = File(root, "$generation.db")
+
+    /** Deletes the backing SQLite file, its journal/WAL sidecars, and any materialized cache clips for [generation]. */
+    private fun deleteGenerationFiles(generation: String) {
+        databaseFile(generation).delete()
+        File(root, "$generation.db-journal").delete()
+        File(root, "$generation.db-wal").delete()
+        File(root, "$generation.db-shm").delete()
+        val prefix = "$generation-"
+        cache.listFiles()?.forEach { cached ->
+            if (cached.name.startsWith(prefix)) cached.delete()
+        }
+    }
 
     private companion object {
         const val TAG = "OfflineAudioCollections"

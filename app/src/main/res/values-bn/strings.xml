@@ -1279,6 +1279,6 @@
     <string name="sentence_recording_audio_permission_blocked">অডিও রেকর্ডিং অনুমতি ব্লক করা হয়েছে। অ্যাপ সেটিংস থেকে এটি চালু করুন।</string>
     <string name="audio_pack_help_title">অডিও আমদানি করার নিয়ম</string>
     <string name="audio_pack_help_ja">জাপানি (.tar.xz): আনপ্যাক না করে পুরো local-yomichan-audio-collection আর্কাইভ ফাইলটি নির্বাচন করুন। এতে Forvo, JapanesePod101, NHK 2016 ও Shinmeikai 8 রয়েছে। আর্কাইভের আকারের প্রায় ১/৩ অংশ অতিরিক্ত ফাঁকা জায়গা রাখুন; রূপান্তর ব্যাকগ্রাউন্ডে চলে এবং কয়েক মিনিট সময় নেয়।</string>
-    <string name="audio_pack_help_ja_note">দ্রষ্টব্য: .tar.xz আর্কাইভ কেবল জাপানির জন্য সমর্থিত। অন্য ভাষার জন্য .zip আর্কাইভ বা তৈরি SQLite ডাটাবেস আমদানি করুন।</string>
+    <string name="audio_pack_help_ja_note">দ্রষ্টব্য: জাপানি Local Audio সংগ্রহ কেবল জাপানি ট্যাবে আমদানি করা যাবে। Forvo আর্কাইভ (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) এবং তৈরি SQLite ডাটাবেস যেকোনো ভাষায় কাজ করে।</string>
     <string name="audio_pack_help_general">অন্যান্য ফরম্যাট: সংশ্লিষ্ট ভাষার ট্যাবে আনপ্যাক না করে একটি .zip আর্কাইভ (যেমন নির্দেশনায় থাকা বহুভাষিক টরেন্টের Forvo ZIP) বা তৈরি SQLite ডাটাবেস (android.db) নির্বাচন করুন। বর্তমানে অ্যাপের ভেতর রুশ ও ফরাসির জন্য ডাউনলোডযোগ্য প্যাক রয়েছে; অন্য ভাষা ম্যানুয়ালি আমদানি করতে হবে।</string>
 </resources>

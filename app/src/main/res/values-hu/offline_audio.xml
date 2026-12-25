@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Az archívum japán felvételeket tartalmaz. Válaszd a japánt a hangbeállításokban, majd próbáld újra.</string>
     <string name="audio_pack_storage_error">Szabadíts fel tárhelyet, és próbáld újra. A cseréhez mindkét verziónak el kell férnie.</string>
     <string name="audio_pack_invalid">A gyűjtemény nem importálható. Ellenőrizd a formátumot, vagy töltsd le újra a fájlt.</string>
-    <string name="audio_pack_formats_ja">Válassz japán TAR.XZ archívumot, Forvo ZIP-et vagy Android-adatbázist (android.db).</string>
-    <string name="audio_pack_formats">Válassz ehhez a nyelvhez Forvo ZIP-et vagy Android-hangadatbázist (android.db).</string>
+    <string name="audio_pack_formats_ja">Válasszon japán Local Audio archívumot (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), Forvo archívumot vagy Android-adatbázist (android.db).</string>
+    <string name="audio_pack_formats">Válasszon Forvo archívumot (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) vagy Android-hangadatbázist (android.db) ehhez a nyelvhez.</string>
     <string name="audio_pack_instructions">Az archívumok letöltése</string>
     <string name="audio_pack_remove_title">Eltávolítod a hanggyűjteményt?</string>
     <string name="audio_pack_downloading">Offline hang letöltése…</string>

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Bu arşiv Japonca kayıtlar içeriyor. Ses ayarlarından Japoncayı seçip yeniden içe aktarın.</string>
     <string name="audio_pack_storage_error">Yer açıp yeniden deneyin. Değiştirme sırasında iki sürüm için de alan gerekir.</string>
     <string name="audio_pack_invalid">Koleksiyon içe aktarılamadı. Dosya biçimini kontrol edin veya dosyayı yeniden indirin.</string>
-    <string name="audio_pack_formats_ja">Japonca TAR.XZ, Forvo ZIP veya Android veritabanı (android.db) seçin.</string>
-    <string name="audio_pack_formats">Bu dil için bir Forvo ZIP veya Android ses veritabanı (android.db) seçin.</string>
+    <string name="audio_pack_formats_ja">Japonca Local Audio arşivi (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), Forvo arşivi veya Android veritabanı (android.db) seçin.</string>
+    <string name="audio_pack_formats">Bu dil için bir Forvo arşivi (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) veya Android ses veritabanı (android.db) seçin.</string>
     <string name="audio_pack_instructions">Arşivleri indirme kılavuzu</string>
     <string name="audio_pack_remove_title">Ses koleksiyonu kaldırılsın mı?</string>
     <string name="audio_pack_downloading">Çevrimdışı ses indiriliyor…</string>

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">Tento archiv obsahuje japonské nahrávky. V nastavení zvuku vyberte japonštinu a import zopakujte.</string>
     <string name="audio_pack_storage_error">Uvolněte místo a zkuste to znovu. K nahrazení je potřeba místo pro obě verze.</string>
     <string name="audio_pack_invalid">Sbírku se nepodařilo importovat. Zkontrolujte formát nebo stáhněte soubor znovu.</string>
-    <string name="audio_pack_formats_ja">Vyberte japonský archiv TAR.XZ, ZIP Forvo nebo databázi Android (android.db).</string>
-    <string name="audio_pack_formats">Vyberte ZIP Forvo nebo databázi nahrávek pro Android (android.db) v tomto jazyce.</string>
+    <string name="audio_pack_formats_ja">Vyberte japonský archiv Local Audio (.tar.xz, .tar.gz, .tar.bz2, .tar, .zip), archiv Forvo nebo databázi Android (android.db).</string>
+    <string name="audio_pack_formats">Vyberte archiv Forvo (.zip, .tar.xz, .tar.gz, .tar.bz2, .tar) nebo zvukovou databázi Android (android.db) pro tento jazyk.</string>
     <string name="audio_pack_instructions">Kde stáhnout archivy</string>
     <string name="audio_pack_remove_title">Odstranit sbírku nahrávek?</string>
     <string name="audio_pack_downloading">Stahuje se zvuk pro použití offline…</string>

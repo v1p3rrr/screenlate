@@ -23,13 +23,15 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
 
     data class Match(val rowId: Long, val source: String, val label: String, val rank: Int)
 
-    fun validate(probe: (ByteArray) -> Boolean) {
+    fun validate(probe: (ByteArray) -> Boolean, runQuickCheck: Boolean = true) {
         requireTable("entries", setOf("id", "expression", "reading", "file", "source", "speaker", "display"))
         requireTable("android", setOf("id", "file", "source", "data"))
         requireIndex("entries", listOf("expression"))
         requireIndex("android", listOf("file", "source"))
-        database.rawQuery("PRAGMA quick_check(1)", null).use {
-            if (!it.moveToFirst() || it.getString(0) != "ok") invalid()
+        if (runQuickCheck) {
+            database.rawQuery("PRAGMA quick_check(1)", null).use {
+                if (!it.moveToFirst() || it.getString(0) != "ok") invalid()
+            }
         }
         val ids = database.rawQuery(
             """
@@ -238,11 +240,12 @@ internal fun validateOfflineAudio(
     file: File,
     language: Language,
     release: OfflineAudioRelease?,
+    runQuickCheck: Boolean = true,
     probe: (ByteArray) -> Boolean,
 ) {
     try {
         OfflineAudioDatabase(file).use { database ->
-            database.validate(probe)
+            database.validate(probe, runQuickCheck = runQuickCheck)
             release?.let { database.validateRelease(language, it.revision) }
         }
     } catch (e: SQLiteException) {

@@ -14,8 +14,8 @@
     <string name="audio_pack_wrong_language">このアーカイブには日本語の録音が含まれます。音声設定で日本語を選んでから再度インポートしてください。</string>
     <string name="audio_pack_storage_error">空き容量を増やしてから再試行してください。差し替えには両方のバージョンを保存できる容量が必要です。</string>
     <string name="audio_pack_invalid">コレクションをインポートできませんでした。形式を確認するか、ファイルを再ダウンロードしてください。</string>
-    <string name="audio_pack_formats_ja">日本語の TAR.XZ、Forvo ZIP、または Android データベース (android.db) を選択してください。</string>
-    <string name="audio_pack_formats">この言語の Forvo ZIP または Android 音声データベース (android.db) を選択してください。</string>
+    <string name="audio_pack_formats_ja">日本語の Local Audio アーカイブ（.tar.xz、.tar.gz、.tar.bz2、.tar、.zip）、Forvo アーカイブ、または Android データベース（android.db）を選択してください。</string>
+    <string name="audio_pack_formats">この言語の Forvo アーカイブ（.zip、.tar.xz、.tar.gz、.tar.bz2、.tar）または Android 音声データベース（android.db）を選択してください。</string>
     <string name="audio_pack_instructions">アーカイブのダウンロード手順</string>
     <string name="audio_pack_remove_title">音声コレクションを削除しますか？</string>
     <string name="audio_pack_downloading">オフライン音声をダウンロード中…</string>
