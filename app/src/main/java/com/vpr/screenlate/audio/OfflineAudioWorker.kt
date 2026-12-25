@@ -1,5 +1,6 @@
 package com.vpr.screenlate.audio
 
+import android.annotation.SuppressLint
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -11,7 +12,9 @@ import android.os.Build
 import android.provider.OpenableColumns
 import android.system.ErrnoException
 import android.system.OsConstants
+import android.text.format.Formatter
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -27,6 +30,7 @@ import com.vpr.screenlate.core.anki.audio.OfflineAudioImport
 import com.vpr.screenlate.core.anki.audio.OfflineAudioLanguageException
 import com.vpr.screenlate.core.anki.audio.OfflineAudioSpaceException
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.NotificationProgressThrottle
 import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.dictionary.api.imports.NotEnoughSpaceException
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
@@ -60,10 +64,13 @@ class OfflineAudioWorker @AssistedInject constructor(
     private val work: OfflineAudioWork,
 ) : CoroutineWorker(context, parameters) {
     private val downloadClient = httpClient.newBuilder().readTimeout(20, TimeUnit.SECONDS).build()
+    private val notificationThrottle = NotificationProgressThrottle()
+    @Volatile
+    private var foregroundStarted = false
 
     init { work.observeGrants() }
 
-    override suspend fun getForegroundInfo(): ForegroundInfo = notification()
+    override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo()
 
     override suspend fun doWork(): Result = withContext(Dispatchers.IO) { work.runWorker(id, ::performWork) }
 
@@ -73,7 +80,8 @@ class OfflineAudioWorker @AssistedInject constructor(
         var downloadPackId: String? = null
         return try {
             try {
-                setForeground(notification())
+                setForeground(foregroundInfo())
+                foregroundStarted = true
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -238,10 +246,30 @@ class OfflineAudioWorker @AssistedInject constructor(
                 last = copied
                 setProgressAsync(workDataOf(COPIED to copied, TOTAL to total))
             }
+            updateNotificationProgress(copied, total, validating = false)
         }
 
         suspend fun validating() {
             setProgress(workDataOf(COPIED to copied, TOTAL to total, VALIDATING to true))
+            updateNotificationProgress(copied, total, validating = true)
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun updateNotificationProgress(copied: Long, total: Long, validating: Boolean) {
+        if (!foregroundStarted) return
+        val determinate = total > 0L && !validating && copied < total
+        val percent = if (determinate) ((copied * 100L) / total).toInt().coerceIn(0, 100) else -1
+        val stage = when {
+            validating -> STAGE_VALIDATING
+            determinate -> STAGE_PROGRESS
+            else -> STAGE_INDETERMINATE
+        }
+        if (!notificationThrottle.shouldNotify(stage, percent)) return
+        val manager = NotificationManagerCompat.from(context)
+        if (!manager.areNotificationsEnabled()) return
+        runCatching {
+            manager.notify(NOTIFICATION, buildNotification(copied, total, validating, percent))
         }
     }
 
@@ -250,31 +278,53 @@ class OfflineAudioWorker @AssistedInject constructor(
         return Result.failure(workDataOf(ERROR to code))
     }
 
-    private fun notification(): ForegroundInfo {
+    private fun foregroundInfo(): ForegroundInfo {
+        val notification = buildNotification(copied = 0L, total = 0L, validating = false, percent = -1)
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ForegroundInfo(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            ForegroundInfo(NOTIFICATION, notification)
+        }
+    }
+
+    private fun buildNotification(copied: Long, total: Long, validating: Boolean, percent: Int): Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL, context.getString(R.string.audio_pack_title), NotificationManager.IMPORTANCE_LOW),
             )
         }
-        val notification: Notification = NotificationCompat.Builder(context, CHANNEL)
+        val titleRes = when {
+            validating -> R.string.audio_pack_validating
+            inputData.getString(URI) == null -> R.string.audio_pack_downloading
+            else -> R.string.audio_pack_importing
+        }
+        val builder = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(android.R.drawable.stat_sys_download)
-            .setContentTitle(context.getString(
-                if (inputData.getString(URI) == null) R.string.audio_pack_downloading else R.string.audio_pack_importing,
-            ))
+            .setContentTitle(context.getString(titleRes))
             .setOngoing(true)
-            .setProgress(0, 0, true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
             .addAction(
                 android.R.drawable.ic_menu_close_clear_cancel,
                 context.getString(R.string.action_cancel),
                 WorkManager.getInstance(context).createCancelPendingIntent(id),
             )
-            .build()
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(NOTIFICATION, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        if (percent in 0..100 && total > 0L && !validating) {
+            builder
+                .setProgress(100, percent, false)
+                .setSubText("$percent%")
+                .setContentText(
+                    context.getString(
+                        R.string.audio_pack_progress,
+                        Formatter.formatFileSize(context, copied),
+                        Formatter.formatFileSize(context, total),
+                    ),
+                )
         } else {
-            ForegroundInfo(NOTIFICATION, notification)
+            builder.setProgress(0, 0, true)
         }
+        return builder.build()
     }
 
     companion object {
@@ -298,6 +348,9 @@ class OfflineAudioWorker @AssistedInject constructor(
         private const val PACK_TAG_PREFIX = "offline-audio-pack:"
         private const val CHANNEL = "offline-audio"
         private const val NOTIFICATION = 33713
+        private const val STAGE_INDETERMINATE = 0
+        private const val STAGE_PROGRESS = 1
+        private const val STAGE_VALIDATING = 2
         private const val PROGRESS_TICK = 512L * 1024
         private const val MAX_DOWNLOAD_RETRIES = 4
 

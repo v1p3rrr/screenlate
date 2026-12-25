@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
@@ -19,6 +20,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.NotificationProgressThrottle
 import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.core.common.redactUrl
 import com.vpr.screenlate.core.common.redacted
@@ -84,6 +86,9 @@ class DictionaryImportWorker @AssistedInject constructor(
 
     /** The notification shows no Cancel ([importArchive]). */
     private var cancelHidden = false
+    @Volatile
+    private var foregroundStarted = false
+    private val notificationThrottle = NotificationProgressThrottle()
 
     /**
      * Whether this run is counted as one the app did not die in ([DictionaryImports.markStopped]): set while it
@@ -194,8 +199,10 @@ class DictionaryImportWorker @AssistedInject constructor(
 
     private suspend fun work(): Result {
         val name = inputData.getString(KEY_NAME).orEmpty()
-        runCatching { setForeground(foregroundInfo(shownName())) }
-            .onFailure { Log.w(TAG, "Task $id runs without a foreground service: ${it.javaClass.simpleName}") }
+        runCatching {
+            setForeground(foregroundInfo(shownName()))
+            foregroundStarted = true
+        }.onFailure { Log.w(TAG, "Task $id runs without a foreground service: ${it.javaClass.simpleName}") }
         val started = System.currentTimeMillis()
         // Failures are results with an error: a failed work would fail every import queued after it unrun.
         val output = try {
@@ -398,6 +405,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     val percent = (read * 100 / size).toInt().coerceIn(0, 100)
                     if (throttle.pass(percent)) {
                         setProgressAsync(workDataOf(KEY_NAME to name, KEY_STAGE to stage, KEY_PERCENT to percent))
+                        updateNotificationProgress(stageNotificationId(stage), percent)
                     }
                 }
             }
@@ -415,6 +423,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                 CollectionSpacePlan.Uncompressed
             } else {
                 setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_CHECK, KEY_PERCENT to 0))
+                updateNotificationProgress(NOTIFY_STAGE_CHECK, 0)
                 val sizes = open().use { YomitanBackup.measure(it, selected, progress(STAGE_CHECK)) }
                 CollectionSpace.plan(sizes, free).also { plan ->
                     Log.i(
@@ -429,13 +438,16 @@ class DictionaryImportWorker @AssistedInject constructor(
             if (plan is CollectionSpacePlan.NotEnough) throw NotEnoughSpaceException(plan.neededBytes, plan.freeBytes)
             started = System.currentTimeMillis()
             setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_CONVERT, KEY_PERCENT to 0))
+            updateNotificationProgress(NOTIFY_STAGE_CONVERT, 0)
             val compress = plan == CollectionSpacePlan.Compressed
             val backup = YomitanBackup(staging, compress)
             val archives = open().use { backup.convert(it, selected, progress(STAGE_CONVERT)) }
             Log.i(TAG, "Wrote ${archives.size} archives in ${System.currentTimeMillis() - started} ms")
             started = System.currentTimeMillis()
             val titles = importEach(archives, backup::titleOf) { index, archive ->
-                setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT, KEY_PERCENT to index * 100 / archives.size))
+                val percent = index * 100 / archives.size
+                setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT, KEY_PERCENT to percent))
+                updateNotificationProgress(NOTIFY_STAGE_IMPORT_COLLECTION, percent)
                 importArchive(archive).title
             }
             Log.i(TAG, "Imported ${titles.size} dictionaries in ${System.currentTimeMillis() - started} ms")
@@ -583,6 +595,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     val percent = if (total > 0) (copied * 100 / total).toInt() else -1
                     if (throttle.pass(percent)) {
                         setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_DOWNLOAD, KEY_PERCENT to percent))
+                        updateNotificationProgress(NOTIFY_STAGE_DOWNLOAD, percent)
                     }
                 }
                 break
@@ -614,6 +627,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         try {
             return oneImportAtATime(name) {
                 setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT))
+                updateNotificationProgress(NOTIFY_STAGE_INDETERMINATE, -1)
                 install(archive)
             }
         } finally {
@@ -636,6 +650,7 @@ class DictionaryImportWorker @AssistedInject constructor(
             Log.i(TAG, "Copied the bundled archive $path, ${archive.length() shr 10} KB")
             return oneImportAtATime(name) {
                 setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT))
+                updateNotificationProgress(NOTIFY_STAGE_INDETERMINATE, -1)
                 install(archive)
             }
         } finally {
@@ -715,6 +730,7 @@ class DictionaryImportWorker @AssistedInject constructor(
         cancelHidden = !cancellable
         try {
             setForeground(foregroundInfo(shownName(), cancellable))
+            foregroundStarted = true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -722,12 +738,43 @@ class DictionaryImportWorker @AssistedInject constructor(
         }
     }
 
+    @SuppressLint("MissingPermission")
+    private fun updateNotificationProgress(stage: Int, percent: Int) {
+        if (!foregroundStarted) return
+        if (!notificationThrottle.shouldNotify(stage, percent)) return
+        val manager = NotificationManagerCompat.from(applicationContext)
+        if (!manager.areNotificationsEnabled()) return
+        val chain = tags.tagValue(DictionaryImports.CHAIN_TAG_PREFIX)?.toIntOrNull() ?: 0
+        runCatching {
+            manager.notify(NOTIFICATION_ID + chain, buildNotification(shownName(), !cancelHidden, percent))
+        }
+    }
+
+    private fun stageNotificationId(stage: String): Int = when (stage) {
+        STAGE_DOWNLOAD -> NOTIFY_STAGE_DOWNLOAD
+        STAGE_CHECK -> NOTIFY_STAGE_CHECK
+        STAGE_CONVERT -> NOTIFY_STAGE_CONVERT
+        STAGE_IMPORT -> NOTIFY_STAGE_IMPORT_COLLECTION
+        else -> NOTIFY_STAGE_INDETERMINATE
+    }
+
     override suspend fun getForegroundInfo(): ForegroundInfo = foregroundInfo(shownName())
 
     private fun shownName(): String =
         shownImportName(inputData.getString(KEY_NAME).orEmpty(), inputData.getString(KEY_ENTRY_ID), catalogEntries)
 
-    private fun foregroundInfo(name: String, cancellable: Boolean = true): ForegroundInfo {
+    private fun foregroundInfo(name: String, cancellable: Boolean = true, percent: Int = -1): ForegroundInfo {
+        val notification = buildNotification(name, cancellable, percent)
+        // One notification per chain: two tasks run at a time.
+        val chain = tags.tagValue(DictionaryImports.CHAIN_TAG_PREFIX)?.toIntOrNull() ?: 0
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ForegroundInfo(NOTIFICATION_ID + chain, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        } else {
+            ForegroundInfo(NOTIFICATION_ID + chain, notification)
+        }
+    }
+
+    private fun buildNotification(name: String, cancellable: Boolean, percent: Int): android.app.Notification {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = applicationContext.getSystemService(NotificationManager::class.java)
             manager?.createNotificationChannel(
@@ -738,24 +785,22 @@ class DictionaryImportWorker @AssistedInject constructor(
                 ),
             )
         }
-        val notification = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(applicationContext, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_dictionary_import)
             .setContentTitle(applicationContext.getString(R.string.dictionary_import_notification))
             .setContentText(name)
-            .setProgress(0, 0, true)
             .setOngoing(true)
+            .setOnlyAlertOnce(true)
             .setSilent(true)
             .apply {
                 if (cancellable) addAction(0, applicationContext.getString(R.string.dictionary_import_cancel), ImportCancelReceiver.intent(applicationContext, id))
             }
-            .build()
-        // One notification per chain: two tasks run at a time.
-        val chain = tags.tagValue(DictionaryImports.CHAIN_TAG_PREFIX)?.toIntOrNull() ?: 0
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ForegroundInfo(NOTIFICATION_ID + chain, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+        if (percent in 0..100) {
+            builder.setProgress(100, percent, false).setSubText("$percent%")
         } else {
-            ForegroundInfo(NOTIFICATION_ID + chain, notification)
+            builder.setProgress(0, 0, true)
         }
+        return builder.build()
     }
 
     companion object {
@@ -828,6 +873,11 @@ class DictionaryImportWorker @AssistedInject constructor(
         private const val TAG = "DictionaryImport"
         private const val CHANNEL_ID = "dictionary_imports"
         private const val NOTIFICATION_ID = 1001
+        private const val NOTIFY_STAGE_INDETERMINATE = 0
+        private const val NOTIFY_STAGE_DOWNLOAD = 1
+        private const val NOTIFY_STAGE_CHECK = 2
+        private const val NOTIFY_STAGE_CONVERT = 3
+        private const val NOTIFY_STAGE_IMPORT_COLLECTION = 4
         private const val MAX_ERROR_LENGTH = 2000
 
         /** Runs of one import: the first, and one more after the app died during it (owner). */
