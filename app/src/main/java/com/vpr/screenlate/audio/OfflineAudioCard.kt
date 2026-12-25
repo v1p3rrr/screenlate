@@ -55,7 +55,6 @@ internal fun OfflineAudioCard(
     val busy = jobRunning || checkingImport
     val currentForLanguage = current?.takeIf { OfflineAudioWorker.languageTag(language) in it.tags }
     val resolvedError = resolveOfflineAudioError(language, queueError, currentForLanguage)
-    var acknowledgedErrorId by rememberSaveable { mutableStateOf<String?>(null) }
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
     var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<OfflineAudioCollection?>(null) }
@@ -77,15 +76,6 @@ internal fun OfflineAudioCard(
     SectionCard(title = stringResource(R.string.audio_pack_title)) {
         SwitchRow(stringResource(R.string.audio_pack_only), onlyCollections, viewModel::setOfflineCollectionsOnly)
         Hint(stringResource(R.string.audio_pack_only_hint))
-        if (!busy && resolvedError != null) {
-            Text(stringResource(resolvedError.messageRes), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = {
-                acknowledgedErrorId = resolvedError.id
-                viewModel.offlineAudio.dismissFailed(resolvedError.workId ?: currentForLanguage?.id)
-            }) {
-                Text(stringResource(R.string.action_dismiss))
-            }
-        }
         val languagePacks = collections.filter { it.collection.language == language }
         val catalogPacks = catalog.filter { it.language == language }
         languagePacks.forEach { installed ->
@@ -215,9 +205,12 @@ internal fun OfflineAudioCard(
         }
     }
 
-    if (!busy && resolvedError != null && acknowledgedErrorId != resolvedError.id) {
+    if (!busy && resolvedError != null) {
+        val dismissError = {
+            viewModel.offlineAudio.dismissFailed(resolvedError.workId ?: currentForLanguage?.id)
+        }
         AlertDialog(
-            onDismissRequest = { acknowledgedErrorId = resolvedError.id },
+            onDismissRequest = dismissError,
             title = { Text(stringResource(R.string.audio_pack_error_title)) },
             text = {
                 Text(
@@ -226,7 +219,7 @@ internal fun OfflineAudioCard(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { acknowledgedErrorId = resolvedError.id }) {
+                TextButton(onClick = dismissError) {
                     Text(stringResource(R.string.action_close))
                 }
             },
