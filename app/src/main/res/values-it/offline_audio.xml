@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Disattivato</string>
     <string name="audio_source_unavailable">Non disponibile</string>
     <string name="audio_source_skipped_offline_only">Ignorato mentre «Solo raccolte offline» è attivo</string>
+    <string name="audio_pack_error_title">Errore audio offline</string>
 </resources>

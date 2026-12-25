@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Ανενεργό</string>
     <string name="audio_source_unavailable">Μη διαθέσιμο</string>
     <string name="audio_source_skipped_offline_only">Παραλείπεται όσο είναι ενεργό το «Μόνο συλλογές εκτός σύνδεσης»</string>
+    <string name="audio_pack_error_title">Σφάλμα ήχου εκτός σύνδεσης</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Выключено</string>
     <string name="audio_source_unavailable">Недоступно</string>
     <string name="audio_source_skipped_offline_only">Пропускается в режиме «Только офлайн-коллекции»</string>
+    <string name="audio_pack_error_title">Ошибка офлайн-аудио</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
+import com.vpr.screenlate.core.anki.audio.OfflineAudioImport
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
@@ -37,9 +38,15 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 
-data class OfflineAudioQueueError(val kind: Kind, val language: Language) {
-    enum class Kind { FILE, DOWNLOAD, DUPLICATE }
+data class OfflineAudioQueueError(
+    val kind: Kind,
+    val language: Language,
+    val id: String = UUID.randomUUID().toString(),
+) {
+    enum class Kind { FILE, DOWNLOAD, DUPLICATE, INVALID, REMOVE }
 }
+
+enum class OfflineAudioHeaderCheck { SUPPORTED, UNSUPPORTED, UNREADABLE }
 
 data class PickedFileMeta(val displayName: String?, val size: Long?)
 
@@ -273,8 +280,21 @@ class OfflineAudioWork @Inject constructor(
         collections.move(id, delta)
     }
 
-    fun reportDuplicate(language: Language) {
-        _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.DUPLICATE, language)
+    fun reportError(kind: OfflineAudioQueueError.Kind, language: Language) {
+        _queueError.value = OfflineAudioQueueError(kind, language)
+    }
+
+    suspend fun checkSupportedHeader(uri: Uri): OfflineAudioHeaderCheck = withContext(Dispatchers.IO) {
+        try {
+            val supported = context.contentResolver.openInputStream(uri)?.use { stream ->
+                OfflineAudioImport.isSupportedHeader(stream)
+            } ?: return@withContext OfflineAudioHeaderCheck.UNREADABLE
+            if (supported) OfflineAudioHeaderCheck.SUPPORTED else OfflineAudioHeaderCheck.UNSUPPORTED
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            OfflineAudioHeaderCheck.UNREADABLE
+        }
     }
 
     suspend fun fileMeta(uri: Uri): PickedFileMeta = withContext(Dispatchers.IO) {

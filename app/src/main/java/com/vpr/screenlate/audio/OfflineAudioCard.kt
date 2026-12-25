@@ -48,14 +48,14 @@ internal fun OfflineAudioCard(
     val catalog by viewModel.offlineAudio.catalog.packs.collectAsStateWithLifecycle()
     val check by viewModel.audioCatalogCheck.collectAsStateWithLifecycle()
     val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
-    val removeFailed by viewModel.offlineAudioRemoveFailed.collectAsStateWithLifecycle()
     val queueError by viewModel.offlineAudio.queueError.collectAsStateWithLifecycle()
     val pendingConflict by viewModel.pendingImportConflict.collectAsStateWithLifecycle()
     val checkingImport by viewModel.checkingImport.collectAsStateWithLifecycle()
     val jobRunning = current?.state?.isFinished == false
     val busy = jobRunning || checkingImport
     val currentForLanguage = current?.takeIf { OfflineAudioWorker.languageTag(language) in it.tags }
-    val queueErrorForLanguage = queueError?.takeIf { it.language == language }
+    val resolvedError = resolveOfflineAudioError(language, queueError, currentForLanguage)
+    var acknowledgedErrorId by rememberSaveable { mutableStateOf<String?>(null) }
     var pickerLanguage by rememberSaveable { mutableStateOf<String?>(null) }
     var replaceId by rememberSaveable { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<OfflineAudioCollection?>(null) }
@@ -77,6 +77,15 @@ internal fun OfflineAudioCard(
     SectionCard(title = stringResource(R.string.audio_pack_title)) {
         SwitchRow(stringResource(R.string.audio_pack_only), onlyCollections, viewModel::setOfflineCollectionsOnly)
         Hint(stringResource(R.string.audio_pack_only_hint))
+        if (!busy && resolvedError != null) {
+            Text(stringResource(resolvedError.messageRes), color = MaterialTheme.colorScheme.error)
+            TextButton(onClick = {
+                acknowledgedErrorId = resolvedError.id
+                viewModel.offlineAudio.dismissFailed(resolvedError.workId)
+            }) {
+                Text(stringResource(R.string.action_dismiss))
+            }
+        }
         val languagePacks = collections.filter { it.collection.language == language }
         val catalogPacks = catalog.filter { it.language == language }
         languagePacks.forEach { installed ->
@@ -189,29 +198,6 @@ internal fun OfflineAudioCard(
                 }
             }
         }
-        val error = currentForLanguage?.outputData?.getString(OfflineAudioWorker.ERROR)
-        val message = when {
-            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.DUPLICATE -> R.string.audio_pack_duplicate
-            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.FILE -> R.string.audio_pack_file_error
-            queueErrorForLanguage?.kind == OfflineAudioQueueError.Kind.DOWNLOAD -> R.string.audio_pack_download_error
-            error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
-            error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
-            error == OfflineAudioWorker.WRONG_LANGUAGE -> R.string.audio_pack_wrong_language
-            error == OfflineAudioWorker.DUPLICATE -> R.string.audio_pack_duplicate
-            error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
-            error != null -> R.string.audio_pack_invalid
-            currentForLanguage?.state == WorkInfo.State.FAILED ->
-                if (OfflineAudioWorker.DOWNLOAD_TAG in currentForLanguage.tags) R.string.audio_pack_download_error
-                else R.string.audio_pack_invalid
-            else -> null
-        }
-        if (!busy && message != null) {
-            Text(stringResource(message), color = MaterialTheme.colorScheme.error)
-            TextButton(onClick = { viewModel.offlineAudio.dismissFailed(currentForLanguage?.id) }) {
-                Text(stringResource(R.string.action_dismiss))
-            }
-        }
-        if (removeFailed) Text(stringResource(R.string.audio_pack_remove_error), color = MaterialTheme.colorScheme.error)
         OutlinedButton(enabled = !busy, onClick = {
             pickerLanguage = language.code
             replaceId = null
@@ -226,6 +212,30 @@ internal fun OfflineAudioCard(
                 Text(stringResource(R.string.audio_pack_instructions))
             }
         }
+    }
+
+    if (!busy && resolvedError != null && acknowledgedErrorId != resolvedError.id) {
+        AlertDialog(
+            onDismissRequest = {
+                acknowledgedErrorId = resolvedError.id
+                viewModel.offlineAudio.dismissFailed(resolvedError.workId)
+            },
+            title = { Text(stringResource(R.string.audio_pack_error_title)) },
+            text = {
+                Text(
+                    stringResource(resolvedError.messageRes),
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    acknowledgedErrorId = resolvedError.id
+                    viewModel.offlineAudio.dismissFailed(resolvedError.workId)
+                }) {
+                    Text(stringResource(R.string.action_close))
+                }
+            },
+        )
     }
 
     if (helpOpen) OfflineAudioHelpDialog(language, onDismiss = { helpOpen = false })
@@ -267,6 +277,45 @@ internal fun OfflineAudioCard(
 }
 
 private const val LOCAL_AUDIO_INSTRUCTIONS = "https://github.com/yomidevs/local-audio-yomichan#steps"
+
+internal data class ResolvedOfflineAudioError(
+    val id: String,
+    @androidx.annotation.StringRes val messageRes: Int,
+    val workId: java.util.UUID? = null,
+)
+
+internal fun resolveOfflineAudioError(
+    language: Language,
+    queueError: OfflineAudioQueueError?,
+    currentForLanguage: WorkInfo?,
+): ResolvedOfflineAudioError? {
+    val queueForLang = queueError?.takeIf { it.language == language }
+    if (queueForLang != null) {
+        val res = when (queueForLang.kind) {
+            OfflineAudioQueueError.Kind.DUPLICATE -> R.string.audio_pack_duplicate
+            OfflineAudioQueueError.Kind.FILE -> R.string.audio_pack_file_error
+            OfflineAudioQueueError.Kind.DOWNLOAD -> R.string.audio_pack_download_error
+            OfflineAudioQueueError.Kind.INVALID -> R.string.audio_pack_invalid
+            OfflineAudioQueueError.Kind.REMOVE -> R.string.audio_pack_remove_error
+        }
+        return ResolvedOfflineAudioError(id = "queue:${queueForLang.id}", messageRes = res)
+    }
+    val job = currentForLanguage ?: return null
+    val error = job.outputData.getString(OfflineAudioWorker.ERROR)
+    val res = when {
+        error == OfflineAudioWorker.FILE_MISSING -> R.string.audio_pack_file_error
+        error == OfflineAudioWorker.DOWNLOAD_ERROR -> R.string.audio_pack_download_error
+        error == OfflineAudioWorker.WRONG_LANGUAGE -> R.string.audio_pack_wrong_language
+        error == OfflineAudioWorker.DUPLICATE -> R.string.audio_pack_duplicate
+        error == OfflineAudioWorker.NO_SPACE -> R.string.audio_pack_storage_error
+        error != null -> R.string.audio_pack_invalid
+        job.state == WorkInfo.State.FAILED ->
+            if (OfflineAudioWorker.DOWNLOAD_TAG in job.tags) R.string.audio_pack_download_error
+            else R.string.audio_pack_invalid
+        else -> null
+    } ?: return null
+    return ResolvedOfflineAudioError(id = "work:${job.id}", messageRes = res, workId = job.id)
+}
 
 @Composable
 private fun OfflineAudioHelpDialog(language: Language, onDismiss: () -> Unit) {

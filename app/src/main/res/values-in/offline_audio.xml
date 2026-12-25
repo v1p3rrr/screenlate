@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Nonaktif</string>
     <string name="audio_source_unavailable">Tidak tersedia</string>
     <string name="audio_source_skipped_offline_only">Dilewati saat «Hanya koleksi luring» aktif</string>
+    <string name="audio_pack_error_title">Kesalahan audio luring</string>
 </resources>

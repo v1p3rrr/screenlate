@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">غیرفعال</string>
     <string name="audio_source_unavailable">در دسترس نیست</string>
     <string name="audio_source_skipped_offline_only">هنگام فعال بودن «فقط مجموعه‌های آفلاین» نادیده گرفته می‌شود</string>
+    <string name="audio_pack_error_title">خطای صوت آفلاین</string>
 </resources>

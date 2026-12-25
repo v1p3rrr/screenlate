@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">已停用</string>
     <string name="audio_source_unavailable">不可用</string>
     <string name="audio_source_skipped_offline_only">开启“仅使用离线音频包”时跳过</string>
+    <string name="audio_pack_error_title">离线音频错误</string>
 </resources>

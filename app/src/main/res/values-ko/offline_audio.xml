@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">사용 안 함</string>
     <string name="audio_source_unavailable">사용할 수 없음</string>
     <string name="audio_source_skipped_offline_only">“오프라인 모음만 사용”이 켜져 있으면 건너뜁니다</string>
+    <string name="audio_pack_error_title">오프라인 오디오 오류</string>
 </resources>

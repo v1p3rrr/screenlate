@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">معطّل</string>
     <string name="audio_source_unavailable">غير متاح</string>
     <string name="audio_source_skipped_offline_only">يُتخطّى عند تفعيل «المجموعات دون اتصال فقط»</string>
+    <string name="audio_pack_error_title">خطأ في الصوت دون اتصال</string>
 </resources>

@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Désactivé</string>
     <string name="audio_source_unavailable">Indisponible</string>
     <string name="audio_source_skipped_offline_only">Ignoré lorsque « Collections hors ligne uniquement » est activé</string>
+    <string name="audio_pack_error_title">Erreur audio hors ligne</string>
 </resources>

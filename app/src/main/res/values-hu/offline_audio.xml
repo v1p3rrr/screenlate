@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Kikapcsolva</string>
     <string name="audio_source_unavailable">Nem elérhető</string>
     <string name="audio_source_skipped_offline_only">Kihagyva, amíg a „Csak offline gyűjtemények” be van kapcsolva</string>
+    <string name="audio_pack_error_title">Offline hang hiba</string>
 </resources>

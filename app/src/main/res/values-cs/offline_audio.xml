@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Vypnuto</string>
     <string name="audio_source_unavailable">Nedostupné</string>
     <string name="audio_source_skipped_offline_only">Přeskočeno při zapnutém režimu „Pouze offline kolekce“</string>
+    <string name="audio_pack_error_title">Chyba offline audia</string>
 </resources>

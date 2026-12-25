@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">מושבת</string>
     <string name="audio_source_unavailable">לא זמין</string>
     <string name="audio_source_skipped_offline_only">מדולג כשמופעל «אוספים לא מקוונים בלבד»</string>
+    <string name="audio_pack_error_title">שגיאת שמע לא מקוון</string>
 </resources>

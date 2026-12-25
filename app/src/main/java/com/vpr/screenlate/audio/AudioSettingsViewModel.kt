@@ -139,15 +139,46 @@ class AudioSettingsViewModel @Inject constructor(
     private var importCheckJob: Job? = null
 
     fun importOfflineAudio(uri: Uri, language: Language, replaces: String?) {
-        viewModelScope.launch { offlineAudio.enqueue(uri, language, replaces) }
+        importCheckJob?.cancel()
+        importCheckJob = viewModelScope.launch {
+            checkingImport.value = true
+            try {
+                when (offlineAudio.checkSupportedHeader(uri)) {
+                    OfflineAudioHeaderCheck.UNSUPPORTED -> {
+                        offlineAudio.reportError(OfflineAudioQueueError.Kind.INVALID, language)
+                        return@launch
+                    }
+                    OfflineAudioHeaderCheck.UNREADABLE -> {
+                        offlineAudio.reportError(OfflineAudioQueueError.Kind.FILE, language)
+                        return@launch
+                    }
+                    OfflineAudioHeaderCheck.SUPPORTED -> offlineAudio.enqueue(uri, language, replaces)
+                }
+            } finally {
+                if (importCheckJob === coroutineContext[Job]) {
+                    checkingImport.value = false
+                }
+            }
+        }
     }
 
-    /** Checks for duplicate content or an existing usable manual pack with the same filename before enqueuing. */
+    /** Checks format header, duplicate content, or an existing usable manual pack with the same filename before enqueuing. */
     fun pickOfflineAudioToImport(uri: Uri, language: Language) {
         importCheckJob?.cancel()
         importCheckJob = viewModelScope.launch {
             checkingImport.value = true
             try {
+                when (offlineAudio.checkSupportedHeader(uri)) {
+                    OfflineAudioHeaderCheck.UNSUPPORTED -> {
+                        offlineAudio.reportError(OfflineAudioQueueError.Kind.INVALID, language)
+                        return@launch
+                    }
+                    OfflineAudioHeaderCheck.UNREADABLE -> {
+                        offlineAudio.reportError(OfflineAudioQueueError.Kind.FILE, language)
+                        return@launch
+                    }
+                    OfflineAudioHeaderCheck.SUPPORTED -> Unit
+                }
                 val meta = offlineAudio.fileMeta(uri)
                 val usableManualPacks = offlineAudio.installed.value
                     .filter { it.available && it.collection.language == language && it.collection.catalogId == null }
@@ -160,7 +191,7 @@ class AudioSettingsViewModel @Inject constructor(
                     if (meta.size != null && existing.sourceSize == meta.size && !expectedSha.isNullOrBlank() &&
                         offlineAudio.matchesSha256(uri, expectedSha)
                     ) {
-                        offlineAudio.reportDuplicate(language)
+                        offlineAudio.reportError(OfflineAudioQueueError.Kind.DUPLICATE, language)
                         return@launch
                     }
                     val stillInstalled = offlineAudio.installed.value.firstOrNull {
@@ -207,21 +238,19 @@ class AudioSettingsViewModel @Inject constructor(
         )
     }
 
-    val offlineAudioRemoveFailed = MutableStateFlow(false)
-
     fun removeOfflineAudio(id: String) {
         importCheckJob?.cancel()
         if (pendingImportConflict.value?.existing?.id == id) {
             pendingImportConflict.value = null
         }
+        val language = shown.language.value
         viewModelScope.launch {
-            offlineAudioRemoveFailed.value = try {
+            try {
                 offlineAudio.remove(id)
-                false
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                true
+                offlineAudio.reportError(OfflineAudioQueueError.Kind.REMOVE, language)
             }
         }
     }

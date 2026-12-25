@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">غیر فعال</string>
     <string name="audio_source_unavailable">دستیاب نہیں</string>
     <string name="audio_source_skipped_offline_only">«صرف آف لائن مجموعے» فعال ہونے پر چھوڑ دیا جاتا ہے</string>
+    <string name="audio_pack_error_title">آف لائن آڈیو خرابی</string>
 </resources>

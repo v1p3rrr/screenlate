@@ -36,4 +36,5 @@
     <string name="audio_source_disabled">Dezactivat</string>
     <string name="audio_source_unavailable">Indisponibil</string>
     <string name="audio_source_skipped_offline_only">Omis cât timp «Doar colecții offline» este activat</string>
+    <string name="audio_pack_error_title">Eroare audio offline</string>
 </resources>
