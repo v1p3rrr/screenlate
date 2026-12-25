@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">इस भाषा के लिए “%1$s” नाम का संग्रह पहले से इंस्टॉल है। इसे बदलें या अलग संग्रह के रूप में जोड़ें?</string>
     <string name="audio_pack_conflict_replace">बदलें</string>
     <string name="audio_pack_conflict_add_separate">अलग से जोड़ें</string>
-    <string name="audio_pack_sub_sources_title">संग्रह के भीतर स्रोतों का क्रम</string>
-    <string name="audio_pack_sub_sources_hint">जब किसी संग्रह में कई रिकॉर्डिंग स्रोत होते हैं, तो उन्हें इस क्रम में आज़माया जाता है।</string>
+    <string name="audio_source_enable">स्रोत चालू करें</string>
+    <string name="audio_source_disable">स्रोत बंद करें</string>
+    <string name="audio_source_disabled">बंद</string>
+    <string name="audio_source_unavailable">अनुपलब्ध</string>
+    <string name="audio_source_skipped_offline_only">«केवल ऑफ़लाइन संग्रह» चालू होने पर छोड़ा जाता है</string>
 </resources>

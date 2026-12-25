@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">توجد بالفعل مجموعة باسم «%1$s» لهذه اللغة. هل تريد استبدالها أم إضافتها كمجموعة منفصلة؟</string>
     <string name="audio_pack_conflict_replace">استبدال</string>
     <string name="audio_pack_conflict_add_separate">إضافة بشكل منفصل</string>
-    <string name="audio_pack_sub_sources_title">ترتيب المصادر داخل المجموعات</string>
-    <string name="audio_pack_sub_sources_hint">عندما تحتوي المجموعة على عدة مصادر تسجيل، يتم تجربتها بهذا الترتيب.</string>
+    <string name="audio_source_enable">تفعيل المصدر</string>
+    <string name="audio_source_disable">تعطيل المصدر</string>
+    <string name="audio_source_disabled">معطّل</string>
+    <string name="audio_source_unavailable">غير متاح</string>
+    <string name="audio_source_skipped_offline_only">يُتخطّى عند تفعيل «المجموعات دون اتصال فقط»</string>
 </resources>

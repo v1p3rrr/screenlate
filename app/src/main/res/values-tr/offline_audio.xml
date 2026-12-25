@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Bu dil için “%1$s” adlı bir koleksiyon zaten yüklü. Değiştirilsin mi yoksa ayrı olarak mı eklensin?</string>
     <string name="audio_pack_conflict_replace">Değiştir</string>
     <string name="audio_pack_conflict_add_separate">Ayrı ekle</string>
-    <string name="audio_pack_sub_sources_title">Koleksiyon içi kaynak sırası</string>
-    <string name="audio_pack_sub_sources_hint">Bir koleksiyonda birden fazla kayıt kaynağı varsa bu sırayla denenir.</string>
+    <string name="audio_source_enable">Kaynağı etkinleştir</string>
+    <string name="audio_source_disable">Kaynağı devre dışı bırak</string>
+    <string name="audio_source_disabled">Devre dışı</string>
+    <string name="audio_source_unavailable">Kullanılamıyor</string>
+    <string name="audio_source_skipped_offline_only">«Yalnızca çevrimdışı koleksiyonlar» açıkken atlanır</string>
 </resources>

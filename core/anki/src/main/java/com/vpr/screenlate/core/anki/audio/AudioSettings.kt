@@ -64,10 +64,20 @@ enum class AudioSourceType(val hasUrl: Boolean = false, val languages: Set<Langu
 }
 
 @Serializable
-data class AudioSource(val type: AudioSourceType, val url: String = "") {
+data class AudioSource(
+    val type: AudioSourceType,
+    val url: String = "",
+    val collectionId: String = "",
+    val subSource: String = "",
+    val enabled: Boolean = true,
+) {
     /** Host and port of a URL source, to tell several of them apart; null for the built-in sources. */
     val address: String?
         get() = if (!type.hasUrl) null else ADDRESS.find(url.trim())?.groupValues?.get(1)?.substringAfterLast('@')
+
+    /** Whether this source targets a specific installed offline collection (and optionally a sub-source). */
+    val isSpecificOffline: Boolean
+        get() = type == AudioSourceType.OFFLINE_COLLECTION && collectionId.isNotEmpty()
 
     // Not private: the serialization plugin puts the serializer here, which the settings decoding looks up.
     companion object {
@@ -93,15 +103,119 @@ data class AudioSettings(
     val offlineSubSources: List<String> = emptyList(),
 ) {
     fun wordSources(): List<AudioSource> = if (offlineCollectionsOnly) {
-        listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION), AudioSource(AudioSourceType.TEXT_TO_SPEECH))
+        val hasOfflineEntries = sources.any { it.type == AudioSourceType.OFFLINE_COLLECTION }
+        if (!hasOfflineEntries) {
+            listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION), AudioSource(AudioSourceType.TEXT_TO_SPEECH))
+        } else {
+            val active = sources.filter {
+                (it.type == AudioSourceType.OFFLINE_COLLECTION && it.enabled) ||
+                    it.type == AudioSourceType.TEXT_TO_SPEECH
+            }
+            if (active.any { it.type == AudioSourceType.TEXT_TO_SPEECH }) active
+            else active + AudioSource(AudioSourceType.TEXT_TO_SPEECH)
+        }
     } else {
-        sources
+        sources.filter { it.type != AudioSourceType.OFFLINE_COLLECTION || it.enabled }
     }
 
     companion object {
         fun defaultSources(language: Language): List<AudioSource> = language.support.defaultAudioSources
             .mapNotNull { name -> AudioSourceType.entries.firstOrNull { it.name == name } }
             .map { AudioSource(it) }
+
+        /**
+         * Reconciles [sources] with the currently installed offline collections for [language]:
+         * - Removes entries for uninstalled collections or removed sub-sources.
+         * - Preserves the exact position and [AudioSource.enabled] flag of existing `(collectionId, subSource)` items.
+         * - Expands a legacy single `AudioSource(OFFLINE_COLLECTION)` in place (honoring [legacySubSourceOrder]).
+         * - Appends newly added sub-sources of a replaced pack right after that pack's last entry, and inserts brand-new
+         *   packs at the top (or at the legacy wildcard position).
+         */
+        fun reconcileOfflineSources(
+            sources: List<AudioSource>,
+            language: Language,
+            packs: List<InstalledOfflineAudio>,
+            legacySubSourceOrder: List<String> = emptyList(),
+        ): List<AudioSource> {
+            val languagePacks = packs.filter { it.collection.language == language }
+            if (languagePacks.isEmpty()) {
+                return sources.filterNot { it.type == AudioSourceType.OFFLINE_COLLECTION }
+            }
+            val expectedByPack = linkedMapOf<String, List<AudioSource>>()
+            val validKeys = mutableSetOf<Pair<String, String>>()
+            for (installed in languagePacks) {
+                val pack = installed.collection
+                val rawSubSources = pack.sources.filter(String::isNotBlank).distinct()
+                val ordered = if (rawSubSources.isEmpty()) {
+                    listOf("")
+                } else {
+                    OfflineAudioOrdering.orderedSubSources(rawSubSources, legacySubSourceOrder)
+                }
+                val entries = ordered.map { sub ->
+                    validKeys.add(pack.id to sub)
+                    AudioSource(
+                        type = AudioSourceType.OFFLINE_COLLECTION,
+                        collectionId = pack.id,
+                        subSource = sub,
+                        enabled = true,
+                    )
+                }
+                expectedByPack[pack.id] = entries
+            }
+
+            val result = mutableListOf<AudioSource>()
+            val emitted = mutableSetOf<Pair<String, String>>()
+            var legacyInsertIndex: Int? = null
+            var legacyEnabled = true
+
+            for (source in sources) {
+                if (source.type != AudioSourceType.OFFLINE_COLLECTION) {
+                    result.add(source)
+                    continue
+                }
+                if (source.collectionId.isEmpty()) {
+                    if (legacyInsertIndex == null) {
+                        legacyInsertIndex = result.size
+                        legacyEnabled = source.enabled
+                    }
+                    continue
+                }
+                val key = source.collectionId to source.subSource
+                if (key in validKeys) {
+                    if (emitted.add(key)) {
+                        result.add(source)
+                    }
+                } else if (source.subSource.isEmpty() && source.collectionId in expectedByPack) {
+                    // Legacy pack entry whose sub-sources were just backfilled: expand in place.
+                    for (entry in expectedByPack[source.collectionId].orEmpty()) {
+                        if (emitted.add(entry.collectionId to entry.subSource)) {
+                            result.add(entry.copy(enabled = source.enabled))
+                        }
+                    }
+                }
+            }
+
+            // Insert any unemitted sub-sources of packs that already have entries right after that pack's last entry.
+            val brandNew = mutableListOf<AudioSource>()
+            for ((packId, entries) in expectedByPack) {
+                val missing = entries.filter { (it.collectionId to it.subSource) !in emitted }
+                if (missing.isEmpty()) continue
+                val lastIdx = result.indexOfLast {
+                    it.type == AudioSourceType.OFFLINE_COLLECTION && it.collectionId == packId
+                }
+                if (lastIdx >= 0) {
+                    result.addAll(lastIdx + 1, missing)
+                    missing.forEach { emitted.add(it.collectionId to it.subSource) }
+                } else {
+                    brandNew.addAll(missing.map { it.copy(enabled = if (legacyInsertIndex != null) legacyEnabled else true) })
+                }
+            }
+            if (brandNew.isNotEmpty()) {
+                val insertAt = legacyInsertIndex?.coerceIn(0, result.size) ?: 0
+                result.addAll(insertAt, brandNew)
+            }
+            return result
+        }
     }
 }
 
@@ -182,13 +296,8 @@ class AudioSettingsRepository private constructor(
     }
 
     private fun AudioSettings.withCollections(language: Language, packs: List<InstalledOfflineAudio>): AudioSettings {
-        val installed = packs.any { it.collection.language == language }
-        val hasSource = sources.any { it.type == AudioSourceType.OFFLINE_COLLECTION }
-        return when {
-            installed && !hasSource -> copy(sources = listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + sources)
-            !installed && hasSource -> copy(sources = sources.filterNot { it.type == AudioSourceType.OFFLINE_COLLECTION })
-            else -> this
-        }
+        val reconciled = AudioSettings.reconcileOfflineSources(sources, language, packs, offlineSubSources)
+        return if (reconciled == sources) this else copy(sources = reconciled)
     }
 
     private fun read(prefs: Preferences, language: Language): AudioSettings {

@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">A collection named “%1$s” is already installed for this language. Replace it or add as a separate collection?</string>
     <string name="audio_pack_conflict_replace">Replace</string>
     <string name="audio_pack_conflict_add_separate">Add separately</string>
-    <string name="audio_pack_sub_sources_title">Source order inside collections</string>
-    <string name="audio_pack_sub_sources_hint">When a collection has several recording sources, they are tried in this order.</string>
+    <string name="audio_source_enable">Enable source</string>
+    <string name="audio_source_disable">Disable source</string>
+    <string name="audio_source_disabled">Disabled</string>
+    <string name="audio_source_unavailable">Unavailable</string>
+    <string name="audio_source_skipped_offline_only">Skipped while Offline collections only is on</string>
 </resources>

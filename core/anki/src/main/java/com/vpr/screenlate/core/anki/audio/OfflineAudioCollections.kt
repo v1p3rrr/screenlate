@@ -60,6 +60,7 @@ class OfflineAudioReference internal constructor(
     internal val generation: String,
     internal val rowId: Long,
     val collectionName: String,
+    val readingRank: Int = 0,
 )
 
 @Singleton
@@ -327,10 +328,17 @@ class OfflineAudioCollections internal constructor(
         preferredSubSources: List<String> = emptyList(),
     ): List<AudioCandidate> = synchronized(lock) {
         if (!loadForLookup()) return emptyList()
-        val languagePacks = collections.filter { it.language == language && usable(it) }
+        if (source.type == AudioSourceType.OFFLINE_COLLECTION && !source.enabled) return emptyList()
+        val languagePacks = if (source.collectionId.isNotEmpty()) {
+            collections.filter { it.id == source.collectionId && it.language == language && usable(it) }
+        } else {
+            collections.filter { it.language == language && usable(it) }
+        }
+        val subSourceFilter = source.subSource.takeIf(String::isNotBlank)
         val matches = languagePacks.flatMapIndexed { packIndex, collection ->
             read(collection) { database ->
-                database.matches(term, reading, language, preferredSubSources).map { Triple(packIndex, collection, it) }
+                database.matches(term, reading, language, preferredSubSources, subSourceFilter)
+                    .map { Triple(packIndex, collection, it) }
             }.orEmpty()
         }.sortedWith(
             compareBy<Triple<Int, OfflineAudioCollection, OfflineAudioDatabase.Match>>(
@@ -341,7 +349,7 @@ class OfflineAudioCollections internal constructor(
             ),
         )
         matches.take(64).map { (_, collection, match) ->
-            val reference = OfflineAudioReference(collection.generation, match.rowId, collection.name)
+            val reference = OfflineAudioReference(collection.generation, match.rowId, collection.name, match.rank)
             AudioCandidate(
                 id = "local:${collection.generation}:${match.rowId}",
                 sourceIndex = index,

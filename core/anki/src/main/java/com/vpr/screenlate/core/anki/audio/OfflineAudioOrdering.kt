@@ -19,6 +19,8 @@ object OfflineAudioOrdering {
         ".tar.zst",
         ".tgz",
         ".txz",
+        ".tbz2",
+        ".tar",
         ".zip",
         ".sqlite3",
         ".sqlite",

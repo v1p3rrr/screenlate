@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Коллекция «%1$s» уже установлена для этого языка. Заменить её или добавить как отдельную?</string>
     <string name="audio_pack_conflict_replace">Заменить</string>
     <string name="audio_pack_conflict_add_separate">Добавить отдельно</string>
-    <string name="audio_pack_sub_sources_title">Порядок источников в коллекциях</string>
-    <string name="audio_pack_sub_sources_hint">Если в коллекции несколько источников записей, они проверяются в этом порядке.</string>
+    <string name="audio_source_enable">Включить источник</string>
+    <string name="audio_source_disable">Выключить источник</string>
+    <string name="audio_source_disabled">Выключено</string>
+    <string name="audio_source_unavailable">Недоступно</string>
+    <string name="audio_source_skipped_offline_only">Пропускается в режиме «Только офлайн-коллекции»</string>
 </resources>

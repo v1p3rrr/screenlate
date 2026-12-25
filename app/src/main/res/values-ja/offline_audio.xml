@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">この言語には「%1$s」というコレクションがすでにあります。置き換えますか、それとも別に追加しますか？</string>
     <string name="audio_pack_conflict_replace">置き換え</string>
     <string name="audio_pack_conflict_add_separate">別に追加</string>
-    <string name="audio_pack_sub_sources_title">コレクション内のソース順</string>
-    <string name="audio_pack_sub_sources_hint">コレクションに複数の録音ソースが含まれる場合、この順で検索します。</string>
+    <string name="audio_source_enable">ソースを有効にする</string>
+    <string name="audio_source_disable">ソースを無効にする</string>
+    <string name="audio_source_disabled">無効</string>
+    <string name="audio_source_unavailable">利用不可</string>
+    <string name="audio_source_skipped_offline_only">「オフラインコレクションのみ」がオンの間はスキップされます</string>
 </resources>

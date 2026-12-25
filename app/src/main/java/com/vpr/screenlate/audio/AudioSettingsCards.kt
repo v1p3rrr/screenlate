@@ -13,6 +13,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -27,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -41,6 +43,8 @@ import com.vpr.screenlate.core.anki.audio.AudioCandidate
 import com.vpr.screenlate.core.anki.audio.AudioSettings
 import com.vpr.screenlate.core.anki.audio.AudioSource
 import com.vpr.screenlate.core.anki.audio.AudioSourceType
+import com.vpr.screenlate.core.anki.audio.InstalledOfflineAudio
+import com.vpr.screenlate.core.anki.audio.OfflineAudioOrdering
 import com.vpr.screenlate.core.anki.label
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.AudioRegion
@@ -63,7 +67,11 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
     LaunchedEffect(language) { viewModel.show(language) }
     val settings by viewModel.settings.collectAsStateWithLifecycle()
     val transcriptions by viewModel.hasTranscriptions.collectAsStateWithLifecycle()
+    val installedPacks by viewModel.offlineAudio.installed.collectAsStateWithLifecycle()
     val audio = settings ?: return
+    val languagePacks = installedPacks.filter { it.collection.language == language }
+    val packsById = remember(languagePacks) { languagePacks.associateBy { it.collection.id } }
+    val offlinePackCount = languagePacks.size
     var editing by remember { mutableStateOf<Pair<Int?, AudioSource>?>(null) }
     var confirmingReset by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf<Pair<Int, AudioSource>?>(null) }
@@ -75,9 +83,15 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
     SectionCard(title = stringResource(R.string.audio_sources)) {
         Hint(stringResource(R.string.audio_sources_hint))
         audio.sources.forEachIndexed { index, source ->
+            if (index > 0) {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+            }
             SourceRow(
                 index = index,
                 source = source,
+                pack = if (source.type == AudioSourceType.OFFLINE_COLLECTION) packsById[source.collectionId] else null,
+                offlinePackCount = offlinePackCount,
+                offlineCollectionsOnly = audio.offlineCollectionsOnly,
                 isLast = index == audio.sources.lastIndex,
                 onMove = { viewModel.move(index, it) },
                 onEdit = { editing = index to source },
@@ -85,6 +99,7 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
                     if (source.type.hasUrl && source.url.isNotBlank()) confirmingDelete = index to source
                     else viewModel.remove(index)
                 },
+                onToggleEnabled = { viewModel.toggleOfflineSource(index) },
             )
         }
         OutlinedButton(
@@ -92,14 +107,20 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
             onClick = { editing = null to AudioSource(AudioSettings.defaultSources(language).firstOrNull()?.type ?: AudioSourceType.URL) },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(stringResource(R.string.audio_add_source), textAlign = TextAlign.Center) }
-        val isDefaultSources = audio.sources == AudioSettings.defaultSources(language) ||
-            audio.sources == listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + AudioSettings.defaultSources(language)
+        val expectedDefaults = remember(language, installedPacks) {
+            AudioSettings.reconcileOfflineSources(
+                sources = listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + AudioSettings.defaultSources(language),
+                language = language,
+                packs = installedPacks,
+            )
+        }
+        val isDefaultSources = audio.sources == expectedDefaults
         TextButton(
             onClick = { confirmingReset = true },
             enabled = !isDefaultSources,
         ) { Text(stringResource(R.string.audio_reset_sources)) }
     }
-    OfflineAudioCard(language, audio.offlineCollectionsOnly, audio.offlineSubSources, viewModel)
+    OfflineAudioCard(language, audio.offlineCollectionsOnly, viewModel)
     val regions = AudioRegion.ordered(audio.regions, language.support.audioRegions)
     if (regions.isNotEmpty() && regionsUsed(audio.sources, transcriptions)) {
         SectionCard(title = stringResource(R.string.audio_regions)) {
@@ -109,7 +130,7 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
             }
         }
     }
-    SectionCard(title = stringResource(R.string.audio_test_title)) { TestPanel(viewModel) }
+    SectionCard(title = stringResource(R.string.audio_test_title)) { TestPanel(viewModel, packsById, offlinePackCount) }
 
     editing?.let { (index, source) ->
         SourceDialog(
@@ -155,18 +176,63 @@ fun AudioSettingsCards(language: Language, viewModel: AudioSettingsViewModel) {
 private fun SourceRow(
     index: Int,
     source: AudioSource,
+    pack: InstalledOfflineAudio?,
+    offlinePackCount: Int,
+    offlineCollectionsOnly: Boolean,
     isLast: Boolean,
     onMove: (Int) -> Unit,
     onEdit: () -> Unit,
     onDelete: () -> Unit,
+    onToggleEnabled: () -> Unit,
 ) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    val isOffline = source.type == AudioSourceType.OFFLINE_COLLECTION
+    val skippedOfflineOnly = offlineCollectionsOnly && !isOffline && source.type != AudioSourceType.TEXT_TO_SPEECH
+    val offlineUnavailable = isOffline && pack != null && !pack.available
+    val dimmed = skippedOfflineOnly || (isOffline && (!source.enabled || offlineUnavailable))
+    val defaultOfflineLabel = stringResource(R.string.audio_pack_title)
+    val title = if (isOffline) {
+        OfflineAudioOrdering.subSourceLabel(source.subSource)
+            ?: pack?.collection?.name?.let(OfflineAudioOrdering::cleanCollectionName)?.takeIf(String::isNotBlank)
+            ?: defaultOfflineLabel
+    } else {
+        stringResource(source.type.label)
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
+    ) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .clickable(enabled = source.type != AudioSourceType.OFFLINE_COLLECTION, onClick = onEdit),
+                .alpha(if (dimmed) 0.45f else 1f)
+                .clickable(enabled = !isOffline, onClick = onEdit),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text("${index + 1}. ${stringResource(source.type.label)}", style = MaterialTheme.typography.bodyLarge)
+            Text("${index + 1}. $title", style = MaterialTheme.typography.bodyLarge)
+            if (isOffline) {
+                val baseSubtitle = pack?.let {
+                    OfflineAudioOrdering.offlinePopupSourceLabel(
+                        collectionName = it.collection.name,
+                        offlinePackCount = offlinePackCount,
+                        defaultLabel = defaultOfflineLabel,
+                    )
+                } ?: defaultOfflineLabel
+                val statusSuffix = when {
+                    offlineUnavailable -> stringResource(R.string.audio_source_unavailable)
+                    !source.enabled -> stringResource(R.string.audio_source_disabled)
+                    else -> null
+                }
+                val subtitle = listOfNotNull(baseSubtitle, statusSuffix).joinToString(" · ")
+                Text(
+                    subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (offlineUnavailable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
             if (source.type.hasUrl) {
                 Text(
                     source.url.ifEmpty { stringResource(R.string.audio_url_missing) },
@@ -174,6 +240,13 @@ private fun SourceRow(
                     color = if (source.url.isEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (skippedOfflineOnly) {
+                Text(
+                    stringResource(R.string.audio_source_skipped_offline_only),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             if (source.type == AudioSourceType.TEXT_TO_SPEECH) Hint(stringResource(R.string.audio_tts_hint))
@@ -184,7 +257,13 @@ private fun SourceRow(
         WithTooltip(stringResource(R.string.action_move_down)) {
             TextButton(onClick = { onMove(1) }, enabled = !isLast) { Text("↓") }
         }
-        if (source.type != AudioSourceType.OFFLINE_COLLECTION) {
+        if (isOffline) {
+            TooltipIconButton(
+                if (source.enabled) R.drawable.ic_visibility else R.drawable.ic_visibility_off,
+                stringResource(if (source.enabled) R.string.audio_source_disable else R.string.audio_source_enable),
+                onClick = onToggleEnabled,
+            )
+        } else {
             TooltipIconButton(R.drawable.ic_delete, stringResource(R.string.action_delete), onClick = onDelete)
         }
     }
@@ -224,10 +303,15 @@ private fun regionName(region: AudioRegion): String = when (region.id) {
 
 /** Plays what each source has for a sample word. */
 @Composable
-private fun TestPanel(viewModel: AudioSettingsViewModel) {
+private fun TestPanel(
+    viewModel: AudioSettingsViewModel,
+    packsById: Map<String, InstalledOfflineAudio>,
+    offlinePackCount: Int,
+) {
     val word by viewModel.testWord.collectAsStateWithLifecycle()
     val tests by viewModel.tests.collectAsStateWithLifecycle()
     val played by viewModel.played.collectAsStateWithLifecycle()
+    val defaultOfflineLabel = stringResource(R.string.audio_pack_title)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = word,
@@ -242,8 +326,18 @@ private fun TestPanel(viewModel: AudioSettingsViewModel) {
     }
     tests.forEachIndexed { index, test ->
         Column(modifier = Modifier.padding(top = 4.dp)) {
+            val heading = if (test.source.type == AudioSourceType.OFFLINE_COLLECTION) {
+                val pack = packsById[test.source.collectionId]
+                val subLabel = OfflineAudioOrdering.subSourceLabel(test.source.subSource)
+                val collectionLabel = pack?.let {
+                    OfflineAudioOrdering.offlinePopupSourceLabel(it.collection.name, offlinePackCount, defaultOfflineLabel)
+                } ?: defaultOfflineLabel
+                listOfNotNull(subLabel, collectionLabel).joinToString(" · ")
+            } else {
+                stringResource(test.source.type.label)
+            }
             Text(
-                "${index + 1}. ${stringResource(test.source.type.label)}",
+                "${index + 1}. $heading",
                 style = MaterialTheme.typography.bodyMedium,
             )
             when {

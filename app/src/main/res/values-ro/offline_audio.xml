@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">O colecție numită „%1$s” este deja instalată pentru această limbă. O înlocuiești sau o adaugi separat?</string>
     <string name="audio_pack_conflict_replace">Înlocuiește</string>
     <string name="audio_pack_conflict_add_separate">Adaugă separat</string>
-    <string name="audio_pack_sub_sources_title">Ordinea surselor din colecții</string>
-    <string name="audio_pack_sub_sources_hint">Când o colecție are mai multe surse de înregistrare, acestea sunt încercate în această ordine.</string>
+    <string name="audio_source_enable">Activează sursa</string>
+    <string name="audio_source_disable">Dezactivează sursa</string>
+    <string name="audio_source_disabled">Dezactivat</string>
+    <string name="audio_source_unavailable">Indisponibil</string>
+    <string name="audio_source_skipped_offline_only">Omis cât timp «Doar colecții offline» este activat</string>
 </resources>

@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Bộ âm thanh tên “%1$s” đã được cài đặt cho ngôn ngữ này. Thay thế hay thêm riêng?</string>
     <string name="audio_pack_conflict_replace">Thay thế</string>
     <string name="audio_pack_conflict_add_separate">Thêm riêng</string>
-    <string name="audio_pack_sub_sources_title">Thứ tự nguồn trong bộ âm thanh</string>
-    <string name="audio_pack_sub_sources_hint">Khi bộ âm thanh có nhiều nguồn ghi âm, chúng sẽ được thử theo thứ tự này.</string>
+    <string name="audio_source_enable">Bật nguồn</string>
+    <string name="audio_source_disable">Tắt nguồn</string>
+    <string name="audio_source_disabled">Đã tắt</string>
+    <string name="audio_source_unavailable">Không khả dụng</string>
+    <string name="audio_source_skipped_offline_only">Bị bỏ qua khi bật «Chỉ bộ sưu tập ngoại tuyến»</string>
 </resources>

@@ -167,6 +167,83 @@ class AudioSettingsTest {
         assertThat(merged).contains("\"volume\":42")
     }
 
+    @Test
+    fun `reconcileOfflineSources expands legacy wildcard, mixes packs, preserves enabled state, and prunes removed`() {
+        val pack1 = InstalledOfflineAudio(
+            OfflineAudioCollection("p1", "pack1.tar.xz", Language.JAPANESE, 100L, "g1", sources = listOf("nhk16", "forvo")),
+            available = true,
+        )
+        val pack2 = InstalledOfflineAudio(
+            OfflineAudioCollection("p2", "pack2.zip", Language.JAPANESE, 200L, "g2", sources = listOf("forvo")),
+            available = true,
+        )
+        // Legacy wildcard sits between JISHO and TTS; expands in place respecting legacySubSourceOrder.
+        val legacy = listOf(
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        )
+        val expanded = AudioSettings.reconcileOfflineSources(
+            sources = legacy,
+            language = Language.JAPANESE,
+            packs = listOf(pack1, pack2),
+            legacySubSourceOrder = listOf("forvo", "nhk16"),
+        )
+        assertThat(expanded).containsExactly(
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "forvo"),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "nhk16"),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo"),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        ).inOrder()
+
+        // User mixes pack2 Forvo ahead of JISHO and disables pack1 Forvo.
+        val customized = listOf(
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo", enabled = true),
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "forvo", enabled = false),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "nhk16", enabled = true),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        )
+        // Reconciling with a replaced pack1 that adds shinmeikai8 keeps exact order & enabled state and appends new sub-source after pack1.
+        val pack1Replaced = pack1.copy(collection = pack1.collection.copy(sources = listOf("nhk16", "forvo", "shinmeikai8")))
+        val afterReplace = AudioSettings.reconcileOfflineSources(customized, Language.JAPANESE, listOf(pack1Replaced, pack2))
+        assertThat(afterReplace).containsExactly(
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo", enabled = true),
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "forvo", enabled = false),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "nhk16", enabled = true),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "shinmeikai8", enabled = true),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        ).inOrder()
+
+        // wordSources skips disabled offline entries; offlineCollectionsOnly keeps enabled offline + TTS in order.
+        val settingsNormal = AudioSettings(sources = afterReplace, offlineCollectionsOnly = false)
+        assertThat(settingsNormal.wordSources()).containsExactly(
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo", enabled = true),
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "nhk16", enabled = true),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "shinmeikai8", enabled = true),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        ).inOrder()
+
+        val settingsOfflineOnly = settingsNormal.copy(offlineCollectionsOnly = true)
+        assertThat(settingsOfflineOnly.wordSources()).containsExactly(
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo", enabled = true),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "nhk16", enabled = true),
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p1", subSource = "shinmeikai8", enabled = true),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        ).inOrder()
+
+        // Removing pack1 prunes only pack1 entries.
+        val afterRemove = AudioSettings.reconcileOfflineSources(afterReplace, Language.JAPANESE, listOf(pack2))
+        assertThat(afterRemove).containsExactly(
+            AudioSource(AudioSourceType.OFFLINE_COLLECTION, collectionId = "p2", subSource = "forvo", enabled = true),
+            AudioSource(AudioSourceType.JISHO),
+            AudioSource(AudioSourceType.TEXT_TO_SPEECH),
+        ).inOrder()
+    }
+
     /** Reads suspend before answering, as a file store's do, so changes that read first would interleave. */
     private class SlowReads(private val store: MemoryDataStore = MemoryDataStore()) : DataStore<Preferences> by store {
         override val data: Flow<Preferences> = store.data.onStart { yield() }

@@ -100,15 +100,16 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         reading: String,
         language: Language,
         preferredSubSources: List<String> = emptyList(),
+        subSourceFilter: String? = null,
     ): List<Match> {
         val terms = lookupTerms(term, language)
         if (terms.isEmpty()) return emptyList()
         val exact = if (reading.isEmpty()) {
-            select(terms, "1", emptyList(), rank = 0, MAX_RESULTS, preferredSubSources)
+            select(terms, "1", emptyList(), rank = 0, MAX_RESULTS, preferredSubSources, subSourceFilter)
         } else {
             val variants = language.support.offlineAudioReadingVariants(reading).flatMap(::canonicalForms).distinct()
             val placeholders = variants.joinToString { "?" }
-            select(terms, "e.reading IN ($placeholders)", variants, rank = 0, MAX_RESULTS, preferredSubSources)
+            select(terms, "e.reading IN ($placeholders)", variants, rank = 0, MAX_RESULTS, preferredSubSources, subSourceFilter)
         }
         if (reading.isEmpty() || exact.size == MAX_RESULTS) return exact
         val fallback = select(
@@ -118,6 +119,7 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
             rank = 1,
             limit = MAX_RESULTS - exact.size,
             preferredSubSources = preferredSubSources,
+            subSourceFilter = subSourceFilter,
         )
         return (exact + fallback).distinctBy { it.rowId }
     }
@@ -147,7 +149,30 @@ internal class OfflineAudioDatabase(file: File) : AutoCloseable {
         rank: Int,
         limit: Int,
         preferredSubSources: List<String>,
+        subSourceFilter: String? = null,
     ): List<Match> {
+        val filter = subSourceFilter?.takeIf(String::isNotBlank)
+        if (filter != null) {
+            return database.rawQuery(
+                """
+                SELECT a.id, substr(e.source, 1, 120), substr(coalesce(nullif(e.speaker, ''), e.display, ''), 1, 120)
+                FROM entries AS e CROSS JOIN android AS a ON a.file = e.file AND a.source = e.source
+                WHERE e.expression IN (${terms.joinToString { "?" }}) AND ($condition)
+                  AND substr(e.source, 1, 120) = ?
+                  AND typeof(a.data) = 'blob' AND length(a.data) BETWEEN 1 AND $MAX_CLIP_BYTES
+                GROUP BY a.id
+                ORDER BY min(e.id), a.id
+                LIMIT $limit
+                """.trimIndent(),
+                (terms + args + filter).toTypedArray(),
+            ).use { cursor ->
+                buildList {
+                    while (cursor.moveToNext()) {
+                        add(Match(cursor.getLong(0), cursor.getString(1), cursor.getString(2), rank))
+                    }
+                }
+            }
+        }
         val orderedSources = (preferredSubSources + OfflineAudioOrdering.DEFAULT_SUB_SOURCES)
             .filter(String::isNotBlank)
             .distinct()

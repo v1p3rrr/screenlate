@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Sbírka s názvem „%1$s“ je pro tento jazyk již nainstalována. Nahradit ji, nebo přidat jako samostatnou?</string>
     <string name="audio_pack_conflict_replace">Nahradit</string>
     <string name="audio_pack_conflict_add_separate">Přidat samostatně</string>
-    <string name="audio_pack_sub_sources_title">Pořadí zdrojů ve sbírkách</string>
-    <string name="audio_pack_sub_sources_hint">Pokud sbírka obsahuje více zdrojů nahrávek, zkoušejí se v tomto pořadí.</string>
+    <string name="audio_source_enable">Zapnout zdroj</string>
+    <string name="audio_source_disable">Vypnout zdroj</string>
+    <string name="audio_source_disabled">Vypnuto</string>
+    <string name="audio_source_unavailable">Nedostupné</string>
+    <string name="audio_source_skipped_offline_only">Přeskočeno při zapnutém režimu „Pouze offline kolekce“</string>
 </resources>

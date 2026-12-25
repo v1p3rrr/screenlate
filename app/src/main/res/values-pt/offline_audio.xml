@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Uma coleção chamada “%1$s” já está instalada para este idioma. Substituir ou adicionar separadamente?</string>
     <string name="audio_pack_conflict_replace">Substituir</string>
     <string name="audio_pack_conflict_add_separate">Adicionar separadamente</string>
-    <string name="audio_pack_sub_sources_title">Ordem das fontes nas coleções</string>
-    <string name="audio_pack_sub_sources_hint">Quando uma coleção tem várias fontes de gravação, elas são tentadas nesta ordem.</string>
+    <string name="audio_source_enable">Ativar fonte</string>
+    <string name="audio_source_disable">Desativar fonte</string>
+    <string name="audio_source_disabled">Desativado</string>
+    <string name="audio_source_unavailable">Indisponível</string>
+    <string name="audio_source_skipped_offline_only">Ignorado enquanto «Somente coleções off-line» estiver ativado</string>
 </resources>

@@ -184,20 +184,28 @@ class AudioFinder internal constructor(
         }
         val effectiveSources = if (offline) requested.filter(::isLocal) else requested
         val candidates = effectiveSources.withIndex().filter { it.value.type != AudioSourceType.TEXT_TO_SPEECH }
-        val leadingLocal = candidates.firstOrNull()?.takeIf { it.value.type == AudioSourceType.OFFLINE_COLLECTION }
-        val firstLocalResult = leadingLocal?.let {
-            firstClip(it.index, it.value, term, reading, language, regions, offlineSubSources)
+        val leadingOffline = candidates.takeWhile { it.value.type == AudioSourceType.OFFLINE_COLLECTION }
+        var bestLeading: Ranked? = null
+        var leadingNormalMiss = false
+        for (entry in leadingOffline) {
+            val res = firstClip(entry.index, entry.value, term, reading, language, regions, offlineSubSources)
+            val ranked = res.getOrNull()
+            if (res.isSuccess && ranked == null) leadingNormalMiss = true
+            if (ranked != null && (bestLeading == null || ranked.readingRank < bestLeading.readingRank)) {
+                bestLeading = ranked
+            }
+            if (bestLeading?.readingRank == 0) break
         }
-        firstLocalResult?.getOrNull()?.let { return@withContext it.clip to null }
+        bestLeading?.let { return@withContext it.clip to null }
         if (offline && !profile.offlineCollectionsOnly) {
             cachedClip(term, reading, language)?.let { return@withContext it to null }
         }
         var failed = false
-        var normalMiss = firstLocalResult?.isSuccess == true
+        var normalMiss = leadingNormalMiss
         var firstFailure: AudioLookupFailure? = null
         val started = clock()
         var position = 0
-        val asked = if (leadingLocal == null) candidates else candidates.drop(1)
+        val asked = candidates.drop(leadingOffline.size)
         if (asked.isEmpty()) {
             val offlineFailure = if (offline && requested.any { !isLocal(it) && it.type != AudioSourceType.TEXT_TO_SPEECH }) {
                 AudioLookupFailure(AudioError(AudioError.Kind.OFFLINE_MODE, ""))
@@ -211,6 +219,7 @@ class AudioFinder internal constructor(
                 async { firstClip(index, source, term, reading, language, regions, offlineSubSources) }
             }
             var best: Ranked? = null
+            var bestIsOffline = false
             for ((n, answer) in answers.withIndex()) {
                 val result = answer.await()
                 val err = result.exceptionOrNull()
@@ -224,14 +233,23 @@ class AudioFinder internal constructor(
                 val ranked = result.getOrNull()
                 if (ranked == null) {
                     normalMiss = true
+                    // If we already have a leading offline fallback and just left the contiguous offline run, stop.
+                    val nextIsOffline = asked.getOrNull(n + 1)?.value?.type == AudioSourceType.OFFLINE_COLLECTION
+                    if (best != null && best.rank == 0 && (!bestIsOffline || !nextIsOffline)) break
                     continue
                 }
-                if (best == null || ranked.rank < best.rank) {
+                val isOfflineSource = asked[n].value.type == AudioSourceType.OFFLINE_COLLECTION
+                val improves = best == null ||
+                    ranked.rank < best.rank ||
+                    (ranked.rank == best.rank && bestIsOffline && isOfflineSource && ranked.readingRank < best.readingRank)
+                if (improves) {
                     best = ranked
+                    bestIsOffline = isOfflineSource
                     position = n + 1
                 }
-                // No lower source has a closer clip.
-                if (best.rank == 0) break
+                // No lower source has a closer clip, unless we are still inside a contiguous offline run with a reading-less match.
+                val nextIsOffline = asked.getOrNull(n + 1)?.value?.type == AudioSourceType.OFFLINE_COLLECTION
+                if (best.rank == 0 && (!bestIsOffline || best.readingRank == 0 || !nextIsOffline)) break
             }
             // The sources below the one with the clip are not needed; their requests stop.
             answers.forEach { it.cancel() }
@@ -360,7 +378,7 @@ class AudioFinder internal constructor(
                         else localClips.addAll(list)
                     }
                 }
-                result.addAll(localClips.sortedBy { it.rank })
+                result.addAll(orderOfflineRunsByReadingRank(localClips).sortedBy { it.rank })
                 if (requested.firstOrNull()?.type == AudioSourceType.OFFLINE_COLLECTION && cached != null) {
                     result.add(result.removeAt(0))
                 }
@@ -405,7 +423,7 @@ class AudioFinder internal constructor(
             return@withContext CandidateLookup(emptyList(), if (normalMiss) null else firstFailure)
         }
         // Clips by rank, as [find] takes them; text to speech keeps its place.
-        val clips = found.filterNot { it.isSpeech }.sortedBy { it.rank }.iterator()
+        val clips = orderOfflineRunsByReadingRank(found.filterNot { it.isSpeech }).sortedBy { it.rank }.iterator()
         CandidateLookup(found.map { if (it.isSpeech) it else clips.next() }, null)
     }
 
@@ -499,7 +517,9 @@ class AudioFinder internal constructor(
         return attempt(source, language) {
             val candidates = candidatesOf(index, source, term, reading, language, regions, deadline, offlineSubSources)
             candidates.firstNotNullOfOrNull { candidate ->
-                downloadChecked(candidate, term, reading, deadline)?.let { Ranked(it, candidate.rank) }
+                downloadChecked(candidate, term, reading, deadline)?.let {
+                    Ranked(it, candidate.rank, candidate.offline?.readingRank ?: 0)
+                }
             }
         }.onSuccess { failures.remove(source to language) }
     }
@@ -820,7 +840,32 @@ class AudioFinder internal constructor(
     }
 
     /** A source's first clip and the [AudioCandidate.rank] of its candidate. */
-    private class Ranked(val clip: AudioClip, val rank: Int)
+    private class Ranked(val clip: AudioClip, val rank: Int, val readingRank: Int = 0)
+
+    /**
+     * Within each contiguous run of offline candidates, puts exact reading matches (`readingRank == 0`) ahead of
+     * reading-less fallbacks (`readingRank == 1`) while preserving the unified source order within each rank.
+     */
+    private fun orderOfflineRunsByReadingRank(clips: List<AudioCandidate>): List<AudioCandidate> {
+        if (clips.size < 2) return clips
+        val result = ArrayList<AudioCandidate>(clips.size)
+        var i = 0
+        while (i < clips.size) {
+            if (clips[i].offline == null) {
+                result.add(clips[i])
+                i++
+                continue
+            }
+            val start = i
+            while (i < clips.size && clips[i].offline != null) i++
+            if (i - start == 1) {
+                result.add(clips[start])
+            } else {
+                result.addAll(clips.subList(start, i).sortedBy { it.offline?.readingRank ?: 0 })
+            }
+        }
+        return result
+    }
 
     /** A remembered answer and when it was given. */
     private class Kept<T>(val value: T, val at: Long)

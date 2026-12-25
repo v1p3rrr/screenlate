@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">אוסף בשם «%1$s» כבר מותקן עבור שפה זו. להחליף אותו או להוסיף כאוסף נפרד?</string>
     <string name="audio_pack_conflict_replace">החלפה</string>
     <string name="audio_pack_conflict_add_separate">הוספה בנפרד</string>
-    <string name="audio_pack_sub_sources_title">סדר המקורות בתוך אוספים</string>
-    <string name="audio_pack_sub_sources_hint">כאשר אוסף כולל כמה מקורות הקלטה, הם נבדקים בסדר זה.</string>
+    <string name="audio_source_enable">הפעלת מקור</string>
+    <string name="audio_source_disable">השבתת מקור</string>
+    <string name="audio_source_disabled">מושבת</string>
+    <string name="audio_source_unavailable">לא זמין</string>
+    <string name="audio_source_skipped_offline_only">מדולג כשמופעל «אוספים לא מקוונים בלבד»</string>
 </resources>

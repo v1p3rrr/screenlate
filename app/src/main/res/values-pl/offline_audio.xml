@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Kolekcja o nazwie „%1$s” jest już zainstalowana dla tego języka. Zastąpić ją czy dodać jako osobną?</string>
     <string name="audio_pack_conflict_replace">Zastąp</string>
     <string name="audio_pack_conflict_add_separate">Dodaj osobno</string>
-    <string name="audio_pack_sub_sources_title">Kolejność źródeł w kolekcjach</string>
-    <string name="audio_pack_sub_sources_hint">Gdy kolekcja zawiera kilka źródeł nagrań, są one sprawdzane w tej kolejności.</string>
+    <string name="audio_source_enable">Włącz źródło</string>
+    <string name="audio_source_disable">Wyłącz źródło</string>
+    <string name="audio_source_disabled">Wyłączone</string>
+    <string name="audio_source_unavailable">Niedostępne</string>
+    <string name="audio_source_skipped_offline_only">Pomijane, gdy włączono «Tylko kolekcje offline»</string>
 </resources>

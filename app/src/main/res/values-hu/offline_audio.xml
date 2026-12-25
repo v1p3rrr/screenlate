@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Már telepítve van egy „%1$s” nevű gyűjtemény ehhez a nyelvhez. Lecseréli, vagy külön gyűjteményként adja hozzá?</string>
     <string name="audio_pack_conflict_replace">Csere</string>
     <string name="audio_pack_conflict_add_separate">Hozzáadás külön</string>
-    <string name="audio_pack_sub_sources_title">Források sorrendje a gyűjteményeken belül</string>
-    <string name="audio_pack_sub_sources_hint">Ha egy gyűjtemény több felvételi forrást tartalmaz, ebben a sorrendben próbálja meg őket.</string>
+    <string name="audio_source_enable">Forrás bekapcsolása</string>
+    <string name="audio_source_disable">Forrás kikapcsolása</string>
+    <string name="audio_source_disabled">Kikapcsolva</string>
+    <string name="audio_source_unavailable">Nem elérhető</string>
+    <string name="audio_source_skipped_offline_only">Kihagyva, amíg a „Csak offline gyűjtemények” be van kapcsolva</string>
 </resources>

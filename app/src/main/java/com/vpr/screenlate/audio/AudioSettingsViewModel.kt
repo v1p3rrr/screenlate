@@ -196,38 +196,16 @@ class AudioSettingsViewModel @Inject constructor(
         pendingImportConflict.value = null
     }
 
-    fun moveOfflineCollection(id: String, delta: Int) {
-        viewModelScope.launch {
-            try {
-                offlineAudio.move(id, delta)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                Log.w(TAG, "Reordering offline audio failed", e.redacted())
-            }
-        }
+    fun toggleOfflineSource(index: Int) = update { audio ->
+        if (index !in audio.sources.indices) return@update audio
+        val target = audio.sources[index]
+        if (target.type != AudioSourceType.OFFLINE_COLLECTION) return@update audio
+        audio.copy(
+            sources = audio.sources.mapIndexed { i, item ->
+                if (i == index) item.copy(enabled = !item.enabled) else item
+            },
+        )
     }
-
-    fun moveOfflineSubSource(index: Int, delta: Int) {
-        val language = shown.language.value
-        val installedSources = offlineAudio.installed.value
-            .filter { it.available && it.collection.language == language }
-            .flatMap { it.collection.sources }
-            .distinct()
-        if (installedSources.size < 2) return
-        update { audio ->
-            audio.copy(
-                offlineSubSources = OfflineAudioOrdering.moveSubSource(
-                    installedSources = installedSources,
-                    savedOrder = audio.offlineSubSources,
-                    index = index,
-                    delta = delta,
-                ),
-            )
-        }
-    }
-
-    fun resetOfflineSubSources() = update { it.copy(offlineSubSources = emptyList()) }
 
     val offlineAudioRemoveFailed = MutableStateFlow(false)
 
@@ -386,10 +364,17 @@ class AudioSettingsViewModel @Inject constructor(
 
     fun resetSources() {
         val language = shown.language.value
-        update { it.copy(
-            sources = it.sources.filter { source -> source.type == AudioSourceType.OFFLINE_COLLECTION } +
-                AudioSettings.defaultSources(language),
-        ) }
+        val packs = offlineAudio.installed.value
+        update {
+            it.copy(
+                sources = AudioSettings.reconcileOfflineSources(
+                    sources = listOf(AudioSource(AudioSourceType.OFFLINE_COLLECTION)) + AudioSettings.defaultSources(language),
+                    language = language,
+                    packs = packs,
+                ),
+                offlineSubSources = emptyList(),
+            )
+        }
     }
 
     /** Asks every configured source for the test word. */

@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">اس زبان کے لیے «%1$s» نام کا مجموعہ پہلے سے انسٹال ہے۔ اسے تبدیل کریں یا الگ مجموعے کے طور پر شامل کریں؟</string>
     <string name="audio_pack_conflict_replace">تبدیل کریں</string>
     <string name="audio_pack_conflict_add_separate">الگ شامل کریں</string>
-    <string name="audio_pack_sub_sources_title">مجموعوں کے اندر ذرائع کی ترتیب</string>
-    <string name="audio_pack_sub_sources_hint">جب کسی مجموعے میں متعدد ریکارڈنگ ذرائع ہوں تو انہیں اس ترتیب سے آزمایا جاتا ہے۔</string>
+    <string name="audio_source_enable">ماخذ فعال کریں</string>
+    <string name="audio_source_disable">ماخذ غیر فعال کریں</string>
+    <string name="audio_source_disabled">غیر فعال</string>
+    <string name="audio_source_unavailable">دستیاب نہیں</string>
+    <string name="audio_source_skipped_offline_only">«صرف آف لائن مجموعے» فعال ہونے پر چھوڑ دیا جاتا ہے</string>
 </resources>

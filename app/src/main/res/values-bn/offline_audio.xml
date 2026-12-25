@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">এই ভাষার জন্য “%1$s” নামের একটি সংগ্রহ ইতিমধ্যেই ইনস্টল করা আছে। এটি প্রতিস্থাপন করবেন নাকি আলাদা সংগ্রহ হিসেবে যোগ করবেন?</string>
     <string name="audio_pack_conflict_replace">প্রতিস্থাপন করুন</string>
     <string name="audio_pack_conflict_add_separate">আলাদাভাবে যোগ করুন</string>
-    <string name="audio_pack_sub_sources_title">সংগ্রহের ভেতরে উৎসের ক্রম</string>
-    <string name="audio_pack_sub_sources_hint">কোনো সংগ্রহে একাধিক রেকর্ডিং উৎস থাকলে সেগুলো এই ক্রমে চেষ্টা করা হয়।</string>
+    <string name="audio_source_enable">উৎস চালু করুন</string>
+    <string name="audio_source_disable">উৎস বন্ধ করুন</string>
+    <string name="audio_source_disabled">বন্ধ</string>
+    <string name="audio_source_unavailable">পাওয়া যাচ্ছে না</string>
+    <string name="audio_source_skipped_offline_only">«শুধু অফলাইন সংগ্রহ» চালু থাকলে এড়িয়ে যাওয়া হয়</string>
 </resources>

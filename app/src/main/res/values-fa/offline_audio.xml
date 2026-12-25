@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">مجموعه‌ای با نام «%1$s» قبلاً برای این زبان نصب شده است. جایگزین شود یا به‌صورت جداگانه اضافه شود؟</string>
     <string name="audio_pack_conflict_replace">جایگزینی</string>
     <string name="audio_pack_conflict_add_separate">افزودن جداگانه</string>
-    <string name="audio_pack_sub_sources_title">ترتیب منابع داخل مجموعه‌ها</string>
-    <string name="audio_pack_sub_sources_hint">وقتی مجموعه‌ای چند منبع ضبط دارد، به این ترتیب بررسی می‌شوند.</string>
+    <string name="audio_source_enable">فعال‌سازی منبع</string>
+    <string name="audio_source_disable">غیرفعال‌سازی منبع</string>
+    <string name="audio_source_disabled">غیرفعال</string>
+    <string name="audio_source_unavailable">در دسترس نیست</string>
+    <string name="audio_source_skipped_offline_only">هنگام فعال بودن «فقط مجموعه‌های آفلاین» نادیده گرفته می‌شود</string>
 </resources>

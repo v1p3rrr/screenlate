@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Μια συλλογή με όνομα «%1$s» είναι ήδη εγκατεστημένη για αυτή τη γλώσσα. Αντικατάσταση ή προσθήκη ως ξεχωριστή συλλογή;</string>
     <string name="audio_pack_conflict_replace">Αντικατάσταση</string>
     <string name="audio_pack_conflict_add_separate">Προσθήκη ξεχωριστά</string>
-    <string name="audio_pack_sub_sources_title">Σειρά πηγών στις συλλογές</string>
-    <string name="audio_pack_sub_sources_hint">Όταν μια συλλογή έχει πολλές πηγές ηχογραφήσεων, δοκιμάζονται με αυτή τη σειρά.</string>
+    <string name="audio_source_enable">Ενεργοποίηση πηγής</string>
+    <string name="audio_source_disable">Απενεργοποίηση πηγής</string>
+    <string name="audio_source_disabled">Ανενεργό</string>
+    <string name="audio_source_unavailable">Μη διαθέσιμο</string>
+    <string name="audio_source_skipped_offline_only">Παραλείπεται όσο είναι ενεργό το «Μόνο συλλογές εκτός σύνδεσης»</string>
 </resources>

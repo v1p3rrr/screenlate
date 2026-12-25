@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Eine Sammlung namens „%1$s“ ist für diese Sprache bereits installiert. Ersetzen oder separat hinzufügen?</string>
     <string name="audio_pack_conflict_replace">Ersetzen</string>
     <string name="audio_pack_conflict_add_separate">Separat hinzufügen</string>
-    <string name="audio_pack_sub_sources_title">Quellenreihenfolge in Sammlungen</string>
-    <string name="audio_pack_sub_sources_hint">Wenn eine Sammlung mehrere Aufnahmequellen enthält, werden sie in dieser Reihenfolge geprüft.</string>
+    <string name="audio_source_enable">Quelle aktivieren</string>
+    <string name="audio_source_disable">Quelle deaktivieren</string>
+    <string name="audio_source_disabled">Deaktiviert</string>
+    <string name="audio_source_unavailable">Nicht verfügbar</string>
+    <string name="audio_source_skipped_offline_only">Wird übersprungen, solange „Nur Offline-Sammlungen“ aktiv ist</string>
 </resources>

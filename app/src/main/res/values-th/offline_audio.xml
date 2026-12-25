@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">มีชุดเสียงชื่อ “%1$s” ติดตั้งไว้สำหรับภาษานี้แล้ว ต้องการแทนที่หรือเพิ่มแยกต่างหาก?</string>
     <string name="audio_pack_conflict_replace">แทนที่</string>
     <string name="audio_pack_conflict_add_separate">เพิ่มแยกต่างหาก</string>
-    <string name="audio_pack_sub_sources_title">ลำดับแหล่งเสียงภายในชุดเสียง</string>
-    <string name="audio_pack_sub_sources_hint">เมื่อชุดเสียงมีแหล่งบันทึกเสียงหลายแหล่ง ระบบจะลองตามลำดับนี้</string>
+    <string name="audio_source_enable">เปิดใช้แหล่งเสียง</string>
+    <string name="audio_source_disable">ปิดใช้แหล่งเสียง</string>
+    <string name="audio_source_disabled">ปิดอยู่</string>
+    <string name="audio_source_unavailable">ไม่พร้อมใช้งาน</string>
+    <string name="audio_source_skipped_offline_only">ข้ามเมื่อเปิด «ใช้เฉพาะชุดเสียงออฟไลน์»</string>
 </resources>

@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">Una raccolta chiamata «%1$s» è già installata per questa lingua. Sostituirla o aggiungerla separatamente?</string>
     <string name="audio_pack_conflict_replace">Sostituisci</string>
     <string name="audio_pack_conflict_add_separate">Aggiungi separatamente</string>
-    <string name="audio_pack_sub_sources_title">Ordine delle fonti nelle raccolte</string>
-    <string name="audio_pack_sub_sources_hint">Quando una raccolta include più fonti di registrazione, vengono provate in questo ordine.</string>
+    <string name="audio_source_enable">Attiva fonte</string>
+    <string name="audio_source_disable">Disattiva fonte</string>
+    <string name="audio_source_disabled">Disattivato</string>
+    <string name="audio_source_unavailable">Non disponibile</string>
+    <string name="audio_source_skipped_offline_only">Ignorato mentre «Solo raccolte offline» è attivo</string>
 </resources>

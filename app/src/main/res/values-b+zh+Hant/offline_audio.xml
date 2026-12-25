@@ -31,6 +31,9 @@
     <string name="audio_pack_conflict_message">此語言已安裝名為「%1$s」的合集。要取代它，還是作為單獨合集新增？</string>
     <string name="audio_pack_conflict_replace">取代</string>
     <string name="audio_pack_conflict_add_separate">單獨新增</string>
-    <string name="audio_pack_sub_sources_title">合集內音源順序</string>
-    <string name="audio_pack_sub_sources_hint">當合集包含多個錄音來源時，將依此順序嘗試。</string>
+    <string name="audio_source_enable">啟用音源</string>
+    <string name="audio_source_disable">停用音源</string>
+    <string name="audio_source_disabled">已停用</string>
+    <string name="audio_source_unavailable">無法使用</string>
+    <string name="audio_source_skipped_offline_only">開啟「僅使用離線音訊包」時略過</string>
 </resources>
