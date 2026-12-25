@@ -2716,6 +2716,19 @@ test('sentence editor: subsequent Popup.update keeps stale AI panel, revert clea
     assert.equal(page.document.getElementById('ai-panel-loading').hidden, true);
     assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
 
+    // Cancelling or failing regeneration while showing a stale answer keeps the stale banner visible.
+    page.document.getElementById('ai-panel-stale-refresh').click();
+    assert.equal(page.document.getElementById('ai-panel-loading').hidden, false);
+    page.document.getElementById('ai-panel-cancel').click();
+    assert.equal(page.document.getElementById('ai-panel-loading').hidden, true);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+
+    page.document.getElementById('ai-panel-stale-refresh').click();
+    const failRegenReq = page.calls.findLast(([name]) => name === 'onAiRun')[1];
+    Popup.showAiError(failRegenReq, 'Temporary error');
+    assert.equal(page.document.getElementById('ai-panel-loading').hidden, true);
+    assert.equal(page.document.getElementById('ai-panel-stale').hidden, false);
+
     // Loading without prior text closes on sentence change.
     page.document.getElementById('ai-panel-close').click();
     page.document.getElementById('ai-action').click();

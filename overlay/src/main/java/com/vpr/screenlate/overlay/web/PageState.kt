@@ -51,7 +51,6 @@ object PageState {
         sentenceEditable: Boolean = false,
         sentenceModified: Boolean = false,
         sentenceRevision: Long = 0L,
-        hasSentenceContext: Boolean = false,
         installation: Boolean = false,
         ocrModels: Boolean = false,
         language: Language,
@@ -79,7 +78,6 @@ object PageState {
             sentenceEditable = sentenceEditable,
             sentenceModified = sentenceModified,
             sentenceRevision = sentenceRevision,
-            hasSentenceContext = hasSentenceContext,
             noteLanguage = language.code,
             noteSourceId = noteSourceId,
             installation = installation,
@@ -250,8 +248,6 @@ object PageState {
         val sentenceModified: Boolean = false,
         /** Monotonic revision incremented on committed sentence edits. */
         val sentenceRevision: Long = 0L,
-        /** Whether the effective sentence provides surrounding context beyond the single word. */
-        val hasSentenceContext: Boolean = false,
         val noteLanguage: String? = null,
         /** The rendered source identity returned when preparing a note from a screen scan. */
         val noteSourceId: String? = null,

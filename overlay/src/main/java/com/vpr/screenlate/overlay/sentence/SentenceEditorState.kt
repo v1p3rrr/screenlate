@@ -64,7 +64,11 @@ class SentenceEditorState(
     /** True when closing without tapping Done would discard unsaved changes in this editing session. */
     val isDirty: Boolean
         get() {
-            if (!userMutated && phase == initialPhase && session.currentSpan == openedSpan) return false
+            if (!userMutated && session.currentSpan == openedSpan &&
+                (phase == initialPhase || manualText == manualOriginText)
+            ) {
+                return false
+            }
             return when (commitResult()) {
                 CommitResult.NoOp -> false
                 CommitResult.Invalid, CommitResult.ResetToAuto, is CommitResult.Apply -> true

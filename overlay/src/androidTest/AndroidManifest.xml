@@ -2,7 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Isolated real-window touch fixture; the production accessibility overlay needs no such grant. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <application android:usesCleartextTraffic="true">
+    <application android:usesCleartextTraffic="true" android:supportsRtl="true">
         <service
             android:name="com.vpr.screenlate.overlay.capture.LegacyCaptureAccessibilityService"
             android:exported="true"

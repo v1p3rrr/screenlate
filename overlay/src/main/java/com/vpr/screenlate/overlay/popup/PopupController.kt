@@ -207,6 +207,9 @@ class PopupController(
         }
     }
 
+    /** True if showing [word] now would be treated as a refined redraw of the currently visible word. */
+    fun willRefine(word: Box): Boolean = visible && lastWord?.let { isSameWord(it, word) } == true
+
     /** Shows [state] in a popup placed next to [word], replacing whatever it showed before. Returns false if unavailable. */
     fun show(state: String, word: Box, bubble: Box?, screen: Box, maxWidth: Float): Boolean {
         if (isAudioEditorActive) return false

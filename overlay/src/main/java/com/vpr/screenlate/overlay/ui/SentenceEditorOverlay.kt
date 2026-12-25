@@ -35,6 +35,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -63,7 +64,9 @@ internal class SentenceEditorOverlay(
     val isShowing: Boolean get() = active != null
 
     private val screenOff = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = dismiss()
+        override fun onReceive(context: Context, intent: Intent) {
+            dismiss()
+        }
     }
 
     fun show(
@@ -97,8 +100,9 @@ internal class SentenceEditorOverlay(
             dark = dark,
             eInk = eInk,
             onCommit = { result ->
-                dismiss(notifyDismiss = true)
-                onCommit(result)
+                if (dismiss(notifyDismiss = true)) {
+                    onCommit(result)
+                }
             },
             onCancel = { dismiss(notifyDismiss = true) },
             onDismissCallback = onDismiss,
@@ -120,14 +124,15 @@ internal class SentenceEditorOverlay(
         active?.updateLegacyInsets()
     }
 
-    fun dismiss(notifyDismiss: Boolean = true) {
-        val view = active ?: return
+    fun dismiss(notifyDismiss: Boolean = true): Boolean {
+        val view = active ?: return false
         active = null
         runCatching { context.unregisterReceiver(screenOff) }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) runCatching { view.unregisterBack() }
         runCatching { view.hideKeyboard() }
         runCatching { windowManager.removeView(view) }
         if (notifyDismiss) view.onDismissCallback()
+        return true
     }
 
     private enum class ConfirmMode { DISCARD_SESSION, BACK_TO_BOUNDARIES }
@@ -330,8 +335,12 @@ internal class SentenceEditorOverlay(
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, (4 * density).roundToInt(), 0, 0)
-                addView(backToBoundariesButton)
-                addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+                backToBoundariesButton.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+                addView(
+                    backToBoundariesButton,
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+                )
+                addView(spacerDp(6))
                 addView(resetManualButton)
             }
             addView(secondaryRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -395,11 +404,21 @@ internal class SentenceEditorOverlay(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, (8 * density).roundToInt(), 0, 0)
-            addView(resetPhase1Button)
-            addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
+            resetPhase1Button.gravity = Gravity.START or Gravity.CENTER_VERTICAL
+            addView(
+                resetPhase1Button,
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
+            )
+            addView(spacerDp(6))
             addView(cancelButton)
             addView(spacerDp(6))
             addView(doneButton)
+        }
+
+        private val footerScroll = HorizontalScrollView(themed).apply {
+            isFillViewport = true
+            isHorizontalScrollBarEnabled = false
+            addView(footerRow, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         private val scrollBody = ScrollView(themed).apply {
@@ -413,22 +432,22 @@ internal class SentenceEditorOverlay(
             addView(inner, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
-        private val card = LinearLayout(themed).apply {
-            orientation = LinearLayout.VERTICAL
+        private val headerRow = LinearLayout(themed).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, (10 * density).roundToInt())
+            addView(titleView)
+            addView(counterView)
+        }
+
+        private val card = DialogCardLayout(themed, headerRow, scrollBody, footerScroll).apply {
             val pad = (16 * density).roundToInt()
             setPadding(pad, (14 * density).roundToInt(), pad, (12 * density).roundToInt())
             background = roundedDrawable(surface, borderColor, cornerDp = if (eInk) 4f else 16f, strokeDp = if (eInk) 2f else 1f)
             if (!eInk) elevation = 8 * density
-            val header = LinearLayout(themed).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 0, 0, (10 * density).roundToInt())
-                addView(titleView)
-                addView(counterView)
-            }
-            addView(header, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-            addView(scrollBody, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-            addView(footerRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(headerRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(scrollBody, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(footerScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
 
         init {
@@ -444,9 +463,7 @@ internal class SentenceEditorOverlay(
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             setPadding(outerMargin, outerMargin, outerMargin, outerMargin)
 
-            val screenWidth = WindowMetricsCompat.screenBounds(windowManager).width()
-            val cardWidth = min(screenWidth - 2 * outerMargin, (460 * density).roundToInt()).coerceAtLeast(1)
-            addView(card, LayoutParams(cardWidth, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
+            addView(card, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
 
             setOnApplyWindowInsetsListener { _, insets ->
                 applyWindowInsets(insets)
@@ -892,6 +909,49 @@ internal class SentenceEditorOverlay(
 
         private fun spacerDp(dp: Int) = View(themed).apply {
             layoutParams = LinearLayout.LayoutParams((dp * density).roundToInt(), 1)
+        }
+
+        /**
+         * Wraps tightly to content when short (never stretching to fill the screen under AT_MOST), caps width to 460dp
+         * within inset-adjusted bounds, and caps [bodyView] between pinned [headerView] and [footerView] when tall or
+         * when the soft keyboard shrinks available height.
+         */
+        private inner class DialogCardLayout(
+            context: Context,
+            private val headerView: View,
+            private val bodyView: View,
+            private val footerView: View,
+        ) : LinearLayout(context) {
+            init {
+                orientation = VERTICAL
+            }
+
+            override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+                val maxWidthPx = (460 * density).roundToInt()
+                val availW = MeasureSpec.getSize(widthMeasureSpec)
+                val cardW = min(availW, maxWidthPx).coerceAtLeast(1)
+                val innerW = (cardW - paddingLeft - paddingRight).coerceAtLeast(0)
+                val childWidthSpec = MeasureSpec.makeMeasureSpec(innerW, MeasureSpec.EXACTLY)
+
+                val heightMode = MeasureSpec.getMode(heightMeasureSpec)
+                val maxH = if (heightMode == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(heightMeasureSpec)
+                val innerMaxH = (maxH - paddingTop - paddingBottom).coerceAtLeast(0)
+
+                val atMostInnerH = MeasureSpec.makeMeasureSpec(innerMaxH, MeasureSpec.AT_MOST)
+                headerView.measure(childWidthSpec, atMostInnerH)
+                val headerH = if (headerView.visibility == View.GONE) 0 else headerView.measuredHeight
+
+                val afterHeader = (innerMaxH - headerH).coerceAtLeast(0)
+                footerView.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(afterHeader, MeasureSpec.AT_MOST))
+                val footerH = if (footerView.visibility == View.GONE) 0 else footerView.measuredHeight
+
+                val bodyMaxH = (innerMaxH - headerH - footerH).coerceAtLeast(0)
+                bodyView.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(bodyMaxH, MeasureSpec.AT_MOST))
+                val bodyH = if (bodyView.visibility == View.GONE) 0 else bodyView.measuredHeight
+
+                val desiredH = paddingTop + paddingBottom + headerH + bodyH + footerH
+                setMeasuredDimension(cardW, min(maxH, desiredH))
+            }
         }
     }
 

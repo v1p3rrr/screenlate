@@ -159,4 +159,14 @@ class SentenceEditorStateTest {
         )
         assertThat(night.isDirty).isFalse()
     }
+
+    @Test
+    fun oversizedAutoSentenceEnteringPhase2WithoutTypingIsNotDirty() {
+        val huge = "word " + "a".repeat(SentenceSegments.MAX_SENTENCE_CHARS + 50)
+        val state = makeState(paragraphs = listOf(huge), targetIndex = 0, word = "word", language = Language.ENGLISH)
+        assertThat(state.validation().isTooLong).isTrue()
+        assertThat(state.isDirty).isFalse()
+        state.enterManualMode()
+        assertThat(state.isDirty).isFalse()
+    }
 }

@@ -434,8 +434,8 @@ class PopupNotes(
         // Do not fire implicit network translation calls for duplicate badges when the first field uses {sentence-translation}.
         val translationCheck = cachedTranslationForDuplicateCheck(markers, currentSentence, translationSession::getTranslation)
         if (translationCheck.skipDuplicateCheck) {
-            val cleared = terms.indices.filter { it !in known && it != addingEntry }.associateWith { "" }
-            if (cleared.isNotEmpty()) page.setNoteStates(cleared)
+            val cleared = terms.indices.filter { it !in known }.associateWith { "" }
+            if (cleared.isNotEmpty()) page.setNoteStates(cleared, keepPreparing = true)
             return
         }
         val cachedTranslation = translationCheck.cachedTranslation
@@ -451,7 +451,7 @@ class PopupNotes(
             null
         }
         fun isAlreadyAdded(index: Int): Boolean =
-            index in known || terms.getOrNull(index)?.let { scanNotes[it] != null } == true
+            index in known || terms.getOrNull(index)?.let { scanNotes[it, scanSentenceKey] != null } == true
         val checking = entries.indices.filterNot(::isAlreadyAdded).associateWith { "duplicate_checking" }
         if (checking.isNotEmpty()) page.setNoteStates(checking, keepPreparing = true)
         entries.forEachIndexed { index, entry ->

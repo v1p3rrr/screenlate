@@ -1032,7 +1032,10 @@ const Popup = (() => {
         }
 
         if (aiPanelStale) {
-            const showStale = Boolean(aiPanelState.sentenceStale) && !aiPanelState.loading && hasText;
+            const staleMismatch = Boolean(
+                aiPanelState.renderedContextKey && aiPanelState.contextKey !== aiPanelState.renderedContextKey,
+            );
+            const showStale = (Boolean(aiPanelState.sentenceStale) || staleMismatch) && !aiPanelState.loading && hasText;
             aiPanelStale.hidden = !showStale;
             if (showStale) {
                 if (aiPanelStaleText) aiPanelStaleText.textContent = labelOf('aiSentenceChanged', 'Sentence changed');
@@ -1092,6 +1095,9 @@ const Popup = (() => {
         }
         aiPanelState.loading = false;
         aiPanelState.regenerating = false;
+        aiPanelState.sentenceStale = Boolean(
+            aiPanelState.renderedContextKey && aiPanelState.contextKey !== aiPanelState.renderedContextKey,
+        );
         aiPanelState.error = message || '';
         renderAiPanel();
     }
@@ -1106,6 +1112,9 @@ const Popup = (() => {
         if (aiPanelState.text) {
             aiPanelState.loading = false;
             aiPanelState.regenerating = false;
+            aiPanelState.sentenceStale = Boolean(
+                aiPanelState.renderedContextKey && aiPanelState.contextKey !== aiPanelState.renderedContextKey,
+            );
             aiPanelState.requestId = 0;
             renderAiPanel();
         } else {
@@ -2849,7 +2858,7 @@ const Popup = (() => {
         if (appearance.externalLinks) {
             const changed = JSON.stringify(appearance.externalLinks) !== JSON.stringify(externalLinks);
             externalLinks = Object.assign(externalLinks, appearance.externalLinks);
-            if (changed && current) render(current);
+            if (changed && current) draw(current);
         }
         if (Array.isArray(appearance.collapsedDictionaries)) {
             const next = new Set(appearance.collapsedDictionaries);

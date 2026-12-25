@@ -786,6 +786,7 @@ class OverlayController(
         }
         if (resized && !touching) {
             dock()
+            if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
         } else {
             if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
             refreshPopup()
@@ -2300,6 +2301,7 @@ class OverlayController(
         val aimedAt = layout.textFrom(earliest, earlier).length
         val aimedCharAt = layout.textFrom(earliest, aimed.offset - earliest.offset).length
         val fromOcr = (engineAt(layout, aimed) ?: layout.page.engine) != OcrEngineType.ACCESSIBILITY
+        val viewLayoutId = currentLayoutId
         val previous = lookupJob
         lookupJob = scope.launch {
             previous?.cancelAndJoin()
@@ -2345,7 +2347,7 @@ class OverlayController(
                 message,
                 start = position,
                 layout = layout,
-                layoutId = currentLayoutId,
+                layoutId = viewLayoutId,
                 kanji = kanji,
                 anchor = anchor,
                 query = query,
@@ -2359,10 +2361,11 @@ class OverlayController(
             popupNotes.refreshActions()
             val state = popupStateOffMain(view)
             if (popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
-            val sameShownTerms = popup.isShowing && shownLookup?.let { prev ->
+            val sameShownTerms = popup.willRefine(anchor) && shownLookup?.let { prev ->
                 prev.message == view.message &&
                     prev.kanji?.character == view.kanji?.character &&
-                    prev.results.map { it.term } == view.results.map { it.term }
+                    prev.results.map { it.term.expression to it.term.reading } ==
+                    view.results.map { it.term.expression to it.term.reading }
             } == true
             if (!sameShownTerms) pushedViewDepth = 0
             setShownLookup(view)
@@ -2437,7 +2440,9 @@ class OverlayController(
             val message = if (results.isEmpty() && kanji == null) noResultsMessage() else null
             val state = popupStateOffMain(LookupView(query, matched, results, message, kanji = kanji, noteSourceId = shown?.noteSourceId))
             // A lookup of another word replaced the popup meanwhile; the link belonged to the old one.
-            if (shownLookup !== shown || popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
+            if (shownLookup !== shown || !popup.isShowing || popup.isAudioEditorActive || sentenceEditor.isShowing) {
+                return@launch
+            }
             pushedViewDepth++
             popup.push(state)
             popupNotes.onResultsShown(results)
@@ -2729,12 +2734,11 @@ class OverlayController(
         val sentenceEditable = effective != null && !hideSource && view.message == null
         val sentenceModified = effective?.isModified == true
         val sentenceRevision = sentenceOverrides.revision
-        val hasContext = computeHasSentenceContext(view, effective?.sentence)
         val currentLanguage = language
         return withContext(Dispatchers.Default) {
             PageState.build(
                 service, theme, view.text, view.matched, view.results, view.message, pending, engine, engineKind, hideSource, ocrError,
-                noteWait, view.kanji, sentence, sentenceEditable, sentenceModified, sentenceRevision, hasContext,
+                noteWait, view.kanji, sentence, sentenceEditable, sentenceModified, sentenceRevision,
                 language = currentLanguage, wordPosition = view.start,
                 noteSourceId = view.noteSourceId,
             )
@@ -2802,7 +2806,6 @@ class OverlayController(
             sentenceEditable = effective != null && !hideSource && view.message == null,
             sentenceModified = effective?.isModified == true,
             sentenceRevision = sentenceOverrides.revision,
-            hasSentenceContext = computeHasSentenceContext(view, effective?.sentence),
             language = language,
             wordPosition = view.start,
             noteSourceId = view.noteSourceId,
@@ -2899,7 +2902,9 @@ class OverlayController(
                 } catch (e: Exception) {
                     KanjiResult(character)
                 }
-                if (shownLookup !== shown || popup.isAudioEditorActive || sentenceEditor.isShowing) return@launch
+                if (shownLookup !== shown || !popup.isShowing || popup.isAudioEditorActive || sentenceEditor.isShowing) {
+                    return@launch
+                }
                 pushedViewDepth++
                 popupNotes.onResultsHidden()
                 popup.push(PageState.kanji(service, pageTheme(), result, service.getString(R.string.overlay_no_kanji), language))
