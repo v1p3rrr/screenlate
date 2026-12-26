@@ -1250,6 +1250,8 @@
     <string name="tips_popup_ai_body">点击弹窗中的星形按钮，即可通过 API、外部应用或复制提示词来运行词语或句子场景。长按菜单中的任意场景可直接复制生成的提示词，不调用 API。</string>
     <string name="tips_popup_ocr_badges_title">识别来源图标</string>
     <string name="tips_popup_ocr_badges_body">弹窗顶部的小图标表示文本的获取方式。点击可查看具体来源。</string>
+    <string name="tips_popup_sentence_edit_title">编辑句子</string>
+    <string name="tips_popup_sentence_edit_body">点击弹窗顶部的识别文本，可按片段和相邻文本块调整句子边界或手动编辑文本。更改会应用于当前扫描的 Anki 笔记、句子翻译、AI 操作和句子复制。</string>
     <string name="tips_engine_device_short">设备端识别</string>
     <string name="tips_engine_cloud_short">云端识别</string>
     <string name="tips_engine_app_text_short">从应用文本读取</string>

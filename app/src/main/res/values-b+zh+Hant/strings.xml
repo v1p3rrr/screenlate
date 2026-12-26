@@ -1250,6 +1250,8 @@
     <string name="tips_popup_ai_body">輕觸彈出視窗中的星形按鈕，即可透過 API、外部應用程式或複製提示詞執行詞彙或句子情境。長按選單中的任一情境可直接複製產生的提示詞，不呼叫 API。</string>
     <string name="tips_popup_ocr_badges_title">辨識來源圖示</string>
     <string name="tips_popup_ocr_badges_body">彈出視窗頂部的小圖示顯示文字的讀取方式。輕觸可查看確切來源。</string>
+    <string name="tips_popup_sentence_edit_title">編輯句子</string>
+    <string name="tips_popup_sentence_edit_body">輕觸彈出視窗頂部的辨識文字，可依片段與相鄰文字區塊調整句子邊界或手動編輯文字。變更會套用於目前掃描的 Anki 筆記、句子翻譯、AI 操作與句子複製。</string>
     <string name="tips_engine_device_short">裝置端辨識</string>
     <string name="tips_engine_cloud_short">雲端辨識</string>
     <string name="tips_engine_app_text_short">從應用程式文字讀取</string>

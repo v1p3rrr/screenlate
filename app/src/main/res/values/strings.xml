@@ -1267,6 +1267,8 @@
     <string name="tips_popup_ai_body">Tap the AI button in the popup to run word or sentence prompts via your API, open an installed app, or copy the prompt. Hold any scenario in the menu to copy its rendered prompt directly without calling the API.</string>
     <string name="tips_popup_ocr_badges_title">Recognition source badges</string>
     <string name="tips_popup_ocr_badges_body">The compact icon in the popup header shows how the text was read. Tap it to see the exact source.</string>
+    <string name="tips_popup_sentence_edit_title">Sentence editing</string>
+    <string name="tips_popup_sentence_edit_body">Tap the recognized text in the popup header to adjust sentence boundaries across segments and neighboring blocks or edit the text manually. Changes apply to Anki notes, sentence translation, AI actions, and sentence copying for the current scan.</string>
     <string name="tips_engine_device_short">Recognized on device</string>
     <string name="tips_engine_cloud_short">Recognized in the cloud</string>
     <string name="tips_engine_app_text_short">Read from app text</string>

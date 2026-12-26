@@ -1289,6 +1289,8 @@
     <string name="tips_popup_ai_body">Dotknij przycisku iskier w dymku, aby uruchomić prompty dla słów lub zdań przez API, zainstalowaną aplikację albo kopiowanie. Przytrzymaj dowolny scenariusz w menu, aby skopiować gotowy prompt bez wywoływania API.</string>
     <string name="tips_popup_ocr_badges_title">Ikony źródła rozpoznawania</string>
     <string name="tips_popup_ocr_badges_body">Mała ikona w nagłówku dymka pokazuje, jak odczytano tekst. Dotknij jej, aby zobaczyć dokładne źródło.</string>
+    <string name="tips_popup_sentence_edit_title">Edycja zdania</string>
+    <string name="tips_popup_sentence_edit_body">Dotknij rozpoznanego tekstu w nagłówku okienka, aby dostosować granice zdania między fragmentami i sąsiednimi blokami lub edytować tekst ręcznie. Zmiany dotyczą notatek Anki, tłumaczenia zdania, działań AI oraz kopiowania zdania w bieżącym skanie.</string>
     <string name="tips_engine_device_short">Rozpoznano na urządzeniu</string>
     <string name="tips_engine_cloud_short">Rozpoznano w chmurze</string>
     <string name="tips_engine_app_text_short">Odczytano z tekstu aplikacji</string>

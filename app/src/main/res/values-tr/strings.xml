@@ -1263,6 +1263,8 @@
     <string name="tips_popup_ai_body">API, yüklü bir uygulama veya kopyalama ile kelime ya da cümle istemleri çalıştırmak için açılır penceredeki kıvılcım düğmesine dokunun. API çağırmadan hazır istemi kopyalamak için menüdeki herhangi bir senaryoya basılı tutun.</string>
     <string name="tips_popup_ocr_badges_title">Tanıma kaynağı simgeleri</string>
     <string name="tips_popup_ocr_badges_body">Açılır pencere başlığındaki küçük simge metnin nasıl okunduğunu gösterir. Kesin kaynağı görmek için dokunun.</string>
+    <string name="tips_popup_sentence_edit_title">Cümle düzenleme</string>
+    <string name="tips_popup_sentence_edit_body">Cümle sınırlarını parçalar ve komşu bloklar arasında ayarlamak veya metni elle düzenlemek için açılır pencere başlığındaki tanınan metne dokunun. Değişiklikler geçerli tarama için Anki notlarına, cümle çevirisine, yapay zeka işlemlerine ve cümle kopyalamaya uygulanır.</string>
     <string name="tips_engine_device_short">Cihazda tanındı</string>
     <string name="tips_engine_cloud_short">Bulutta tanındı</string>
     <string name="tips_engine_app_text_short">Uygulama metninden okundu</string>

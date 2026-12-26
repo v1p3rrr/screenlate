@@ -1268,6 +1268,8 @@
     <string name="tips_popup_ai_body">Atinge butonul cu scântei din fereastră pentru a rula prompturi de cuvinte sau propoziții prin API, o aplicație instalată sau copiere. Ține apăsat pe orice scenariu din meniu pentru a copia direct promptul fără a apela API-ul.</string>
     <string name="tips_popup_ocr_badges_title">Pictograme sursă recunoaștere</string>
     <string name="tips_popup_ocr_badges_body">Pictograma compactă din antetul ferestrei arată cum a fost citit textul. Atinge-o pentru a vedea sursa exactă.</string>
+    <string name="tips_popup_sentence_edit_title">Editare propoziție</string>
+    <string name="tips_popup_sentence_edit_body">Atingeți textul recunoscut din antetul ferestrei pop-up pentru a ajusta limitele propoziției între segmente și blocuri vecine sau pentru a edita textul manual. Modificările se aplică notelor Anki, traducerii propoziției, acțiunilor AI și copierii propoziției pentru scanarea curentă.</string>
     <string name="tips_engine_device_short">Recunoscut pe dispozitiv</string>
     <string name="tips_engine_cloud_short">Recunoscut în cloud</string>
     <string name="tips_engine_app_text_short">Citit din textul aplicației</string>

@@ -1315,6 +1315,8 @@
     <string name="tips_popup_ai_body">اضغط على زر النجمة في النافذة المنبثقة لتشغيل مطالبات الكلمات أو الجمل عبر API أو فتح تطبيق مثبّت أو نسخ المطالبة. اضغط مطولًا على أي سيناريو في القائمة لنسخ المطالبة الجاهزة مباشرة دون استدعاء API.</string>
     <string name="tips_popup_ocr_badges_title">شارات مصدر التعرف</string>
     <string name="tips_popup_ocr_badges_body">توضح الأيقونة الصغيرة في رأس النافذة المنبثقة كيفية قراءة النص. اضغط عليها لمعرفة المصدر الدقيق.</string>
+    <string name="tips_popup_sentence_edit_title">تعديل الجملة</string>
+    <string name="tips_popup_sentence_edit_body">اضغط على النص المتعرَّف عليه في رأس النافذة المنبثقة لضبط حدود الجملة عبر المقاطع والكتل المجاورة أو تعديل النص يدويًا. تُطبَّق التغييرات على بطاقات Anki وترجمة الجملة وإجراءات الذكاء الاصطناعي ونسخ الجملة في المسح الحالي.</string>
     <string name="tips_engine_device_short">تم التعرف داخل الجهاز</string>
     <string name="tips_engine_cloud_short">تم التعرف في السحابة</string>
     <string name="tips_engine_app_text_short">قراءة من نص التطبيق</string>

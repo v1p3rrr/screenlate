@@ -151,6 +151,12 @@ object TipsCatalog {
                     hasEngineLegend = true,
                 ),
                 TipItem(
+                    titleRes = R.string.tips_popup_sentence_edit_title,
+                    bodyRes = R.string.tips_popup_sentence_edit_body,
+                    visual = TipVisual.Icon(R.drawable.ic_edit),
+                    target = TipTarget.POPUP,
+                ),
+                TipItem(
                     titleRes = R.string.tips_popup_collapse_title,
                     bodyRes = R.string.tips_popup_collapse_body,
                     visual = TipVisual.Badge(TipBadge.COLLAPSE_DICT),

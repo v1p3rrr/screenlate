@@ -1276,6 +1276,8 @@
     <string name="tips_popup_ai_body">Toque no botão de brilho no pop-up para executar prompts de palavras ou frases via API, app instalado ou cópia. Segure qualquer cenário no menu para copiar o prompt pronto sem chamar a API.</string>
     <string name="tips_popup_ocr_badges_title">Ícones de origem do reconhecimento</string>
     <string name="tips_popup_ocr_badges_body">O ícone compacto no cabeçalho do pop-up mostra como o texto foi lido. Toque nele para ver a origem exata.</string>
+    <string name="tips_popup_sentence_edit_title">Edição de frase</string>
+    <string name="tips_popup_sentence_edit_body">Toque no texto reconhecido no cabeçalho do pop-up para ajustar os limites da frase entre segmentos e blocos vizinhos ou editar o texto manualmente. As alterações valem para notas do Anki, tradução de frase, ações de IA e cópia da frase na varredura atual.</string>
     <string name="tips_engine_device_short">Reconhecido no dispositivo</string>
     <string name="tips_engine_cloud_short">Reconhecido na nuvem</string>
     <string name="tips_engine_app_text_short">Lido do texto do app</string>

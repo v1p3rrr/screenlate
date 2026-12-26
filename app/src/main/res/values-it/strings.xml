@@ -1276,6 +1276,8 @@
     <string name="tips_popup_ai_body">Tocca il pulsante stella nel popup per eseguire prompt su parole o frasi tramite API, un\'app installata o copia. Tieni premuto qualsiasi scenario nel menu per copiare subito il prompt senza chiamare l\'API.</string>
     <string name="tips_popup_ocr_badges_title">Icone della fonte di riconoscimento</string>
     <string name="tips_popup_ocr_badges_body">L\'icona compatta nell\'intestazione del popup mostra come è stato letto il testo. Toccala per vedere la fonte esatta.</string>
+    <string name="tips_popup_sentence_edit_title">Modifica della frase</string>
+    <string name="tips_popup_sentence_edit_body">Tocca il testo riconosciuto nell\'intestazione del popup per regolare i confini della frase tra segmenti e blocchi adiacenti o modificare il testo manualmente. Le modifiche si applicano alle note Anki, alla traduzione della frase, alle azioni IA e alla copia della frase per la scansione corrente.</string>
     <string name="tips_engine_device_short">Riconosciuto sul dispositivo</string>
     <string name="tips_engine_cloud_short">Riconosciuto nel cloud</string>
     <string name="tips_engine_app_text_short">Letto dal testo dell\'app</string>

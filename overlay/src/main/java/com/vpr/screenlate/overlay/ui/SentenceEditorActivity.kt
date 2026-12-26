@@ -41,7 +41,6 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -625,20 +624,13 @@ internal class SentenceEditorView(
         }
         addView(inner, LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
-    private val confirmButtonsScroll = HorizontalScrollView(themed).apply {
-        isFillViewport = true
-        isHorizontalScrollBarEnabled = false
-        val row = LinearLayout(themed).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
-            addView(confirmKeepButton)
-            addView(spacerDp(8))
-            addView(confirmProceedButton)
-        }
-        addView(row, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-    }
-    private val confirmContainer = BoundedSectionLayout(themed, confirmTextScroll, confirmButtonsScroll).apply {
+    private val confirmButtonsRow = TrailingButtonsRow(
+        themed,
+        confirmKeepButton,
+        confirmProceedButton,
+        (8 * density).roundToInt(),
+    )
+    private val confirmContainer = BoundedSectionLayout(themed, confirmTextScroll, confirmButtonsRow).apply {
         visibility = View.GONE
     }
 
@@ -659,22 +651,16 @@ internal class SentenceEditorView(
             onCommit(result)
         }
     }
-    private val footerRow = LinearLayout(themed).apply {
-        orientation = LinearLayout.HORIZONTAL
-        gravity = Gravity.CENTER_VERTICAL
+    private val footerRow = TrailingButtonsRow(
+        themed,
+        cancelButton,
+        doneButton,
+        (8 * density).roundToInt(),
+    ).apply {
         setPadding(0, (12 * density).roundToInt(), 0, 0)
-        addView(View(themed).apply { layoutParams = LinearLayout.LayoutParams(0, 1, 1f) })
-        addView(cancelButton)
-        addView(spacerDp(8))
-        addView(doneButton)
-    }
-    private val footerScroll = HorizontalScrollView(themed).apply {
-        isFillViewport = true
-        isHorizontalScrollBarEnabled = false
-        addView(footerRow, LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
-    private val card = DialogCardLayout(themed, headerRow, tabsWrapper, bodyHost, footerScroll).apply {
+    private val card = DialogCardLayout(themed, headerRow, tabsWrapper, bodyHost, footerRow).apply {
         val hPad = (20 * density).roundToInt()
         setPadding(hPad, (16 * density).roundToInt(), hPad, (14 * density).roundToInt())
         background = roundedDrawable(surface, borderColor, cornerDp = if (eInk) 4f else 22f, strokeDp = if (eInk) 2f else 1f)
@@ -683,7 +669,7 @@ internal class SentenceEditorView(
         addView(headerRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(tabsWrapper, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         addView(bodyHost, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
-        addView(footerScroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        addView(footerRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     init {
@@ -927,7 +913,7 @@ internal class SentenceEditorView(
         boundariesContainer.visibility = if (!confirming && state.phase == SentenceEditorState.Phase.BOUNDARIES) View.VISIBLE else View.GONE
         manualContainer.visibility = if (!confirming && state.phase == SentenceEditorState.Phase.MANUAL) View.VISIBLE else View.GONE
         confirmContainer.visibility = if (confirming) View.VISIBLE else View.GONE
-        footerScroll.visibility = if (confirming) View.GONE else View.VISIBLE
+        footerRow.visibility = if (confirming) View.GONE else View.VISIBLE
         resetHeaderButton.visibility = if (confirming) View.GONE else View.VISIBLE
 
         if (confirming) {
@@ -1224,7 +1210,8 @@ internal class SentenceEditorView(
             minWidth = 0
             minimumWidth = 0
             val hPad = (12 * density).roundToInt()
-            setPadding(hPad, 0, hPad, 0)
+            val vPad = (6 * density).roundToInt()
+            setPadding(hPad, vPad, hPad, vPad)
             if (eInk) background = null
             setOnClickListener { onClick() }
         }
@@ -1240,7 +1227,8 @@ internal class SentenceEditorView(
             minHeight = (44 * density).roundToInt()
             minimumHeight = minHeight
             val hPad = (20 * density).roundToInt()
-            setPadding(hPad, 0, hPad, 0)
+            val vPad = (6 * density).roundToInt()
+            setPadding(hPad, vPad, hPad, vPad)
             background = roundedDrawable(accent, Color.TRANSPARENT, cornerDp = if (eInk) 4f else 22f, strokeDp = 0f)
             setOnClickListener { onClick() }
         }
@@ -1267,6 +1255,85 @@ internal class SentenceEditorView(
      * Vertical pair where [pinnedBottom] always receives its full desired height and [scrollableTop] receives the
      * remaining space up to `AT_MOST`, keeping controls/notices pinned while only the text view scrolls.
      */
+    /**
+     * Trailing-aligned pair of action buttons that gives [primaryButton] its needed width first
+     * and constrains [secondaryButton] to the remaining width so long labels wrap instead of
+     * pushing [primaryButton] off-screen.
+     */
+    private class TrailingButtonsRow(
+        context: Context,
+        private val secondaryButton: View,
+        private val primaryButton: View,
+        private val gapPx: Int,
+    ) : ViewGroup(context) {
+        init {
+            addView(secondaryButton)
+            addView(primaryButton)
+        }
+
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val widthMode = MeasureSpec.getMode(widthMeasureSpec)
+            val widthSize = MeasureSpec.getSize(widthMeasureSpec)
+            val availW = if (widthMode == MeasureSpec.UNSPECIFIED) {
+                Int.MAX_VALUE
+            } else {
+                (widthSize - paddingLeft - paddingRight).coerceAtLeast(0)
+            }
+            val heightMode = MeasureSpec.getMode(heightMeasureSpec)
+            val heightSize = MeasureSpec.getSize(heightMeasureSpec)
+            val childHSpec = if (heightMode == MeasureSpec.UNSPECIFIED) {
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            } else {
+                MeasureSpec.makeMeasureSpec((heightSize - paddingTop - paddingBottom).coerceAtLeast(0), MeasureSpec.AT_MOST)
+            }
+            val primaryWSpec = if (availW == Int.MAX_VALUE) {
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            } else {
+                MeasureSpec.makeMeasureSpec(availW, MeasureSpec.AT_MOST)
+            }
+            primaryButton.measure(primaryWSpec, childHSpec)
+
+            val remW = if (availW == Int.MAX_VALUE) {
+                Int.MAX_VALUE
+            } else {
+                (availW - primaryButton.measuredWidth - gapPx).coerceAtLeast(0)
+            }
+            val secondaryWSpec = if (remW == Int.MAX_VALUE) {
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+            } else {
+                MeasureSpec.makeMeasureSpec(remW, MeasureSpec.AT_MOST)
+            }
+            secondaryButton.measure(secondaryWSpec, childHSpec)
+
+            val contentW = secondaryButton.measuredWidth + gapPx + primaryButton.measuredWidth
+            val contentH = maxOf(secondaryButton.measuredHeight, primaryButton.measuredHeight)
+            setMeasuredDimension(
+                resolveSize(paddingLeft + paddingRight + contentW, widthMeasureSpec),
+                resolveSize(paddingTop + paddingBottom + contentH, heightMeasureSpec),
+            )
+        }
+
+        override fun onLayout(changed: Boolean, l: Int, t: Int, r: Int, b: Int) {
+            val top = paddingTop
+            val contentH = (b - t - paddingTop - paddingBottom).coerceAtLeast(0)
+            val pTop = top + (contentH - primaryButton.measuredHeight) / 2
+            val sTop = top + (contentH - secondaryButton.measuredHeight) / 2
+            if (layoutDirection == LAYOUT_DIRECTION_RTL) {
+                val pLeft = paddingLeft
+                val pRight = pLeft + primaryButton.measuredWidth
+                primaryButton.layout(pLeft, pTop, pRight, pTop + primaryButton.measuredHeight)
+                val sLeft = pRight + gapPx
+                secondaryButton.layout(sLeft, sTop, sLeft + secondaryButton.measuredWidth, sTop + secondaryButton.measuredHeight)
+            } else {
+                val pRight = r - l - paddingRight
+                val pLeft = pRight - primaryButton.measuredWidth
+                primaryButton.layout(pLeft, pTop, pRight, pTop + primaryButton.measuredHeight)
+                val sRight = pLeft - gapPx
+                secondaryButton.layout(sRight - secondaryButton.measuredWidth, sTop, sRight, sTop + secondaryButton.measuredHeight)
+            }
+        }
+    }
+
     private class BoundedSectionLayout(
         context: Context,
         private val scrollableTop: View,

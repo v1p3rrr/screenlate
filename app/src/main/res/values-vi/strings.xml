@@ -1250,6 +1250,8 @@
     <string name="tips_popup_ai_body">Chạm nút lấp lánh trên cửa sổ bật lên để chạy lời nhắc từ hoặc câu qua API, ứng dụng đã cài hoặc sao chép. Nhấn giữ bất kỳ kịch bản nào trong menu để sao chép ngay lời nhắc đã tạo mà không gọi API.</string>
     <string name="tips_popup_ocr_badges_title">Biểu tượng nguồn nhận dạng</string>
     <string name="tips_popup_ocr_badges_body">Biểu tượng nhỏ ở đầu cửa sổ cho biết văn bản được đọc bằng cách nào. Chạm vào để xem nguồn cụ thể.</string>
+    <string name="tips_popup_sentence_edit_title">Chỉnh sửa câu</string>
+    <string name="tips_popup_sentence_edit_body">Nhấn vào văn bản đã nhận dạng ở phần đầu cửa sổ bật lên để điều chỉnh ranh giới câu theo các đoạn và khối lân cận hoặc chỉnh sửa văn bản thủ công. Thay đổi áp dụng cho ghi chú Anki, dịch câu, tác vụ AI và sao chép câu trong lần quét hiện tại.</string>
     <string name="tips_engine_device_short">Nhận dạng trên thiết bị</string>
     <string name="tips_engine_cloud_short">Nhận dạng trên đám mây</string>
     <string name="tips_engine_app_text_short">Đọc từ văn bản ứng dụng</string>

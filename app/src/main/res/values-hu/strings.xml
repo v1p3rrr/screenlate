@@ -1255,6 +1255,8 @@
     <string name="tips_popup_ai_body">Koppintson a szikra gombra a felugró ablakban szó- vagy mondatpromptok futtatásához API-n, telepített alkalmazáson vagy másoláson keresztül. Tartsa lenyomva a menü bármely sablonját a kész prompt közvetlen másolásához API-hívás nélkül.</string>
     <string name="tips_popup_ocr_badges_title">Felismerési forrás jelvényei</string>
     <string name="tips_popup_ocr_badges_body">A felugró ablak fejlécében lévő kis ikon mutatja, hogyan lett beolvasva a szöveg. Koppintson rá a pontos forrásért.</string>
+    <string name="tips_popup_sentence_edit_title">Mondat szerkesztése</string>
+    <string name="tips_popup_sentence_edit_body">Koppintson a felugró ablak fejlécében a felismert szövegre a mondathatárok szakaszok és szomszédos blokkok közötti igazításához vagy a szöveg kézi szerkesztéséhez. A módosítások az aktuális szkennelésnél érvényesek az Anki-jegyzetekre, a mondatfordításra, az AI-műveletekre és a mondatmásolásra.</string>
     <string name="tips_engine_device_short">Eszközön felismerve</string>
     <string name="tips_engine_cloud_short">Felhőben felismerve</string>
     <string name="tips_engine_app_text_short">Alkalmazás szövegéből olvasva</string>

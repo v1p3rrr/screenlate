@@ -1255,6 +1255,8 @@
     <string name="tips_popup_ai_body">اپنے API، انسٹال کردہ ایپ یا کاپی کے ذریعے لفظ یا جملے کے پرامپٹ چلانے کے لیے پاپ اپ میں ستارے کے بٹن پر ٹیپ کریں۔ API کال کیے بغیر تیار پرامپٹ کاپی کرنے کے لیے مینو میں کسی بھی منظرنامے کو دبا کر رکھیں۔</string>
     <string name="tips_popup_ocr_badges_title">شناخت کے ماخذ کے بیجز</string>
     <string name="tips_popup_ocr_badges_body">پاپ اپ ہیڈر میں چھوٹا آئیکن دکھاتا ہے کہ متن کیسے پڑھا گیا۔ درست ماخذ دیکھنے کے لیے اس پر ٹیپ کریں۔</string>
+    <string name="tips_popup_sentence_edit_title">جملے میں ترمیم</string>
+    <string name="tips_popup_sentence_edit_body">حصوں اور قریبی بلاکس میں جملے کی حدود ترتیب دینے یا متن میں دستی ترمیم کرنے کے لیے پاپ اپ ہیڈر میں پہچانے گئے متن پر ٹیپ کریں۔ تبدیلیاں موجودہ اسکین کے لیے Anki نوٹس، جملے کے ترجمے، AI کارروائیوں اور جملہ کاپی کرنے پر لاگو ہوتی ہیں۔</string>
     <string name="tips_engine_device_short">ڈیوائس پر شناخت شدہ</string>
     <string name="tips_engine_cloud_short">کلاؤڈ میں شناخت شدہ</string>
     <string name="tips_engine_app_text_short">ایپ ٹیکسٹ سے پڑھا گیا</string>

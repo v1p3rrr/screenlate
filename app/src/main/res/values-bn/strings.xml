@@ -1255,6 +1255,8 @@
     <string name="tips_popup_ai_body">API, ইনস্টল করা অ্যাপ বা কপির মাধ্যমে শব্দ বা বাক্যের প্রম্পট চালাতে পপআপের তারকা বোতামে ট্যাপ করুন। API কল না করেই প্রম্পট কপি করতে মেনুর যেকোনো দৃশ্য চেপে ধরে রাখুন।</string>
     <string name="tips_popup_ocr_badges_title">শনাক্তকরণ উৎসের ব্যাজ</string>
     <string name="tips_popup_ocr_badges_body">পপআপ হেডারের ছোট আইকনটি দেখায় টেক্সট কীভাবে পড়া হয়েছে। সঠিক উৎস দেখতে এতে ট্যাপ করুন।</string>
+    <string name="tips_popup_sentence_edit_title">বাক্য সম্পাদনা</string>
+    <string name="tips_popup_sentence_edit_body">অংশ এবং পাশের ব্লক জুড়ে বাক্যের সীমা ঠিক করতে বা হাতে লেখা সম্পাদনা করতে পপআপের উপরের শনাক্তকৃত লেখায় ট্যাপ করুন। বর্তমান স্ক্যানের জন্য এই পরিবর্তনগুলো Anki নোট, বাক্য অনুবাদ, AI অ্যাকশন এবং বাক্য কপিতে প্রয়োগ হয়।</string>
     <string name="tips_engine_device_short">ডিভাইসে শনাক্ত</string>
     <string name="tips_engine_cloud_short">ক্লাউডে শনাক্ত</string>
     <string name="tips_engine_app_text_short">অ্যাপ টেক্সট থেকে পড়া</string>

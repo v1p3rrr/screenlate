@@ -1277,6 +1277,8 @@
     <string name="tips_popup_ai_body">הקש על כפתור הניצוץ בחלונית כדי להריץ הנחיות למילה או משפט דרך API, אפליקציה מותקנת או העתקה. לחיצה ארוכה על כל תרחיש בתפריט תעתיק את ההנחיה המוכנה ישירות ללא קריאת API.</string>
     <string name="tips_popup_ocr_badges_title">סמלי מקור הזיהוי</string>
     <string name="tips_popup_ocr_badges_body">הסמל הקטן בכותרת החלונית מראה כיצד הטקסט נקרא. הקש עליו כדי לראות את המקור המדויק.</string>
+    <string name="tips_popup_sentence_edit_title">עריכת משפט</string>
+    <string name="tips_popup_sentence_edit_body">הקישו על הטקסט שזוהה בכותרת החלון הקופץ כדי להתאים את גבולות המשפט בין מקטעים ובלוקים סמוכים או לערוך את הטקסט ידנית. השינויים חלים על רשומות Anki, תרגום המשפט, פעולות AI והעתקת המשפט בסריקה הנוכחית.</string>
     <string name="tips_engine_device_short">זוהה במכשיר</string>
     <string name="tips_engine_cloud_short">זוהה בענן</string>
     <string name="tips_engine_app_text_short">נקרא מטקסט האפליקציה</string>

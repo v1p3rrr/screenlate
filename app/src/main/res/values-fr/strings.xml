@@ -1276,6 +1276,8 @@
     <string name="tips_popup_ai_body">Appuyez sur le bouton étoile dans la fenêtre contextuelle pour lancer des prompts sur un mot ou une phrase via votre API, une application installée ou la copie. Maintenez un scénario dans le menu pour copier le prompt prêt sans appeler l’API.</string>
     <string name="tips_popup_ocr_badges_title">Icônes de source de reconnaissance</string>
     <string name="tips_popup_ocr_badges_body">L’icône compacte dans l’en-tête de la fenêtre contextuelle indique comment le texte a été lu. Appuyez dessus pour voir la source exacte.</string>
+    <string name="tips_popup_sentence_edit_title">Modification de la phrase</string>
+    <string name="tips_popup_sentence_edit_body">Appuyez sur le texte reconnu dans l’en-tête de la fenêtre contextuelle pour ajuster les limites de la phrase entre segments et blocs voisins ou modifier le texte manuellement. Les modifications s’appliquent aux notes Anki, à la traduction de phrase, aux actions IA et à la copie de la phrase pour l’analyse en cours.</string>
     <string name="tips_engine_device_short">Reconnu sur l’appareil</string>
     <string name="tips_engine_cloud_short">Reconnu dans le cloud</string>
     <string name="tips_engine_app_text_short">Lu depuis le texte de l’application</string>

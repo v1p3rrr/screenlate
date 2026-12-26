@@ -1250,6 +1250,8 @@
     <string name="tips_popup_ai_body">ポップアップの星ボタンを押すと、API・外部アプリ・コピーで単語や文のプロンプトを実行できます。メニュー内のシナリオを長押しすると、APIを呼ばずに作成済みプロンプトを直接コピーできます。</string>
     <string name="tips_popup_ocr_badges_title">認識ソースのアイコン</string>
     <string name="tips_popup_ocr_badges_body">ポップアップ上部の小さなアイコンはテキストの読み取り方法を示します。タップすると詳しいソースが表示されます。</string>
+    <string name="tips_popup_sentence_edit_title">文の編集</string>
+    <string name="tips_popup_sentence_edit_body">ポップアップ上部の認識テキストをタップすると、文節や隣接ブロック単位で文の範囲を調整したり、テキストを手動で編集したりできます。変更は現在のスキャンの Anki ノート、文の翻訳、AI 操作、文のコピーに反映されます。</string>
     <string name="tips_engine_device_short">端末内で認識</string>
     <string name="tips_engine_cloud_short">クラウドで認識</string>
     <string name="tips_engine_app_text_short">アプリのテキストから取得</string>

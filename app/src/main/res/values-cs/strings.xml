@@ -1281,6 +1281,8 @@
     <string name="tips_popup_ai_body">Klepnutím na tlačítko jiskry v okně spustíte prompty pro slova či věty přes API, v nainstalované aplikaci nebo zkopírováním. Podržením libovolného scénáře v nabídce zkopírujete hotový prompt bez volání API.</string>
     <string name="tips_popup_ocr_badges_title">Ikony zdroje rozpoznávání</string>
     <string name="tips_popup_ocr_badges_body">Malá ikona v záhlaví okna ukazuje, jak byl text přečten. Klepnutím zobrazíte přesný zdroj.</string>
+    <string name="tips_popup_sentence_edit_title">Úprava věty</string>
+    <string name="tips_popup_sentence_edit_body">Klepnutím na rozpoznaný text v záhlaví vyskakovacího okna upravíte hranice věty po částech a sousedních blocích nebo text ručně upravíte. Změny se použijí pro poznámky Anki, překlad věty, akce AI a kopírování věty v aktuálním skenu.</string>
     <string name="tips_engine_device_short">Rozpoznáno v zařízení</string>
     <string name="tips_engine_cloud_short">Rozpoznáno v cloudu</string>
     <string name="tips_engine_app_text_short">Načteno z textu aplikace</string>

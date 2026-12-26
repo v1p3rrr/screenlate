@@ -1242,6 +1242,8 @@
     <string name="tips_popup_ai_body">Ketuk tombol bintang di popup untuk menjalankan prompt kata atau kalimat lewat API, aplikasi terpasang, atau salin prompt. Tahan skenario mana pun di menu untuk menyalin prompt jadi tanpa memanggil API.</string>
     <string name="tips_popup_ocr_badges_title">Ikon sumber pengenalan</string>
     <string name="tips_popup_ocr_badges_body">Ikon ringkas di header popup menunjukkan cara teks dibaca. Ketuk untuk melihat sumber pastinya.</string>
+    <string name="tips_popup_sentence_edit_title">Pengeditan kalimat</string>
+    <string name="tips_popup_sentence_edit_body">Ketuk teks yang dikenali di tajuk pop-up untuk menyesuaikan batas kalimat antar segmen dan blok di sekitarnya atau mengedit teks secara manual. Perubahan berlaku untuk catatan Anki, terjemahan kalimat, tindakan AI, dan penyalinan kalimat pada pemindaian saat ini.</string>
     <string name="tips_engine_device_short">Dikenali di perangkat</string>
     <string name="tips_engine_cloud_short">Dikenali di cloud</string>
     <string name="tips_engine_app_text_short">Dibaca dari teks aplikasi</string>

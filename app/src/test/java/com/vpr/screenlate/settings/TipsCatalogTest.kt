@@ -12,7 +12,7 @@ class TipsCatalogTest {
         val withoutAudio = TipsCatalog.sections(includeSentenceAudio = false)
         assertThat(withoutAudio).hasSize(3)
         assertThat(withoutAudio[0].items).hasSize(5)
-        assertThat(withoutAudio[1].items).hasSize(10)
+        assertThat(withoutAudio[1].items).hasSize(11)
         assertThat(withoutAudio[2].items).hasSize(9)
         assertThat(withoutAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body,
@@ -25,7 +25,7 @@ class TipsCatalogTest {
         val withAudio = TipsCatalog.sections(includeSentenceAudio = true)
         assertThat(withAudio).hasSize(3)
         assertThat(withAudio[0].items).hasSize(5)
-        assertThat(withAudio[1].items).hasSize(10)
+        assertThat(withAudio[1].items).hasSize(11)
         assertThat(withAudio[2].items).hasSize(10)
         assertThat(withAudio.flatMap { it.items }.map { it.bodyRes }).containsAtLeast(
             R.string.tips_bubble_hold_body_audio,

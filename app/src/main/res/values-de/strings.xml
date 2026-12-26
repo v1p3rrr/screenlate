@@ -1263,6 +1263,8 @@
     <string name="tips_popup_ai_body">Tippe im Popup auf das Funken-Symbol, um Wort- oder Satz-Prompts per API, in einer App oder per Kopieren auszuführen. Halte ein Szenario im Menü gedrückt, um den fertigen Prompt direkt ohne API-Aufruf zu kopieren.</string>
     <string name="tips_popup_ocr_badges_title">Erkennungsquellen-Symbole</string>
     <string name="tips_popup_ocr_badges_body">Das kompakte Symbol in der Popup-Kopfzeile zeigt, wie der Text gelesen wurde. Tippe darauf für die genaue Quelle.</string>
+    <string name="tips_popup_sentence_edit_title">Satz bearbeiten</string>
+    <string name="tips_popup_sentence_edit_body">Tippe auf den erkannten Text in der Popup-Kopfzeile, um Satzgrenzen über Segmente und benachbarte Blöcke anzupassen oder den Text manuell zu bearbeiten. Änderungen gelten für Anki-Notizen, Satzübersetzung, KI-Aktionen und das Kopieren des Satzes im aktuellen Scan.</string>
     <string name="tips_engine_device_short">Auf dem Gerät erkannt</string>
     <string name="tips_engine_cloud_short">In der Cloud erkannt</string>
     <string name="tips_engine_app_text_short">Aus App-Text gelesen</string>

@@ -1255,6 +1255,8 @@
     <string name="tips_popup_ai_body">अपने API, इंस्टॉल ऐप या कॉपी के ज़रिए शब्द या वाक्य प्रॉम्प्ट चलाने के लिए पॉपअप में स्पार्कल बटन टैप करें। बिना API कॉल किए तैयार प्रॉम्प्ट कॉपी करने के लिए मेनू में किसी भी परिदृश्य को दबाए रखें।</string>
     <string name="tips_popup_ocr_badges_title">पहचान स्रोत बैज</string>
     <string name="tips_popup_ocr_badges_body">पॉपअप हेडर का छोटा आइकन दिखाता है कि टेक्स्ट कैसे पढ़ा गया। सटीक स्रोत देखने के लिए उस पर टैप करें।</string>
+    <string name="tips_popup_sentence_edit_title">वाक्य संपादन</string>
+    <string name="tips_popup_sentence_edit_body">खंडों और आस-पास के ब्लॉकों में वाक्य की सीमाएँ समायोजित करने या पाठ को मैन्युअल रूप से संपादित करने के लिए पॉपअप हेडर में पहचाने गए पाठ पर टैप करें। बदलाव वर्तमान स्कैन के लिए Anki नोट्स, वाक्य अनुवाद, AI क्रियाओं और वाक्य कॉपी पर लागू होते हैं।</string>
     <string name="tips_engine_device_short">डिवाइस पर पहचाना गया</string>
     <string name="tips_engine_cloud_short">क्लाउड में पहचाना गया</string>
     <string name="tips_engine_app_text_short">ऐप टेक्स्ट से पढ़ा गया</string>

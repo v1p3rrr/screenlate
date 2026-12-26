@@ -1264,6 +1264,8 @@
     <string name="tips_popup_ai_body">روی دکمه ستاره در پنجره بزنید تا پرامپت‌های واژه یا جمله را با API، برنامه نصب‌شده یا کپی اجرا کنید. با نگه داشتن هر سناریو در منو، پرامپت آماده بدون فراخوانی API کپی می‌شود.</string>
     <string name="tips_popup_ocr_badges_title">نشان‌های منبع تشخیص متن</string>
     <string name="tips_popup_ocr_badges_body">آیکون کوچک در بالای پنجره نشان می‌دهد متن چگونه خوانده شده است. برای دیدن منبع دقیق روی آن بزنید.</string>
+    <string name="tips_popup_sentence_edit_title">ویرایش جمله</string>
+    <string name="tips_popup_sentence_edit_body">روی متن شناسایی‌شده در سرصفحه پنجره بازشو بزنید تا مرزهای جمله را در بخش‌ها و بلوک‌های مجاور تنظیم کنید یا متن را دستی ویرایش کنید. تغییرات برای یادداشت‌های Anki، ترجمه جمله، اقدام‌های هوش مصنوعی و رونوشت جمله در اسکن فعلی اعمال می‌شود.</string>
     <string name="tips_engine_device_short">تشخیص روی دستگاه</string>
     <string name="tips_engine_cloud_short">تشخیص در ابر</string>
     <string name="tips_engine_app_text_short">خوانده‌شده از متن برنامه</string>

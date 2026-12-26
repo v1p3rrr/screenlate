@@ -1276,6 +1276,8 @@
     <string name="tips_popup_ai_body">Toca el botón de destellos en la ventana emergente para ejecutar prompts de palabras o frases con tu API, abrir una app instalada o copiar el prompt. Mantén pulsado cualquier escenario del menú para copiar el prompt listo sin llamar a la API.</string>
     <string name="tips_popup_ocr_badges_title">Iconos de fuente de reconocimiento</string>
     <string name="tips_popup_ocr_badges_body">El icono compacto en la cabecera de la ventana emergente muestra cómo se leyó el texto. Tócalo para ver la fuente exacta.</string>
+    <string name="tips_popup_sentence_edit_title">Edición de frase</string>
+    <string name="tips_popup_sentence_edit_body">Toca el texto reconocido en el encabezado de la ventana emergente para ajustar los límites de la frase entre segmentos y bloques cercanos o editar el texto manualmente. Los cambios se aplican a las notas de Anki, la traducción de la frase, las acciones de IA y la copia de la frase en el análisis actual.</string>
     <string name="tips_engine_device_short">Reconocido en el dispositivo</string>
     <string name="tips_engine_cloud_short">Reconocido en la nube</string>
     <string name="tips_engine_app_text_short">Leído del texto de la app</string>

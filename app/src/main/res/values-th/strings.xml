@@ -1242,6 +1242,8 @@
     <string name="tips_popup_ai_body">แตะปุ่มประกายดาวในป๊อปอัปเพื่อเรียกใช้พรอมต์คำหรือประโยคผ่าน API แอปที่ติดตั้ง หรือคัดลอก กดค้างที่สถานการณ์ใดก็ได้ในเมนูเพื่อคัดลอกพรอมต์ทันทีโดยไม่เรียก API</string>
     <string name="tips_popup_ocr_badges_title">ไอคอนแหล่งที่มาของการรู้จำ</string>
     <string name="tips_popup_ocr_badges_body">ไอคอนขนาดเล็กที่ส่วนหัวของป๊อปอัปแสดงวิธีอ่านข้อความ แตะเพื่อดูแหล่งที่มาอย่างละเอียด</string>
+    <string name="tips_popup_sentence_edit_title">แก้ไขประโยค</string>
+    <string name="tips_popup_sentence_edit_body">แตะข้อความที่รู้จำได้ในส่วนหัวของป๊อปอัปเพื่อปรับขอบเขตประโยคตามส่วนและบล็อกข้างเคียง หรือแก้ไขข้อความด้วยตนเอง การเปลี่ยนแปลงจะมีผลกับโน้ต Anki การแปลประโยค การทำงานของ AI และการคัดลอกประโยคในการสแกนปัจจุบัน</string>
     <string name="tips_engine_device_short">รู้จำบนอุปกรณ์</string>
     <string name="tips_engine_cloud_short">รู้จำผ่านคลาวด์</string>
     <string name="tips_engine_app_text_short">อ่านจากข้อความของแอป</string>
