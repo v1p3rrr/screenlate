@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Her kenardaki pay, ms</string>
     <string name="audio_editor_save">Kaydet</string>
     <string name="audio_editor_info_title">Cümle kaydı</string>
-    <string name="audio_editor_info_body">Tarama sırasında ses geçmişi korunur. “Yenile”, düzenlemeleri değiştirmeden korunan devam kısmını ekler. Kayıt kesintileri asla birleştirilmez.</string>
+    <string name="audio_editor_info_body">Ses sürekli olarak döngüsel bir arabelleğe kaydedilir. Ekranı taradığınızda kaydedilen bölüm kilitlenir ve devam eden kayıt bunun üzerine yazılmaz.\n\nDalga formundaki dikey işaret tarama anını gösterir ve zamanlar buna göre gösterilir.\n\n“Yenile”, seçiminizi ve kesimleri değiştirmeden düzenleyici açıldıktan sonra kaydedilen sesi ekler. Kayıt kesintiye uğradıysa boşluktan önceki ve sonraki ses tek bir parçada birleştirilmez.</string>
     <string name="audio_editor_understood">Anladım</string>
     <string name="audio_editor_no_silence">Seçimde güvenilir duraklama bulunamadı.</string>
     <string name="audio_editor_found_pauses">%1$d duraklama bulundu</string>

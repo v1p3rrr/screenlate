@@ -184,7 +184,7 @@
     <string name="audio_editor_edge_margin">Margin at each edge, ms</string>
     <string name="audio_editor_save">Save</string>
     <string name="audio_editor_info_title">Sentence recording</string>
-    <string name="audio_editor_info_body">Audio history is protected when scanning. Refresh appends retained continuation without altering edits. Recording gaps are never joined.</string>
+    <string name="audio_editor_info_body">Audio is recorded continuously into a rolling buffer. When you scan the screen, the recorded clip is locked so ongoing capture does not overwrite it.\n\nThe vertical marker on the waveform marks the scan moment, and timestamps are shown relative to it.\n\nRefresh appends audio captured after the editor opened without changing your selection or cuts. If recording was interrupted, audio before and after the gap is not stitched into one track.</string>
     <string name="audio_editor_understood">OK</string>
     <string name="audio_editor_no_silence">No pauses detected in selection.</string>
     <string name="audio_editor_found_pauses">Pauses found: %1$d</string>

@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Margines na krawędziach, ms</string>
     <string name="audio_editor_save">Zapisz</string>
     <string name="audio_editor_info_title">Nagrywanie zdań</string>
-    <string name="audio_editor_info_body">Historia dźwięku jest chroniona podczas skanowania. „Odśwież” dodaje zachowaną kontynuację bez zmiany edycji. Przerwy w nagraniu nigdy nie są łączone.</string>
+    <string name="audio_editor_info_body">Dźwięk jest nagrywany w sposób ciągły do bufora cyklicznego. W chwili skanowania ekranu nagrany fragment zostaje zablokowany, aby dalsze nagrywanie go nie nadpisało.\n\nPionowy znacznik na fali dźwiękowej wskazuje moment skanowania, a czasy są wyświetlane względem niego.\n\n„Odśwież” dopisuje dźwięk nagrany po otwarciu edytora bez zmiany zaznaczenia i wycięć. Jeśli nagrywanie zostało przerwane, dźwięk sprzed przerwy i po niej nie jest łączony w jedną ścieżkę.</string>
     <string name="audio_editor_understood">Rozumiem</string>
     <string name="audio_editor_no_silence">Nie znaleziono wyraźnych pauz w zaznaczeniu.</string>
     <string name="audio_editor_found_pauses">Znaleziono pauz: %1$d</string>

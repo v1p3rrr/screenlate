@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Marge à chaque extrémité, ms</string>
     <string name="audio_editor_save">Enregistrer</string>
     <string name="audio_editor_info_title">Enregistrement de phrases</string>
-    <string name="audio_editor_info_body">L’historique audio est protégé lors de l’analyse. « Actualiser » ajoute le prolongement conservé sans modifier les retouches. Les interruptions d’enregistrement ne sont jamais fusionnées.</string>
+    <string name="audio_editor_info_body">Le son est enregistré en continu dans un tampon circulaire. Lors de l’analyse de l’écran, l’extrait enregistré est verrouillé afin que la capture en cours ne l’écrase pas.\n\nLe repère vertical sur la forme d’onde indique le moment de l’analyse, et les temps sont affichés par rapport à celui-ci.\n\n« Actualiser » ajoute le son capturé après l’ouverture de l’éditeur sans modifier votre sélection ni vos coupes. Si l’enregistrement a été interrompu, l’audio avant et après la coupure n’est pas fusionné en une seule piste.</string>
     <string name="audio_editor_understood">Compris</string>
     <string name="audio_editor_no_silence">Aucune pause fiable trouvée dans la sélection.</string>
     <string name="audio_editor_found_pauses">Pauses trouvées : %1$d</string>

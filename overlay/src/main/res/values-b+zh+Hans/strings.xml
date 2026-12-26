@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">边缘保留边距，毫秒</string>
     <string name="audio_editor_save">保存</string>
     <string name="audio_editor_info_title">句子录音</string>
-    <string name="audio_editor_info_body">扫描时会保护历史声音。“刷新”会在保留已有编辑的同时追加后续录音。录音间断不会被拼接。</string>
+    <string name="audio_editor_info_body">音频会持续录入循环缓冲区。扫描屏幕时，当前片段会被锁定，防止后续录音将其覆盖。\n\n波形上的竖线标记表示扫描时刻，时间刻度均以此为基准。\n\n“刷新”会追加打开编辑器后新录制的音频，且不会改变已选范围和剪切区间。如果录音曾中断，中断前后的音频不会拼接为同一音轨。</string>
     <string name="audio_editor_understood">知道了</string>
     <string name="audio_editor_no_silence">所选内容中未找到可靠的停顿。</string>
     <string name="audio_editor_found_pauses">找到 %1$d 个停顿</string>

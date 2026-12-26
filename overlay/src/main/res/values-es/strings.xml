@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Margen en cada extremo, ms</string>
     <string name="audio_editor_save">Guardar</string>
     <string name="audio_editor_info_title">Grabación de frases</string>
-    <string name="audio_editor_info_body">El historial de audio se protege al analizar. «Actualizar» añade la continuación conservada sin modificar las ediciones. Las pausas de grabación nunca se unen.</string>
+    <string name="audio_editor_info_body">El audio se graba de forma continua en un búfer circular. Al analizar la pantalla, el fragmento grabado se bloquea para que la grabación en curso no lo sobrescriba.\n\nLa marca vertical en la onda indica el momento del análisis y los tiempos se muestran respecto a ella.\n\n«Actualizar» añade el audio grabado tras abrir el editor sin modificar la selección ni los cortes. Si la grabación se interrumpió, el audio antes y después del corte no se une en una sola pista.</string>
     <string name="audio_editor_understood">Entendido</string>
     <string name="audio_editor_no_silence">No se encontraron pausas claras en la selección.</string>
     <string name="audio_editor_found_pauses">Pausas encontradas: %1$d</string>

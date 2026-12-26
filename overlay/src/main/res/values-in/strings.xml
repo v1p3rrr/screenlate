@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Batas di setiap tepi, md</string>
     <string name="audio_editor_save">Simpan</string>
     <string name="audio_editor_info_title">Perekaman kalimat</string>
-    <string name="audio_editor_info_body">Riwayat audio dilindungi saat memindai. “Segarkan” menambahkan kelanjutan yang disimpan tanpa mengubah editan. Jeda perekaman tidak pernah disambung.</string>
+    <string name="audio_editor_info_body">Audio direkam terus-menerus ke buffer bergulir. Saat Anda memindai layar, klip yang terekam dikunci agar perekaman berikutnya tidak menimpanya.\n\nPenanda vertikal pada gelombang suara menunjukkan momen pemindaian, dan waktu ditampilkan relatif terhadapnya.\n\n“Segarkan” menambahkan audio yang direkam setelah editor dibuka tanpa mengubah pilihan atau potongan Anda. Jika perekaman terputus, audio sebelum dan sesudah jeda tidak disambungkan menjadi satu trek.</string>
     <string name="audio_editor_understood">Mengerti</string>
     <string name="audio_editor_no_silence">Tidak ada jeda yang meyakinkan dalam pilihan.</string>
     <string name="audio_editor_found_pauses">Ditemukan %1$d jeda</string>

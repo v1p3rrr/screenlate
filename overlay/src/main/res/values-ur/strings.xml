@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">ہر کنارے پر مارجن، ملی سیکنڈ</string>
     <string name="audio_editor_save">محفوظ کریں</string>
     <string name="audio_editor_info_title">جملے کی ریکارڈنگ</string>
-    <string name="audio_editor_info_body">اسکین کے دوران آڈیو ہسٹری محفوظ رہتی ہے۔ “ریفریش” ترامیم کو تبدیل کیے بغیر باقی ماندہ آڈیو شامل کرتا ہے۔ ریکارڈنگ کے وقفے کبھی نہیں جوڑے جاتے۔</string>
+    <string name="audio_editor_info_body">آڈیو مسلسل ایک رولنگ بفر میں ریکارڈ ہوتا ہے۔ جب آپ اسکرین اسکین کرتے ہیں تو ریکارڈ شدہ کلپ لاک ہو جاتا ہے تاکہ جاری ریکارڈنگ اسے اوور رائٹ نہ کرے۔\n\nویو فارم پر عمودی نشان اسکین کے لمحے کو ظاہر کرتا ہے اور اوقات اسی کے حوالے سے دکھائے جاتے ہیں۔\n\n“تازہ کریں” آپ کے انتخاب یا کٹس کو بدلے بغیر ایڈیٹر کھلنے کے بعد ریکارڈ ہونے والا آڈیو شامل کرتا ہے۔ اگر ریکارڈنگ منقطع ہو جائے تو وقفے سے پہلے اور بعد کا آڈیو ایک ٹریک میں نہیں جوڑا جاتا۔</string>
     <string name="audio_editor_understood">سمجھ گیا</string>
     <string name="audio_editor_no_silence">منتخب حصے میں کوئی یقینی وقفہ نہیں ملا۔</string>
     <string name="audio_editor_found_pauses">ملے وقفے: %1$d</string>

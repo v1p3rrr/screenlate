@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">שוליים בכל קצה, מ״ש</string>
     <string name="audio_editor_save">שמירה</string>
     <string name="audio_editor_info_title">הקלטת משפטים</string>
-    <string name="audio_editor_info_body">היסטוריית השמע מוגנת בעת הסריקה. \"רענן\" מוסיף את ההמשך שנשמר מבלי לשנות עריכות קודמות. מקטעי שמע שנקטעו לעולם אינם מחוברים.</string>
+    <string name="audio_editor_info_body">השמע מוקלט ברציפות למאגר מעגלי. בעת סריקת המסך, הקטע שהוקלט ננעל כדי שההקלטה המתמשכת לא תדרוס אותו.\n\nהסמן האנכי על צורת הגל מסמן את רגע הסריקה, והזמנים מוצגים ביחס אליו.\n\n\"רענון\" מוסיף שמע שהוקלט לאחר פתיחת העורך מבלי לשנות את הבחירה או החיתוכים. אם ההקלטה נקטעה, השמע שלפני ההפסקה ואחריה אינו מחובר לרצועה אחת.</string>
     <string name="audio_editor_understood">הבנתי</string>
     <string name="audio_editor_no_silence">לא נמצאו הפסקות ודאיות בבחירה.</string>
     <string name="audio_editor_found_pauses">הפסקות שנמצאו: %1$d</string>

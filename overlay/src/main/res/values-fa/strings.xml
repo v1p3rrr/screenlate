@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">حاشیه در هر لبه، میلی‌ثانیه</string>
     <string name="audio_editor_save">ذخیره</string>
     <string name="audio_editor_info_title">ضبط جمله</string>
-    <string name="audio_editor_info_body">تاریخچه صدا هنگام اسکن محافظت می‌شود. «تازه‌سازی» ادامه نگه‌داشته‌شده را بدون تغییر ویرایش‌ها اضافه می‌کند. فاصله‌های ضبط هرگز به هم متصل نمی‌شوند.</string>
+    <string name="audio_editor_info_body">صدا به‌طور پیوسته در یک حافظه موقت چرخشی ضبط می‌شود. هنگام اسکن صفحه، بخش ضبط‌شده قفل می‌شود تا ادامه ضبط روی آن بازنویسی نشود.\n\nنشانگر عمودی روی شکل موج لحظه اسکن را مشخص می‌کند و زمان‌ها نسبت به آن نمایش داده می‌شوند.\n\n«تازه‌سازی» صدای ضبط‌شده پس از باز شدن ویرایشگر را بدون تغییر محدوده انتخابی یا برش‌ها اضافه می‌کند. در صورت قطع شدن ضبط، صدای قبل و بعد از وقفه به یک مسیر واحد متصل نمی‌شود.</string>
     <string name="audio_editor_understood">متوجه شدم</string>
     <string name="audio_editor_no_silence">هیچ مکث مطمئنی در انتخاب یافت نشد.</string>
     <string name="audio_editor_found_pauses">%1$d مکث یافت شد</string>

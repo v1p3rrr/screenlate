@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">가장자리 여백, ms</string>
     <string name="audio_editor_save">저장</string>
     <string name="audio_editor_info_title">문장 오디오 녹음</string>
-    <string name="audio_editor_info_body">스캔 시 오디오 기록이 보호됩니다. ‘새로고침’은 편집 내용을 유지하며 보존된 이어짐을 추가합니다. 녹음 중단 구간은 연결되지 않습니다.</string>
+    <string name="audio_editor_info_body">오디오는 순환 버퍼에 계속 녹음됩니다. 화면을 스캔하면 녹음된 구간이 잠겨 이후 녹음으로 덮어쓰이지 않습니다.\n\n파형의 세로 표식은 스캔 시점을 나타내며, 시간은 이를 기준으로 표시됩니다.\n\n‘새로고침’은 선택 범위와 잘라내기 구간을 유지한 채 편집기를 연 뒤 녹음된 오디오를 추가합니다. 녹음이 중단된 경우 중단 전후의 오디오는 한 트랙으로 이어지지 않습니다.</string>
     <string name="audio_editor_understood">알겠습니다</string>
     <string name="audio_editor_no_silence">선택 영역에서 확실한 멈춤을 찾지 못했습니다.</string>
     <string name="audio_editor_found_pauses">멈춤 %1$d개를 찾았습니다</string>

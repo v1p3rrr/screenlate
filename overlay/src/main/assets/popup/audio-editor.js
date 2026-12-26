@@ -587,7 +587,10 @@ var AudioEditor = (() => {
             if (status.remainingMillis !== undefined) state.remainingMillis = status.remainingMillis;
             if (status.recording !== undefined) state.recording = Boolean(status.recording);
             if (status.reason !== undefined) state.reason = status.reason;
-            renderStatus();
+            if (renderStatus()) {
+                updateScrollbar();
+                reportPreferredSize();
+            }
         }
         if (data.refresh) {
             const result = data.refresh;
@@ -954,7 +957,6 @@ var AudioEditor = (() => {
         const visStart = Math.max(map.start, Math.floor(xToFrame(0, map, viewWx)));
         const visEnd = Math.min(map.end, Math.ceil(xToFrame(map.w, map, viewWx)));
         if (visEnd <= visStart) return;
-        const range = [visStart, visEnd];
         const visibleSegments = [];
         for (const seg of map.segments) {
             if (seg.type !== 'active') continue;
@@ -962,9 +964,44 @@ var AudioEditor = (() => {
             const s1 = Math.min(visEnd, Math.ceil(seg.end));
             if (s1 > s0) visibleSegments.push([s0, s1]);
         }
-        const buckets = 256;
         const cappedSegments = visibleSegments.length > 32 ? [] : visibleSegments;
-        const key = JSON.stringify([state.sourceRevision, range, cappedSegments, buckets]);
+        const fullCoverage = cappedSegments.length === 1 &&
+            cappedSegments[0][0] === visStart && cappedSegments[0][1] === visEnd;
+
+        let range = [visStart, visEnd];
+        let buckets = 256;
+        if (cappedSegments.length === 0 || fullCoverage) {
+            // Quantize to a power-of-2 world bucket grid (ceil keeps overscanned span <= 512 buckets) so panning glides with locked peak heights.
+            const visSpan = Math.max(1, visEnd - visStart);
+            const qBucket = Math.max(1, Math.pow(2, Math.ceil(Math.log2(Math.max(1, visSpan / 256)))));
+            const blockFrames = qBucket * 32;
+            const detail = state.detailSummary;
+            if (detail && !Array.isArray(detail.segments) &&
+                detail.range && detail.peaks && detail.peaks.length > 0 &&
+                detail.sourceRevision === state.sourceRevision &&
+                detail.range[0] <= visStart && detail.range[1] >= visEnd
+            ) {
+                const detailFpb = (detail.range[1] - detail.range[0]) / detail.peaks.length;
+                if (detailFpb <= qBucket * 1.6 && (qBucket === 1 || detailFpb >= qBucket * 0.4)) {
+                    if (waveformFrame !== null) {
+                        cancelAnimationFrame(waveformFrame);
+                        waveformFrame = null;
+                    }
+                    waveformRequest++;
+                    waveformKey = '';
+                    return;
+                }
+            }
+            const margin = Math.ceil((visSpan * 0.35) / blockFrames) * blockFrames;
+            const reqStart = Math.max(map.start, Math.floor((visStart - margin) / blockFrames) * blockFrames);
+            const reqEnd = Math.min(map.end, Math.ceil((visEnd + margin) / blockFrames) * blockFrames);
+            if (reqEnd > reqStart) {
+                range = [reqStart, reqEnd];
+                buckets = clamp(Math.round((reqEnd - reqStart) / qBucket), 256, 512);
+            }
+        }
+
+        const key = JSON.stringify([state.sourceRevision, range, (cappedSegments.length > 0 && !fullCoverage) ? cappedSegments : [], buckets]);
         if (key === waveformKey) return;
         waveformKey = key;
         const request = ++waveformRequest;
@@ -973,8 +1010,6 @@ var AudioEditor = (() => {
         waveformFrame = requestAnimationFrame(() => {
             waveformFrame = null;
             if (state.isOpen && operation === state.operation && request === waveformRequest) {
-                const fullCoverage = cappedSegments.length === 1 &&
-                    cappedSegments[0][0] === range[0] && cappedSegments[0][1] === range[1];
                 const payload = cappedSegments.length > 0 && !fullCoverage
                     ? { range, segments: cappedSegments, buckets, request }
                     : { range, buckets, request };
@@ -983,30 +1018,43 @@ var AudioEditor = (() => {
         });
     }
 
-    function getAmplitude(frame, overview) {
+    function maxPeakInRange(peaks, rangeStart, rangeEnd, f0, f1) {
+        if (!peaks || !peaks.length || rangeEnd <= rangeStart) return null;
+        if (f1 < rangeStart || f0 >= rangeEnd) return null;
+        const lo = Math.max(rangeStart, f0);
+        const hi = Math.min(rangeEnd, Math.max(lo, f1));
+        const span = rangeEnd - rangeStart;
+        const i0 = clamp(Math.floor(((lo - rangeStart) / span) * peaks.length), 0, peaks.length - 1);
+        const i1 = clamp(Math.floor(((hi - rangeStart) / span) * peaks.length), i0, peaks.length - 1);
+        let best = peaks[i0];
+        for (let k = i0 + 1; k <= i1; k++) {
+            if (peaks[k] > best) best = peaks[k];
+        }
+        return best;
+    }
+
+    function getMaxAmplitude(f0, f1, overview) {
+        const lo = Math.min(f0, f1);
+        const hi = Math.max(f0, f1);
         const detail = state.detailSummary;
         if (!overview && detail) {
             if (Array.isArray(detail.segments) && detail.segments.length) {
+                let best = null;
                 for (const seg of detail.segments) {
-                    if (frame >= seg.range[0] && frame < seg.range[1] && seg.peaks && seg.peaks.length) {
-                        const index = Math.floor((frame - seg.range[0]) / Math.max(1, seg.range[1] - seg.range[0]) * seg.peaks.length);
-                        return seg.peaks[clamp(index, 0, seg.peaks.length - 1)];
-                    }
+                    const p = maxPeakInRange(seg.peaks, seg.range[0], seg.range[1], lo, hi);
+                    if (p !== null && (best === null || p > best)) best = p;
                 }
+                if (best !== null) return best;
             }
-            if (detail.range && frame >= detail.range[0] && frame < detail.range[1] && detail.peaks && detail.peaks.length) {
-                const index = Math.floor((frame - detail.range[0]) / (detail.range[1] - detail.range[0]) * detail.peaks.length);
-                return detail.peaks[clamp(index, 0, detail.peaks.length - 1)];
+            if (detail.range && detail.peaks && detail.peaks.length) {
+                const p = maxPeakInRange(detail.peaks, detail.range[0], detail.range[1], lo, hi);
+                if (p !== null) return p;
             }
         }
         if (!state.overviewSummary || state.overviewSummary.length === 0) return null;
         const start = state.sourceStart !== undefined ? state.sourceStart : 0;
         const end = state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames;
-        const span = Math.max(1, end - start);
-        const rel = clamp(frame - start, 0, span);
-        const index = Math.floor((rel / span) * state.overviewSummary.length);
-        const clampedIndex = clamp(index, 0, state.overviewSummary.length - 1);
-        return state.overviewSummary[clampedIndex];
+        return maxPeakInRange(state.overviewSummary, start, end, lo, hi);
     }
 
     function drawWave(svg, overview) {
@@ -1037,17 +1085,38 @@ var AudioEditor = (() => {
         }
 
         const step = 4;
-        for (let i = 1; i < w; i += step) {
-            const f = overview ? (start + (i / w) * span) : xToFrame(i, detailMap, detailViewWx);
-            if (!overview && isFrameInSeam(f, detailMap)) continue;
-            const amplitude = getAmplitude(f, overview);
-            if (amplitude === null) continue;
-            const amp = amplitude * (overview ? 11 : 33);
-            const active = f >= state.a && f <= state.b;
-            const fill = active ? 'var(--accent)' : 'var(--muted)';
-            const opacity = active ? '0.9' : '0.35';
-            const y = (overview ? 17 : 47) - amp;
-            html += `<rect x="${i}" y="${y}" width="2" height="${Math.max(2, amp * 2)}" rx="1" fill="${fill}" opacity="${opacity}"/>`;
+        if (overview) {
+            for (let i = 1; i < w; i += step) {
+                const f0 = start + ((i - 1) / w) * span;
+                const f1 = start + (Math.min(w, i - 1 + step) / w) * span;
+                const amplitude = getMaxAmplitude(f0, f1, true);
+                if (amplitude === null) continue;
+                const amp = amplitude * 11;
+                const active = (f0 + f1) * 0.5 >= state.a && (f0 + f1) * 0.5 <= state.b;
+                const fill = active ? 'var(--accent)' : 'var(--muted)';
+                const opacity = active ? '0.9' : '0.35';
+                const y = 17 - amp;
+                html += `<rect x="${i}" y="${y.toFixed(1)}" width="2" height="${Math.max(2, amp * 2).toFixed(1)}" rx="1" fill="${fill}" opacity="${opacity}"/>`;
+            }
+        } else {
+            // Anchor bars to timeline world coordinates so panning glides smoothly without aliasing flicker.
+            const firstWx = Math.floor(detailViewWx / step) * step;
+            for (let wx = firstWx; wx < detailViewWx + w + step; wx += step) {
+                const screenX = wx - detailViewWx;
+                if (screenX < -2 || screenX > w) continue;
+                const f0 = worldXToFrame(wx, detailMap);
+                const f1 = worldXToFrame(wx + step, detailMap);
+                const fMid = (f0 + f1) * 0.5;
+                if (isFrameInSeam(fMid, detailMap)) continue;
+                const amplitude = getMaxAmplitude(f0, f1, false);
+                if (amplitude === null) continue;
+                const amp = amplitude * 33;
+                const active = fMid >= state.a && fMid <= state.b;
+                const fill = active ? 'var(--accent)' : 'var(--muted)';
+                const opacity = active ? '0.9' : '0.35';
+                const y = 47 - amp;
+                html += `<rect x="${screenX.toFixed(1)}" y="${y.toFixed(1)}" width="2" height="${Math.max(2, amp * 2).toFixed(1)}" rx="1" fill="${fill}" opacity="${opacity}"/>`;
+            }
         }
         if (!state.overviewSummary.length && (overview || !state.detailSummary)) {
             const y = overview ? 17 : 47;
@@ -1101,30 +1170,59 @@ var AudioEditor = (() => {
     }
 
     function renderStatus() {
+        const captureStopped = state.reason === 'capture_stopped';
+        const stopped = captureStopped || state.recording === false;
+        const limited = !captureStopped && state.limit;
+        let layoutChanged = false;
+
         const recLabel = document.getElementById('sl-record-label');
         if (recLabel) {
-            recLabel.textContent = state.recording ?
-                labelOf('audio_editor_recording_active', 'Recording continues') :
-                labelOf('audio_editor_recording_stopped', 'Recording stopped');
+            recLabel.textContent = stopped ?
+                labelOf('audio_editor_recording_stopped', 'Recording stopped') :
+                limited ?
+                    labelOf('audio_editor_limit_reached', 'Limit reached') :
+                    labelOf('audio_editor_recording_active', 'Recording continues');
         }
 
         const recDot = document.querySelector('.sl-inline-dot');
-        if (recDot) recDot.style.opacity = state.recording ? '1' : '0.25';
+        if (recDot) recDot.style.opacity = stopped ? '0.25' : limited ? '0.45' : '1';
 
         const remainingEl = document.getElementById('sl-remaining');
         if (remainingEl) {
-            remainingEl.textContent = state.reason === 'capture_stopped' ?
-                labelOf('audio_editor_recording_stopped', 'Recording stopped') : state.limit ?
-                labelOf('audio_editor_limit_reached', 'Limit reached') :
-                labelOf('audio_editor_remaining', 'Allowance: %1$s').replace('%1$s', formatTime(state.remainingMillis / 1000));
+            const nextRemHidden = stopped || limited;
+            if (remainingEl.hidden !== nextRemHidden) layoutChanged = true;
+            remainingEl.hidden = nextRemHidden;
+            if (nextRemHidden) {
+                remainingEl.textContent = limited ?
+                    labelOf('audio_editor_limit_reached', 'Limit reached') :
+                    labelOf('audio_editor_recording_stopped', 'Recording stopped');
+            } else {
+                remainingEl.textContent = labelOf('audio_editor_remaining', 'Allowance: %1$s')
+                    .replace('%1$s', formatTime(state.remainingMillis / 1000));
+            }
         }
 
         const newEl = document.getElementById('sl-new');
+        const newFormatted = formatTime(state.newFrames / state.sampleRate);
         if (newEl) {
             newEl.textContent = labelOf('audio_editor_new_sound', 'New sound: %1$s')
-                .replace('%1$s', formatTime(state.newFrames / state.sampleRate));
+                .replace('%1$s', newFormatted);
         }
 
+        const newDelta = document.getElementById('sl-new-delta');
+        if (newDelta) {
+            newDelta.textContent = state.newFrames > 0
+                ? `+${formatTime(Math.max(1, Math.ceil(state.newFrames / state.sampleRate)))}`
+                : '';
+        }
+
+        const refreshRow = document.getElementById('sl-refresh-row') || document.querySelector('.sl-refresh-row');
+        if (refreshRow) {
+            const nextRefreshHidden = !(state.newFrames > 0);
+            if (refreshRow.hidden !== nextRefreshHidden) layoutChanged = true;
+            refreshRow.hidden = nextRefreshHidden;
+        }
+        return layoutChanged;
     }
 
     function render() {
@@ -1791,9 +1889,19 @@ var AudioEditor = (() => {
     }
 
     function showInfoDialog() {
+        const raw = labelOf(
+            'audio_editor_info_body',
+            'Audio is recorded continuously into a rolling buffer. When you scan the screen, the recorded clip is locked so ongoing capture does not overwrite it.\n\nThe vertical marker on the waveform marks the scan moment, and timestamps are shown relative to it.\n\nRefresh appends audio captured after the editor opened without changing your selection or cuts. If recording was interrupted, audio before and after the gap is not stitched into one track.',
+        );
+        const bodyHtml = raw
+            .split(/\n{2,}/)
+            .map(part => part.trim())
+            .filter(Boolean)
+            .map(part => `<p>${escapeHtml(part)}</p>`)
+            .join('');
         showDialog(
             labelOf('audio_editor_info_title', 'Sentence recording'),
-            `<p>${escapeHtml(labelOf('audio_editor_info_body', 'Audio history is protected when scanning. Refresh appends retained continuation without altering edits. Recording gaps are never joined.'))}</p>`,
+            bodyHtml,
             [{ label: labelOf('audio_editor_understood', 'Got it'), primary: true }],
             'info'
         );
@@ -2070,29 +2178,63 @@ var AudioEditor = (() => {
         });
     }
 
+    function childNaturalWidth(el) {
+        if (!el || el.hidden || typeof getComputedStyle !== 'function') return 0;
+        const cs = getComputedStyle(el);
+        if (cs.display === 'none') return 0;
+        const padX = (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0) +
+            (parseFloat(cs.borderLeftWidth) || 0) + (parseFloat(cs.borderRightWidth) || 0);
+        if (el.classList.contains('sl-head-titles')) {
+            const titleEl = document.getElementById('sl-editor-title');
+            return titleEl ? Math.min(180, Math.max(120, titleEl.scrollWidth || 0)) : 140;
+        }
+        if (el.classList.contains('sl-status-meta')) {
+            const line = el.querySelector('.sl-status-line');
+            const sub = document.getElementById('sl-remaining');
+            const lineW = line ? rowIntrinsicWidth(line) : 0;
+            const subW = sub && !sub.hidden ? sub.getBoundingClientRect().width : 0;
+            return Math.max(lineW, subW);
+        }
+        if (el.classList.contains('sl-nudge-edge-group')) {
+            // Two equal-width touch targets + header; avoids ratcheting from flex-grow: 1.
+            return 112;
+        }
+        if (el.classList.contains('sl-silence-tools')) {
+            let inner = 0;
+            for (const btn of el.children) inner += childNaturalWidth(btn);
+            return inner;
+        }
+        if (el.tagName === 'BUTTON' && el.children.length > 0 && (parseFloat(cs.flexGrow) || 0) > 0) {
+            let inner = padX;
+            let visibleCount = 0;
+            for (const sub of el.children) {
+                if (sub.hidden) continue;
+                inner += sub.getBoundingClientRect().width;
+                visibleCount++;
+            }
+            if (visibleCount > 1) inner += (visibleCount - 1) * 5;
+            return inner;
+        }
+        return el.getBoundingClientRect().width;
+    }
+
     function rowIntrinsicWidth(row) {
         if (!row || row.hidden || typeof getComputedStyle !== 'function') return 0;
         const rs = getComputedStyle(row);
         if (rs.display === 'none') return 0;
         let sum = (parseFloat(rs.paddingLeft) || 0) + (parseFloat(rs.paddingRight) || 0) +
-            (parseFloat(rs.marginLeft) || 0) + (parseFloat(rs.marginRight) || 0);
+            Math.max(0, parseFloat(rs.marginLeft) || 0) + Math.max(0, parseFloat(rs.marginRight) || 0);
         let count = 0;
         for (const child of row.children) {
             if (child.hidden) continue;
             const cs = getComputedStyle(child);
             if (cs.display === 'none') continue;
-            let w;
-            if (child.classList.contains('sl-head-titles')) {
-                const titleEl = document.getElementById('sl-editor-title');
-                w = titleEl ? Math.min(180, Math.max(120, titleEl.scrollWidth || 0)) : 140;
-            } else {
-                w = child.getBoundingClientRect().width;
-            }
+            const w = childNaturalWidth(child);
             const ml = parseFloat(cs.marginLeft) || 0;
             const mr = parseFloat(cs.marginRight) || 0;
             const horizMargin = child.classList.contains('sl-push')
-                ? 14
-                : (count > 0 ? Math.max(ml + mr, 6) : (ml + mr));
+                ? 12
+                : (count > 0 ? Math.max(ml + mr, 6) : Math.max(0, ml + mr));
             sum += w + horizMargin;
             count++;
         }
@@ -2109,7 +2251,6 @@ var AudioEditor = (() => {
         const content = document.getElementById('sl-editor-content');
         const head = document.getElementById('sl-editor-head');
         const controls = document.querySelector('.sl-controls-row');
-        const refresh = document.querySelector('.sl-refresh-row');
         const footer = document.querySelector('.sl-editor-footer');
         if (!content || !head) return null;
 
@@ -2130,13 +2271,15 @@ var AudioEditor = (() => {
         if (!(bodyInnerHeight > 0)) return null;
 
         let totalHeight = borderY + head.getBoundingClientRect().height + contentPadY + bodyInnerHeight;
-        for (const bar of [controls, refresh, footer]) {
+        for (const bar of [controls, footer]) {
             if (bar && !bar.hidden && getComputedStyle(bar).display !== 'none') {
                 totalHeight += bar.getBoundingClientRect().height;
             }
         }
 
+        const recordState = document.querySelector('.sl-record-state');
         const editTools = document.querySelector('.sl-edit-tools');
+        const rangeBar = document.querySelector('.sl-range-bar');
         const suggestions = document.getElementById('sl-suggestions');
         const nudgePanel = document.getElementById('sl-nudge-panel');
         const nudgeTop = nudgePanel && !nudgePanel.hidden ? nudgePanel.querySelector('.sl-nudge-top') : null;
@@ -2147,8 +2290,9 @@ var AudioEditor = (() => {
         const totalWidth = borderX + Math.max(
             rowIntrinsicWidth(head),
             rowIntrinsicWidth(controls),
-            rowIntrinsicWidth(refresh),
             rowIntrinsicWidth(footer),
+            recordState ? rowIntrinsicWidth(recordState) + contentPadX : 0,
+            rangeBar ? rowIntrinsicWidth(rangeBar) + contentPadX : 0,
             editTools ? rowIntrinsicWidth(editTools) + contentPadX : 0,
             suggestions && !suggestions.hidden ? rowIntrinsicWidth(suggestions) + contentPadX : 0,
             nudgeTop ? rowIntrinsicWidth(nudgeTop) + nudgePadX + contentPadX : 0,

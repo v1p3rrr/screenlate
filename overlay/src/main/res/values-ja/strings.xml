@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">端のマージン (ミリ秒)</string>
     <string name="audio_editor_save">保存</string>
     <string name="audio_editor_info_title">文の録音について</string>
-    <string name="audio_editor_info_body">スキャン時に音声履歴が保護されます。「更新」で編集を維持したまま続きを追加できます。</string>
+    <string name="audio_editor_info_body">音声はリングバッファに継続して録音されます。画面をスキャンすると、その時点までの録音がロックされ、以降の録音で上書きされなくなります。\n\n波形上の縦線はスキャンした瞬間を示し、時間はそこを基準に表示されます。\n\n「更新」を押すと、選択範囲やカットを維持したままエディタを開いた後に録音された音声を追加します。録音が途切れた場合、前後の音声は1つのトラックに結合されません。</string>
     <string name="audio_editor_understood">了解</string>
     <string name="audio_editor_no_silence">選択範囲に無音区間は見つかりませんでした。</string>
     <string name="audio_editor_found_pauses">%1$d 個の無音を検出</string>

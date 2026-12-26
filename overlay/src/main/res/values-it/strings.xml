@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Margine su ciascun bordo, ms</string>
     <string name="audio_editor_save">Salva</string>
     <string name="audio_editor_info_title">Registrazione frasi</string>
-    <string name="audio_editor_info_body">La cronologia audio è protetta durante la scansione. “Aggiorna” aggiunge il proseguimento conservato senza modificare i tagli. Le interruzioni di registrazione non vengono mai unite.</string>
+    <string name="audio_editor_info_body">L’audio viene registrato di continuo in un buffer circolare. Quando scansioni lo schermo, il frammento registrato viene bloccato affinché la registrazione in corso non lo sovrascriva.\n\nIl marcatore verticale sulla forma d’onda indica il momento della scansione e i tempi sono mostrati rispetto ad esso.\n\n“Aggiorna” aggiunge l’audio registrato dopo l’apertura dell’editor senza modificare selezione o tagli. Se la registrazione è stata interrotta, l’audio prima e dopo l’interruzione non viene unito in un’unica traccia.</string>
     <string name="audio_editor_understood">Ho capito</string>
     <string name="audio_editor_no_silence">Nessuna pausa affidabile nella selezione.</string>
     <string name="audio_editor_found_pauses">Pause trovate: %1$d</string>

@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Randabstand, ms</string>
     <string name="audio_editor_save">Speichern</string>
     <string name="audio_editor_info_title">Satzaufnahme</string>
-    <string name="audio_editor_info_body">Der Audioverlauf wird beim Scannen geschützt. Aktualisieren hängt neue Aufnahmen an, ohne Bearbeitungen zu verändern.</string>
+    <string name="audio_editor_info_body">Ton wird fortlaufend in einem Ringpuffer aufgenommen. Beim Scannen des Bildschirms wird der aufgenommene Ausschnitt gesichert, damit die weitere Aufnahme ihn nicht überschreibt.\n\nDie senkrechte Markierung auf der Wellenform zeigt den Scan-Zeitpunkt; alle Zeitangaben beziehen sich darauf.\n\n„Aktualisieren“ hängt Ton an, der nach dem Öffnen des Editors aufgenommen wurde, ohne Auswahl oder Schnitte zu verändern. Wurde die Aufnahme unterbrochen, werden Tonabschnitte vor und nach der Lücke nicht zusammengefügt.</string>
     <string name="audio_editor_understood">Verstanden</string>
     <string name="audio_editor_no_silence">Keine Pausen in der Auswahl gefunden.</string>
     <string name="audio_editor_found_pauses">Gefundene Pausen: %1$d</string>

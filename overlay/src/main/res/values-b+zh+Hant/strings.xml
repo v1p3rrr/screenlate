@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">邊緣保留邊距，毫秒</string>
     <string name="audio_editor_save">儲存</string>
     <string name="audio_editor_info_title">句子錄音</string>
-    <string name="audio_editor_info_body">掃描時會保護歷史聲音。「重新整理」會在保留已有編輯的同時追加後續錄音。錄音中斷絕不會被拼接。</string>
+    <string name="audio_editor_info_body">音訊會持續錄入循環緩衝區。掃描畫面時，目前的片段會被鎖定，避免後續錄音將其覆蓋。\n\n波形上的垂直標記代表掃描時刻，時間刻度皆以此為基準。\n\n「重新整理」會追加開啟編輯器後新錄製的音訊，且不會變更已選範圍與剪輯區間。若錄音曾經中斷，中斷前後的音訊不會拼接為同一音軌。</string>
     <string name="audio_editor_understood">知道了</string>
     <string name="audio_editor_no_silence">所選內容中找不到明確的停頓。</string>
     <string name="audio_editor_found_pauses">找到 %1$d 個停頓</string>

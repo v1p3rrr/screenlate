@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">الهامش عند كل طرف، م ث</string>
     <string name="audio_editor_save">حفظ</string>
     <string name="audio_editor_info_title">تسجيل الجمل</string>
-    <string name="audio_editor_info_body">سجل الصوت محمي أثناء الفحص. يؤدي «تحديث» إلى إلحاق المتابعة المحفوظة دون تغيير التعديلات. لا تُدمج انقطاعات التسجيل مطلقًا.</string>
+    <string name="audio_editor_info_body">يُسجَّل الصوت باستمرار في ذاكرة مؤقتة دائرية. عند فحص الشاشة، يُثبَّت المقطع المسجَّل حتى لا تستبدله التسجيلات اللاحقة.\n\nتشير العلامة الرأسية على الموجة الصوتية إلى لحظة الفحص، وتُعرض الأوقات نسبةً إليها.\n\nيضيف «تحديث» الصوت المسجَّل بعد فتح المحرر دون تغيير التحديد أو الاقتطاعات. وإذا انقطع التسجيل، لا يُدمج الصوت قبل الانقطاع وبعده في مسار واحد.</string>
     <string name="audio_editor_understood">فهمت</string>
     <string name="audio_editor_no_silence">لم يُعثر على توقفات مؤكدة في التحديد.</string>
     <string name="audio_editor_found_pauses">التوقفات التي تم العثور عليها: %1$d</string>

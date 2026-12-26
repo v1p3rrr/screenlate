@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Khoảng đệm mỗi rìa, ms</string>
     <string name="audio_editor_save">Lưu</string>
     <string name="audio_editor_info_title">Ghi âm câu</string>
-    <string name="audio_editor_info_body">Lịch sử âm thanh được bảo vệ khi quét. “Làm mới” sẽ thêm phần tiếp tục được giữ lại mà không làm mất chỉnh sửa. Khoảng ngắt ghi âm không bao giờ bị ghép nối.</string>
+    <string name="audio_editor_info_body">Âm thanh được ghi liên tục vào bộ đệm vòng. Khi bạn quét màn hình, đoạn âm thanh đã ghi sẽ được khóa lại để quá trình ghi tiếp theo không ghi đè lên.\n\nVạch dọc trên dạng sóng đánh dấu thời điểm quét và các mốc thời gian được hiển thị theo mốc này.\n\n“Làm mới” bổ sung âm thanh ghi được sau khi mở trình chỉnh sửa mà không làm thay đổi vùng chọn hoặc các đoạn cắt. Nếu quá trình ghi bị gián đoạn, âm thanh trước và sau khoảng ngắt sẽ không được ghép thành một rãnh duy nhất.</string>
     <string name="audio_editor_understood">Đã hiểu</string>
     <string name="audio_editor_no_silence">Không tìm thấy khoảng dừng rõ ràng trong vùng chọn.</string>
     <string name="audio_editor_found_pauses">Tìm thấy %1$d khoảng dừng</string>

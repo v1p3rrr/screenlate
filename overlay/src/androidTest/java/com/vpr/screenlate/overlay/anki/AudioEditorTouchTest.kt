@@ -228,6 +228,13 @@ class AudioEditorTouchTest {
 
             val beforeRefresh = js("AudioEditor.state.view").toDouble()
             val editBeforeRefresh = js("JSON.stringify([AudioEditor.state.a, AudioEditor.state.b, AudioEditor.state.cursor])")
+            // Push incoming new audio so the top-status Refresh chip becomes visible, then tap it.
+            withContext(Dispatchers.Main) {
+                popup.page.audioEditorMessage("""{"operation":"touch","status":{"newFrames":192000,"recording":true,"remainingMillis":60000}}""")
+            }
+            until("!document.getElementById('sl-refresh-row').hidden")
+            js("document.querySelector('.sl-editor-content').scrollTop=0; true")
+            delay(100)
             tap("sl-action-refresh")
             assertThat(commands).contains("refresh")
             withContext(Dispatchers.Main) {
@@ -244,7 +251,7 @@ class AudioEditorTouchTest {
             val landscapeDensity = context.resources.displayMetrics.density
             val compactInnerHeight = js("innerHeight").toInt()
             snapshot("touch-compact.png")
-            assertThat(js("!!document.getElementById('sl-action-zoom-in').closest('.sl-controls-row') && !document.getElementById('sl-action-zoom-in').closest('#sl-tools')")).isEqualTo("true")
+            assertThat(js("!!document.getElementById('sl-action-zoom-in').closest('.sl-range-bar') && !document.getElementById('sl-action-zoom-in').closest('#sl-tools') && !!document.getElementById('sl-action-speed').closest('.sl-controls-row')")).isEqualTo("true")
             assertThat(js("document.getElementById('sl-wave').getAttribute('preserveAspectRatio')")).isEqualTo("\"none\"")
             withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(true) }
             until("innerHeight > $compactInnerHeight")
@@ -264,6 +271,10 @@ class AudioEditorTouchTest {
             assertThat(fitCount).isEqualTo(settledFits)
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
             // Changing the speed restarts an active Result preview and leaves a paused preview stopped.
+            if (js("AudioEditor.state.playing") != "true") {
+                tap("sl-action-play")
+                until("AudioEditor.state.playing")
+            }
             js("document.getElementById('sl-action-speed').scrollIntoView({block:'nearest'}); true")
             delay(100)
             tap("sl-action-speed")
@@ -319,10 +330,10 @@ class AudioEditorTouchTest {
             com.google.common.truth.Truth.assertWithMessage("Landscape compact geometry: %s", landscapeGeometry)
                 .that(js("(()=>{const wave=document.querySelector('.sl-wave-wrap').getBoundingClientRect(),range=document.querySelector('.sl-range-summary').getBoundingClientRect(),body=document.querySelector('.sl-editor-content').getBoundingClientRect();return wave.top>=body.top && wave.bottom<=body.bottom && range.bottom<=body.bottom})()"))
                 .isEqualTo("true")
-            val widthBeforeZoom = js("AudioEditor.state.width").toLong()
+            val widthBeforeZoom = js("AudioEditor.state.width").toDouble()
             tap("sl-action-zoom-in")
             until("AudioEditor.state.width<$widthBeforeZoom")
-            assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-speed').getBoundingClientRect().top) < 4")).isEqualTo("true")
+            assertThat(js("Math.abs(document.getElementById('sl-action-play').getBoundingClientRect().top - document.getElementById('sl-action-speed').getBoundingClientRect().top) < 4")).isEqualTo("true")
             snapshot("touch-landscape-compact.png")
         } finally { withContext(Dispatchers.Main) { popup.release() } }
     }

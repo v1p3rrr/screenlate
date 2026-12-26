@@ -92,8 +92,8 @@ class FloatingCaptureBar(
         }
         val borderColor = when {
             eInk -> Color.BLACK
-            dark -> Color.argb(90, 0xEC, 0xE8, 0xF2)
-            else -> Color.argb(45, 0x1C, 0x1A, 0x22)
+            dark -> Color.argb(128, 0xB3, 0xA1, 0xFF)
+            else -> Color.argb(140, 0x60, 0x55, 0x97)
         }
         val accentBg = if (eInk) Color.BLACK else ACCENT
         val accentFg = Color.WHITE
@@ -164,11 +164,11 @@ class FloatingCaptureBar(
             val padH = (10 * density).roundToInt()
             val padV = (6 * density).roundToInt()
             setPadding(padH, padV, padH, padV)
-            elevation = if (eInk) 0f else 8 * density
+            elevation = 0f
             background = GradientDrawable().apply {
                 cornerRadius = 24 * density
                 setColor(bgColor)
-                setStroke((if (eInk) 2 * density else density).roundToInt().coerceAtLeast(1), borderColor)
+                setStroke((if (eInk) 2 * density else 1.5f * density).roundToInt().coerceAtLeast(1), borderColor)
             }
         }
 

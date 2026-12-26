@@ -96,7 +96,7 @@ internal fun rememberGuidePalette(eInk: Boolean): GuidePalette {
 @Composable
 internal fun GuideScene(page: GuidePage, phase: Float, palette: GuidePalette, animated: Boolean) {
     val fontScale = LocalDensity.current.fontScale.coerceIn(1f, 1.25f)
-    val height = if (page == GuidePage.CONTROLS) 290.dp else 206.dp
+    val height = if (page == GuidePage.CONTROLS) 316.dp else 206.dp
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -275,6 +275,7 @@ private fun LookupAndAddScene(phase: Float, p: GuidePalette) {
     val bubbleProgress = guideDrag(phase, 0.09f, 0.34f)
     val showPause = !p.eInk && phase in 0.22f..0.46f
     val showPopup = p.eInk || phase >= 0.38f
+    val addTap = !p.eInk && phase in 0.62f..0.76f
     val addPressed = p.eInk || phase >= 0.72f
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
 
@@ -308,19 +309,26 @@ private fun LookupAndAddScene(phase: Float, p: GuidePalette) {
                                     Box(Modifier.width(48.dp).height(9.dp).clip(RoundedCornerShape(4.dp)).background(p.accent))
                                     Box(Modifier.width(30.dp).height(6.dp).clip(RoundedCornerShape(3.dp)).background(p.muted.copy(alpha = 0.35f)))
                                 }
-                                Surface(
-                                    shape = CircleShape,
-                                    color = if (addPressed) p.accent else p.surfaceAlt,
-                                    border = BorderStroke(1.dp, if (addPressed) p.accent else p.outline),
-                                    modifier = Modifier.size(24.dp),
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            "+",
-                                            style = MaterialTheme.typography.labelLarge,
-                                            fontWeight = FontWeight.Bold,
-                                            color = if (addPressed) p.onAccent else p.ink,
-                                        )
+                                Box {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = if (addPressed || addTap) p.accent else p.surfaceAlt,
+                                        border = BorderStroke(1.dp, if (addPressed || addTap) p.accent else p.outline),
+                                        modifier = Modifier.size(24.dp),
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            Text(
+                                                "+",
+                                                style = MaterialTheme.typography.labelLarge,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (addPressed || addTap) p.onAccent else p.ink,
+                                            )
+                                        }
+                                    }
+                                    if (addTap) {
+                                        Canvas(Modifier.matchParentSize()) {
+                                            drawTouchFinger(center - Offset(5.dp.toPx(), 0f), p, fromAbove = false)
+                                        }
                                     }
                                 }
                             }
@@ -405,12 +413,12 @@ private fun LookupAndAddScene(phase: Float, p: GuidePalette) {
     }
 }
 
-/** Page 4: Play video outside editor -> tap Refresh -> new audio appears on right -> drag right handle. */
+/** Page 4: Play video outside editor -> tap Refresh -> new audio appends on right without shrinking left -> drag right handle. */
 @Composable
 private fun RefreshContinuationScene(phase: Float, p: GuidePalette) {
-    val playingVideo = !p.eInk && phase < 0.42f
-    val refreshTap = !p.eInk && phase in 0.42f..<0.48f
-    val hasTail = p.eInk || phase >= 0.48f
+    val playingVideo = !p.eInk && phase < 0.40f
+    val refreshTap = !p.eInk && phase in 0.38f..<0.49f
+    val hasTail = p.eInk || phase >= 0.49f
     val rightHandle = when {
         p.eInk -> 0.90f
         phase < 0.56f -> 0.44f
@@ -442,14 +450,14 @@ private fun RefreshContinuationScene(phase: Float, p: GuidePalette) {
                         .clip(RoundedCornerShape(3.dp))
                         .background(p.outline.copy(alpha = 0.4f)),
                 ) {
-                    val progress = if (p.eInk) 0.75f else lerp(0.35f, 0.85f, (phase / 0.42f).coerceIn(0f, 1f))
+                    val progress = if (p.eInk) 0.75f else lerp(0.35f, 0.85f, (phase / 0.40f).coerceIn(0f, 1f))
                     Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(p.accent))
                 }
                 Box(Modifier.size(7.dp).clip(CircleShape).background(p.recDot))
             }
         }
 
-        // Bottom mini audio editor with Refresh button + growing waveform
+        // Bottom mini audio editor with compact top Refresh pill + waveform anchored in place as new audio appends
         MiniCard(p, Modifier.fillMaxWidth().weight(1f)) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(10.dp),
@@ -460,19 +468,21 @@ private fun RefreshContinuationScene(phase: Float, p: GuidePalette) {
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
-                    Text(
-                        stringResource(OverlayR.string.audio_editor_title),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = p.ink,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                         modifier = Modifier.weight(1f),
-                    )
+                    ) {
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.recDot))
+                        EditorTitle(p)
+                    }
                     Spacer(Modifier.width(6.dp))
                     ActionChip(
-                        label = stringResource(OverlayR.string.audio_editor_refresh),
+                        label = "↻ ${stringResource(OverlayR.string.audio_editor_refresh)}",
                         p = p,
                         active = refreshTap || p.eInk,
+                        touched = refreshTap,
+                        fingerFromAbove = false,
                     )
                 }
                 Canvas(Modifier.fillMaxWidth().weight(1f).padding(top = 6.dp)) {
@@ -486,7 +496,7 @@ private fun RefreshContinuationScene(phase: Float, p: GuidePalette) {
                         cutApplied = false,
                         playheadFrac = null,
                         touchedBoundary = rightHandle.takeIf { !p.eInk && phase in 0.55f..0.85f },
-                        view = 0f..if (hasTail) 1f else 0.63f,
+                        view = 0f..1f,
                     )
                 }
             }
@@ -494,14 +504,15 @@ private fun RefreshContinuationScene(phase: Float, p: GuidePalette) {
     }
 }
 
-/** Page 5: Find silence -> dashed draft cut over pause -> Apply -> pause collapses to seam. */
+/** Page 5: Find silence -> dashed draft cut over pause -> Apply (below stable edit row) -> pause collapses to seam. */
 @Composable
 private fun CutPauseScene(phase: Float, p: GuidePalette) {
-    val findActive = !p.eInk && phase < 0.26f
+    val findActive = !p.eInk && phase in 0.06f..<0.24f
     val showDraft = !p.eInk && phase in 0.22f..<0.65f
-    val applyActive = !p.eInk && phase in 0.60f..<0.65f
+    val applyActive = !p.eInk && phase in 0.56f..<0.65f
     val applied = p.eInk || phase >= 0.65f
-    val draftEnd = lerp(0.55f, 0.60f, guideDrag(phase, 0.35f, 0.56f))
+    val draftEnd = lerp(0.55f, 0.60f, guideDrag(phase, 0.35f, 0.54f))
+    val listenTap = applied && !p.eInk && phase in 0.69f..<0.77f
     val preview = applied && phase >= 0.73f
     val playhead = if (preview) lerp(0.25f, 0.59f, ((phase - 0.73f) / 0.25f).coerceIn(0f, 1f)) else null
 
@@ -512,7 +523,7 @@ private fun CutPauseScene(phase: Float, p: GuidePalette) {
         ) {
             EditorTitle(p)
 
-            Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 8.dp)) {
+            Canvas(Modifier.fillMaxWidth().weight(1f).padding(vertical = 6.dp)) {
                 drawMiniWaveform(
                     p = p,
                     bars = 44,
@@ -523,13 +534,25 @@ private fun CutPauseScene(phase: Float, p: GuidePalette) {
                     cutApplied = applied,
                     playheadFrac = playhead,
                     draftCutRange = if (showDraft) 0.38f..draftEnd else null,
-                    touchedBoundary = draftEnd.takeIf { !p.eInk && phase in 0.33f..0.57f },
+                    touchedBoundary = draftEnd.takeIf { !p.eInk && phase in 0.33f..0.55f },
                 )
             }
 
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ActionChip(stringResource(OverlayR.string.audio_editor_cut), p, active = false)
+                ActionChip(
+                    stringResource(OverlayR.string.audio_editor_find_silence), p,
+                    active = findActive, touched = findActive, modifier = Modifier.weight(1f, fill = false),
+                )
+                ActionChip("↶", p, active = false, enabled = applied)
+            }
             if (showDraft) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -541,24 +564,17 @@ private fun CutPauseScene(phase: Float, p: GuidePalette) {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    ActionChip(stringResource(OverlayR.string.audio_editor_apply), p, active = applyActive)
+                    ActionChip(stringResource(OverlayR.string.audio_editor_apply), p, active = applyActive, touched = applyActive)
                     ActionChip(stringResource(OverlayR.string.audio_editor_dismiss), p, active = false)
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ActionChip(stringResource(OverlayR.string.audio_editor_cut), p, active = false)
-                ActionChip(
-                    stringResource(OverlayR.string.audio_editor_find_silence), p,
-                    active = findActive, modifier = Modifier.weight(1f, fill = false),
-                )
-                ActionChip("↶", p, active = false, enabled = applied)
-            }
             Box(Modifier.padding(top = 4.dp)) {
-                ActionChip(stringResource(OverlayR.string.audio_editor_listen), p, active = preview && !p.eInk)
+                ActionChip(
+                    stringResource(OverlayR.string.audio_editor_listen),
+                    p,
+                    active = preview && !p.eInk,
+                    touched = listenTap,
+                )
             }
         }
     }
@@ -573,9 +589,12 @@ private fun ListenAndSaveScene(phase: Float, p: GuidePalette) {
     }
     val startHandle = lerp(0.06f, 0.16f, guideDrag(phase, 0.07f, 0.23f))
     val endHandle = lerp(0.94f, 0.84f, guideDrag(phase, 0.29f, 0.44f))
+    val playTap = !p.eInk && phase in 0.45f..<0.53f
     val resultPreview = phase in 0.47f..0.66f
+    val origTap = !p.eInk && phase in 0.67f..<0.75f
     val isOriginal = !p.eInk && phase in 0.69f..<0.85f
     val originalPreview = isOriginal && phase >= 0.75f
+    val addTap = !p.eInk && phase in 0.85f..<0.91f
     val addPressed = p.eInk || phase >= 0.87f
     val playhead = when {
         p.eInk -> 0.50f
@@ -620,14 +639,14 @@ private fun ListenAndSaveScene(phase: Float, p: GuidePalette) {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                ActionChip("▶", p, active = !p.eInk && (resultPreview || originalPreview))
+                ActionChip("▶", p, active = !p.eInk && (resultPreview || originalPreview), touched = playTap)
                 ActionChip(
                     stringResource(OverlayR.string.audio_editor_result), p,
                     active = !isOriginal, modifier = Modifier.weight(1f, fill = false),
                 )
                 ActionChip(
                     stringResource(OverlayR.string.audio_editor_original), p,
-                    active = isOriginal, modifier = Modifier.weight(1f, fill = false),
+                    active = isOriginal, touched = origTap, modifier = Modifier.weight(1f, fill = false),
                 )
             }
             Row(
@@ -643,7 +662,7 @@ private fun ListenAndSaveScene(phase: Float, p: GuidePalette) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                ActionChip(stringResource(OverlayR.string.audio_editor_add), p, active = addPressed)
+                ActionChip(stringResource(OverlayR.string.audio_editor_add), p, active = addPressed, touched = addTap)
             }
         }
     }
@@ -761,18 +780,34 @@ private fun EditorControlsScene(phase: Float, p: GuidePalette, animated: Boolean
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                horizontalArrangement = Arrangement.spacedBy(3.dp),
             ) {
                 val endTime = if (nudged) "+0:01.1" else "+0:01.0"
                 Text(
-                    "−0:00.8        $endTime",
+                    "−0:00.8 · $endTime",
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall,
                     color = p.muted,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
+                val focusPressed = step == GuideControlStep.FOCUS && pressed
+                EditorIconButton(EditorIcon.FOCUS, p, active = focusPressed, touched = focusPressed)
+                EditorIconButton(EditorIcon.ZOOM_OUT, p, active = false)
+                EditorIconButton(EditorIcon.ZOOM_IN, p, active = false)
             }
-            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                ActionChip(stringResource(OverlayR.string.audio_editor_cut), p, active = false)
+                ActionChip(
+                    stringResource(OverlayR.string.audio_editor_find_silence),
+                    p,
+                    active = false,
+                    modifier = Modifier.weight(1f),
+                )
                 EditorIconButton(
                     EditorIcon.BOUNDARIES,
                     p,
@@ -782,58 +817,73 @@ private fun EditorControlsScene(phase: Float, p: GuidePalette, animated: Boolean
             }
             if (hasFineControls) {
                 FineControlsScene(
-                    p, autoEnabled, step == GuideControlStep.NUDGE && pressed,
+                    p = p,
+                    autoEnabled = autoEnabled,
+                    autoTouched = step == GuideControlStep.AUTO && pressed,
+                    nudgePressed = step == GuideControlStep.NUDGE && pressed,
                     label = stringResource(OverlayR.string.audio_editor_seconds_short, "0.1"),
                 )
-            } else {
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    val slow = step > GuideControlStep.SPEED || (step == GuideControlStep.SPEED && progress > 0.78f)
-                    ActionChip(if (slow) "0.75× ⌄" else "1× ⌄", p, active = step == GuideControlStep.SPEED && pressed)
-                    if (step == GuideControlStep.SPEED && progress in 0.39f..0.78f) {
-                        Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
-                            SpeedMenuScene(p, choosing = progress >= 0.58f)
-                        }
-                    }
-                }
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Box(Modifier.weight(1f)) {
-                    ActionChip(stringResource(OverlayR.string.audio_editor_listen), p, active = step == GuideControlStep.NUDGE && afterTap && animated)
+                    ActionChip(
+                        stringResource(OverlayR.string.audio_editor_listen),
+                        p,
+                        active = step == GuideControlStep.NUDGE && afterTap && animated,
+                    )
                 }
-                val focusPressed = step == GuideControlStep.FOCUS && pressed
-                EditorIconButton(EditorIcon.FOCUS, p, active = focusPressed, touched = focusPressed)
-                EditorIconButton(EditorIcon.ZOOM_OUT, p, active = false)
-                EditorIconButton(EditorIcon.ZOOM_IN, p, active = false)
+                Box {
+                    val slow = step > GuideControlStep.SPEED || (step == GuideControlStep.SPEED && progress > 0.78f)
+                    val speedTap = step == GuideControlStep.SPEED && progress in 0.16f..0.40f
+                    ActionChip(
+                        if (slow) "0.75× ⌄" else "1× ⌄",
+                        p,
+                        active = speedTap,
+                        touched = speedTap,
+                    )
+                    if (step == GuideControlStep.SPEED && progress in 0.39f..0.78f) {
+                        Box(Modifier.matchParentSize(), contentAlignment = Alignment.BottomEnd) {
+                            SpeedMenuScene(p, choosing = progress >= 0.58f, touched = animated && progress in 0.56f..0.74f)
+                        }
+                    }
+                }
             }
         }
     }
 }
 
 @Composable
-private fun SpeedMenuScene(p: GuidePalette, choosing: Boolean) {
-    Surface(
-        modifier = Modifier.offset(y = (-25).dp).wrapContentHeight(Alignment.Bottom, unbounded = true).width(62.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = p.surface,
-        border = BorderStroke(1.dp, p.outline),
-        shadowElevation = if (p.eInk) 0.dp else 3.dp,
-    ) {
-        Column {
-            for (speed in listOf("0.5×", "0.75×", "1×")) {
-                val highlighted = speed == if (choosing) "0.75×" else "1×"
-                Text(
-                    speed,
-                    modifier = Modifier.fillMaxWidth()
-                        .background(if (highlighted) p.accent.copy(alpha = 0.18f) else Color.Transparent)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                    color = if (highlighted) p.accent else p.ink,
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                )
+private fun SpeedMenuScene(p: GuidePalette, choosing: Boolean, touched: Boolean = false) {
+    Box(modifier = Modifier.offset(y = (-25).dp).wrapContentHeight(Alignment.Bottom, unbounded = true).width(62.dp)) {
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(8.dp),
+            color = p.surface,
+            border = BorderStroke(1.dp, p.outline),
+            shadowElevation = if (p.eInk) 0.dp else 3.dp,
+        ) {
+            Column {
+                for (speed in listOf("0.5×", "0.75×", "1×")) {
+                    val highlighted = speed == if (choosing) "0.75×" else "1×"
+                    Text(
+                        speed,
+                        modifier = Modifier.fillMaxWidth()
+                            .background(if (highlighted) p.accent.copy(alpha = 0.18f) else Color.Transparent)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        color = if (highlighted) p.accent else p.ink,
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        if (touched) {
+            Canvas(Modifier.matchParentSize()) {
+                drawTouchFinger(Offset(center.x - 4.dp.toPx(), center.y), p, fromAbove = false)
             }
         }
     }
@@ -961,25 +1011,69 @@ internal enum class GuideControlStep {
 }
 
 @Composable
-private fun FineControlsScene(p: GuidePalette, autoEnabled: Boolean, nudgePressed: Boolean, label: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+private fun FineControlsScene(
+    p: GuidePalette,
+    autoEnabled: Boolean,
+    autoTouched: Boolean,
+    nudgePressed: Boolean,
+    label: String,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(p.surfaceAlt, RoundedCornerShape(10.dp))
+            .border(1.dp, p.outline, RoundedCornerShape(10.dp))
+            .padding(horizontal = 6.dp, vertical = 5.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        ActionChip("−  $label  +", p, active = false)
-        ActionChip(stringResource(OverlayR.string.audio_editor_auto_preview), p, active = autoEnabled)
-    }
-    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ActionChip("❮   ◀  ▶", p, active = false)
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-                ActionChip("◀", p, active = false)
-                ActionChip("▶  ❯", p, active = nudgePressed)
+            ActionChip("−  $label  +", p, active = false)
+            ActionChip(
+                stringResource(OverlayR.string.audio_editor_auto_preview),
+                p,
+                active = autoEnabled,
+                touched = autoTouched,
+                fingerFromAbove = false,
+            )
+        }
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "❮ ${stringResource(OverlayR.string.audio_editor_start)}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = p.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ActionChip("◀", p, active = false, modifier = Modifier.weight(1f), fillWidth = true)
+                        ActionChip("▶", p, active = false, modifier = Modifier.weight(1f), fillWidth = true)
+                    }
+                }
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        "${stringResource(OverlayR.string.audio_editor_end)} ❯",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = p.muted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                        ActionChip("◀", p, active = false, modifier = Modifier.weight(1f), fillWidth = true)
+                        ActionChip("▶", p, active = nudgePressed, touched = nudgePressed, modifier = Modifier.weight(1f), fillWidth = true)
+                    }
+                }
             }
         }
     }
@@ -994,15 +1088,23 @@ private fun CollapsedEditorScene(p: GuidePalette, dragging: Boolean, progress: F
                 .padding(end = 42.dp)
                 .offset(x = lerp(16f, 37f, progress).dp, y = lerp(34f, -39f, progress).dp),
         ) {
-            Surface(shape = RoundedCornerShape(16.dp), color = p.surface, border = BorderStroke(1.dp, p.outline)) {
+            Surface(shape = RoundedCornerShape(999.dp), color = p.accent, border = BorderStroke(1.dp, p.outline)) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Canvas(Modifier.size(16.dp)) { drawEditorIcon(EditorIcon.WAVEFORM, p.accent) }
-                    EditorTitle(p, Modifier.weight(1f, fill = false))
-                    Text("⌃", color = p.ink)
+                    Canvas(Modifier.size(16.dp)) { drawEditorIcon(EditorIcon.WAVEFORM, p.onAccent) }
+                    Text(
+                        text = stringResource(OverlayR.string.audio_editor_title),
+                        modifier = Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = p.onAccent,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text("⌃", color = p.onAccent)
                 }
             }
             if (dragging) {
@@ -1063,26 +1165,36 @@ private fun ActionChip(
     active: Boolean,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    touched: Boolean = false,
+    fingerFromAbove: Boolean = true,
+    fillWidth: Boolean = false,
 ) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(8.dp),
-        color = if (active) p.accent else p.surfaceAlt,
-        border = BorderStroke(1.dp, if (active) p.accent else p.outline),
-    ) {
-        Text(
-            text = label,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = MaterialTheme.typography.labelSmall,
-            color = when {
-                active -> p.onAccent
-                enabled -> p.ink
-                else -> p.muted
-            },
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    Box(modifier = modifier) {
+        Surface(
+            modifier = if (fillWidth) Modifier.fillMaxWidth() else Modifier,
+            shape = RoundedCornerShape(8.dp),
+            color = if (active) p.accent else p.surfaceAlt,
+            border = BorderStroke(1.dp, if (active) p.accent else p.outline),
+        ) {
+            Text(
+                text = label,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                style = MaterialTheme.typography.labelSmall,
+                color = when {
+                    active -> p.onAccent
+                    enabled -> p.ink
+                    else -> p.muted
+                },
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        if (touched) {
+            Canvas(Modifier.matchParentSize()) {
+                drawTouchFinger(center, p, fromAbove = fingerFromAbove)
+            }
+        }
     }
 }
 

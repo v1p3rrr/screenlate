@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">प्रत्येक किनारे पर मार्जिन, मिलीसेकंड</string>
     <string name="audio_editor_save">सहेजें</string>
     <string name="audio_editor_info_title">वाक्य रिकॉर्डिंग</string>
-    <string name="audio_editor_info_body">स्कैन करते समय ऑडियो इतिहास सुरक्षित रहता है। “रीफ़्रेश” संपादनों को बदले बिना शेष भाग जोड़ता है। रिकॉर्डिंग के अंतराल कभी नहीं जोड़े जाते।</string>
+    <string name="audio_editor_info_body">ऑडियो लगातार एक रोलिंग बफ़र में रिकॉर्ड होता है। स्क्रीन स्कैन करने पर रिकॉर्ड किया गया हिस्सा लॉक हो जाता है ताकि आगे की रिकॉर्डिंग उसे ओवरराइट न करे।\n\nवेवफ़ॉर्म पर खड़ी रेखा स्कैन के क्षण को दर्शाती है और समय उसी के अनुसार दिखाए जाते हैं।\n\n“रीफ़्रेश” चयन या कट को बदले बिना एडिटर खुलने के बाद रिकॉर्ड हुआ ऑडियो जोड़ता है। यदि रिकॉर्डिंग बीच में रुकी हो, तो अंतराल से पहले और बाद का ऑडियो एक साथ नहीं जोड़ा जाता।</string>
     <string name="audio_editor_understood">समझ गया</string>
     <string name="audio_editor_no_silence">चयन में कोई विश्वसनीय विराम नहीं मिला।</string>
     <string name="audio_editor_found_pauses">मिले विराम: %1$d</string>

@@ -425,7 +425,8 @@ test('a silence result scrolls only to the clipped edge and moves focus only for
     const panel = doc.getElementById('sl-suggestions');
     const silence = doc.getElementById('sl-action-silence');
     assert.equal(panel.parentElement, content);
-    assert.ok(panel.compareDocumentPosition(doc.querySelector('.sl-edit-tools')) & page.window.Node.DOCUMENT_POSITION_FOLLOWING);
+    // Suggestions drawer sits below the edit toolbar so opening it never shifts the tools row.
+    assert.ok(doc.querySelector('.sl-edit-tools').compareDocumentPosition(panel) & page.window.Node.DOCUMENT_POSITION_FOLLOWING);
     Object.defineProperty(content, 'clientHeight', { value: 120 });
     Object.defineProperty(content, 'scrollHeight', { value: 500 });
     content.getBoundingClientRect = () => ({ top: 10, bottom: 130 });
@@ -704,10 +705,11 @@ test('silence settings show saved values and preserve a zero edge margin', () =>
     assert.equal(page.document.getElementById('sl-edge-margin').value,'0');
 });
 
-test('localized cut aria-labels apply, labels escape HTML, and zoom buttons sit in controls row', () => {
+test('localized cut aria-labels apply, labels escape HTML, and zoom buttons sit beside waveform range bar', () => {
     const zoomOut = page.document.getElementById('sl-action-zoom-out');
-    assert.ok(zoomOut.closest('.sl-controls-row'));
+    assert.ok(zoomOut.closest('.sl-range-bar'));
     assert.equal(zoomOut.closest('#sl-tools'), null);
+    assert.ok(page.document.getElementById('sl-action-speed').closest('.sl-controls-row'));
 
     AudioEditor.open({
         operation: 'i18n-escape',
@@ -871,8 +873,8 @@ test('waveform viewBox matches trimmed frame height and fit measurement never bu
             child.getBoundingClientRect = () => ({ width: 300, height: 24, top: 10, bottom: 34 });
         }
     }
-    const lastChild = [...content.children].at(-1);
-    lastChild.getBoundingClientRect = () => ({ width: 300, height: 30, top: 310, bottom: 340 });
+    const lastVisibleChild = [...content.children].filter(c => !c.hidden).at(-1);
+    lastVisibleChild.getBoundingClientRect = () => ({ width: 300, height: 30, top: 310, bottom: 340 });
     waveWrap.getBoundingClientRect = () => ({ width: 300, height: 112, top: 10, bottom: 122 });
 
     const fakeStyle = () => ({
@@ -911,9 +913,9 @@ test('waveform viewBox matches trimmed frame height and fit measurement never bu
         tap(page.document.getElementById('sl-action-expand'));
         assert.equal(sent.filter(c => c.action === 'fit').length, seqBeforeExpand);
 
-        // Host bounds switch classes deterministically by maxHeight, tag fit with generation, and undo sits left-aligned without sl-push
+        // Host bounds switch classes deterministically by maxHeight, tag fit with generation, and undo stays right-aligned via sl-push
         const undoBtn = page.document.getElementById('sl-action-undo');
-        assert.equal(undoBtn.classList.contains('sl-push'), false);
+        assert.equal(undoBtn.classList.contains('sl-push'), true);
         const origW = page.window.innerWidth;
         const origH = page.window.innerHeight;
         Object.defineProperty(page.window, 'innerWidth', { configurable: true, get: () => 330 });
@@ -1842,5 +1844,37 @@ test('playhead pointerup delivered to window clears activeHandleDrag so auto-pre
     tap(page.document.getElementById('sl-nudge-start-later'));
     await new Promise(r => setTimeout(r, 280));
     assert.equal(sent.filter(c => c.action === 'play').length, 1);
+    AudioEditor.close();
+});
+
+test('panning within overscanned detail waveform reuses cached peaks and keeps world-anchored bars stable', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'pan-stable',
+        sampleRate: 1000,
+        sourceRevision: 1,
+        totalFrames: 120000,
+        selection: [20000, 60000],
+    });
+    // Zoom in so viewport is narrower than full source and overscan applies.
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    const req = sent.filter(c => c.action === 'waveform').at(-1);
+    assert.ok(req);
+    assert.ok(req.range[0] <= AudioEditor.state.view);
+    const peaks = Array.from({ length: req.buckets }, (_, i) => (i % 7 === 0 ? 0.9 : 0.1));
+    AudioEditor.receive({
+        operation: 'pan-stable',
+        waveform: { request: req.request, sourceRevision: 1, range: req.range, peaks },
+    });
+    const requestsBeforePan = sent.filter(c => c.action === 'waveform').length;
+    // Small pan inside overscan range should not trigger another native waveform request.
+    AudioEditor.state.view += 1000;
+    AudioEditor.receive({ operation: 'pan-stable', status: { newFrames: 0 } });
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    assert.equal(sent.filter(c => c.action === 'waveform').length, requestsBeforePan);
     AudioEditor.close();
 });

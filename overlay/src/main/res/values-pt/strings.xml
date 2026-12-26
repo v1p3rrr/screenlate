@@ -173,7 +173,7 @@
     <string name="audio_editor_edge_margin">Margem em cada borda, ms</string>
     <string name="audio_editor_save">Salvar</string>
     <string name="audio_editor_info_title">Gravação de frases</string>
-    <string name="audio_editor_info_body">O histórico de áudio é protegido durante a varredura. “Atualizar” adiciona a continuação retida sem alterar as edições. Lacunas de gravação nunca são unidas.</string>
+    <string name="audio_editor_info_body">O áudio é gravado continuamente em um buffer circular. Ao escanear a tela, o trecho gravado é bloqueado para que a gravação contínua não o sobrescreva.\n\nO marcador vertical na forma de onda indica o momento da varredura e os tempos são exibidos em relação a ele.\n\n“Atualizar” adiciona o áudio gravado após abrir o editor sem alterar a seleção nem os cortes. Se a gravação for interrompida, o áudio antes e depois da lacuna não é unido em uma única faixa.</string>
     <string name="audio_editor_understood">Entendi</string>
     <string name="audio_editor_no_silence">Nenhuma pausa confiável encontrada na seleção.</string>
     <string name="audio_editor_found_pauses">Pausas encontradas: %1$d</string>
