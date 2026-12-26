@@ -14,6 +14,7 @@ import androidx.test.filters.SdkSuppress
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import java.io.File
 import java.util.Properties
 import java.util.concurrent.atomic.AtomicBoolean
@@ -50,7 +51,9 @@ class AudioPlayerDeviceTest {
                 transform(data.value).also { data.value = it }
         }
         val playback = PlaybackCoordinator()
-        val player = AudioPlayer(context, AudioSettingsRepository(store), playback)
+        val settings = AppSettingsRepository(store)
+        settings.setOfflineMode(true)
+        val player = AudioPlayer(context, AudioSettingsRepository(store), playback, settings)
         val capture = checkNotNull(playback.beginCapture())
         val directory = File(context.cacheDir, "tts_playback")
         val liveReady = File(context.cacheDir, SilentTtsService.LIVE_READY)

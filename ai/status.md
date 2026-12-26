@@ -1,5 +1,14 @@
 # Status
 
+## Forced Offline Mode fixes (2026-12-26)
+
+- The shared HTTP client and unresolved WebView resources read the persisted offline preference before allowing remote access. App update checks skip the daily timer while offline. The shared client cancels active online requests, including synchronous response bodies that have left the dispatcher, and the updater removes partial APKs and keeps the release available.
+- Loopback HTTP uses direct connections and local address resolution. The client rejects redirects outside loopback before DNS when offline. The emulator's host alias is only treated as loopback on Android emulators.
+- System speech selects an installed offline voice and rechecks the active voice and playback ownership before submitting live speech or file synthesis. Network voices are still available when the mode is off.
+- Android grants `INTERNET` at install time. An offline-only APK could strip it from the merged manifest. A user-approved VPN can instead filter Screenlate's traffic while connected. The standard APK still includes the recognition SDK's own transport. SDK isolation would require a separate compatibility and network verification pass.
+- Self-review moved the playback ownership check immediately before submitting text and preserved the available release when an offline transition interrupts a check. API 30 tests passed for offline voice selection with a network default and for update controls in an isolated app package.
+- Verification: 91 targeted JVM tests passed, with two existing DataStore file tests skipped on Windows. Debug lint reported zero errors and no warnings in the changed code. The debug app and instrumentation APKs compiled, and both API 30 checks passed.
+
 ## Forced Offline Mode review (2026-12-26)
 
 - Reviewed `main` at `591e39896`, including changes since the original offline mode, OCR and camera, dictionary and model downloads, updates, fonts, AI and translation, pronunciation and audio packs, and the sentence and audio editors.

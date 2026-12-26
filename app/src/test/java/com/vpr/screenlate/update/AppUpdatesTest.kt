@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,14 +16,102 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okhttp3.ResponseBody
+import okio.Buffer
+import okio.Source
+import okio.Timeout
+import okio.buffer
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 
 class AppUpdatesTest {
+    @get:Rule val folder = TemporaryFolder()
+
     private class MemoryDataStore : DataStore<Preferences> {
         private val state = MutableStateFlow(emptyPreferences())
         override val data: Flow<Preferences> = state
         override suspend fun updateData(transform: suspend (t: Preferences) -> Preferences): Preferences =
             transform(state.value).also { state.value = it }
+    }
+
+    @Test
+    fun `automatic update check waits for saved offline mode without consuming the daily window`() = runBlocking {
+        val store = MemoryDataStore()
+        val updateSettings = UpdateSettingsRepository(store)
+        val appSettings = AppSettingsRepository(store)
+        appSettings.setOfflineMode(true)
+        var requests = 0
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            requests++
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK").body("""{"tag_name":"v1.3.0"}""".toResponseBody()).build()
+        }.build()
+        val updates = AppUpdates(
+            context = ContextWrapper(null), client = client, settings = updateSettings, appSettings = appSettings,
+            installedCodeProvider = { 10200L }, isCommitted = { false }, notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {}, scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), supported = true,
+        )
+
+        assertThat(appSettings.cachedOfflineMode).isNull()
+        updates.checkIfDue()
+        assertThat(requests).isEqualTo(0)
+        assertThat(updateSettings.current().lastCheck).isEqualTo(0)
+
+        appSettings.setOfflineMode(false)
+        updates.checkIfDue()
+        assertThat(requests).isEqualTo(1)
+        assertThat(updates.state.value).isEqualTo(UpdateState.Available(Release(tag = "v1.3.0")))
+    }
+
+    @Test
+    fun `interrupted APK download removes the partial file and remains available`() {
+        val store = MemoryDataStore()
+        val appSettings = AppSettingsRepository(store)
+        val release = Release("v1.3.0", assets = listOf(ReleaseAsset("screenlate-v1.3.0-universal.apk", "http://localhost/update.apk")))
+        val cache = folder.newFolder()
+        val context = object : ContextWrapper(null) {
+            override fun getCacheDir() = cache
+        }
+        var partialBytes = 0L
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val source = object : Source {
+                private var started = false
+                override fun read(sink: Buffer, byteCount: Long): Long {
+                    if (!started) {
+                        started = true
+                        sink.writeUtf8("partial APK")
+                        return 11
+                    }
+                    partialBytes = cache.walkTopDown().first { it.name == "update.apk" }.length()
+                    runBlocking { appSettings.setOfflineMode(true) }
+                    throw IOException("Canceled")
+                }
+                override fun timeout(): Timeout = Timeout.NONE
+                override fun close() = Unit
+            }.buffer()
+            val body = object : ResponseBody() {
+                override fun contentType() = null
+                override fun contentLength() = -1L
+                override fun source() = source
+            }
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK").body(body).build()
+        }.build()
+        val updates = AppUpdates(
+            context = context, client = client, settings = UpdateSettingsRepository(store), appSettings = appSettings,
+            installedCodeProvider = { 10200L }, isCommitted = { false }, notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {}, scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined), supported = true,
+        )
+
+        updates.update(release)
+
+        assertThat(partialBytes).isGreaterThan(0)
+        assertThat(cache.walkTopDown().any { it.name == "update.apk" }).isFalse()
+        assertThat(updates.state.value).isEqualTo(UpdateState.Available(release))
     }
 
     @Test

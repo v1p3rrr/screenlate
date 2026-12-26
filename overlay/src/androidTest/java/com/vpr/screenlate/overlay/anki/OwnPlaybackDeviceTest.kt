@@ -7,6 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.test.core.app.ApplicationProvider
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.audio.AudioClip
@@ -43,7 +44,9 @@ class OwnPlaybackDeviceTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val playback = PlaybackCoordinator()
         val recorder = SentenceRecorder(context, RecordingSettingsRepository(Store()), playback)
-        val pronunciation = AudioPlayer(context, AudioSettingsRepository(Store(), OfflineAudioCollections(context)), playback)
+        val store = Store()
+        val pronunciation = AudioPlayer(context, AudioSettingsRepository(store, OfflineAudioCollections(context)), playback,
+            AppSettingsRepository(store))
         val clip = File(context.cacheDir, "playback-${UUID.randomUUID()}.wav")
         try {
             withContext(Dispatchers.IO) { writeSilence(clip) }

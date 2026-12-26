@@ -287,7 +287,7 @@ class OverlayController(
     )
     private val layerView = LayerView(service)
     private val layerParams = OverlayWindows.layerParams()
-    private val popup = PopupController(service, windowManager, PopupCallbacks(), isOffline = { appSettings.cachedOfflineMode == true })
+    private val popup = PopupController(service, windowManager, PopupCallbacks(), isOffline = appSettings::blocksRemoteAccess)
     private val bubbleMenu = BubbleMenu(service, windowManager)
     private val textSelection = TextSelectionOverlay(service, windowManager)
     private val sentenceEditor = SentenceEditorOverlay(service)

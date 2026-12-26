@@ -502,7 +502,7 @@ class OverlayAudioLifecycleDeviceTest {
             notes = ankiNotes,
             audio = AudioFinder(context, http, audioSettings, appSettings, collections),
             audioSettings = audioSettings,
-            player = AudioPlayer(context, audioSettings, PlaybackCoordinator()),
+            player = AudioPlayer(context, audioSettings, PlaybackCoordinator(), appSettings),
             lookup = lookup,
             language = { Language.JAPANESE },
             isShowing = { true },

@@ -8,10 +8,13 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vpr.screenlate.core.common.theme.AppPaletteConfig
 import com.vpr.screenlate.core.common.theme.ColorPreset
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.runBlocking
 
 /** App-wide user preferences backed by DataStore. */
 @Singleton
@@ -190,6 +193,15 @@ class AppSettingsRepository @Inject constructor(
 
     /** [offlineMode] as last read; null before the first read. */
     val cachedOfflineMode: Boolean? get() = dataStore.cached { it[OFFLINE_MODE] ?: false }
+
+    /** For synchronous HTTP, WebView and speech callbacks off the main thread. A read failure blocks access. */
+    fun blocksRemoteAccess(): Boolean = runBlocking { isOfflineForNetwork() }
+
+    suspend fun isOfflineForNetwork(): Boolean = try {
+        offlineMode.first()
+    } catch (_: IOException) {
+        true
+    }
 
     suspend fun setOfflineMode(enabled: Boolean) {
         dataStore.edit { it[OFFLINE_MODE] = enabled }

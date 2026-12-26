@@ -11,23 +11,36 @@ import java.util.Locale
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Test
 
 class AndroidSpeechOutputTest {
-    private class FakeTtsEngine(private val rejectListener: Boolean = false) : TtsEngine {
+    private class FakeTtsEngine(
+        private val rejectListener: Boolean = false,
+        private val offlineAvailable: Boolean = false,
+    ) : TtsEngine {
         val shutdowns = AtomicInteger(0)
         val languagesSet = CopyOnWriteArrayList<Locale>()
+        val offlineLanguagesSet = CopyOnWriteArrayList<Locale>()
+        private var selectedOfflineVoice = false
 
         override fun setOnUtteranceProgressListener(listener: UtteranceProgressListener) {
             check(!rejectListener)
         }
         override fun setLanguage(locale: Locale): Int {
             languagesSet += locale
+            selectedOfflineVoice = false
             return TextToSpeech.LANG_AVAILABLE
         }
+        override fun setOfflineLanguage(locale: Locale): Boolean {
+            offlineLanguagesSet += locale
+            selectedOfflineVoice = offlineAvailable
+            return selectedOfflineVoice
+        }
+        override fun hasOfflineVoice(): Boolean = selectedOfflineVoice
         override fun setAudioAttributes(attributes: AudioAttributes?) = Unit
         override fun synthesizeToFile(text: String, params: Bundle, file: File, utteranceId: String): Int = TextToSpeech.SUCCESS
         override fun speak(text: String, queueMode: Int, params: Bundle, utteranceId: String): Int = TextToSpeech.SUCCESS
@@ -35,6 +48,39 @@ class AndroidSpeechOutputTest {
         override fun shutdown() {
             shutdowns.incrementAndGet()
         }
+    }
+
+    @Test
+    fun `offline preparation only tries installed offline voices`() = runBlocking {
+        for (installed in listOf(false, true)) {
+            val engine = FakeTtsEngine(offlineAvailable = installed)
+            val output = AndroidSpeechOutput(
+                createEngine = { onInit -> engine.also { onInit(TextToSpeech.SUCCESS) } },
+                audioAttributes = { null },
+                isOffline = { true },
+            )
+
+            assertThat(withTimeoutOrNull(2000) { output.prepare(Language.ENGLISH) { true } }).isEqualTo(installed)
+            assertThat(engine.offlineLanguagesSet).isNotEmpty()
+            assertThat(engine.languagesSet).isEmpty()
+        }
+    }
+
+    @Test
+    fun `switching offline after preparation blocks both ways of submitting speech to a network voice`() = runBlocking {
+        val engine = FakeTtsEngine()
+        val offline = AtomicBoolean(false)
+        val output = AndroidSpeechOutput(
+            createEngine = { onInit -> engine.also { onInit(TextToSpeech.SUCCESS) } },
+            audioAttributes = { null },
+            maxInputLength = { 4000 },
+            isOffline = offline::get,
+        )
+
+        assertThat(withTimeoutOrNull(2000) { output.prepare(Language.ENGLISH) { true } }).isTrue()
+        offline.set(true)
+        assertThat(withTimeoutOrNull(2000) { output.speak("sample", 1f, { true }, {}) }).isFalse()
+        assertThat(withTimeoutOrNull(2000) { output.synthesize("sample", File("unused.wav")) { true } }).isFalse()
     }
 
     @Test

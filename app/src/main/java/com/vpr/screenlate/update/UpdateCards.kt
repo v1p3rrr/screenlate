@@ -120,6 +120,7 @@ private fun ReleaseNotes(release: Release) {
 @Composable
 private fun UpdateProgress(release: Release, state: UpdateState, viewModel: UpdateViewModel) {
     val context = LocalContext.current
+    val offline by viewModel.offlineMode.collectAsStateWithLifecycle()
     var canInstall by remember { mutableStateOf(viewModel.canInstall()) }
     // The user may come back from the system setting that allows installs.
     LifecycleResumeEffect(Unit) {
@@ -141,7 +142,7 @@ private fun UpdateProgress(release: Release, state: UpdateState, viewModel: Upda
         }
         else -> {
             if (state is UpdateState.Failed && state.release == release) ErrorText(errorText(state.error))
-            if (!canInstall) {
+            if (!canInstall && !offline) {
                 Hint(stringResource(R.string.update_allow_installs_hint))
                 OutlinedButton(
                     onClick = {
@@ -159,7 +160,7 @@ private fun UpdateProgress(release: Release, state: UpdateState, viewModel: Upda
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.update_allow_installs), textAlign = TextAlign.Center) }
             }
-            Button(onClick = { viewModel.update(release) }, enabled = canInstall, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
+            Button(onClick = { viewModel.update(release) }, enabled = canInstall && !offline, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
                 Text(
                     stringResource(if (state is UpdateState.Failed) R.string.update_retry else R.string.update_install),
                     textAlign = TextAlign.Center,

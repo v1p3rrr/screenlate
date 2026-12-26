@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.speech.tts.Voice
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import java.io.File
@@ -27,6 +28,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 internal interface TtsEngine {
     fun setOnUtteranceProgressListener(listener: UtteranceProgressListener)
     fun setLanguage(locale: Locale): Int
+    fun setOfflineLanguage(locale: Locale): Boolean
+    fun hasOfflineVoice(): Boolean
     fun setAudioAttributes(attributes: AudioAttributes?)
     fun synthesizeToFile(text: String, params: Bundle, file: File, utteranceId: String): Int
     fun speak(text: String, queueMode: Int, params: Bundle, utteranceId: String): Int
@@ -40,6 +43,22 @@ private class PlatformTtsEngine(context: Context, onInit: (Int) -> Unit) : TtsEn
         tts.setOnUtteranceProgressListener(listener)
     }
     override fun setLanguage(locale: Locale): Int = tts.setLanguage(locale)
+    override fun setOfflineLanguage(locale: Locale): Boolean = tts.voices.orEmpty()
+        .filter { it.isInstalledOffline() && it.locale.language == locale.language }
+        .sortedWith(compareByDescending<Voice> { it.locale == locale }
+            .thenByDescending { locale.script.isNotEmpty() && it.locale.script == locale.script }
+            .thenByDescending { locale.country.isNotEmpty() && it.locale.country == locale.country }
+            .thenByDescending { it.quality }
+            .thenBy { it.name })
+        .any { candidate ->
+            tts.setVoice(candidate) == TextToSpeech.SUCCESS &&
+                tts.voice?.let { it.name == candidate.name && it.isInstalledOffline() } == true
+        }
+
+    override fun hasOfflineVoice(): Boolean = tts.voice?.isInstalledOffline() == true
+
+    private fun Voice.isInstalledOffline(): Boolean =
+        !isNetworkConnectionRequired && TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED !in features.orEmpty()
     override fun setAudioAttributes(attributes: AudioAttributes?) {
         if (attributes != null) tts.setAudioAttributes(attributes)
     }
@@ -56,8 +75,11 @@ internal class AndroidSpeechOutput internal constructor(
     private val createEngine: (onInit: (Int) -> Unit) -> TtsEngine,
     private val maxInputLength: () -> Int = { TextToSpeech.getMaxSpeechInputLength() },
     private val audioAttributes: () -> AudioAttributes? = ::speechAudioAttributes,
+    private val isOffline: () -> Boolean = { false },
 ) : SpeechOutput {
-    constructor(context: Context) : this(createEngine = { onInit -> PlatformTtsEngine(context, onInit) })
+    constructor(context: Context, isOffline: () -> Boolean) : this(
+        createEngine = { onInit -> PlatformTtsEngine(context, onInit) }, isOffline = isOffline,
+    )
 
     private val lane = ThreadPoolExecutor(1, 1, 0, TimeUnit.MILLISECONDS, ArrayBlockingQueue(2),
         { task -> Thread(task, "pronunciation-tts").apply { isDaemon = true } })
@@ -102,8 +124,9 @@ internal class AndroidSpeechOutput internal constructor(
         return native {
             if (!canStart()) return@native false
             val tts = engine?.takeIf { engineOwner === attempt } ?: return@native false
-            val tags = listOf(language.support.speechTag) + language.support.otherSpeechTags
-            val available = tags.any { tts.setLanguage(Locale.forLanguageTag(it)) >= TextToSpeech.LANG_AVAILABLE }
+            val locales = (listOf(language.support.speechTag) + language.support.otherSpeechTags).map(Locale::forLanguageTag)
+            val available = if (isOffline()) locales.any(tts::setOfflineLanguage)
+            else locales.any { tts.setLanguage(it) >= TextToSpeech.LANG_AVAILABLE }
             if (available) tts.setAudioAttributes(audioAttributes())
             available
         }
@@ -166,8 +189,10 @@ internal class AndroidSpeechOutput internal constructor(
         val request = Utterance(UUID.randomUUID().toString()) { result.complete(it) }
         utterance.set(request)
         val accepted = native {
-            if (!canStart() || text.length > maxInputLength()) return@native false
-            (engine?.synthesizeToFile(text, Bundle(), file, request.id) == TextToSpeech.SUCCESS)
+            if (text.length > maxInputLength()) return@native false
+            val tts = engine?.takeIf { !isOffline() || it.hasOfflineVoice() } ?: return@native false
+            if (!canStart()) return@native false
+            (tts.synthesizeToFile(text, Bundle(), file, request.id) == TextToSpeech.SUCCESS)
                 .also { request.submitted.set(it) }
         }
         if (!accepted) finish(request.id, false)
@@ -178,9 +203,11 @@ internal class AndroidSpeechOutput internal constructor(
         val request = Utterance(UUID.randomUUID().toString()) { finished() }
         utterance.set(request)
         val accepted = native {
-            if (!canStart() || text.length > maxInputLength()) return@native false
+            if (text.length > maxInputLength()) return@native false
+            val tts = engine?.takeIf { !isOffline() || it.hasOfflineVoice() } ?: return@native false
             val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, volume) }
-            (engine?.speak(text, TextToSpeech.QUEUE_FLUSH, params, request.id) == TextToSpeech.SUCCESS)
+            if (!canStart()) return@native false
+            (tts.speak(text, TextToSpeech.QUEUE_FLUSH, params, request.id) == TextToSpeech.SUCCESS)
                 .also { request.submitted.set(it) }
         }
         if (!accepted) finish(request.id, false)

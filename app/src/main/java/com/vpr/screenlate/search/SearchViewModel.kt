@@ -90,7 +90,7 @@ class SearchViewModel @Inject constructor(
     val themeMode: StateFlow<ThemeMode> =
         appSettings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, appSettings.cachedThemeMode ?: ThemeMode.SYSTEM)
 
-    val isOffline: () -> Boolean = { appSettings.cachedOfflineMode == true }
+    val isOffline: () -> Boolean = appSettings::blocksRemoteAccess
 
     val results: StateFlow<SearchResults?> = combine(
         query.debounce(SEARCH_DELAY_MS), language.flatMapLatest { selected -> installation.observe(selected).mapLatest { selected to it } },

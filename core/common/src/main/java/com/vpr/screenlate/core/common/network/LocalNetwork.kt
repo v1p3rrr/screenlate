@@ -35,8 +35,14 @@ object LocalNetwork {
 
     /** Whether [host] is a loopback address: localhost, 127.0.0.1, ::1, or Android emulator's 10.0.2.2. */
     fun isLoopbackHost(host: String): Boolean {
-        val name = normalizeHost(host)
-        return name == "localhost" || name == "127.0.0.1" || name == "::1" || name == "10.0.2.2" || name.startsWith("127.")
+        val name = host.trim().removeSurrounding("[", "]").lowercase()
+        return name == "localhost" || name == "localhost." || name == "::1" ||
+            (name == "10.0.2.2" && (Build.HARDWARE == "ranchu" || Build.HARDWARE == "goldfish")) ||
+            (name.startsWith("127.") && name.split('.').let { parts ->
+                parts.size == 4 && parts.all { part ->
+                    part.toIntOrNull()?.let { it in 0..255 && it.toString() == part } == true
+                }
+            })
     }
 
     /** Whether [host] is a private or link-local address, or a name that only resolves on the local network. */

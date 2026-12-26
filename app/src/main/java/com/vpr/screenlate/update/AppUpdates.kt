@@ -17,6 +17,7 @@ import androidx.core.content.pm.PackageInfoCompat
 import com.vpr.screenlate.BuildConfig
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.log.Log
+import com.vpr.screenlate.core.common.network.OfflineModeException
 import com.vpr.screenlate.core.common.redacted
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -91,6 +92,7 @@ class AppUpdates internal constructor(
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
     private val abandonSession: (Int) -> Unit = {},
     private val cancelConfirmation: () -> Unit = {},
+    val supported: Boolean = !BuildConfig.DEBUG,
 ) {
     @Inject
     constructor(
@@ -144,16 +146,15 @@ class AppUpdates internal constructor(
         mutableState.value = UpdateState.Installing(pending.release, confirmation)
     }
 
-    /** Debug builds are a separate app and are never replaced by releases. */
-    val supported: Boolean get() = !BuildConfig.DEBUG
-
     private val installedCode: Long
         get() = installedCodeProvider()
 
     /** The automatic check when the app opens: at most once a day, and only when announcements are on. */
     suspend fun checkIfDue() {
         val current = settings.current()
-        if (appSettings.cachedOfflineMode == true || !supported || !current.announce || System.currentTimeMillis() - current.lastCheck < CHECK_INTERVAL_MS) return
+        if (!supported || !current.announce || System.currentTimeMillis() - current.lastCheck < CHECK_INTERVAL_MS ||
+            appSettings.isOfflineForNetwork()
+        ) return
         settings.setLastCheck(System.currentTimeMillis())
         check()
     }
@@ -165,13 +166,17 @@ class AppUpdates internal constructor(
      */
     suspend fun check(): UpdateState {
         recovery.join()
-        if (appSettings.cachedOfflineMode == true || !supported || job?.isActive == true || state.value is UpdateState.Installing) return state.value
+        if (!supported || appSettings.isOfflineForNetwork() || job?.isActive == true || state.value is UpdateState.Installing) return state.value
         val running = checkJob?.takeIf { it.isActive } ?: scope.async {
+            val previous = state.value
             mutableState.value = UpdateState.Checking
             val next = runCatching { fetchLatest() }
                 .map { release -> if (Releases.isNewer(release, installedCode)) UpdateState.Available(release) else UpdateState.UpToDate }
                 .onFailure { Log.w(TAG, "Update check failed", it.redacted()) }
-                .getOrElse { UpdateState.Failed(UpdateError.NETWORK, null) }
+                .getOrElse {
+                    if (it is OfflineModeException || appSettings.isOfflineForNetwork()) previous
+                    else UpdateState.Failed(UpdateError.NETWORK, null)
+                }
             mutableState.value = next
             next
         }.also { checkJob = it }
@@ -202,7 +207,8 @@ class AppUpdates internal constructor(
             if (state.value is UpdateState.Installing) return@launch
             // Its result would otherwise replace the download's progress.
             check?.join()
-            val asset = Releases.apkFor(release, Build.SUPPORTED_ABIS.toList())
+            if (appSettings.isOfflineForNetwork()) return@launch
+            val asset = Releases.apkFor(release, Build.SUPPORTED_ABIS.orEmpty().toList())
             if (asset == null) {
                 mutableState.value = UpdateState.Failed(UpdateError.NO_APK, release)
                 return@launch
@@ -211,7 +217,9 @@ class AppUpdates internal constructor(
             val file = runCatching { download(asset, release) }
                 .onFailure { Log.w(TAG, "Update download failed", it.redacted()) }
                 .getOrElse {
-                    mutableState.value = UpdateState.Failed(UpdateError.NETWORK, release)
+                    mutableState.value = if (it is OfflineModeException || appSettings.isOfflineForNetwork()) {
+                        UpdateState.Available(release)
+                    } else UpdateState.Failed(UpdateError.NETWORK, release)
                     return@launch
                 }
             if (!verify(file)) {
@@ -277,6 +285,16 @@ class AppUpdates internal constructor(
             mkdirs()
         }
         val file = File(directory, "update.apk")
+        try {
+            downloadTo(file, asset, release)
+        } catch (failure: Exception) {
+            file.delete()
+            throw failure
+        }
+        return file
+    }
+
+    private fun downloadTo(file: File, asset: ReleaseAsset, release: Release) {
         client.newCall(Request.Builder().url(asset.url).build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
             val total = response.body.contentLength().takeIf { it > 0 } ?: asset.size
@@ -299,7 +317,6 @@ class AppUpdates internal constructor(
                 }
             }
         }
-        return file
     }
 
     /** A newer version of this app signed with the same certificates. */
