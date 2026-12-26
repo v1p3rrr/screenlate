@@ -130,6 +130,14 @@ its band alone takes 1.3–3 s, so in "Both" the cloud result always comes first
 
 ## ML Kit
 
+### Metrics transport (2026-12-26)
+
+- Screenlate uses the bundled Text Recognition SDK. Google's [privacy terms](https://developers.google.com/ml-kit/terms) and [data disclosure](https://developers.google.com/ml-kit/android-data-disclosure) describe diagnostics and usage metrics but give no upload cadence or byte budget for this SDK. A [public report of 15-minute uploads](https://stackoverflow.com/questions/71465067/disable-firebase-logging-for-google-ml-kit-library-in-android) concerns another integration and does not establish a general schedule.
+- The merged manifest identifies DataTransport Runtime 2.2.6 and CCT 2.3.3. Read-only inspection of the existing API 30 Screenlate Dev `1.2.0-cf783b6b9` job showed a 24-hour minimum latency, device idle and `NOT_METERED` connectivity. There was no `NOT_ROAMING` constraint. The [Android network flags](https://developer.android.com/reference/android/net/NetworkCapabilities) are independent. In this runtime, `VERY_LOW` means those same scheduling conditions. The uploader checks connectivity when it runs, and CCT opens its HTTPS connection through the default network.
+- A read-only aggregate of the same emulator's existing `FIREBASE_ML_SDK` queue showed four `VERY_LOW` events, 112–146 bytes per stored payload and 520 bytes total. The count excludes metadata, framing, and network overhead. No event contents were read or upload triggered. CCT sends gzip-compressed batches, the runtime loads up to 200 events per batch, and it honors the backend's next-request delay. The snapshot cannot establish a typical packet size, usage per day, or a roaming guarantee.
+
+### Recognition behavior
+
 - The Korean recognizer reads Hangul and Latin but not hanja: 大學校에서 歷史를 came out as 푸에서 끗을 (2026-10-15,
   `testdata/ocr/ko-mixed.png`). Cloud recognition reads them.
 - The Devanagari recognizer reads Bengali too (2026-10-19, emulator, a throwaway instrumented probe over the comparison's

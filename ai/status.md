@@ -1,5 +1,9 @@
 # Status
 
+## ML Kit telemetry research (2026-12-26)
+
+- Documented the installed transport's 24-hour minimum scheduling delay, idle and unmetered-network requirements, the absence of a distinct roaming constraint, and the payload sizes from an existing emulator queue. No upload was triggered. Google publishes neither a byte budget nor an upload cadence. [OCR notes](notes/ocr-engines.md#metrics-transport-2026-12-26)
+
 ## Forced Offline Mode fixes (2026-12-26)
 
 - The shared HTTP client and unresolved WebView resources read the persisted offline preference before allowing remote access. App update checks skip the daily timer while offline. The shared client cancels active online requests, including synchronous response bodies that have left the dispatcher, and the updater removes partial APKs and keeps the release available.
