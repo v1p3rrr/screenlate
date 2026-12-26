@@ -1,5 +1,14 @@
 # Status
 
+## Real-device polish for sentence editor & audio editor (merged to `main`, 2026-12-26)
+
+- Fixed regressions surfaced on physical Honor phone (`7e91a73a4`):
+  - **Sentence editor tabs & compact chrome (`SentenceEditorActivity.kt`):** Replaced plain `MATCH_PARENT` divider `View`s in `tabsRow` and `stepperGroup` with `VerticalDividerView` (returns `0` under `AT_MOST`/`UNSPECIFIED`, fills uniform height under `EXACTLY`) so `tabsWrapper` no longer inflates to full viewport height and gets collapsed to `0px`; also prevented `DialogCardLayout.onMeasure` from keeping the title row alone when tabs collapse in extreme tight viewports.
+  - **Overlay aim dot & word highlight hiding (`LayerView.kt`, `OverlayController.kt`):** Added `LayerView.concealed` (`visibility = GONE` without losing boxes) and checked `popup.isSentenceEditorActive` in `updateAimVisuals()`, eliminating the purple aim dot and word highlight boxes bleeding over `SentenceEditorActivity`.
+  - **Audio editor button spacing & status line wrap (`popup.html`, `audio-editor.css`, `audio-editor.js`):** Added explicit trailing margin before `.sl-push` items (`.sl-fine-toggle`, `.sl-range-summary`, `.sl-segments`, `.sl-step-stepper`, `#sl-suggestion-label`) across LTR/RTL and `<= 340px` so `flex-grow` siblings never collapse the gap to `0px`; added `syncStatusLineWrap()` + `.sl-status-break` so wrapping `Retained` under `Refresh` hides the dangling `·` separator and aligns `Retained` with the status label and allowance line.
+  - **Verification (`7e91a73a4`):** `npm --prefix scripts/page-tests test` (`339/339`), `:overlay:testDebugUnitTest`, `:overlay:lintDebug`, and API 30 emulator `SentenceEditorDeviceTest` (asserting real `height >= 36dp` on both tabs) + `AudioEditorTouchTest` (asserting `>= 3.5px` Fine-Tune/Undo gap at both normal & narrow widths and wrapped status dot hiding) = `OK (5 tests)`.
+  - **Verified Dev APK (`7e91a73a4`):** `testdata/local-research/builds/screenlate-dev-7e91a73a-min.apk`, `1.2.0-7e91a73a-min`, ARM64, R8-minified, debuggable + diagnostics, `36,404,600` bytes (`34.72 MB`), `zipalign` & `apksigner` (`3d48893b...7c3d22`) verified, R8 mapping saved (`mapping-7e91a73a.txt` / `.prt`), SHA-256 `140374779CA1431ADB5BDC13E9A14BEC8F6BBB105AD01ED92CD181EAC0D1B090`.
+
 ## Audio editor UI redesign, waveform pan stability, floating bar shadows & Audio Guide refresh (merged to `main`, 2026-12-26)
 
 - Redesigned and verified the sentence audio editor UI, waveform rendering, floating capture bar shadow, info dialog copy across 27 locales, and the in-app Audio Guide (`ed12aecb3`):
