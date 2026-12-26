@@ -452,7 +452,7 @@ internal class SentenceEditorView(
         render()
         focusManualInput()
     }
-    private val tabDivider = View(themed).apply {
+    private val tabDivider = VerticalDividerView(themed, (1 * density).roundToInt().coerceAtLeast(1)).apply {
         setBackgroundColor(borderColor)
         layoutParams = LinearLayout.LayoutParams((1 * density).roundToInt().coerceAtLeast(1), ViewGroup.LayoutParams.MATCH_PARENT)
     }
@@ -1185,7 +1185,7 @@ internal class SentenceEditorView(
                 background = roundedDrawable(controlBg, borderColor, cornerDp = if (eInk) 4f else 12f, strokeDp = if (eInk) 1.5f else 1f)
                 addView(first, LinearLayout.LayoutParams(0, (42 * density).roundToInt(), 1f))
                 addView(
-                    View(themed).apply {
+                    VerticalDividerView(themed, (1 * density).roundToInt().coerceAtLeast(1)).apply {
                         setBackgroundColor(borderColor)
                         layoutParams = LinearLayout.LayoutParams((1 * density).roundToInt().coerceAtLeast(1), ViewGroup.LayoutParams.MATCH_PARENT)
                     },
@@ -1381,31 +1381,59 @@ internal class SentenceEditorView(
             val pinnedBottomH = activeSection?.measurePinnedBottomHeight(childWidthSpec, remaining) ?: 0
             val minBodyPx = pinnedBottomH + (68 * density).roundToInt()
 
-            fun measureOptionalChrome(v: ViewGroup): Int {
+            fun measureOptionalChrome(v: ViewGroup, onCollapsed: ((Boolean) -> Unit)? = null): Int {
                 if (v.visibility == View.GONE) {
                     setChromeCollapsed(v, false)
+                    onCollapsed?.invoke(false)
                     return 0
                 }
                 v.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
                 if (bodyView.visibility != View.GONE && remaining - v.measuredHeight < minBodyPx) {
                     setChromeCollapsed(v, true)
+                    onCollapsed?.invoke(true)
                     v.measure(childWidthSpec, zeroHeightSpec)
                     return 0
                 }
                 setChromeCollapsed(v, false)
+                onCollapsed?.invoke(false)
                 remaining = (remaining - v.measuredHeight).coerceAtLeast(0)
                 return v.measuredHeight
             }
 
-            // Keep tabs ahead of the title row when space is tight (e.g. landscape + IME).
-            val tabsH = measureOptionalChrome(tabsView)
-            val headerH = measureOptionalChrome(headerView)
+            // Keep tabs ahead of the title row when space is tight (e.g. landscape + IME); never keep the title alone
+            // if tabs had to collapse.
+            var tabsCollapsed = false
+            val tabsH = measureOptionalChrome(tabsView) { tabsCollapsed = it }
+            val headerH = if (tabsCollapsed) {
+                if (headerView.visibility != View.GONE) {
+                    setChromeCollapsed(headerView, true)
+                    headerView.measure(childWidthSpec, zeroHeightSpec)
+                }
+                0
+            } else {
+                measureOptionalChrome(headerView)
+            }
 
             bodyView.measure(childWidthSpec, MeasureSpec.makeMeasureSpec(remaining, MeasureSpec.AT_MOST))
             val bodyH = if (bodyView.visibility == View.GONE) 0 else bodyView.measuredHeight
 
             val desiredH = paddingTop + paddingBottom + headerH + tabsH + bodyH + footerH
             setMeasuredDimension(cardW, min(maxH, desiredH))
+        }
+    }
+
+    /**
+     * Hairline vertical divider that reports 0 height under `AT_MOST`/`UNSPECIFIED` so it never inflates a
+     * `WRAP_CONTENT` horizontal [LinearLayout], then fills the container's uniform height during `EXACTLY` re-measure.
+     */
+    private class VerticalDividerView(context: Context, private val widthPx: Int) : View(context) {
+        override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+            val h = if (MeasureSpec.getMode(heightMeasureSpec) == MeasureSpec.EXACTLY) {
+                MeasureSpec.getSize(heightMeasureSpec)
+            } else {
+                suggestedMinimumHeight
+            }
+            setMeasuredDimension(resolveSize(widthPx, widthMeasureSpec), h)
         }
     }
 

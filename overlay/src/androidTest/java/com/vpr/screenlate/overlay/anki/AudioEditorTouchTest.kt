@@ -235,6 +235,18 @@ class AudioEditorTouchTest {
             until("!document.getElementById('sl-refresh-row').hidden")
             js("document.querySelector('.sl-editor-content').scrollTop=0; true")
             delay(100)
+            // When Refresh pushes Retained onto a second line, hide the trailing dot and align with the status label.
+            assertThat(
+                js(
+                    """(() => {
+                        const label = document.getElementById('sl-record-label').getBoundingClientRect();
+                        const total = document.getElementById('sl-total-wrap').getBoundingClientRect();
+                        const sep = document.querySelector('.sl-status-sep');
+                        if (total.top <= label.top + 2) return true;
+                        return getComputedStyle(sep).display === 'none' && Math.abs(total.left - label.left) <= 2;
+                    })()""",
+                ),
+            ).isEqualTo("true")
             tap("sl-action-refresh")
             assertThat(commands).contains("refresh")
             withContext(Dispatchers.Main) {
@@ -270,6 +282,10 @@ class AudioEditorTouchTest {
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
+            // Fine-tune and Undo must keep a visible gap (margin-left: auto must not collapse to 0px flush).
+            assertThat(
+                js("document.getElementById('sl-action-undo').getBoundingClientRect().left - document.getElementById('sl-action-fine-tune').getBoundingClientRect().right").toDouble(),
+            ).isAtLeast(3.5)
             // Changing the speed restarts an active Result preview and leaves a paused preview stopped.
             if (js("AudioEditor.state.playing") != "true") {
                 tap("sl-action-play")
@@ -320,6 +336,10 @@ class AudioEditorTouchTest {
             until("innerWidth <= 315")
             delay(200)
             assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
+            // Fine-tune and Undo must keep a visible gap (margin-left: auto must not collapse to 0px flush).
+            assertThat(
+                js("document.getElementById('sl-action-undo').getBoundingClientRect().left - document.getElementById('sl-action-fine-tune').getBoundingClientRect().right").toDouble(),
+            ).isAtLeast(3.5)
             withContext(Dispatchers.Main) {
                 popup.relayout(Box(0f, 0f, 800f * landscapeDensity, 360f * landscapeDensity), 420f * landscapeDensity)
             }

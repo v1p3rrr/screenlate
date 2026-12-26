@@ -214,6 +214,31 @@
     flex: 0 0 auto;
 }
 
+.sl-status-break {
+    display: none;
+}
+
+.sl-status-line.sl-status-wrapped .sl-status-sep {
+    display: none;
+}
+
+.sl-status-line.sl-status-wrapped .sl-status-break {
+    display: block;
+    flex-basis: 100%;
+    height: 0;
+    margin: 0;
+}
+
+.sl-status-line.sl-status-wrapped #sl-total-wrap {
+    margin-left: 13px;
+    margin-top: 2px;
+}
+
+.sl-editor[dir="rtl"] .sl-status-line.sl-status-wrapped #sl-total-wrap {
+    margin-left: 0;
+    margin-right: 13px;
+}
+
 .sl-rec-dot {
     width: 7px;
     height: 7px;
@@ -486,7 +511,7 @@
 }
 
 .sl-editor[dir="rtl"] .sl-range-bar > .sl-range-summary {
-    margin: 4px 0 0 0;
+    margin: 4px 0 0 8px;
 }
 
 .sl-range-summary {
@@ -497,7 +522,7 @@
     font-size: 11.5px;
     line-height: 1.35;
     font-variant-numeric: tabular-nums;
-    margin: 4px 0 0 0;
+    margin: 4px 8px 0 0;
 }
 
 .sl-range-summary > * {
@@ -1352,7 +1377,7 @@
 .sl-edit-tools .sl-button,
 .sl-refresh-row .sl-button,
 .sl-editor-footer .sl-button { min-height: 36px; padding-top: 4px; padding-bottom: 4px; }
-.sl-edit-tools .sl-button { padding-left: 7px; padding-right: 7px; }
+.sl-edit-tools .sl-button { padding-left: 6px; padding-right: 6px; }
 .sl-editor-head .sl-icon,
 .sl-controls-row .sl-icon,
 .sl-edit-tools .sl-icon { width: 35px; height: 35px; padding: 6px; }
@@ -1377,12 +1402,16 @@
 .sl-editor[dir="rtl"] .sl-range-bar > .sl-push { margin-left: 0; margin-right: auto; }
 .sl-edit-tools { margin: -8px 0 0 -5px; }
 .sl-edit-tools > * { margin: 8px 0 0 5px; }
+.sl-edit-tools > .sl-fine-toggle { margin-right: 5px; }
 .sl-controls-row > * { margin: 4px 0 0 6px; }
+.sl-controls-row > .sl-segments { margin-right: 6px; }
 .sl-editor-footer { padding: 1px 12px 6px 6px; }
 .sl-editor-footer > * { margin: 4px 0 0 6px; }
 .sl-editor .sl-button > * + * { margin-left: 5px; }
 .sl-nudge-top > * + * { margin-left: 6px; }
+.sl-nudge-top > .sl-step-stepper { margin-right: 6px; }
 .sl-nudge-top > .sl-push { margin-left: auto; }
+.sl-suggestions > #sl-suggestion-label { margin-right: 8px; }
 .sl-record-state > * + * { margin-left: 8px; }
 .sl-record-state > .sl-push, .sl-edit-tools > .sl-push, .sl-controls-row > .sl-push, .sl-suggestions > .sl-push { margin-left: auto; }
 
@@ -1391,14 +1420,18 @@
 .sl-editor[dir="rtl"] .sl-editor-head > * + * { margin-left: 0; margin-right: 8px; }
 .sl-editor[dir="rtl"] .sl-edit-tools { margin: -8px -5px 0 0; }
 .sl-editor[dir="rtl"] .sl-edit-tools > * { margin: 8px 5px 0 0; }
+.sl-editor[dir="rtl"] .sl-edit-tools > .sl-fine-toggle { margin-left: 5px; margin-right: 5px; }
 .sl-editor[dir="rtl"] .sl-controls-row { padding: 0 6px 4px 12px; }
 .sl-editor[dir="rtl"] .sl-controls-row > * { margin: 4px 6px 0 0; }
+.sl-editor[dir="rtl"] .sl-controls-row > .sl-segments { margin-left: 6px; margin-right: 6px; }
 .sl-editor[dir="rtl"] .sl-editor-footer { padding: 1px 6px 6px 12px; }
 .sl-editor[dir="rtl"] .sl-editor-footer > * { margin: 4px 6px 0 0; }
 .sl-editor[dir="rtl"] .sl-button > * + * { margin-left: 0; margin-right: 5px; }
 .sl-editor[dir="rtl"] .sl-record-state > * + * { margin-left: 0; margin-right: 7px; }
 .sl-editor[dir="rtl"] .sl-nudge-top > * + * { margin-left: 0; margin-right: 6px; }
+.sl-editor[dir="rtl"] .sl-nudge-top > .sl-step-stepper { margin-left: 6px; margin-right: 6px; }
 .sl-editor[dir="rtl"] .sl-nudge-top > .sl-push { margin-left: 0; margin-right: auto; }
+.sl-editor[dir="rtl"] .sl-suggestions > #sl-suggestion-label { margin-left: 8px; margin-right: 0; }
 .sl-editor[dir="rtl"] .sl-push { margin-left: 0; margin-right: auto; }
 .sl-editor[dir="rtl"] .sl-overview,
 .sl-editor[dir="rtl"] .sl-wave-wrap,
@@ -1499,6 +1532,7 @@
     .sl-editor-head .sl-icon { width: 34px; height: 34px; min-height: 34px; padding: 4px; }
     .sl-controls-row { padding: 2px 8px 5px 4px; }
     .sl-controls-row > * { margin: 4px 0 0 4px; }
+    .sl-controls-row > .sl-segments { margin-right: 4px; }
     .sl-controls-row > .sl-push { margin-left: auto; }
     .sl-controls-row .sl-icon { width: 34px; height: 34px; min-height: 34px; padding: 4px; }
     .sl-range-bar .sl-zoom-controls .sl-icon { width: 28px; height: 28px; min-height: 28px; padding: 4px; }
@@ -1512,6 +1546,7 @@
     .sl-editor .sl-nudge-target { max-width: 92px; padding: 3px 6px; font-size: 11.5px; }
     .sl-edit-tools { margin: -4px 0 0 -4px; }
     .sl-edit-tools > * { margin: 4px 0 0 4px; }
+    .sl-edit-tools > .sl-fine-toggle { margin-right: 4px; }
     .sl-editor .sl-edit-tools .sl-icon,
     .sl-editor .sl-edit-tools .sl-fine-toggle { width: 30px; height: 30px; min-height: 30px; padding: 4px; }
     .sl-editor .sl-edit-tools .sl-button { min-height: 30px; padding: 4px 5px; font-size: 11px; }
@@ -1524,8 +1559,10 @@
     .sl-editor-footer .sl-button { padding: 4px 8px; font-size: 11.5px; }
     .sl-editor[dir="rtl"] .sl-controls-row { padding: 0 4px 4px 8px; }
     .sl-editor[dir="rtl"] .sl-controls-row > * { margin: 4px 4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-controls-row > .sl-segments { margin-left: 4px; margin-right: 4px; }
     .sl-editor[dir="rtl"] .sl-edit-tools { margin: -4px -4px 0 0; }
     .sl-editor[dir="rtl"] .sl-edit-tools > * { margin: 4px 4px 0 0; }
+    .sl-editor[dir="rtl"] .sl-edit-tools > .sl-fine-toggle { margin-left: 4px; margin-right: 4px; }
     .sl-editor[dir="rtl"] .sl-editor-footer { padding: 1px 4px 6px 8px; }
     .sl-editor[dir="rtl"] .sl-editor-footer > * { margin: 4px 4px 0 0; }
     .sl-editor[dir="rtl"] .sl-push { margin-left: 0; margin-right: auto; }

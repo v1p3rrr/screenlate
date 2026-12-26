@@ -1370,6 +1370,7 @@ class OverlayController(
         popup.hide()
         popupNotes.onClosed()
         releaseCurrentScanAudioContext()
+        layerView.concealed = false
         layerView.clearAll()
         bubbleView.showCenterDot = false
         if (editorWasOpen) restoreBubbleAfterForcedEditorDismiss()
@@ -1385,7 +1386,9 @@ class OverlayController(
     }
 
     private fun updateAimVisuals() {
-        if (state == State.DOCKED || textSelection.isShowing || sentenceEditor.isShowing || popup.isAudioEditorActive) {
+        if (state == State.DOCKED || textSelection.isShowing || sentenceEditor.isShowing ||
+            popup.isSentenceEditorActive || popup.isAudioEditorActive
+        ) {
             layerView.clearAim()
             bubbleView.showCenterDot = false
             return
@@ -1590,6 +1593,7 @@ class OverlayController(
         closePopup()
         popupDismissed = true
         bandTimer?.cancel()
+        layerView.concealed = false
         layerView.clearAll()
         bubbleView.showCenterDot = false
         setBubbleVisible(false)
@@ -2674,6 +2678,7 @@ class OverlayController(
         sentenceEditor.dismiss(notifyDismiss = false)
         if (startReturnWindow) beginSentenceEditorReturnWindow()
         popup.isSentenceEditorActive = false
+        layerView.concealed = false
         if (!externalImageUiActive) popup.setConcealedForDeferred(false)
         if (restoreBubble) restoreBubbleAfterForcedEditorDismiss()
     }
@@ -3357,6 +3362,7 @@ class OverlayController(
             sentenceEditorReturning = false
             pendingSentenceReturnReveal = null
             popup.isSentenceEditorActive = true
+            layerView.concealed = true
             popup.setConcealedForDeferred(true)
             setBubbleVisible(false)
             updateAimVisuals()
@@ -3389,6 +3395,9 @@ class OverlayController(
                 onDismiss = { backgrounded ->
                     popup.isSentenceEditorActive = false
                     val reveal = {
+                        if (!sentenceEditor.isShowing) {
+                            layerView.concealed = false
+                        }
                         if (!externalImageUiActive && !sentenceEditor.isShowing) {
                             popup.setConcealedForDeferred(false)
                         }
@@ -3427,6 +3436,7 @@ class OverlayController(
             )
             if (!shown) {
                 popup.isSentenceEditorActive = false
+                layerView.concealed = false
                 if (!externalImageUiActive) popup.setConcealedForDeferred(false)
                 if (attached && !deferredCaptureActive && !popup.isAudioEditorActive && !textSelection.isShowing) {
                     setBubbleVisible(true)

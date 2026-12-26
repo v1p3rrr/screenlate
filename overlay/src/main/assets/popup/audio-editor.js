@@ -1169,6 +1169,19 @@ var AudioEditor = (() => {
         svg.innerHTML = html;
     }
 
+    function syncStatusLineWrap() {
+        const line = document.querySelector('.sl-status-line');
+        const label = document.getElementById('sl-record-label');
+        const total = document.getElementById('sl-total-wrap');
+        if (!line || !label || !total) return false;
+        const wasWrapped = line.classList.contains('sl-status-wrapped');
+        line.classList.remove('sl-status-wrapped');
+        const wrapped = label.offsetHeight > 0 && total.offsetHeight > 0 &&
+            total.offsetTop > label.offsetTop + 2;
+        if (wrapped) line.classList.add('sl-status-wrapped');
+        return wrapped !== wasWrapped;
+    }
+
     function renderStatus() {
         const captureStopped = state.reason === 'capture_stopped';
         const stopped = captureStopped || state.recording === false;
@@ -1222,6 +1235,7 @@ var AudioEditor = (() => {
             if (refreshRow.hidden !== nextRefreshHidden) layoutChanged = true;
             refreshRow.hidden = nextRefreshHidden;
         }
+        if (syncStatusLineWrap()) layoutChanged = true;
         return layoutChanged;
     }
 
@@ -1278,6 +1292,7 @@ var AudioEditor = (() => {
             const totalEl = document.getElementById('sl-total');
             if (totalEl) totalEl.textContent = formattedTotal;
         }
+        syncStatusLineWrap();
 
         const decimals = precisionDecimals();
         const startEl = document.getElementById('sl-start-label');
@@ -2226,7 +2241,7 @@ var AudioEditor = (() => {
             Math.max(0, parseFloat(rs.marginLeft) || 0) + Math.max(0, parseFloat(rs.marginRight) || 0);
         let count = 0;
         for (const child of row.children) {
-            if (child.hidden) continue;
+            if (child.hidden || child.classList.contains('sl-status-break')) continue;
             const cs = getComputedStyle(child);
             if (cs.display === 'none') continue;
             const w = childNaturalWidth(child);

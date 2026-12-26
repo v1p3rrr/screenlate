@@ -90,6 +90,14 @@ class LayerView(context: Context) : View(context) {
             invalidate()
         }
 
+    /** Temporarily hides the whole layer (e.g. while a modal Activity is in front) without losing boxes. */
+    var concealed: Boolean = false
+        set(value) {
+            if (field == value) return
+            field = value
+            contentChanged()
+        }
+
     private var aim: Pair<Float, Float>? = null
     private var wordBoxes: List<Box> = emptyList()
     private var allLineBoxes: List<Box> = emptyList()
@@ -162,7 +170,11 @@ class LayerView(context: Context) : View(context) {
     private fun contentChanged() {
         val empty = aim == null && wordBoxes.isEmpty() && (allLineBoxes.isEmpty() || allLinesAlpha <= 0f)
         removeCallbacks(hide)
-        if (empty) postDelayed(hide, HIDE_DELAY_MS) else visibility = VISIBLE
+        when {
+            concealed -> visibility = GONE
+            empty -> postDelayed(hide, HIDE_DELAY_MS)
+            else -> visibility = VISIBLE
+        }
         invalidate()
     }
 

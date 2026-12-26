@@ -80,8 +80,20 @@ class SentenceEditorDeviceTest {
                     assertThat(Color.alpha(bg.color)).isGreaterThan(0)
                     assertThat(Color.alpha(bg.color)).isLessThan(0x60)
 
+                    // Segmented Boundaries | Text tabs must be genuinely laid out (not collapsed to 0px).
+                    val minTabH = (36 * context.resources.displayMetrics.density).toInt()
+                    val boundariesTab = root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_boundaries))
+                    val textTab = root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_text))
+                    assertThat(boundariesTab.visibility).isEqualTo(View.VISIBLE)
+                    assertThat(textTab.visibility).isEqualTo(View.VISIBLE)
+                    assertThat(boundariesTab.width).isGreaterThan(0)
+                    assertThat(textTab.width).isGreaterThan(0)
+                    assertThat(boundariesTab.height).isAtLeast(minTabH)
+                    assertThat(textTab.height).isEqualTo(boundariesTab.height)
+                    assertThat((boundariesTab.parent as View).height).isAtLeast(minTabH)
+
                     // Switch to Text tab without making changes; outside tap must still close immediately.
-                    root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_text)).performClick()
+                    textTab.performClick()
                     assertThat(state.phase).isEqualTo(SentenceEditorState.Phase.MANUAL)
                     assertThat(state.isDirty).isFalse()
 
@@ -130,6 +142,11 @@ class SentenceEditorDeviceTest {
 
                 withContext(Dispatchers.Main) {
                     val root = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0) as SentenceEditorView
+                    val minTabH = (36 * context.resources.displayMetrics.density).toInt()
+                    val boundariesTab = root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_boundaries))
+                    val textTab = root.findButtonContaining(context.getString(R.string.overlay_sentence_tab_text))
+                    assertThat(boundariesTab.height).isAtLeast(minTabH)
+                    assertThat(textTab.height).isEqualTo(boundariesTab.height)
                     val previewText = root.findAllViews<TextView>().first { it.text.toString().contains("Target word here.") }
                     // Clean newline separation instead of inline ↵ clutter.
                     assertThat(previewText.text.toString()).doesNotContain("↵")
