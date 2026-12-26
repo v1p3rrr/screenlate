@@ -1,5 +1,13 @@
 # Status
 
+## Forced Offline Mode review (2026-12-26)
+
+- Reviewed `main` at `591e39896`, including changes since the original offline mode, OCR and camera, dictionary and model downloads, updates, fonts, AI and translation, pronunciation and audio packs, and the sentence and audio editors.
+- The shared HTTP gate admits requests while the settings snapshot is uninitialized. Its loopback check also accepts DNS names with the loopback prefix, and automatic redirects can leave loopback without passing the application interceptor again. Enabling the mode cancels dictionary/model and audio-pack downloads, while an in-progress APK download can continue.
+- The on-device ML Kit SDK has its own metrics transport. The merged debug manifest includes it, and the API 30 emulator showed a network-constrained job under the Screenlate Dev UID. No offline packet capture was performed. The system speech fallback also leaves voice selection to Android without requiring an installed offline voice.
+- The sentence and audio editors, offline collection import, and source ordering did not introduce a separate HTTP client or a direct outbound request. New AI API requests read the persisted offline flag before dispatch. User-initiated external AI handoff remains available by design.
+- Verification: 69 targeted JVM tests passed across the shared interceptor, AI, audio lookup, WebView request filtering, and app updates. The tests do not establish that the app generates zero network traffic.
+
 ## Real-device polish for sentence editor & audio editor (merged to `main`, 2026-12-26)
 
 - Fixed regressions surfaced on physical Honor phone (`7e91a73a4`):
