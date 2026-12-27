@@ -699,6 +699,8 @@
     <string name="update_up_to_date">La zi (%1$s).</string>
     <string name="update_available_title">Actualizare disponibilă: %1$s</string>
     <string name="update_whats_new">Noutăți</string>
+    <string name="update_installed_title">Actualizat la %1$s</string>
+    <string name="update_whats_new_current">Noutăți în %1$s</string>
     <string name="update_check">Verifică actualizări</string>
     <string name="update_check_offline">Verificarea actualizărilor este dezactivată în modul offline forțat.</string>
     <string name="update_install">Actualizează</string>

@@ -691,6 +691,8 @@
     <string name="update_up_to_date">Sudah terbaru (%1$s).</string>
     <string name="update_available_title">Pembaruan tersedia: %1$s</string>
     <string name="update_whats_new">Catatan perubahan</string>
+    <string name="update_installed_title">Diperbarui ke %1$s</string>
+    <string name="update_whats_new_current">Yang baru di %1$s</string>
     <string name="update_check">Periksa pembaruan</string>
     <string name="update_check_offline">Pemeriksaan pembaruan dinonaktifkan dalam Mode Luring Paksa.</string>
     <string name="update_install">Perbarui</string>

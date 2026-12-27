@@ -699,6 +699,8 @@
     <string name="update_up_to_date">最新バージョンです（%1$s）。</string>
     <string name="update_available_title">利用可能なアップデート：%1$s</string>
     <string name="update_whats_new">変更履歴</string>
+    <string name="update_installed_title">%1$s にアップデートしました</string>
+    <string name="update_whats_new_current">%1$s の更新内容</string>
     <string name="update_check">アップデートを確認</string>
     <string name="update_check_offline">強制オフラインモード中は更新確認が無効です。</string>
     <string name="update_install">アップデート</string>

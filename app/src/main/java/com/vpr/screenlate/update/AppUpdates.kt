@@ -93,6 +93,7 @@ class AppUpdates internal constructor(
     private val abandonSession: (Int) -> Unit = {},
     private val cancelConfirmation: () -> Unit = {},
     val supported: Boolean = !BuildConfig.DEBUG,
+    private val installTimestamps: () -> Pair<Long, Long> = { 0L to 0L },
 ) {
     @Inject
     constructor(
@@ -117,6 +118,10 @@ class AppUpdates internal constructor(
         },
         abandonSession = { id -> context.packageManager.packageInstaller.abandonSession(id) },
         cancelConfirmation = { NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID) },
+        installTimestamps = {
+            val info = context.packageManager.getPackageInfo(context.packageName, 0)
+            info.firstInstallTime to info.lastUpdateTime
+        },
     )
 
     private var job: Job? = null
@@ -130,21 +135,48 @@ class AppUpdates internal constructor(
             .onFailure { Log.w(TAG, "Cannot recover the update session", it.redacted()) }
     }
 
-    /** Restores an in-flight install session after process death, or clears stale/completed metadata. */
+    /** Restores an in-flight install session after process death, promotes completed release notes, and clears stale metadata. */
     private suspend fun restorePendingUpdate() {
-        val pending = settings.pendingUpdate() ?: return
-        val newer = Releases.isNewer(pending.release, installedCodeProvider())
-        if (!newer || !isCommitted(pending)) {
-            runCatching { abandonSession(pending.sessionId) }
-            settings.setPendingUpdate(null)
-            cancelConfirmation()
-            return
+        val currentCode = installedCodeProvider()
+        val pending = settings.pendingUpdate()
+        if (pending != null) {
+            val pendingCode = Releases.versionCode(pending.release.tag)?.toLong()
+            if (pendingCode != null && pendingCode == currentCode) {
+                // Save notes before clearing pending so a crash cannot lose the post-update card.
+                settings.setInstalledRelease(pending.release)
+                runCatching { abandonSession(pending.sessionId) }
+                settings.setPendingUpdate(null)
+                cancelConfirmation()
+            } else if (!Releases.isNewer(pending.release, currentCode) || !isCommitted(pending)) {
+                runCatching { abandonSession(pending.sessionId) }
+                settings.setPendingUpdate(null)
+                cancelConfirmation()
+            } else {
+                val confirmation = pending.confirmationUri?.let { uri ->
+                    runCatching { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
+                }
+                mutableState.value = UpdateState.Installing(pending.release, confirmation)
+            }
         }
-        val confirmation = pending.confirmationUri?.let { uri ->
-            runCatching { Intent.parseUri(uri, Intent.URI_INTENT_SCHEME) }.getOrNull()
+
+        val currentInstalled = settings.installedRelease()
+        if (currentInstalled != null && Releases.versionCode(currentInstalled.tag)?.toLong() != currentCode) {
+            settings.setInstalledRelease(null)
         }
-        mutableState.value = UpdateState.Installing(pending.release, confirmation)
+
+        val lastSeen = settings.lastSeenVersionCode()
+        if (lastSeen != currentCode) {
+            val (firstInstall, lastUpdate) = runCatching { installTimestamps() }.getOrDefault(0L to 0L)
+            val isUpgrade = (lastSeen != null && lastSeen < currentCode) || (lastSeen == null && lastUpdate > firstInstall)
+            if (!isUpgrade && pending == null && currentInstalled != null) {
+                settings.setInstalledRelease(null)
+            }
+            settings.setLastSeenVersionCode(currentCode)
+        }
     }
+
+    internal val installedVersionCode: Long
+        get() = installedCodeProvider()
 
     private val installedCode: Long
         get() = installedCodeProvider()
@@ -253,6 +285,7 @@ class AppUpdates internal constructor(
                     confirm(prompt)
                 }
                 PackageInstaller.STATUS_SUCCESS -> {
+                    settings.setInstalledRelease(pending.release)
                     settings.setPendingUpdate(null)
                     cancelConfirmation()
                     mutableState.value = UpdateState.UpToDate

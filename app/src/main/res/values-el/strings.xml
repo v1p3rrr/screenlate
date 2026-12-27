@@ -695,6 +695,8 @@
     <string name="update_up_to_date">Ενημερωμένη (%1$s).</string>
     <string name="update_available_title">Διαθέσιμη ενημέρωση: %1$s</string>
     <string name="update_whats_new">Ιστορικό αλλαγών</string>
+    <string name="update_installed_title">Ενημερώθηκε σε %1$s</string>
+    <string name="update_whats_new_current">Τι νέο υπάρχει στην %1$s</string>
     <string name="update_check">Έλεγχος για ενημερώσεις</string>
     <string name="update_check_offline">Ο έλεγχος ενημερώσεων είναι ανενεργός στην αναγκαστική λειτουργία εκτός σύνδεσης.</string>
     <string name="update_install">Ενημέρωση</string>

@@ -719,6 +719,8 @@
     <string name="update_up_to_date">محدَّث (%1$s).</string>
     <string name="update_available_title">تحديث متاح: %1$s</string>
     <string name="update_whats_new">سجل التغييرات</string>
+    <string name="update_installed_title">تم التحديث إلى %1$s</string>
+    <string name="update_whats_new_current">الجديد في %1$s</string>
     <string name="update_check">البحث عن تحديثات</string>
     <string name="update_check_offline">فحص التحديثات معطّل في وضع عدم الاتصال الإجباري.</string>
     <string name="update_install">تحديث</string>

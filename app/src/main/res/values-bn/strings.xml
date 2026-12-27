@@ -695,6 +695,8 @@
     <string name="update_up_to_date">সর্বশেষ সংস্করণ ইনস্টল আছে (%1$s)।</string>
     <string name="update_available_title">হালনাগাদ উপলব্ধ: %1$s</string>
     <string name="update_whats_new">পরিবর্তনের তালিকা</string>
+    <string name="update_installed_title">%1$s সংস্করণে আপডেট করা হয়েছে</string>
+    <string name="update_whats_new_current">%1$s-এ নতুন কী আছে</string>
     <string name="update_check">হালনাগাদ পরীক্ষা করুন</string>
     <string name="update_check_offline">বাধ্যতামূলক অফলাইন মোডে হালনাগাদ পরীক্ষা নিষ্ক্রিয়।</string>
     <string name="update_install">হালনাগাদ</string>

@@ -153,8 +153,9 @@ class AppUpdatesTest {
         val appSettings = AppSettingsRepository(MemoryDataStore())
         val release = Release(tag = "v1.3.0", name = "1.3.0")
 
-        // Case 1: version already advanced to v1.3.0 (10300)
-        updateSettings.setPendingUpdate(PendingUpdate(release = release, sessionId = 42))
+        // Case 1: version already advanced to v1.3.0 (10300) — notes are promoted to installedRelease
+        val releaseWithNotes = Release(tag = "v1.3.0", name = "1.3.0", body = "- New feature")
+        updateSettings.setPendingUpdate(PendingUpdate(release = releaseWithNotes, sessionId = 42))
         val afterUpgrade = AppUpdates(
             context = ContextWrapper(null),
             client = OkHttpClient(),
@@ -165,9 +166,28 @@ class AppUpdatesTest {
             notifyConfirmation = { _, _ -> },
             startConfirmActivity = {},
             scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            installTimestamps = { 100L to 200L },
         )
         assertThat(afterUpgrade.state.value).isEqualTo(UpdateState.Idle)
         assertThat(updateSettings.pendingUpdate()).isNull()
+        assertThat(updateSettings.installedRelease()).isEqualTo(releaseWithNotes)
+        assertThat(updateSettings.lastSeenVersionCode()).isEqualTo(10300L)
+
+        // Case 1b: manual update to v1.4.0 (10400) clears stale v1.3.0 notes
+        AppUpdates(
+            context = ContextWrapper(null),
+            client = OkHttpClient(),
+            settings = updateSettings,
+            appSettings = appSettings,
+            installedCodeProvider = { 10400L },
+            isCommitted = { false },
+            notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {},
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            installTimestamps = { 100L to 300L },
+        )
+        assertThat(updateSettings.installedRelease()).isNull()
+        assertThat(updateSettings.lastSeenVersionCode()).isEqualTo(10400L)
 
         // Case 2: session vanished
         updateSettings.setPendingUpdate(PendingUpdate(release = release, sessionId = 99))
@@ -207,5 +227,47 @@ class AppUpdatesTest {
         assertThat(updates.state.value).isEqualTo(UpdateState.Idle)
         assertThat(abandoned).containsExactly(42)
         assertThat(updateSettings.pendingUpdate()).isNull()
+        assertThat(updateSettings.installedRelease()).isNull()
+    }
+
+    @Test
+    fun `fresh install leaves installed release notes empty`() = runBlocking<Unit> {
+        val updateSettings = UpdateSettingsRepository(MemoryDataStore())
+        AppUpdates(
+            context = ContextWrapper(null),
+            client = OkHttpClient(),
+            settings = updateSettings,
+            appSettings = AppSettingsRepository(MemoryDataStore()),
+            installedCodeProvider = { 10300L },
+            isCommitted = { false },
+            notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {},
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            installTimestamps = { 1000L to 1000L },
+        )
+        assertThat(updateSettings.installedRelease()).isNull()
+        assertThat(updateSettings.lastSeenVersionCode()).isEqualTo(10300L)
+    }
+
+    @Test
+    fun `install success persists release notes before clearing pending update`() = runBlocking<Unit> {
+        val updateSettings = UpdateSettingsRepository(MemoryDataStore())
+        val release = Release(tag = "v1.3.0", name = "1.3.0", body = "## What's new\n\n- Feature A")
+        updateSettings.setPendingUpdate(PendingUpdate(release = release, sessionId = 7))
+        val updates = AppUpdates(
+            context = ContextWrapper(null),
+            client = OkHttpClient(),
+            settings = updateSettings,
+            appSettings = AppSettingsRepository(MemoryDataStore()),
+            installedCodeProvider = { 10200L },
+            isCommitted = { true },
+            notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {},
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+        )
+        updates.onInstallStatus(7, PackageInstaller.STATUS_SUCCESS, null).join()
+        assertThat(updateSettings.pendingUpdate()).isNull()
+        assertThat(updateSettings.installedRelease()).isEqualTo(release)
+        assertThat(updates.state.value).isEqualTo(UpdateState.UpToDate)
     }
 }

@@ -711,6 +711,8 @@
     <string name="update_up_to_date">Wersja aktualna (%1$s).</string>
     <string name="update_available_title">Dostępna aktualizacja: %1$s</string>
     <string name="update_whats_new">Lista zmian</string>
+    <string name="update_installed_title">Zaktualizowano do %1$s</string>
+    <string name="update_whats_new_current">Co nowego w %1$s</string>
     <string name="update_check">Sprawdź aktualizacje</string>
     <string name="update_check_offline">Sprawdzanie aktualizacji jest wyłączone w wymuszonym trybie offline.</string>
     <string name="update_install">Aktualizuj</string>

@@ -703,6 +703,8 @@
     <string name="update_up_to_date">Güncel (%1$s).</string>
     <string name="update_available_title">Güncelleme mevcut: %1$s</string>
     <string name="update_whats_new">Değişiklik günlüğü</string>
+    <string name="update_installed_title">%1$s sürümüne güncellendi</string>
+    <string name="update_whats_new_current">%1$s yenilikleri</string>
     <string name="update_check">Güncellemeleri denetle</string>
     <string name="update_check_offline">Zorunlu çevrimdışı modda güncelleme denetimi devre dışıdır.</string>
     <string name="update_install">Güncelle</string>

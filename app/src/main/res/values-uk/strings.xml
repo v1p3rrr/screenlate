@@ -703,6 +703,8 @@
     <string name="update_up_to_date">Установлено останню версію (%1$s).</string>
     <string name="update_available_title">Доступне оновлення: %1$s</string>
     <string name="update_whats_new">Список змін</string>
+    <string name="update_installed_title">Оновлено до %1$s</string>
+    <string name="update_whats_new_current">Що нового в %1$s</string>
     <string name="update_check">Перевірити оновлення</string>
     <string name="update_check_offline">Перевірку оновлень вимкнено в примусовому офлайн-режимі.</string>
     <string name="update_install">Оновити</string>

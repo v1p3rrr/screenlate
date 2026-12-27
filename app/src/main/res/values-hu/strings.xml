@@ -695,6 +695,8 @@
     <string name="update_up_to_date">Naprakész (%1$s).</string>
     <string name="update_available_title">Frissítés érhető el: %1$s</string>
     <string name="update_whats_new">Változásnapló</string>
+    <string name="update_installed_title">Frissítve erre: %1$s</string>
+    <string name="update_whats_new_current">Újdonságok (%1$s)</string>
     <string name="update_check">Frissítések keresése</string>
     <string name="update_check_offline">A frissítések keresése Kényszerített offline módban le van tiltva.</string>
     <string name="update_install">Frissítés</string>

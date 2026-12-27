@@ -707,6 +707,8 @@
     <string name="update_up_to_date">Aggiornato (%1$s).</string>
     <string name="update_available_title">Aggiornamento disponibile: %1$s</string>
     <string name="update_whats_new">Registro modifiche</string>
+    <string name="update_installed_title">Aggiornato a %1$s</string>
+    <string name="update_whats_new_current">Novità in %1$s</string>
     <string name="update_check">Controlla aggiornamenti</string>
     <string name="update_check_offline">Il controllo degli aggiornamenti è disattivato in modalità offline forzata.</string>
     <string name="update_install">Aggiorna</string>

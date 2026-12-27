@@ -688,6 +688,8 @@
     <string name="update_up_to_date">עדכני (%1$s).</string>
     <string name="update_available_title">עדכון זמין: %1$s</string>
     <string name="update_whats_new">יומן שינויים</string>
+    <string name="update_installed_title">עודכן לגרסה %1$s</string>
+    <string name="update_whats_new_current">מה חדש בגרסה %1$s</string>
     <string name="update_check">בדיקת עדכונים</string>
     <string name="update_check_offline">בדיקת עדכונים מושבתת במצב לא מקוון מאולץ.</string>
     <string name="update_install">עדכון</string>

@@ -695,6 +695,8 @@
     <string name="update_up_to_date">تازہ ترین (%1$s)۔</string>
     <string name="update_available_title">اپ ڈیٹ دستیاب: %1$s</string>
     <string name="update_whats_new">تبدیلیاں</string>
+    <string name="update_installed_title">%1$s پر اپ ڈیٹ کر دیا گیا</string>
+    <string name="update_whats_new_current">%1$s میں نیا کیا ہے</string>
     <string name="update_check">اپ ڈیٹس کی جانچ</string>
     <string name="update_check_offline">لازمی آف لائن موڈ میں اپ ڈیٹ کی جانچ غیر فعال ہے۔</string>
     <string name="update_install">اپ ڈیٹ کریں</string>

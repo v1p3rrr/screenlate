@@ -21,15 +21,18 @@ A pop-up dictionary for Android with lookup in 70 languages. Pull the bubble out
 
 ## Features
 
-- **On-screen lookup.** Look up horizontal or vertical text in portrait or landscape. Hold the bubble to copy a paragraph or the full recognized text.
+- **On-screen lookup.** Look up horizontal or vertical text in portrait or landscape, with the aim point above, centered on, or below the floating bubble. Hold the bubble to copy a paragraph or interactively select text on screen to copy or share.
+- **Video auto-pause.** Automatically pause supported video players when pulling the bubble away from the screen edge.
 - **Text recognition.** Use cloud recognition, on-device recognition, or both. Choose from the ML Kit, PaddleOCR and Tesseract models available for each language. Screenlate can also use text exposed by the app on screen, including an app-text-only mode for e-ink readers.
 - **Camera and images.** Take a photo, pick an image, or share one to Screenlate. Pan and zoom while looking up words on the image, reread small text with high-accuracy recognition, and save images with their recognized text in a private history.
 - **Language profiles.** Switch between favorite languages from Home or the bubble's hold menu. Each language has its own dictionaries and lookup, popup, Anki and audio settings.
 - **Dictionaries.** Download dictionaries from the built-in catalog, including Japanese dictionaries such as JMdict, Jitendex and KANJIDIC. Choose the languages of definitions and add word forms, frequencies, pronunciation or character dictionaries where available. Import Yomitan `.zip` archives, whole dictionary collections or settings exports.
 - **Dictionary entries.** See structured definitions, examples and images, inflections and pronunciation where supported. Look up Chinese by pinyin or Cantonese by Jyutping, tap characters for separate entries, and optionally color Japanese pitch accents or Chinese and Cantonese tones.
-- **Search and translation.** Type a word in Search or use “Look up in Screenlate” from another app's text selection menu. The popup can copy definitions and translate the sentence around a word.
-- **Pronunciation and Anki.** Play recordings or use the device's text-to-speech. Add cards through AnkiDroid with configurable fields, duplicate checks, audio, a screen capture or a crop from the original photo.
-- **Appearance and backups.** Customize the popup font, size, weight and CSS, or use light, dark or e-ink mode. Back up selected language profiles, settings, fonts, dictionaries and recognition models in one file. Check for app updates from About.
+- **Search, translation, and sentence editing.** Type a word in Search (switching language independently of the bubble) or use “Look up in Screenlate” from another app's text selection menu. Tap the popup's source line to adjust sentence boundaries or edit text manually; translate sentences directly in the popup or open them in DeepL, Papago, or Yandex Translate.
+- **AI integration.** Explain and break down words and sentences or translate them in the popup (reusable in Anki) through popular, local, or custom API providers with configurable prompts, or send requests to external AI apps.
+- **Pronunciation and sentence audio.** Play online recordings, import offline word audio collections (with catalog downloads available for Russian and French), or use text-to-speech. Record on-screen sentence audio and edit it before export — trimming, fine boundary adjustments, silence suggestions, speed control, and loudness normalization — with a visual editor guide.
+- **AnkiDroid.** Add cards with configurable fields, duplicate checks (including cross-deck awareness), colored pitch accents and tones, audio, and card images from the screen, original photo crop, gallery, clipboard, search, or another screen capture. Jump back to the last saved note from the bubble's hold menu.
+- **Help, appearance, and backups.** Includes a first-launch overview and a help section summarizing gestures and less obvious settings. Customize the popup font, size, weight and CSS, or use light, dark or e-ink mode. Back up selected language profiles, settings, fonts, dictionaries and recognition models in one file. Check for app updates from About and view changelogs for available and just-installed updates.
 
 ## Supported languages
 
@@ -62,7 +65,7 @@ This README describes the current source tree. See the release notes for the cha
 
 ## Requirements
 
-- Android 11 or newer.
+- Android 7.0 or newer (sentence audio recording requires Android 10 or newer).
 - AnkiDroid, for Anki cards.
 - A network connection for cloud recognition, sentence translation, online audio and downloads. Installed dictionaries, on-device recognition where a model is available, and text exposed by apps work offline.
 

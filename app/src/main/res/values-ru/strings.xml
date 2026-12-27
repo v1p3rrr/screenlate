@@ -717,6 +717,8 @@
     <string name="update_up_to_date">Установлена актуальная версия (%1$s).</string>
     <string name="update_available_title">Доступно обновление: %1$s</string>
     <string name="update_whats_new">Список изменений</string>
+    <string name="update_installed_title">Обновлено до %1$s</string>
+    <string name="update_whats_new_current">Что нового в %1$s</string>
     <string name="update_check">Проверить обновления</string>
     <string name="update_check_offline">Проверка обновлений отключена в принудительном офлайн-режиме.</string>
     <string name="update_install">Обновить</string>

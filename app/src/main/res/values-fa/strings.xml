@@ -684,6 +684,8 @@
     <string name="update_up_to_date">به‌روز (%1$s).</string>
     <string name="update_available_title">به‌روزرسانی موجود: %1$s</string>
     <string name="update_whats_new">فهرست تغییرات</string>
+    <string name="update_installed_title">به‌روزرسانی‌شده به %1$s</string>
+    <string name="update_whats_new_current">تغییرات %1$s</string>
     <string name="update_check">بررسی به‌روزرسانی‌ها</string>
     <string name="update_check_offline">بررسی به‌روزرسانی‌ها در حالت آفلاین اجباری غیرفعال است.</string>
     <string name="update_install">به‌روزرسانی</string>

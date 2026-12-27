@@ -699,6 +699,8 @@
     <string name="update_up_to_date">已是最新版本（%1$s）。</string>
     <string name="update_available_title">有可用更新：%1$s</string>
     <string name="update_whats_new">更新日志</string>
+    <string name="update_installed_title">已更新至 %1$s</string>
+    <string name="update_whats_new_current">%1$s 更新内容</string>
     <string name="update_check">检查更新</string>
     <string name="update_check_offline">强制离线模式下已禁用更新检查。</string>
     <string name="update_install">更新</string>

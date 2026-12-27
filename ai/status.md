@@ -1,5 +1,12 @@
 # Status
 
+## v1.3.0 release preparation and post-update changelog (2026-12-28)
+
+- Moved **Language** directly after **Theme** in Appearance settings (`AppearanceScreen.kt`).
+- Added post-update release notes strictly for releases installed via the in-app updater (`UpdateSettings`, `AppUpdates`, `UpdateViewModel`, `UpdateCards`, 27-locale `update_installed_title` and `update_whats_new_current`): `restorePendingUpdate()` promotes matching `update_pending` notes (including `v1.2.0` -> `v1.3.0` upgrades) and `STATUS_SUCCESS` persists notes before clearing `update_pending`. Home shows a dismissible "Updated to X.Y.Z" card when no newer update announcement is active, and About -> Updates keeps a "What's new in X.Y.Z" button until replaced or cleared on a manual upgrade. Fresh installs never show post-update notes.
+- Added `.github/release-notes/v1.3.0.md`, updated `README.md` with current features (AI, sentence audio recording and editor, offline audio collections, in-popup sentence editor, external translators, video auto-pause, interactive text selection, below-bubble aim, colored Anki export, guides, and Android 7.0+ requirement), and refreshed `ai/backlog.md` against `main`.
+- Verification: `npm --prefix scripts/page-tests test` (`341/341`), full Gradle gate (`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease`, `BUILD SUCCESSFUL`), `check-dex-method-sizes.py` (`OK`, largest method `26,374 <= 32,768` units), API 30 emulator `OfflineUpdateDeviceTest` (`OK (2 tests)` in `6.115 s`), and API 30 visual capture of `.github/release-notes/v1.3.0.md` inside `InfoDialog` + `ReleaseNotesView` (3 clean scrollable screens). No tag or release was created yet.
+
 ## Audio editor scroll chevron (2026-12-27)
 
 - Added the popup menu's down chevron to the audio editor's existing scroll cue. It appears above the fixed playback controls while more content is below and keeps gestures available underneath the fade.

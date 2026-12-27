@@ -1,9 +1,11 @@
 package com.vpr.screenlate.update
 
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
@@ -57,5 +59,46 @@ class OfflineUpdateDeviceTest {
 
         runBlocking { appSettings.setOfflineMode(false) }
         compose.onNodeWithText(context.getString(R.string.update_check)).assertIsEnabled()
+    }
+
+    @Test
+    fun postUpdateCardAndAboutButtonShowSavedNotesAndDismissIndependently() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val store = object : DataStore<Preferences> {
+            override val data = MutableStateFlow(emptyPreferences())
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                transform(data.value).also { data.value = it }
+        }
+        val settings = UpdateSettingsRepository(store)
+        val appSettings = AppSettingsRepository(store)
+        val release = Release(tag = "v1.3.0", body = "## What's new\n\n- Added post-update changelog")
+        runBlocking { settings.setInstalledRelease(release) }
+        val updates = AppUpdates(
+            context = context, client = OkHttpClient(), settings = settings, appSettings = appSettings,
+            installedCodeProvider = { 10300L }, isCommitted = { false }, notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {}, supported = true,
+            installTimestamps = { 100L to 200L },
+        )
+        val viewModel = compose.runOnUiThread { UpdateViewModel(updates, settings, appSettings) }
+        compose.setContent {
+            ScreenlateTheme {
+                androidx.compose.foundation.layout.Column {
+                    UpdateAnnouncementCard(viewModel)
+                    AboutUpdateCard(viewModel, "1.3.0")
+                }
+            }
+        }
+        compose.waitForIdle()
+
+        val title = context.getString(R.string.update_installed_title, "1.3.0")
+        val aboutButton = context.getString(R.string.update_whats_new_current, "1.3.0")
+        compose.onNodeWithText(title).assertIsDisplayed()
+        compose.onNodeWithText(aboutButton).assertIsDisplayed()
+
+        compose.onNodeWithText(context.getString(R.string.action_dismiss)).performClick()
+        compose.waitForIdle()
+
+        compose.onNodeWithText(title).assertDoesNotExist()
+        compose.onNodeWithText(aboutButton).assertIsDisplayed()
     }
 }

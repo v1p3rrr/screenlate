@@ -712,6 +712,8 @@
     <string name="update_up_to_date">Up to date (%1$s).</string>
     <string name="update_available_title">Update available: %1$s</string>
     <string name="update_whats_new">Changelog</string>
+    <string name="update_installed_title">Updated to %1$s</string>
+    <string name="update_whats_new_current">What’s new in %1$s</string>
     <string name="update_check">Check for updates</string>
     <string name="update_check_offline">Update checks are disabled in Forced Offline Mode.</string>
     <string name="update_install">Update</string>

@@ -691,6 +691,8 @@
     <string name="update_up_to_date">เป็นเวอร์ชันล่าสุดแล้ว (%1$s)</string>
     <string name="update_available_title">มีอัปเดตใหม่: %1$s</string>
     <string name="update_whats_new">บันทึกการเปลี่ยนแปลง</string>
+    <string name="update_installed_title">อัปเดตเป็น %1$s แล้ว</string>
+    <string name="update_whats_new_current">มีอะไรใหม่ใน %1$s</string>
     <string name="update_check">ตรวจสอบการอัปเดต</string>
     <string name="update_check_offline">การตรวจสอบการอัปเดตถูกปิดในโหมดออฟไลน์บังคับ</string>
     <string name="update_install">อัปเดต</string>

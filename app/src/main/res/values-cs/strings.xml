@@ -703,6 +703,8 @@
     <string name="update_up_to_date">Aktuální (%1$s).</string>
     <string name="update_available_title">Dostupná aktualizace: %1$s</string>
     <string name="update_whats_new">Seznam změn</string>
+    <string name="update_installed_title">Aktualizováno na %1$s</string>
+    <string name="update_whats_new_current">Novinky ve verzi %1$s</string>
     <string name="update_check">Zkontrolovat aktualizace</string>
     <string name="update_check_offline">Kontrola aktualizací je ve vynuceném režimu offline vypnuta.</string>
     <string name="update_install">Aktualizovat</string>

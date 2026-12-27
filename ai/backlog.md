@@ -4,14 +4,20 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ---
 
-## Current Status & Context (2026-12-05)
+## Current Status & Context (2026-12-28)
 
-- **Production / `main` baseline:** Released `v1.2.0` (`62` source languages), followed on `main` (`51d044ad`) by popup sentence copy & pinned first-run bar (`2026-11-27`), `Tips & gestures` guide (`9711a66a`, `086df8d2`), **Group 6 + Urdu languages** (`languages/group-6`, bringing the app from 62 to **70 source languages** across **27 interface locales**; `2026-12-05`), **Backlog 1.2 refinements** (`1.2.1`–`1.2.4`), and unified popular-first language ordering & search (`LNG01`).
-- **Active development branch (`exp/video-auto-pause`, rebased at `75ebea6c` onto `main` `51d044ad` + `codex/sentence-audio-recording` `5cbd6e7a`):**
-  - **Sentence audio recording:** Internal playback audio capture (API 29+ `AudioPlaybackCaptureConfiguration`), PCM ring buffer, in-popup waveform editor with trim/cuts, conservative silence detection, RMS loudness normalization (`AudioNormalizer`, ON by default), and `{sentence-audio}` Anki export are implemented and through unit/page/R8/legacy emulator gates (`de67a6f0`, `3dab87eb`).
-  - **Video auto-pause:** Experimental video auto-pause on dock pull-out via foreground-matched `MediaSession`, auto-resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode removed at `34b3d076`), plus Tips & gestures integration (`d322eda1`).
-  - **Latest minified Dev build:** `screenlate-dev-75ebea6c-min.apk` (`1.2.0-75ebea6c-min`, `arm64-v8a`, `33,802,383` bytes, `application-debuggable` with `src/debug/` diagnostics enabled).
-- **Physical device acceptance:** Live physical phone testing of sentence recording acoustics, video auto-pause, and Group 6 device cases (`GRP6-1`..`GRP6-5`) remains open.
+- **Production / `main` baseline (pre-`v1.3.0`):** Released `v1.2.0` (`62` source languages), followed on `main` by:
+  - **Group 6 + Urdu languages** (now **70 source languages** across **27 interface locales**), Japanese alternative deinflection chains under `+N`, first-run overview, `Tips & gestures` guide, popular-first language pickers with search, diagnostics isolation to `src/debug/`, and structured Compose Markdown release notes.
+  - **Dictionary hosting & catalog expansion:** published conversions, mirrors, download source routing, integrity verification, catalog-driven updates, BKRS (`zh–ru`), Mueller 7 (`en–ru`), OpenRussian (`ru–en`, `ru–de`), Vietnamese dictionaries, and `125` total new catalog entries (dictionaries, frequency lists, OCR models).
+  - **Sentence audio recording & editor:** Android 10+ playback audio capture, waveform editor with trim/cuts/fine-tune/silence suggestions, pitch-preserving speed control, RMS loudness normalization, animated Audio Guide, and scroll cues.
+  - **Video auto-pause:** `MediaSession`-based auto-pause on dock pull-out with PiP/multi-window capture support (removed `AudioFocus` pause mode).
+  - **Offline word audio collections:** import of `.tar.xz`/`.tar.gz`/`.tar.bz2`/`.tar`/`.zip`/`.db` packs with native multithreaded `liblzma 5.8.5` (JNI), unified offline+online source ordering and per-sub-source toggles, SHA-256 duplicate protection, and 2 pinned downloadable packs (`shtooka-ru`, `shtooka-fr`).
+  - **AI integration & external handoff:** `:core:ai` module, Keystore secrets, presets, custom prompts, popup Markdown panel, translation cascade & Anki reuse, external AI app handoff, and external translators (`DeepL`, `Papago`, `Yandex Translate`).
+  - **In-popup sentence editor:** translucent `SentenceEditorActivity` with Material 3 `Boundaries | Text` tabs, syncing to translation, AI, Anki export/duplicate checks, and copy.
+  - **Bubble, Anki & UX:** `BELOW_FINGER` aim position + double-tap cycle, on-screen interactive text selection, colored Anki pitch/tone export, cross-deck duplicate handling, redesigned Anki add menu with alternative/deferred note images, last saved note shortcut, tap actions in hold menus, subdivision flag localization, post-update release notes card + About button, backup format 2 with per-section language masks, Forced Offline Mode HTTP/system-speech enforcement, and Language moved right after Theme in Appearance settings.
+  - **Audits completed:** 6-batch FMEA resilience audit (all 44 P0/P1 findings fixed) and performance audit fixes merged on `main`.
+- **Release status:** Preparing `v1.3.0` (release notes drafted at `.github/release-notes/v1.3.0.md`; no tag pushed yet).
+- **Physical device acceptance:** Live physical phone testing remains open across sentence recording acoustics/interruptions, video auto-pause player matrix, AI cloud/local-network flows (`AI13`–`AI14`), offline audio sorting (`AUD52`–`AUD54`), popup sentence editor (`POP66`–`POP70`), camera hardware, Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
 
 ---
 
@@ -28,18 +34,18 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 #### 1.1.1. AI Integration & External App Handoff
 * **Primary authority:** [2026-12-20-ai-integration.md](plans/2026-12-20-ai-integration.md), [2026-09-29-feedback-after-0.1.4.md (Request 47)](plans/2026-09-29-feedback-after-0.1.4.md#L248-L270), [status.md](status.md#L2134).
-* **API-backed AI integration *(Implemented 2026-12-20 on `features/ai-integration`)*:**
+* **API-backed AI integration *(Implemented & merged on `main`, 2026-12-20)*:**
   - Dedicated `:core:ai` module with OpenAI-compatible and Anthropic-compatible wire adapters, cloud/local presets, Android Keystore AES-256-GCM secret storage (excluded from backups/logs/WebView), single-pass prompt renderer, zero-retry/redirect-safe HTTP gateway with in-flight deduplication and RAM-only cache, Settings → AI & scenario editor, opt-in AI sentence translation cascade & Anki reuse, and popup AI menu/bottom panel with safe DOM Markdown rendering across all 27 interface locales.
   - The [live local API 30 smoke test](test-model.md#2026-12-21-live-ai-smoke-test-with-lm-studio) passed on December 21 for both keyless LM Studio protocols and the requested popup actions.
   - Remaining manual/physical acceptance: live paid cloud provider end-to-end checks, Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow, and physical device layout/theme visual sign-off (`AI13`–`AI14` in [test-model.md](test-model.md)).
-* **External app handoff, share sheet, and prompt copy *(Implemented 2026-12-21 on `features/ai-integration`)*:**
+* **External app handoff, share sheet, and prompt copy *(Implemented & merged on `main`, 2026-12-21)*:**
   - User-selected installed Android apps via `<queries>` (`ACTION_PROCESS_TEXT` / `ACTION_SEND` `text/plain` + all launcher apps with copy-and-open fallback), configurable per-app delivery mode (`Auto`, `Process text`, `Share`, `Copy & open`), system share sheet, and clipboard prompt copy as global default or per-scenario targets (`AiTargetRef`, `AiExternalHandoff`, `AiExternalAppPicker`), real app icons in Settings and the popup AI menu, long-press-to-copy-prompt in the popup AI menu, compact OCR source icon badges with tap tooltips, refinement wait lock on AI/translate buttons, and updated Tips & gestures guide with AI and OCR source icon legends across all 27 locales.
 
 #### 1.1.2. Offline Word Audio Collections / Packs on Device
 * **Primary authority:** [2026-10-10-languages-implementation.md (Request 52)](plans/2026-10-10-languages-implementation.md#L474), [hosting-files.md](notes/hosting-files.md#L70-L76), [status.md](status.md#L2912).
 * **Concept:** Complete offline word pronunciation without requiring network requests or robotic system Text-to-Speech (TTS).
-* **Implementation (2026-12-08, codex/offline-word-audio):** Direct Japanese TAR.XZ and per-language Forvo ZIP imports, Android export import, per-language source ordering and local-only mode, and two pinned downloadable collections. Additional published languages depend on licensing and coverage. [Plan](plans/2026-12-05-download-hosting-and-offline-audio.md#4-offline-word-audio)
-* **Follow-up (2026-12-25, `features/offline-audio-sorting`):** Implemented and verified (JVM, lint, `lintVitalRelease`, 3 review rounds, API 30 `OfflineAudioSortingDeviceTest`, and minified Dev APK `1.2.0-556037d5-min`; physical phone check `AUD52`–`AUD54` pending) — sorting installed offline packs and internal sub-sources (`nhk16`, `shinmeikai8`, `forvo`, `jpod`, etc.), duplicate archive import protection (SHA-256 content dedup + same-name replace/add-separately prompt), and clean Variant 1 popup labels (`Offline audio` for 1 pack, `Offline audio · <cleanName>` for 2+ packs). [Plan](plans/2026-12-25-offline-audio-sorting-and-labels.md)
+* **Implementation (2026-12-08, merged on `main`):** Direct TAR/ZIP/DB imports (`.tar.xz`, `.tar.gz`, `.tar.bz2`, `.tar`, `.zip`, `.db`) with native multithreaded `liblzma 5.8.5` (JNI), per-language source ordering and local-only mode, and two pinned downloadable collections (`shtooka-ru`, `shtooka-fr`). Additional published languages depend on licensing and coverage. [Plan](plans/2026-12-05-download-hosting-and-offline-audio.md#4-offline-word-audio)
+* **Follow-up (2026-12-25, merged on `main`):** Implemented and verified (JVM, lint, `lintVitalRelease`, review rounds, API 30 `OfflineAudioSortingDeviceTest`, native `liblzma`, single-dialog errors, permille notifications; physical phone check `AUD52`–`AUD54` pending) — unified offline+online ordering with per-sub-source toggles, duplicate archive import protection (SHA-256 content dedup + same-name replace/add-separately prompt), and clean Variant 1 popup labels (`Offline audio` for 1 pack, `Offline audio · <cleanName>` for 2+ packs). [Plan](plans/2026-12-25-offline-audio-sorting-and-labels.md)
 * **Architecture:**
   - Enable downloading and importing offline pronunciation packs (Wiktionary Commons / Lingua Libre recordings, several gigabytes per language pack).
   - Import a user-selected file by copying it to app-private storage. The installed collection has no dependency on a shared folder.
@@ -52,19 +58,19 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **Concept:** Yomitan parity feature allowing users to maintain multiple card formats (e.g. "Vocabulary", "Sentence Card", "Audio Card", "Kanji") simultaneously, switching between them on the fly or selecting per-deck templates without reconfiguring global field mappings.
 * **Status:** Deferred in initial Anki rework to keep mobile UI uncluttered; currently one active model is configured with remembered field mappings per note type.
 
-#### 1.1.4. Audio Normalization & Gain for Sentence Clips *(Implemented 2026-11-30 on `exp/video-auto-pause`)*
+#### 1.1.4. Audio Normalization & Gain for Sentence Clips *(Implemented & merged on `main`, 2026-11-30)*
 * **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L394).
 * **Status:** Active-speech RMS loudness normalization (`AudioNormalizer`, -16 dBFS target, +18 dB boost cap, soft limiter at -1 dBFS ceiling) implemented for both `Result` preview and Opus export, controlled by `sentence_audio_normalize` (**ON by default**) in **Audio → Recording sentences**. Remaining acceptance is physical audibility/loudness verification on device.
 
 #### 1.1.5. Animated Sentence Audio Guide and Anki Field Setup
 
 * **Plan:** [Sentence audio guide and Anki field setup](plans/2026-12-08-sentence-audio-guide.md).
-* **Status:** Implemented on `codex/sentence-audio-recording`. Device acceptance is tracked in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
+* **Status:** Implemented and merged on `main` (refreshed 2026-12-26 for the redesigned audio editor). Device acceptance is tracked in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
 
 #### 1.1.6. Editable Sentence Scope in the Popup
 
 * **Plan:** [Editable sentence scope in the popup](plans/2026-12-24-popup-sentence-editor.md).
-* **Status:** Implemented and verified on `features/popup-sentence-editor` (rebased onto `features/offline-audio-sorting` `b10333a23` over `main` `af23d0d36`, 4 rounds of adversarial review + post-rebase seam review closed with 0 CRITICAL / 0 HIGH / 0 MEDIUM, full Gradle gate + 338 JS page tests + API 30 `SentenceEditorDeviceTest` passed; combined Dev APK `1.2.0-4e956f3f-min` built and verified; physical phone check pending). Native two-phase modal editor (boundary stepping across neighboring reading-order paragraphs + manual text editing) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy.
+* **Status:** Implemented, redesigned (`SentenceEditorActivity` Material 3 host), and merged on `main` (`7e91a73a4`; API 30 `SentenceEditorDeviceTest` passed, physical phone polish applied). Two-phase modal editor (`Boundaries | Text` tabs) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy. Remaining: full manual phone acceptance (`POP66`–`POP70`).
 
 ---
 
@@ -89,37 +95,41 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.2.5. Open Last Saved Anki Note from Bubble Long-Press Menu
 * **Origin:** User suggestion (2026-12-07).
 * **Concept:** Add an option in the bubble's long-press menu (`BubbleMenu` in `OverlayController`) to quickly open the most recently added or updated AnkiDroid note, even after the scan popup has been closed.
-* **Status:** Implemented on `codex/sentence-audio-recording`. The shortcut remembers the last successful creation or update across launches. A confirmed missing note clears it. [Plan](plans/2026-12-16-popup-help-and-anki-shortcuts.md).
+* **Status:** Implemented and merged on `main`. The shortcut remembers the last successful creation or update across launches. A confirmed missing note clears it. [Plan](plans/2026-12-16-popup-help-and-anki-shortcuts.md).
 
 #### 1.2.6. Colored Pinyin / Jyutping Tones and Japanese Pitch Accents in Anki Export
 * **Origin:** User suggestion (2026-12-07); confirmed and scoped (2026-12-15).
 * **Plan:** [Colored HTML export](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-4-colored-html-export-for-japanese-pitch-accent--chinesecantonese-tones-d4d6).
-* **Status:** Implemented on `codex/sentence-audio-recording`. Duplicate checks cover both colored and uncolored first fields.
+* **Status:** Implemented and merged on `main`. Duplicate checks cover both colored and uncolored first fields.
 * **Concept:** Per-language toggle in Anki settings (off by default, shown for Japanese, Chinese, and Cantonese) exporting balanced inline `style="color:#..."` HTML legible on both light and dark Anki card themes: Japanese pitch markers (`{pitch-accents}`, `{pitch-accent-graphs}`, `{pitch-accent-graphs-jj}`, `{pitch-accent-positions}`) colored by pitch category, and Chinese/Cantonese `{reading}`, `{furigana}`, `{sentence-furigana}` colored per syllable by tone, while keeping `{expression}`, `{pitch-accent-categories}`, and `*-plain` uncolored.
 
 #### 1.2.7. Bubble Below-Finger Aim Position & Configurable Double-Tap Cycle
 * **Origin:** Owner request (2026-12-15).
 * **Plan:** [Bubble aim positions](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-2-bubble-below-finger-aim-position--double-tap-cycle-d1d3).
-* **Status:** Implemented on `codex/sentence-audio-recording`. Coverage is tracked in BUB6 and BUB25.
+* **Status:** Implemented and merged on `main`. Coverage is tracked in BUB6 and BUB25.
 * **Concept:** Add symmetric `BELOW_FINGER` aim position below the bubble for reading text near the bottom screen edge without covering it, with a 3-segment `Aim point` selector (`Above | Center | Below`) and a 3-chip double-tap cycle selector (min 2 checked; defaults to `Above` + `Center`).
 
 #### 1.2.8. Cross-Deck Duplicate Indicator & Add-to-Current-Deck Handling in Anki
 * **Origin:** Owner request (2026-12-15).
 * **Plan:** [Cross-deck duplicate handling](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-3-cross-deck-anki-duplicate-handling--dashed-book-indicator-d7d9).
-* **Status:** Implemented on `codex/sentence-audio-recording`. The add path is covered by a local AnkiDroid round trip.
+* **Status:** Implemented and merged on `main`. The add path is covered by a local AnkiDroid round trip.
 * **Concept:** Apply "Current deck only" (default ON) under `DuplicateScope.COLLECTION` to both `PREVENT` and `OVERWRITE`: when duplicates exist only in another deck, show a distinct dashed-book `+` icon on a faded green pill in the popup (long-press offers "Add note" + "Open in another deck") while tapping adds a new note to the target deck without blocking, updating, or moving the note in the other deck.
 
 #### 1.2.9. Subdivision Flag Region Localization (`ES-CT` and 5 Sibling Codes)
 * **Origin:** Owner bug report (2026-12-15).
 * **Plan:** [Subdivision flag names](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-1-subdivision-flag-region-localization-d10).
-* **Status:** Implemented on `codex/sentence-audio-recording`. The English and Russian Catalan dialogs passed on the API 30 emulator (LNG50).
+* **Status:** Implemented and merged on `main`. The English and Russian Catalan dialogs passed on the API 30 emulator (LNG50).
 * **Concept:** Localize all 6 ISO 3166-2 subdivision flag names (`es-ct`, `es-ga`, `gb-wls`, `gb-sct`, `ru-ta`, `ru-ba`) across all 27 interface locales instead of falling back to raw uppercase region codes in the Flag picker and TalkBack labels.
 
 #### 1.2.10. On-Screen Interactive Text Selection Mode (Google Lens-Style)
 * **Origin:** Owner / user request (2026-12-15).
 * **Plan:** [On-screen text selection](plans/2026-12-15-bubble-aim-anki-export-and-flags.md#phase-5-on-screen-interactive-text-selection-mode-d11d14).
-* **Status:** Implemented on `codex/sentence-audio-recording`. RTL, vertical selection and e-ink were checked on the API 30 emulator. BUB27 tracks the remaining lifecycle cases.
+* **Status:** Implemented and merged on `main`. RTL, vertical selection and e-ink were checked on the API 30 emulator. BUB27 tracks the remaining lifecycle cases.
 * **Concept:** Replace "Copy all recognized text" in the floating bubble's long-press menu with "Select text" (keeping "Copy this paragraph" as a 1-tap shortcut), opening a full-screen interactive selection overlay over the current scan (live screen or camera photo): highlights all recognized lines, supports tap-word or drag-to-select + draggable character-level start/end teardrop handles across lines and paragraphs (LTR, RTL, vertical Japanese), with a floating toolbar (`Copy`, `Select all`, `Share`, `Close`) that returns to the floating bubble after copying.
+
+#### 1.2.11. Post-Update Release Notes Card & About Button *(Implemented 2026-12-28 on `main`)*
+* **Origin:** Owner request (2026-12-27).
+* **Status:** Implemented in `UpdateSettings`, `AppUpdates`, `UpdateViewModel`, and `UpdateCards` with 27-locale strings and unit tests. Shows an "Updated to X.Y.Z" Home card (dismissible) and a "What’s new in X.Y.Z" button in About → Updates strictly for releases installed via the in-app updater (never on fresh installs; stale notes clear on manual upgrades).
 
 ---
 
@@ -185,7 +195,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   19. Camera photos (`core:photos`, `app:camera`)
   20. Sentence audio & media capture (`core:media`, `overlay:audio`)
   21. AI integration and external AI handoff (`core:ai`, `app:ai`, `overlay:ai`)
-* **Status:** Scheduled on owner's command (after FMEA remediation batches).
+* **Status:** All six FMEA remediation batches are now merged on `main`; this full code review is ready to run on the owner's command.
 
 ### 3.2. Independent Native-Speaker Translation Review per Locale
 * **Primary authority:** [2026-10-10-languages-implementation.md](plans/2026-10-10-languages-implementation.md#L497), [status.md](status.md#L2911).

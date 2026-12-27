@@ -30,18 +30,27 @@ import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.theme.AccentDefaults
 
-/** The announcement of a new version on the home screen; shown once per version. */
+/** The announcement of a new version or the changelog of a just-installed update on the home screen. */
 @Composable
 fun UpdateAnnouncementCard(viewModel: UpdateViewModel) {
     val release by viewModel.announcement.collectAsStateWithLifecycle()
+    val installed by viewModel.postUpdateCard.collectAsStateWithLifecycle()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val shown = release ?: return
-    SectionCard(title = stringResource(R.string.update_available_title, shown.tag.removePrefix("v"))) {
-        ReleaseNotes(shown)
-        UpdateProgress(shown, state, viewModel)
-        if (state !is UpdateState.Downloading && state !is UpdateState.Installing) {
-            TextButton(onClick = viewModel::dismissAnnouncement) { Text(stringResource(R.string.update_skip)) }
+    val shown = release
+    if (shown != null) {
+        SectionCard(title = stringResource(R.string.update_available_title, shown.tag.removePrefix("v"))) {
+            ReleaseNotes(shown)
+            UpdateProgress(shown, state, viewModel)
+            if (state !is UpdateState.Downloading && state !is UpdateState.Installing) {
+                TextButton(onClick = viewModel::dismissAnnouncement) { Text(stringResource(R.string.update_skip)) }
+            }
         }
+        return
+    }
+    val justUpdated = installed ?: return
+    SectionCard(title = stringResource(R.string.update_installed_title, justUpdated.tag.removePrefix("v"))) {
+        ReleaseNotes(justUpdated, titleRes = R.string.update_installed_title)
+        TextButton(onClick = viewModel::dismissInstalledCard) { Text(stringResource(R.string.action_dismiss)) }
     }
 }
 
@@ -50,12 +59,20 @@ fun UpdateAnnouncementCard(viewModel: UpdateViewModel) {
 fun AboutUpdateCard(viewModel: UpdateViewModel, currentVersion: String) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val installedNotes by viewModel.installedNotes.collectAsStateWithLifecycle()
     SectionCard(title = stringResource(R.string.update_title)) {
         if (!viewModel.supported) {
             Hint(stringResource(R.string.update_debug_build))
             return@SectionCard
         }
         Hint(stringResource(R.string.update_current, currentVersion))
+        installedNotes?.let { notes ->
+            ReleaseNotes(
+                release = notes,
+                titleRes = R.string.update_installed_title,
+                buttonText = stringResource(R.string.update_whats_new_current, notes.tag.removePrefix("v")),
+            )
+        }
         when (val current = state) {
             UpdateState.Idle -> Unit
             UpdateState.Checking -> Text(stringResource(R.string.update_checking))
@@ -102,15 +119,19 @@ fun AboutUpdateCard(viewModel: UpdateViewModel, currentVersion: String) {
 
 /** "What's new" as a button: release notes can be long. */
 @Composable
-private fun ReleaseNotes(release: Release) {
+private fun ReleaseNotes(
+    release: Release,
+    titleRes: Int = R.string.update_available_title,
+    buttonText: String = stringResource(R.string.update_whats_new),
+) {
     val blocks = remember(release) { Releases.parsedNotes(release) }
     if (blocks.isEmpty()) return
-    var open by rememberSaveable(release.tag) { mutableStateOf(false) }
+    var open by rememberSaveable(release.tag, titleRes) { mutableStateOf(false) }
     OutlinedButton(onClick = { open = true }, modifier = Modifier.fillMaxWidth()) {
-        Text(stringResource(R.string.update_whats_new), textAlign = TextAlign.Center)
+        Text(buttonText, textAlign = TextAlign.Center)
     }
     if (open) {
-        InfoDialog(stringResource(R.string.update_available_title, release.tag.removePrefix("v")), onDismiss = { open = false }) {
+        InfoDialog(stringResource(titleRes, release.tag.removePrefix("v")), onDismiss = { open = false }) {
             ReleaseNotesView(blocks = blocks, releaseTag = release.tag)
         }
     }

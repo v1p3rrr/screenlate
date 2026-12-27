@@ -699,6 +699,8 @@
     <string name="update_up_to_date">Đã cập nhật mới nhất (%1$s).</string>
     <string name="update_available_title">Có bản cập nhật: %1$s</string>
     <string name="update_whats_new">Nhật ký thay đổi</string>
+    <string name="update_installed_title">Đã cập nhật lên %1$s</string>
+    <string name="update_whats_new_current">Có gì mới trong %1$s</string>
     <string name="update_check">Kiểm tra cập nhật</string>
     <string name="update_check_offline">Kiểm tra cập nhật bị tắt trong Chế độ ngoại tuyến bắt buộc.</string>
     <string name="update_install">Cập nhật</string>
