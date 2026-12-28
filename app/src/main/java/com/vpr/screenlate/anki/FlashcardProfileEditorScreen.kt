@@ -163,12 +163,10 @@ fun FlashcardProfileEditorScreen(
                     status = existing?.let { state.profileStatuses[it.id] },
                     showProfileName = true,
                     onTestAndLoadDecks = {
-                        viewModel.testAndLoadNaminori(tokenInput) {
-                            tokenInput = ""
-                            draft = draft.copy(
-                                naminori = draft.naminori.copy(tokenPreviouslyConfigured = true),
-                            )
-                        }
+                        viewModel.testAndLoadNaminori(
+                            tokenInput = tokenInput,
+                            persistOnSuccess = false,
+                        )
                     },
                     onUpdateProfile = { transform -> draft = transform(draft) },
                 )

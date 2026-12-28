@@ -143,7 +143,9 @@ class KeystoreNaminoriSecretStore internal constructor(
         mutableTokenVersion.value += 1L
         runCatching {
             val file = storageFile
-            if (file.exists()) file.delete()
+            if (file.exists() && !file.delete()) {
+                file.writeBytes(ByteArray(0))
+            }
             val tmp = File(file.parentFile, "$STORAGE_FILE_NAME.tmp")
             if (tmp.exists()) tmp.delete()
         }.onFailure {

@@ -336,12 +336,34 @@ class AnkiSettingsViewModelTest {
                 .first { it.kind == FlashcardProfileKind.NAMINORI }
             assertThat(savedProfile.naminori.tokenPreviouslyConfigured).isTrue()
 
-            // Invalid token (401) sets Unauthorized error and invalidates status cache
+            // Bad candidate token (401) reports Unauthorized without overwriting stored token or marking tokenInvalid
             h.httpResponder = { jsonResponse(401, """{"error":"Unauthorized"}""") }
             h.viewModel.testAndLoadNaminori("nmn_bad_token")
             awaitUntil { h.viewModel.naminoriTestState.value is NaminoriTestUiState.Error }
             assertThat(h.viewModel.naminoriTestState.value).isEqualTo(NaminoriTestUiState.Error(NaminoriError.Unauthorized))
+            assertThat(h.secretStore.getToken()).isEqualTo("nmn_valid_token")
+            assertThat(h.naminoriStatusCache.tokenInvalid).isFalse()
+
+            // Testing the stored token (empty input) with 401 marks tokenInvalid
+            h.viewModel.testAndLoadNaminori("")
+            awaitUntil { h.naminoriStatusCache.tokenInvalid }
             assertThat(h.naminoriStatusCache.tokenInvalid).isTrue()
+
+            // Candidate token tested with persistOnSuccess = false loads decks without writing to secretStore
+            h.httpResponder = { path ->
+                when (path) {
+                    "/api/v1/me" -> jsonResponse(200, """{"user":{"name":"Hana","vocabLearned":7}}""")
+                    "/api/v1/vocab/decks" -> jsonResponse(
+                        200,
+                        """{"decks":[{"id":"22222222-2222-4222-8222-222222222222","name":"Novel","path":"Novel","isDefault":false}]}""",
+                    )
+                    else -> jsonResponse(404, """{}""")
+                }
+            }
+            h.viewModel.testAndLoadNaminori("nmn_preview_only", persistOnSuccess = false)
+            awaitUntil { h.viewModel.naminoriTestState.value is NaminoriTestUiState.Success }
+            assertThat(h.secretStore.getToken()).isEqualTo("nmn_valid_token")
+            assertThat(h.viewModel.naminoriDecks.value.map { it.name }).containsExactly("Novel")
         }
 
     private fun jsonResponse(code: Int, body: String): (Request) -> Response = { req ->

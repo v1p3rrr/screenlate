@@ -460,7 +460,7 @@ class AnkiSettingsViewModel @Inject constructor(
                     current.copy(activeProfileId = nextActive, profiles = remaining)
                 }
                 if (deletedNaminori) {
-                    naminoriSecretStore.clearToken()
+                    withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
                     naminoriStatusCache.invalidateAll()
                     mutableNaminoriTest.value = NaminoriTestUiState.Idle
                     cache.naminoriDecks.value = emptyList()
@@ -577,14 +577,19 @@ class AnkiSettingsViewModel @Inject constructor(
     fun saveNaminoriTokenIfValid(tokenInput: String): Boolean {
         val trimmed = tokenInput.trim()
         if (trimmed.isEmpty()) return false
-        val saved = naminoriSecretStore.setToken(trimmed)
-        if (!saved) {
+        val validated = NaminoriSecretStore.validateToken(trimmed)
+        if (validated == null) {
             mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
             return false
         }
-        naminoriStatusCache.clearTokenInvalid()
         viewModelScope.launch {
             withContext(NonCancellable) {
+                val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validated) }
+                if (!saved) {
+                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                    return@withContext
+                }
+                naminoriStatusCache.clearTokenInvalid()
                 settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
                     if (!current.hasNaminori()) return@updateLanguageSettings current
                     current.copy(
@@ -597,13 +602,16 @@ class AnkiSettingsViewModel @Inject constructor(
                         },
                     )
                 }
+                notes.invalidate()
             }
+            if (shown.language.value == Language.JAPANESE) refresh(Language.JAPANESE)
         }
         return true
     }
 
     fun testAndLoadNaminori(
         tokenInput: String,
+        persistOnSuccess: Boolean = true,
         onDecksLoaded: ((List<NaminoriDeck>) -> Unit)? = null,
     ) {
         naminoriTestJob?.cancel()
@@ -613,52 +621,76 @@ class AnkiSettingsViewModel @Inject constructor(
                 return@launch
             }
             val trimmed = tokenInput.trim()
+            val tokenOverride: String?
             if (trimmed.isNotEmpty()) {
-                val saved = naminoriSecretStore.setToken(trimmed)
-                if (!saved) {
+                val validated = NaminoriSecretStore.validateToken(trimmed)
+                if (validated == null) {
                     mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
                     return@launch
                 }
-            } else if (!naminoriSecretStore.hasToken()) {
-                mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.NoToken)
-                return@launch
+                tokenOverride = validated
+            } else {
+                val hasStored = withContext(Dispatchers.IO) { naminoriSecretStore.hasToken() }
+                if (!hasStored) {
+                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.NoToken)
+                    return@launch
+                }
+                tokenOverride = null
             }
 
             mutableNaminoriTest.value = NaminoriTestUiState.Testing
-            val meResult = naminoriClient.getMe()
+            val meResult = naminoriClient.getMe(tokenOverride = tokenOverride)
             if (meResult is NaminoriResult.Failure) {
-                if (meResult.error == NaminoriError.Unauthorized) naminoriStatusCache.markTokenInvalid()
+                if (tokenOverride == null && meResult.error == NaminoriError.Unauthorized) {
+                    naminoriStatusCache.markTokenInvalid()
+                }
                 mutableNaminoriTest.value = NaminoriTestUiState.Error(meResult.error)
                 return@launch
             }
-            val decksResult = naminoriClient.getDecks()
+            val decksResult = naminoriClient.getDecks(tokenOverride = tokenOverride)
             if (decksResult is NaminoriResult.Failure) {
-                if (decksResult.error == NaminoriError.Unauthorized) naminoriStatusCache.markTokenInvalid()
+                if (tokenOverride == null && decksResult.error == NaminoriError.Unauthorized) {
+                    naminoriStatusCache.markTokenInvalid()
+                }
                 mutableNaminoriTest.value = NaminoriTestUiState.Error(decksResult.error)
                 return@launch
             }
 
             val account = (meResult as NaminoriResult.Success).value
             val decks = (decksResult as NaminoriResult.Success).value
-            naminoriStatusCache.clearTokenInvalid()
-            naminoriStatusCache.clearDeckMissing()
-            cache.naminoriDecks.value = decks
-            // Mark any persisted Naminori profile as having had a token configured.
-            settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
-                if (!current.hasNaminori()) return@updateLanguageSettings current
-                current.copy(
-                    profiles = current.profiles.map { p ->
-                        if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
-                            p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
-                        } else {
-                            p
-                        }
-                    },
-                )
+            if (persistOnSuccess && tokenOverride != null) {
+                val saved = withContext(NonCancellable + Dispatchers.IO) {
+                    naminoriSecretStore.setToken(tokenOverride)
+                }
+                if (!saved) {
+                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                    return@launch
+                }
             }
+            if (persistOnSuccess) {
+                naminoriStatusCache.clearTokenInvalid()
+                naminoriStatusCache.clearDeckMissing()
+                // Mark any persisted Naminori profile as having had a token configured.
+                withContext(NonCancellable) {
+                    settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                        if (!current.hasNaminori()) return@updateLanguageSettings current
+                        current.copy(
+                            profiles = current.profiles.map { p ->
+                                if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                                    p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                                } else {
+                                    p
+                                }
+                            },
+                        )
+                    }
+                    notes.invalidate()
+                }
+            }
+            cache.naminoriDecks.value = decks
             mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
             onDecksLoaded?.invoke(decks)
-            refresh(shown.language.value)
+            if (persistOnSuccess) refresh(shown.language.value)
         }
     }
 

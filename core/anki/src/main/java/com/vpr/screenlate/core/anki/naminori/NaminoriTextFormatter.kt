@@ -29,6 +29,7 @@ object NaminoriTextFormatter {
         val withoutTags = ANY_TAG.replace(withBreaks, "")
         val decoded = decodeEntities(withoutTags)
         val normalized = decoded
+            .replace("\u0000", "")
             .replace("\r\n", "\n")
             .replace('\r', '\n')
             .lines()

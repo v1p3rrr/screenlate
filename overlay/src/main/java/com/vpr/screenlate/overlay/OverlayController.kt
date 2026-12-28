@@ -1549,7 +1549,9 @@ class OverlayController(
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note), ::openLastAnkiNote))
                 }
                 is LastSavedNote.Naminori -> {
-                    val hasNaminoriApp = service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
+                    val hasNaminoriApp = runCatching {
+                        service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
+                    }.getOrDefault(false)
                     if (hasNaminoriApp) {
                         add(BubbleMenu.Item(service.getString(R.string.overlay_open_in_naminori), ::openLastAnkiNote))
                     } else if (!appSettings.blocksRemoteAccess()) {

@@ -1072,6 +1072,7 @@ class AnkiNotes internal constructor(
             }
 
             var wordAudioUrl: String? = null
+            var silentAudioDropped = false
             if (payload.wordAudio != null && payload.wordAudio.exists()) {
                 val cached = preparation.uploadedNaminoriMedia[NoteMediaRole.PRONUNCIATION]
                     ?.takeIf { it.first == payload.wordAudio }?.second
@@ -1086,7 +1087,9 @@ class AnkiNotes internal constructor(
                             preparation.uploadedNaminoriMedia[NoteMediaRole.PRONUNCIATION] = payload.wordAudio to res.value
                         }
                         is NaminoriResult.Failure -> {
-                            if (res.error != NaminoriError.SilentAudio) {
+                            if (res.error == NaminoriError.SilentAudio) {
+                                silentAudioDropped = true
+                            } else {
                                 handleNaminoriErrorSideEffects(res.error)
                                 return@withContext AddResult.NaminoriFailed(res.error)
                             }
@@ -1096,7 +1099,6 @@ class AnkiNotes internal constructor(
             }
 
             var sentenceAudioUrl: String? = null
-            var silentAudioDropped = false
             if (payload.sentenceAudio != null && payload.sentenceAudio.exists()) {
                 val cached = preparation.uploadedNaminoriMedia[NoteMediaRole.SENTENCE]
                     ?.takeIf { it.first == payload.sentenceAudio }?.second

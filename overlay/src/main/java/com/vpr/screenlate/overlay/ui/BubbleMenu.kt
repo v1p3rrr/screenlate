@@ -333,7 +333,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                             text = "!"
                             setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                             typeface = Typeface.DEFAULT_BOLD
-                            setTextColor(if (eInk) Color.WHITE else Color.WHITE)
+                            setTextColor(Color.WHITE)
                             gravity = Gravity.CENTER
                             val badgeSize = (18 * density).roundToInt()
                             background = GradientDrawable().apply {

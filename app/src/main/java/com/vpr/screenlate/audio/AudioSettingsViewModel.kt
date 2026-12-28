@@ -20,6 +20,7 @@ import com.vpr.screenlate.core.anki.audio.Pronunciation
 import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.AudioRegion
 import com.vpr.screenlate.core.common.language.support
@@ -286,18 +287,22 @@ class AudioSettingsViewModel @Inject constructor(
         kotlinx.coroutines.flow.combine(shown.language, offlineMode, naminoriSecretStore.tokenVersion) { language, _, _ -> language }
             .flatMapLatest { language ->
                 ankiSettings.languageSettings(language).map { langSettings ->
-                    val activeReady = langSettings.activeProfile?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
-                    val state = if (activeReady) {
+                    val active = langSettings.activeProfile
+                    val activeUsesAudio = active?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
+                    val activeNaminoriBroken = activeUsesAudio &&
+                        active.kind == FlashcardProfileKind.NAMINORI &&
+                        ankiNotes.profileStatus(language, active) != AnkiStatus.Ready
+                    val state = if (activeUsesAudio && !activeNaminoriBroken) {
                         SentenceAudioSetupState.Ready
                     } else {
                         val others = langSettings.profiles
                             .filter { it.id != langSettings.activeProfileId && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
                             .filter { ankiNotes.profileStatus(language, it) == AnkiStatus.Ready }
                             .map { it.displayName() }
-                        if (others.isNotEmpty()) {
-                            SentenceAudioSetupState.AvailableInOtherProfile(others)
-                        } else {
-                            SentenceAudioSetupState.Missing
+                        when {
+                            others.isNotEmpty() -> SentenceAudioSetupState.AvailableInOtherProfile(others)
+                            activeUsesAudio -> SentenceAudioSetupState.Ready
+                            else -> SentenceAudioSetupState.Missing
                         }
                     }
                     language to state
