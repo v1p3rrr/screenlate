@@ -355,17 +355,26 @@ class CapturePermissionDeviceTest {
         }
     }
 
-    /** Some permission windows are absent from UiAutomation's node tree; use their keyboard focus order. */
+    /** Prefers clicking system permission buttons by ID/label; falls back to keyboard focus order if hidden. */
     private suspend fun respondToAudioPermission(automation: UiAutomation, allow: Boolean) {
         awaitAudioPermission(automation)
+        val buttons = if (allow) {
+            listOf("permission_allow_foreground_only_button", "permission_allow_button")
+        } else {
+            listOf("permission_deny_button", "permission_deny_and_dont_ask_again_button")
+        }
+        val ids = listOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
+            .flatMap { pkg -> buttons.map { "$pkg:id/$it" } }.toSet()
+        val labels = if (allow) {
+            listOf("While using the app", "Allow")
+        } else {
+            listOf("Don't allow", "Don\u2019t allow", "Deny")
+        }
         if (Build.VERSION.SDK_INT in 29..30) {
-            val buttons = if (allow) listOf("permission_allow_foreground_only_button", "permission_allow_button")
-                else listOf("permission_deny_button")
-            val ids = listOf("com.android.permissioncontroller", "com.google.android.permissioncontroller")
-                .flatMap { pkg -> buttons.map { "$pkg:id/$it" } }.toSet()
-            clickSystemButton(automation, ids)
+            clickSystemButton(automation, ids, labels)
             return
         }
+        if (tryClickSystemButton(automation, ids, labels, timeoutMs = 2_500)) return
         fun press(key: Int) {
             val time = SystemClock.uptimeMillis()
             for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
@@ -375,7 +384,7 @@ class CapturePermissionDeviceTest {
                 ), true)) { "System dialog key injection failed ($key/$action)" }
             }
         }
-        val denyTabs = if (Build.VERSION.SDK_INT >= 34) 3 else 2
+        val denyTabs = if (Build.VERSION.SDK_INT >= 35) 3 else 2
         repeat(if (allow) 1 else denyTabs) { press(KeyEvent.KEYCODE_TAB) }
         press(KeyEvent.KEYCODE_ENTER)
     }
@@ -395,38 +404,52 @@ class CapturePermissionDeviceTest {
         }
     }
 
-    private suspend fun clickSystemButton(automation: UiAutomation, ids: Set<String>) {
-        try {
-            withTimeout(10_000) {
-                while (true) {
-                    val windows = automation.windows
-                    try {
-                        for (window in windows) {
-                            val root = window.root ?: continue
-                            try {
-                                for (id in ids) {
-                                    val nodes = root.findAccessibilityNodeInfosByViewId(id)
-                                    try {
-                                        val button = nodes.firstOrNull { it.isEnabled && it.isClickable }
-                                        if (button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return@withTimeout
-                                    } finally { nodes.forEach { @Suppress("DEPRECATION") it.recycle() } }
-                                }
-                                // Android 7's consent dialog does not expose the later framework button IDs.
-                                for (label in listOf("Start now", "START NOW")) {
-                                    val nodes = root.findAccessibilityNodeInfosByText(label)
-                                    try {
-                                        val button = nodes.firstOrNull { it.isEnabled && it.isClickable }
-                                        if (button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return@withTimeout
-                                    } finally { nodes.forEach { @Suppress("DEPRECATION") it.recycle() } }
-                                }
-                            } finally { @Suppress("DEPRECATION") root.recycle() }
-                        }
-                    } finally { windows.forEach { @Suppress("DEPRECATION") it.recycle() } }
-                    delay(50)
-                }
+    private suspend fun tryClickSystemButton(
+        automation: UiAutomation,
+        ids: Set<String>,
+        labels: List<String> = emptyList(),
+        timeoutMs: Long = 10_000,
+    ): Boolean = try {
+        withTimeout<Boolean>(timeoutMs) {
+            while (true) {
+                val windows = automation.windows
+                try {
+                    for (window in windows) {
+                        val root = window.root ?: continue
+                        try {
+                            for (id in ids) {
+                                val nodes = root.findAccessibilityNodeInfosByViewId(id)
+                                try {
+                                    val button = nodes.firstOrNull { it.isEnabled && it.isClickable }
+                                    if (button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return@withTimeout true
+                                } finally { nodes.forEach { @Suppress("DEPRECATION") it.recycle() } }
+                            }
+                            for (label in labels) {
+                                val nodes = root.findAccessibilityNodeInfosByText(label)
+                                try {
+                                    val button = nodes.firstOrNull { it.isEnabled && it.isClickable }
+                                    if (button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return@withTimeout true
+                                } finally { nodes.forEach { @Suppress("DEPRECATION") it.recycle() } }
+                            }
+                        } finally { @Suppress("DEPRECATION") root.recycle() }
+                    }
+                } finally { windows.forEach { @Suppress("DEPRECATION") it.recycle() } }
+                delay(50)
             }
-        } catch (error: TimeoutCancellationException) {
-            throw AssertionError("System consent button unavailable: ${ids.joinToString()}", error)
+            @Suppress("UNREACHABLE_CODE")
+            false
+        }
+    } catch (_: TimeoutCancellationException) {
+        false
+    }
+
+    private suspend fun clickSystemButton(
+        automation: UiAutomation,
+        ids: Set<String>,
+        labels: List<String> = listOf("Start now", "START NOW"),
+    ) {
+        if (!tryClickSystemButton(automation, ids, labels, timeoutMs = 10_000)) {
+            throw AssertionError("System consent button unavailable: ${ids.joinToString()}")
         }
     }
 }
