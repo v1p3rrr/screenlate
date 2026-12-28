@@ -55,6 +55,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 data class CrossLanguageProfile(
@@ -147,6 +149,7 @@ class AnkiSettingsViewModel @Inject constructor(
 
     private val mutableNaminoriTest = MutableStateFlow<NaminoriTestUiState>(NaminoriTestUiState.Idle)
     val naminoriTestState: StateFlow<NaminoriTestUiState> = mutableNaminoriTest.asStateFlow()
+    private val profileMutationMutex = Mutex()
 
     val naminoriDecks: StateFlow<List<NaminoriDeck>> = cache.naminoriDecks.asStateFlow()
 
@@ -418,56 +421,58 @@ class AnkiSettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             withContext(NonCancellable) {
-                var tokenSaved = false
-                if (validatedToken != null) {
-                    tokenSaved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validatedToken) }
-                    if (tokenSaved) {
-                        naminoriStatusCache.clearTokenInvalid()
+                profileMutationMutex.withLock {
+                    var tokenSaved = false
+                    if (validatedToken != null) {
+                        tokenSaved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validatedToken) }
+                        if (tokenSaved) {
+                            naminoriStatusCache.clearTokenInvalid()
+                        } else {
+                            mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                        }
+                    }
+                    val effectiveProfile = if (tokenSaved && profile.kind == FlashcardProfileKind.NAMINORI) {
+                        profile.copy(naminori = profile.naminori.copy(tokenPreviouslyConfigured = true))
                     } else {
-                        mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                        profile
                     }
-                }
-                val effectiveProfile = if (tokenSaved && profile.kind == FlashcardProfileKind.NAMINORI) {
-                    profile.copy(naminori = profile.naminori.copy(tokenPreviouslyConfigured = true))
-                } else {
-                    profile
-                }
-                var naminoriDeckChanged = false
-                settingsRepository.updateLanguageSettings(language) { current ->
-                    val existing = current.profile(effectiveProfile.id)
-                    if (existing != null &&
-                        effectiveProfile.kind == FlashcardProfileKind.NAMINORI &&
-                        existing.naminori.deckId != effectiveProfile.naminori.deckId
-                    ) {
-                        naminoriDeckChanged = true
-                    }
-                    val others = current.profiles.filter { it.id != effectiveProfile.id }
-                    val normalizedName = effectiveProfile.name.trim().ifEmpty {
-                        LanguageFlashcardSettings.disambiguateName(
-                            effectiveProfile.displayName(),
-                            others.map { it.displayName() },
+                    var naminoriDeckChanged = false
+                    settingsRepository.updateLanguageSettings(language) { current ->
+                        val existing = current.profile(effectiveProfile.id)
+                        if (existing != null &&
+                            effectiveProfile.kind == FlashcardProfileKind.NAMINORI &&
+                            existing.naminori.deckId != effectiveProfile.naminori.deckId
+                        ) {
+                            naminoriDeckChanged = true
+                        }
+                        val others = current.profiles.filter { it.id != effectiveProfile.id }
+                        val normalizedName = effectiveProfile.name.trim().ifEmpty {
+                            LanguageFlashcardSettings.disambiguateName(
+                                effectiveProfile.displayName(),
+                                others.map { it.displayName() },
+                            )
+                        }
+                        val resolved = effectiveProfile.copy(name = normalizedName)
+                        val replaced = current.profiles.any { it.id == resolved.id }
+                        val nextProfiles = if (replaced) {
+                            current.profiles.map { if (it.id == resolved.id) resolved else it }
+                        } else {
+                            current.profiles + resolved
+                        }
+                        val nextActive = when {
+                            current.activeProfileId != null && nextProfiles.any { it.id == current.activeProfileId } -> current.activeProfileId
+                            setActiveIfFirst || current.activeProfileId == null -> resolved.id
+                            else -> nextProfiles.firstOrNull()?.id
+                        }
+                        current.copy(
+                            activeProfileId = nextActive,
+                            profiles = nextProfiles,
+                            savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
                         )
                     }
-                    val resolved = effectiveProfile.copy(name = normalizedName)
-                    val replaced = current.profiles.any { it.id == resolved.id }
-                    val nextProfiles = if (replaced) {
-                        current.profiles.map { if (it.id == resolved.id) resolved else it }
-                    } else {
-                        current.profiles + resolved
-                    }
-                    val nextActive = when {
-                        current.activeProfileId != null && nextProfiles.any { it.id == current.activeProfileId } -> current.activeProfileId
-                        setActiveIfFirst || current.activeProfileId == null -> resolved.id
-                        else -> nextProfiles.firstOrNull()?.id
-                    }
-                    current.copy(
-                        activeProfileId = nextActive,
-                        profiles = nextProfiles,
-                        savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
-                    )
+                    if (naminoriDeckChanged) naminoriStatusCache.clearDeckMissing()
+                    notes.invalidate()
                 }
-                if (naminoriDeckChanged) naminoriStatusCache.clearDeckMissing()
-                notes.invalidate()
             }
             if (language == shown.language.value) refresh(language)
         }
@@ -481,25 +486,27 @@ class AnkiSettingsViewModel @Inject constructor(
         activeTest?.cancel()
         viewModelScope.launch {
             withContext(NonCancellable) {
-                var deletedNaminori = false
-                settingsRepository.updateLanguageSettings(language) { current ->
-                    val target = current.profile(profileId)
-                    if (target?.kind == FlashcardProfileKind.NAMINORI) deletedNaminori = true
-                    val remaining = current.profiles.filter { it.id != profileId }
-                    val nextActive = if (current.activeProfileId == profileId) {
-                        remaining.firstOrNull()?.id
-                    } else {
-                        current.activeProfileId
+                profileMutationMutex.withLock {
+                    var deletedNaminori = false
+                    settingsRepository.updateLanguageSettings(language) { current ->
+                        val target = current.profile(profileId)
+                        if (target?.kind == FlashcardProfileKind.NAMINORI) deletedNaminori = true
+                        val remaining = current.profiles.filter { it.id != profileId }
+                        val nextActive = if (current.activeProfileId == profileId) {
+                            remaining.firstOrNull()?.id
+                        } else {
+                            current.activeProfileId
+                        }
+                        current.copy(activeProfileId = nextActive, profiles = remaining)
                     }
-                    current.copy(activeProfileId = nextActive, profiles = remaining)
+                    if (deletedNaminori) {
+                        withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
+                        naminoriStatusCache.invalidateAll()
+                        mutableNaminoriTest.value = NaminoriTestUiState.Idle
+                        cache.naminoriDecks.value = emptyList()
+                    }
+                    notes.invalidate()
                 }
-                if (deletedNaminori) {
-                    withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
-                    naminoriStatusCache.invalidateAll()
-                    mutableNaminoriTest.value = NaminoriTestUiState.Idle
-                    cache.naminoriDecks.value = emptyList()
-                }
-                notes.invalidate()
             }
             refresh(language)
         }
@@ -618,25 +625,30 @@ class AnkiSettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             withContext(NonCancellable) {
-                val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validated) }
-                if (!saved) {
-                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
-                    return@withContext
+                profileMutationMutex.withLock {
+                    if (!settingsRepository.currentLanguageSettings(Language.JAPANESE).hasNaminori()) {
+                        return@withLock
+                    }
+                    val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validated) }
+                    if (!saved) {
+                        mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                        return@withLock
+                    }
+                    naminoriStatusCache.clearTokenInvalid()
+                    settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                        if (!current.hasNaminori()) return@updateLanguageSettings current
+                        current.copy(
+                            profiles = current.profiles.map { p ->
+                                if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                                    p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                                } else {
+                                    p
+                                }
+                            },
+                        )
+                    }
+                    notes.invalidate()
                 }
-                naminoriStatusCache.clearTokenInvalid()
-                settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
-                    if (!current.hasNaminori()) return@updateLanguageSettings current
-                    current.copy(
-                        profiles = current.profiles.map { p ->
-                            if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
-                                p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
-                            } else {
-                                p
-                            }
-                        },
-                    )
-                }
-                notes.invalidate()
             }
             if (shown.language.value == Language.JAPANESE) refresh(Language.JAPANESE)
         }
@@ -695,41 +707,47 @@ class AnkiSettingsViewModel @Inject constructor(
             if (persistOnSuccess) {
                 var aborted = false
                 withContext(NonCancellable) {
-                    val hasNaminori = settingsRepository.currentLanguageSettings(Language.JAPANESE).hasNaminori()
-                    if (!hasNaminori) {
-                        aborted = true
-                        return@withContext
-                    }
-                    if (tokenOverride != null) {
-                        val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(tokenOverride) }
-                        if (!saved) {
-                            mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                    profileMutationMutex.withLock {
+                        val hasNaminori = settingsRepository.currentLanguageSettings(Language.JAPANESE).hasNaminori()
+                        if (!hasNaminori) {
                             aborted = true
-                            return@withContext
+                            return@withLock
                         }
+                        if (tokenOverride != null) {
+                            val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(tokenOverride) }
+                            if (!saved) {
+                                mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                                aborted = true
+                                return@withLock
+                            }
+                        }
+                        naminoriStatusCache.clearTokenInvalid()
+                        naminoriStatusCache.clearDeckMissing()
+                        settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                            if (!current.hasNaminori()) return@updateLanguageSettings current
+                            current.copy(
+                                profiles = current.profiles.map { p ->
+                                    if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                                        p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                                    } else {
+                                        p
+                                    }
+                                },
+                            )
+                        }
+                        notes.invalidate()
+                        cache.naminoriDecks.value = decks
+                        mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
                     }
-                    naminoriStatusCache.clearTokenInvalid()
-                    naminoriStatusCache.clearDeckMissing()
-                    settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
-                        if (!current.hasNaminori()) return@updateLanguageSettings current
-                        current.copy(
-                            profiles = current.profiles.map { p ->
-                                if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
-                                    p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
-                                } else {
-                                    p
-                                }
-                            },
-                        )
-                    }
-                    notes.invalidate()
                 }
                 if (aborted) return@launch
+                onDecksLoaded?.invoke(decks)
+                refresh(shown.language.value)
+            } else {
+                cache.naminoriDecks.value = decks
+                mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
+                onDecksLoaded?.invoke(decks)
             }
-            cache.naminoriDecks.value = decks
-            mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
-            onDecksLoaded?.invoke(decks)
-            if (persistOnSuccess) refresh(shown.language.value)
         }
     }
 
