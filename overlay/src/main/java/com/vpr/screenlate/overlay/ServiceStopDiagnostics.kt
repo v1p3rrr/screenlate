@@ -47,7 +47,7 @@ class ServiceStopDiagnostics(
     fun report(now: Long, stillEnabled: Boolean): String = buildString {
         append("Service stopped; on the enabled list: ${if (stillEnabled) "yes" else "no"}")
         append("; bubble touch ended: ${ago(now, touchEnded)}; scan started: ${ago(now, scanStarted)}")
-        val recent = events.filter { now - it.time <= WINDOW_MS }
+        val recent = events.filter { now - it.time <= WINDOW_MS }.sortedBy { it.time }
         if (recent.isEmpty()) {
             append("; no window events in the last ${WINDOW_MS / 1000} s")
         } else {

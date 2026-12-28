@@ -1,5 +1,7 @@
 package com.vpr.screenlate.overlay
 
+import android.os.Build
+import android.view.accessibility.AccessibilityEvent
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.photos.LookupSources
@@ -52,5 +54,34 @@ class OverlayResilienceTest {
         val screen = sources.source.value
 
         assertThat(sourceChange(photo, screen)).isEqualTo(SourceChange.DOCK)
+    }
+
+    @Test
+    fun `bounds-only windows changes are filtered from structural auto-pause checks on API 28+`() {
+        assertThat(isStructuralWindowsChange(Build.VERSION_CODES.P, AccessibilityEvent.WINDOWS_CHANGE_BOUNDS))
+            .isFalse()
+        assertThat(
+            isStructuralWindowsChange(
+                Build.VERSION_CODES.P,
+                AccessibilityEvent.WINDOWS_CHANGE_BOUNDS or AccessibilityEvent.WINDOWS_CHANGE_TITLE,
+            ),
+        ).isFalse()
+        assertThat(
+            isStructuralWindowsChange(Build.VERSION_CODES.P, AccessibilityEvent.WINDOWS_CHANGE_ACCESSIBILITY_FOCUSED),
+        ).isFalse()
+        assertThat(isStructuralWindowsChange(Build.VERSION_CODES.P, AccessibilityEvent.WINDOWS_CHANGE_ADDED))
+            .isTrue()
+        assertThat(
+            isStructuralWindowsChange(
+                Build.VERSION_CODES.P,
+                AccessibilityEvent.WINDOWS_CHANGE_BOUNDS or AccessibilityEvent.WINDOWS_CHANGE_REMOVED,
+            ),
+        ).isTrue()
+        assertThat(isStructuralWindowsChange(Build.VERSION_CODES.P, AccessibilityEvent.WINDOWS_CHANGE_PIP))
+            .isTrue()
+        assertThat(isStructuralWindowsChange(Build.VERSION_CODES.O_MR1, AccessibilityEvent.WINDOWS_CHANGE_BOUNDS))
+            .isTrue()
+        assertThat(isStructuralWindowsChange(Build.VERSION_CODES.P, 0))
+            .isTrue()
     }
 }

@@ -15,8 +15,10 @@ import com.vpr.screenlate.core.common.log.Log
 import java.util.concurrent.Executor
 import kotlin.coroutines.resume
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -78,14 +80,25 @@ class ModernAccessibilityCapturer(
     ): CapturedScreen {
         val started = SystemClock.elapsedRealtime()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            if (multiWindowCapture && hasMultipleAppWindows(collectAppWindowSnapshots(service), service.packageName.orEmpty())) {
+            val capturePlan = withContext(Dispatchers.Default) {
+                planWindowCapture(service, pointX, pointY, multiWindowCapture)
+            }
+            if (capturePlan.useDisplayCapture) {
                 return withoutOverlays { captureDisplay() }.also { log("display", it, started) }
             }
-            val window = findAppWindow(pointX, pointY)
-            if (window != null) {
-                val bounds = Rect().also(window::getBoundsInScreen)
+            val target = capturePlan.target
+            if (target != null) {
                 try {
-                    return captureWindow(window.id, bounds).also { log("window", it, started) }
+                    val shot = captureWindow(target.id, target.left, target.top)
+                    if (matchesWindowBounds(shot.bitmap.width, shot.bitmap.height, target.width, target.height)) {
+                        return shot.also { log("window", it, started) }
+                    }
+                    Log.w(
+                        TAG,
+                        "Window capture size ${shot.bitmap.width}x${shot.bitmap.height} differs from bounds " +
+                            "${target.width}x${target.height}, falling back to display capture",
+                    )
+                    shot.bitmap.recycle()
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: CaptureException.SecureWindow) {
@@ -103,20 +116,10 @@ class ModernAccessibilityCapturer(
         Log.d(TAG, "Captured the $kind, ${shot.bitmap.width}x${shot.bitmap.height}, in ${SystemClock.elapsedRealtime() - started} ms")
     }
 
-    private fun findAppWindow(x: Int, y: Int): AccessibilityWindowInfo? {
-        val appWindows = runCatching { service.windows }.getOrNull().orEmpty()
-            .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-        val bounds = Rect()
-        return appWindows
-            .filter { window -> window.getBoundsInScreen(bounds); bounds.contains(x, y) }
-            .maxByOrNull { it.layer }
-            ?: appWindows.firstOrNull { it.isActive }
-    }
-
     @RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
-    private suspend fun captureWindow(windowId: Int, bounds: Rect): CapturedScreen =
+    private suspend fun captureWindow(windowId: Int, left: Int, top: Int): CapturedScreen =
         withIntervalRetry { callback -> service.takeScreenshotOfWindow(windowId, executor, callback) }
-            .let { CapturedScreen(it, bounds.left, bounds.top) }
+            .let { CapturedScreen(it, left, top) }
 
     private suspend fun captureDisplay(): CapturedScreen =
         withIntervalRetry { callback -> service.takeScreenshot(Display.DEFAULT_DISPLAY, executor, callback) }
@@ -198,6 +201,26 @@ internal data class AppWindowSnapshot(
     val packageName: String?,
 )
 
+internal data class WindowBoundsSnapshot(
+    val id: Int,
+    val layer: Int,
+    val left: Int,
+    val top: Int,
+    val right: Int,
+    val bottom: Int,
+    val isActive: Boolean,
+    val isInPip: Boolean = false,
+) {
+    val width: Int get() = (right - left).coerceAtLeast(0)
+    val height: Int get() = (bottom - top).coerceAtLeast(0)
+    fun contains(x: Int, y: Int): Boolean = x in left until right && y in top until bottom
+}
+
+private class WindowCapturePlan(
+    val useDisplayCapture: Boolean,
+    val target: WindowBoundsSnapshot? = null,
+)
+
 /**
  * Returns true on API 34+ when multiple application windows (split-screen, freeform mini-windows, OEM workbench) or a
  * picture-in-picture window are visible on the default display; system panels and overlays are ignored.
@@ -207,11 +230,54 @@ internal fun hasMultipleAppWindows(windows: List<AppWindowSnapshot>, ownPackage:
     return visibleApps.size > 1 || visibleApps.any { it.isInPip }
 }
 
-private fun collectAppWindowSnapshots(service: AccessibilityService): List<AppWindowSnapshot> {
-    val bounds = Rect()
-    return runCatching { service.windows }.getOrNull().orEmpty()
+internal fun pickAppWindow(windows: List<WindowBoundsSnapshot>, x: Int, y: Int): WindowBoundsSnapshot? =
+    windows.filter { it.contains(x, y) }.maxByOrNull { it.layer }
+        ?: windows.firstOrNull { it.isActive && it.width > 0 && it.height > 0 }
+
+/**
+ * True when [target] overlaps another visible application window that requires whole-display capture:
+ * - [target] sits above another app window (e.g. a floating AlertDialog or PiP): takeScreenshotOfWindow includes
+ *   transparent shadow surfaceInsets omitted from getBoundsInScreen, shifting OCR coordinates.
+ * - A non-PiP window sits above [target] (e.g. an AlertDialog while pulling the bubble from the screen edge):
+ *   capturing only [target] would omit the dialog on top of it.
+ *
+ * Non-overlapping split-screen windows and PiP over a targeted fullscreen app stay on fast single-window capture.
+ */
+internal fun hasOverlappingModalOrLowerWindow(
+    target: WindowBoundsSnapshot,
+    appWindows: List<WindowBoundsSnapshot>,
+): Boolean {
+    if (target.width <= 0 || target.height <= 0) return false
+    return appWindows.any { other ->
+        other.id != target.id &&
+            other.width > 0 &&
+            other.height > 0 &&
+            (other.layer < target.layer || !other.isInPip) &&
+            target.left < other.right &&
+            other.left < target.right &&
+            target.top < other.bottom &&
+            other.top < target.bottom
+    }
+}
+
+internal fun matchesWindowBounds(
+    bitmapWidth: Int,
+    bitmapHeight: Int,
+    boundsWidth: Int,
+    boundsHeight: Int,
+): Boolean = bitmapWidth == boundsWidth && bitmapHeight == boundsHeight
+
+private fun planWindowCapture(
+    service: AccessibilityService,
+    pointX: Int,
+    pointY: Int,
+    multiWindowCapture: Boolean,
+): WindowCapturePlan {
+    val appWindows = runCatching { service.windows }.getOrNull().orEmpty()
         .filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }
-        .map { window ->
+    val bounds = Rect()
+    if (multiWindowCapture) {
+        val snapshots = appWindows.map { window ->
             window.getBoundsInScreen(bounds)
             val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.isInPictureInPictureMode else false
             val pkg = runCatching { window.root?.packageName?.toString() }.getOrNull()
@@ -222,4 +288,27 @@ private fun collectAppWindowSnapshots(service: AccessibilityService): List<AppWi
                 packageName = pkg,
             )
         }
+        if (hasMultipleAppWindows(snapshots, service.packageName.orEmpty())) {
+            return WindowCapturePlan(useDisplayCapture = true)
+        }
+    }
+    val boundSnapshots = appWindows.map { window ->
+        window.getBoundsInScreen(bounds)
+        val inPip = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.isInPictureInPictureMode else false
+        WindowBoundsSnapshot(
+            id = window.id,
+            layer = window.layer,
+            left = bounds.left,
+            top = bounds.top,
+            right = bounds.right,
+            bottom = bounds.bottom,
+            isActive = window.isActive,
+            isInPip = inPip,
+        )
+    }
+    val target = pickAppWindow(boundSnapshots, pointX, pointY)
+    if (target == null || hasOverlappingModalOrLowerWindow(target, boundSnapshots)) {
+        return WindowCapturePlan(useDisplayCapture = true)
+    }
+    return WindowCapturePlan(useDisplayCapture = false, target = target)
 }

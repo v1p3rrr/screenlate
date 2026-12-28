@@ -111,6 +111,7 @@ import com.vpr.screenlate.overlay.capture.MediaProjectionService
 import com.vpr.screenlate.overlay.capture.ScreenCapturer
 import com.vpr.screenlate.overlay.capture.SharedScreenshot
 import com.vpr.screenlate.overlay.fonts.PageAppearance
+import com.vpr.screenlate.overlay.media.AutoPauseWindowCoordinator
 import com.vpr.screenlate.overlay.media.VideoAutoPauseController
 import com.vpr.screenlate.overlay.popup.PopupController
 import com.vpr.screenlate.overlay.sentence.EffectiveSentence
@@ -218,8 +219,8 @@ class OverlayController(
     private val sentenceRecorder: SentenceRecorder? = null,
     private val recordingSettings: RecordingSettingsRepository? = null,
     private val videoAutoPause: VideoAutoPauseController = VideoAutoPauseController.create(service),
-    private val foregroundPackageProvider: () -> String? = { null },
-    private val visiblePackagesProvider: () -> List<String> = { emptyList() },
+    private val foregroundPackageProvider: suspend () -> String? = { null },
+    private val visiblePackagesProvider: suspend () -> List<String> = { emptyList() },
     private val scope: CoroutineScope,
 ) {
     /** Anki and audio dependencies, grouped to keep the constructor short. */
@@ -599,10 +600,26 @@ class OverlayController(
     private var pageTagNotes: List<DictionaryTagNotes>? = null
     private var pageStylesJob: Job? = null
 
+    private val autoPauseCoordinator = AutoPauseWindowCoordinator(
+        videoAutoPause = videoAutoPause,
+        ownPackage = service.packageName,
+        scope = scope,
+        visiblePackagesProvider = ::currentVisiblePackages,
+        isDocked = { state == State.DOCKED },
+        isAutoPauseEnabled = { settings.videoAutoPause },
+        isAutoResumeEnabled = { settings.videoAutoResume },
+    )
+
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         lastScreen = screenBounds()
-        foregroundPackage = foregroundPackageProvider()
+        scope.launch {
+            val initial = foregroundPackageProvider() ?: return@launch
+            if (foregroundPackage == null) {
+                foregroundPackage = initial
+                applySettings(settings)
+            }
+        }
         bubbleView.setOnTouchListener(BubbleTouchListener())
         showGlyph()
         val initialPalette = (appSettings.cachedPaletteConfig ?: AppPaletteConfig()).withWallpaperColor(service)
@@ -736,7 +753,7 @@ class OverlayController(
 
     fun stop() {
         stopSentenceRecording()
-        videoAutoPause.release()
+        autoPauseCoordinator.release()
         MediaProjectionService.stopRecordingAction = null
         SentenceRecordingControl.startRecordingAction = null
         SentenceRecordingControl.stopRecordingAction = null
@@ -810,7 +827,7 @@ class OverlayController(
         if (packageName == foregroundPackage) return
         val previous = foregroundPackage
         foregroundPackage = packageName
-        videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(packageName), service.packageName)
+        autoPauseCoordinator.onForegroundApp(packageName)
         if (previous == null) {
             applySettings(settings)
             return
@@ -825,18 +842,14 @@ class OverlayController(
         }
     }
 
-    private fun currentForegroundPackage(): String? =
+    private suspend fun currentForegroundPackage(): String? =
         foregroundPackageProvider() ?: foregroundPackage
 
-    private fun currentVisiblePackages(fallback: String? = currentForegroundPackage()): List<String> =
-        visiblePackagesProvider().ifEmpty { listOfNotNull(fallback) }
+    private suspend fun currentVisiblePackages(fallback: String? = null): List<String> =
+        visiblePackagesProvider().ifEmpty { listOfNotNull(fallback ?: foregroundPackage) }
 
-    private fun pausePlayerAfterPullOut() {
-        if (!settings.videoAutoPause) return
-        videoAutoPause.onPullOutPause(
-            targetPackages = currentVisiblePackages(),
-            ownPackage = service.packageName,
-        )
+    private suspend fun pausePlayerAfterPullOut() {
+        autoPauseCoordinator.onPullOutPause()
     }
 
     private fun shouldShowBubble(): Boolean =
@@ -905,7 +918,7 @@ class OverlayController(
                 reduceOcrLoad = new.ocrSaving, hideOnOutsideTap = new.hideOnOutsideTap)
         }
         if (previous.videoAutoPause && !new.videoAutoPause) {
-            videoAutoPause.release()
+            autoPauseCoordinator.release()
         }
         if (previous.bubbleVisible && !new.bubbleVisible) {
             stopSentenceRecording()
@@ -944,7 +957,7 @@ class OverlayController(
 
     private fun detachOverlay(stopRecording: Boolean) {
         closeScan()
-        videoAutoPause.release()
+        autoPauseCoordinator.release()
         detachWindows(stopRecording)
         state = State.DOCKED
     }
@@ -1283,8 +1296,8 @@ class OverlayController(
      * The windows on the screen changed: a keyboard may have opened or closed, or a fullscreen app hidden or shown
      * the bars, which moves the dock. Not while the bubble is touched: it would jump under the finger.
      */
-    fun onWindowsChanged() {
-        videoAutoPause.onVisiblePackagesChanged(currentVisiblePackages(), service.packageName)
+    fun onWindowsChanged(structuralChange: Boolean = true) {
+        autoPauseCoordinator.onWindowsChanged(structuralChange)
         if (attached && state == State.DOCKED && !touching) placeDocked()
     }
 
@@ -1331,11 +1344,7 @@ class OverlayController(
         dockOnRelease = false
         closeScan()
         if (wasFloating) {
-            if (resumeVideo) {
-                videoAutoPause.onDock(currentVisiblePackages(), settings.videoAutoResume)
-            } else {
-                videoAutoPause.release()
-            }
+            autoPauseCoordinator.onDock(resumeVideo)
         }
         takeActiveLanguage()
         haptic()
@@ -2702,10 +2711,11 @@ class OverlayController(
         pendingSentenceReturnReveal = afterReconcile
         sentenceEditorReturnJob = scope.launch {
             delay(delayMs)
+            val foreground = currentForegroundPackage()
             sentenceEditorReturning = false
             val reveal = pendingSentenceReturnReveal
             pendingSentenceReturnReveal = null
-            currentForegroundPackage()?.let(::onForegroundApp)
+            foreground?.let(::onForegroundApp)
             reconcileLookupSource()
             reveal?.invoke()
         }

@@ -1,5 +1,17 @@
 # Status
 
+## Dialog capture offset and accessibility deadlock hotfix (2026-12-28)
+
+- Eliminated main-thread `AccessibilityWindowInfo.root` / `windows` self-deadlocks (5 s freezes / ANRs) and 60–120 Hz bubble-drag IPC storms (`ScreenlateAccessibilityService`, `OverlayController`, `AutoPauseWindowCoordinator`, `ServiceStopDiagnostics`, `ScreenCapturer`):
+  - Moved `foregroundAppPackage()`, `visibleAppPackages()` (with per-window-ID `root` caching), `noteWindowsChange()` window lookup, `foregroundCheckJob`, and `ScreenCapturer`'s `planWindowCapture()` onto `Dispatchers.Default` with API < 33 `AccessibilityWindowInfo`/`AccessibilityNodeInfo` recycling.
+  - Filtered non-structural `TYPE_WINDOWS_CHANGED` events (`WINDOWS_CHANGE_BOUNDS`, `WINDOWS_CHANGE_TITLE`, `WINDOWS_CHANGE_ACCESSIBILITY_FOCUSED`) on API 28+ via `isStructuralWindowsChange()`, and gated + debounced (50 ms) visible-package lookups behind `VideoAutoPauseController.hasActivePauseOwnership` in `AutoPauseWindowCoordinator`, preventing IPCs when auto-pause is inactive or on dock without ownership/auto-resume, and releasing stale ownership on dock→re-pull-out races.
+  - Made `beginSentenceEditorReturnWindow()` resolve `currentForegroundPackage()` before mutating `sentenceEditorReturning` / `pendingSentenceReturnReveal`, and sorted `ServiceStopDiagnostics.report()` recent events by timestamp.
+- Fixed Android 14+ (API 34+) floating dialog OCR coordinate shift (~102 px shadow `surfaceInsets` offset) in `ScreenCapturer`:
+  - Added `hasOverlappingModalOrLowerWindow()` to switch directly to single-shot `withoutOverlays { captureDisplay() }` when the target window overlaps a lower app window or an overlying/same-layer non-PiP window (covering both direct dialog taps and edge pull-outs from the dock while keeping fast `takeScreenshotOfWindow` for fullscreen, split-screen, and PiP-over-fullscreen when targeting the main app).
+  - Added `matchesWindowBounds()` post-capture size-mismatch fallback (recycling the mismatched bitmap before falling back to display capture) and filtered zero-sized active windows in `pickAppWindow()`.
+- Completed 2 rounds of adversarial code review (Round 1 resolved 1 HIGH, 2 MEDIUM, 3 LOW; Round 2 resolved 2 LOW -> `0 CRITICAL, 0 HIGH, 0 MEDIUM, 0 LOW` remaining).
+- Verification: `:overlay:testDebugUnitTest :app:testDebugUnitTest :overlay:lintDebug :app:lintDebug :app:assembleDebug :app:lintVitalRelease` (`BUILD SUCCESSFUL`).
+
 ## TinyASR feasibility research (2026-12-28)
 
 - Compared the published TinyASR models, Android integration, C API and timestamp implementation with Screenlate's PCM snapshots, audio editor and Anki export. Documented optional range suggestions and subtitle continuation, Android capture limits, licensing, resource evidence and the physical measurements needed to judge clipping quality. [Research notes](notes/tinyasr-sentence-audio-research.md)

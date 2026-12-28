@@ -38,11 +38,15 @@ import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.overlay.install.LanguageInstallation
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Hosts the floating bubble and popup overlays.
@@ -97,6 +101,8 @@ class ScreenlateAccessibilityService : AccessibilityService() {
     private var languageResources: AppLanguageResources? = null
     private val systemPackages = HashMap<String, Boolean>()
     private val stopDiagnostics by lazy { ServiceStopDiagnostics(packageName, ::isSystemPackage) }
+    private var foregroundCheckJob: Job? = null
+    private val pendingAddedWindows = HashMap<Int, Job>()
 
     // The bubble, popup and crop editor use the app's language, which the system applies to activities only.
     override fun getResources(): Resources {
@@ -149,7 +155,8 @@ class ScreenlateAccessibilityService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
             noteWindowsChange(event)
-            controller?.onWindowsChanged()
+            val changes = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) event.windowChanges else 0
+            controller?.onWindowsChanged(isStructuralWindowsChange(Build.VERSION.SDK_INT, changes))
             return
         }
         if (event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
@@ -159,45 +166,68 @@ class ScreenlateAccessibilityService : AccessibilityService() {
             event.className?.toString(),
         )
         // Window focus moves shortly after the event; read it once things settle.
-        handler.removeCallbacks(foregroundCheck)
-        handler.postDelayed(foregroundCheck, FOREGROUND_CHECK_DELAY_MS)
-    }
-
-    private val handler = Handler(Looper.getMainLooper())
-    private val foregroundCheck = Runnable {
-        foregroundAppPackage()?.let { controller?.onForegroundApp(it) }
+        foregroundCheckJob?.cancel()
+        foregroundCheckJob = scope.launch {
+            delay(FOREGROUND_CHECK_DELAY_MS)
+            foregroundAppPackage()?.let { controller?.onForegroundApp(it) }
+        }
     }
 
     /** Package of the app in the foreground; see [ForegroundWindow.pick]. */
-    private fun foregroundAppPackage(): String? = ForegroundWindow
-        .pick(windows.map(::toForegroundWindow))
-        ?.root
-        ?.packageName
-        ?.toString()
+    @Suppress("DEPRECATION") // The node and window pools were removed in API 33.
+    private suspend fun foregroundAppPackage(): String? = withContext(Dispatchers.Default) {
+        val currentWindows = runCatching { windows }.getOrNull().orEmpty()
+        try {
+            val mapped = currentWindows.map(::toForegroundWindow)
+            ForegroundWindow.pick(mapped)?.let(::readWindowPackage)
+        } finally {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                currentWindows.forEach { runCatching { it.recycle() } }
+            }
+        }
+    }
 
     /** Visible application window packages, primary foreground first then PiP/split windows by layer. */
-    private fun visibleAppPackages(): List<String> {
-        val currentWindows = windows
-        val mapped = currentWindows.map(::toForegroundWindow)
-        val focusedOverlayLayer = mapped
-            .filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY && it.focused }
-            .minOfOrNull { it.layer }
-        val primary = ForegroundWindow
-            .pick(mapped)
-            ?.root
-            ?.packageName
-            ?.toString()
-        return buildList {
-            if (!primary.isNullOrBlank()) add(primary)
-            mapped
-                .filter {
-                    it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
-                        !it.overlayChild &&
-                        (focusedOverlayLayer == null || it.layer < focusedOverlayLayer)
-                }
-                .sortedByDescending { it.layer }
-                .mapNotNullTo(this) { it.value.root?.packageName?.toString() }
-        }.distinct()
+    @Suppress("DEPRECATION") // The node and window pools were removed in API 33.
+    private suspend fun visibleAppPackages(): List<String> = withContext(Dispatchers.Default) {
+        val currentWindows = runCatching { windows }.getOrNull().orEmpty()
+        try {
+            val mapped = currentWindows.map(::toForegroundWindow)
+            val focusedOverlayLayer = mapped
+                .filter { it.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY && it.focused }
+                .minOfOrNull { it.layer }
+            val rootPackages = HashMap<Int, String?>()
+            fun packageOf(window: AccessibilityWindowInfo): String? =
+                rootPackages.getOrPut(window.id) { readWindowPackage(window) }
+            val primary = ForegroundWindow.pick(mapped)?.let(::packageOf)
+            buildList {
+                if (!primary.isNullOrBlank()) add(primary)
+                mapped
+                    .filter {
+                        it.type == AccessibilityWindowInfo.TYPE_APPLICATION &&
+                            !it.overlayChild &&
+                            (focusedOverlayLayer == null || it.layer < focusedOverlayLayer)
+                    }
+                    .sortedByDescending { it.layer }
+                    .mapNotNullTo(this) { packageOf(it.value) }
+            }.distinct()
+        } finally {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                currentWindows.forEach { runCatching { it.recycle() } }
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION") // The node pool was removed in API 33.
+    private fun readWindowPackage(window: AccessibilityWindowInfo): String? {
+        val root = runCatching { window.root }.getOrNull() ?: return null
+        return try {
+            root.packageName?.toString()
+        } finally {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                runCatching { root.recycle() }
+            }
+        }
     }
 
     private fun toForegroundWindow(window: AccessibilityWindowInfo): ForegroundWindow.Window<AccessibilityWindowInfo> {
@@ -212,12 +242,21 @@ class ScreenlateAccessibilityService : AccessibilityService() {
         )
     }
 
+    @Suppress("DEPRECATION") // The window pool was removed in API 33.
     private fun isOverlayDescendant(window: AccessibilityWindowInfo): Boolean {
         var parent = runCatching { window.parent }.getOrNull()
         var hops = 0
         while (parent != null && hops++ < 8) {
-            if (parent.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) return true
-            parent = runCatching { parent.parent }.getOrNull()
+            val isOverlay = parent.type == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY
+            val next = if (isOverlay) null else runCatching { parent.parent }.getOrNull()
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                runCatching { parent.recycle() }
+            }
+            if (isOverlay) return true
+            parent = next
+        }
+        if (parent != null && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+            runCatching { parent.recycle() }
         }
         return false
     }
@@ -225,13 +264,46 @@ class ScreenlateAccessibilityService : AccessibilityService() {
     /** Windows that open and close are kept for the log of a stop; moved and resized ones are not. */
     private fun noteWindowsChange(event: AccessibilityEvent) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) return
-        val now = SystemClock.elapsedRealtime()
         val changes = event.windowChanges
-        if (changes and AccessibilityEvent.WINDOWS_CHANGE_ADDED != 0) {
-            val window = windows.firstOrNull { it.id == event.windowId }
-            stopDiagnostics.windowAdded(now, event.windowId, window?.type ?: -1, window?.root?.packageName?.toString())
+        val added = changes and AccessibilityEvent.WINDOWS_CHANGE_ADDED != 0
+        val removed = changes and AccessibilityEvent.WINDOWS_CHANGE_REMOVED != 0
+        if (!added && !removed) return
+        val now = SystemClock.elapsedRealtime()
+        val windowId = event.windowId
+        if (added) {
+            pendingAddedWindows.remove(windowId)?.cancel()
+            lateinit var job: Job
+            job = scope.launch {
+                try {
+                    val (type, pkg) = readAddedWindowInfo(windowId)
+                    stopDiagnostics.windowAdded(now, windowId, type, pkg)
+                } finally {
+                    if (pendingAddedWindows[windowId] === job) {
+                        pendingAddedWindows.remove(windowId)
+                    }
+                }
+            }
+            pendingAddedWindows[windowId] = job
         }
-        if (changes and AccessibilityEvent.WINDOWS_CHANGE_REMOVED != 0) stopDiagnostics.windowRemoved(now, event.windowId)
+        if (removed) {
+            pendingAddedWindows.remove(windowId)?.cancel()
+            stopDiagnostics.windowRemoved(now, windowId)
+        }
+    }
+
+    @Suppress("DEPRECATION") // The window pool was removed in API 33.
+    private suspend fun readAddedWindowInfo(windowId: Int): Pair<Int, String?> = withContext(Dispatchers.Default) {
+        val currentWindows = runCatching { windows }.getOrNull().orEmpty()
+        try {
+            val window = currentWindows.firstOrNull { it.id == windowId }
+            val type = window?.type ?: -1
+            val pkg = window?.let(::readWindowPackage)
+            type to pkg
+        } finally {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                currentWindows.forEach { runCatching { it.recycle() } }
+            }
+        }
     }
 
     private fun isSystemPackage(name: String): Boolean = systemPackages.getOrPut(name) {
@@ -273,7 +345,10 @@ class ScreenlateAccessibilityService : AccessibilityService() {
         )
         OverlayServiceStatus.disconnected(connection)
         BubbleKeepAliveService.keepAlive(this, false)
-        handler.removeCallbacksAndMessages(null)
+        foregroundCheckJob?.cancel()
+        foregroundCheckJob = null
+        pendingAddedWindows.values.forEach { it.cancel() }
+        pendingAddedWindows.clear()
         controller?.stop()
         controller = null
         scope.cancel()
@@ -287,4 +362,19 @@ class ScreenlateAccessibilityService : AccessibilityService() {
         const val FOREGROUND_CHECK_DELAY_MS = 250L
         const val RECHECK_MS = 3_000L
     }
+}
+
+private const val NON_STRUCTURAL_WINDOWS_CHANGES =
+    AccessibilityEvent.WINDOWS_CHANGE_BOUNDS or
+        AccessibilityEvent.WINDOWS_CHANGE_TITLE or
+        AccessibilityEvent.WINDOWS_CHANGE_ACCESSIBILITY_FOCUSED
+
+/**
+ * True when a [AccessibilityEvent.TYPE_WINDOWS_CHANGED] event can change which application windows are visible.
+ * Bounds-only updates (such as dragging the overlay bubble at 60-120 Hz) do not change package visibility.
+ */
+internal fun isStructuralWindowsChange(sdk: Int, windowChanges: Int): Boolean {
+    if (sdk < Build.VERSION_CODES.P) return true
+    if (windowChanges == 0) return true
+    return (windowChanges and NON_STRUCTURAL_WINDOWS_CHANGES.inv()) != 0
 }
