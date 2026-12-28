@@ -1,5 +1,14 @@
 # Status
 
+## Pre-release polish, 2-round code review, and Dev APK cbed4c74 (2026-12-28)
+
+- Fixed the tumbling oval spinner on the AI connection test button (`AiSettingsScreen.kt`: applied `Modifier.padding(end = 8.dp).size(18.dp)` instead of `.size().padding()`; confirmed no other `.size().padding()` indicator exists in the codebase).
+- Fixed Bing sentence translation failing with `BAD_ANSWER` (`body too large`) by adding a `maxBytes` parameter to `Translator.Response.successBody()` and passing a 2 MiB limit for Bing's HTML token page in `BingTranslator.fetchToken()` (desktop page is ~633–643 KiB), with a 700 KiB regression test in `ServiceRequestsTest`.
+- Excluded decorative Wikipedia footer `[W]` icons (`data.wikipedia === 'footer'` or non-collapsible `wikipedia-icon`/`wikipedia-logo` small icons) from Anki definition export (`render.js`) so they stay in the popup without leaking into card image carousels, while preserving monolingual `gaiji` and real dictionary illustrations (`note.test.mjs`).
+- Completed 2 rounds of adversarial code review over all pre-release changes (`0` CRITICAL, `0` HIGH, `0` MEDIUM, `0` LOW remaining): fixed `onTapOrHold` implicit touch-capture bleed-through and post-hold keyboard/programmatic clicks, Android WebView delayed synthetic `click` swallowing on AI menu row taps, `blur`/`visibilitychange`/timeout pointer-state cleanup and multi-touch shield release, Android 7–10 `.menu-touch-shield` bounds (`top/right/bottom/left: 0` instead of `inset: 0`), `AppUpdates` lazy `installedVersionCode` and zero-timestamp guard, `UpdateSettings` dismiss-flag reset on release change, `UpdateViewModel` cached initial state + `distinctUntilChanged()`, `SentenceTranslation` model/profile trimming, `OfflineUpdateDeviceTest` `Mutex` guards, and AI outbound request disclosure under `README.md` Privacy.
+- Verification (`cbed4c74c`): `npm --prefix scripts/page-tests test` (`343/343` passed, including Android 7 syntax baseline), full Gradle gate (`assembleDebug testDebugUnitTest lintDebug assembleDebugAndroidTest :build-logic:convention:test :app:lintVitalRelease`, `BUILD SUCCESSFUL`), and API 30 emulator `OfflineUpdateDeviceTest` (`OK (2 tests)` in `4.129 s`).
+- Dev APK `testdata/local-research/builds/screenlate-dev-cbed4c74-min.apk` (`1.2.0-cbed4c74-min`, `com.vpr.screenlate.debug`, ARM64, R8-minified, debuggable with diagnostics) is `36,491,400` bytes. Verified Dev certificate (`3d48893b...7c3d22`), `zipalign -c -v 4`, DEX method size limit (largest `27,219 <= 32,768` units), and saved R8 mapping (`mapping-cbed4c74.txt`). SHA-256: `54C6753B26F9DD5ED8E4A729851F7D7D4C6500E7BB60572489F9FC574E7E8FDB`. No release tag created yet.
+
 ## Pre-release popup & AI hotfixes and Dev APK d80fc5c6 (2026-12-28)
 
 - Fixed the squeezed local-network permission hint in the AI profile dialog (`AiSettingsScreen.kt`: stacked `Hint` and `LocalNetworkAllowButton` vertically in a `Column` instead of a `Row`).
