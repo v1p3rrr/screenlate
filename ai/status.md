@@ -1,5 +1,16 @@
 # Status
 
+## Release gating on instrumented tests, API 34 emulator fixes, and unconfigured-Anki button revert (2026-12-28)
+
+- Tagged and published `v1.3.0` (`0ef42cf9c`) via GitHub Actions `Release` (`52233980820`).
+- Gated release publication on instrumented emulator tests (`.github/workflows/release.yml`, `.github/workflows/instrumented.yml`, `docs/development.md`): converted `instrumented.yml` into a reusable workflow (`workflow_call` + `workflow_dispatch`), ran `build` and `instrumented` in parallel inside `release.yml`, and made `publish` depend on `needs: [build, instrumented]` with `summary` reporting blocked/unsigned/branch runs (`(!cancelled()) && needs.publish.result != 'success'`). Added `overwrite: true` and `${{ github.run_attempt }}` to prevent artifact collisions on job re-runs.
+- Fixed the three API 34 CI instrumented test failures:
+  - Reverted showing the grey `.action-add.unavailable` button when Anki is simply unconfigured (`AnkiStatus.NotConfigured`) in `PopupNotes.refreshActions()` (preserving `.action-add.unavailable` for `AnkiStatus.Broken` and keeping the `statusCache.clear()` guard), removed the three now-unused `overlay_anki_no_{deck,model,fields}` strings across all 27 `overlay` locales, and kept `SearchLanguageTest` asserting no `.action-add` for unconfigured Anki.
+  - Set `profile: pixel_6` on the CI API 34 emulator in `instrumented.yml` and guarded the initial native-width single-row/gap checks in `AudioEditorTouchTest` with `screenWidthDp >= 360f` (keeping the explicit `360dp` relayout assertions unconditional).
+  - Changed `CapturePermissionDeviceTest`'s initial `RECORD_AUDIO == DENIED` precondition to `assumeTrue(...)` so Gradle's `connectedDebugAndroidTest` (`-g`) skips it cleanly, and extracted `scripts/ci-run-instrumented.sh` (invoked as a single line by `android-emulator-runner@v2`) to run `CapturePermissionDeviceTest#screenshotSurvivesAudioDenialAndReusesProjectionAfterGrant` separately via `adb install -r -t` (without `-g`) and `am instrument -w -r`, verifying `INSTRUMENTATION_STATUS_CODE: 0` and `OK (1 test)` with no failure or assumption skip.
+- Completed 2 rounds of adversarial code review (`0` CRITICAL, `0` HIGH, `0` MEDIUM, `0` LOW remaining).
+- Verification: LF/YAML/`bash -n` checks, `:overlay:testDebugUnitTest :app:testDebugUnitTest :overlay:lintDebug :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :overlay:assembleDebugAndroidTest :app:lintVitalRelease` (`BUILD SUCCESSFUL`), and API 30 emulator runs of `SearchLanguageTest` (`OK (2 tests)`), `AudioEditorTouchTest#verticalScrollHorizontalPanAndDisclosedToolsRemainUsable` (`OK (1 test)`), and `CapturePermissionDeviceTest` (clean `-4` skip with `-g`, `0` / `OK (1 test)` without `-g`).
+
 ## Pre-release polish, 2-round code review, and Dev APK cbed4c74 (2026-12-28)
 
 - Fixed the tumbling oval spinner on the AI connection test button (`AiSettingsScreen.kt`: applied `Modifier.padding(end = 8.dp).size(18.dp)` instead of `.size().padding()`; confirmed no other `.size().padding()` indicator exists in the codebase).

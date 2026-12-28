@@ -313,9 +313,6 @@
     <string name="overlay_recording_audio_permission_blocked">L’autorizzazione per registrare l’audio è bloccata. Attivala nelle impostazioni dell’app.</string>
     <string name="overlay_duplicate_checking">Controllo duplicati…</string>
     <string name="overlay_duplicate_check_failed">Stato duplicati non disponibile</string>
-    <string name="overlay_anki_no_deck">Nessun mazzo selezionato.</string>
-    <string name="overlay_anki_no_model">Nessun tipo di nota selezionato.</string>
-    <string name="overlay_anki_no_fields">Nessun modello di campo configurato.</string>
     <string name="overlay_audio_offline">Audio offline</string>
     <string name="overlay_sentence_editor_title">Frase</string>
     <string name="overlay_sentence_tab_boundaries">Limiti</string>

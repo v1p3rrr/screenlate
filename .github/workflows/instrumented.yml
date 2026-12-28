@@ -1,11 +1,11 @@
 name: Instrumented tests
 
 # On an x86_64 emulator with AnkiDroid from its latest release. AnkiDroid is opened once to create its local collection
-# (no account); the AnkiDroid test skips itself if there is still none.
+# (no account); the AnkiDroid test skips itself if there is still none. Called by release.yml before publishing, and
+# runnable on demand via workflow_dispatch.
 
 on:
-  push:
-    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -42,17 +42,15 @@ jobs:
           api-level: 34
           target: google_apis
           arch: x86_64
+          profile: pixel_6
           disable-animations: true
-          script: |
-            adb install -r ankidroid.apk
-            scripts/ci-ankidroid-init.sh
-            ./gradlew connectedDebugAndroidTest
+          script: bash scripts/ci-run-instrumented.sh
 
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: instrumented-reports-${{ github.run_id }}
+          name: instrumented-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             **/build/reports/androidTests/
             **/build/outputs/androidTest-results/

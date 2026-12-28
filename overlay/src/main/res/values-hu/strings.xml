@@ -313,9 +313,6 @@
     <string name="overlay_recording_audio_permission_blocked">A hangrögzítési engedély blokkolva van. Engedélyezze az alkalmazás beállításaiban.</string>
     <string name="overlay_duplicate_checking">Duplikátum ellenőrzése…</string>
     <string name="overlay_duplicate_check_failed">A duplikátum állapota nem érhető el</string>
-    <string name="overlay_anki_no_deck">Nincs pakli kiválasztva.</string>
-    <string name="overlay_anki_no_model">Nincs jegyzettípus kiválasztva.</string>
-    <string name="overlay_anki_no_fields">Nincsenek mezősablonok beállítva.</string>
     <string name="overlay_audio_offline">Offline hang</string>
     <string name="overlay_sentence_editor_title">Mondat</string>
     <string name="overlay_sentence_tab_boundaries">Határok</string>

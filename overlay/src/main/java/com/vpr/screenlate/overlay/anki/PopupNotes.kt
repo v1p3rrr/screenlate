@@ -11,7 +11,6 @@ import com.vpr.screenlate.core.anki.AddResult
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
-import com.vpr.screenlate.core.anki.AnkiProblem
 import com.vpr.screenlate.core.anki.NotePreparation
 import com.vpr.screenlate.core.anki.NoteRequest
 import com.vpr.screenlate.core.anki.NoteWriteDeadline
@@ -271,20 +270,7 @@ class PopupNotes(
         }
         val ankiReady = status == AnkiStatus.Ready
         val audioEnabled = audioSettings.current(language()).wordSources().isNotEmpty()
-        val problem = when (status) {
-            is AnkiStatus.Broken -> context.getString(status.problem.message)
-            AnkiStatus.NotConfigured -> when (anki.availability()) {
-                AnkiAvailability.NOT_INSTALLED -> context.getString(AnkiProblem.NOT_INSTALLED.message)
-                AnkiAvailability.NO_PERMISSION -> context.getString(AnkiProblem.NO_PERMISSION.message)
-                AnkiAvailability.READY -> when {
-                    ankiSettings.deckId == null -> context.getString(R.string.overlay_anki_no_deck)
-                    ankiSettings.modelId == null -> context.getString(R.string.overlay_anki_no_model)
-                    ankiSettings.fields.values.none { it.isNotBlank() } -> context.getString(R.string.overlay_anki_no_fields)
-                    else -> null
-                }
-            }
-            else -> null
-        }
+        val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
         page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the
         // audio regions order the transcriptions.

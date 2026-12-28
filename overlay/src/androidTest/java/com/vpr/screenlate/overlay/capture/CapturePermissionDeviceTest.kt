@@ -48,7 +48,12 @@ class CapturePermissionDeviceTest {
         assumeTrue(Build.VERSION.SDK_INT >= 29)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val context = instrumentation.targetContext
-        assertThat(context.checkSelfPermission(Manifest.permission.RECORD_AUDIO)).isEqualTo(PackageManager.PERMISSION_DENIED)
+        // Gradle connectedDebugAndroidTest installs with -g (granting RECORD_AUDIO); the CI workflow runs this test
+        // separately with `adb install -r -t` so the real denial/grant flow is exercised.
+        assumeTrue(
+            "RECORD_AUDIO must start denied (install the test APK without -g)",
+            context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_DENIED,
+        )
         val automation = instrumentation.getUiAutomation(UiAutomation.FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES)
         val originalFlags = automation.serviceInfo.flags
         automation.serviceInfo = automation.serviceInfo.apply {

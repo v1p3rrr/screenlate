@@ -306,11 +306,14 @@ class AudioEditorTouchTest {
             val settledFits = fitCount
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)
-            assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
-            // Fine-tune and Undo must keep a visible gap (margin-left: auto must not collapse to 0px flush).
-            assertThat(
-                js("document.getElementById('sl-action-undo').getBoundingClientRect().left - document.getElementById('sl-action-fine-tune').getBoundingClientRect().right").toDouble(),
-            ).isAtLeast(3.5)
+            val screenWidthDp = context.resources.displayMetrics.widthPixels / landscapeDensity
+            if (screenWidthDp >= 360f) {
+                assertThat(js("Math.abs(document.getElementById('sl-action-cut').getBoundingClientRect().top - document.getElementById('sl-action-undo').getBoundingClientRect().top) < 4")).isEqualTo("true")
+                // Fine-tune and Undo must keep a visible gap (margin-left: auto must not collapse to 0px flush).
+                assertThat(
+                    js("document.getElementById('sl-action-undo').getBoundingClientRect().left - document.getElementById('sl-action-fine-tune').getBoundingClientRect().right").toDouble(),
+                ).isAtLeast(3.5)
+            }
             // Changing the speed restarts an active Result preview and leaves a paused preview stopped.
             if (js("AudioEditor.state.playing") != "true") {
                 tap("sl-action-play")

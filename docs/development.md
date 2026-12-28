@@ -358,8 +358,8 @@ The version comes from git tags: `vX.Y.Z` gives the version name X.Y.Z and the v
 GitHub Actions:
 
 - `ci.yml` builds and tests every push and keeps the debug APKs of the last three runs.
-- `release.yml` runs for a tag `vX.Y.Z` (or by hand). It builds per-ABI and universal APKs, checks each APK for oversized DEX methods after R8, and prepares a source archive with submodules and the GitHub Release. The notes come from `.github/release-notes/vX.Y.Z.md` if it exists, otherwise from the commits since the previous tag.
-- `instrumented.yml` runs the instrumented tests on an emulator with AnkiDroid, for tags or by hand.
+- `release.yml` runs for a tag `vX.Y.Z` (or by hand). It builds per-ABI and universal APKs, checks each APK for oversized DEX methods after R8, prepares a source archive with submodules, and runs `instrumented.yml` in parallel; the GitHub Release is published only when both the build and the instrumented tests pass. The notes come from `.github/release-notes/vX.Y.Z.md` if it exists, otherwise from the commits since the previous tag.
+- `instrumented.yml` runs the instrumented tests on an emulator with AnkiDroid; it is called by `release.yml` and can also be triggered by hand.
 
 ### Release signing
 

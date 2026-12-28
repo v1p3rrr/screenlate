@@ -1,10 +1,10 @@
 name: Release
 
-# A tag vX.Y.Z publishes a GitHub Release with one APK per ABI, a universal APK, the full source (with submodules)
-# and a changelog. Publishing needs the release key in the repository secrets: SIGNING_KEYSTORE_BASE64,
-# SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD. Without them the APKs are signed with the runner's
-# debug key and kept as workflow artifacts only. A manual run on a branch keeps its APKs (signed with the release key
-# when it is there) as workflow artifacts; a manual run on a tag publishes like the tag push.
+# A tag vX.Y.Z builds per-ABI APKs, a universal APK, the full source archive (with submodules) and a changelog in
+# parallel with instrumented emulator tests, and publishes a GitHub Release only if both succeed. Publishing needs the
+# release key in the repository secrets: SIGNING_KEYSTORE_BASE64, SIGNING_STORE_PASSWORD, SIGNING_KEY_ALIAS,
+# SIGNING_KEY_PASSWORD. Without them (or when tests fail, or on a manual branch run) the built files are kept as
+# workflow artifacts only.
 
 on:
   push:
@@ -12,12 +12,17 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      signed: ${{ steps.signing.outputs.signed }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -41,16 +46,16 @@ jobs:
       - name: Source archive
         run: |
           tag="${{ steps.version.outputs.tag }}"
-          mkdir -p "$RUNNER_TEMP/out"
+          mkdir -p "$RUNNER_TEMP/release/assets"
           tar --exclude-vcs --exclude='./dicts' --exclude='*/node_modules' \
-            --transform "s,^\.,screenlate-$tag," -czf "$RUNNER_TEMP/out/screenlate-$tag-source.tar.gz" .
+            --transform "s,^\.,screenlate-$tag," -czf "$RUNNER_TEMP/release/assets/screenlate-$tag-source.tar.gz" .
 
       - name: Changelog
         # Hand-written notes in .github/release-notes/<tag>.md win over the commit list.
         run: |
           notes=".github/release-notes/${GITHUB_REF_NAME}.md"
           if [ -f "$notes" ]; then
-            cp "$notes" "$RUNNER_TEMP/changelog.md"
+            cp "$notes" "$RUNNER_TEMP/release/changelog.md"
             exit 0
           fi
           previous="$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' --exclude 'v*[!0-9.]*' HEAD^ \
@@ -59,7 +64,7 @@ jobs:
             echo "## Changes"
             echo
             git log --no-merges --pretty='- %s' ${previous:+$previous..}HEAD
-          } > "$RUNNER_TEMP/changelog.md"
+          } > "$RUNNER_TEMP/release/changelog.md"
 
       - uses: ./.github/actions/setup
 
@@ -95,33 +100,81 @@ jobs:
           tag="${{ steps.version.outputs.tag }}"
           for apk in app/build/outputs/apk/release/app-*-release.apk; do
             abi="$(basename "$apk" | sed -E 's/^app-(.*)-release\.apk$/\1/')"
-            cp "$apk" "$RUNNER_TEMP/out/screenlate-$tag-$abi.apk"
+            cp "$apk" "$RUNNER_TEMP/release/assets/screenlate-$tag-$abi.apk"
           done
-          ls -la "$RUNNER_TEMP/out"
+          ls -la "$RUNNER_TEMP/release/assets"
 
       - name: Check release DEX method sizes
-        run: python3 scripts/check-dex-method-sizes.py "$RUNNER_TEMP"/out/*.apk
+        run: python3 scripts/check-dex-method-sizes.py "$RUNNER_TEMP"/release/assets/*.apk
+
+      - name: Upload release files
+        uses: actions/upload-artifact@v7
+        with:
+          name: screenlate-${{ steps.version.outputs.tag }}
+          path: ${{ runner.temp }}/release/
+          retention-days: 14
+          compression-level: 0
+          overwrite: true
+
+  instrumented:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/instrumented.yml
+
+  publish:
+    needs: [build, instrumented]
+    if: startsWith(github.ref, 'refs/tags/v') && needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Download release files
+        uses: actions/download-artifact@v8
+        with:
+          name: screenlate-${{ needs.build.outputs.tag }}
+          path: ${{ runner.temp }}/release
 
       - name: Publish
-        if: startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.signed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$RUNNER_TEMP"/out/* \
-            --title "Screenlate $GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/changelog.md" --verify-tag
+          shopt -s nullglob
+          assets=("$RUNNER_TEMP"/release/assets/*)
+          if [ "${#assets[@]}" -eq 0 ]; then
+            echo "No release assets found." >&2
+            exit 1
+          fi
+          gh release create "$GITHUB_REF_NAME" "${assets[@]}" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Screenlate $GITHUB_REF_NAME" \
+            --notes-file "$RUNNER_TEMP/release/changelog.md" \
+            --verify-tag
 
-      # Also when publishing failed, so the built APKs are not lost.
-      - name: Keep as artifacts
-        if: ${{ failure() || !(startsWith(github.ref, 'refs/tags/v') && steps.signing.outputs.signed == 'true') }}
-        uses: actions/upload-artifact@v7
-        with:
-          name: screenlate-${{ steps.version.outputs.tag }}-unpublished
-          path: ${{ runner.temp }}/out/
-          retention-days: 14
-          compression-level: 0
-
+  summary:
+    needs: [build, instrumented, publish]
+    if: (!cancelled()) && needs.publish.result != 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
       - name: Summary
-        if: ${{ steps.signing.outputs.signed != 'true' }}
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+          INSTRUMENTED_RESULT: ${{ needs.instrumented.result }}
+          PUBLISH_RESULT: ${{ needs.publish.result }}
+          SIGNED: ${{ needs.build.outputs.signed }}
+          REF: ${{ github.ref }}
         run: |
-          echo "Not published: the release key is not in the repository secrets, so the APKs are signed with a" \
-            "temporary debug key and kept as workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
+          if [ "$BUILD_RESULT" != "success" ]; then
+            echo "Not published: release APK build failed." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$INSTRUMENTED_RESULT" != "success" ]; then
+            echo "Not published: instrumented tests failed. Built APKs are kept in workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
+          elif [[ "$REF" != refs/tags/v* ]]; then
+            echo "Not published: workflow was run on a branch rather than a version tag. Built APKs are kept in workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$SIGNED" != "true" ]; then
+            echo "Not published: the release key is not in the repository secrets, so the APKs are signed with a temporary debug key and kept as workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
+          elif [ "$PUBLISH_RESULT" != "success" ]; then
+            echo "Publishing failed; built APKs are kept in workflow artifacts." >> "$GITHUB_STEP_SUMMARY"
+          fi
