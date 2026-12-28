@@ -42,6 +42,7 @@ import com.vpr.screenlate.R
 import com.vpr.screenlate.ai.AiScenarioEditorScreen
 import com.vpr.screenlate.ai.AiSettingsScreen
 import com.vpr.screenlate.anki.AnkiSettingsScreen
+import com.vpr.screenlate.anki.FlashcardProfileEditorScreen
 import com.vpr.screenlate.audio.AudioSettingsScreen
 import com.vpr.screenlate.audio.SentenceAudioGuideScreen
 import com.vpr.screenlate.background.BackgroundTipViewModel
@@ -94,9 +95,17 @@ private data class DictionariesRoute(val language: String? = null)
 /**
  * @property language the code of the language the page opens on, as `AnkiSettingsViewModel` reads it; null for the
  *   active one.
+ * @property profileId optional profile ID to jump straight into its editor when 2+ profiles exist.
  */
 @Serializable
-private data class AnkiRoute(val language: String? = null)
+private data class AnkiRoute(val language: String? = null, val profileId: String? = null)
+
+@Serializable
+private data class FlashcardProfileEditorRoute(
+    val language: String,
+    val profileId: String? = null,
+    val kind: String? = null,
+)
 
 /** @property language the code of the language the page opens on, as `AudioSettingsViewModel` reads it. */
 @Serializable
@@ -472,7 +481,29 @@ fun ScreenlateNavHost(
             composable<CameraSettingsRoute> {
                 CameraSettingsScreen(onBack = back, onOpenEngines = { go(RecognitionRoute()) })
             }
-            composable<AnkiRoute> { AnkiSettingsScreen(onBack = back, onOpenAiSettings = { go(AiRoute) }) }
+            composable<AnkiRoute> { entry ->
+                val route = entry.toRoute<AnkiRoute>()
+                AnkiSettingsScreen(
+                    onBack = back,
+                    initialProfileId = route.profileId,
+                    onOpenAiSettings = { go(AiRoute) },
+                    onEditProfile = { language, profileId ->
+                        go(FlashcardProfileEditorRoute(language = language.code, profileId = profileId))
+                    },
+                    onAddProfile = { language, kind ->
+                        go(FlashcardProfileEditorRoute(language = language.code, kind = kind.name))
+                    },
+                )
+            }
+            composable<FlashcardProfileEditorRoute> { entry ->
+                val route = entry.toRoute<FlashcardProfileEditorRoute>()
+                FlashcardProfileEditorScreen(
+                    languageCode = route.language,
+                    profileId = route.profileId,
+                    kindName = route.kind,
+                    onBack = back,
+                )
+            }
             composable<AudioRoute> {
                 AudioSettingsScreen(
                     onBack = back,

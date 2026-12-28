@@ -273,6 +273,15 @@ private fun Summary(done: SettingsImportState.Done) {
     }
     summary.anki?.let { outcome ->
         if (outcome.unavailable) SummaryLine(stringResource(R.string.yomitan_summary_anki_unavailable), warning = true)
+        if (outcome.importedProfiles.isNotEmpty()) {
+            SummaryLine(
+                stringResource(
+                    R.string.yomitan_summary_anki_profiles,
+                    outcome.importedProfiles.size,
+                    outcome.importedProfiles.joinToString(listSeparator()),
+                ),
+            )
+        }
         outcome.model?.let { SummaryLine(stringResource(R.string.yomitan_summary_anki_model, it)) }
         outcome.modelMissing?.let { SummaryLine(stringResource(R.string.yomitan_summary_anki_model_missing, it), warning = true) }
         outcome.deck?.let { SummaryLine(stringResource(R.string.yomitan_summary_anki_deck, it)) }

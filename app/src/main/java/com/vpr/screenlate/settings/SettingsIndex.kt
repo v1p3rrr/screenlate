@@ -206,13 +206,29 @@ object SettingsIndex {
             keywords = listOf("harmonic", "frequency"),
         ),
 
-        // Anki
+        // Flashcards (Anki & Naminori)
+        SettingsIndexItem(
+            page = SettingsPage.ANKI,
+            titleRes = R.string.flashcards_profiles_title,
+            summaryRes = R.string.flashcards_profiles_hint,
+            sectionRes = R.string.anki_title,
+            iconRes = R.drawable.ic_style,
+            keywords = listOf("flashcards", "profiles", "anki", "ankidroid", "naminori"),
+        ),
+        SettingsIndexItem(
+            page = SettingsPage.ANKI,
+            titleRes = R.string.naminori_name,
+            summaryRes = R.string.naminori_overview_short,
+            sectionRes = R.string.anki_title,
+            iconRes = R.drawable.ic_style,
+            keywords = listOf("naminori", "flashcards", "japanese", "token", "srs"),
+        ),
         SettingsIndexItem(
             page = SettingsPage.ANKI,
             titleRes = R.string.anki_deck,
             sectionRes = R.string.anki_title,
             iconRes = R.drawable.ic_style,
-            keywords = listOf("deck", "anki", "ankidroid"),
+            keywords = listOf("deck", "anki", "ankidroid", "flashcards", "naminori"),
         ),
         SettingsIndexItem(
             page = SettingsPage.ANKI,

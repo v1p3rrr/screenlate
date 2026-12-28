@@ -1320,6 +1320,11 @@ class PopupNotes(
                 toast(context.getString(R.string.anki_error, result.message))
                 "error" to null
             }
+            is AddResult.AddedNaminori -> "added" to null
+            is AddResult.NaminoriFailed -> {
+                toast(context.getString(R.string.anki_error, result.error.toString()))
+                "error" to null
+            }
         }
 
     private fun remember(scan: Int, term: Pair<String, String>, ids: List<Long>, sentenceScope: String?): Pair<String, List<Long>> {

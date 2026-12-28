@@ -3,11 +3,16 @@ package com.vpr.screenlate.yomitan
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.dictionary.api.registry.dictionaryKey
 import com.vpr.screenlate.core.anki.AnkiAvailability
-import com.vpr.screenlate.core.anki.AnkiDroid
+import com.vpr.screenlate.core.anki.AnkiBackend
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.anki.settings.NoteTemplate
+import java.util.UUID
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
@@ -63,6 +68,7 @@ data class AnkiOutcome(
     val unavailable: Boolean,
     val droppedFields: List<String>,
     val savedModels: List<String>,
+    val importedProfiles: List<String> = emptyList(),
 )
 
 data class AudioOutcome(val sources: Int, val unknown: List<String>, val disabledInYomitan: Boolean)
@@ -82,7 +88,7 @@ class YomitanSettingsImporter @Inject constructor(
     private val dictionaries: DictionaryRepository,
     private val lookupSettings: LookupSettingsRepository,
     private val ankiSettings: AnkiSettingsRepository,
-    private val ankiDroid: AnkiDroid,
+    private val ankiDroid: AnkiBackend,
     private val notes: AnkiNotes,
     private val audioSettings: AudioSettingsRepository,
     private val appearance: PopupAppearanceRepository,
@@ -164,50 +170,134 @@ class YomitanSettingsImporter @Inject constructor(
     }
 
     private suspend fun applyAnki(anki: YomitanSettings.Anki, language: Language): AnkiOutcome {
-        val main = anki.main
+        val formats = listOfNotNull(anki.main) + anki.others
         val available = ankiDroid.availability() == AnkiAvailability.READY
-        val deck = if (available) ankiDroid.decks().firstOrNull { it.name == main?.deck } else null
-        val model = if (available) ankiDroid.models().firstOrNull { it.name == main?.model } else null
-        val modelFields = model?.let { ankiDroid.fields(it.id) }.orEmpty()
-        ankiSettings.update(language) { settings ->
-            var saved = settings.savedTemplates
-            settings.modelName?.let { saved = saved + (it to NoteTemplate(settings.fields, settings.overwriteModes)) }
-            anki.others.forEach { format ->
-                format.model?.let { saved = saved + (it to NoteTemplate(format.fields, format.overwriteModes)) }
+        val liveDecks = if (available) ankiDroid.decks() else emptyList()
+        val liveModels = if (available) ankiDroid.models() else emptyList()
+        val modelFieldsById = mutableMapOf<Long, List<String>>()
+        for (format in formats) {
+            val model = liveModels.firstOrNull { it.name == format.model }
+            if (model != null && model.id !in modelFieldsById) {
+                modelFieldsById[model.id] = ankiDroid.fields(model.id)
             }
-            var next = settings.copy(
-                tags = anki.tags.joinToString(" ").ifBlank { settings.tags },
-                duplicateCheck = anki.duplicateCheck ?: settings.duplicateCheck,
-                duplicateScope = anki.duplicateScope ?: settings.duplicateScope,
-                duplicateAllModels = anki.duplicateAllModels ?: settings.duplicateAllModels,
-                duplicateBehavior = anki.duplicateBehavior ?: settings.duplicateBehavior,
-            )
-            if (main?.model != null) {
-                if (model != null && modelFields.isNotEmpty()) {
-                    next = next.copy(
-                        modelId = model.id,
-                        modelName = model.name,
-                        fields = modelFields.associateWith { main.fields[it].orEmpty() },
-                        overwriteModes = main.overwriteModes.filterKeys { it in modelFields },
-                    )
-                    saved = saved - model.name
-                } else {
-                    // Chosen later in the Anki settings, the note type gets these templates back.
-                    saved = saved + (main.model to NoteTemplate(main.fields, main.overwriteModes))
+        }
+
+        val main = anki.main
+        val mainDeck = if (available) liveDecks.firstOrNull { it.name == main?.deck } else null
+        val mainModel = if (available) liveModels.firstOrNull { it.name == main?.model } else null
+        val mainFields = mainModel?.let { modelFieldsById[it.id] }.orEmpty()
+        val importedNames = mutableListOf<String>()
+
+        ankiSettings.updateLanguageSettings(language) { existingSettings ->
+            var saved = existingSettings.savedTemplates
+            val existingProfiles = existingSettings.profiles.toMutableList()
+            val naminoriProfiles = existingProfiles.filter { it.kind == FlashcardProfileKind.NAMINORI }
+            val ankiProfiles = existingProfiles.filter { it.kind == FlashcardProfileKind.ANKI }.toMutableList()
+
+            val defaultTemplateProfile = existingProfiles.firstOrNull { it.kind == FlashcardProfileKind.ANKI }
+            val baseTags = anki.tags.joinToString(" ").ifBlank { defaultTemplateProfile?.tags ?: AnkiSettings.DEFAULT_TAGS }
+            val dupCheck = anki.duplicateCheck ?: defaultTemplateProfile?.duplicateCheck ?: true
+            val dupScope = anki.duplicateScope ?: defaultTemplateProfile?.duplicateScope ?: com.vpr.screenlate.core.anki.settings.DuplicateScope.COLLECTION
+            val dupAllModels = anki.duplicateAllModels ?: defaultTemplateProfile?.duplicateAllModels ?: false
+            val dupBehavior = anki.duplicateBehavior ?: defaultTemplateProfile?.duplicateBehavior ?: com.vpr.screenlate.core.anki.settings.DuplicateBehavior.PREVENT
+
+            val claimedIndices = HashSet<Int>()
+            var mainImportedId: String? = null
+            val usedNewNames = HashSet<String>()
+
+            formats.forEachIndexed { index, format ->
+                val deck = if (available) liveDecks.firstOrNull { it.name == format.deck } else null
+                val model = if (available) liveModels.firstOrNull { it.name == format.model } else null
+                val fieldsList = model?.let { modelFieldsById[it.id] }.orEmpty()
+                val rawName = format.name ?: format.deck ?: format.model ?: "Anki"
+
+                val matchIndex = ankiProfiles.indices.firstOrNull { idx ->
+                    idx !in claimedIndices &&
+                        rawName.lowercase() !in usedNewNames &&
+                        ankiProfiles[idx].name.equals(rawName, ignoreCase = true)
                 }
+                val resolvedName = if (matchIndex != null) {
+                    usedNewNames += rawName.lowercase()
+                    rawName
+                } else {
+                    val otherNames = ankiProfiles.map { it.name } + naminoriProfiles.map { it.name } + usedNewNames
+                    LanguageFlashcardSettings.disambiguateName(rawName, otherNames).also {
+                        usedNewNames += it.lowercase()
+                    }
+                }
+                importedNames += resolvedName
+
+                val mappedFields = if (model != null && fieldsList.isNotEmpty()) {
+                    fieldsList.associateWith { format.fields[it].orEmpty() }
+                } else {
+                    format.fields
+                }
+                val mappedModes = if (model != null && fieldsList.isNotEmpty()) {
+                    format.overwriteModes.filterKeys { it in fieldsList }
+                } else {
+                    format.overwriteModes
+                }
+                if (format.model != null && (model == null || fieldsList.isEmpty())) {
+                    saved = saved + (format.model to NoteTemplate(format.fields, format.overwriteModes))
+                } else if (model != null) {
+                    saved = saved - model.name
+                }
+
+                val existingMatch = matchIndex?.let { ankiProfiles[it] }
+                val profileId = existingMatch?.id ?: if (ankiProfiles.isEmpty() && index == 0) {
+                    LanguageFlashcardSettings.DEFAULT_PROFILE_ID
+                } else {
+                    UUID.randomUUID().toString()
+                }
+                val importedProfile = FlashcardProfile(
+                    id = profileId,
+                    name = resolvedName,
+                    kind = FlashcardProfileKind.ANKI,
+                    deckId = deck?.id,
+                    deckName = deck?.name ?: format.deck,
+                    modelId = model?.id,
+                    modelName = model?.name ?: format.model,
+                    fields = mappedFields,
+                    overwriteModes = mappedModes,
+                    tags = baseTags,
+                    duplicateCheck = dupCheck,
+                    duplicateScope = dupScope,
+                    duplicateScopeDeckOnly = existingMatch?.duplicateScopeDeckOnly ?: true,
+                    duplicateAllModels = dupAllModels,
+                    duplicateBehavior = dupBehavior,
+                    pronunciationColorsInAnki = existingMatch?.pronunciationColorsInAnki ?: false,
+                    screenshotByDefault = existingMatch?.screenshotByDefault ?: false,
+                )
+
+                if (matchIndex != null) {
+                    claimedIndices += matchIndex
+                    ankiProfiles[matchIndex] = importedProfile
+                } else {
+                    ankiProfiles += importedProfile
+                }
+                if (index == 0) mainImportedId = profileId
             }
-            if (deck != null) next = next.copy(deckId = deck.id, deckName = deck.name)
-            next.copy(savedTemplates = saved)
+
+            existingSettings.copy(
+                activeProfileId = mainImportedId ?: existingSettings.activeProfileId,
+                profiles = ankiProfiles + naminoriProfiles,
+                savedTemplates = saved,
+            )
         }
         notes.invalidate()
         return AnkiOutcome(
-            deck = deck?.name,
-            deckMissing = main?.deck.takeIf { deck == null },
-            model = model?.name,
-            modelMissing = main?.model.takeIf { model == null },
+            deck = mainDeck?.name,
+            deckMissing = main?.deck.takeIf { mainDeck == null },
+            model = mainModel?.name,
+            modelMissing = main?.model.takeIf { mainModel == null },
             unavailable = !available,
-            droppedFields = if (model != null) main?.fields.orEmpty().keys.filter { it !in modelFields } else emptyList(),
-            savedModels = anki.others.mapNotNull { it.model },
+            droppedFields = if (mainModel != null && mainFields.isNotEmpty()) {
+                main?.fields.orEmpty().keys.filter { it !in mainFields }
+            } else {
+                emptyList()
+            },
+            savedModels = emptyList(),
+            importedProfiles = importedNames,
         )
     }
 

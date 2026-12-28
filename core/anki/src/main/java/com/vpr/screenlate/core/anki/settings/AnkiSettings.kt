@@ -506,6 +506,9 @@ class AnkiSettingsRepository @Inject constructor(
         return languages.associateWith { readLanguageSettings(prefs, it) }
     }
 
+    fun allLanguageSettingsFlow(languages: Iterable<Language> = Language.entries): Flow<Map<Language, LanguageFlashcardSettings>> =
+        dataStore.data.map { prefs -> languages.associateWith { readLanguageSettings(prefs, it) } }
+
     fun cachedAllLanguageSettings(languages: Iterable<Language> = Language.entries): Map<Language, LanguageFlashcardSettings>? =
         dataStore.cached { prefs -> languages.associateWith { readLanguageSettings(prefs, it) } }
 

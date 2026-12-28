@@ -47,6 +47,7 @@ data class YomitanSettings(val profiles: List<Profile>, val currentProfile: Int)
         val model: String?,
         val fields: Map<String, String>,
         val overwriteModes: Map<String, OverwriteMode>,
+        val name: String? = null,
     )
 
     /**
@@ -166,7 +167,13 @@ data class YomitanSettings(val profiles: List<Profile>, val currentProfile: Int)
                     else -> Unit
                 }
             }
-            return CardFormat(format.string("deck"), format.string("model"), fields, modes)
+            return CardFormat(
+                deck = format.string("deck"),
+                model = format.string("model"),
+                fields = fields,
+                overwriteModes = modes,
+                name = format.string("name")?.trim()?.takeIf { it.isNotEmpty() },
+            )
         }
 
         private fun overwriteMode(name: String?): OverwriteMode? = when (name) {

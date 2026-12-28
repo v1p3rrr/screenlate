@@ -5,49 +5,39 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,59 +53,85 @@ import com.vpr.screenlate.core.anki.AnkiStatus
 import com.vpr.screenlate.core.anki.CheckOutcome
 import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.core.anki.note.FieldTemplate
-import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
-import com.vpr.screenlate.core.anki.settings.DuplicateScope
-import com.vpr.screenlate.languages.ankiPronunciationColorStrings
-import com.vpr.screenlate.core.anki.settings.OverwriteMode
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.common.Language
-import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.languages.LanguageCard
-import com.vpr.screenlate.languages.furiganaMarkerHints
 import com.vpr.screenlate.settings.SectionResetButton
 import com.vpr.screenlate.settings.SettingsSection
+import com.vpr.screenlate.settings.openUrl
 import com.vpr.screenlate.ui.components.BackButton
-import com.vpr.screenlate.ui.components.LabelWithInfo
+import com.vpr.screenlate.ui.components.ConfirmDelete
+import com.vpr.screenlate.ui.components.Hint
 import com.vpr.screenlate.ui.components.NavigationRow
 import com.vpr.screenlate.ui.components.SectionCard
+import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.SwitchRow
-import com.vpr.screenlate.ui.components.Segments
 import com.vpr.screenlate.ui.components.TooltipIconButton
-import com.vpr.screenlate.ui.components.doneClearsFocus
 import com.vpr.screenlate.ui.components.formContent
 import com.vpr.screenlate.ui.components.listSeparator
 import com.vpr.screenlate.ui.components.pending
 import com.vpr.screenlate.ui.theme.AccentDefaults
 
-/** Deck, note type, field templates and duplicate handling. */
-@OptIn(ExperimentalMaterial3Api::class)
+private const val ANKI_PLAY_URL = "https://play.google.com/store/apps/details?id=com.ichi2.anki"
+private const val ANKI_FDROID_URL = "https://f-droid.org/packages/com.ichi2.anki/"
+private const val ANKI_GITHUB_URL = "https://github.com/ankidroid/Anki-Android/releases"
+
+/** Flashcards (AnkiDroid and optional Naminori on Japanese): profiles, fields, and shared export options. */
 @Composable
 fun AnkiSettingsScreen(
     onBack: () -> Unit,
+    initialProfileId: String? = null,
     onOpenAiSettings: () -> Unit = {},
+    onEditProfile: (Language, String) -> Unit = { _, _ -> },
+    onAddProfile: (Language, FlashcardProfileKind) -> Unit = { _, _ -> },
     viewModel: AnkiSettingsViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val profiles by viewModel.shown.profiles.collectAsStateWithLifecycle()
     val shown by viewModel.shown.language.collectAsStateWithLifecycle()
+    val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
+    val hasStoredToken by viewModel.hasNaminoriToken.collectAsStateWithLifecycle()
+    val naminoriCorrupted by viewModel.naminoriCorrupted.collectAsStateWithLifecycle()
+    val naminoriTestState by viewModel.naminoriTestState.collectAsStateWithLifecycle()
+    val naminoriDecks by viewModel.naminoriDecks.collectAsStateWithLifecycle()
+    val allAnkiProfiles by viewModel.allAnkiProfiles.collectAsStateWithLifecycle()
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
     val focusManager = LocalFocusManager.current
+
+    var consumedDeepLink by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(initialProfileId, state.languageSettings) {
+        if (!consumedDeepLink && initialProfileId != null && state.languageSettings.profiles.size >= 2) {
+            if (state.languageSettings.profile(initialProfileId) != null) {
+                consumedDeepLink = true
+                onEditProfile(state.language, initialProfileId)
+            }
+        }
+    }
+
     LifecycleResumeEffect(Unit) {
         viewModel.refreshOnResume()
         onPauseOrDispose { }
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.anki_title)) },
-                navigationIcon = {
-                    BackButton(onBack)
-                },
-                actions = {
-                    AnkiHelpButton()
-                    SectionResetButton(SettingsSection.ANKI, shown, profiles.several, onReset = viewModel::resetSettings)
-                },
-            )
+    var choosingAddKind by remember { mutableStateOf(false) }
+    var deletingProfile by remember { mutableStateOf<FlashcardProfile?>(null) }
+
+    fun handleAddProfileClick() {
+        if (state.language == Language.JAPANESE && !state.languageSettings.hasNaminori()) {
+            choosingAddKind = true
+        } else {
+            onAddProfile(state.language, FlashcardProfileKind.ANKI)
+        }
+    }
+
+    SettingsScaffold(
+        title = stringResource(R.string.anki_title),
+        onBack = onBack,
+        actions = {
+            AnkiHelpButton()
+            SectionResetButton(SettingsSection.ANKI, shown, profiles.several, onReset = viewModel::resetSettings)
         },
     ) { padding ->
         Column(
@@ -126,59 +142,596 @@ fun AnkiSettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            // Nearly the whole page belongs to a language, so the language's card only switches it.
             if (profiles.several) {
-                LanguageCard(profiles, shown, { language ->
-                    focusManager.clearFocus()
-                    viewModel.show(language)
-                }, hint = stringResource(R.string.anki_languages_hint))
-            }
-            val check by viewModel.check.collectAsStateWithLifecycle()
-            ConnectionCard(
-                availability = state.availability,
-                check = check,
-                onCheck = viewModel::checkConnection,
-                onGrant = { permission.launch(AnkiDroid.PERMISSION) },
-            )
-            when (state.availability) {
-                AnkiAvailability.NOT_INSTALLED, AnkiAvailability.NO_PERMISSION -> Unit
-                // Drawn from the last answer or the saved setup until AnkiDroid answers, dimmed and without taps.
-                AnkiAvailability.READY -> Column(
-                    modifier = Modifier.pending(state.refreshing),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    AnkiProfileEditors(state.language, state.settings.modelId) {
-                        NoteSettings(state, viewModel, onOpenAiSettings)
-                    }
-                }
-                null -> CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = AccentDefaults.progress,
+                LanguageCard(
+                    profiles = profiles,
+                    shown = shown,
+                    onShow = { language ->
+                        focusManager.clearFocus()
+                        viewModel.show(language)
+                    },
+                    hint = stringResource(R.string.anki_languages_hint),
                 )
             }
+
+            val check by viewModel.check.collectAsStateWithLifecycle()
+            val langSettings = state.languageSettings
+            val isJapanese = state.language == Language.JAPANESE
+            val hasOnlyNaminori = langSettings.profiles.size == 1 &&
+                langSettings.profiles.single().kind == FlashcardProfileKind.NAMINORI
+
+            // Show AnkiDroid guidance whenever unavailable or when Anki profiles/empty state are shown (never blocking Naminori).
+            if (!hasOnlyNaminori || state.availability != AnkiAvailability.READY) {
+                AnkiConnectionCard(
+                    availability = state.availability,
+                    isJapanese = isJapanese,
+                    check = check,
+                    showCheckButton = !hasOnlyNaminori && (langSettings.profiles.any { it.kind == FlashcardProfileKind.ANKI } || langSettings.profiles.isEmpty()),
+                    onCheck = viewModel::checkConnection,
+                    onGrant = { permission.launch(AnkiDroid.PERMISSION) },
+                )
+            }
+
+            when {
+                langSettings.profiles.size >= 2 -> {
+                    ProfilesCard(
+                        profiles = langSettings.profiles,
+                        activeProfileId = langSettings.activeProfile?.id,
+                        profileStatuses = state.profileStatuses,
+                        canAddAnki = state.availability == AnkiAvailability.READY,
+                        canAddNaminori = isJapanese && !langSettings.hasNaminori(),
+                        onSelectActive = viewModel::setActiveProfile,
+                        onEdit = { profile -> onEditProfile(state.language, profile.id) },
+                        onDelete = { profile -> deletingProfile = profile },
+                        onAdd = ::handleAddProfileClick,
+                    )
+                }
+
+                langSettings.profiles.isEmpty() && isJapanese -> {
+                    JapaneseStarterCard(
+                        ankiReady = state.availability == AnkiAvailability.READY,
+                        onStartAnki = viewModel::startStarterAnkiProfile,
+                        onStartNaminori = viewModel::startStarterNaminoriProfile,
+                    )
+                }
+
+                else -> {
+                    val single = langSettings.profiles.firstOrNull()
+                    if (single?.kind == FlashcardProfileKind.NAMINORI) {
+                        var tokenInput by remember(single.id) { mutableStateOf("") }
+                        NaminoriProfileEditorContent(
+                            profile = single,
+                            offlineMode = offlineMode,
+                            corrupted = naminoriCorrupted,
+                            hasStoredToken = hasStoredToken,
+                            tokenInput = tokenInput,
+                            onTokenInputChange = { tokenInput = it },
+                            testState = naminoriTestState,
+                            decks = naminoriDecks,
+                            textMarkers = state.textMarkers,
+                            dictionaryMarkers = state.dictionaryMarkers,
+                            status = state.profileStatuses[single.id],
+                            showProfileName = true,
+                            onTestAndLoadDecks = { viewModel.testAndLoadNaminori(tokenInput) { tokenInput = "" } },
+                            onUpdateProfile = { transform ->
+                                viewModel.updateInlineProfile(single.id, transform)
+                            },
+                        )
+                        if (tokenInput.isNotBlank()) {
+                            OutlinedButton(
+                                onClick = {
+                                    if (viewModel.saveNaminoriTokenIfValid(tokenInput)) {
+                                        tokenInput = ""
+                                    }
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                            ) {
+                                Text(stringResource(R.string.naminori_save_token), textAlign = TextAlign.Center)
+                            }
+                        }
+                        SingleProfileActionRow(
+                            canAdd = state.availability == AnkiAvailability.READY,
+                            addLabel = stringResource(R.string.flashcards_add_profile),
+                            onAdd = ::handleAddProfileClick,
+                            onDelete = { deletingProfile = single },
+                        )
+                    } else {
+                        // 0 profiles on non-Japanese OR 1 Anki profile on any language: inline Anki editor.
+                        val profile = single ?: FlashcardProfile(
+                            id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
+                            name = "",
+                            kind = FlashcardProfileKind.ANKI,
+                        )
+                        when (state.availability) {
+                            AnkiAvailability.NOT_INSTALLED, AnkiAvailability.NO_PERMISSION -> {
+                                if (single != null) {
+                                    SingleProfileActionRow(
+                                        canAdd = isJapanese,
+                                        addLabel = stringResource(R.string.flashcards_add_profile),
+                                        onAdd = ::handleAddProfileClick,
+                                        onDelete = { deletingProfile = single },
+                                    )
+                                }
+                            }
+                            AnkiAvailability.READY -> {
+                                val crossProfiles = remember(allAnkiProfiles, profile.id) {
+                                    allAnkiProfiles.filter { it.profile.id != profile.id }
+                                }
+                                val matchingModels = remember(allAnkiProfiles, profile.id, profile.modelId, profile.modelName) {
+                                    viewModel.matchingModelProfiles(profile.modelId, profile.modelName, profile.id)
+                                }
+                                Column(
+                                    modifier = Modifier.pending(state.refreshing),
+                                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                                ) {
+                                    AnkiProfileEditors(state.language, "${profile.id}_${profile.modelId}") {
+                                        AnkiProfileEditorContent(
+                                            language = state.language,
+                                            profile = profile,
+                                            fieldNames = state.fieldsFor(profile),
+                                            decks = state.decks,
+                                            models = state.models,
+                                            markers = state.markers,
+                                            dictionaryMarkers = state.dictionaryMarkers,
+                                            status = single?.let { state.profileStatuses[it.id] },
+                                            showProfileName = single != null,
+                                            crossLanguageProfiles = crossProfiles,
+                                            showPrefillOption = !profile.configured,
+                                            matchingModelProfiles = matchingModels,
+                                            onNameChange = { name ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(name = name) }
+                                            },
+                                            onPrefillFrom = { source ->
+                                                viewModel.applyInlinePrefill(single?.id, source)
+                                            },
+                                            onCopyTemplatesFrom = { source ->
+                                                viewModel.applyInlineCopyTemplates(single?.id, source)
+                                            },
+                                            onUpdateFieldList = { viewModel.updateInlineFieldList(single?.id) },
+                                            onSelectDeck = { deck -> viewModel.selectInlineDeck(single?.id, deck) },
+                                            onClearDeck = { viewModel.clearInlineDeck(single?.id) },
+                                            onSelectModel = { model -> viewModel.selectInlineModel(single?.id, model) },
+                                            onClearModel = { viewModel.clearInlineModel(single?.id) },
+                                            onSuggestTemplates = {
+                                                val fields = state.fieldsFor(profile)
+                                                viewModel.updateInlineProfile(single?.id) { p ->
+                                                    p.copy(fields = FieldTemplate.guess(p.modelName.orEmpty(), fields, state.language))
+                                                }
+                                            },
+                                            onSuggestEmptyTemplates = {
+                                                val fields = state.fieldsFor(profile)
+                                                viewModel.updateInlineProfile(single?.id) { p ->
+                                                    val suggested = FieldTemplate.guess(p.modelName.orEmpty(), fields, state.language)
+                                                    p.copy(
+                                                        fields = fields.associateWith { f ->
+                                                            p.fields[f]?.takeIf { it.isNotBlank() } ?: suggested[f].orEmpty()
+                                                        },
+                                                    )
+                                                }
+                                            },
+                                            onSetFieldTemplate = { f, t ->
+                                                viewModel.updateInlineProfile(single?.id) { p -> p.copy(fields = p.fields + (f to t)) }
+                                            },
+                                            onSetOverwriteMode = { f, m ->
+                                                viewModel.updateInlineProfile(single?.id) { p ->
+                                                    p.copy(overwriteModes = p.overwriteModes + (f to m))
+                                                }
+                                            },
+                                            onSetTags = { tags ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(tags = tags) }
+                                            },
+                                            onSetScreenshotByDefault = { enabled ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(screenshotByDefault = enabled) }
+                                            },
+                                            onSetDuplicateCheck = { enabled ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(duplicateCheck = enabled) }
+                                            },
+                                            onSetDuplicateScope = { scope ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(duplicateScope = scope) }
+                                            },
+                                            onSetDuplicateAllModels = { allModels ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(duplicateAllModels = allModels) }
+                                            },
+                                            onSetDuplicateBehavior = { behavior ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(duplicateBehavior = behavior) }
+                                            },
+                                            onSetDuplicateScopeDeckOnly = { deckOnly ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(duplicateScopeDeckOnly = deckOnly) }
+                                            },
+                                            onSetPronunciationColors = { colors ->
+                                                viewModel.updateInlineProfile(single?.id) { it.copy(pronunciationColorsInAnki = colors) }
+                                            },
+                                        )
+                                    }
+                                    if (single != null) {
+                                        SingleProfileActionRow(
+                                            canAdd = true,
+                                            addLabel = stringResource(R.string.flashcards_add_profile),
+                                            onAdd = ::handleAddProfileClick,
+                                            onDelete = { deletingProfile = single },
+                                        )
+                                    } else {
+                                        OutlinedButton(
+                                            onClick = ::handleAddProfileClick,
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(stringResource(R.string.flashcards_add_profile), textAlign = TextAlign.Center)
+                                        }
+                                    }
+                                }
+                            }
+                            null -> CircularProgressIndicator(
+                                modifier = Modifier.align(Alignment.CenterHorizontally),
+                                color = AccentDefaults.progress,
+                            )
+                        }
+                    }
+                }
+            }
+
+            SharedFlashcardSettingsCard(
+                activeProfile = langSettings.activeProfile,
+                viewModel = viewModel,
+                onOpenAiSettings = onOpenAiSettings,
+            )
+
             state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        }
+    }
+
+    if (choosingAddKind) {
+        AddProfileKindDialog(
+            ankiReady = state.availability == AnkiAvailability.READY,
+            onSelectAnki = {
+                choosingAddKind = false
+                onAddProfile(state.language, FlashcardProfileKind.ANKI)
+            },
+            onSelectNaminori = {
+                choosingAddKind = false
+                onAddProfile(state.language, FlashcardProfileKind.NAMINORI)
+            },
+            onDismiss = { choosingAddKind = false },
+        )
+    }
+
+    deletingProfile?.let { profile ->
+        ConfirmDelete(
+            title = stringResource(R.string.flashcards_delete_title),
+            text = stringResource(R.string.flashcards_delete_text, profile.displayName()),
+            onDelete = {
+                viewModel.deleteProfile(profile.id)
+                deletingProfile = null
+            },
+            onDismiss = { deletingProfile = null },
+        )
+    }
+}
+
+@Composable
+internal fun AnkiUnavailableNoticeCard(
+    availability: AnkiAvailability?,
+    isJapanese: Boolean,
+    onGrantPermission: () -> Unit,
+) {
+    val context = LocalContext.current
+    SectionCard(title = stringResource(R.string.anki_connection)) {
+        when (availability) {
+            AnkiAvailability.NOT_INSTALLED -> {
+                Text(stringResource(R.string.anki_not_installed))
+                if (isJapanese) {
+                    Hint(stringResource(R.string.naminori_works_without_ankidroid))
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    TextButton(onClick = { openUrl(context, ANKI_PLAY_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_play))
+                    }
+                    TextButton(onClick = { openUrl(context, ANKI_FDROID_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_fdroid))
+                    }
+                    TextButton(onClick = { openUrl(context, ANKI_GITHUB_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_github))
+                    }
+                }
+            }
+            AnkiAvailability.NO_PERMISSION -> {
+                Text(stringResource(R.string.anki_permission_explanation))
+                if (isJapanese) {
+                    Hint(stringResource(R.string.naminori_works_without_ankidroid))
+                }
+                Button(
+                    onClick = onGrantPermission,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = AccentDefaults.buttonColors(),
+                ) {
+                    Text(stringResource(R.string.anki_grant_permission), textAlign = TextAlign.Center)
+                }
+            }
+            else -> Unit
         }
     }
 }
 
-/** Whether AnkiDroid can be reached, with the way to fix it and the check of the whole setup. */
 @Composable
-private fun ConnectionCard(availability: AnkiAvailability?, check: ConnectionCheck, onCheck: () -> Unit, onGrant: () -> Unit) {
+private fun AnkiConnectionCard(
+    availability: AnkiAvailability?,
+    isJapanese: Boolean,
+    check: ConnectionCheck,
+    showCheckButton: Boolean,
+    onCheck: () -> Unit,
+    onGrant: () -> Unit,
+) {
+    val context = LocalContext.current
     SectionCard(title = stringResource(R.string.anki_connection)) {
         when (availability) {
-            AnkiAvailability.NOT_INSTALLED -> Text(stringResource(R.string.anki_not_installed))
+            AnkiAvailability.NOT_INSTALLED -> {
+                Text(stringResource(R.string.anki_not_installed))
+                if (isJapanese) {
+                    Hint(stringResource(R.string.naminori_works_without_ankidroid))
+                }
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    TextButton(onClick = { openUrl(context, ANKI_PLAY_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_play))
+                    }
+                    TextButton(onClick = { openUrl(context, ANKI_FDROID_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_fdroid))
+                    }
+                    TextButton(onClick = { openUrl(context, ANKI_GITHUB_URL) }) {
+                        Text(stringResource(R.string.ankidroid_link_github))
+                    }
+                }
+            }
             AnkiAvailability.NO_PERMISSION -> {
                 Text(stringResource(R.string.anki_permission_explanation))
-                Button(onClick = onGrant, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
+                if (isJapanese) {
+                    Hint(stringResource(R.string.naminori_works_without_ankidroid))
+                }
+                Button(
+                    onClick = onGrant,
+                    modifier = Modifier.fillMaxWidth(),
+                    colors = AccentDefaults.buttonColors(),
+                ) {
                     Text(stringResource(R.string.anki_grant_permission), textAlign = TextAlign.Center)
                 }
             }
             AnkiAvailability.READY, null -> Unit
         }
-        OutlinedButton(onClick = onCheck, enabled = !check.running, modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(if (check.running) R.string.anki_checking else R.string.anki_check), textAlign = TextAlign.Center)
+        if (showCheckButton) {
+            OutlinedButton(onClick = onCheck, enabled = !check.running, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(if (check.running) R.string.anki_checking else R.string.anki_check),
+                    textAlign = TextAlign.Center,
+                )
+            }
+            check.result?.let { CheckList(it, Modifier.pending(check.running)) }
         }
-        check.result?.let { CheckList(it, Modifier.pending(check.running)) }
+    }
+}
+
+@Composable
+private fun JapaneseStarterCard(
+    ankiReady: Boolean,
+    onStartAnki: () -> Unit,
+    onStartNaminori: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.flashcards_starter_title)) {
+        Hint(stringResource(R.string.flashcards_starter_hint))
+        Button(
+            onClick = onStartAnki,
+            enabled = ankiReady,
+            modifier = Modifier.fillMaxWidth(),
+            colors = AccentDefaults.buttonColors(),
+        ) {
+            Text(stringResource(R.string.flashcards_starter_anki), textAlign = TextAlign.Center)
+        }
+        HorizontalDivider()
+        Hint(stringResource(R.string.naminori_overview_short))
+        OutlinedButton(
+            onClick = onStartNaminori,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.flashcards_starter_naminori), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun ProfilesCard(
+    profiles: List<FlashcardProfile>,
+    activeProfileId: String?,
+    profileStatuses: Map<String, AnkiStatus>,
+    canAddAnki: Boolean,
+    canAddNaminori: Boolean,
+    onSelectActive: (String) -> Unit,
+    onEdit: (FlashcardProfile) -> Unit,
+    onDelete: (FlashcardProfile) -> Unit,
+    onAdd: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.flashcards_profiles_title)) {
+        Hint(stringResource(R.string.flashcards_profiles_hint))
+        profiles.forEachIndexed { index, profile ->
+            if (index > 0) HorizontalDivider()
+            val selected = profile.id == activeProfileId
+            val status = profileStatuses[profile.id]
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onSelectActive(profile.id) }
+                    .padding(vertical = 4.dp),
+            ) {
+                RadioButton(
+                    selected = selected,
+                    onClick = { onSelectActive(profile.id) },
+                    colors = AccentDefaults.radioButtonColors(),
+                )
+                Column(modifier = Modifier.weight(1f).padding(end = 4.dp)) {
+                    Text(
+                        profile.displayName(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    val subtitle = when (profile.kind) {
+                        FlashcardProfileKind.ANKI -> {
+                            val parts = listOfNotNull(
+                                stringResource(R.string.anki_connection),
+                                profile.deckName,
+                                profile.modelName,
+                            )
+                            parts.joinToString(" · ")
+                        }
+                        FlashcardProfileKind.NAMINORI -> {
+                            val deckLabel = profile.naminori.deckName ?: stringResource(R.string.naminori_default_deck)
+                            "${stringResource(R.string.naminori_name)} · $deckLabel"
+                        }
+                    }
+                    Hint(subtitle)
+                    if (status is AnkiStatus.Broken) {
+                        Text(
+                            stringResource(status.problem.message),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+                TooltipIconButton(
+                    icon = R.drawable.ic_edit,
+                    tooltip = stringResource(R.string.ai_action_edit),
+                    onClick = { onEdit(profile) },
+                )
+                TooltipIconButton(
+                    icon = R.drawable.ic_delete,
+                    tooltip = stringResource(R.string.action_delete),
+                    onClick = { onDelete(profile) },
+                )
+            }
+        }
+        OutlinedButton(
+            onClick = onAdd,
+            enabled = canAddAnki || canAddNaminori,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.flashcards_add_profile), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun SingleProfileActionRow(
+    canAdd: Boolean,
+    addLabel: String,
+    onAdd: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        OutlinedButton(
+            onClick = onAdd,
+            enabled = canAdd,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(addLabel, textAlign = TextAlign.Center)
+        }
+        OutlinedButton(
+            onClick = onDelete,
+            modifier = Modifier.weight(1f),
+        ) {
+            Text(stringResource(R.string.flashcards_delete_profile), textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun AddProfileKindDialog(
+    ankiReady: Boolean,
+    onSelectAnki: () -> Unit,
+    onSelectNaminori: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.flashcards_add_profile)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedButton(
+                    onClick = onSelectAnki,
+                    enabled = ankiReady,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(stringResource(R.string.anki_connection), textAlign = TextAlign.Center)
+                }
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    OutlinedButton(
+                        onClick = onSelectNaminori,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(stringResource(R.string.naminori_name), textAlign = TextAlign.Center)
+                    }
+                    Hint(stringResource(R.string.naminori_overview_short))
+                }
+            }
+        },
+        confirmButton = {},
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
+
+@Composable
+private fun SharedFlashcardSettingsCard(
+    activeProfile: FlashcardProfile?,
+    viewModel: AnkiSettingsViewModel,
+    onOpenAiSettings: () -> Unit,
+) {
+    SectionCard(title = stringResource(R.string.flashcards_shared_title)) {
+        val rememberCropArea by viewModel.rememberCropArea.collectAsStateWithLifecycle()
+        rememberCropArea?.let { on ->
+            SwitchRow(
+                label = stringResource(R.string.anki_remember_crop_area),
+                checked = on,
+                onChange = viewModel::setRememberCropArea,
+                hint = stringResource(R.string.anki_remember_crop_area_hint),
+            )
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            val hasSentenceAudio = activeProfile?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
+            val defaultAudioEditor by viewModel.defaultAudioEditor.collectAsStateWithLifecycle()
+            SwitchRow(
+                label = stringResource(R.string.sentence_audio_default_editor),
+                checked = defaultAudioEditor,
+                onChange = viewModel::setDefaultAudioEditor,
+                hint = stringResource(
+                    if (hasSentenceAudio) R.string.sentence_audio_default_editor_hint else R.string.sentence_guide_missing_field,
+                ),
+                enabled = hasSentenceAudio,
+            )
+        }
+        val translation by viewModel.translationInNotes.collectAsStateWithLifecycle()
+        val aiConfigured by viewModel.aiConfigured.collectAsStateWithLifecycle()
+        translation?.let { on ->
+            SwitchRow(
+                label = stringResource(R.string.translation_anki),
+                checked = on,
+                onChange = viewModel::setTranslationInNotes,
+                hint = stringResource(R.string.translation_anki_hint),
+            )
+            if (aiConfigured) {
+                NavigationRow(
+                    label = stringResource(R.string.ai_title),
+                    summary = stringResource(R.string.anki_ai_settings_hint),
+                    onClick = onOpenAiSettings,
+                )
+            }
+        }
     }
 }
 
@@ -254,7 +807,6 @@ private fun notChecked(item: Int) = stringResource(R.string.anki_check_not_check
 @Composable
 private fun noAnswer(item: Int) = stringResource(R.string.anki_check_no_answer, stringResource(item))
 
-/** One item of the check: a check mark when it passed, a cross with the fix under it, a dash when not checked. */
 @Composable
 private fun CheckRow(outcome: CheckOutcome, text: String, vararg hints: String) {
     Row(
@@ -274,539 +826,4 @@ private fun CheckRow(outcome: CheckOutcome, text: String, vararg hints: String) 
             }
         }
     }
-}
-
-@Composable
-internal fun AnkiProfileEditors(language: Language, modelId: Long?, content: @Composable () -> Unit) {
-    // A focused editor keeps a local draft; another profile or note type must start with its own saved values.
-    key(language, modelId) { content() }
-}
-
-@Composable
-private fun NoteSettings(
-    state: AnkiScreenState,
-    viewModel: AnkiSettingsViewModel,
-    onOpenAiSettings: () -> Unit,
-) {
-    val settings = state.settings
-    (state.status as? AnkiStatus.Broken)?.problem?.let { problem ->
-        SectionCard(title = stringResource(R.string.anki_problem_title)) {
-            Text(stringResource(problem.message), color = MaterialTheme.colorScheme.error)
-            Text(
-                stringResource(
-                    when (problem) {
-                        AnkiProblem.MODEL_MISSING -> R.string.anki_problem_fix_model
-                        AnkiProblem.DECK_MISSING -> R.string.anki_problem_fix_deck
-                        else -> R.string.anki_problem_fix_fields
-                    },
-                ),
-                style = MaterialTheme.typography.bodySmall,
-            )
-            if (problem == AnkiProblem.FIELDS_CHANGED) {
-                Button(onClick = viewModel::updateFieldList, modifier = Modifier.fillMaxWidth(), colors = AccentDefaults.buttonColors()) {
-                    Text(stringResource(R.string.anki_update_fields), textAlign = TextAlign.Center)
-                }
-            }
-        }
-    }
-    SectionCard(title = stringResource(R.string.anki_adding)) {
-        val hasScreenshot = settings.usesMarker("screenshot")
-        SwitchRow(
-            label = stringResource(R.string.anki_screenshot_by_default),
-            checked = settings.screenshotByDefault,
-            onChange = viewModel::setScreenshotByDefault,
-            hint = stringResource(
-                if (hasScreenshot) R.string.anki_screenshot_by_default_hint else R.string.anki_screenshot_missing_marker,
-            ),
-            enabled = hasScreenshot,
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val hasSentenceAudio = settings.usesMarker(FieldTemplate.SENTENCE_AUDIO)
-            val defaultAudioEditor by viewModel.defaultAudioEditor.collectAsStateWithLifecycle()
-            SwitchRow(
-                label = stringResource(R.string.sentence_audio_default_editor),
-                checked = defaultAudioEditor,
-                onChange = viewModel::setDefaultAudioEditor,
-                hint = stringResource(
-                    if (hasSentenceAudio) R.string.sentence_audio_default_editor_hint else R.string.sentence_guide_missing_field,
-                ),
-                enabled = hasSentenceAudio,
-            )
-        }
-        val rememberCropArea by viewModel.rememberCropArea.collectAsStateWithLifecycle()
-        rememberCropArea?.let { on ->
-            SwitchRow(
-                label = stringResource(R.string.anki_remember_crop_area),
-                checked = on,
-                onChange = viewModel::setRememberCropArea,
-                hint = stringResource(R.string.anki_remember_crop_area_hint),
-            )
-        }
-        SwitchRow(stringResource(R.string.anki_duplicate_check), settings.duplicateCheck, viewModel::setDuplicateCheck)
-        if (settings.duplicateCheck) {
-            Text(stringResource(R.string.anki_duplicate_scope), style = MaterialTheme.typography.labelLarge)
-            Segments(
-                options = DuplicateScope.entries,
-                selected = settings.duplicateScope,
-                label = {
-                    stringResource(
-                        when (it) {
-                            DuplicateScope.COLLECTION -> R.string.anki_scope_collection
-                            DuplicateScope.DECK -> R.string.anki_scope_deck
-                            DuplicateScope.DECK_ROOT -> R.string.anki_scope_deck_root
-                        },
-                    )
-                },
-                onSelect = viewModel::setDuplicateScope,
-            )
-            SwitchRow(
-                label = stringResource(R.string.anki_duplicate_all_models),
-                checked = settings.duplicateAllModels,
-                onChange = viewModel::setDuplicateAllModels,
-                hint = stringResource(R.string.anki_duplicate_all_models_hint),
-            )
-            Text(stringResource(R.string.anki_duplicate_behavior), style = MaterialTheme.typography.labelLarge)
-            Segments(
-                options = DuplicateBehavior.entries,
-                selected = settings.duplicateBehavior,
-                label = {
-                    stringResource(
-                        when (it) {
-                            DuplicateBehavior.PREVENT -> R.string.anki_behavior_prevent
-                            DuplicateBehavior.OVERWRITE -> R.string.anki_behavior_overwrite
-                            DuplicateBehavior.NEW -> R.string.anki_behavior_new
-                        },
-                    )
-                },
-                onSelect = viewModel::setDuplicateBehavior,
-            )
-            val behaviorHint = when (settings.duplicateBehavior) {
-                DuplicateBehavior.PREVENT -> R.string.anki_behavior_prevent_hint
-                DuplicateBehavior.OVERWRITE -> R.string.anki_behavior_overwrite_hint
-                DuplicateBehavior.NEW -> R.string.anki_behavior_new_hint
-            }
-            Text(
-                stringResource(behaviorHint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (settings.duplicateScope == DuplicateScope.COLLECTION &&
-                settings.duplicateBehavior != DuplicateBehavior.NEW
-            ) {
-                val preventsDuplicates = settings.duplicateBehavior == DuplicateBehavior.PREVENT
-                SwitchRow(
-                    label = stringResource(
-                        if (preventsDuplicates) R.string.anki_duplicate_deck_only_prevent else R.string.anki_duplicate_deck_only,
-                    ),
-                    checked = settings.duplicateScopeDeckOnly,
-                    onChange = viewModel::setDuplicateScopeDeckOnly,
-                    hint = stringResource(
-                        if (preventsDuplicates) R.string.anki_duplicate_deck_only_prevent_hint else R.string.anki_duplicate_deck_only_hint,
-                    ),
-                )
-            }
-        }
-    }
-
-    SectionCard(title = stringResource(R.string.anki_note)) {
-        state.language.ankiPronunciationColorStrings?.let { colorStrings ->
-            SwitchRow(
-                label = stringResource(colorStrings.label),
-                checked = settings.pronunciationColorsInAnki,
-                onChange = viewModel::setPronunciationColorsInAnki,
-                hint = stringResource(colorStrings.hint),
-            )
-        }
-        val translation by viewModel.translationInNotes.collectAsStateWithLifecycle()
-        val aiConfigured by viewModel.aiConfigured.collectAsStateWithLifecycle()
-        translation?.let { on ->
-            SwitchRow(
-                label = stringResource(R.string.translation_anki),
-                checked = on,
-                onChange = viewModel::setTranslationInNotes,
-                hint = stringResource(R.string.translation_anki_hint),
-            )
-            if (aiConfigured) {
-                NavigationRow(
-                    label = stringResource(R.string.ai_title),
-                    summary = stringResource(R.string.anki_ai_settings_hint),
-                    onClick = onOpenAiSettings,
-                )
-            }
-        }
-        Picker(
-            label = stringResource(R.string.anki_deck),
-            value = settings.deckName,
-            options = state.decks,
-            name = { it.name },
-            onSelect = viewModel::selectDeck,
-            onClear = viewModel::clearDeck,
-        )
-        Picker(
-            label = stringResource(R.string.anki_model),
-            value = settings.modelName,
-            options = state.models,
-            name = { it.name },
-            onSelect = viewModel::selectModel,
-            onClear = viewModel::clearModel,
-        )
-        EditableText(
-            key = "tags",
-            initial = settings.tags,
-            label = stringResource(R.string.anki_tags),
-            onChange = viewModel::setTags,
-        )
-    }
-
-    if (state.fieldNames.isNotEmpty()) {
-        var confirmingSuggest by remember { mutableStateOf(false) }
-        val focusManager = LocalFocusManager.current
-        SectionCard(title = stringResource(R.string.anki_fields)) {
-            val hint = stringResource(R.string.anki_fields_hint)
-            val rightToLeftHint = stringResource(R.string.anki_fields_hint_rtl)
-            LabelWithInfo(
-                stringResource(R.string.anki_fields_how),
-                if (state.language.support.rightToLeft) "$hint\n\n$rightToLeftHint" else hint,
-            )
-            OutlinedButton(
-                onClick = {
-                    focusManager.clearFocus()
-                    if (state.fieldNames.any { !settings.fields[it].isNullOrBlank() }) {
-                        confirmingSuggest = true
-                    } else {
-                        viewModel.suggestTemplates()
-                    }
-                },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(stringResource(R.string.anki_suggest_templates), textAlign = TextAlign.Center)
-            }
-            val allowsOverwrite = settings.duplicateCheck && settings.duplicateBehavior == DuplicateBehavior.OVERWRITE
-            state.fieldNames.forEach { field ->
-                val template = settings.fields[field].orEmpty()
-                TemplateField(
-                    field = field,
-                    template = template,
-                    markers = state.markers,
-                    dictionaryMarkers = state.dictionaryMarkers,
-                    hints = state.language.furiganaMarkerHints + (FieldTemplate.SENTENCE_AUDIO to R.string.anki_marker_sentence_audio),
-                    overwriteMode = if (allowsOverwrite) settings.overwriteModes[field] ?: OverwriteMode.COALESCE else null,
-                    onOverwriteModeSelect = if (allowsOverwrite) { mode -> viewModel.setOverwriteMode(field, mode) } else null,
-                    addMarker = { text, marker ->
-                        FieldTemplate.withMarker(text, marker, state.language, firstField = field == state.fieldNames.first())
-                    },
-                    onChange = { viewModel.setFieldTemplate(field, it) },
-                )
-            }
-        }
-        if (confirmingSuggest) {
-            val hasEmpty = state.fieldNames.any { settings.fields[it].isNullOrBlank() }
-            AlertDialog(
-                onDismissRequest = { confirmingSuggest = false },
-                title = { Text(stringResource(R.string.anki_suggest_confirm_title)) },
-                text = {
-                    Text(
-                        stringResource(
-                            if (hasEmpty) R.string.anki_suggest_confirm_text else R.string.anki_suggest_confirm_all_text,
-                        ),
-                    )
-                },
-                confirmButton = {
-                    if (hasEmpty) {
-                        TextButton(onClick = {
-                            confirmingSuggest = false
-                            viewModel.suggestEmptyTemplates()
-                        }) { Text(stringResource(R.string.anki_suggest_empty)) }
-                    } else {
-                        TextButton(onClick = {
-                            confirmingSuggest = false
-                            viewModel.suggestTemplates()
-                        }) { Text(stringResource(R.string.anki_suggest_replace_all)) }
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { confirmingSuggest = false }) { Text(stringResource(R.string.action_cancel)) }
-                    if (hasEmpty) {
-                        TextButton(onClick = {
-                            confirmingSuggest = false
-                            viewModel.suggestTemplates()
-                        }) { Text(stringResource(R.string.anki_suggest_replace_all)) }
-                    }
-                },
-            )
-        }
-    }
-}
-
-/** How this field changes when a duplicate overwrites or appends to an existing note. */
-@Composable
-private fun OverwriteModeBadge(mode: OverwriteMode, onSelect: (OverwriteMode) -> Unit) {
-    var expanded by remember { mutableStateOf(false) }
-    Box {
-        Surface(
-            shape = RoundedCornerShape(8.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            modifier = Modifier.clickable { expanded = true },
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Icon(
-                    painter = painterResource(overwriteModeIcon(mode)),
-                    contentDescription = null,
-                    modifier = Modifier.size(14.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Text(
-                    text = stringResource(overwriteModeShortLabel(mode)),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                Icon(
-                    painter = painterResource(R.drawable.ic_expand_more),
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            OverwriteMode.entries.forEach { option ->
-                DropdownMenuItem(
-                    leadingIcon = {
-                        Icon(
-                            painter = painterResource(overwriteModeIcon(option)),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    text = {
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(overwriteModeShortLabel(option)), style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                stringResource(overwriteModeDescription(option)),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    onClick = {
-                        expanded = false
-                        onSelect(option)
-                    },
-                )
-            }
-        }
-    }
-}
-
-private fun overwriteModeIcon(mode: OverwriteMode): Int = when (mode) {
-    OverwriteMode.COALESCE -> R.drawable.ic_shield
-    OverwriteMode.COALESCE_NEW -> R.drawable.ic_new_label
-    OverwriteMode.OVERWRITE -> R.drawable.ic_update
-    OverwriteMode.SKIP -> R.drawable.ic_block
-    OverwriteMode.APPEND -> R.drawable.ic_add
-    OverwriteMode.PREPEND -> R.drawable.ic_arrow_downward
-}
-
-private fun overwriteModeShortLabel(mode: OverwriteMode): Int = when (mode) {
-    OverwriteMode.COALESCE -> R.string.anki_mode_coalesce
-    OverwriteMode.COALESCE_NEW -> R.string.anki_mode_coalesce_new
-    OverwriteMode.OVERWRITE -> R.string.anki_mode_overwrite
-    OverwriteMode.SKIP -> R.string.anki_mode_skip
-    OverwriteMode.APPEND -> R.string.anki_mode_append
-    OverwriteMode.PREPEND -> R.string.anki_mode_prepend
-}
-
-private fun overwriteModeDescription(mode: OverwriteMode): Int = when (mode) {
-    OverwriteMode.COALESCE -> R.string.anki_overwrite_coalesce
-    OverwriteMode.COALESCE_NEW -> R.string.anki_overwrite_coalesce_new
-    OverwriteMode.OVERWRITE -> R.string.anki_overwrite_overwrite
-    OverwriteMode.SKIP -> R.string.anki_overwrite_skip
-    OverwriteMode.APPEND -> R.string.anki_overwrite_append
-    OverwriteMode.PREPEND -> R.string.anki_overwrite_prepend
-}
-
-@Composable
-private fun <T> Picker(
-    label: String,
-    value: String?,
-    options: List<T>,
-    name: @Composable (T) -> String,
-    description: (@Composable (T) -> String)? = null,
-    onSelect: (T) -> Unit,
-    onClear: (() -> Unit)? = null,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, style = MaterialTheme.typography.labelLarge)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            Box(modifier = Modifier.weight(1f)) {
-                OutlinedButton(onClick = { expanded = true }, modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Text(
-                            value ?: stringResource(R.string.anki_choose),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                        Icon(
-                            painter = painterResource(R.drawable.ic_expand_more),
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                }
-                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                    options.forEach { option ->
-                        DropdownMenuItem(
-                            text = {
-                                if (description != null) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                                        Text(name(option), style = MaterialTheme.typography.bodyMedium)
-                                        Text(
-                                            description(option),
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                } else {
-                                    Text(name(option))
-                                }
-                            },
-                            onClick = {
-                                expanded = false
-                                onSelect(option)
-                            },
-                        )
-                    }
-                }
-            }
-            if (value != null && onClear != null) {
-                TooltipIconButton(
-                    icon = R.drawable.ic_close,
-                    tooltip = stringResource(R.string.action_reset),
-                    onClick = onClear,
-                )
-            }
-        }
-    }
-}
-
-/**
- * A field's template with a + menu of [markers]; [hints] puts a second line under some of them. [addMarker] gives the
- * template with a picked marker added (in a right-to-left span for such a language's text).
- */
-@Composable
-internal fun TemplateField(
-    field: String,
-    template: String,
-    markers: List<String>,
-    hints: Map<String, Int> = emptyMap(),
-    dictionaryMarkers: List<String> = emptyList(),
-    overwriteMode: OverwriteMode? = null,
-    onOverwriteModeSelect: ((OverwriteMode) -> Unit)? = null,
-    addMarker: (template: String, marker: String) -> String = { text, marker -> "$text{$marker}" },
-    onChange: (String) -> Unit,
-) {
-    var text by remember(field) { mutableStateOf(template) }
-    var menu by remember { mutableStateOf(false) }
-    var focused by remember { mutableStateOf(false) }
-    // Suggested templates or a note type switch change the template from outside; typing must not be overwritten,
-    // and a change that arrived while typing shows once the field loses focus.
-    LaunchedEffect(template, focused) {
-        if (!focused && template != text) text = template
-    }
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = field,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (overwriteMode != null && onOverwriteModeSelect != null) {
-                OverwriteModeBadge(mode = overwriteMode, onSelect = onOverwriteModeSelect)
-            }
-        }
-        OutlinedTextField(
-            value = text,
-            onValueChange = {
-                text = it
-                onChange(it)
-            },
-            placeholder = { Text(field) },
-            textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
-            modifier = Modifier
-                .fillMaxWidth()
-                .onFocusChanged { focused = it.isFocused },
-            trailingIcon = {
-                Box {
-                    TooltipIconButton(R.drawable.ic_add, stringResource(R.string.anki_insert_marker), onClick = { menu = true })
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        (markers + dictionaryMarkers).forEachIndexed { index, marker ->
-                            if (index == markers.size && markers.isNotEmpty()) HorizontalDivider()
-                            DropdownMenuItem(
-                                text = {
-                                    Column {
-                                        Text("{$marker}", fontFamily = FontFamily.Monospace)
-                                        hints[marker]?.let { hint ->
-                                            Text(
-                                                stringResource(hint),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                },
-                                onClick = {
-                                    menu = false
-                                    text = addMarker(text, marker)
-                                    onChange(text)
-                                },
-                            )
-                        }
-                    }
-                }
-            },
-        )
-    }
-}
-
-@Composable
-internal fun EditableText(key: String, initial: String, label: String, onChange: (String) -> Unit) {
-    var text by remember(key) { mutableStateOf(initial) }
-    var focused by remember { mutableStateOf(false) }
-    // A reset changes the value from outside; typing is not overwritten.
-    LaunchedEffect(initial, focused) {
-        if (!focused && initial != text) text = initial
-    }
-    OutlinedTextField(
-        value = text,
-        onValueChange = {
-            text = it
-            onChange(it)
-        },
-        label = { Text(label) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-        keyboardActions = doneClearsFocus(),
-        modifier = Modifier
-            .fillMaxWidth()
-            .onFocusChanged { focused = it.isFocused },
-    )
 }

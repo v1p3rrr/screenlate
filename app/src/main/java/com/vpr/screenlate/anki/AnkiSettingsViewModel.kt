@@ -5,29 +5,39 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.anki.AnkiAvailability
+import com.vpr.screenlate.core.anki.AnkiBackend
 import com.vpr.screenlate.core.anki.AnkiCheck
 import com.vpr.screenlate.core.anki.AnkiDeck
-import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiModel
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.AnkiStatus
+import com.vpr.screenlate.core.anki.naminori.NaminoriClient
+import com.vpr.screenlate.core.anki.naminori.NaminoriDeck
+import com.vpr.screenlate.core.anki.naminori.NaminoriError
+import com.vpr.screenlate.core.anki.naminori.NaminoriResult
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
 import com.vpr.screenlate.core.anki.note.FieldTemplate
-import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.anki.settings.NoteTemplate
 import com.vpr.screenlate.core.anki.settings.OverwriteMode
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
+import com.vpr.screenlate.core.media.RecordingSettingsRepository
 import com.vpr.screenlate.core.translate.TranslationSettingsRepository
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.dictionary.api.registry.isFor
 import com.vpr.screenlate.languages.ShownLanguage
+import com.vpr.screenlate.languages.ankiPronunciationColorStrings
 import com.vpr.screenlate.settings.SettingsReset
 import com.vpr.screenlate.settings.SettingsSection
-import com.vpr.screenlate.core.media.RecordingSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -37,6 +47,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -44,23 +55,46 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+data class CrossLanguageProfile(
+    val language: Language,
+    val profile: FlashcardProfile,
+)
+
+sealed interface NaminoriTestUiState {
+    data object Idle : NaminoriTestUiState
+    data object Testing : NaminoriTestUiState
+    data class Success(val accountName: String, val deckCount: Int) : NaminoriTestUiState
+    data class Error(val error: NaminoriError) : NaminoriTestUiState
+}
+
 data class AnkiScreenState(
     val language: Language,
     /** Null until AnkiDroid was checked. */
     val availability: AnkiAvailability? = null,
     val decks: List<AnkiDeck> = emptyList(),
     val models: List<AnkiModel> = emptyList(),
-    val fieldNames: List<String> = emptyList(),
-    val settings: AnkiSettings = AnkiSettings(),
-    /** The saved setup checked against AnkiDroid. */
+    val fieldsByModel: Map<Long, List<String>> = emptyMap(),
+    val languageSettings: LanguageFlashcardSettings = LanguageFlashcardSettings(),
+    /** Active profile's checked status. */
     val status: AnkiStatus? = null,
-    /** Markers offered for templates, including Yomitan's per-dictionary markers for installed dictionaries. */
+    /** Checked status per profile ID. */
+    val profileStatuses: Map<String, AnkiStatus> = emptyMap(),
+    /** Markers offered for Anki templates, including Yomitan's per-dictionary markers. */
     val markers: List<String> = FieldTemplate.markersFor(language),
+    /** Text-only markers offered for Naminori templates. */
+    val textMarkers: List<String> = FieldTemplate.textMarkersFor(language),
     val dictionaryMarkers: List<String> = emptyList(),
     val error: String? = null,
     /** Shown from the last known state while AnkiDroid is asked again; the screen dims it and takes no taps. */
     val refreshing: Boolean = false,
-)
+) {
+    val activeProfile: FlashcardProfile? get() = languageSettings.activeProfile
+
+    fun fieldsFor(profile: FlashcardProfile?): List<String> {
+        val modelId = profile?.modelId ?: return emptyList()
+        return fieldsByModel[modelId] ?: profile.fields.keys.toList()
+    }
+}
 
 /** The connection check in the page's AnkiDroid card. */
 data class ConnectionCheck(
@@ -70,11 +104,11 @@ data class ConnectionCheck(
     val running: Boolean = false,
 )
 
-/** The [shown] language's note setup; the translation switch is shared by every language. */
+/** The [shown] language's flashcard profiles and shared export settings. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class AnkiSettingsViewModel @Inject constructor(
-    private val anki: AnkiDroid,
+    private val anki: AnkiBackend,
     private val notes: AnkiNotes,
     private val settingsRepository: AnkiSettingsRepository,
     private val settingsReset: SettingsReset,
@@ -83,12 +117,34 @@ class AnkiSettingsViewModel @Inject constructor(
     private val aiSettings: AiSettingsRepository,
     private val cropAreaSettings: CropAreaRepository,
     private val recordingSettings: RecordingSettingsRepository,
+    private val naminoriClient: NaminoriClient,
+    private val naminoriSecretStore: NaminoriSecretStore,
+    private val naminoriStatusCache: NaminoriStatusCache,
+    appSettings: AppSettingsRepository,
     dictionaries: DictionaryRepository,
     profiles: LanguageProfiles,
     savedState: SavedStateHandle,
 ) : ViewModel() {
-    /** Opens on the route's `language` (a problem of that language on the home screen), otherwise the active one. */
-    val shown = ShownLanguage(profiles, viewModelScope).apply { Language.of(savedState.get<String>(ARG_LANGUAGE))?.let(::show) }
+    /** Opens on the route's `language` (e.g. from Home), otherwise the active one. */
+    val shown = ShownLanguage(profiles, viewModelScope).apply {
+        Language.of(savedState.get<String>(ARG_LANGUAGE))?.let(::show)
+    }
+
+    val offlineMode: StateFlow<Boolean> = appSettings.offlineMode
+        .stateIn(viewModelScope, SharingStarted.Eagerly, appSettings.cachedOfflineMode ?: false)
+
+    val hasNaminoriToken: StateFlow<Boolean> = naminoriSecretStore.tokenVersion
+        .map { naminoriSecretStore.hasToken() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, naminoriSecretStore.hasToken())
+
+    val naminoriCorrupted: StateFlow<Boolean> = naminoriSecretStore.tokenVersion
+        .map { naminoriSecretStore.isCorrupted() }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, naminoriSecretStore.isCorrupted())
+
+    private val mutableNaminoriTest = MutableStateFlow<NaminoriTestUiState>(NaminoriTestUiState.Idle)
+    val naminoriTestState: StateFlow<NaminoriTestUiState> = mutableNaminoriTest.asStateFlow()
+
+    val naminoriDecks: StateFlow<List<NaminoriDeck>> = cache.naminoriDecks.asStateFlow()
 
     /** Whether notes get `{sentence-translation}`; the Translation page has this switch too. */
     val translationInNotes: StateFlow<Boolean?> = translationSettings.settings.map { it.ankiField }
@@ -109,55 +165,74 @@ class AnkiSettingsViewModel @Inject constructor(
         viewModelScope.launch { recordingSettings.setDefaultEditor(enabled) }
     }
 
-    // Opens with AnkiDroid's last answer, or the first time with the saved setup laid out as if AnkiDroid answered;
-    // either way the screen keeps its layout when the answer comes.
     private val connection = MutableStateFlow(opening(shown.language.value))
     private var refreshJob: Job? = null
 
-    private val shownSettings = shown.language.flatMapLatest { language -> settingsRepository.settings(language).map { language to it } }
+    private val shownSettings = shown.language.flatMapLatest { language ->
+        settingsRepository.languageSettings(language).map { language to it }
+    }
 
     private val checkState = MutableStateFlow(ConnectionCheck())
-
-    /**
-     * Once shown, the check runs again with every refresh, so it follows a changed setup, a return from AnkiDroid and
-     * another shown language.
-     */
     val check: StateFlow<ConnectionCheck> = checkState
     private var checkJob: Job? = null
+    private var naminoriTestJob: Job? = null
+
+    val allAnkiProfiles: StateFlow<List<CrossLanguageProfile>> = combine(
+        shown.language,
+        settingsRepository.allLanguageSettingsFlow(),
+    ) { currentLanguage, allMap ->
+        allMap.entries.flatMap { (lang, settings) ->
+            settings.profiles
+                .filter { it.kind == FlashcardProfileKind.ANKI && (it.modelId != null || it.fields.values.any { v -> v.isNotBlank() }) }
+                .map { CrossLanguageProfile(lang, it) }
+        }.sortedWith(
+            compareBy<CrossLanguageProfile> { it.language != currentLanguage }
+                .thenBy { it.language.name }
+                .thenBy { it.profile.displayName().lowercase() },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val state: StateFlow<AnkiScreenState> = combine(
         connection,
         shownSettings,
         dictionaries.dictionaries,
-    ) { connection, (language, settings), list ->
-        // Yomitan's per-dictionary markers for the language's installed dictionaries.
+        naminoriSecretStore.tokenVersion,
+        offlineMode,
+    ) { conn, (language, langSettings), list, _, _ ->
         val own = list.filter { it.isFor(language) }
         val glossaries = own.filter { it.termCount > 0 }.map { FieldTemplate.singleGlossaryMarker(it.title) }
         val frequencies = own.filter { it.frequencyCount > 0 }.map { FieldTemplate.singleFrequencyNumberMarker(it.title) }
         val transcriptions = own.any { it.enabled && it.pitchCount > 0 }
-        connection.copy(
+        conn.copy(
             language = language,
-            refreshing = connection.refreshing || connection.language != language,
-            settings = settings,
+            refreshing = conn.refreshing || conn.language != language,
+            languageSettings = langSettings,
             markers = FieldTemplate.markersFor(language, transcriptions),
+            textMarkers = FieldTemplate.textMarkersFor(language, transcriptions),
             dictionaryMarkers = (glossaries + frequencies).distinct().sorted(),
         )
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        connection.value.copy(settings = settingsRepository.cachedSettings(shown.language.value) ?: AnkiSettings()),
+        connection.value.copy(
+            languageSettings = settingsRepository.cachedLanguageSettings(shown.language.value) ?: LanguageFlashcardSettings(),
+        ),
     )
 
-    /** AnkiDroid's last answer for [language]'s setup, or the saved setup laid out as if AnkiDroid answered. */
-    private fun opening(language: Language): AnkiScreenState =
-        cache.last[language]?.copy(refreshing = true) ?: AnkiScreenState(
+    private fun opening(language: Language): AnkiScreenState {
+        cache.last[language]?.let { return it.copy(refreshing = true) }
+        val cached = settingsRepository.cachedLanguageSettings(language) ?: LanguageFlashcardSettings()
+        val fieldsMap = cached.profiles
+            .filter { it.kind == FlashcardProfileKind.ANKI && it.modelId != null }
+            .associate { it.modelId!! to it.fields.keys.toList() }
+        return AnkiScreenState(
             language = language,
             availability = AnkiAvailability.READY,
-            fieldNames = settingsRepository.cachedSettings(language)?.fields?.keys?.toList().orEmpty(),
+            fieldsByModel = fieldsMap,
             refreshing = true,
         )
+    }
 
-    /** Shows [language]'s setup, dimmed until AnkiDroid answered for it. */
     fun show(language: Language) {
         shown.show(language)
     }
@@ -185,7 +260,6 @@ class AnkiSettingsViewModel @Inject constructor(
     /** Re-reads AnkiDroid's decks, note types and fields, e.g. after the permission was granted. */
     fun refresh() = refresh(shown.language.value)
 
-    /** Asks AnkiDroid about every part of the shown language's setup; the page is read again with it. */
     fun checkConnection() {
         val language = shown.language.value
         load(language)
@@ -209,24 +283,43 @@ class AnkiSettingsViewModel @Inject constructor(
     }
 
     private fun load(language: Language) {
-        // The latest check wins: an earlier one may have read the note type the user just changed.
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
+            val langSettings = settingsRepository.currentLanguageSettings(language)
             val availability = anki.availability()
             if (availability != AnkiAvailability.READY) {
-                answer(language, AnkiScreenState(language = language, availability = availability))
+                val statuses = langSettings.profiles.associate { it.id to notes.profileStatus(language, it) }
+                val activeStatus = langSettings.activeProfile?.let { statuses[it.id] }
+                answer(
+                    language,
+                    AnkiScreenState(
+                        language = language,
+                        availability = availability,
+                        status = activeStatus,
+                        profileStatuses = statuses,
+                    ),
+                )
                 return@launch
             }
             runCatching {
                 notes.invalidate()
-                val modelId = settingsRepository.current(language).modelId
+                val decks = anki.decks()
+                val models = anki.models()
+                val modelIds = langSettings.profiles
+                    .filter { it.kind == FlashcardProfileKind.ANKI }
+                    .mapNotNull { it.modelId }
+                    .distinct()
+                val fieldsByModel = modelIds.associateWith { anki.fields(it) }
+                val statuses = langSettings.profiles.associate { it.id to notes.profileStatus(language, it) }
+                val activeStatus = langSettings.activeProfile?.let { statuses[it.id] }
                 AnkiScreenState(
                     language = language,
                     availability = availability,
-                    decks = anki.decks(),
-                    models = anki.models(),
-                    fieldNames = modelId?.let { anki.fields(it) }.orEmpty(),
-                    status = notes.status(language),
+                    decks = decks,
+                    models = models,
+                    fieldsByModel = fieldsByModel,
+                    status = activeStatus,
+                    profileStatuses = statuses,
                 )
             }.onSuccess { answer(language, it) }
                 .onFailure {
@@ -242,14 +335,14 @@ class AnkiSettingsViewModel @Inject constructor(
         if (connection.value.language == language) connection.value = answer
     }
 
-    /**
-     * Resets the page's shared settings and the shown language's; the setup is checked again, as no note type is
-     * chosen any more.
-     */
     fun resetSettings() {
         val language = shown.language.value
         viewModelScope.launch {
             withContext(NonCancellable) { settingsReset.reset(SettingsSection.ANKI, language) }
+            if (language == Language.JAPANESE) {
+                mutableNaminoriTest.value = NaminoriTestUiState.Idle
+                cache.naminoriDecks.value = emptyList()
+            }
             refresh()
         }
     }
@@ -262,154 +355,485 @@ class AnkiSettingsViewModel @Inject constructor(
         viewModelScope.launch { cropAreaSettings.setRememberArea(enabled) }
     }
 
-    fun selectDeck(deck: AnkiDeck) {
+    // region Profile management
+
+    fun setActiveProfile(profileId: String) {
         val language = shown.language.value
         viewModelScope.launch {
-            settingsRepository.update(language) { it.copy(deckId = deck.id, deckName = deck.name) }
-            refresh()
+            settingsRepository.setActiveProfile(language, profileId)
+            refresh(language)
         }
     }
 
-    /** Clears the chosen deck for the shown language, returning it to unconfigured. */
-    fun clearDeck() {
+    fun startStarterAnkiProfile() {
         val language = shown.language.value
         viewModelScope.launch {
-            settingsRepository.update(language) { it.copy(deckId = null, deckName = null) }
-            refresh()
-        }
-    }
-
-    /**
-     * Clears the chosen note type for the shown language, returning it to unconfigured.
-     * Its field templates and overwrite modes are kept in `savedTemplates` so selecting it again restores them.
-     */
-    fun clearModel() {
-        val language = shown.language.value
-        viewModelScope.launch {
-            settingsRepository.update(language) { settings ->
-                val saved = settings.modelName
-                    ?.let { settings.savedTemplates + (it to NoteTemplate(settings.fields, settings.overwriteModes)) }
-                    ?: settings.savedTemplates
-                settings.copy(
-                    modelId = null,
-                    modelName = null,
-                    fields = emptyMap(),
-                    overwriteModes = emptyMap(),
-                    savedTemplates = saved,
+            settingsRepository.updateLanguageSettings(language) { current ->
+                if (current.profiles.any { it.kind == FlashcardProfileKind.ANKI }) return@updateLanguageSettings current
+                val created = FlashcardProfile(
+                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
+                    name = "",
+                    kind = FlashcardProfileKind.ANKI,
+                )
+                current.copy(
+                    activeProfileId = current.activeProfileId ?: created.id,
+                    profiles = current.profiles + created,
                 )
             }
-            cache.last[language]?.let { cache.last[language] = it.copy(fieldNames = emptyList()) }
-            if (connection.value.language == language) {
-                connection.value = connection.value.copy(fieldNames = emptyList())
-            }
-            refresh()
+            refresh(language)
         }
     }
 
-    /**
-     * Switches the note type. The templates of the previous note type are kept for when it is selected again; a
-     * note type used before gets its templates back, a new one gets suggested templates.
-     */
-    fun selectModel(model: AnkiModel) {
+    fun startStarterNaminoriProfile() {
+        if (shown.language.value != Language.JAPANESE) return
+        viewModelScope.launch {
+            settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                if (current.hasNaminori()) return@updateLanguageSettings current
+                val created = FlashcardProfile.newNaminori()
+                current.copy(
+                    activeProfileId = current.activeProfileId ?: created.id,
+                    profiles = current.profiles + created,
+                )
+            }
+            refresh(Language.JAPANESE)
+        }
+    }
+
+    fun saveProfile(
+        language: Language,
+        profile: FlashcardProfile,
+        setActiveIfFirst: Boolean = true,
+        updatedSavedTemplates: Map<String, NoteTemplate>? = null,
+    ) {
+        viewModelScope.launch {
+            settingsRepository.updateLanguageSettings(language) { current ->
+                val others = current.profiles.filter { it.id != profile.id }
+                val normalizedName = profile.name.trim().ifEmpty {
+                    LanguageFlashcardSettings.disambiguateName(
+                        profile.displayName(),
+                        others.map { it.displayName() },
+                    )
+                }
+                val resolved = profile.copy(name = normalizedName)
+                val replaced = current.profiles.any { it.id == resolved.id }
+                val nextProfiles = if (replaced) {
+                    current.profiles.map { if (it.id == resolved.id) resolved else it }
+                } else {
+                    current.profiles + resolved
+                }
+                val nextActive = when {
+                    current.activeProfileId != null && nextProfiles.any { it.id == current.activeProfileId } -> current.activeProfileId
+                    setActiveIfFirst || current.activeProfileId == null -> resolved.id
+                    else -> nextProfiles.firstOrNull()?.id
+                }
+                current.copy(
+                    activeProfileId = nextActive,
+                    profiles = nextProfiles,
+                    savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
+                )
+            }
+            notes.invalidate()
+            if (language == shown.language.value) refresh(language)
+        }
+    }
+
+    fun deleteProfile(profileId: String) {
+        val language = shown.language.value
+        viewModelScope.launch {
+            var deletedNaminori = false
+            settingsRepository.updateLanguageSettings(language) { current ->
+                val target = current.profile(profileId)
+                if (target?.kind == FlashcardProfileKind.NAMINORI) deletedNaminori = true
+                val remaining = current.profiles.filter { it.id != profileId }
+                val nextActive = if (current.activeProfileId == profileId) {
+                    remaining.firstOrNull()?.id
+                } else {
+                    current.activeProfileId
+                }
+                current.copy(activeProfileId = nextActive, profiles = remaining)
+            }
+            if (deletedNaminori) {
+                naminoriSecretStore.clearToken()
+                naminoriStatusCache.invalidateAll()
+                mutableNaminoriTest.value = NaminoriTestUiState.Idle
+                cache.naminoriDecks.value = emptyList()
+            }
+            notes.invalidate()
+            refresh(language)
+        }
+    }
+
+    // endregion
+
+    // region Cross-language prefill & model helpers
+
+    suspend fun loadModelFields(modelId: Long): List<String> {
+        connection.value.fieldsByModel[modelId]?.let { if (it.isNotEmpty()) return it }
+        val loaded = runCatching { anki.fields(modelId) }.getOrDefault(emptyList())
+        if (loaded.isNotEmpty()) {
+            connection.value = connection.value.copy(
+                fieldsByModel = connection.value.fieldsByModel + (modelId to loaded),
+            )
+        }
+        return loaded
+    }
+
+    suspend fun prefillProfileFrom(
+        targetLanguage: Language,
+        source: CrossLanguageProfile,
+        base: FlashcardProfile,
+    ): FlashcardProfile {
+        val src = source.profile
+        val liveModels = connection.value.models.ifEmpty { runCatching { anki.models() }.getOrDefault(emptyList()) }
+        val matchedModel = src.modelId?.let { id -> liveModels.firstOrNull { it.id == id } }
+            ?: src.modelName?.let { name -> liveModels.firstOrNull { it.name == name } }
+        val liveFields = matchedModel?.let { loadModelFields(it.id) }.orEmpty()
+        val copiedFields = if (liveFields.isNotEmpty()) {
+            liveFields.associateWith { src.fields[it].orEmpty() }
+        } else if (matchedModel != null) {
+            src.fields
+        } else {
+            emptyMap()
+        }
+        val copiedModes = if (copiedFields.isNotEmpty()) {
+            src.overwriteModes.filterKeys { it in copiedFields }
+        } else {
+            emptyMap()
+        }
+        val sameLanguage = source.language == targetLanguage
+        val liveDecks = if (sameLanguage) {
+            connection.value.decks.ifEmpty { runCatching { anki.decks() }.getOrDefault(emptyList()) }
+        } else {
+            emptyList()
+        }
+        val matchedDeck = if (sameLanguage && src.deckId != null) {
+            liveDecks.firstOrNull { it.id == src.deckId }
+        } else {
+            null
+        }
+        val allowPronunciationColors = targetLanguage.ankiPronunciationColorStrings != null
+        return base.copy(
+            deckId = if (sameLanguage) (matchedDeck?.id ?: src.deckId) else null,
+            deckName = if (sameLanguage) (matchedDeck?.name ?: src.deckName) else null,
+            modelId = matchedModel?.id,
+            modelName = matchedModel?.name,
+            fields = copiedFields,
+            overwriteModes = copiedModes,
+            tags = src.tags,
+            duplicateCheck = src.duplicateCheck,
+            duplicateScope = src.duplicateScope,
+            duplicateScopeDeckOnly = src.duplicateScopeDeckOnly,
+            duplicateAllModels = src.duplicateAllModels,
+            duplicateBehavior = src.duplicateBehavior,
+            screenshotByDefault = src.screenshotByDefault,
+            pronunciationColorsInAnki = if (allowPronunciationColors) src.pronunciationColorsInAnki else false,
+        )
+    }
+
+    fun matchingModelProfiles(
+        modelId: Long?,
+        modelName: String?,
+        excludeProfileId: String?,
+    ): List<CrossLanguageProfile> {
+        if (modelId == null && modelName.isNullOrBlank()) return emptyList()
+        return allAnkiProfiles.value.filter { item ->
+            val p = item.profile
+            p.id != excludeProfileId &&
+                p.fields.values.any { it.isNotBlank() } &&
+                ((modelId != null && p.modelId == modelId) || (!modelName.isNullOrBlank() && p.modelName == modelName))
+        }
+    }
+
+    fun copyTemplatesFrom(
+        target: FlashcardProfile,
+        source: FlashcardProfile,
+        liveFieldNames: List<String>,
+    ): FlashcardProfile {
+        val nextFields = if (liveFieldNames.isNotEmpty()) {
+            liveFieldNames.associateWith { source.fields[it].orEmpty() }
+        } else {
+            source.fields
+        }
+        val nextModes = source.overwriteModes.filterKeys { it in nextFields }
+        return target.copy(fields = nextFields, overwriteModes = nextModes)
+    }
+
+    // endregion
+
+    // region Naminori actions
+
+    fun clearNaminoriTestState() {
+        mutableNaminoriTest.value = NaminoriTestUiState.Idle
+    }
+
+    fun saveNaminoriTokenIfValid(tokenInput: String): Boolean {
+        val trimmed = tokenInput.trim()
+        if (trimmed.isEmpty()) return false
+        val saved = naminoriSecretStore.setToken(trimmed)
+        if (!saved) {
+            mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+            return false
+        }
+        naminoriStatusCache.clearTokenInvalid()
+        viewModelScope.launch {
+            settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                if (!current.hasNaminori()) return@updateLanguageSettings current
+                current.copy(
+                    profiles = current.profiles.map { p ->
+                        if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                            p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                        } else {
+                            p
+                        }
+                    },
+                )
+            }
+        }
+        return true
+    }
+
+    fun testAndLoadNaminori(
+        tokenInput: String,
+        onDecksLoaded: ((List<NaminoriDeck>) -> Unit)? = null,
+    ) {
+        naminoriTestJob?.cancel()
+        naminoriTestJob = viewModelScope.launch {
+            if (offlineMode.value) {
+                mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Offline)
+                return@launch
+            }
+            val trimmed = tokenInput.trim()
+            if (trimmed.isNotEmpty()) {
+                val saved = naminoriSecretStore.setToken(trimmed)
+                if (!saved) {
+                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                    return@launch
+                }
+            } else if (!naminoriSecretStore.hasToken()) {
+                mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.NoToken)
+                return@launch
+            }
+
+            mutableNaminoriTest.value = NaminoriTestUiState.Testing
+            val meResult = naminoriClient.getMe()
+            if (meResult is NaminoriResult.Failure) {
+                if (meResult.error == NaminoriError.Unauthorized) naminoriStatusCache.markTokenInvalid()
+                mutableNaminoriTest.value = NaminoriTestUiState.Error(meResult.error)
+                return@launch
+            }
+            val decksResult = naminoriClient.getDecks()
+            if (decksResult is NaminoriResult.Failure) {
+                if (decksResult.error == NaminoriError.Unauthorized) naminoriStatusCache.markTokenInvalid()
+                mutableNaminoriTest.value = NaminoriTestUiState.Error(decksResult.error)
+                return@launch
+            }
+
+            val account = (meResult as NaminoriResult.Success).value
+            val decks = (decksResult as NaminoriResult.Success).value
+            naminoriStatusCache.clearTokenInvalid()
+            naminoriStatusCache.clearDeckMissing()
+            cache.naminoriDecks.value = decks
+            // Mark any persisted Naminori profile as having had a token configured.
+            settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                if (!current.hasNaminori()) return@updateLanguageSettings current
+                current.copy(
+                    profiles = current.profiles.map { p ->
+                        if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                            p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                        } else {
+                            p
+                        }
+                    },
+                )
+            }
+            mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
+            onDecksLoaded?.invoke(decks)
+            refresh(shown.language.value)
+        }
+    }
+
+    // endregion
+
+    // region Inline single-profile mutators (save immediately to DataStore)
+
+    private fun updateInlineAnkiProfile(
+        profileId: String?,
+        transform: (FlashcardProfile, LanguageFlashcardSettings) -> FlashcardProfile,
+    ) {
+        val language = shown.language.value
+        viewModelScope.launch {
+            settingsRepository.updateLanguageSettings(language) { current ->
+                val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
+                val base = existing ?: FlashcardProfile(
+                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
+                    name = "",
+                    kind = FlashcardProfileKind.ANKI,
+                )
+                val updated = transform(base, current)
+                val nextProfiles = if (existing != null) {
+                    current.profiles.map { if (it.id == existing.id) updated else it }
+                } else {
+                    current.profiles + updated
+                }
+                current.copy(
+                    activeProfileId = current.activeProfileId ?: updated.id,
+                    profiles = nextProfiles,
+                )
+            }
+        }
+    }
+
+    fun selectInlineDeck(profileId: String?, deck: AnkiDeck) {
+        val language = shown.language.value
+        updateInlineAnkiProfile(profileId) { p, _ -> p.copy(deckId = deck.id, deckName = deck.name) }
+        refresh(language)
+    }
+
+    fun clearInlineDeck(profileId: String?) {
+        val language = shown.language.value
+        updateInlineAnkiProfile(profileId) { p, _ -> p.copy(deckId = null, deckName = null) }
+        refresh(language)
+    }
+
+    fun selectInlineModel(profileId: String?, model: AnkiModel) {
         val language = shown.language.value
         viewModelScope.launch {
             val fields = anki.fields(model.id)
-            // Every note type has a field; no fields means AnkiDroid did not answer, and switching now would drop the
-            // templates saved for this note type.
             if (fields.isEmpty()) {
-                refresh()
+                refresh(language)
                 return@launch
             }
-            settingsRepository.update(language) { settings ->
-                val saved = settings.modelName
-                    ?.let { settings.savedTemplates + (it to NoteTemplate(settings.fields, settings.overwriteModes)) }
-                    ?: settings.savedTemplates
+            settingsRepository.updateLanguageSettings(language) { current ->
+                val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
+                val base = existing ?: FlashcardProfile(
+                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
+                    name = "",
+                    kind = FlashcardProfileKind.ANKI,
+                )
+                val saved = base.modelName
+                    ?.let { current.savedTemplates + (it to NoteTemplate(base.fields, base.overwriteModes)) }
+                    ?: current.savedTemplates
                 val restored = saved[model.name]
                 val suggested = FieldTemplate.guess(model.name, fields, language)
-                settings.copy(
+                val updated = base.copy(
                     modelId = model.id,
                     modelName = model.name,
                     fields = fields.associateWith { restored?.fields?.get(it) ?: suggested[it].orEmpty() },
                     overwriteModes = restored?.overwriteModes.orEmpty(),
+                )
+                val nextProfiles = if (existing != null) {
+                    current.profiles.map { if (it.id == existing.id) updated else it }
+                } else {
+                    current.profiles + updated
+                }
+                current.copy(
+                    activeProfileId = current.activeProfileId ?: updated.id,
+                    profiles = nextProfiles,
                     savedTemplates = saved - model.name,
                 )
             }
-            connection.value = connection.value.copy(fieldNames = fields)
-            refresh()
+            connection.value = connection.value.copy(
+                fieldsByModel = connection.value.fieldsByModel + (model.id to fields),
+            )
+            refresh(language)
         }
     }
 
-    /**
-     * Follows fields renamed, added or removed in AnkiDroid: templates of fields that still exist stay, new fields
-     * get suggested templates.
-     */
-    fun updateFieldList() {
+    fun clearInlineModel(profileId: String?) {
         val language = shown.language.value
         viewModelScope.launch {
-            val current = settingsRepository.current(language)
-            val modelId = current.modelId ?: return@launch
-            val fields = anki.fields(modelId)
-            if (fields.isEmpty()) return@launch
-            val suggested = FieldTemplate.guess(current.modelName.orEmpty(), fields, language)
-            settingsRepository.update(language) { settings ->
-                settings.copy(
-                    fields = fields.associateWith { settings.fields[it] ?: suggested[it].orEmpty() },
-                    overwriteModes = settings.overwriteModes.filterKeys { it in fields },
+            settingsRepository.updateLanguageSettings(language) { current ->
+                val existing = profileId?.let { current.profile(it) } ?: current.activeProfile ?: return@updateLanguageSettings current
+                val saved = existing.modelName
+                    ?.let { current.savedTemplates + (it to NoteTemplate(existing.fields, existing.overwriteModes)) }
+                    ?: current.savedTemplates
+                val updated = existing.copy(
+                    modelId = null,
+                    modelName = null,
+                    fields = emptyMap(),
+                    overwriteModes = emptyMap(),
+                )
+                current.copy(
+                    profiles = current.profiles.map { if (it.id == existing.id) updated else it },
+                    savedTemplates = saved,
                 )
             }
-            refresh()
+            refresh(language)
         }
     }
 
-    /** Replaces all field templates of the current note type with the suggested ones. */
-    fun suggestTemplates() {
-        val fields = connection.value.fieldNames
+    fun updateInlineFieldList(profileId: String?) {
         val language = shown.language.value
-        updateSettings { settings ->
-            settings.copy(fields = FieldTemplate.guess(settings.modelName.orEmpty(), fields, language))
+        viewModelScope.launch {
+            val current = settingsRepository.currentLanguageSettings(language)
+            val profile = profileId?.let { current.profile(it) } ?: current.activeProfile ?: return@launch
+            val modelId = profile.modelId ?: return@launch
+            val fields = anki.fields(modelId)
+            if (fields.isEmpty()) return@launch
+            val suggested = FieldTemplate.guess(profile.modelName.orEmpty(), fields, language)
+            settingsRepository.updateLanguageSettings(language) { langSettings ->
+                langSettings.copy(
+                    profiles = langSettings.profiles.map { p ->
+                        if (p.id == profile.id) {
+                            p.copy(
+                                fields = fields.associateWith { p.fields[it] ?: suggested[it].orEmpty() },
+                                overwriteModes = p.overwriteModes.filterKeys { it in fields },
+                            )
+                        } else {
+                            p
+                        }
+                    },
+                )
+            }
+            refresh(language)
         }
     }
 
-    /** Fills only empty field templates of the current note type with the suggested ones. */
-    fun suggestEmptyTemplates() {
-        val fields = connection.value.fieldNames
+    fun applyInlinePrefill(profileId: String?, source: CrossLanguageProfile) {
         val language = shown.language.value
-        updateSettings { settings ->
-            val suggested = FieldTemplate.guess(settings.modelName.orEmpty(), fields, language)
-            settings.copy(
-                fields = fields.associateWith { field ->
-                    settings.fields[field]?.takeIf { it.isNotBlank() } ?: suggested[field].orEmpty()
-                },
+        viewModelScope.launch {
+            val current = settingsRepository.currentLanguageSettings(language)
+            val base = profileId?.let { current.profile(it) } ?: current.activeProfile ?: FlashcardProfile(
+                id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
+                name = "",
+                kind = FlashcardProfileKind.ANKI,
             )
+            val prefilled = prefillProfileFrom(language, source, base)
+            settingsRepository.updateLanguageSettings(language) { langSettings ->
+                val exists = langSettings.profiles.any { it.id == prefilled.id }
+                val nextProfiles = if (exists) {
+                    langSettings.profiles.map { if (it.id == prefilled.id) prefilled else it }
+                } else {
+                    langSettings.profiles + prefilled
+                }
+                langSettings.copy(
+                    activeProfileId = langSettings.activeProfileId ?: prefilled.id,
+                    profiles = nextProfiles,
+                )
+            }
+            refresh(language)
         }
     }
 
-    fun setFieldTemplate(field: String, template: String) =
-        updateSettings { it.copy(fields = it.fields + (field to template)) }
-
-    fun setOverwriteMode(field: String, mode: OverwriteMode) =
-        updateSettings { it.copy(overwriteModes = it.overwriteModes + (field to mode)) }
-
-    fun setTags(tags: String) = updateSettings { it.copy(tags = tags) }
-
-    fun setScreenshotByDefault(enabled: Boolean) = updateSettings { it.copy(screenshotByDefault = enabled) }
-
-    fun setDuplicateCheck(enabled: Boolean) = updateSettings { it.copy(duplicateCheck = enabled) }
-
-    fun setDuplicateScope(scope: DuplicateScope) = updateSettings { it.copy(duplicateScope = scope) }
-
-    fun setDuplicateAllModels(enabled: Boolean) = updateSettings { it.copy(duplicateAllModels = enabled) }
-
-    fun setDuplicateBehavior(behavior: DuplicateBehavior) = updateSettings { it.copy(duplicateBehavior = behavior) }
-
-    fun setDuplicateScopeDeckOnly(enabled: Boolean) = updateSettings { it.copy(duplicateScopeDeckOnly = enabled) }
-
-    fun setPronunciationColorsInAnki(enabled: Boolean) = updateSettings { it.copy(pronunciationColorsInAnki = enabled) }
-
-    private fun updateSettings(transform: (AnkiSettings) -> AnkiSettings) {
+    fun applyInlineCopyTemplates(profileId: String?, source: FlashcardProfile) {
         val language = shown.language.value
-        viewModelScope.launch { settingsRepository.update(language, transform) }
+        viewModelScope.launch {
+            val current = settingsRepository.currentLanguageSettings(language)
+            val profile = profileId?.let { current.profile(it) } ?: current.activeProfile ?: return@launch
+            val liveFields = profile.modelId?.let { loadModelFields(it) }.orEmpty()
+            val updated = copyTemplatesFrom(profile, source, liveFields)
+            settingsRepository.updateLanguageSettings(language) { langSettings ->
+                langSettings.copy(profiles = langSettings.profiles.map { if (it.id == updated.id) updated else it })
+            }
+            refresh(language)
+        }
     }
+
+    fun updateInlineProfile(profileId: String?, transform: (FlashcardProfile) -> FlashcardProfile) {
+        updateInlineAnkiProfile(profileId) { p, _ -> transform(p) }
+    }
+
+    // endregion
 
     companion object {
         const val ARG_LANGUAGE = "language"
