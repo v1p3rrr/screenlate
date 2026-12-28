@@ -303,6 +303,10 @@ class AudioEditorTouchTest {
             withContext(Dispatchers.Main) { popup.setAudioEditorExpanded(false) }
             until("Math.abs(innerHeight - $compactInnerHeight) <= 1")
             assertThat(js("getComputedStyle(document.querySelector('.sl-expand-icon')).display !== 'none'")).isEqualTo("true")
+            // Let the post-collapse ResizeObserver/rAF fit settle before checking for oscillation.
+            js("window.__rafDone=false; requestAnimationFrame(()=>requestAnimationFrame(()=>{window.__rafDone=true})); true")
+            until("window.__rafDone===true")
+            delay(150)
             val settledFits = fitCount
             delay(500)
             assertThat(fitCount).isEqualTo(settledFits)
