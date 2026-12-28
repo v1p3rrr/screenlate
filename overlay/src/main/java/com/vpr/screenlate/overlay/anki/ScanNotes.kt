@@ -6,7 +6,7 @@ package com.vpr.screenlate.overlay.anki
  * result then stays out of the next scan.
  */
 internal class ScanNotes {
-    private data class Key(val term: Pair<String, String>, val sentence: String?)
+    private data class Key(val term: Pair<String, String>, val sentence: String?, val profileId: String)
 
     private val added = mutableMapOf<Key, List<Long>>()
 
@@ -14,13 +14,19 @@ internal class ScanNotes {
     var scan = 0
         private set
 
-    operator fun get(term: Pair<String, String>, sentence: String? = null): List<Long>? =
-        added[Key(term, sentence)]
+    operator fun get(term: Pair<String, String>, sentence: String? = null, profileId: String = ""): List<Long>? =
+        added[Key(term, sentence, profileId)]
 
     /** Records the notes of [term]; false, recording nothing, when [scan] has closed since. */
-    fun add(scan: Int, term: Pair<String, String>, ids: List<Long>, sentence: String? = null): Boolean {
+    fun add(
+        scan: Int,
+        term: Pair<String, String>,
+        ids: List<Long>,
+        sentence: String? = null,
+        profileId: String = "",
+    ): Boolean {
         if (scan != this.scan) return false
-        added[Key(term, sentence)] = ids
+        added[Key(term, sentence, profileId)] = ids
         return true
     }
 

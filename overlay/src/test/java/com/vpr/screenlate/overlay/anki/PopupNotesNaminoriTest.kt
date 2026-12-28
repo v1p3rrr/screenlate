@@ -4,6 +4,9 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.anki.DuplicateMatchKind
 import com.vpr.screenlate.core.anki.R as CoreAnkiR
 import com.vpr.screenlate.core.anki.naminori.NaminoriError
+import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
 import com.vpr.screenlate.overlay.R
 import org.junit.Test
 
@@ -31,5 +34,32 @@ class PopupNotesNaminoriTest {
         assertThat(naminoriErrorStringRes(NaminoriError.NetworkError)).isEqualTo(R.string.overlay_naminori_error_network)
         assertThat(naminoriErrorStringRes(NaminoriError.ServerError(500))).isEqualTo(R.string.overlay_naminori_error_server)
         assertThat(naminoriErrorStringRes(NaminoriError.BadResponse)).isEqualTo(R.string.overlay_naminori_error_server)
+    }
+
+    @Test
+    fun `activeProfileNoteFlags uses active Naminori profile flags instead of legacy Anki defaults`() {
+        val naminori = FlashcardProfile.newNaminori(name = "Naminori").copy(
+            duplicateCheck = true,
+            duplicateBehavior = DuplicateBehavior.PREVENT,
+            screenshotByDefault = true,
+            pronunciationColorsInAnki = true,
+        )
+        val flags = activeProfileNoteFlags(naminori)
+        assertThat(flags.configured).isTrue()
+        assertThat(flags.duplicateCheck).isTrue()
+        assertThat(flags.screenshotByDefault).isTrue()
+        assertThat(flags.pronunciationColorsInAnki).isTrue()
+
+        val disabled = naminori.copy(duplicateCheck = false, screenshotByDefault = false, pronunciationColorsInAnki = false)
+        assertThat(activeProfileNoteFlags(disabled)).isEqualTo(
+            ActiveProfileNoteFlags(
+                configured = true,
+                duplicateCheck = false,
+                duplicateBehavior = DuplicateBehavior.PREVENT,
+                screenshotByDefault = false,
+                pronunciationColorsInAnki = false,
+            ),
+        )
+        assertThat(activeProfileNoteFlags(null).configured).isFalse()
     }
 }

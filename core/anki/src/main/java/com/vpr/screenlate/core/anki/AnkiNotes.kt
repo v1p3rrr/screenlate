@@ -32,6 +32,7 @@ import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -1041,7 +1042,7 @@ class AnkiNotes internal constructor(
         }
         if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
 
-        return withContext(NonCancellable) {
+        return withContext(NonCancellable + Dispatchers.IO) {
             val preparation = note.preparation
             var imageUrl: String? = null
             if (payload.screenshot != null) {

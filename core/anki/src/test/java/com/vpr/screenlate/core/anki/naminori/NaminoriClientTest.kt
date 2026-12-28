@@ -1,6 +1,10 @@
 package com.vpr.screenlate.core.anki.naminori
 
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
@@ -191,5 +195,31 @@ class NaminoriClientTest {
         val oversized = Buffer().write(ByteArray(2 * 1024 * 1024 + 64) { 'a'.code.toByte() })
         server.enqueue(MockResponse.Builder().code(200).body(oversized).build())
         assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.BadResponse))
+    }
+
+    @Test
+    fun `cancelling coroutine rethrows CancellationException instead of returning NetworkError`() = runBlocking<Unit> {
+        server.enqueue(
+            MockResponse.Builder()
+                .code(200)
+                .body("""{"ok":true,"name":"slow"}""")
+                .bodyDelay(5, java.util.concurrent.TimeUnit.SECONDS)
+                .build(),
+        )
+        var returned: NaminoriResult<*>? = null
+        var caughtCancel = false
+        val job = launch(Dispatchers.IO) {
+            try {
+                returned = client.getMe()
+            } catch (e: CancellationException) {
+                caughtCancel = true
+                throw e
+            }
+        }
+        delay(150)
+        job.cancel()
+        job.join()
+        assertThat(caughtCancel).isTrue()
+        assertThat(returned).isNull()
     }
 }

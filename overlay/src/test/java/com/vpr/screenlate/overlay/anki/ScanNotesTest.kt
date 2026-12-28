@@ -35,4 +35,14 @@ class ScanNotesTest {
         assertThat(notes[taberu, "パンを食べる。"]).isNull()
         assertThat(notes[taberu, null]).isNull()
     }
+
+    @Test
+    fun `notes are isolated across flashcard profiles in the same scan`() {
+        assertThat(notes.add(notes.scan, taberu, emptyList(), sentence = null, profileId = "naminori")).isTrue()
+        assertThat(notes[taberu, null, "naminori"]).isEmpty()
+        assertThat(notes[taberu, null, "anki-1"]).isNull()
+        assertThat(notes.add(notes.scan, taberu, listOf(42L), sentence = null, profileId = "anki-1")).isTrue()
+        assertThat(notes[taberu, null, "anki-1"]).containsExactly(42L)
+        assertThat(notes[taberu, null, "naminori"]).isEmpty()
+    }
 }

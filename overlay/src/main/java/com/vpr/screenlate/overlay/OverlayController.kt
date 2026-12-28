@@ -1602,7 +1602,12 @@ class OverlayController(
                 }
             }
         }
-        val flashcardLanguage = scanSource?.let { glyphLanguage(it, activeLanguage) } ?: activeLanguage
+        val currentSource = scanSource
+        val flashcardLanguage = when (currentSource) {
+            is LookupSource.Photo -> glyphLanguage(currentSource, activeLanguage)
+            null -> activeLanguage
+            else -> language
+        }
         val flashcardSettings = anki.notes.cachedLanguageSettings(flashcardLanguage)
         val configuredProfiles = flashcardSettings?.profiles.orEmpty().filter { it.configured }
         val profileSelector = if (configuredProfiles.size >= 2) {

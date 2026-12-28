@@ -231,12 +231,12 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             addView(chipRow(chips))
             if (profileSelector != null || items.isNotEmpty()) addView(itemDivider())
         }
-        if (profileSelector != null) {
-            addView(profileSelectorView(profileSelector))
-            if (items.isNotEmpty()) addView(itemDivider())
-        }
         val itemList = LinearLayout(themed).apply {
             orientation = LinearLayout.VERTICAL
+            if (profileSelector != null) {
+                addView(profileSelectorView(profileSelector))
+                if (items.isNotEmpty()) addView(itemDivider())
+            }
             items.forEachIndexed { index, item ->
                 if (index > 0) addView(itemDivider())
                 addView(itemView(item))

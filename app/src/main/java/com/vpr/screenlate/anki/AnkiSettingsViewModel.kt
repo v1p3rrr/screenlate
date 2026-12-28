@@ -41,6 +41,7 @@ import com.vpr.screenlate.settings.SettingsSection
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -135,11 +137,13 @@ class AnkiSettingsViewModel @Inject constructor(
 
     val hasNaminoriToken: StateFlow<Boolean> = naminoriSecretStore.tokenVersion
         .map { naminoriSecretStore.hasToken() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, naminoriSecretStore.hasToken())
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     val naminoriCorrupted: StateFlow<Boolean> = naminoriSecretStore.tokenVersion
         .map { naminoriSecretStore.isCorrupted() }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, naminoriSecretStore.isCorrupted())
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val mutableNaminoriTest = MutableStateFlow<NaminoriTestUiState>(NaminoriTestUiState.Idle)
     val naminoriTestState: StateFlow<NaminoriTestUiState> = mutableNaminoriTest.asStateFlow()
@@ -406,33 +410,35 @@ class AnkiSettingsViewModel @Inject constructor(
         updatedSavedTemplates: Map<String, NoteTemplate>? = null,
     ) {
         viewModelScope.launch {
-            settingsRepository.updateLanguageSettings(language) { current ->
-                val others = current.profiles.filter { it.id != profile.id }
-                val normalizedName = profile.name.trim().ifEmpty {
-                    LanguageFlashcardSettings.disambiguateName(
-                        profile.displayName(),
-                        others.map { it.displayName() },
+            withContext(NonCancellable) {
+                settingsRepository.updateLanguageSettings(language) { current ->
+                    val others = current.profiles.filter { it.id != profile.id }
+                    val normalizedName = profile.name.trim().ifEmpty {
+                        LanguageFlashcardSettings.disambiguateName(
+                            profile.displayName(),
+                            others.map { it.displayName() },
+                        )
+                    }
+                    val resolved = profile.copy(name = normalizedName)
+                    val replaced = current.profiles.any { it.id == resolved.id }
+                    val nextProfiles = if (replaced) {
+                        current.profiles.map { if (it.id == resolved.id) resolved else it }
+                    } else {
+                        current.profiles + resolved
+                    }
+                    val nextActive = when {
+                        current.activeProfileId != null && nextProfiles.any { it.id == current.activeProfileId } -> current.activeProfileId
+                        setActiveIfFirst || current.activeProfileId == null -> resolved.id
+                        else -> nextProfiles.firstOrNull()?.id
+                    }
+                    current.copy(
+                        activeProfileId = nextActive,
+                        profiles = nextProfiles,
+                        savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
                     )
                 }
-                val resolved = profile.copy(name = normalizedName)
-                val replaced = current.profiles.any { it.id == resolved.id }
-                val nextProfiles = if (replaced) {
-                    current.profiles.map { if (it.id == resolved.id) resolved else it }
-                } else {
-                    current.profiles + resolved
-                }
-                val nextActive = when {
-                    current.activeProfileId != null && nextProfiles.any { it.id == current.activeProfileId } -> current.activeProfileId
-                    setActiveIfFirst || current.activeProfileId == null -> resolved.id
-                    else -> nextProfiles.firstOrNull()?.id
-                }
-                current.copy(
-                    activeProfileId = nextActive,
-                    profiles = nextProfiles,
-                    savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
-                )
+                notes.invalidate()
             }
-            notes.invalidate()
             if (language == shown.language.value) refresh(language)
         }
     }
@@ -440,25 +446,27 @@ class AnkiSettingsViewModel @Inject constructor(
     fun deleteProfile(profileId: String) {
         val language = shown.language.value
         viewModelScope.launch {
-            var deletedNaminori = false
-            settingsRepository.updateLanguageSettings(language) { current ->
-                val target = current.profile(profileId)
-                if (target?.kind == FlashcardProfileKind.NAMINORI) deletedNaminori = true
-                val remaining = current.profiles.filter { it.id != profileId }
-                val nextActive = if (current.activeProfileId == profileId) {
-                    remaining.firstOrNull()?.id
-                } else {
-                    current.activeProfileId
+            withContext(NonCancellable) {
+                var deletedNaminori = false
+                settingsRepository.updateLanguageSettings(language) { current ->
+                    val target = current.profile(profileId)
+                    if (target?.kind == FlashcardProfileKind.NAMINORI) deletedNaminori = true
+                    val remaining = current.profiles.filter { it.id != profileId }
+                    val nextActive = if (current.activeProfileId == profileId) {
+                        remaining.firstOrNull()?.id
+                    } else {
+                        current.activeProfileId
+                    }
+                    current.copy(activeProfileId = nextActive, profiles = remaining)
                 }
-                current.copy(activeProfileId = nextActive, profiles = remaining)
+                if (deletedNaminori) {
+                    naminoriSecretStore.clearToken()
+                    naminoriStatusCache.invalidateAll()
+                    mutableNaminoriTest.value = NaminoriTestUiState.Idle
+                    cache.naminoriDecks.value = emptyList()
+                }
+                notes.invalidate()
             }
-            if (deletedNaminori) {
-                naminoriSecretStore.clearToken()
-                naminoriStatusCache.invalidateAll()
-                mutableNaminoriTest.value = NaminoriTestUiState.Idle
-                cache.naminoriDecks.value = emptyList()
-            }
-            notes.invalidate()
             refresh(language)
         }
     }
@@ -576,17 +584,19 @@ class AnkiSettingsViewModel @Inject constructor(
         }
         naminoriStatusCache.clearTokenInvalid()
         viewModelScope.launch {
-            settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
-                if (!current.hasNaminori()) return@updateLanguageSettings current
-                current.copy(
-                    profiles = current.profiles.map { p ->
-                        if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
-                            p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
-                        } else {
-                            p
-                        }
-                    },
-                )
+            withContext(NonCancellable) {
+                settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
+                    if (!current.hasNaminori()) return@updateLanguageSettings current
+                    current.copy(
+                        profiles = current.profiles.map { p ->
+                            if (p.kind == FlashcardProfileKind.NAMINORI && !p.naminori.tokenPreviouslyConfigured) {
+                                p.copy(naminori = p.naminori.copy(tokenPreviouslyConfigured = true))
+                            } else {
+                                p
+                            }
+                        },
+                    )
+                }
             }
         }
         return true
@@ -662,6 +672,7 @@ class AnkiSettingsViewModel @Inject constructor(
     ) {
         val language = shown.language.value
         viewModelScope.launch {
+            var naminoriDeckChanged = false
             settingsRepository.updateLanguageSettings(language) { current ->
                 val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
                 val base = existing ?: FlashcardProfile(
@@ -670,6 +681,9 @@ class AnkiSettingsViewModel @Inject constructor(
                     kind = FlashcardProfileKind.ANKI,
                 )
                 val updated = transform(base, current)
+                if (updated.kind == FlashcardProfileKind.NAMINORI && updated.naminori.deckId != base.naminori.deckId) {
+                    naminoriDeckChanged = true
+                }
                 val nextProfiles = if (existing != null) {
                     current.profiles.map { if (it.id == existing.id) updated else it }
                 } else {
@@ -679,6 +693,11 @@ class AnkiSettingsViewModel @Inject constructor(
                     activeProfileId = current.activeProfileId ?: updated.id,
                     profiles = nextProfiles,
                 )
+            }
+            if (naminoriDeckChanged) {
+                naminoriStatusCache.clearDeckMissing()
+                notes.invalidate()
+                refresh(language)
             }
         }
     }

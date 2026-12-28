@@ -4,6 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vpr.screenlate.core.anki.AnkiNotes
+import com.vpr.screenlate.core.anki.AnkiStatus
 import com.vpr.screenlate.core.anki.audio.AudioCandidate
 import com.vpr.screenlate.core.anki.audio.AudioError
 import com.vpr.screenlate.core.anki.audio.AudioFinder
@@ -15,6 +17,7 @@ import com.vpr.screenlate.core.anki.audio.AudioSourceType
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollection
 import com.vpr.screenlate.core.anki.audio.OfflineAudioOrdering
 import com.vpr.screenlate.core.anki.audio.Pronunciation
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.common.Language
@@ -100,6 +103,8 @@ class AudioSettingsViewModel @Inject constructor(
     private val overlaySettings: OverlaySettingsRepository,
     private val recordingSettings: RecordingSettingsRepository,
     private val ankiSettings: AnkiSettingsRepository,
+    private val ankiNotes: AnkiNotes,
+    private val naminoriSecretStore: NaminoriSecretStore,
     private val sentenceRecorder: SentenceRecorder,
     dictionaries: DictionaryRepository,
     profiles: LanguageProfiles,
@@ -277,26 +282,28 @@ class AudioSettingsViewModel @Inject constructor(
         .map { it is SentenceRecordingState.Recording }
         .stateIn(viewModelScope, SharingStarted.Eagerly, sentenceRecorder.isRecording)
 
-    val sentenceAudioSetup: StateFlow<Pair<Language, SentenceAudioSetupState>?> = shown.language
-        .flatMapLatest { language ->
-            ankiSettings.languageSettings(language).map { langSettings ->
-                val activeReady = langSettings.activeProfile?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
-                val state = if (activeReady) {
-                    SentenceAudioSetupState.Ready
-                } else {
-                    val others = langSettings.profiles
-                        .filter { it.id != langSettings.activeProfileId && it.configured && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
-                        .map { it.displayName() }
-                    if (others.isNotEmpty()) {
-                        SentenceAudioSetupState.AvailableInOtherProfile(others)
+    val sentenceAudioSetup: StateFlow<Pair<Language, SentenceAudioSetupState>?> =
+        kotlinx.coroutines.flow.combine(shown.language, offlineMode, naminoriSecretStore.tokenVersion) { language, _, _ -> language }
+            .flatMapLatest { language ->
+                ankiSettings.languageSettings(language).map { langSettings ->
+                    val activeReady = langSettings.activeProfile?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
+                    val state = if (activeReady) {
+                        SentenceAudioSetupState.Ready
                     } else {
-                        SentenceAudioSetupState.Missing
+                        val others = langSettings.profiles
+                            .filter { it.id != langSettings.activeProfileId && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+                            .filter { ankiNotes.profileStatus(language, it) == AnkiStatus.Ready }
+                            .map { it.displayName() }
+                        if (others.isNotEmpty()) {
+                            SentenceAudioSetupState.AvailableInOtherProfile(others)
+                        } else {
+                            SentenceAudioSetupState.Missing
+                        }
                     }
+                    language to state
                 }
-                language to state
             }
-        }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+            .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setRecordingEnabled(enabled: Boolean): Boolean {
         return if (enabled) {

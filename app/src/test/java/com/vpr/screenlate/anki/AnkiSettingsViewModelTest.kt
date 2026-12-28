@@ -106,6 +106,27 @@ class AnkiSettingsViewModelTest {
     }
 
     @Test
+    fun `inline Naminori deck change clears deckMissing flag and refreshes status`() =
+        runTest(testDispatcher) {
+            val h = createHarness()
+            val collectJob = backgroundScope.launch { h.viewModel.state.collect() }
+            h.secretStore.setToken("nmn_test_token")
+            h.viewModel.startStarterNaminoriProfile()
+            advanceUntilIdle()
+            val naminori = h.settingsRepository.currentLanguageSettings(Language.JAPANESE).profiles.single()
+            h.naminoriStatusCache.markDeckMissing()
+            assertThat(h.naminoriStatusCache.deckMissing).isTrue()
+
+            h.viewModel.updateInlineProfile(naminori.id) { p ->
+                p.copy(naminori = p.naminori.copy(deckId = "deck-2", deckName = "Deck 2"))
+            }
+            advanceUntilIdle()
+
+            assertThat(h.naminoriStatusCache.deckMissing).isFalse()
+            collectJob.cancel()
+        }
+
+    @Test
     fun `profile CRUD supports zero to multiple profiles and deleting Naminori clears secret and cache`() =
         runTest(testDispatcher) {
             val h = createHarness()

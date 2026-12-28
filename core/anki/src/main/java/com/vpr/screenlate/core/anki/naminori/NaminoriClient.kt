@@ -15,6 +15,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -472,12 +474,14 @@ class NaminoriClient internal constructor(
                 if (cancellation.canceledByOfflineMode) {
                     NaminoriResult.Failure(NaminoriError.Offline)
                 } else {
+                    currentCoroutineContext().ensureActive()
                     NaminoriResult.Failure(NaminoriError.Timeout)
                 }
             } catch (e: IOException) {
                 if (cancellation.canceledByOfflineMode) {
                     NaminoriResult.Failure(NaminoriError.Offline)
                 } else {
+                    currentCoroutineContext().ensureActive()
                     val elapsedMs = (System.nanoTime() - startNs) / 1_000_000L
                     Log.w(TAG, "$path -> network error ${e.javaClass.simpleName} (${elapsedMs}ms)")
                     NaminoriResult.Failure(NaminoriError.NetworkError)
