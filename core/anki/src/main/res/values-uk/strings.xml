@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Тип нотатки не знайдено в AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Колоду не знайдено в AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Поля типу нотатки змінилися.</string>
+
+    <string name="anki_problem_naminori_no_token">Не вказано токен API Naminori.</string>
+    <string name="anki_problem_naminori_token_invalid">Недійсний токен API Naminori.</string>
+    <string name="anki_problem_naminori_offline">Naminori недоступний в офлайн-режимі.</string>
+    <string name="anki_problem_naminori_deck_missing">Колоду не знайдено в Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Не вдалося прочитати збережений токен Naminori. Введіть його знову.</string>
 </resources>

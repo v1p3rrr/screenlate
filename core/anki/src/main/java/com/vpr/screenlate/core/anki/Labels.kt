@@ -26,4 +26,9 @@ val AnkiProblem.message: Int
         AnkiProblem.MODEL_MISSING -> R.string.anki_problem_model_missing
         AnkiProblem.DECK_MISSING -> R.string.anki_problem_deck_missing
         AnkiProblem.FIELDS_CHANGED -> R.string.anki_problem_fields_changed
+        AnkiProblem.NAMINORI_NO_TOKEN -> R.string.anki_problem_naminori_no_token
+        AnkiProblem.NAMINORI_TOKEN_INVALID -> R.string.anki_problem_naminori_token_invalid
+        AnkiProblem.NAMINORI_OFFLINE -> R.string.anki_problem_naminori_offline
+        AnkiProblem.NAMINORI_DECK_MISSING -> R.string.anki_problem_naminori_deck_missing
+        AnkiProblem.NAMINORI_KEYSTORE_CORRUPTED -> R.string.anki_problem_naminori_keystore_corrupted
     }

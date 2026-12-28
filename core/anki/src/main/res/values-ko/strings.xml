@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">AnkiDroid에서 노트 유형을 찾을 수 없습니다.</string>
     <string name="anki_problem_deck_missing">AnkiDroid에서 덱을 찾을 수 없습니다.</string>
     <string name="anki_problem_fields_changed">노트 유형의 필드가 변경되었습니다.</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori API 토큰이 없습니다.</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API 토큰이 올바르지 않습니다.</string>
+    <string name="anki_problem_naminori_offline">오프라인 모드에서는 Naminori를 사용할 수 없습니다.</string>
+    <string name="anki_problem_naminori_deck_missing">Naminori에서 덱을 찾을 수 없습니다.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">저장된 Naminori 토큰을 읽을 수 없습니다. 다시 입력하세요.</string>
 </resources>

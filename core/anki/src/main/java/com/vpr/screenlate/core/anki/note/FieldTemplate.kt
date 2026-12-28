@@ -76,6 +76,9 @@ object FieldTemplate {
     /** Yomitan's furigana markers; offered only where `LanguageSupport.furiganaMarkers`, but filled everywhere. */
     val FURIGANA_MARKERS = listOf("furigana", "furigana-plain", "sentence-furigana", "sentence-furigana-plain")
 
+    /** Markers that accept media uploads rather than plain text. */
+    val MEDIA_MARKERS = setOf("audio", "screenshot", SENTENCE_AUDIO)
+
     /**
      * The standard markers, this app's, and those of [language]; [transcriptions] keeps [PHONETIC_TRANSCRIPTIONS]. The
      * furigana markers only for a language whose readings they show ([FURIGANA_MARKERS]).
@@ -86,6 +89,10 @@ object FieldTemplate {
             (transcriptions || marker != PHONETIC_TRANSCRIPTIONS) && (furigana || marker !in FURIGANA_MARKERS)
         } + APP_MARKERS + language.support.ankiMarkers).sorted()
     }
+
+    /** Text-only markers for destinations such as Naminori whose media slots are controlled by dedicated toggles. */
+    fun textMarkersFor(language: Language, transcriptions: Boolean = true): List<String> =
+        markersFor(language, transcriptions).filter { it !in MEDIA_MARKERS }
 
     const val SINGLE_GLOSSARY_PREFIX = "single-glossary-"
     const val SINGLE_FREQUENCY_NUMBER_PREFIX = "single-frequency-number-"

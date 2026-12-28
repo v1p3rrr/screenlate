@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">لم يُعثر على نوع الملاحظة في AnkiDroid.</string>
     <string name="anki_problem_deck_missing">لم يُعثر على الرزمة في AnkiDroid.</string>
     <string name="anki_problem_fields_changed">تغيّرت حقول نوع الملاحظة.</string>
+
+    <string name="anki_problem_naminori_no_token">رمز API الخاص بـ Naminori غير موجود.</string>
+    <string name="anki_problem_naminori_token_invalid">رمز API الخاص بـ Naminori غير صالح.</string>
+    <string name="anki_problem_naminori_offline">‏Naminori غير متاح في وضع عدم الاتصال.</string>
+    <string name="anki_problem_naminori_deck_missing">لم يُعثر على الرزمة في Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">تعذّرت قراءة رمز Naminori المحفوظ. أعد إدخاله.</string>
 </resources>

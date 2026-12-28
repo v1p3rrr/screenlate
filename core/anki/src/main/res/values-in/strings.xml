@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Jenis catatan tidak ditemukan di AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Dek tidak ditemukan di AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Kolom jenis catatan berubah.</string>
+
+    <string name="anki_problem_naminori_no_token">Token API Naminori belum diisi.</string>
+    <string name="anki_problem_naminori_token_invalid">Token API Naminori tidak valid.</string>
+    <string name="anki_problem_naminori_offline">Naminori tidak tersedia dalam mode offline.</string>
+    <string name="anki_problem_naminori_deck_missing">Dek tidak ditemukan di Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Token Naminori tersimpan tidak dapat dibaca. Masukkan lagi.</string>
 </resources>

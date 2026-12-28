@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Tipo di nota non trovato in AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Mazzo non trovato in AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Campi del tipo di nota modificati.</string>
+
+    <string name="anki_problem_naminori_no_token">Token API di Naminori mancante.</string>
+    <string name="anki_problem_naminori_token_invalid">Token API di Naminori non valido.</string>
+    <string name="anki_problem_naminori_offline">Naminori non è disponibile in modalità offline.</string>
+    <string name="anki_problem_naminori_deck_missing">Mazzo non trovato in Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Impossibile leggere il token Naminori salvato. Inseriscilo di nuovo.</string>
 </resources>

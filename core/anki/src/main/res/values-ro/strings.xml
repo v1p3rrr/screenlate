@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Tipul de notă nu a fost găsit în AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Pachetul nu a fost găsit în AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Câmpurile tipului de notă s-au modificat.</string>
+
+    <string name="anki_problem_naminori_no_token">Lipsește tokenul API Naminori.</string>
+    <string name="anki_problem_naminori_token_invalid">Tokenul API Naminori nu este valid.</string>
+    <string name="anki_problem_naminori_offline">Naminori nu este disponibil în modul offline.</string>
+    <string name="anki_problem_naminori_deck_missing">Pachetul nu a fost găsit în Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Tokenul Naminori salvat nu a putut fi citit. Introduceți-l din nou.</string>
 </resources>

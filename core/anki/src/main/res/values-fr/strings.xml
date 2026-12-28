@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Type de note introuvable dans AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Paquet introuvable dans AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Les champs du type de note ont changé.</string>
+
+    <string name="anki_problem_naminori_no_token">Le jeton API Naminori est manquant.</string>
+    <string name="anki_problem_naminori_token_invalid">Le jeton API Naminori est invalide.</string>
+    <string name="anki_problem_naminori_offline">Naminori est indisponible en mode hors ligne.</string>
+    <string name="anki_problem_naminori_deck_missing">Paquet introuvable dans Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Impossible de lire le jeton Naminori enregistré. Saisissez-le à nouveau.</string>
 </resources>

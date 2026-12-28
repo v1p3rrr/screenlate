@@ -1,16 +1,35 @@
 package com.vpr.screenlate.core.anki
 
+import android.content.Context
 import com.vpr.screenlate.core.anki.audio.AudioClip
+import com.vpr.screenlate.core.anki.naminori.NaminoriClient
+import com.vpr.screenlate.core.anki.naminori.NaminoriError
+import com.vpr.screenlate.core.anki.naminori.NaminoriImageCompressor
+import com.vpr.screenlate.core.anki.naminori.NaminoriMediaPrep
+import com.vpr.screenlate.core.anki.naminori.NaminoriMineRequest
+import com.vpr.screenlate.core.anki.naminori.NaminoriResult
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
+import com.vpr.screenlate.core.anki.naminori.NaminoriTextFormatter
+import com.vpr.screenlate.core.anki.naminori.NaminoriWordQuery
+import com.vpr.screenlate.core.anki.naminori.InMemoryNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.defaultNaminoriTempDir
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateBehavior
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
+import com.vpr.screenlate.core.anki.settings.LastSavedNote
 import com.vpr.screenlate.core.anki.settings.OverwriteMode
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import javax.inject.Inject
+import javax.inject.Singleton
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -19,11 +38,13 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import javax.inject.Inject
-import javax.inject.Singleton
 
 sealed interface SentenceAudioAttachment {
     /** Sentence audio was not requested for this note. */
@@ -41,7 +62,7 @@ sealed interface SentenceAudioAttachment {
 
 /**
  * Everything needed to fill one note. [values] holds the text markers; media markers (`{screenshot}`,
- * `{audio}`) are filled from the files after they are copied into AnkiDroid.
+ * `{audio}`) are filled from the files after they are copied into AnkiDroid or uploaded to Naminori.
  */
 data class NoteRequest(
     val values: Map<String, String>,
@@ -49,12 +70,23 @@ data class NoteRequest(
     val audio: AudioClip? = null,
     val sentenceAudio: SentenceAudioAttachment = SentenceAudioAttachment.None,
     val alternatePronunciation: Map<String, String> = emptyMap(),
+    val matchedText: String? = null,
+    val hasDeinflectionTrace: Boolean = false,
 )
 
 sealed interface AddResult {
     data class Added(val noteId: Long) : AddResult
 
     data class Updated(val noteId: Long) : AddResult
+
+    data class AddedNaminori(
+        val cardId: String,
+        val deckId: String? = null,
+        val deckName: String? = null,
+        val addedAsExample: Boolean = false,
+        val silentAudioDropped: Boolean = false,
+        val tagsFailed: Boolean = false,
+    ) : AddResult
 
     /** Blocked by the duplicate check with [DuplicateBehavior.PREVENT]; [noteIds] are the existing notes. */
     data class Duplicate(val noteIds: List<Long>) : AddResult
@@ -72,6 +104,8 @@ sealed interface AddResult {
 
     data class Unavailable(val availability: AnkiAvailability) : AddResult
 
+    data class NaminoriFailed(val error: NaminoriError) : AddResult
+
     /** AnkiDroid answered but did not store the note. */
     data object Rejected : AddResult
 
@@ -82,18 +116,39 @@ sealed interface AddResult {
 data class NoteWriteDeadline(val timeoutMillis: Long, val onLateResult: (AddResult) -> Unit = {})
 
 /** Effective destination and write policy captured before preparing a note's attachments. */
-class NoteTarget internal constructor(val language: Language, internal val settings: AnkiSettings) {
-    val markers: Set<String> = settings.fields.values.flatMapTo(mutableSetOf()) { FieldTemplate.markersIn(it) }
-    val pronunciationColorsInAnki: Boolean get() = settings.pronunciationColorsInAnki
+class NoteTarget internal constructor(
+    val language: Language,
+    internal val profile: FlashcardProfile,
+    internal val tokenVersion: Long = 0L,
+    internal val wasOffline: Boolean = false,
+) {
+    val kind: FlashcardProfileKind get() = profile.kind
+    val profileId: String get() = profile.id
+    val markers: Set<String> = profile.usedMarkers()
+    val pronunciationColorsInAnki: Boolean get() = profile.pronunciationColorsInAnki
+    val hasScreenshot: Boolean get() = "screenshot" in markers
+    val hasSentenceAudio: Boolean get() = FieldTemplate.SENTENCE_AUDIO in markers
+    internal val settings: AnkiSettings get() = profile.toLegacyAnkiSettings()
 }
 
-/** Something that broke in the Anki setup without the user changing Screenlate's settings. */
-enum class AnkiProblem { NOT_INSTALLED, NO_PERMISSION, MODEL_MISSING, DECK_MISSING, FIELDS_CHANGED }
+/** Something that broke in a flashcard setup without the user changing Screenlate's settings. */
+enum class AnkiProblem {
+    NOT_INSTALLED,
+    NO_PERMISSION,
+    MODEL_MISSING,
+    DECK_MISSING,
+    FIELDS_CHANGED,
+    NAMINORI_NO_TOKEN,
+    NAMINORI_TOKEN_INVALID,
+    NAMINORI_OFFLINE,
+    NAMINORI_DECK_MISSING,
+    NAMINORI_KEYSTORE_CORRUPTED,
+}
 
 sealed interface AnkiStatus {
     data object Ready : AnkiStatus
 
-    /** Anki export was never set up; nothing to warn about. */
+    /** Flashcard export was never set up; nothing to warn about. */
     data object NotConfigured : AnkiStatus
 
     /** AnkiDroid did not answer transiently; retryable, not a broken configuration. */
@@ -102,17 +157,91 @@ sealed interface AnkiStatus {
     data class Broken(val problem: AnkiProblem) : AnkiStatus
 }
 
-/** Builds notes from field templates and adds them to AnkiDroid with the configured duplicate handling. */
+data class ProfileProblem(
+    val language: Language,
+    val profileId: String,
+    val profileName: String,
+    val kind: FlashcardProfileKind,
+    val problem: AnkiProblem,
+)
+
+sealed interface SentenceAudioStartStatus {
+    data object Ready : SentenceAudioStartStatus
+    data class AvailableInOtherProfile(val profileNames: List<String>) : SentenceAudioStartStatus
+    data class Broken(val problem: AnkiProblem) : SentenceAudioStartStatus
+    data object NotConfigured : SentenceAudioStartStatus
+    data object NoAnswer : SentenceAudioStartStatus
+}
+
+/** Builds notes from field templates and adds them to the active profile target (AnkiDroid or Naminori). */
 @Singleton
-class AnkiNotes @Inject constructor(
+class AnkiNotes internal constructor(
     private val anki: AnkiBackend,
     private val settingsRepository: AnkiSettingsRepository,
+    private val naminoriClient: NaminoriClient?,
+    private val naminoriSecrets: NaminoriSecretStore,
+    private val naminoriStatusCache: NaminoriStatusCache,
+    private val isOffline: () -> Boolean,
+    private val offlineFlow: Flow<Boolean>,
+    private val imageCompressor: NaminoriImageCompressor,
+    private val tempDirProvider: () -> File,
 ) {
+    @Inject
+    constructor(
+        @ApplicationContext context: Context,
+        anki: AnkiBackend,
+        settingsRepository: AnkiSettingsRepository,
+        naminoriClient: NaminoriClient,
+        naminoriSecrets: NaminoriSecretStore,
+        naminoriStatusCache: NaminoriStatusCache,
+        appSettings: AppSettingsRepository,
+    ) : this(
+        anki = anki,
+        settingsRepository = settingsRepository,
+        naminoriClient = naminoriClient,
+        naminoriSecrets = naminoriSecrets,
+        naminoriStatusCache = naminoriStatusCache,
+        isOffline = appSettings::blocksRemoteAccess,
+        offlineFlow = appSettings.offlineMode,
+        imageCompressor = NaminoriImageCompressor.DEFAULT,
+        tempDirProvider = { defaultNaminoriTempDir(context) },
+    )
+
+    constructor(
+        anki: AnkiBackend,
+        settingsRepository: AnkiSettingsRepository,
+    ) : this(
+        anki = anki,
+        settingsRepository = settingsRepository,
+        naminoriClient = null,
+        naminoriSecrets = InMemoryNaminoriSecretStore(),
+        naminoriStatusCache = NaminoriStatusCache(),
+        isOffline = { false },
+        offlineFlow = emptyFlow(),
+        imageCompressor = NaminoriImageCompressor.DEFAULT,
+        tempDirProvider = { File(System.getProperty("java.io.tmpdir"), "screenlate-naminori") },
+    )
+
     private val fieldCache = mutableMapOf<Long, List<String>>()
     private val writeLock = Mutex()
     val isWriting: Boolean get() = writeLock.isLocked
 
     suspend fun settings(language: Language): AnkiSettings = settingsRepository.current(language)
+
+    suspend fun languageSettings(language: Language): LanguageFlashcardSettings =
+        settingsRepository.currentLanguageSettings(language)
+
+    suspend fun activeProfile(language: Language): FlashcardProfile? =
+        languageSettings(language).activeProfile
+
+    fun cachedActiveProfile(language: Language): FlashcardProfile? =
+        settingsRepository.cachedLanguageSettings(language)?.activeProfile
+
+    fun cachedLastSavedNote(): LastSavedNote? = settingsRepository.cachedLastSavedNote()
+
+    suspend fun lastSavedNote(): LastSavedNote? = settingsRepository.lastSavedNote()
+
+    suspend fun forgetSavedNote(note: LastSavedNote) = settingsRepository.forgetSavedNote(note)
 
     fun cachedLastSavedNoteId(): Long? = settingsRepository.cachedLastSavedNoteId()
 
@@ -121,55 +250,109 @@ class AnkiNotes @Inject constructor(
     suspend fun forgetSavedNote(id: Long) = settingsRepository.forgetSavedNote(id)
 
     suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
-        settingsRepository.update(language) { it.copy(screenshotByDefault = enabled) }
-    }
-
-    suspend fun freezeTarget(language: Language): NoteTarget = NoteTarget(language, settings(language).effective())
-
-    fun cachedTarget(language: Language): NoteTarget? = settingsRepository.cachedSettings(language)
-        ?.let { NoteTarget(language, it.effective()) }
-
-    /** Checks the stored setup for menus that cannot wait for the AnkiDroid provider; null until the first read. */
-    fun cachedUsesMarker(language: Language, marker: String): Boolean? =
-        settingsRepository.cachedSettings(language)?.usesMarker(marker)
-
-    fun targetChanged(target: NoteTarget): Flow<Boolean> = settingsRepository.settings(target.language)
-        .map { it.effective() != target.settings }
-
-    private suspend fun isCurrent(target: NoteTarget): Boolean = settings(target.language).effective() == target.settings
-
-    private fun AnkiSettings.effective(): AnkiSettings = copy(
-        deckName = null, modelName = null, savedTemplates = emptyMap(), screenshotByDefault = false,
-        fields = fields.toMap(), overwriteModes = overwriteModes.toMap(),
-    )
-
-    /** Whether notes can be added now: AnkiDroid is ready and [language]'s note type still exists. */
-    suspend fun ready(language: Language): Boolean {
-        val settings = settings(language)
-        val modelId = settings.modelId ?: return false
-        return settings.configured && anki.availability() == AnkiAvailability.READY && fieldNames(modelId).isNotEmpty()
-    }
-
-    /**
-     * Checks the configured deck, note type and fields against AnkiDroid. Asks AnkiDroid every time, so it is meant
-     * for occasional checks (screen resume, popup opening), not for every note.
-     */
-    suspend fun status(language: Language): AnkiStatus = status(settings(language))
-
-    suspend fun sentenceAudioStartStatus(language: Language): AnkiStatus {
-        val settings = settings(language)
-        if (!settings.usesMarker(FieldTemplate.SENTENCE_AUDIO)) return AnkiStatus.NotConfigured
-        val status = status(settings)
-        return if (status == AnkiStatus.Ready && this.settings(language).effective() != settings.effective()) {
-            AnkiStatus.NotConfigured
-        } else {
-            status
+        settingsRepository.updateLanguageSettings(language) { langSettings ->
+            val active = langSettings.activeProfile ?: return@updateLanguageSettings langSettings
+            langSettings.copy(
+                profiles = langSettings.profiles.map {
+                    if (it.id == active.id) it.copy(screenshotByDefault = enabled) else it
+                },
+            )
         }
     }
 
-    private suspend fun status(settings: AnkiSettings): AnkiStatus {
-        val modelId = settings.modelId
-        if (!settings.configured || modelId == null) return AnkiStatus.NotConfigured
+    private fun effectiveProfileOrPlaceholder(profile: FlashcardProfile?): FlashcardProfile =
+        (profile ?: FlashcardProfile(id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID, name = "")).effectiveForTarget()
+
+    suspend fun freezeTarget(language: Language): NoteTarget {
+        val profile = effectiveProfileOrPlaceholder(activeProfile(language))
+        return NoteTarget(
+            language = language,
+            profile = profile,
+            tokenVersion = naminoriSecrets.tokenVersion.value,
+            wasOffline = isOffline(),
+        )
+    }
+
+    fun cachedTarget(language: Language): NoteTarget? =
+        settingsRepository.cachedLanguageSettings(language)?.activeProfile?.let { profile ->
+            NoteTarget(
+                language = language,
+                profile = profile.effectiveForTarget(),
+                tokenVersion = naminoriSecrets.tokenVersion.value,
+                wasOffline = isOffline(),
+            )
+        }
+
+    /** Checks the stored setup for menus that cannot wait for the AnkiDroid provider; null until the first read. */
+    fun cachedUsesMarker(language: Language, marker: String): Boolean? =
+        settingsRepository.cachedLanguageSettings(language)?.usesMarker(marker)
+
+    fun targetChanged(target: NoteTarget): Flow<Boolean> {
+        val settingsChanged = combine(
+            settingsRepository.languageSettings(target.language),
+            naminoriSecrets.tokenVersion,
+        ) { langSettings, tokenVer ->
+            val active = effectiveProfileOrPlaceholder(langSettings.activeProfile)
+            active != target.profile ||
+                (target.kind == FlashcardProfileKind.NAMINORI && tokenVer != target.tokenVersion)
+        }
+        return combine(settingsChanged, offlineFlow.map { it }.let { flow ->
+            kotlinx.coroutines.flow.flow {
+                emit(isOffline())
+                flow.collect { emit(it) }
+            }
+        }) { changed, offline ->
+            changed || (target.kind == FlashcardProfileKind.NAMINORI && offline && !target.wasOffline)
+        }
+    }
+
+    private suspend fun isCurrent(target: NoteTarget): Boolean {
+        val active = effectiveProfileOrPlaceholder(activeProfile(target.language))
+        if (active != target.profile) return false
+        if (target.kind == FlashcardProfileKind.NAMINORI) {
+            if (naminoriSecrets.tokenVersion.value != target.tokenVersion) return false
+            if (isOffline() && !target.wasOffline) return false
+        }
+        return true
+    }
+
+    /** Whether notes can be added now with the active profile of [language]. */
+    suspend fun ready(language: Language): Boolean {
+        val profile = activeProfile(language) ?: return false
+        return when (profile.kind) {
+            FlashcardProfileKind.ANKI -> {
+                val modelId = profile.modelId ?: return false
+                profile.configured && anki.availability() == AnkiAvailability.READY && fieldNames(modelId).isNotEmpty()
+            }
+            FlashcardProfileKind.NAMINORI -> profileStatus(language, profile) == AnkiStatus.Ready
+        }
+    }
+
+    /** Checks the active profile of [language]. */
+    suspend fun status(language: Language): AnkiStatus {
+        val profile = activeProfile(language) ?: return AnkiStatus.NotConfigured
+        return profileStatus(language, profile)
+    }
+
+    suspend fun profileStatus(language: Language, profile: FlashcardProfile): AnkiStatus {
+        if (profile.kind == FlashcardProfileKind.NAMINORI) {
+            if (language != Language.JAPANESE) return AnkiStatus.NotConfigured
+            if (naminoriSecrets.isCorrupted()) return AnkiStatus.Broken(AnkiProblem.NAMINORI_KEYSTORE_CORRUPTED)
+            if (!naminoriSecrets.hasToken()) {
+                return if (profile.naminori.tokenPreviouslyConfigured) {
+                    AnkiStatus.Broken(AnkiProblem.NAMINORI_NO_TOKEN)
+                } else {
+                    AnkiStatus.NotConfigured
+                }
+            }
+            if (!profile.configured) return AnkiStatus.NotConfigured
+            if (isOffline()) return AnkiStatus.Broken(AnkiProblem.NAMINORI_OFFLINE)
+            if (naminoriStatusCache.tokenInvalid) return AnkiStatus.Broken(AnkiProblem.NAMINORI_TOKEN_INVALID)
+            if (naminoriStatusCache.deckMissing) return AnkiStatus.Broken(AnkiProblem.NAMINORI_DECK_MISSING)
+            return AnkiStatus.Ready
+        }
+        val modelId = profile.modelId
+        if (!profile.configured || modelId == null) return AnkiStatus.NotConfigured
         when (anki.availability()) {
             AnkiAvailability.NOT_INSTALLED -> return AnkiStatus.Broken(AnkiProblem.NOT_INSTALLED)
             AnkiAvailability.NO_PERMISSION -> return AnkiStatus.Broken(AnkiProblem.NO_PERMISSION)
@@ -182,24 +365,94 @@ class AnkiNotes @Inject constructor(
         }
         val decks = anki.decks()
         if (decks.isEmpty()) return AnkiStatus.NoAnswer
-        if (decks.none { it.id == settings.deckId }) return AnkiStatus.Broken(AnkiProblem.DECK_MISSING)
-        if (settings.fields.keys != fields.toSet()) return AnkiStatus.Broken(AnkiProblem.FIELDS_CHANGED)
+        if (decks.none { it.id == profile.deckId }) return AnkiStatus.Broken(AnkiProblem.DECK_MISSING)
+        if (profile.fields.keys != fields.toSet()) return AnkiStatus.Broken(AnkiProblem.FIELDS_CHANGED)
         return AnkiStatus.Ready
     }
 
+    /** Returns every broken configured profile across [languages] for Home screen warnings. */
+    suspend fun allProfileProblems(languages: List<Language>): List<ProfileProblem> = buildList {
+        for (language in languages) {
+            val langSettings = languageSettings(language)
+            for (profile in langSettings.profiles) {
+                val status = profileStatus(language, profile) as? AnkiStatus.Broken ?: continue
+                add(
+                    ProfileProblem(
+                        language = language,
+                        profileId = profile.id,
+                        profileName = profile.displayName(),
+                        kind = profile.kind,
+                        problem = status.problem,
+                    ),
+                )
+            }
+        }
+    }
+
+    suspend fun sentenceAudioStartStatus(language: Language): SentenceAudioStartStatus {
+        val langSettings = languageSettings(language)
+        val active = langSettings.activeProfile ?: return SentenceAudioStartStatus.NotConfigured
+
+        suspend fun readyAlternatives(): List<String> = langSettings.profiles
+            .filter { it.id != active.id && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+            .filter { profileStatus(language, it) == AnkiStatus.Ready }
+            .map { it.displayName() }
+
+        if (!active.usesMarker(FieldTemplate.SENTENCE_AUDIO)) {
+            val others = readyAlternatives()
+            return if (others.isNotEmpty()) {
+                SentenceAudioStartStatus.AvailableInOtherProfile(others)
+            } else {
+                SentenceAudioStartStatus.NotConfigured
+            }
+        }
+        return when (val status = profileStatus(language, active)) {
+            AnkiStatus.Ready -> {
+                if (activeProfile(language)?.effectiveForTarget() != active.effectiveForTarget()) {
+                    SentenceAudioStartStatus.NotConfigured
+                } else {
+                    SentenceAudioStartStatus.Ready
+                }
+            }
+            is AnkiStatus.Broken -> {
+                if (status.problem == AnkiProblem.NAMINORI_OFFLINE) {
+                    val others = readyAlternatives()
+                    if (others.isNotEmpty()) {
+                        SentenceAudioStartStatus.AvailableInOtherProfile(others)
+                    } else {
+                        SentenceAudioStartStatus.Broken(status.problem)
+                    }
+                } else {
+                    SentenceAudioStartStatus.Broken(status.problem)
+                }
+            }
+            AnkiStatus.NoAnswer -> SentenceAudioStartStatus.NoAnswer
+            AnkiStatus.NotConfigured -> {
+                val others = readyAlternatives()
+                if (others.isNotEmpty()) {
+                    SentenceAudioStartStatus.AvailableInOtherProfile(others)
+                } else {
+                    SentenceAudioStartStatus.NotConfigured
+                }
+            }
+        }
+    }
+
     /**
-     * Asks AnkiDroid about every part of [language]'s setup, for the connection check on the Anki page. Only reads:
-     * nothing is added to the collection. Items that need a failed one (decks need access) are not checked.
+     * Asks AnkiDroid about every part of [language]'s active (or specified [profileId]) Anki setup.
+     * Only reads: nothing is added to the collection.
      */
-    suspend fun check(language: Language): AnkiCheck {
+    suspend fun check(language: Language, profileId: String? = null): AnkiCheck {
         when (anki.availability()) {
             AnkiAvailability.NOT_INSTALLED -> return AnkiCheck(installed = CheckOutcome.FAILED)
             AnkiAvailability.NO_PERMISSION -> return AnkiCheck(installed = CheckOutcome.PASSED, access = CheckOutcome.FAILED)
             AnkiAvailability.READY -> Unit
         }
-        val settings = settings(language)
-        val deckId = settings.deckId
-        val modelId = settings.modelId
+        val langSettings = languageSettings(language)
+        val profile = (profileId?.let { langSettings.profile(it) } ?: langSettings.activeProfile)
+            ?.takeIf { it.kind == FlashcardProfileKind.ANKI }
+        val deckId = profile?.deckId
+        val modelId = profile?.modelId
         val decks = if (deckId != null) anki.decks() else emptyList()
         val deck = decks.firstOrNull { it.id == deckId }
         val models = if (modelId != null) anki.models() else emptyList()
@@ -213,15 +466,15 @@ class AnkiNotes @Inject constructor(
             models.isEmpty() -> CheckOutcome.NO_ANSWER
             else -> CheckOutcome.FAILED
         }
-        val missing = settings.fields.keys.filter { it !in fields }
-        val new = fields.filter { it !in settings.fields.keys }
+        val profileFields = profile?.fields.orEmpty()
+        val missing = profileFields.keys.filter { it !in fields }
+        val new = fields.filter { it !in profileFields.keys }
         return AnkiCheck(
             installed = CheckOutcome.PASSED,
             access = CheckOutcome.PASSED,
             deck = when {
                 deckId == null -> CheckOutcome.NOT_CHOSEN
                 deck != null -> CheckOutcome.PASSED
-                // AnkiDroid always has a deck; an empty list means it did not answer.
                 decks.isEmpty() -> CheckOutcome.NO_ANSWER
                 else -> CheckOutcome.FAILED
             },
@@ -231,64 +484,72 @@ class AnkiNotes @Inject constructor(
                 missing.isEmpty() && new.isEmpty() -> CheckOutcome.PASSED
                 else -> CheckOutcome.FAILED
             },
-            deckName = deck?.name ?: settings.deckName,
-            modelName = models.firstOrNull { it.id == modelId }?.name ?: settings.modelName,
+            deckName = deck?.name ?: profile?.deckName,
+            modelName = models.firstOrNull { it.id == modelId }?.name ?: profile?.modelName,
             missingFields = if (model == CheckOutcome.PASSED) missing else emptyList(),
             newFields = if (model == CheckOutcome.PASSED) new else emptyList(),
         )
     }
 
-    /** Markers used by any field template; callers skip expensive markers (audio, screenshot) that are unused. */
+    /** Markers used by the active profile; callers skip expensive markers (audio, screenshot) that are unused. */
     suspend fun usedMarkers(language: Language): Set<String> =
-        settings(language).fields.values.flatMapTo(mutableSetOf()) { FieldTemplate.markersIn(it) }
+        activeProfile(language)?.usedMarkers().orEmpty()
 
-    /** Markers of the first field, the one the duplicate check compares. */
+    /** Markers of the first field (AnkiDroid) or word/reading fields (Naminori) used for duplicate checking. */
     suspend fun duplicateCheckMarkers(language: Language): Set<String> {
-        val settings = settings(language)
-        val modelId = settings.modelId ?: return emptySet()
+        val profile = activeProfile(language) ?: return emptySet()
+        if (profile.kind == FlashcardProfileKind.NAMINORI) {
+            return FieldTemplate.markersIn(profile.naminori.wordTemplate) +
+                FieldTemplate.markersIn(profile.naminori.readingTemplate)
+        }
+        val modelId = profile.modelId ?: return emptySet()
         val first = fieldNames(modelId).firstOrNull() ?: return emptySet()
-        return FieldTemplate.markersIn(settings.fields[first].orEmpty())
+        return FieldTemplate.markersIn(profile.fields[first].orEmpty())
     }
 
     /** Markers of [target]'s first field when overwrite duplicate checks can run, or null if skipping is off. */
     suspend fun overwriteDuplicateCheckMarkers(target: NoteTarget): Set<String>? {
-        val settings = target.settings
-        if (!settings.configured || !settings.duplicateCheck || settings.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
+        val profile = target.profile
+        if (profile.kind != FlashcardProfileKind.ANKI) return null
+        if (!profile.configured || !profile.duplicateCheck || profile.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
             return null
         }
-        val modelId = settings.modelId ?: return emptySet()
+        val modelId = profile.modelId ?: return emptySet()
         val first = fieldNames(modelId).firstOrNull() ?: return emptySet()
-        return FieldTemplate.markersIn(settings.fields[first].orEmpty())
+        return FieldTemplate.markersIn(profile.fields[first].orEmpty())
     }
 
-    /** Existing notes relevant to the add action, including informational matches in other decks. */
+    /** Existing notes relevant to the add action (AnkiDroid). */
     suspend fun duplicateLookup(
         language: Language,
         values: Map<String, String>,
         alternatePronunciation: Map<String, String> = emptyMap(),
     ): DuplicateLookup {
-        val settings = settings(language)
-        if (!settings.configured || !settings.duplicateCheck || anki.availability() != AnkiAvailability.READY) {
+        val profile = activeProfile(language) ?: return DuplicateLookup.NONE
+        if (profile.kind == FlashcardProfileKind.NAMINORI) {
+            return checkNaminoriDuplicates(language, listOf(values)).firstOrNull() ?: DuplicateLookup.NONE
+        }
+        if (!profile.configured || !profile.duplicateCheck || anki.availability() != AnkiAvailability.READY) {
             return DuplicateLookup.NONE
         }
-        val existing = duplicatesOrNull(settings, values, alternatePronunciation)
+        val existing = duplicatesOrNull(profile, values, alternatePronunciation)
             ?: return DuplicateLookup.FAILED
         if (existing.isEmpty()) return DuplicateLookup.NONE
-        val collection = settings.duplicateScope == DuplicateScope.COLLECTION
-        if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
-            val decks = if (settings.duplicateScope == DuplicateScope.DECK_ROOT) {
+        val collection = profile.duplicateScope == DuplicateScope.COLLECTION
+        if (profile.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
+            val decks = if (profile.duplicateScope == DuplicateScope.DECK_ROOT) {
                 anki.decks().ifEmpty { return DuplicateLookup.FAILED }
             } else {
                 null
             }
-            val target = resolveUpdateTarget(settings, existing, decks)
+            val target = resolveUpdateTarget(profile, existing, decks)
             if (target != null) return DuplicateLookup(DuplicateMatchKind.IN_TARGET_DECK, listOf(target.id))
-            if (!settings.deckOnlyCollection || existing.any { settings.deckId in it.deckIds }) return DuplicateLookup.NONE
+            if (!profile.deckOnlyCollection || existing.any { profile.deckId in it.deckIds }) return DuplicateLookup.NONE
             return DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, existing.map(ExistingNote::id))
         }
-        val checkOtherDeck = collection && (settings.duplicateScopeDeckOnly || settings.duplicateBehavior == DuplicateBehavior.NEW)
-        val inScope = if (checkOtherDeck) existing.filter { settings.deckId in it.deckIds } else existing
-        val matches = if (settings.duplicateBehavior == DuplicateBehavior.NEW && inScope.isNotEmpty()) existing else inScope
+        val checkOtherDeck = collection && (profile.duplicateScopeDeckOnly || profile.duplicateBehavior == DuplicateBehavior.NEW)
+        val inScope = if (checkOtherDeck) existing.filter { profile.deckId in it.deckIds } else existing
+        val matches = if (profile.duplicateBehavior == DuplicateBehavior.NEW && inScope.isNotEmpty()) existing else inScope
         return if (matches.isEmpty()) {
             DuplicateLookup(DuplicateMatchKind.OTHER_DECK_ONLY, existing.map(ExistingNote::id))
         } else {
@@ -296,11 +557,103 @@ class AnkiNotes @Inject constructor(
         }
     }
 
+    /** Batched Naminori duplicate check across all shown popup entries via cache + `POST /api/v1/vocab/status`. */
+    suspend fun checkNaminoriDuplicates(
+        language: Language,
+        entryValues: List<Map<String, String>>,
+    ): List<DuplicateLookup> {
+        if (entryValues.isEmpty()) return emptyList()
+        val profile = activeProfile(language) ?: return List(entryValues.size) { DuplicateLookup.NONE }
+        if (profile.kind != FlashcardProfileKind.NAMINORI || !profile.configured || !profile.duplicateCheck) {
+            return List(entryValues.size) { DuplicateLookup.NONE }
+        }
+        if (isOffline() || naminoriSecrets.isCorrupted() || !naminoriSecrets.hasToken() || naminoriClient == null) {
+            return List(entryValues.size) { DuplicateLookup.FAILED }
+        }
+        val deckId = profile.naminori.deckId
+        val queriesByIndex = entryValues.map { values ->
+            val filled = withEmptyKnownMarkers(values, profile.usedMarkers())
+            val jp = NaminoriTextFormatter.formatAndTruncate(
+                FieldTemplate.render(profile.naminori.wordTemplate, filled),
+                NaminoriTextFormatter.MAX_JP,
+            )
+            val rawKana = NaminoriTextFormatter.formatAndTruncate(
+                FieldTemplate.render(profile.naminori.readingTemplate, filled),
+                NaminoriTextFormatter.MAX_KANA,
+            )
+            val kana = NaminoriTextFormatter.resolveKana(jp, rawKana)
+            jp to kana
+        }
+
+        val results = MutableList<DuplicateLookup?>(entryValues.size) { null }
+        val misses = LinkedHashMap<String, NaminoriWordQuery>()
+        queriesByIndex.forEachIndexed { index, (jp, kana) ->
+            if (jp.isBlank()) {
+                results[index] = DuplicateLookup.NONE
+                return@forEachIndexed
+            }
+            val cached = naminoriStatusCache.get(deckId, jp, kana)
+            if (cached != null) {
+                results[index] = toNaminoriDuplicateLookup(cached)
+            } else {
+                val query = NaminoriWordQuery(jp, kana)
+                misses.putIfAbsent(query.key, query)
+            }
+        }
+        if (misses.isEmpty()) return results.map { it ?: DuplicateLookup.NONE }
+        if (naminoriStatusCache.isRateLimited() || naminoriStatusCache.tokenInvalid) {
+            return results.map { it ?: DuplicateLookup.FAILED }
+        }
+
+        when (val response = naminoriClient.checkStatus(misses.values.toList(), deckId)) {
+            is NaminoriResult.Success -> {
+                naminoriStatusCache.clearTokenInvalid()
+                naminoriStatusCache.clearDeckMissing()
+                val fetched = response.value
+                val cachePut = LinkedHashMap<Pair<String, String>, com.vpr.screenlate.core.anki.naminori.NaminoriWordStatus>()
+                for ((key, query) in misses) {
+                    val status = fetched[key]
+                    if (status != null) {
+                        cachePut[query.jp to query.kana] = status
+                    }
+                }
+                if (cachePut.isNotEmpty()) naminoriStatusCache.putAll(deckId, cachePut)
+                queriesByIndex.forEachIndexed { index, (jp, kana) ->
+                    if (results[index] != null) return@forEachIndexed
+                    val status = fetched["$jp\u0000$kana"]
+                    results[index] = if (status != null) toNaminoriDuplicateLookup(status) else DuplicateLookup.NONE
+                }
+            }
+            is NaminoriResult.Failure -> {
+                handleNaminoriErrorSideEffects(response.error)
+                return results.map { it ?: DuplicateLookup.FAILED }
+            }
+        }
+        return results.map { it ?: DuplicateLookup.NONE }
+    }
+
+    private fun toNaminoriDuplicateLookup(
+        status: com.vpr.screenlate.core.anki.naminori.NaminoriWordStatus,
+    ): DuplicateLookup = when {
+        status.card -> DuplicateLookup(
+            kind = DuplicateMatchKind.NAMINORI_EXISTS,
+            noteIds = emptyList(),
+            naminoriCardId = status.cardId,
+            naminoriDeckName = status.deckName,
+        )
+        status.elsewhereName != null -> DuplicateLookup(
+            kind = DuplicateMatchKind.OTHER_DECK_ONLY,
+            noteIds = emptyList(),
+            naminoriDeckName = status.elsewhereName,
+        )
+        else -> DuplicateLookup.NONE
+    }
+
     /** Matches that participate in the configured duplicate action. */
     suspend fun duplicateIds(language: Language, values: Map<String, String>): List<Long> =
         duplicateLookup(language, values).takeIf { it.kind == DuplicateMatchKind.IN_TARGET_DECK }?.noteIds.orEmpty()
 
-    private val AnkiSettings.deckOnlyCollection: Boolean
+    private val FlashcardProfile.deckOnlyCollection: Boolean
         get() = duplicateScope == DuplicateScope.COLLECTION && duplicateScopeDeckOnly
 
     /**
@@ -315,61 +668,62 @@ class AnkiNotes @Inject constructor(
         values: Map<String, String>,
         alternatePronunciation: Map<String, String> = emptyMap(),
     ): Boolean {
-        val settings = target.settings
-        if (!settings.configured || !settings.duplicateCheck || settings.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
+        val profile = target.profile
+        if (profile.kind != FlashcardProfileKind.ANKI) return false
+        if (!profile.configured || !profile.duplicateCheck || profile.duplicateBehavior != DuplicateBehavior.OVERWRITE) {
             return false
         }
-        val existing = duplicatesOrNull(settings, values, alternatePronunciation) ?: return false
-        val decks = if (settings.duplicateScope == DuplicateScope.DECK_ROOT) {
+        val existing = duplicatesOrNull(profile, values, alternatePronunciation) ?: return false
+        val decks = if (profile.duplicateScope == DuplicateScope.DECK_ROOT) {
             anki.decks().ifEmpty { return false }
         } else {
             null
         }
-        val target = resolveUpdateTarget(settings, existing, decks) ?: return false
-        val modelId = settings.modelId ?: return false
+        val updateTarget = resolveUpdateTarget(profile, existing, decks) ?: return false
+        val modelId = profile.modelId ?: return false
         val names = fieldNames(modelId)
         val audioFieldIndices = names.mapIndexedNotNull { index, name ->
-            val template = settings.fields[name].orEmpty()
+            val template = profile.fields[name].orEmpty()
             if (FieldTemplate.SENTENCE_AUDIO in FieldTemplate.markersIn(template)) index else null
         }
         if (audioFieldIndices.isEmpty()) return false
         return audioFieldIndices.all { index ->
             val name = names[index]
-            val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
-            val existingValue = target.fields.getOrElse(index) { "" }
+            val mode = profile.overwriteModes[name] ?: OverwriteMode.COALESCE
+            val existingValue = updateTarget.fields.getOrElse(index) { "" }
             mode == OverwriteMode.SKIP || (mode == OverwriteMode.COALESCE && existingValue.isNotEmpty())
         }
     }
 
     /** Picks the existing note that [DuplicateBehavior.OVERWRITE] would update, or null if a new note would be added. */
     private suspend fun resolveUpdateTarget(
-        settings: AnkiSettings,
+        profile: FlashcardProfile,
         existing: List<ExistingNote>,
         decks: List<AnkiDeck>? = null,
     ): ExistingNote? {
-        val modelId = settings.modelId ?: return null
-        val deckId = settings.deckId ?: return null
+        val modelId = profile.modelId ?: return null
+        val deckId = profile.deckId ?: return null
         val matchingModelNotes = existing.filter { it.modelId == modelId }
-        val targetDecks = targetDeckIds(settings, deckId, decks)
+        val targetDecks = targetDeckIds(profile, deckId, decks)
         val inDeckNote = matchingModelNotes.filter { note -> note.deckIds.any { it in targetDecks } }
             .maxByOrNull { it.id }
         return when {
             inDeckNote != null -> inDeckNote
-            settings.duplicateScope == DuplicateScope.COLLECTION && !settings.duplicateScopeDeckOnly ->
+            profile.duplicateScope == DuplicateScope.COLLECTION && !profile.duplicateScopeDeckOnly ->
                 matchingModelNotes.maxByOrNull { it.id }
             else -> null
         }
     }
 
     /**
-     * Adds a note with [language]'s settings (deck, note type, templates).
+     * Adds a note with [language]'s active profile.
      *
      * @param force add a new note even if the settings prevent duplicates.
      */
     suspend fun add(language: Language, request: NoteRequest, force: Boolean = false): AddResult =
         add(freezeTarget(language), request, force)
 
-    /** [onWriteAttempt] runs on the caller's dispatcher immediately before a collection mutation attempt. */
+    /** [onWriteAttempt] runs on the caller's dispatcher immediately before a collection/remote mutation attempt. */
     suspend fun add(target: NoteTarget, request: NoteRequest, force: Boolean = false, onWriteAttempt: () -> Unit = {}): AddResult {
         return when (val prepared = prepare(target, request, force)) {
             is NotePreparationResult.Ready -> write(prepared.note, onWriteAttempt = onWriteAttempt)
@@ -378,26 +732,151 @@ class AnkiNotes @Inject constructor(
         }
     }
 
-    /** Transfers media and renders a note without attempting a collection mutation. */
+    /** Transfers media (for Anki) and renders a note without attempting a mutation. */
     suspend fun prepare(target: NoteTarget, request: NoteRequest, force: Boolean = false): NotePreparationResult =
         preparation(target, request, force).prepare()
 
-    /** Retains successful media copies across safe pre-note retries for these frozen inputs. */
+    /** Retains successful media copies/uploads across safe retries for these frozen inputs. */
     fun preparation(target: NoteTarget, request: NoteRequest, force: Boolean = false): NotePreparation =
         NotePreparation(this, target, request.copy(values = request.values.toMap()), force)
 
     internal suspend fun prepare(preparation: NotePreparation, sentenceAudio: SentenceAudioAttachment): NotePreparationResult {
         val target = preparation.target
         val request = preparation.request.copy(sentenceAudio = sentenceAudio)
-        val force = preparation.force
         currentCoroutineContext().ensureActive()
         if (!isCurrent(target)) return NotePreparationResult.Stopped(AddResult.ConfigurationChanged)
+        return when (target.kind) {
+            FlashcardProfileKind.ANKI -> prepareAnki(preparation, target, request)
+            FlashcardProfileKind.NAMINORI -> prepareNaminori(preparation, target, request)
+        }
+    }
+
+    private suspend fun prepareNaminori(
+        preparation: NotePreparation,
+        target: NoteTarget,
+        request: NoteRequest,
+    ): NotePreparationResult {
+        val profile = target.profile
+        if (target.language != Language.JAPANESE || !profile.configured) {
+            return NotePreparationResult.Stopped(AddResult.NotConfigured)
+        }
+        if (naminoriSecrets.isCorrupted()) {
+            return NotePreparationResult.Stopped(AddResult.NaminoriFailed(NaminoriError.NoToken))
+        }
+        if (!naminoriSecrets.hasToken()) {
+            return NotePreparationResult.Stopped(
+                if (profile.naminori.tokenPreviouslyConfigured) {
+                    AddResult.NaminoriFailed(NaminoriError.NoToken)
+                } else {
+                    AddResult.NotConfigured
+                },
+            )
+        }
+        if (isOffline()) {
+            return NotePreparationResult.Stopped(AddResult.NaminoriFailed(NaminoriError.Offline))
+        }
+        if (request.sentenceAudio is SentenceAudioAttachment.Failed) {
+            return NotePreparationResult.MediaFailed(NoteMediaRole.SENTENCE)
+        }
+        val cfg = profile.naminori
+        val sentenceAudioFile = if (cfg.includeSentenceAudio && request.sentenceAudio is SentenceAudioAttachment.Attached) {
+            val file = request.sentenceAudio.file
+            if (file.length() > NaminoriMediaPrep.MAX_UPLOAD_BYTES) {
+                return NotePreparationResult.Stopped(AddResult.NaminoriFailed(NaminoriError.PayloadTooLarge))
+            }
+            file
+        } else {
+            null
+        }
+        val values = withEmptyKnownMarkers(request.values, target.markers)
+        val jp = NaminoriTextFormatter.formatAndTruncate(
+            FieldTemplate.render(cfg.wordTemplate, values),
+            NaminoriTextFormatter.MAX_JP,
+        )
+        if (jp.isBlank()) {
+            return NotePreparationResult.Stopped(AddResult.NaminoriFailed(NaminoriError.BadResponse))
+        }
+        val rawKana = NaminoriTextFormatter.formatAndTruncate(
+            FieldTemplate.render(cfg.readingTemplate, values),
+            NaminoriTextFormatter.MAX_KANA,
+        )
+        val kana = NaminoriTextFormatter.resolveKana(jp, rawKana)
+        val rawRu = NaminoriTextFormatter.formatAndTruncate(
+            FieldTemplate.render(cfg.fallbackMeaningTemplate, values),
+            NaminoriTextFormatter.MAX_RU,
+        )
+        val ru = NaminoriTextFormatter.resolveFallbackMeaning(rawRu, jp)
+        val written = NaminoriTextFormatter.resolveWritten(jp, request.matchedText, request.hasDeinflectionTrace)
+        val selection = if (cfg.customMeaningEnabled) {
+            NaminoriTextFormatter.formatAndTruncate(
+                FieldTemplate.render(cfg.customMeaningTemplate, values),
+                NaminoriTextFormatter.MAX_SELECTION,
+            ).takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+        val snippet = if (cfg.sentenceEnabled) {
+            NaminoriTextFormatter.formatAndTruncate(
+                FieldTemplate.render(cfg.sentenceTemplate, values),
+                NaminoriTextFormatter.MAX_SNIPPET,
+            ).takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+        val sourceTitle = if (cfg.sourceTitleEnabled) {
+            NaminoriTextFormatter.formatAndTruncate(
+                FieldTemplate.render(cfg.sourceTitleTemplate, values),
+                NaminoriTextFormatter.MAX_SOURCE_TITLE,
+            ).takeIf { it.isNotBlank() }
+        } else {
+            null
+        }
+        val tags = profile.tags.split(' ', ',').map { it.trim() }.filter { it.isNotBlank() }.distinct()
+        val screenshotFile = if (cfg.includeScreenshot) request.screenshot else null
+        val wordAudioFile = if (cfg.includeWordAudio) request.audio?.file else null
+
+        if (!isCurrent(target)) return NotePreparationResult.Stopped(AddResult.ConfigurationChanged)
+        val payload = NaminoriPreparedPayload(
+            jp = jp,
+            kana = kana,
+            ru = ru,
+            written = written,
+            deckId = cfg.deckId,
+            selection = selection,
+            snippet = snippet,
+            sourceTitle = sourceTitle,
+            tags = tags,
+            screenshot = screenshotFile,
+            wordAudio = wordAudioFile,
+            sentenceAudio = sentenceAudioFile,
+        )
+        return NotePreparationResult.Ready(
+            PreparedNote(
+                preparation = preparation,
+                names = emptyList(),
+                fields = emptyList(),
+                tags = tags.toSet(),
+                updateId = null,
+                keepsSentenceAudioFields = false,
+                screenshotTransferFailed = false,
+                pronunciationTransferFailed = false,
+                naminoriPayload = payload,
+            ),
+        )
+    }
+
+    private suspend fun prepareAnki(
+        preparation: NotePreparation,
+        target: NoteTarget,
+        request: NoteRequest,
+    ): NotePreparationResult {
+        val force = preparation.force
         val availability = anki.availability()
         if (availability != AnkiAvailability.READY) return NotePreparationResult.Stopped(AddResult.Unavailable(availability))
-        val settings = target.settings
-        val modelId = settings.modelId
-        val deckId = settings.deckId
-        if (!settings.configured || modelId == null || deckId == null) return NotePreparationResult.Stopped(AddResult.NotConfigured)
+        val profile = target.profile
+        val modelId = profile.modelId
+        val deckId = profile.deckId
+        if (!profile.configured || modelId == null || deckId == null) return NotePreparationResult.Stopped(AddResult.NotConfigured)
 
         return runCatching {
             val names = anki.fields(modelId)
@@ -409,7 +888,7 @@ class AnkiNotes @Inject constructor(
                     NotePreparationResult.Stopped(AddResult.NotConfigured)
                 }
             }
-            if (settings.fields.keys != names.toSet()) {
+            if (profile.fields.keys != names.toSet()) {
                 return NotePreparationResult.Stopped(AddResult.NotConfigured)
             }
             val decks = anki.decks()
@@ -419,14 +898,14 @@ class AnkiNotes @Inject constructor(
             if (decks.none { it.id == deckId }) {
                 return NotePreparationResult.Stopped(AddResult.NotConfigured)
             }
-            val existing = if (settings.duplicateCheck && !force && settings.duplicateBehavior != DuplicateBehavior.NEW) {
-                duplicatesOrNull(settings, request.values, request.alternatePronunciation)
+            val existing = if (profile.duplicateCheck && !force && profile.duplicateBehavior != DuplicateBehavior.NEW) {
+                duplicatesOrNull(profile, request.values, request.alternatePronunciation)
                     ?: return NotePreparationResult.Stopped(AddResult.DuplicateCheckFailed)
             } else {
                 emptyList()
             }
-            if (existing.isNotEmpty() && settings.duplicateBehavior == DuplicateBehavior.PREVENT) {
-                val blocked = if (settings.deckOnlyCollection) existing.filter { deckId in it.deckIds } else existing
+            if (existing.isNotEmpty() && profile.duplicateBehavior == DuplicateBehavior.PREVENT) {
+                val blocked = if (profile.deckOnlyCollection) existing.filter { deckId in it.deckIds } else existing
                 if (blocked.isNotEmpty()) return NotePreparationResult.Stopped(AddResult.Duplicate(blocked.map(ExistingNote::id)))
             }
 
@@ -456,16 +935,14 @@ class AnkiNotes @Inject constructor(
                     ?: return NotePreparationResult.MediaFailed(NoteMediaRole.SENTENCE)
                 values[FieldTemplate.SENTENCE_AUDIO] = mediaRef
             }
-            // Known markers without a value (no sentence, no audio, a dictionary without an entry for this term)
-            // must not leak into the card as literal text.
             for (marker in used) {
                 if (FieldTemplate.isKnown(marker)) values.putIfAbsent(marker, "")
             }
 
-            val fields = names.map { name -> FieldTemplate.render(settings.fields[name].orEmpty(), values) }
-            val tags = settings.tags.split(' ', ',').filter { it.isNotBlank() }.toSet()
-            val targetNote = if (settings.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
-                resolveUpdateTarget(settings, existing, decks)
+            val fields = names.map { name -> FieldTemplate.render(profile.fields[name].orEmpty(), values) }
+            val tags = profile.tags.split(' ', ',').filter { it.isNotBlank() }.toSet()
+            val targetNote = if (profile.duplicateBehavior == DuplicateBehavior.OVERWRITE) {
+                resolveUpdateTarget(profile, existing, decks)
             } else {
                 null
             }
@@ -473,10 +950,9 @@ class AnkiNotes @Inject constructor(
             var keptSentenceFields = false
             val output = if (targetNote != null) {
                 names.mapIndexed { index, name ->
-                    val template = settings.fields[name].orEmpty()
+                    val template = profile.fields[name].orEmpty()
                     val markers = FieldTemplate.markersIn(template)
                     val existingValue = targetNote.fields.getOrElse(index) { "" }
-                    // Without audio update: preserve existing non-empty sentence-audio field(s) rather than writing an empty Replace value.
                     if (request.sentenceAudio !is SentenceAudioAttachment.Attached &&
                         FieldTemplate.SENTENCE_AUDIO in markers &&
                         existingValue.isNotEmpty()
@@ -488,7 +964,7 @@ class AnkiNotes @Inject constructor(
                     ) {
                         existingValue
                     } else {
-                        val mode = settings.overwriteModes[name] ?: OverwriteMode.COALESCE
+                        val mode = profile.overwriteModes[name] ?: OverwriteMode.COALESCE
                         mode.apply(existingValue, fields[index])
                     }
                 }
@@ -505,6 +981,14 @@ class AnkiNotes @Inject constructor(
             if (it is MediaTransferException) return NotePreparationResult.MediaFailed(it.role)
             NotePreparationResult.Stopped(AddResult.Failed(it.message ?: it.javaClass.simpleName))
         }
+    }
+
+    private fun withEmptyKnownMarkers(values: Map<String, String>, used: Set<String>): Map<String, String> {
+        val copy = values.toMutableMap()
+        for (marker in used) {
+            if (FieldTemplate.isKnown(marker)) copy.putIfAbsent(marker, "")
+        }
+        return copy
     }
 
     private class MediaTransferException(val role: NoteMediaRole) : Exception("Anki media transfer failed")
@@ -531,13 +1015,178 @@ class AnkiNotes @Inject constructor(
     }
 
     private suspend fun writeClaimed(note: PreparedNote, deadline: NoteWriteDeadline?, onWriteAttempt: () -> Unit): AddResult {
+        return if (note.naminoriPayload != null) {
+            writeClaimedNaminori(note, note.naminoriPayload, onWriteAttempt)
+        } else {
+            writeClaimedAnki(note, deadline, onWriteAttempt)
+        }
+    }
+
+    private suspend fun writeClaimedNaminori(
+        note: PreparedNote,
+        payload: NaminoriPreparedPayload,
+        onWriteAttempt: () -> Unit,
+    ): AddResult {
+        val client = naminoriClient ?: return AddResult.NotConfigured
+        if (!isCurrent(note.target)) return AddResult.ConfigurationChanged
+        if (isOffline()) return AddResult.NaminoriFailed(NaminoriError.Offline)
+        if (naminoriSecrets.isCorrupted() || !naminoriSecrets.hasToken()) {
+            return AddResult.NaminoriFailed(NaminoriError.NoToken)
+        }
+        if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
+
+        return withContext(NonCancellable) {
+            val preparation = note.preparation
+            var imageUrl: String? = null
+            if (payload.screenshot != null) {
+                val cached = preparation.uploadedNaminoriMedia[NoteMediaRole.SCREENSHOT]
+                    ?.takeIf { it.first == payload.screenshot }?.second
+                if (cached != null) {
+                    imageUrl = cached
+                } else {
+                    val preparedImg = imageCompressor.prepareForUpload(payload.screenshot, tempDirProvider())
+                        ?: return@withContext AddResult.NaminoriFailed(NaminoriError.PayloadTooLarge)
+                    try {
+                        val key = preparation.idempotencyKey(NoteMediaRole.SCREENSHOT)
+                        when (val res = client.uploadMedia(preparedImg.file, preparedImg.mimeType, key)) {
+                            is NaminoriResult.Success -> {
+                                imageUrl = res.value
+                                preparation.uploadedNaminoriMedia[NoteMediaRole.SCREENSHOT] = payload.screenshot to res.value
+                            }
+                            is NaminoriResult.Failure -> {
+                                handleNaminoriErrorSideEffects(res.error)
+                                return@withContext AddResult.NaminoriFailed(res.error)
+                            }
+                        }
+                    } finally {
+                        if (preparedImg.deleteAfter) preparedImg.file.delete()
+                    }
+                }
+            }
+
+            var wordAudioUrl: String? = null
+            if (payload.wordAudio != null && payload.wordAudio.exists()) {
+                val cached = preparation.uploadedNaminoriMedia[NoteMediaRole.PRONUNCIATION]
+                    ?.takeIf { it.first == payload.wordAudio }?.second
+                if (cached != null) {
+                    wordAudioUrl = cached
+                } else if (payload.wordAudio.length() <= NaminoriMediaPrep.MAX_UPLOAD_BYTES) {
+                    val key = preparation.idempotencyKey(NoteMediaRole.PRONUNCIATION)
+                    val mime = NaminoriMediaPrep.guessAudioMimeType(payload.wordAudio)
+                    when (val res = client.uploadMedia(payload.wordAudio, mime, key)) {
+                        is NaminoriResult.Success -> {
+                            wordAudioUrl = res.value
+                            preparation.uploadedNaminoriMedia[NoteMediaRole.PRONUNCIATION] = payload.wordAudio to res.value
+                        }
+                        is NaminoriResult.Failure -> {
+                            if (res.error != NaminoriError.SilentAudio) {
+                                handleNaminoriErrorSideEffects(res.error)
+                                return@withContext AddResult.NaminoriFailed(res.error)
+                            }
+                        }
+                    }
+                }
+            }
+
+            var sentenceAudioUrl: String? = null
+            var silentAudioDropped = false
+            if (payload.sentenceAudio != null && payload.sentenceAudio.exists()) {
+                val cached = preparation.uploadedNaminoriMedia[NoteMediaRole.SENTENCE]
+                    ?.takeIf { it.first == payload.sentenceAudio }?.second
+                if (cached != null) {
+                    sentenceAudioUrl = cached
+                } else if (payload.sentenceAudio.length() > NaminoriMediaPrep.MAX_UPLOAD_BYTES) {
+                    return@withContext AddResult.NaminoriFailed(NaminoriError.PayloadTooLarge)
+                } else {
+                    val key = preparation.idempotencyKey(NoteMediaRole.SENTENCE)
+                    val mime = NaminoriMediaPrep.guessAudioMimeType(payload.sentenceAudio)
+                    when (val res = client.uploadMedia(payload.sentenceAudio, mime, key)) {
+                        is NaminoriResult.Success -> {
+                            sentenceAudioUrl = res.value
+                            preparation.uploadedNaminoriMedia[NoteMediaRole.SENTENCE] = payload.sentenceAudio to res.value
+                        }
+                        is NaminoriResult.Failure -> {
+                            if (res.error == NaminoriError.SilentAudio) {
+                                silentAudioDropped = true
+                            } else {
+                                handleNaminoriErrorSideEffects(res.error)
+                                return@withContext AddResult.NaminoriFailed(res.error)
+                            }
+                        }
+                    }
+                }
+            }
+
+            val mineRequest = NaminoriMineRequest(
+                jp = payload.jp,
+                kana = payload.kana,
+                ru = payload.ru,
+                written = payload.written,
+                deckId = payload.deckId,
+                selection = payload.selection,
+                wordAudio = wordAudioUrl,
+                text = payload.buildMineText(imageUrl, sentenceAudioUrl),
+            )
+            when (val mined = client.mineWord(mineRequest)) {
+                is NaminoriResult.Failure -> {
+                    handleNaminoriErrorSideEffects(mined.error)
+                    AddResult.NaminoriFailed(mined.error)
+                }
+                is NaminoriResult.Success -> {
+                    val resp = mined.value
+                    naminoriStatusCache.clearTokenInvalid()
+                    naminoriStatusCache.clearDeckMissing()
+                    naminoriStatusCache.markExists(payload.deckId, payload.jp, payload.kana, resp.cardId, resp.deckName)
+                    var tagsFailed = false
+                    if (payload.tags.isNotEmpty()) {
+                        val tagResult = client.addTags(resp.cardId, payload.tags)
+                        if (tagResult is NaminoriResult.Failure) tagsFailed = true
+                    }
+                    try {
+                        settingsRepository.rememberSavedNote(
+                            LastSavedNote.Naminori(
+                                cardId = resp.cardId,
+                                deckId = resp.deckId ?: payload.deckId,
+                                deckName = resp.deckName,
+                            ),
+                        )
+                    } catch (_: java.io.IOException) {
+                        // Shortcut is best-effort.
+                    }
+                    AddResult.AddedNaminori(
+                        cardId = resp.cardId,
+                        deckId = resp.deckId ?: payload.deckId,
+                        deckName = resp.deckName,
+                        addedAsExample = resp.status == "exists",
+                        silentAudioDropped = silentAudioDropped,
+                        tagsFailed = tagsFailed,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun handleNaminoriErrorSideEffects(error: NaminoriError) {
+        when (error) {
+            NaminoriError.Unauthorized -> naminoriStatusCache.markTokenInvalid()
+            NaminoriError.DeckNotFound -> naminoriStatusCache.markDeckMissing()
+            is NaminoriError.RateLimited -> naminoriStatusCache.recordRateLimit(error.retryAfterSec)
+            else -> Unit
+        }
+    }
+
+    private suspend fun writeClaimedAnki(
+        note: PreparedNote,
+        deadline: NoteWriteDeadline?,
+        onWriteAttempt: () -> Unit,
+    ): AddResult {
         return runCatching {
             if (!isCurrent(note.target)) return AddResult.ConfigurationChanged
             val availability = anki.availability()
             if (availability != AnkiAvailability.READY) return AddResult.Unavailable(availability)
-            val settings = note.target.settings
-            val model = checkNotNull(settings.modelId)
-            val deck = checkNotNull(settings.deckId)
+            val profile = note.target.profile
+            val model = checkNotNull(profile.modelId)
+            val deck = checkNotNull(profile.deckId)
             val fields = anki.fields(model)
             if (fields.isEmpty() && anki.models().isEmpty()) return AddResult.Failed("AnkiDroid did not answer")
             if (fields != note.names) return AddResult.NotConfigured
@@ -557,7 +1206,6 @@ class AnkiNotes @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private suspend fun submitWithDeadline(note: PreparedNote, model: Long, deck: Long, deadline: NoteWriteDeadline): AddResult {
-        // All attachments have already been transferred. This task only owns the submitted fields and tags.
         val response = CoroutineScope(currentCoroutineContext().minusKey(Job)).async {
             runCatching { submit(note, model, deck) }.getOrElse { AddResult.Failed("AnkiDroid write failed") }
         }
@@ -578,7 +1226,7 @@ class AnkiNotes @Inject constructor(
             anki.addNote(model, deck, note.fields, note.tags) ?: return AddResult.Rejected
         }
         try {
-            settingsRepository.rememberSavedNote(id)
+            settingsRepository.rememberSavedNote(LastSavedNote.Anki(id))
         } catch (_: java.io.IOException) {
             // The note was already saved. The shortcut is best-effort.
         }
@@ -592,8 +1240,8 @@ class AnkiNotes @Inject constructor(
         return true
     }
 
-    private suspend fun targetDeckIds(settings: AnkiSettings, deckId: Long, knownDecks: List<AnkiDeck>?): Set<Long> {
-        if (settings.duplicateScope != DuplicateScope.DECK_ROOT) return setOf(deckId)
+    private suspend fun targetDeckIds(profile: FlashcardProfile, deckId: Long, knownDecks: List<AnkiDeck>?): Set<Long> {
+        if (profile.duplicateScope != DuplicateScope.DECK_ROOT) return setOf(deckId)
         val decks = knownDecks ?: anki.decks()
         val deckName = decks.firstOrNull { it.id == deckId }?.name ?: return setOf(deckId)
         val root = deckName.substringBefore(DECK_SEPARATOR)
@@ -601,15 +1249,14 @@ class AnkiNotes @Inject constructor(
     }
 
     private suspend fun duplicatesOrNull(
-        settings: AnkiSettings,
+        profile: FlashcardProfile,
         values: Map<String, String>,
         alternatePronunciation: Map<String, String>,
     ): List<ExistingNote>? {
-        val modelId = settings.modelId ?: return emptyList()
-        val deckId = settings.deckId ?: return emptyList()
+        val modelId = profile.modelId ?: return emptyList()
+        val deckId = profile.deckId ?: return emptyList()
         val firstFieldName = fieldNames(modelId).firstOrNull() ?: return null
-        val template = settings.fields[firstFieldName].orEmpty()
-        // As when adding: a known marker without a value is empty, not a literal "{marker}" to search for.
+        val template = profile.fields[firstFieldName].orEmpty()
         val missing = FieldTemplate.markersIn(template).filter { FieldTemplate.isKnown(it) && it !in values }
         val filled = values + missing.associateWith { "" }
         val keys = setOf(
@@ -617,11 +1264,11 @@ class AnkiNotes @Inject constructor(
             FieldTemplate.render(template, filled + alternatePronunciation),
         ).filter(String::isNotBlank)
         if (keys.isEmpty()) return emptyList()
-        val models = if (settings.duplicateAllModels) anki.models().map { it.id } else listOf(modelId)
+        val models = if (profile.duplicateAllModels) anki.models().map { it.id } else listOf(modelId)
         if (models.isEmpty()) return null
         val found = mutableListOf<ExistingNote>()
         for (key in keys) {
-            val matches = anki.findDuplicatesOrNull(key, models, settings.duplicateScope, deckId) ?: return null
+            val matches = anki.findDuplicatesOrNull(key, models, profile.duplicateScope, deckId) ?: return null
             found += matches
         }
         return found.distinctBy(ExistingNote::id)
@@ -629,13 +1276,17 @@ class AnkiNotes @Inject constructor(
 
     private suspend fun fieldNames(modelId: Long): List<String> =
         synchronized(fieldCache) { fieldCache[modelId] } ?: anki.fields(modelId).also { fields ->
-            // A missing note type is asked again next time: the user may be fixing the settings right now.
             if (fields.isNotEmpty()) synchronized(fieldCache) { fieldCache[modelId] = fields }
         }
 
-    /** Forgets cached note type fields, e.g. after the user edited the note type. */
+    /** Forgets cached note type fields and Naminori status cache. */
     fun invalidate() {
         synchronized(fieldCache) { fieldCache.clear() }
+        naminoriStatusCache.invalidateAll()
+    }
+
+    fun invalidateNaminori() {
+        naminoriStatusCache.invalidateAll()
     }
 
     companion object {
@@ -643,9 +1294,14 @@ class AnkiNotes @Inject constructor(
     }
 }
 
-enum class DuplicateMatchKind { NONE, IN_TARGET_DECK, OTHER_DECK_ONLY, CHECK_FAILED }
+enum class DuplicateMatchKind { NONE, IN_TARGET_DECK, OTHER_DECK_ONLY, CHECK_FAILED, NAMINORI_EXISTS }
 
-data class DuplicateLookup(val kind: DuplicateMatchKind, val noteIds: List<Long>) {
+data class DuplicateLookup(
+    val kind: DuplicateMatchKind,
+    val noteIds: List<Long>,
+    val naminoriCardId: String? = null,
+    val naminoriDeckName: String? = null,
+) {
     companion object {
         val NONE = DuplicateLookup(DuplicateMatchKind.NONE, emptyList())
         val FAILED = DuplicateLookup(DuplicateMatchKind.CHECK_FAILED, emptyList())

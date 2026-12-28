@@ -1,6 +1,8 @@
 package com.vpr.screenlate.core.anki
 
+import com.vpr.screenlate.core.anki.naminori.NaminoriMineText
 import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -13,8 +15,8 @@ sealed interface NotePreparationResult {
 enum class NoteMediaRole { SCREENSHOT, PRONUNCIATION, SENTENCE }
 
 /**
- * One pending note's immutable inputs and known successful media copies. Keep input files unchanged
- * until preparation ends. At most one reference per media role is cached; Anki-owned media is never deleted.
+ * One pending note's immutable inputs, known successful media copies/uploads, and stable per-role idempotency keys.
+ * Keep input files unchanged until preparation ends.
  */
 class NotePreparation internal constructor(
     internal val owner: AnkiNotes,
@@ -27,6 +29,11 @@ class NotePreparation internal constructor(
     internal var revision = 0L
         private set
     internal val copied = mutableMapOf<NoteMediaRole, Pair<File, String>>()
+    internal val uploadedNaminoriMedia = mutableMapOf<NoteMediaRole, Pair<File, String>>()
+    private val idempotencyKeys = mutableMapOf<NoteMediaRole, String>()
+
+    internal fun idempotencyKey(role: NoteMediaRole): String =
+        idempotencyKeys.getOrPut(role) { UUID.randomUUID().toString() }
 
     suspend fun prepare(sentenceAudio: SentenceAudioAttachment = request.sentenceAudio): NotePreparationResult =
         work.withLock {
@@ -42,6 +49,32 @@ class NotePreparation internal constructor(
     }
 }
 
+internal data class NaminoriPreparedPayload(
+    val jp: String,
+    val kana: String,
+    val ru: String,
+    val written: String?,
+    val deckId: String?,
+    val selection: String?,
+    val snippet: String?,
+    val sourceTitle: String?,
+    val tags: List<String>,
+    val screenshot: File?,
+    val wordAudio: File?,
+    val sentenceAudio: File?,
+) {
+    fun buildMineText(imageUrl: String?, sentenceAudioUrl: String?): NaminoriMineText? {
+        if (sourceTitle == null && snippet == null && imageUrl == null && sentenceAudioUrl == null) return null
+        return NaminoriMineText(
+            kind = "manga",
+            sourceTitle = sourceTitle,
+            snippet = snippet,
+            image = imageUrl,
+            audio = sentenceAudioUrl,
+        )
+    }
+}
+
 /** Already rendered fields and transferred media; submission is allowed once, even after an uncertain result. */
 class PreparedNote internal constructor(
     internal val preparation: NotePreparation,
@@ -52,6 +85,7 @@ class PreparedNote internal constructor(
     val keepsSentenceAudioFields: Boolean,
     val screenshotTransferFailed: Boolean,
     val pronunciationTransferFailed: Boolean,
+    internal val naminoriPayload: NaminoriPreparedPayload? = null,
 ) {
     internal val revision = preparation.revision
     internal val owner get() = preparation.owner

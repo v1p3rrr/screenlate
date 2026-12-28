@@ -186,12 +186,12 @@ class AnkiNotesTest {
         settings.update(Language.ENGLISH) {
             japanese.copy(fields = japanese.fields + ("Sentence" to "{sentence}<br>{audio}"))
         }
-        assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE)).isEqualTo(AnkiStatus.Ready)
-        assertThat(notes.sentenceAudioStartStatus(Language.ENGLISH)).isEqualTo(AnkiStatus.NotConfigured)
+        assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE)).isEqualTo(SentenceAudioStartStatus.Ready)
+        assertThat(notes.sentenceAudioStartStatus(Language.ENGLISH)).isEqualTo(SentenceAudioStartStatus.NotConfigured)
 
         settings.update(Language.JAPANESE) { it.copy(modelId = Long.MAX_VALUE) }
         assertThat(notes.sentenceAudioStartStatus(Language.JAPANESE))
-            .isEqualTo(AnkiStatus.Broken(AnkiProblem.MODEL_MISSING))
+            .isEqualTo(SentenceAudioStartStatus.Broken(AnkiProblem.MODEL_MISSING))
     }
 
     @Test

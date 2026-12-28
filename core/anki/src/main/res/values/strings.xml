@@ -13,4 +13,10 @@
     <string name="anki_problem_model_missing">Note type not found in AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Deck not found in AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Note type fields changed.</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori API token is missing.</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API token is invalid.</string>
+    <string name="anki_problem_naminori_offline">Naminori is unavailable in offline mode.</string>
+    <string name="anki_problem_naminori_deck_missing">Deck not found in Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Saved Naminori token could not be read. Re-enter it.</string>
 </resources>

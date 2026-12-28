@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">ノートタイプが AnkiDroid に見つかりません。</string>
     <string name="anki_problem_deck_missing">デッキが AnkiDroid に見つかりません。</string>
     <string name="anki_problem_fields_changed">ノートタイプのフィールドが変更されました。</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori の API トークンがありません。</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori の API トークンが無効です。</string>
+    <string name="anki_problem_naminori_offline">オフラインモードでは Naminori を利用できません。</string>
+    <string name="anki_problem_naminori_deck_missing">デッキが Naminori に見つかりません。</string>
+    <string name="anki_problem_naminori_keystore_corrupted">保存された Naminori トークンを読み取れませんでした。再入力してください。</string>
 </resources>

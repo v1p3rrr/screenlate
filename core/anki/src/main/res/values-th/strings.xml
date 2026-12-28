@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">ไม่พบประเภทโน้ตใน AnkiDroid</string>
     <string name="anki_problem_deck_missing">ไม่พบสำรับใน AnkiDroid</string>
     <string name="anki_problem_fields_changed">ฟิลด์ของประเภทโน้ตเปลี่ยนแปลงไป</string>
+
+    <string name="anki_problem_naminori_no_token">ไม่มีโทเค็น API ของ Naminori</string>
+    <string name="anki_problem_naminori_token_invalid">โทเค็น API ของ Naminori ไม่ถูกต้อง</string>
+    <string name="anki_problem_naminori_offline">ไม่สามารถใช้ Naminori ในโหมดออฟไลน์ได้</string>
+    <string name="anki_problem_naminori_deck_missing">ไม่พบสำรับใน Naminori</string>
+    <string name="anki_problem_naminori_keystore_corrupted">ไม่สามารถอ่านโทเค็น Naminori ที่บันทึกไว้ กรุณากรอกใหม่อีกครั้ง</string>
 </resources>

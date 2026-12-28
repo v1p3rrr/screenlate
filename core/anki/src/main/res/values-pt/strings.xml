@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Tipo de nota não encontrado no AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Baralho não encontrado no AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Campos do tipo de nota alterados.</string>
+
+    <string name="anki_problem_naminori_no_token">Token da API do Naminori ausente.</string>
+    <string name="anki_problem_naminori_token_invalid">Token da API do Naminori inválido.</string>
+    <string name="anki_problem_naminori_offline">Naminori indisponível no modo offline.</string>
+    <string name="anki_problem_naminori_deck_missing">Baralho não encontrado no Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Não foi possível ler o token salvo do Naminori. Digite-o novamente.</string>
 </resources>

@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">نوع یادداشت در AnkiDroid یافت نشد.</string>
     <string name="anki_problem_deck_missing">دسته در AnkiDroid یافت نشد.</string>
     <string name="anki_problem_fields_changed">فیلدهای نوع یادداشت تغییر کرده‌اند.</string>
+
+    <string name="anki_problem_naminori_no_token">توکن API سرویس Naminori وارد نشده است.</string>
+    <string name="anki_problem_naminori_token_invalid">توکن API سرویس Naminori نامعتبر است.</string>
+    <string name="anki_problem_naminori_offline">سرویس Naminori در حالت آفلاین در دسترس نیست.</string>
+    <string name="anki_problem_naminori_deck_missing">دسته در Naminori پیدا نشد.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">خواندن توکن ذخیره‌شده Naminori ممکن نشد. دوباره آن را وارد کنید.</string>
 </resources>

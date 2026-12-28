@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Notiztyp in AnkiDroid nicht gefunden.</string>
     <string name="anki_problem_deck_missing">Stapel in AnkiDroid nicht gefunden.</string>
     <string name="anki_problem_fields_changed">Felder des Notiztyps geändert.</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori-API-Token fehlt.</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori-API-Token ist ungültig.</string>
+    <string name="anki_problem_naminori_offline">Naminori ist im Offline-Modus nicht verfügbar.</string>
+    <string name="anki_problem_naminori_deck_missing">Stapel in Naminori nicht gefunden.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Gespeichertes Naminori-Token konnte nicht gelesen werden. Bitte erneut eingeben.</string>
 </resources>

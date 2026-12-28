@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Typ poznámky nebyl v AnkiDroidu nalezen.</string>
     <string name="anki_problem_deck_missing">Balíček nebyl v AnkiDroidu nalezen.</string>
     <string name="anki_problem_fields_changed">Pole typu poznámky se změnila.</string>
+
+    <string name="anki_problem_naminori_no_token">Chybí token API Naminori.</string>
+    <string name="anki_problem_naminori_token_invalid">Token API Naminori je neplatný.</string>
+    <string name="anki_problem_naminori_offline">Naminori není v režimu offline dostupné.</string>
+    <string name="anki_problem_naminori_deck_missing">Balíček nebyl v Naminori nalezen.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Uložený token Naminori se nepodařilo přečíst. Zadejte jej znovu.</string>
 </resources>

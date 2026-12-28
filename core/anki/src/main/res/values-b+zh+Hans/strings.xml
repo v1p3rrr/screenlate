@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">AnkiDroid 中未找到笔记类型。</string>
     <string name="anki_problem_deck_missing">AnkiDroid 中未找到牌组。</string>
     <string name="anki_problem_fields_changed">笔记类型字段已变更。</string>
+
+    <string name="anki_problem_naminori_no_token">缺少 Naminori API 令牌。</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API 令牌无效。</string>
+    <string name="anki_problem_naminori_offline">离线模式下无法使用 Naminori。</string>
+    <string name="anki_problem_naminori_deck_missing">在 Naminori 中未找到牌组。</string>
+    <string name="anki_problem_naminori_keystore_corrupted">无法读取已保存的 Naminori 令牌，请重新输入。</string>
 </resources>

@@ -1,0 +1,195 @@
+package com.vpr.screenlate.core.anki.naminori
+
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.runBlocking
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
+import okio.Buffer
+import org.junit.After
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+
+class NaminoriClientTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private lateinit var server: MockWebServer
+    private lateinit var secrets: InMemoryNaminoriSecretStore
+    private var offline = false
+    private lateinit var client: NaminoriClient
+
+    @Before
+    fun setUp() {
+        server = MockWebServer()
+        server.start()
+        secrets = InMemoryNaminoriSecretStore("nmn_test_secret_token")
+        offline = false
+        client = NaminoriClient(
+            baseOkHttpClient = OkHttpClient(),
+            secretStore = secrets,
+            isOffline = { offline },
+            baseUrl = server.url("").toString().trimEnd('/'),
+        )
+    }
+
+    @After
+    fun tearDown() {
+        server.close()
+    }
+
+    private fun jsonResponse(body: String, code: Int = 200): MockResponse =
+        MockResponse.Builder().code(code).addHeader("Content-Type", "application/json").body(body).build()
+
+    @Test
+    fun `getMe and getDecks parse sanitized data and attach Bearer header`() = runBlocking<Unit> {
+        server.enqueue(jsonResponse("""{"name":"\u202ETaro\u202C","vocabLearned":42}"""))
+        server.enqueue(
+            jsonResponse(
+                """{"decks":[{"id":"123e4567-e89b-12d3-a456-426614174000","name":"Core","path":"Japanese::Core","isDefault":true}]}""",
+            ),
+        )
+
+        val me = client.getMe() as NaminoriResult.Success
+        assertThat(me.value).isEqualTo(NaminoriAccount(name = "Taro", vocabLearned = 42))
+        val meReq = server.takeRequest()
+        assertThat(meReq.url.encodedPath).isEqualTo("/api/v1/me")
+        assertThat(meReq.headers["Authorization"]).isEqualTo("Bearer nmn_test_secret_token")
+
+        val decks = client.getDecks() as NaminoriResult.Success
+        assertThat(decks.value).containsExactly(
+            NaminoriDeck(
+                id = "123e4567-e89b-12d3-a456-426614174000",
+                name = "Core",
+                path = "Japanese::Core",
+                isDefault = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `offline mode blocks every request before touching socket`() = runBlocking<Unit> {
+        offline = true
+        assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.Offline))
+        assertThat(client.getDecks()).isEqualTo(NaminoriResult.Failure(NaminoriError.Offline))
+        assertThat(client.checkStatus(listOf(NaminoriWordQuery("猫", "ねこ")))).isEqualTo(NaminoriResult.Failure(NaminoriError.Offline))
+        assertThat(server.requestCount).isEqualTo(0)
+    }
+
+    @Test
+    fun `checkStatus batches homographs and parses elsewhere`() = runBlocking<Unit> {
+        val key1 = "橋\u0000はし"
+        val key2 = "猫\u0000ねこ"
+        server.enqueue(
+            jsonResponse(
+                """
+                {
+                  "results": {
+                    "橋\u0000はし": { "card": true, "cardId": "c1", "deckName": "Mining", "state": "review" },
+                    "猫\u0000ねこ": { "card": false, "elsewhere": { "deckName": "Other" } }
+                  }
+                }
+                """.trimIndent(),
+            ),
+        )
+
+        val result = client.checkStatus(
+            listOf(NaminoriWordQuery("橋", "はし"), NaminoriWordQuery("猫", "ねこ")),
+            deckId = "d1",
+        ) as NaminoriResult.Success
+
+        assertThat(result.value[key1]).isEqualTo(
+            NaminoriWordStatus(card = true, cardId = "c1", deckName = "Mining", state = "review"),
+        )
+        assertThat(result.value[key2]).isEqualTo(
+            NaminoriWordStatus(card = false, elsewhereName = "Other"),
+        )
+        val req = server.takeRequest()
+        assertThat(req.url.encodedPath).isEqualTo("/api/v1/vocab/status")
+        assertThat(req.body?.utf8()).contains(""""deckId":"d1"""")
+    }
+
+    @Test
+    fun `uploadMedia sends Idempotency-Key and validates returned path and errors`() = runBlocking<Unit> {
+        val file = folder.newFile("clip.ogg").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+
+        server.enqueue(jsonResponse("""{"ok":true,"url":"/api/media/clip_1.mp3"}"""))
+        val ok = client.uploadMedia(file, "audio/ogg", "idem-123")
+        assertThat(ok).isEqualTo(NaminoriResult.Success("/api/media/clip_1.mp3"))
+        val req = server.takeRequest()
+        assertThat(req.headers["Idempotency-Key"]).isEqualTo("idem-123")
+
+        // Reject traversal path from server
+        server.enqueue(jsonResponse("""{"ok":true,"url":"/api/media/../etc/passwd"}"""))
+        assertThat(client.uploadMedia(file, "audio/ogg", "idem-124"))
+            .isEqualTo(NaminoriResult.Failure(NaminoriError.BadResponse))
+
+        // 422 silent audio
+        server.enqueue(jsonResponse("""{"error":"silent audio"}""", 422))
+        assertThat(client.uploadMedia(file, "audio/ogg", "idem-125"))
+            .isEqualTo(NaminoriResult.Failure(NaminoriError.SilentAudio))
+
+        // 413 and 507
+        server.enqueue(MockResponse.Builder().code(413).build())
+        assertThat(client.uploadMedia(file, "audio/ogg", "idem-126"))
+            .isEqualTo(NaminoriResult.Failure(NaminoriError.PayloadTooLarge))
+
+        server.enqueue(MockResponse.Builder().code(507).build())
+        assertThat(client.uploadMedia(file, "audio/ogg", "idem-127"))
+            .isEqualTo(NaminoriResult.Failure(NaminoriError.QuotaExceeded))
+    }
+
+    @Test
+    fun `mineWord and addTags omit sourceUrl and classify 401 404 429 and redirects`() = runBlocking<Unit> {
+        server.enqueue(
+            jsonResponse(
+                """{"ok":true,"status":"exists","cardId":"c-99","deckId":"d-1","deckName":"JP","context":{"id":"ctx-1"}}""",
+            ),
+        )
+        val mined = client.mineWord(
+            NaminoriMineRequest(
+                jp = "猫",
+                kana = "ねこ",
+                ru = "кошка",
+                written = null,
+                deckId = "d-1",
+                text = NaminoriMineText(sourceTitle = "Book", snippet = "猫がいる"),
+            ),
+        ) as NaminoriResult.Success
+        assertThat(mined.value).isEqualTo(
+            NaminoriMineResponse(status = "exists", cardId = "c-99", deckId = "d-1", deckName = "JP", contextAdded = true),
+        )
+        val mineBody = server.takeRequest().body?.utf8().orEmpty()
+        assertThat(mineBody).doesNotContain("sourceUrl")
+        assertThat(mineBody).contains(""""kind":"manga"""")
+
+        server.enqueue(jsonResponse("""{"ok":true}"""))
+        assertThat(client.addTags("c-99", listOf("anime", "core"))).isEqualTo(NaminoriResult.Success(Unit))
+        val tagBody = server.takeRequest().body?.utf8().orEmpty()
+        assertThat(tagBody).contains(""""action":"addTags"""")
+
+        server.enqueue(MockResponse.Builder().code(401).build())
+        assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.Unauthorized))
+
+        server.enqueue(MockResponse.Builder().code(404).build())
+        assertThat(client.checkStatus(listOf(NaminoriWordQuery("猫", "ねこ")), "missing"))
+            .isEqualTo(NaminoriResult.Failure(NaminoriError.DeckNotFound))
+
+        server.enqueue(MockResponse.Builder().code(429).addHeader("Retry-After", "45").build())
+        assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.RateLimited(45)))
+
+        // Redirects must not be followed
+        server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://evil.example/steal").build())
+        assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.BadResponse))
+        assertThat(server.requestCount).isEqualTo(6)
+    }
+
+    @Test
+    fun `rejects responses exceeding 2 MiB`() = runBlocking<Unit> {
+        val oversized = Buffer().write(ByteArray(2 * 1024 * 1024 + 64) { 'a'.code.toByte() })
+        server.enqueue(MockResponse.Builder().code(200).body(oversized).build())
+        assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.BadResponse))
+    }
+}

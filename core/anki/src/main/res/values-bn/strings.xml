@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">AnkiDroid-এ নোটের ধরন পাওয়া যায়নি।</string>
     <string name="anki_problem_deck_missing">AnkiDroid-এ ডেক পাওয়া যায়নি।</string>
     <string name="anki_problem_fields_changed">নোটের ধরনের ফিল্ড পরিবর্তিত হয়েছে।</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori API টোকেন অনুপস্থিত।</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API টোকেন অবৈধ।</string>
+    <string name="anki_problem_naminori_offline">অফলাইন মোডে Naminori ব্যবহার করা যাবে না।</string>
+    <string name="anki_problem_naminori_deck_missing">Naminori-তে ডেক পাওয়া যায়নি।</string>
+    <string name="anki_problem_naminori_keystore_corrupted">সংরক্ষিত Naminori টোকেন পড়া যায়নি। আবার লিখুন।</string>
 </resources>

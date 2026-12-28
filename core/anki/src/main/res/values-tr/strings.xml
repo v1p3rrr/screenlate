@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Not türü AnkiDroid’de bulunamadı.</string>
     <string name="anki_problem_deck_missing">Deste AnkiDroid’de bulunamadı.</string>
     <string name="anki_problem_fields_changed">Not türü alanları değişti.</string>
+
+    <string name="anki_problem_naminori_no_token">Naminori API belirteci eksik.</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API belirteci geçersiz.</string>
+    <string name="anki_problem_naminori_offline">Naminori çevrimdışı modda kullanılamaz.</string>
+    <string name="anki_problem_naminori_deck_missing">Deste Naminori üzerinde bulunamadı.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Kayıtlı Naminori belirteci okunamadı. Yeniden girin.</string>
 </resources>

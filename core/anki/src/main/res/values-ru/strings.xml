@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Тип записи не найден в AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Колода не найдена в AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Поля типа записи изменились.</string>
+
+    <string name="anki_problem_naminori_no_token">Не указан токен API Naminori.</string>
+    <string name="anki_problem_naminori_token_invalid">Недействительный токен API Naminori.</string>
+    <string name="anki_problem_naminori_offline">Naminori недоступен в офлайн-режиме.</string>
+    <string name="anki_problem_naminori_deck_missing">Колода не найдена в Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Не удалось прочитать сохранённый токен Naminori. Введите его заново.</string>
 </resources>

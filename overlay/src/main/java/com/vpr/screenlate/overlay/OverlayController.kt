@@ -1108,13 +1108,18 @@ class OverlayController(
     }
 
     private suspend fun checkSentenceAudioSetup(language: Language): Boolean {
-        val status = anki.notes.sentenceAudioStartStatus(language)
-        if (status == AnkiStatus.Ready) return true
-        if (status is AnkiStatus.Broken) {
-            Toast.makeText(service, status.problem.message, Toast.LENGTH_SHORT).show()
+        return when (val status = anki.notes.sentenceAudioStartStatus(language)) {
+            com.vpr.screenlate.core.anki.SentenceAudioStartStatus.Ready -> true
+            is com.vpr.screenlate.core.anki.SentenceAudioStartStatus.Broken -> {
+                Toast.makeText(service, status.problem.message, Toast.LENGTH_SHORT).show()
+                openSentenceAudioSetup(language)
+                false
+            }
+            else -> {
+                openSentenceAudioSetup(language)
+                false
+            }
         }
-        openSentenceAudioSetup(language)
-        return false
     }
 
     private fun openSentenceAudioSetup(language: Language) {

@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">在 AnkiDroid 中找不到筆記類型。</string>
     <string name="anki_problem_deck_missing">在 AnkiDroid 中找不到牌組。</string>
     <string name="anki_problem_fields_changed">筆記類型欄位已變更。</string>
+
+    <string name="anki_problem_naminori_no_token">缺少 Naminori API 權杖。</string>
+    <string name="anki_problem_naminori_token_invalid">Naminori API 權杖無效。</string>
+    <string name="anki_problem_naminori_offline">離線模式下無法使用 Naminori。</string>
+    <string name="anki_problem_naminori_deck_missing">在 Naminori 中找不到牌組。</string>
+    <string name="anki_problem_naminori_keystore_corrupted">無法讀取已儲存的 Naminori 權杖，請重新輸入。</string>
 </resources>

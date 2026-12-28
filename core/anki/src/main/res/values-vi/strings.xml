@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">Không tìm thấy loại ghi chú trong AnkiDroid.</string>
     <string name="anki_problem_deck_missing">Không tìm thấy bộ thẻ trong AnkiDroid.</string>
     <string name="anki_problem_fields_changed">Các trường của loại ghi chú đã thay đổi.</string>
+
+    <string name="anki_problem_naminori_no_token">Thiếu token API Naminori.</string>
+    <string name="anki_problem_naminori_token_invalid">Token API Naminori không hợp lệ.</string>
+    <string name="anki_problem_naminori_offline">Naminori không khả dụng ở chế độ ngoại tuyến.</string>
+    <string name="anki_problem_naminori_deck_missing">Không tìm thấy bộ thẻ trong Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">Không thể đọc token Naminori đã lưu. Hãy nhập lại.</string>
 </resources>

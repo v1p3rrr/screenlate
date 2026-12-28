@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">סוג הרשומה לא נמצא ב-AnkiDroid.</string>
     <string name="anki_problem_deck_missing">החפיסה לא נמצאה ב-AnkiDroid.</string>
     <string name="anki_problem_fields_changed">שדות סוג הרשומה השתנו.</string>
+
+    <string name="anki_problem_naminori_no_token">אסימון ה-API של Naminori חסר.</string>
+    <string name="anki_problem_naminori_token_invalid">אסימון ה-API של Naminori אינו תקין.</string>
+    <string name="anki_problem_naminori_offline">Naminori אינו זמין במצב לא מקוון.</string>
+    <string name="anki_problem_naminori_deck_missing">החפיסה לא נמצאה ב-Naminori.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">לא ניתן היה לקרוא את אסימון Naminori השמור. יש להזין אותו מחדש.</string>
 </resources>

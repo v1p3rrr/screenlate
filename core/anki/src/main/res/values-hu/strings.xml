@@ -8,4 +8,10 @@
     <string name="anki_problem_model_missing">A jegyzettípus nem található az AnkiDroidban.</string>
     <string name="anki_problem_deck_missing">A pakli nem található az AnkiDroidban.</string>
     <string name="anki_problem_fields_changed">A jegyzettípus mezői megváltoztak.</string>
+
+    <string name="anki_problem_naminori_no_token">Hiányzik a Naminori API-token.</string>
+    <string name="anki_problem_naminori_token_invalid">A Naminori API-token érvénytelen.</string>
+    <string name="anki_problem_naminori_offline">A Naminori offline módban nem érhető el.</string>
+    <string name="anki_problem_naminori_deck_missing">A pakli nem található a Naminori-ban.</string>
+    <string name="anki_problem_naminori_keystore_corrupted">A mentett Naminori token nem olvasható. Adja meg újra.</string>
 </resources>

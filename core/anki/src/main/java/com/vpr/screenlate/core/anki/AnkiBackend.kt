@@ -1,5 +1,7 @@
 package com.vpr.screenlate.core.anki
 
+import com.vpr.screenlate.core.anki.naminori.KeystoreNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
 import dagger.Binds
 import dagger.Module
@@ -48,4 +50,7 @@ interface AnkiBackend {
 internal abstract class AnkiModule {
     @Binds
     abstract fun backend(ankiDroid: AnkiDroid): AnkiBackend
+
+    @Binds
+    abstract fun naminoriSecretStore(store: KeystoreNaminoriSecretStore): NaminoriSecretStore
 }
