@@ -303,20 +303,20 @@ fun FlashcardProfileEditorScreen(
                 }
                 Button(
                     onClick = {
-                        val savedProfile = if (draft.kind == FlashcardProfileKind.NAMINORI && tokenInput.isNotBlank()) {
-                            if (!viewModel.saveNaminoriTokenIfValid(tokenInput)) {
-                                return@Button
-                            }
-                            draft.copy(naminori = draft.naminori.copy(tokenPreviouslyConfigured = true))
+                        val candidateToken = if (draft.kind == FlashcardProfileKind.NAMINORI && tokenInput.isNotBlank()) {
+                            tokenInput.trim()
                         } else {
-                            draft
+                            null
                         }
-                        viewModel.saveProfile(
-                            language = language,
-                            profile = savedProfile,
-                            updatedSavedTemplates = draftSavedTemplates,
-                        )
-                        onBack()
+                        if (viewModel.saveProfile(
+                                language = language,
+                                profile = draft,
+                                updatedSavedTemplates = draftSavedTemplates,
+                                naminoriTokenInput = candidateToken,
+                            )
+                        ) {
+                            onBack()
+                        }
                     },
                     enabled = canSave,
                     modifier = Modifier.weight(1f),

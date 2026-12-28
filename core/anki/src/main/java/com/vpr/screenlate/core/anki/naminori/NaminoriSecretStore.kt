@@ -164,6 +164,11 @@ class KeystoreNaminoriSecretStore internal constructor(
         }
         try {
             val raw = file.readBytes()
+            if (raw.isEmpty()) {
+                cachedToken = null
+                corrupted = false
+                return
+            }
             if (raw.size <= 1 + GCM_IV_LENGTH || raw[0] != FORMAT_VERSION) {
                 throw IOException("Unexpected secret store format")
             }

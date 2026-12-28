@@ -43,6 +43,7 @@ import com.vpr.screenlate.overlay.settings.OverlaySettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -296,7 +298,7 @@ class AudioSettingsViewModel @Inject constructor(
                         SentenceAudioSetupState.Ready
                     } else {
                         val others = langSettings.profiles
-                            .filter { it.id != langSettings.activeProfileId && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+                            .filter { it.id != active?.id && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
                             .filter { ankiNotes.profileStatus(language, it) == AnkiStatus.Ready }
                             .map { it.displayName() }
                         when {
@@ -308,6 +310,7 @@ class AudioSettingsViewModel @Inject constructor(
                     language to state
                 }
             }
+            .flowOn(Dispatchers.IO)
             .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     fun setRecordingEnabled(enabled: Boolean): Boolean {

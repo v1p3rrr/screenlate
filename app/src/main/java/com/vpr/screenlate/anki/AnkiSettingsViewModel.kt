@@ -408,18 +408,47 @@ class AnkiSettingsViewModel @Inject constructor(
         profile: FlashcardProfile,
         setActiveIfFirst: Boolean = true,
         updatedSavedTemplates: Map<String, NoteTemplate>? = null,
-    ) {
+        naminoriTokenInput: String? = null,
+    ): Boolean {
+        val candidateToken = naminoriTokenInput?.trim()?.takeIf { it.isNotEmpty() }
+        val validatedToken = candidateToken?.let { NaminoriSecretStore.validateToken(it) }
+        if (candidateToken != null && validatedToken == null) {
+            mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+            return false
+        }
         viewModelScope.launch {
             withContext(NonCancellable) {
+                var tokenSaved = false
+                if (validatedToken != null) {
+                    tokenSaved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(validatedToken) }
+                    if (tokenSaved) {
+                        naminoriStatusCache.clearTokenInvalid()
+                    } else {
+                        mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                    }
+                }
+                val effectiveProfile = if (tokenSaved && profile.kind == FlashcardProfileKind.NAMINORI) {
+                    profile.copy(naminori = profile.naminori.copy(tokenPreviouslyConfigured = true))
+                } else {
+                    profile
+                }
+                var naminoriDeckChanged = false
                 settingsRepository.updateLanguageSettings(language) { current ->
-                    val others = current.profiles.filter { it.id != profile.id }
-                    val normalizedName = profile.name.trim().ifEmpty {
+                    val existing = current.profile(effectiveProfile.id)
+                    if (existing != null &&
+                        effectiveProfile.kind == FlashcardProfileKind.NAMINORI &&
+                        existing.naminori.deckId != effectiveProfile.naminori.deckId
+                    ) {
+                        naminoriDeckChanged = true
+                    }
+                    val others = current.profiles.filter { it.id != effectiveProfile.id }
+                    val normalizedName = effectiveProfile.name.trim().ifEmpty {
                         LanguageFlashcardSettings.disambiguateName(
-                            profile.displayName(),
+                            effectiveProfile.displayName(),
                             others.map { it.displayName() },
                         )
                     }
-                    val resolved = profile.copy(name = normalizedName)
+                    val resolved = effectiveProfile.copy(name = normalizedName)
                     val replaced = current.profiles.any { it.id == resolved.id }
                     val nextProfiles = if (replaced) {
                         current.profiles.map { if (it.id == resolved.id) resolved else it }
@@ -437,14 +466,19 @@ class AnkiSettingsViewModel @Inject constructor(
                         savedTemplates = updatedSavedTemplates ?: current.savedTemplates,
                     )
                 }
+                if (naminoriDeckChanged) naminoriStatusCache.clearDeckMissing()
                 notes.invalidate()
             }
             if (language == shown.language.value) refresh(language)
         }
+        return true
     }
 
     fun deleteProfile(profileId: String) {
         val language = shown.language.value
+        val activeTest = naminoriTestJob
+        naminoriTestJob = null
+        activeTest?.cancel()
         viewModelScope.launch {
             withContext(NonCancellable) {
                 var deletedNaminori = false
@@ -658,20 +692,24 @@ class AnkiSettingsViewModel @Inject constructor(
 
             val account = (meResult as NaminoriResult.Success).value
             val decks = (decksResult as NaminoriResult.Success).value
-            if (persistOnSuccess && tokenOverride != null) {
-                val saved = withContext(NonCancellable + Dispatchers.IO) {
-                    naminoriSecretStore.setToken(tokenOverride)
-                }
-                if (!saved) {
-                    mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
-                    return@launch
-                }
-            }
             if (persistOnSuccess) {
-                naminoriStatusCache.clearTokenInvalid()
-                naminoriStatusCache.clearDeckMissing()
-                // Mark any persisted Naminori profile as having had a token configured.
+                var aborted = false
                 withContext(NonCancellable) {
+                    val hasNaminori = settingsRepository.currentLanguageSettings(Language.JAPANESE).hasNaminori()
+                    if (!hasNaminori) {
+                        aborted = true
+                        return@withContext
+                    }
+                    if (tokenOverride != null) {
+                        val saved = withContext(Dispatchers.IO) { naminoriSecretStore.setToken(tokenOverride) }
+                        if (!saved) {
+                            mutableNaminoriTest.value = NaminoriTestUiState.Error(NaminoriError.Unauthorized)
+                            aborted = true
+                            return@withContext
+                        }
+                    }
+                    naminoriStatusCache.clearTokenInvalid()
+                    naminoriStatusCache.clearDeckMissing()
                     settingsRepository.updateLanguageSettings(Language.JAPANESE) { current ->
                         if (!current.hasNaminori()) return@updateLanguageSettings current
                         current.copy(
@@ -686,6 +724,7 @@ class AnkiSettingsViewModel @Inject constructor(
                     }
                     notes.invalidate()
                 }
+                if (aborted) return@launch
             }
             cache.naminoriDecks.value = decks
             mutableNaminoriTest.value = NaminoriTestUiState.Success(account.name, decks.size)
