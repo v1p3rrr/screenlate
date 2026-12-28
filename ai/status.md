@@ -3,6 +3,7 @@
 ## TinyASR feasibility research (2026-12-28)
 
 - Compared the published TinyASR models, Android integration, C API and timestamp implementation with Screenlate's PCM snapshots, audio editor and Anki export. Documented optional range suggestions and subtitle continuation, Android capture limits, licensing, resource evidence and the physical measurements needed to judge clipping quality. [Research notes](notes/tinyasr-sentence-audio-research.md)
+- Expanded the note into a non-binding handoff with code entry points and ownership, native API/data contracts, source-frame mapping, continuation edge cases, download/offline precedents, and a comparison matrix for future measurement.
 - The research used source and published results. TinyASR was not benchmarked on a phone, and no integration or product decisions were made.
 
 ## Release gating on instrumented tests, API 34 emulator fixes, and unconfigured-Anki button revert (2026-12-28)
