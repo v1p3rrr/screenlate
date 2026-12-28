@@ -9,6 +9,7 @@ bash scripts/ci-ankidroid-init.sh
 # CapturePermissionDeviceTest requires RECORD_AUDIO to start denied, while connectedDebugAndroidTest installs with -g.
 adb uninstall com.vpr.screenlate.overlay.test >/dev/null 2>&1 || true
 adb install -r -t overlay/build/outputs/apk/androidTest/debug/overlay-debug-androidTest.apk
+adb logcat -c || true
 
 set +e
 raw_output="$(adb shell am instrument -w -r \
@@ -19,12 +20,20 @@ set -e
 
 output="$(printf '%s\n' "$raw_output" | tr -d '\r')"
 printf '%s\n' "$output"
+
+passed=1
+if [ "$status" -ne 0 ] \
+  || ! printf '%s\n' "$output" | grep -q '^INSTRUMENTATION_STATUS_CODE: 0$' \
+  || ! printf '%s\n' "$output" | grep -q '^OK (1 test)$' \
+  || printf '%s\n' "$output" | grep -qE '^INSTRUMENTATION_STATUS_CODE: -(1|2|4)$|FAILURES!!!|AssumptionViolatedException'; then
+  passed=0
+  echo "=== Relevant logcat after CapturePermissionDeviceTest failure ===" >&2
+  adb logcat -d | grep -E 'MediaProjection|CaptureConsent|DisplayManager|SurfaceFlinger|AudioRecord|AndroidRuntime|CapturePermission' | tail -n 120 >&2 || true
+fi
+
 adb uninstall com.vpr.screenlate.overlay.test >/dev/null 2>&1 || true
 
-test "$status" -eq 0
-printf '%s\n' "$output" | grep -q '^INSTRUMENTATION_STATUS_CODE: 0$'
-printf '%s\n' "$output" | grep -q '^OK (1 test)$'
-if printf '%s\n' "$output" | grep -qE '^INSTRUMENTATION_STATUS_CODE: -(1|2|4)$|FAILURES!!!|AssumptionViolatedException'; then
+if [ "$passed" -ne 1 ]; then
   echo "CapturePermissionDeviceTest failed or was skipped." >&2
   exit 1
 fi
