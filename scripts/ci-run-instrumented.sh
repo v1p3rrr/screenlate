@@ -4,7 +4,6 @@ set -euo pipefail
 
 adb install -r ankidroid.apk
 bash scripts/ci-ankidroid-init.sh
-./gradlew connectedDebugAndroidTest
 
 # CapturePermissionDeviceTest requires RECORD_AUDIO to start denied, while connectedDebugAndroidTest installs with -g.
 adb uninstall com.vpr.screenlate.overlay.test >/dev/null 2>&1 || true
@@ -37,3 +36,5 @@ if [ "$passed" -ne 1 ]; then
   echo "CapturePermissionDeviceTest failed or was skipped." >&2
   exit 1
 fi
+
+./gradlew connectedDebugAndroidTest

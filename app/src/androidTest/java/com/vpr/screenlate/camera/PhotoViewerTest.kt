@@ -66,22 +66,27 @@ class PhotoViewerTest {
                     while (shown.get()?.first != id && SystemClock.elapsedRealtime() < deadline) SystemClock.sleep(20)
                     assertThat(shown.get()?.first).isEqualTo(id)
                     val viewport = shown.get()!!.second
-                    // The callback follows decoding; allow the scheduled Canvas frame to reach the compositor.
+                    // The callback follows decoding; wait until the scheduled Canvas frame reaches the compositor.
                     instrumentation.waitForIdleSync()
-                    SystemClock.sleep(150)
-                    val screenshot = instrumentation.uiAutomation.takeScreenshot()
-                    try {
-                        for (pointIndex in points.indices) {
-                            val raw = points[pointIndex]
-                            val upright = orientation.toOriented(raw.first, raw.second, 1600, 1200)
-                            val screen = (upright.first * viewport.scale + viewport.offsetX) to
-                                (upright.second * viewport.scale + viewport.offsetY)
-                            val actual = screenshot.getPixel(screen.first.toInt(), screen.second.toInt())
-                            assertThat(actual).isEqualTo(colors[pointIndex])
-                        }
-                    } finally {
-                        screenshot.recycle()
+                    val expectedPixels = points.mapIndexed { pointIndex, raw ->
+                        val upright = orientation.toOriented(raw.first, raw.second, 1600, 1200)
+                        val x = (upright.first * viewport.scale + viewport.offsetX).toInt()
+                        val y = (upright.second * viewport.scale + viewport.offsetY).toInt()
+                        Triple(x, y, colors[pointIndex])
                     }
+                    var actualPixels: List<Int> = emptyList()
+                    val drawDeadline = SystemClock.elapsedRealtime() + 3000
+                    while (true) {
+                        val screenshot = instrumentation.uiAutomation.takeScreenshot()
+                        try {
+                            actualPixels = expectedPixels.map { (x, y, _) -> screenshot.getPixel(x, y) }
+                        } finally {
+                            screenshot.recycle()
+                        }
+                        if (actualPixels == colors || SystemClock.elapsedRealtime() >= drawDeadline) break
+                        SystemClock.sleep(100)
+                    }
+                    assertThat(actualPixels).isEqualTo(colors)
                 }
                 activity.onActivity { document.value = null }
                 val deadline = SystemClock.elapsedRealtime() + 5000
