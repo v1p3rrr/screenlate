@@ -665,11 +665,11 @@ private fun ProfileFormFields(state: ProfileFormState) {
         }
 
         if (localNetworkMissing(context, state.baseUrl)) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                verticalArrangement = Arrangement.spacedBy(4.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Hint(stringResource(R.string.ai_error_local_network), Modifier.weight(1f))
+                Hint(stringResource(R.string.ai_error_local_network))
                 LocalNetworkAllowButton()
             }
         }

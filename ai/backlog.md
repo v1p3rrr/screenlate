@@ -17,7 +17,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - **Bubble, Anki & UX:** `BELOW_FINGER` aim position + double-tap cycle, on-screen interactive text selection, colored Anki pitch/tone export, cross-deck duplicate handling, redesigned Anki add menu with alternative/deferred note images, last saved note shortcut, tap actions in hold menus, subdivision flag localization, post-update release notes card + About button, backup format 2 with per-section language masks, Forced Offline Mode HTTP/system-speech enforcement, and Language moved right after Theme in Appearance settings.
   - **Audits completed:** 6-batch FMEA resilience audit (all 44 P0/P1 findings fixed) and performance audit fixes merged on `main`.
 - **Release status:** Preparing `v1.3.0` (release notes drafted at `.github/release-notes/v1.3.0.md`; no tag pushed yet).
-- **Physical device acceptance:** Live physical phone testing remains open across sentence recording acoustics/interruptions, video auto-pause player matrix, AI cloud/local-network flows (`AI13`–`AI14`), offline audio sorting (`AUD52`–`AUD54`), popup sentence editor (`POP66`–`POP70`), camera hardware, Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
+- **Physical device acceptance:** Owner already verified camera lookup, DeepSeek AI cloud flow, sentence audio recording, and video auto-pause on physical hardware; remaining physical checks include Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow, offline audio sorting (`AUD52`–`AUD54`), popup sentence editor (`POP66`–`POP70`), Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
 
 ---
 
@@ -37,7 +37,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **API-backed AI integration *(Implemented & merged on `main`, 2026-12-20)*:**
   - Dedicated `:core:ai` module with OpenAI-compatible and Anthropic-compatible wire adapters, cloud/local presets, Android Keystore AES-256-GCM secret storage (excluded from backups/logs/WebView), single-pass prompt renderer, zero-retry/redirect-safe HTTP gateway with in-flight deduplication and RAM-only cache, Settings → AI & scenario editor, opt-in AI sentence translation cascade & Anki reuse, and popup AI menu/bottom panel with safe DOM Markdown rendering across all 27 interface locales.
   - The [live local API 30 smoke test](test-model.md#2026-12-21-live-ai-smoke-test-with-lm-studio) passed on December 21 for both keyless LM Studio protocols and the requested popup actions.
-  - Remaining manual/physical acceptance: live paid cloud provider end-to-end checks, Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow, and physical device layout/theme visual sign-off (`AI13`–`AI14` in [test-model.md](test-model.md)).
+  - Remaining manual/physical acceptance: Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow and final visual checks (`AI13`–`AI14` in [test-model.md](test-model.md); cloud DeepSeek call already verified on phone).
 * **External app handoff, share sheet, and prompt copy *(Implemented & merged on `main`, 2026-12-21)*:**
   - User-selected installed Android apps via `<queries>` (`ACTION_PROCESS_TEXT` / `ACTION_SEND` `text/plain` + all launcher apps with copy-and-open fallback), configurable per-app delivery mode (`Auto`, `Process text`, `Share`, `Copy & open`), system share sheet, and clipboard prompt copy as global default or per-scenario targets (`AiTargetRef`, `AiExternalHandoff`, `AiExternalAppPicker`), real app icons in Settings and the popup AI menu, long-press-to-copy-prompt in the popup AI menu, compact OCR source icon badges with tap tooltips, refinement wait lock on AI/translate buttons, and updated Tips & gestures guide with AI and OCR source icon legends across all 27 locales.
 
@@ -135,22 +135,15 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ## 2. Verification, Device Testing & Acceptance (Проверки и тестирование)
 
-### 2.1. Sentence Audio & Video Auto-Pause Physical Testing (Current Branch)
+### 2.1. Sentence Audio & Video Auto-Pause Physical Testing *(Initial phone check done 2026-12-28)*
 * **Primary authority:** [sentence-audio-handoff.md](notes/sentence-audio-handoff.md#L41-L47), [status.md](status.md#L27).
-* **Open checks:**
-  1. **Acoustic & hardware audibility:** Physical sound verification across speaker, 3.5mm wired headphones, USB-C DACs, and Bluetooth headsets (A2DP / SCO); verify zero-volume/mute behavior and absence of audio ducking artifacts.
-  2. **Interruption matrix:** Incoming cellular calls, alarms, notifications, screen-off, and lock/unlock on physical hardware during active capture and editor operation (API 29 emulator suspend gaps & outside-tap/screen-off suppression verified at `de67a6f0`; physical phone calls/alarms/lock remain open).
-  3. **External TTS self-exclusion:** Confirm external system TTS speech during pronunciation does not feed back into the sentence capture ring buffer.
-  4. **Desktop Anki compatibility:** Confirm exported Opus/Ogg clips import cleanly and play back seamlessly in desktop Anki (Linux/Windows/macOS) and AnkiMobile.
-  5. **Video auto-pause physical matrix:** Test automatic pause on dock pull-out via `MediaSession` across real media players (YouTube, MX Player, VLC, browser players, MPV) and gaming apps, conservative resume on dock return, and API 34+ multi-window/PiP capture (`AudioFocus` pause mode was removed at `34b3d076`).
-  6. **Thermal & battery endurance:** Extended multi-hour playback recording on hardware to measure battery drain, CPU load, and native memory stability under prolonged capture.
+* **Status:** Core sentence audio recording and video auto-pause verified on the owner's phone. Remaining optional edge-matrix checks:
+  1. **Extended hardware matrix:** 3.5mm wired headphones, USB-C DACs, Bluetooth headsets (A2DP / SCO), and Desktop Anki / AnkiMobile Opus/Ogg playback.
+  2. **Edge interruptions & endurance:** Incoming cellular calls, alarms, external TTS self-exclusion, and multi-hour thermal/battery endurance.
 
-### 2.2. Camera Hardware Acceptance
+### 2.2. Camera Hardware Acceptance *(Verified on owner's phone)*
 * **Primary authority:** [status.md](status.md#L671-L674), [2026-10-25-camera-lookup.md](plans/2026-10-25-camera-lookup.md#L315-L317).
-* **Open checks:**
-  1. **Optical performance:** Autofocus tracking, macro sharpness on dense kanji/diacritics, low-light flash behavior, camera shutter latency.
-  2. **Memory on 50MP+ sensors:** Repeated camera captures on modern high-resolution device sensors; verify heap and bitmap recycling without `OutOfMemoryError`.
-  3. **Gallery integration:** Android Photo Picker (`ACTION_PICK_IMAGES`) and system "Share image to Screenlate" verification on physical hardware.
+* **Status:** Verified on the owner's phone (capture, recognition, and gallery flows).
 
 ### 2.3. Full 70-Language Test Model Execution & Regression
 * **Primary authority:** [test-model.md](test-model.md), [status.md](status.md#L616-L619).

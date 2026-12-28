@@ -269,6 +269,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
+    <string name="translation_service_ai_model">모델: %1$s</string>
     <string name="overlay_ai_button">AI</string>
     <string name="overlay_ai_scenario_word_context">문맥 속 단어</string>
     <string name="overlay_ai_scenario_sentence_breakdown">문장 분석</string>

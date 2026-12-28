@@ -269,6 +269,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
+    <string name="translation_service_ai_model">মডেল: %1$s</string>
     <string name="overlay_ai_button">AI</string>
     <string name="overlay_ai_scenario_word_context">প্রসঙ্গে শব্দ</string>
     <string name="overlay_ai_scenario_sentence_breakdown">বাক্য বিশ্লেষণ</string>

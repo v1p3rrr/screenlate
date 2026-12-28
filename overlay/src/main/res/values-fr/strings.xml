@@ -269,6 +269,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">IA</string>
+    <string name="translation_service_ai_model">Modèle : %1$s</string>
     <string name="overlay_ai_button">IA</string>
     <string name="overlay_ai_scenario_word_context">Mot en contexte</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Analyse de la phrase</string>

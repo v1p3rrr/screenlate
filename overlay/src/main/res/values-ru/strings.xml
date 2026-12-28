@@ -272,6 +272,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">ИИ</string>
+    <string name="translation_service_ai_model">Модель: %1$s</string>
     <string name="overlay_ai_button">ИИ</string>
     <string name="overlay_ai_scenario_word_context">Слово в контексте</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Разбор предложения</string>

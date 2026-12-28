@@ -344,7 +344,7 @@ test('AI menu renders external app icon badge, dispatches handoff without openin
     const runCall = page.calls.find(c => c[0] === 'onAiRun' && c[2] === 's_app');
     assert.ok(runCall);
 
-    // Holding any scenario (even API) emits onAiCopyPrompt without firing onAiRun
+    // Holding any scenario (even API) emits onAiCopyPrompt without firing onAiRun and keeps the AI menu open
     aiBtn.click();
     const apiRow = doc.querySelector('.ai-menu .menu-item[data-scenario-id="s_api"]');
     apiRow.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true }));
@@ -352,6 +352,7 @@ test('AI menu renders external app icon badge, dispatches handoff without openin
     apiRow.dispatchEvent(new page.window.Event('pointerup', { bubbles: true }));
     assert.ok(page.calls.some(c => c[0] === 'onAiCopyPrompt' && c[1] === 's_api'));
     assert.equal(page.calls.some(c => c[0] === 'onAiRun' && c[2] === 's_api'), false);
+    assert.ok(doc.querySelector('.menu.ai-menu'));
 });
 
 test('translation menu renders external translator app icon, launches without loading state, and clearTranslation clears pending tap', async () => {
@@ -405,4 +406,50 @@ test('translation menu renders external translator app icon, launches without lo
     assert.equal(doc.getElementById('translation').hidden, true);
     assert.equal(translateBtn.getAttribute('aria-pressed'), 'false');
     assert.equal(page.calls.filter(c => c[0] === 'onCancelTranslation').length, cancelsBefore);
+});
+
+test('AI panel and sentence translation are mutually exclusive and cancel in-flight requests', () => {
+    Popup.setTranslation({ enabled: true });
+    Popup.setAiScenarios([{ id: 's1', title: 'Word in context' }]);
+    Popup.render(makeState());
+
+    // Start translation (loading), then run AI -> translation closes and cancels
+    const trBtn = doc.getElementById('translate');
+    trBtn.click();
+    assert.equal(doc.getElementById('translation').hidden, false);
+
+    doc.getElementById('ai-action').click();
+    doc.querySelector('.ai-menu .menu-item').click();
+    assert.equal(doc.getElementById('translation').hidden, true);
+    assert.equal(trBtn.getAttribute('aria-pressed'), 'false');
+    assert.ok(page.calls.some(c => c[0] === 'onCancelTranslation'));
+    assert.equal(doc.getElementById('ai-panel').hidden, false);
+
+    // While AI is loading, tap translate -> AI panel closes and cancels
+    page.calls.length = 0;
+    trBtn.click();
+    assert.equal(doc.getElementById('ai-panel').hidden, true);
+    assert.ok(page.calls.some(c => c[0] === 'onAiCancel'));
+    assert.equal(doc.getElementById('translation').hidden, false);
+
+    // Deliver AI translation -> info icon button shows localized model hint on tap
+    const trReq = page.calls.find(c => c[0] === 'onTranslate')[1];
+    Popup.showTranslation(trReq, { text: 'I like cats.', service: 'Model: gemma-3n', sentence: '猫が好き。', isAi: true });
+    const infoBtn = doc.querySelector('#translation .translation-service');
+    assert.ok(infoBtn && infoBtn.querySelector('svg'));
+    assert.equal(infoBtn.getAttribute('aria-label'), 'Model: gemma-3n');
+    infoBtn.click();
+    assert.equal(doc.querySelector('.popup-icon-hint').textContent, 'Model: gemma-3n');
+
+    // Tapping on the icon hint itself dismisses it and swallows the click
+    const hint = doc.querySelector('.popup-icon-hint');
+    let leakedClick = false;
+    doc.getElementById('content').addEventListener('click', () => { leakedClick = true; });
+    hint.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true, cancelable: true }));
+    assert.equal(doc.querySelector('.popup-icon-hint'), null);
+    assert.ok(doc.querySelector('.menu-touch-shield'));
+    doc.querySelector('.menu-touch-shield').dispatchEvent(new page.window.Event('pointerup', { bubbles: true, cancelable: true }));
+    assert.equal(doc.querySelector('.menu-touch-shield'), null);
+    doc.getElementById('content').dispatchEvent(new page.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    assert.equal(leakedClick, false);
 });

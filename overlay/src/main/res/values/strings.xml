@@ -280,6 +280,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
+    <string name="translation_service_ai_model">Model: %1$s</string>
     <string name="overlay_ai_button">AI</string>
     <string name="overlay_ai_scenario_word_context">Word in context</string>
     <string name="overlay_ai_scenario_sentence_breakdown">Sentence breakdown</string>

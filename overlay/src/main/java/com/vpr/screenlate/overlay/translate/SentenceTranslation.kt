@@ -265,8 +265,12 @@ class SentenceTranslation @Inject constructor(
     }
 
     private fun aiSuccessAnswer(context: Context, sentence: String, outcome: AiOutcome.Success): JsonObject {
-        val aiPrefix = context.getString(R.string.translation_service_ai)
-        val badge = if (outcome.profileName.isNotBlank()) "$aiPrefix · ${outcome.profileName}" else aiPrefix
+        val modelName = outcome.modelId.ifBlank { outcome.profileName }
+        val badge = if (modelName.isNotBlank()) {
+            context.getString(R.string.translation_service_ai_model, modelName)
+        } else {
+            context.getString(R.string.translation_service_ai)
+        }
         return buildJsonObject {
             put("text", outcome.text)
             put("service", badge)

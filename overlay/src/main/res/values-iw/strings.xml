@@ -269,6 +269,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
+    <string name="translation_service_ai_model">מודל: %1$s</string>
     <string name="overlay_ai_button">AI</string>
     <string name="overlay_ai_scenario_word_context">מילה בהקשר</string>
     <string name="overlay_ai_scenario_sentence_breakdown">פירוק משפט</string>

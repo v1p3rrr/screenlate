@@ -269,6 +269,7 @@
 
     <!-- AI translation and popup panel -->
     <string name="translation_service_ai">AI</string>
+    <string name="translation_service_ai_model">ماڈل: %1$s</string>
     <string name="overlay_ai_button">AI</string>
     <string name="overlay_ai_scenario_word_context">سیاق میں لفظ</string>
     <string name="overlay_ai_scenario_sentence_breakdown">جملے کا تجزیہ</string>

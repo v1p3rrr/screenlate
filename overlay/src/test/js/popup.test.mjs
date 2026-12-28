@@ -1759,7 +1759,13 @@ test('a tap asks for the translation, the answer fills the block and a second ta
 
     Popup.showTranslation(1, { text: 'I like cats', service: 'Bing' });
     assert.equal(box.dataset.state, 'done');
-    assert.equal(box.querySelector('.translation-service').textContent, 'Bing');
+    const serviceBtn = box.querySelector('.translation-service');
+    assert.ok(serviceBtn && serviceBtn.querySelector('svg'));
+    assert.equal(serviceBtn.getAttribute('aria-label'), 'Bing');
+    serviceBtn.click();
+    assert.equal(page.document.querySelector('.popup-icon-hint').textContent, 'Bing');
+    serviceBtn.click();
+    assert.equal(page.document.querySelector('.popup-icon-hint'), null);
     assert.match(box.textContent, /I like cats/);
 
     button.click();
@@ -1811,7 +1817,7 @@ test('holding the translation button requests menu and selecting a service trigg
     // Result arrives for new request
     Popup.showTranslation(newRequest, { text: 'I like cats', service: 'Bing' });
     assert.equal(box.dataset.state, 'done');
-    assert.equal(box.querySelector('.translation-service').textContent, 'Bing');
+    assert.equal(box.querySelector('.translation-service').getAttribute('aria-label'), 'Bing');
 });
 
 test('the first translation menu item follows the tap path in compact and expanded popups', () => {
@@ -2682,11 +2688,21 @@ test('editing sentence hides visible translation and marks completed AI panel st
         labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate', copySentence: 'Copy sentence' },
     }));
 
-    // Open translation and deliver a result.
+    // Open translation and deliver a result; committing edited sentence hides translation.
     tap(page.document.getElementById('translate'));
     const trReq = page.calls.findLast(([name]) => name === 'onTranslate')[1];
     Popup.showTranslation(trReq, { text: 'I like cats.', service: 'Bing', sentence: '猫が好きだ。' });
     assert.equal(page.document.getElementById('translation').hidden, false);
+    Popup.update(state({
+        source: { text: '猫が好きだ', matched: 1 },
+        sentence: '前から猫が好きだ。',
+        sentenceEditable: true,
+        sentenceModified: true,
+        sentenceRevision: 1,
+        noteSourceId: 'src-50b',
+        labels: { ...labels, aiSentenceChanged: 'Sentence changed', aiRegenerate: 'Regenerate', copySentence: 'Copy sentence' },
+    }));
+    assert.equal(page.document.getElementById('translation').hidden, true);
 
     // Open AI scenario and deliver a result.
     page.document.getElementById('ai-action').click();
@@ -2696,7 +2712,7 @@ test('editing sentence hides visible translation and marks completed AI panel st
     assert.equal(page.document.getElementById('ai-panel').hidden, false);
     assert.equal(page.document.getElementById('ai-panel-stale').hidden, true);
 
-    // Commit edited sentence via Popup.update -> translation hides, AI panel stays open with stale banner + Regenerate.
+    // Commit edited sentence via Popup.update -> AI panel stays open with stale banner + Regenerate.
     page.calls.length = 0;
     Popup.update(state({
         source: { text: '猫が好きだ', matched: 1 },

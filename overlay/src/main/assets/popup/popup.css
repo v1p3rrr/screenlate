@@ -1132,6 +1132,20 @@ button.dictionary-name {
     color: var(--fg);
     box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     border: 1px solid var(--divider);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.menu-touch-shield {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    background: transparent;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
 }
 
 .menu-item {
@@ -1694,6 +1708,5 @@ button.dictionary-name {
 .popup-icon-hint {
     max-width: 85%;
     padding: 8px 12px;
-    pointer-events: none;
     white-space: normal;
 }
