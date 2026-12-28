@@ -18,8 +18,6 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.view.InputDevice
-import android.view.KeyCharacterMap
-import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -355,7 +353,11 @@ class CapturePermissionDeviceTest {
         }
     }
 
-    /** Prefers clicking system permission buttons by ID/label; falls back to keyboard focus order if hidden. */
+    /**
+     * Clicks the system permission button by view ID. On Android 14+, GrantPermissionsActivity marks its views
+     * accessibilityDataSensitive (hiding them from UiAutomation), so we fall back to computing the button's exact
+     * screen center from `dumpsys activity top` + `dumpsys window windows` and tapping it directly.
+     */
     private suspend fun respondToAudioPermission(automation: UiAutomation, allow: Boolean) {
         awaitAudioPermission(automation)
         val buttons = if (allow) {
@@ -370,28 +372,113 @@ class CapturePermissionDeviceTest {
         } else {
             listOf("Don't allow", "Don\u2019t allow", "Deny")
         }
-        if (Build.VERSION.SDK_INT in 29..30) {
+        if (Build.VERSION.SDK_INT == 29) {
             clickSystemButton(automation, ids, labels)
             return
         }
-        if (tryClickSystemButton(automation, ids, labels, timeoutMs = 2_500)) return
-        suspend fun press(key: Int) {
-            val time = SystemClock.uptimeMillis()
-            for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-                check(automation.injectInputEvent(KeyEvent(
-                    time, SystemClock.uptimeMillis(), action, key, 0, 0,
-                    KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD,
-                ), true)) { "System dialog key injection failed ($key/$action)" }
+        tapPermissionButtonByDumpsys(automation, buttons)
+    }
+
+    private suspend fun tapPermissionButtonByDumpsys(automation: UiAutomation, buttonNames: List<String>) {
+        // Android 12+ appends `aid=...` after the view ID inside `{...}`.
+        val viewLine = Regex("""^(\s+)\S+\{[^ ]+\s+([VIG])\S+\s+\S+\s+(-?\d+),(-?\d+)-(-?\d+),(-?\d+)(?:\s+#[0-9a-fA-F]+\s+([^\s}]+))?[^}]*\}""")
+        val frameRegex = Regex("""(?:mFrame|frame)=\[(\d+),(\d+)\]\[(\d+),(\d+)\]""")
+        data class Node(val indent: Int, val left: Int, val top: Int)
+        data class Match(val relX: Int, val relY: Int, val rootW: Int, val rootH: Int)
+
+        val point = withTimeout(10_000) {
+            while (true) {
+                val topDump = withContext(Dispatchers.IO) { shell(automation, "dumpsys activity top") }
+                var inHierarchy = false
+                var rootIndent = -1
+                var rootW = 0
+                var rootH = 0
+                val stack = ArrayList<Node>()
+                var found: Match? = null
+                for (line in topDump.lineSequence()) {
+                    if (line.contains("View Hierarchy:")) {
+                        inHierarchy = true
+                        rootIndent = -1
+                        rootW = 0
+                        rootH = 0
+                        stack.clear()
+                        continue
+                    }
+                    if (!inHierarchy) continue
+                    val m = viewLine.find(line)
+                    if (m == null) {
+                        if (line.isNotBlank() && !line.contains("DecorView@") && line.takeWhile { it == ' ' }.length <= 4) {
+                            inHierarchy = false
+                        }
+                        continue
+                    }
+                    val indent = m.groupValues[1].length
+                    val vis = m.groupValues[2]
+                    val l = m.groupValues[3].toInt()
+                    val t = m.groupValues[4].toInt()
+                    val r = m.groupValues[5].toInt()
+                    val b = m.groupValues[6].toInt()
+                    val id = m.groupValues[7]
+                    if (rootIndent < 0) {
+                        rootIndent = indent
+                        rootW = r - l
+                        rootH = b - t
+                    }
+                    while (stack.isNotEmpty() && stack.last().indent >= indent) stack.removeAt(stack.lastIndex)
+                    val absL = stack.sumOf { it.left } + l
+                    val absT = stack.sumOf { it.top } + t
+                    stack.add(Node(indent, l, t))
+                    if (vis == "V" && r > l && b > t && buttonNames.any { id.endsWith("/$it") }) {
+                        found = Match(absL + (r - l) / 2, absT + (b - t) / 2, rootW, rootH)
+                        break
+                    }
+                }
+                if (found != null) {
+                    val winDump = withContext(Dispatchers.IO) { shell(automation, "dumpsys window windows") }
+                    val frames = ArrayList<IntArray>()
+                    var inGrantWindow = false
+                    var windowVisible = false
+                    var pendingFrame: IntArray? = null
+                    fun flushWindow() {
+                        if (inGrantWindow && windowVisible && pendingFrame != null) {
+                            frames.add(pendingFrame!!)
+                        }
+                        inGrantWindow = false
+                        windowVisible = false
+                        pendingFrame = null
+                    }
+                    for (line in winDump.lineSequence()) {
+                        if (line.trimStart().startsWith("Window #")) {
+                            flushWindow()
+                            inGrantWindow = line.contains("GrantPermissionsActivity")
+                            continue
+                        }
+                        if (!inGrantWindow) continue
+                        if (line.contains("mViewVisibility=0x0")) windowVisible = true
+                        if (pendingFrame == null) {
+                            frameRegex.find(line)?.let { fm ->
+                                pendingFrame = intArrayOf(
+                                    fm.groupValues[1].toInt(),
+                                    fm.groupValues[2].toInt(),
+                                    fm.groupValues[3].toInt(),
+                                    fm.groupValues[4].toInt(),
+                                )
+                            }
+                        }
+                    }
+                    flushWindow()
+                    val matched = frames.firstOrNull { (it[2] - it[0]) == found.rootW && (it[3] - it[1]) == found.rootH }
+                        ?: frames.lastOrNull()
+                    if (matched != null) {
+                        return@withTimeout (matched[0] + found.relX) to (matched[1] + found.relY)
+                    }
+                }
+                delay(100)
             }
-            delay(40)
+            @Suppress("UNREACHABLE_CODE")
+            0 to 0
         }
-        // DPAD_DOWN does not wrap around in the vertical GrantPermissionsActivity button column, so pressing it
-        // repeatedly reliably lands on the bottom-most "Don't allow" button across API 31-37.
-        repeat(6) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
-        if (allow) {
-            repeat(2) { press(KeyEvent.KEYCODE_DPAD_UP) }
-        }
-        press(KeyEvent.KEYCODE_ENTER)
+        withContext(Dispatchers.IO) { shell(automation, "input tap ${point.first} ${point.second}") }
     }
 
     private suspend fun awaitAudioPermission(automation: UiAutomation) {
