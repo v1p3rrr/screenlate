@@ -383,7 +383,9 @@ class AiSettingsDeviceTest {
                 AiSettingsScreen(onBack = {}, onEditScenario = {}, onNewScenario = {}, viewModel = viewModel)
             }
         }
-        compose.waitForIdle()
+        compose.waitUntil(timeoutMillis = 5_000) {
+            compose.onAllNodesWithText("Sample Assistant").fetchSemanticsNodes().isNotEmpty()
+        }
         compose.onNodeWithText(baseContext.getString(R.string.ai_external_apps_title))
             .performScrollTo()
             .assertIsDisplayed()
