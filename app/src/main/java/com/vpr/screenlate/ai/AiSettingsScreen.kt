@@ -748,7 +748,7 @@ private fun ConnectionTestSection(
         ) {
             if (testState.running) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp).padding(end = 8.dp),
+                    modifier = Modifier.padding(end = 8.dp).size(18.dp),
                     strokeWidth = 2.dp,
                     color = AccentDefaults.progress,
                 )

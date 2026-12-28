@@ -59,16 +59,16 @@ internal suspend fun <T> Call.await(read: (Response) -> T): T = withContext(Disp
 }
 
 /** The body of a successful answer; a refusal or another status becomes a [TranslationException]. */
-internal fun Response.successBody(): String {
+internal fun Response.successBody(maxBytes: Long = MAX_TRANSLATION_BODY_BYTES): String {
     when {
         code == HTTP_UNAUTHORIZED || code == HTTP_TOO_MANY_REQUESTS -> throw TranslationException(TranslationError.Kind.LIMITED, code)
         !isSuccessful -> throw TranslationException(TranslationError.Kind.HTTP_STATUS, code)
     }
-    if (body.contentLength() > MAX_TRANSLATION_BODY_BYTES) {
+    if (body.contentLength() > maxBytes) {
         badAnswer("body too large")
     }
     val source = body.source()
-    if (source.request(MAX_TRANSLATION_BODY_BYTES + 1)) {
+    if (source.request(maxBytes + 1)) {
         badAnswer("body too large")
     }
     return body.string()

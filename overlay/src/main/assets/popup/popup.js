@@ -715,7 +715,7 @@ const Popup = (() => {
             serviceBtn.classList.add('translation-service');
             serviceBtn.title = translation.service;
             serviceBtn.addEventListener('click', () => {
-                if (menu && menu.classList.contains('popup-icon-hint') && menu.dataset.hintFor === 'translation-service') {
+                if (menu && menu.classList.contains('popup-icon-hint') && menuAnchor === serviceBtn) {
                     closeMenu();
                     return;
                 }
@@ -949,6 +949,8 @@ const Popup = (() => {
                     return;
                 }
                 closeMenu(true);
+                // Swallow the delayed synthetic click that Android WebView dispatches after pointerup on the now-exposed layer.
+                armMenuDismissShield(false);
                 if (scenario.targetKind) {
                     const req = ++aiRequestId;
                     if (typeof ScreenlateBridge.onAiRun === 'function') {
@@ -1733,6 +1735,11 @@ const Popup = (() => {
         return activePointerIds.size > 0 || activeTouchCount > 0;
     }
 
+    function clearActivePointers() {
+        activePointerIds.clear();
+        activeTouchCount = 0;
+    }
+
     function removeMenuShield() {
         clearTimeout(menuShieldTimer);
         menuShieldTimer = 0;
@@ -1758,15 +1765,20 @@ const Popup = (() => {
         const release = event => {
             event.preventDefault();
             event.stopPropagation();
-            swallowMenuUntil = Date.now() + 400;
-            removeMenuShield();
+            if (!isPointerHeld()) {
+                swallowMenuUntil = Date.now() + 400;
+                removeMenuShield();
+            }
         };
         for (const type of ['pointerup', 'pointercancel', 'touchend', 'touchcancel', 'mouseup']) {
             shield.addEventListener(type, release);
         }
         document.body.append(shield);
         menuShield = shield;
-        menuShieldTimer = setTimeout(removeMenuShield, 2500);
+        menuShieldTimer = setTimeout(() => {
+            clearActivePointers();
+            removeMenuShield();
+        }, 2500);
     }
 
     function syncShieldOnRelease() {
@@ -1777,6 +1789,7 @@ const Popup = (() => {
     }
 
     window.addEventListener('pointerdown', event => {
+        if (!menuShield) swallowMenuUntil = 0;
         activePointerIds.add(event.pointerId == null ? -1 : event.pointerId);
     }, true);
     for (const type of ['pointerup', 'pointercancel']) {
@@ -1786,6 +1799,7 @@ const Popup = (() => {
         }, true);
     }
     window.addEventListener('touchstart', event => {
+        if (!menuShield) swallowMenuUntil = 0;
         activeTouchCount = event.touches ? event.touches.length : activeTouchCount + 1;
     }, true);
     for (const type of ['touchend', 'touchcancel']) {
@@ -1794,6 +1808,18 @@ const Popup = (() => {
             syncShieldOnRelease();
         }, true);
     }
+    window.addEventListener('blur', () => {
+        clearActivePointers();
+        removeMenuShield();
+        swallowMenuUntil = 0;
+    });
+    document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+            clearActivePointers();
+            removeMenuShield();
+            swallowMenuUntil = 0;
+        }
+    });
 
     document.addEventListener('click', event => {
         if (Date.now() < swallowMenuUntil && event.detail !== 0) {
@@ -1808,7 +1834,7 @@ const Popup = (() => {
         if (menu || menuShield || Date.now() < swallowMenuUntil) event.preventDefault();
     }, true);
 
-    function closeMenu(chosen = false, shieldIfHeld = true) {
+    function closeMenu(chosen = false, shieldIfHeld = false) {
         const hadMenu = Boolean(menu);
         const dismiss = menuDismiss;
         menuDismiss = null;
@@ -1832,21 +1858,21 @@ const Popup = (() => {
             if (menu.contains(event.target)) {
                 event.preventDefault();
                 event.stopPropagation();
-                closeMenu(false, true);
+                closeMenu(false);
                 armMenuDismissShield(true);
                 return;
             }
-            const hintFor = menu.dataset.hintFor;
-            if (hintFor === 'engine' && target && engine.contains(target)) return;
-            if (hintFor === 'translation-service' && target && target.closest('.translation-service')) return;
-            closeMenu(false, false);
+            if (menuAnchor && target && menuAnchor.contains(target) &&
+                (menuAnchor === engine || menuAnchor.classList.contains('translation-service'))) {
+                return;
+            }
+            closeMenu(false);
             return;
         }
         if ((menu || pendingAudio || pendingTranslation) && (!menu || !menu.contains(event.target))) {
-            const onAnchor = Boolean(menuAnchor && target && menuAnchor.contains(target));
             const hadMenu = Boolean(menu);
-            closeMenu(false, !onAnchor);
-            if (hadMenu && !onAnchor) {
+            closeMenu(false);
+            if (hadMenu) {
                 event.preventDefault();
                 event.stopPropagation();
                 armMenuDismissShield(true);
@@ -2005,6 +2031,7 @@ const Popup = (() => {
         if (!label || !button.isConnected) return;
         closeMenu();
         const hint = element('div', 'menu popup-icon-hint', label);
+        hint.dir = 'auto';
         hint.setAttribute('role', 'status');
         if (hintFor) hint.dataset.hintFor = hintFor;
         menu = hint;
@@ -2050,6 +2077,7 @@ const Popup = (() => {
         let timer = null;
         let held = false;
         let moved = false;
+        let suppressClick = false;
         let startX = 0;
         let startY = 0;
         let pointerActive = false;
@@ -2058,10 +2086,12 @@ const Popup = (() => {
             pointerActive = true;
             held = false;
             moved = false;
+            suppressClick = false;
             startX = event.clientX || 0;
             startY = event.clientY || 0;
             timer = setTimeout(() => {
                 held = true;
+                suppressClick = true;
                 action(true);
             }, HOLD_MS);
         });
@@ -2075,20 +2105,27 @@ const Popup = (() => {
         });
         button.addEventListener('pointerup', () => {
             cancel();
+            if (!pointerActive) return;
             pointerActive = false;
             lastPointerUpAt = Date.now();
-            if (!held && !moved) action(false);
+            const wasHeld = held;
+            const wasMoved = moved;
+            held = false;
+            moved = false;
+            if (!wasHeld && !wasMoved) action(false);
         });
-        button.addEventListener('pointerleave', () => { cancel(); pointerActive = false; });
-        button.addEventListener('pointercancel', () => { cancel(); pointerActive = false; });
+        button.addEventListener('pointerleave', () => { cancel(); pointerActive = false; held = false; moved = false; });
+        button.addEventListener('pointercancel', () => { cancel(); pointerActive = false; held = false; moved = false; });
         button.addEventListener('contextmenu', event => event.preventDefault());
         button.addEventListener('selectstart', event => event.preventDefault());
         button.addEventListener('click', event => {
-            if (held && event.detail !== 0) {
+            if (suppressClick && event.detail !== 0) {
+                suppressClick = false;
                 event.preventDefault();
                 event.stopImmediatePropagation();
                 return;
             }
+            suppressClick = false;
             const fromPointer = pointerActive || (Date.now() - lastPointerUpAt < 500);
             lastPointerUpAt = 0;
             if (!fromPointer && !held && !moved) action(false);

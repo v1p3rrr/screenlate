@@ -16,6 +16,8 @@ import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.ui.theme.ScreenlateTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
@@ -32,9 +34,10 @@ class OfflineUpdateDeviceTest {
     fun availableReleaseCannotBeInstalledWhileOffline() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = object : DataStore<Preferences> {
+            private val lock = Mutex()
             override val data = MutableStateFlow(emptyPreferences())
             override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
-                transform(data.value).also { data.value = it }
+                lock.withLock { transform(data.value).also { data.value = it } }
         }
         val settings = UpdateSettingsRepository(store)
         val appSettings = AppSettingsRepository(store)
@@ -65,9 +68,10 @@ class OfflineUpdateDeviceTest {
     fun postUpdateCardAndAboutButtonShowSavedNotesAndDismissIndependently() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val store = object : DataStore<Preferences> {
+            private val lock = Mutex()
             override val data = MutableStateFlow(emptyPreferences())
             override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
-                transform(data.value).also { data.value = it }
+                lock.withLock { transform(data.value).also { data.value = it } }
         }
         val settings = UpdateSettingsRepository(store)
         val appSettings = AppSettingsRepository(store)

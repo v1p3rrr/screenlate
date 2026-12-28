@@ -79,8 +79,16 @@ class UpdateSettingsRepository @Inject constructor(private val dataStore: DataSt
 
     suspend fun setInstalledRelease(release: Release?) {
         dataStore.edit { prefs ->
-            if (release == null) prefs.remove(INSTALLED_RELEASE)
-            else prefs[INSTALLED_RELEASE] = json.encodeToString(release)
+            if (release == null) {
+                prefs.remove(INSTALLED_RELEASE)
+                prefs.remove(DISMISSED_INSTALLED)
+            } else {
+                val previousTag = prefs[INSTALLED_RELEASE]?.let { raw ->
+                    runCatching { json.decodeFromString<Release>(raw) }.getOrNull()?.tag
+                }
+                prefs[INSTALLED_RELEASE] = json.encodeToString(release)
+                if (previousTag != release.tag) prefs.remove(DISMISSED_INSTALLED)
+            }
         }
     }
 

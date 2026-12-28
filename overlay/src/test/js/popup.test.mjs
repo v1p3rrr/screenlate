@@ -1645,6 +1645,8 @@ test('a cached audio list opens directly and only answers the latest hold', () =
     Popup.render(state());
     const first = holdAudio();
     Popup.showAudioMenu(first.request, [], true);
+    press(page.document.body, 'pointerdown');
+    press(page.document.body, 'pointerup');
     const second = holdAudio();
     assert.equal(second.view, first.view);
     Popup.showAudioMenu(first.request, [{ id: 'old', label: 'Old' }], false);

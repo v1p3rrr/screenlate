@@ -81,9 +81,11 @@ window.YomitanRender = (() => {
                     parent.appendChild(container);
                     break;
                 }
-                case 'image':
-                    parent.appendChild(createImage(item, dictionary, options));
+                case 'image': {
+                    const image = createImage(item, dictionary, options);
+                    if (image) parent.appendChild(image);
                     break;
+                }
                 default:
                     break;
             }
@@ -115,7 +117,8 @@ window.YomitanRender = (() => {
 
         const tag = ALLOWED_TAGS.has(node.tag) ? node.tag : 'span';
         if (tag === 'img') {
-            parent.appendChild(createImage(node, dictionary, options));
+            const image = createImage(node, dictionary, options);
+            if (image) parent.appendChild(image);
             return;
         }
         if (tag === 'br') {
@@ -136,7 +139,10 @@ window.YomitanRender = (() => {
         if (tag === 'details' && node.open) element.open = true;
         if (tag === 'a') setupLink(element, node.href, options);
 
-        renderNode(element, node.content, dictionary, options);
+        const childOptions = options.exporting && node.data && node.data.wikipedia === 'footer'
+            ? Object.assign({}, options, { inWikipediaFooter: true })
+            : options;
+        renderNode(element, node.content, dictionary, childOptions);
 
         if (tag === 'table') {
             const container = document.createElement('div');
@@ -279,8 +285,20 @@ window.YomitanRender = (() => {
         return link;
     }
 
+    /**
+     * Inline Wikipedia footer icons (e.g. wikipedia-yomitan's 1em PNG logo next to the "Wikipedia" link) are UI chrome,
+     * not content images; exporting them as <img> makes Anki templates like Senren pull them into the picture carousel.
+     */
+    function isDecorativeWikipediaIcon(data, options, usedWidth, sizeUnits) {
+        const smallInline = (sizeUnits === 'em' && usedWidth <= 2) || (sizeUnits !== 'em' && usedWidth <= 32);
+        if (!smallInline) return false;
+        if (options.inWikipediaFooter) return true;
+        return data.collapsible === false && /wikipedia[-_]?icon|wikipedia[-_]?logo/i.test(String(data.path || ''));
+    }
+
     /** Plain markup for Anki cards, which do not have the popup's stylesheet. */
     function createExportImage(data, dictionary, options, usedWidth, sizeUnits) {
+        if (isDecorativeWikipediaIcon(data, options, usedWidth, sizeUnits)) return null;
         const image = document.createElement('img');
         image.src = options.mediaUrl ? options.mediaUrl(dictionary, data.path) : '';
         image.alt = (data.data && data.data.alt) || data.alt || data.title || '';

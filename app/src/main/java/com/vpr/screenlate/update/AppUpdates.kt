@@ -167,19 +167,19 @@ class AppUpdates internal constructor(
         val lastSeen = settings.lastSeenVersionCode()
         if (lastSeen != currentCode) {
             val (firstInstall, lastUpdate) = runCatching { installTimestamps() }.getOrDefault(0L to 0L)
-            val isUpgrade = (lastSeen != null && lastSeen < currentCode) || (lastSeen == null && lastUpdate > firstInstall)
-            if (!isUpgrade && pending == null && currentInstalled != null) {
+            val timestampsValid = firstInstall > 0L && lastUpdate > 0L
+            val isFreshInstall = lastSeen == null && timestampsValid && lastUpdate <= firstInstall
+            if (isFreshInstall && pending == null && currentInstalled != null) {
                 settings.setInstalledRelease(null)
             }
             settings.setLastSeenVersionCode(currentCode)
         }
     }
 
-    internal val installedVersionCode: Long
-        get() = installedCodeProvider()
+    internal val installedVersionCode: Long by lazy { installedCodeProvider() }
 
     private val installedCode: Long
-        get() = installedCodeProvider()
+        get() = installedVersionCode
 
     /** The automatic check when the app opens: at most once a day, and only when announcements are on. */
     suspend fun checkIfDue() {

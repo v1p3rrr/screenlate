@@ -189,4 +189,26 @@ class ServiceRequestsTest {
         }
         assertThat(error.error.kind).isEqualTo(TranslationError.Kind.BAD_ANSWER)
     }
+
+    @Test
+    fun `Bing accepts realistic 700 KiB HTML token page and rejects oversized pages`() = runBlocking<Unit> {
+        val padding = " ".repeat(700 * 1024)
+        routes["/translator"] = {
+            MockResponse.Builder()
+                .addHeader("Set-Cookie", "MUID=1; path=/")
+                .body(
+                    """$padding<script>IG:"ABC";var params_AbusePreventionHelper = [1791500740887,"tok1",3600000];</script><div data-iid="translator.5023"></div>""",
+                )
+                .build()
+        }
+        routes["/ttranslatev3"] = { microsoftAnswer("Привет") }
+        assertThat(BingTranslator(client).translate("こんにちは", "ja", "ru")).isEqualTo("Привет")
+
+        val tooBig = " ".repeat(2 * 1024 * 1024 + 1024)
+        routes["/translator"] = { MockResponse.Builder().body(tooBig).build() }
+        val error = assertThrows(TranslationException::class.java) {
+            runBlocking { BingTranslator(client).translate("こんにちは", "ja", "ru") }
+        }
+        assertThat(error.error.kind).isEqualTo(TranslationError.Kind.BAD_ANSWER)
+    }
 }

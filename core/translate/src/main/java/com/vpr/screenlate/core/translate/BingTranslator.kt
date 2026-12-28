@@ -95,7 +95,7 @@ internal class BingTranslator(
 
     private suspend fun fetchToken(): BingToken {
         val request = Request.Builder().url(PAGE_URL).header("User-Agent", BROWSER_USER_AGENT).build()
-        val (page, url) = pageClient.newCall(request).await { it.successBody() to it.request.url }
+        val (page, url) = pageClient.newCall(request).await { it.successBody(PAGE_MAX_BYTES) to it.request.url }
         // The page may redirect to a regional host; the translation goes there too.
         return parseTokenPage(page, url, clock()).also { synchronized(this) { token = it } }
     }
@@ -136,6 +136,8 @@ internal class BingTranslator(
         private const val TAG = "BingTranslator"
         private const val PAGE_URL = "https://www.bing.com/translator"
         private const val PAGE_TIMEOUT_MS = 20_000L
+        /** Bing's full translator HTML page exceeds the 512 KiB JSON response cap (~640 KiB on desktop UA). */
+        private const val PAGE_MAX_BYTES = 2L * 1024 * 1024
         private const val MAX_LENGTH = 1000
 
         /** A token is renewed this long before the page says it expires. */

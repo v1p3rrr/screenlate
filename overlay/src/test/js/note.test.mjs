@@ -81,6 +81,81 @@ test('glossary images become media placeholders', () => {
     assert.match(values['single-glossary-pictures'], /src="screenlate-media-0~"/);
 });
 
+test('Wikipedia footer icon is omitted from Anki export while real images and gaiji stay', () => {
+    const wikiTerm = {
+        term: {
+            expression: 'コンビニ',
+            reading: 'コンビニ',
+            glossaries: [
+                {
+                    dictionary: 'JA Wikipedia',
+                    content: JSON.stringify([{
+                        type: 'structured-content',
+                        content: [
+                            { tag: 'ul', content: [{ tag: 'li', content: 'Convenience store.' }], data: { wikipedia: 'abstract' } },
+                            {
+                                tag: 'div',
+                                data: { wikipedia: 'footer' },
+                                content: [{
+                                    tag: 'span',
+                                    content: [
+                                        {
+                                            tag: 'img',
+                                            path: 'assets/wikipedia-icon.png',
+                                            collapsed: false,
+                                            collapsible: false,
+                                            width: 1,
+                                            height: 1,
+                                            sizeUnits: 'em',
+                                            verticalAlign: 'middle',
+                                        },
+                                        ' ',
+                                        { tag: 'a', href: 'https://ja.wikipedia.org/wiki/test', content: 'Wikipedia' },
+                                    ],
+                                }],
+                            },
+                        ],
+                    }]),
+                },
+                {
+                    dictionary: 'Monolingual',
+                    content: JSON.stringify([{
+                        type: 'structured-content',
+                        content: {
+                            tag: 'img',
+                            path: 'gaiji/u9999.png',
+                            width: 1,
+                            height: 1,
+                            sizeUnits: 'em',
+                            appearance: 'monochrome',
+                            collapsible: false,
+                        },
+                    }]),
+                },
+                {
+                    dictionary: 'WikiAlt',
+                    content: JSON.stringify([{
+                        type: 'structured-content',
+                        content: {
+                            tag: 'img',
+                            path: 'img/wikipedia_logo.png',
+                            width: 16,
+                            height: 16,
+                            collapsible: false,
+                        },
+                    }]),
+                },
+            ],
+        },
+    };
+    const { values, media } = NoteData.build(wikiTerm, { styles: [] }, ['glossary']);
+    assert.match(values.glossary, /Wikipedia/);
+    assert.doesNotMatch(values.glossary, /wikipedia-icon|wikipedia_logo/);
+    assert.equal(media.length, 1);
+    assert.equal(media[0].path, 'gaiji/u9999.png');
+    assert.match(values.glossary, /src="screenlate-media-0~"/);
+});
+
 test('pitch accent markers', () => {
     const { values } = NoteData.build(result, context);
     assert.match(values['pitch-accent-positions'], />2</);

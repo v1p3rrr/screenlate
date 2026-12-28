@@ -452,4 +452,38 @@ test('AI panel and sentence translation are mutually exclusive and cancel in-fli
     assert.equal(doc.querySelector('.menu-touch-shield'), null);
     doc.getElementById('content').dispatchEvent(new page.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
     assert.equal(leakedClick, false);
+
+    // Tapping an onTapOrHold button (Add) to dismiss an open AI menu does NOT trigger its tap action (implicit touch capture)
+    Popup.setActions({ anki: true, audio: false });
+    Popup.setNoteConfig({ markers: ['expression'] });
+    Popup.render(makeState());
+    page.calls.length = 0;
+    doc.getElementById('ai-action').click();
+    assert.ok(doc.querySelector('.menu.ai-menu'));
+    const addBtn = doc.querySelector('.action-add');
+    addBtn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true, cancelable: true }));
+    assert.equal(doc.querySelector('.menu.ai-menu'), null);
+    addBtn.dispatchEvent(new page.window.Event('pointerup', { bubbles: true, cancelable: true }));
+    assert.equal(page.calls.some(c => c[0] === 'onPrepareNote' || c[0] === 'onCommitPreparedNote'), false);
+
+    // A genuinely new tap right after dismissing the menu works immediately (swallowMenuUntil cleared on next pointerdown)
+    let clickedAfter = false;
+    const copyBtn = doc.getElementById('copy-sentence');
+    copyBtn.addEventListener('click', () => { clickedAfter = true; }, { once: true });
+    copyBtn.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true, cancelable: true }));
+    copyBtn.dispatchEvent(new page.window.Event('pointerup', { bubbles: true, cancelable: true }));
+    copyBtn.dispatchEvent(new page.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    assert.equal(clickedAfter, true);
+
+    // Tapping an AI menu row on touch swallows the delayed synthetic click on elements underneath
+    page.calls.length = 0;
+    doc.getElementById('ai-action').click();
+    const row = doc.querySelector('.ai-menu .menu-item');
+    assert.ok(row);
+    row.dispatchEvent(new page.window.Event('pointerdown', { bubbles: true, cancelable: true }));
+    row.dispatchEvent(new page.window.Event('pointerup', { bubbles: true, cancelable: true }));
+    assert.equal(doc.querySelector('.menu.ai-menu'), null);
+    assert.ok(page.calls.some(c => c[0] === 'onAiRun'));
+    addBtn.dispatchEvent(new page.window.MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    assert.equal(page.calls.some(c => c[0] === 'onPrepareNote' || c[0] === 'onCommitPreparedNote'), false);
 });

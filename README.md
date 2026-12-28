@@ -82,6 +82,7 @@ This README describes the current source tree. See the release notes for the cha
 - Cloud recognition sends a screen capture when you scan or image data when you recognize a photo. On-device recognition and text exposed by apps are processed locally.
 - Camera history stores photos and their recognized text in Screenlate's private storage. Saving a photo to the gallery makes a separate copy.
 - Sentence translation sends the sentence to an online translator when you ask for it in the popup or a note template uses it.
+- AI actions send the looked-up word or sentence (with your prompt) to your configured AI provider or chosen external AI app only when you invoke them.
 - Audio sources receive the word being played. Dictionary downloads and update checks contact the dictionary hosts and GitHub.
 - The accessibility service reads the screen only when you scan. It also notices which app is in front, to hide the bubble in the apps you choose. The app shows this before opening the accessibility settings and under About.
 - The app's log never contains recognized text or looked-up words and leaves the phone only when shared by the user.
