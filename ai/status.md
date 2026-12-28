@@ -1,5 +1,15 @@
 # Status
 
+## Pre-release popup & AI hotfixes and Dev APK d80fc5c6 (2026-12-28)
+
+- Fixed the squeezed local-network permission hint in the AI profile dialog (`AiSettingsScreen.kt`: stacked `Hint` and `LocalNetworkAllowButton` vertically in a `Column` instead of a `Row`).
+- Made the popup sentence translation bar and bottom AI panel mutually exclusive (`popup.js`): starting an AI scenario closes and cancels translation, and starting/regenerating translation closes and cancels the AI panel.
+- Replaced the long `.translation-service` text pill with a compact `ⓘ` icon button in `.translation-tools` (`popup.js`, `SentenceTranslation.kt`, 27-locale `translation_service_ai_model`), toggling a tooltip with `Model: <name>` for AI translations or the translator name for standard services.
+- Fixed touch/hold bleed-through across popup menus and `.popup-icon-hint` (`popup.js`, `popup.css`): removed `pointer-events: none` from `.popup-icon-hint`, kept the AI menu open on long-press prompt copy while blocking selection/release clicks, and added `.menu-touch-shield` to swallow ongoing pointer/selection/click events whenever any menu or tooltip closes during a press.
+- Updated `ai/backlog.md` with owner's physical phone checks (camera, DeepSeek cloud AI, sentence audio recording, video auto-pause).
+- Verification: `npm --prefix scripts/page-tests test` (`342/342`), `:overlay:testDebugUnitTest :app:testDebugUnitTest :overlay:lintDebug :app:lintDebug :app:assembleDebug :app:assembleDebugAndroidTest :app:lintVitalRelease` (`BUILD SUCCESSFUL`), and emulator capture of the post-update Home card and changelog dialog.
+- Dev APK `testdata/local-research/builds/screenlate-dev-d80fc5c6-min.apk` (`1.2.0-d80fc5c6-min`, `com.vpr.screenlate.debug`, ARM64, R8-minified, debuggable with diagnostics) is `36,489,928` bytes. Verified Dev certificate (`3d48893b...7c3d22`), `zipalign -c -v 4`, DEX method size limit (largest `27,219 <= 32,768` units), and saved R8 mapping (`mapping-d80fc5c6.txt`). SHA-256: `28BB4EBBBF2F4FCE992DABD39B5D4E1D4D958B55F2A304A7FA92D00493DBB06A`.
+
 ## v1.3.0 release preparation and post-update changelog (2026-12-28)
 
 - Moved **Language** directly after **Theme** in Appearance settings (`AppearanceScreen.kt`).
