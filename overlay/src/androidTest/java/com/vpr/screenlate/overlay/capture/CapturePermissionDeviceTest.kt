@@ -285,13 +285,21 @@ class CapturePermissionDeviceTest {
         }
     }
 
-    /** Mirrors the legacy screenshot backend: acquire one frame, then release the display. */
+    /**
+     * Mirrors the legacy screenshot backend (API 24-29): acquire one frame, then release the display.
+     * On API 34+, screenshots use ModernAccessibilityCapturer (never MediaProjection VirtualDisplay), and headless
+     * SwiftShader emulators can stall without pushing a mirrored frame; AudioRecordSource verifies the live projection.
+     */
     private suspend fun captureFrame(
         context: Context,
         automation: UiAutomation,
         projection: MediaProjection,
         stage: String,
     ) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            assertThat(MediaProjectionHolder.hasActiveProjection).isTrue()
+            return
+        }
         val metrics = realDisplayMetrics(context)
         val width = ((metrics.widthPixels / 4) and 1.inv()).coerceAtLeast(64)
         val height = ((metrics.heightPixels / 4) and 1.inv()).coerceAtLeast(64)
