@@ -375,7 +375,7 @@ class CapturePermissionDeviceTest {
             return
         }
         if (tryClickSystemButton(automation, ids, labels, timeoutMs = 2_500)) return
-        fun press(key: Int) {
+        suspend fun press(key: Int) {
             val time = SystemClock.uptimeMillis()
             for (action in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
                 check(automation.injectInputEvent(KeyEvent(
@@ -383,9 +383,14 @@ class CapturePermissionDeviceTest {
                     KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD,
                 ), true)) { "System dialog key injection failed ($key/$action)" }
             }
+            delay(40)
         }
-        val denyTabs = if (Build.VERSION.SDK_INT >= 35) 3 else 2
-        repeat(if (allow) 1 else denyTabs) { press(KeyEvent.KEYCODE_TAB) }
+        // DPAD_DOWN does not wrap around in the vertical GrantPermissionsActivity button column, so pressing it
+        // repeatedly reliably lands on the bottom-most "Don't allow" button across API 31-37.
+        repeat(6) { press(KeyEvent.KEYCODE_DPAD_DOWN) }
+        if (allow) {
+            repeat(2) { press(KeyEvent.KEYCODE_DPAD_UP) }
+        }
         press(KeyEvent.KEYCODE_ENTER)
     }
 
@@ -413,10 +418,16 @@ class CapturePermissionDeviceTest {
         withTimeout<Boolean>(timeoutMs) {
             while (true) {
                 val windows = automation.windows
+                val activeRoot = automation.rootInActiveWindow
                 try {
-                    for (window in windows) {
-                        val root = window.root ?: continue
-                        try {
+                    val roots = buildList {
+                        if (activeRoot != null) add(activeRoot)
+                        for (window in windows) {
+                            window.root?.let(::add)
+                        }
+                    }
+                    try {
+                        for (root in roots) {
                             for (id in ids) {
                                 val nodes = root.findAccessibilityNodeInfosByViewId(id)
                                 try {
@@ -431,7 +442,9 @@ class CapturePermissionDeviceTest {
                                     if (button?.performAction(AccessibilityNodeInfo.ACTION_CLICK) == true) return@withTimeout true
                                 } finally { nodes.forEach { @Suppress("DEPRECATION") it.recycle() } }
                             }
-                        } finally { @Suppress("DEPRECATION") root.recycle() }
+                        }
+                    } finally {
+                        roots.forEach { @Suppress("DEPRECATION") it.recycle() }
                     }
                 } finally { windows.forEach { @Suppress("DEPRECATION") it.recycle() } }
                 delay(50)
