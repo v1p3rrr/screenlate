@@ -25,6 +25,7 @@ Read linked notes only when relevant to the current task. If the index is absent
    - `audio-sources.md` — network sources, mobile download stalls, the local audio server and the Home warning.
    - `audio-pack-research.md` — Local Audio export, update metadata, and offline storage and validation options.
    - `sentence-audio-engineering.md` — sentence recording: capture/codec measurements, PCM storage evidence and pending compatibility/resource checks.
+   - `tinyasr-sentence-audio-research.md` — feasibility of offline speech alignment, automatic audio ranges and subtitle continuation, with Android and license boundaries.
    - `sentence-audio-handoff.md` — resume sentence recording implementation: exact checkpoint, environment, pending gates and remaining work.
    - `sentence-audio-review-2026-11-21.md` — read before repairing sentence recording: current branch audit, reproduced failures and selective redesign boundaries.
    - `translation-services.md` — free translators tried for a sentence translation button, their requests and quality ja→ru.
