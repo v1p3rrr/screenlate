@@ -31,7 +31,7 @@ A pop-up dictionary for Android with lookup in 70 languages. Pull the bubble out
 - **Search, translation, and sentence editing.** Type a word in Search (switching language independently of the bubble) or use “Look up in Screenlate” from another app's text selection menu. Tap the popup's source line to adjust sentence boundaries or edit text manually; translate sentences directly in the popup or open them in DeepL, Papago, or Yandex Translate.
 - **AI integration.** Explain and break down words and sentences or translate them in the popup (reusable in Anki) through popular, local, or custom API providers with configurable prompts, or send requests to external AI apps.
 - **Pronunciation and sentence audio.** Play online recordings, import offline word audio collections (with catalog downloads available for Russian and French), or use text-to-speech. Record on-screen sentence audio and edit it before export — trimming, fine boundary adjustments, silence suggestions, speed control, and loudness normalization — with a visual editor guide.
-- **AnkiDroid.** Add cards with configurable fields, duplicate checks (including cross-deck awareness), colored pitch accents and tones, audio, and card images from the screen, original photo crop, gallery, clipboard, search, or another screen capture. Jump back to the last saved note from the bubble's hold menu.
+- **Flashcards (AnkiDroid & Naminori).** Create multiple flashcard profiles per language with configurable fields, duplicate checks (including cross-deck awareness), colored pitch accents and tones, audio, and card images from the screen, original photo crop, gallery, clipboard, search, or another screen capture. For Japanese, optionally export cards and context examples directly to [Naminori](https://naminori.fun). Switch the active profile from the bubble menu or Search, and jump back to the last saved note from the bubble's hold menu.
 - **Help, appearance, and backups.** Includes a first-launch overview and a help section summarizing gestures and less obvious settings. Customize the popup font, size, weight and CSS, or use light, dark or e-ink mode. Back up selected language profiles, settings, fonts, dictionaries and recognition models in one file. Check for app updates from About and view changelogs for available and just-installed updates.
 
 ## Supported languages
@@ -66,7 +66,7 @@ This README describes the current source tree. See the release notes for the cha
 ## Requirements
 
 - Android 7.0 or newer (sentence audio recording requires Android 10 or newer).
-- AnkiDroid, for Anki cards.
+- AnkiDroid (for local Anki cards) or a Naminori API token (optional, for Japanese Naminori export).
 - A network connection for cloud recognition, sentence translation, online audio and downloads. Installed dictionaries, on-device recognition where a model is available, and text exposed by apps work offline.
 
 ## Limitations
@@ -84,6 +84,7 @@ This README describes the current source tree. See the release notes for the cha
 - Sentence translation sends the sentence to an online translator when you ask for it in the popup or a note template uses it.
 - AI actions send the looked-up word or sentence (with your prompt) to your configured AI provider or chosen external AI app only when you invoke them.
 - Audio sources receive the word being played. Dictionary downloads and update checks contact the dictionary hosts and GitHub.
+- Optional Naminori flashcard integration (Japanese only, off until you configure a Naminori profile with your API token): looks up duplicate status and creates or updates cards (word, reading, meaning, sentence, translation, audio, and image) on `naminori.fun`. Your Naminori API token is stored encrypted in the Android Keystore, is never written to logs or Screenlate backups, and requests stop whenever Forced Offline Mode is enabled.
 - The accessibility service reads the screen only when you scan. It also notices which app is in front, to hide the bubble in the apps you choose. The app shows this before opening the accessibility settings and under About.
 - The app's log never contains recognized text or looked-up words and leaves the phone only when shared by the user.
 

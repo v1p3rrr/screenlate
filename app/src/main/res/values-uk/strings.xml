@@ -1383,13 +1383,13 @@
     <string name="naminori_error_network">Не вдалося зв’язатися з Naminori.</string>
     <string name="naminori_error_server">Naminori повернув неочікувану помилку.</string>
     <string name="yomitan_summary_anki_profiles">Імпортовано профілів (%1$d): %2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
+    <string name="sentence_recording_other_profile_hint">Аудіо речення вимкнено в активному профілі, але увімкнено в: %1$s. Перемкніть профіль або увімкніть його в налаштуваннях карток.</string>
+    <string name="search_flashcards_profile_label">Профіль карток: %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori офлайн</string>
+    <string name="home_problem_naminori_offline_body">Примусовий офлайн-режим вимикає перевірку дублікатів і надсилання карток до Naminori для %1$s.</string>
+    <string name="home_problem_naminori_switch_anki">Перемкнути на Anki</string>
+    <string name="home_problem_naminori_configure_anki">Налаштувати Anki</string>
     <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="home_anki_naminori_default">Naminori: типова колода облікового запису</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

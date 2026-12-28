@@ -1352,13 +1352,13 @@
     <string name="naminori_error_network">Naminori에 연결할 수 없습니다.</string>
     <string name="naminori_error_server">Naminori에서 예기치 않은 오류를 반환했습니다.</string>
     <string name="yomitan_summary_anki_profiles">가져온 프로필(%1$d): %2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
+    <string name="sentence_recording_other_profile_hint">활성 프로필에서 문장 오디오가 꺼져 있지만 다음 프로필에서는 켜져 있습니다: %1$s. 프로필을 전환하거나 카드 설정에서 켜세요.</string>
+    <string name="search_flashcards_profile_label">카드 프로필: %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori 오프라인</string>
+    <string name="home_problem_naminori_offline_body">강제 오프라인 모드가 켜져 있어 %1$s의 Naminori 중복 확인과 카드 내보내기가 비활성화되었습니다.</string>
+    <string name="home_problem_naminori_switch_anki">Anki로 전환</string>
+    <string name="home_problem_naminori_configure_anki">Anki 설정</string>
     <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="home_anki_naminori_default">Naminori: 계정 기본 덱</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

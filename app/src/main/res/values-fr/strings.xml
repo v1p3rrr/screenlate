@@ -1378,13 +1378,13 @@
     <string name="naminori_error_network">Impossible de joindre Naminori.</string>
     <string name="naminori_error_server">Naminori a renvoyé une erreur inattendue.</string>
     <string name="yomitan_summary_anki_profiles">Profils importés (%1$d) : %2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
-    <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="sentence_recording_other_profile_hint">L’audio de phrase est désactivé dans le profil actif, mais activé dans : %1$s. Changez de profil ou activez-le dans les paramètres des cartes.</string>
+    <string name="search_flashcards_profile_label">Profil de cartes : %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori est hors ligne</string>
+    <string name="home_problem_naminori_offline_body">Le mode hors ligne forcé désactive la vérification des doublons et l’envoi de cartes vers Naminori pour %1$s.</string>
+    <string name="home_problem_naminori_switch_anki">Passer à Anki</string>
+    <string name="home_problem_naminori_configure_anki">Configurer Anki</string>
+    <string name="home_anki_naminori_ready">Naminori : %1$s</string>
+    <string name="home_anki_naminori_default">Naminori : Paquet par défaut du compte</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

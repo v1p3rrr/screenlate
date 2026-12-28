@@ -1365,13 +1365,13 @@
     <string name="naminori_error_network">Naminori’ye ulaşılamadı.</string>
     <string name="naminori_error_server">Naminori beklenmeyen bir hata döndürdü.</string>
     <string name="yomitan_summary_anki_profiles">İçe aktarılan profiller (%1$d): %2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
+    <string name="sentence_recording_other_profile_hint">Etkin profilde cümle sesi devre dışı, ancak şu profillerde etkin: %1$s. Profili değiştirin veya kart ayarlarından açın.</string>
+    <string name="search_flashcards_profile_label">Kart profili: %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori çevrimdışı</string>
+    <string name="home_problem_naminori_offline_body">Zorunlu çevrimdışı mod, %1$s için Naminori yineleme denetimini ve kart aktarımını devre dışı bırakır.</string>
+    <string name="home_problem_naminori_switch_anki">Anki\'ye geç</string>
+    <string name="home_problem_naminori_configure_anki">Anki\'yi yapılandır</string>
     <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="home_anki_naminori_default">Naminori: Hesap varsayılan destesi</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

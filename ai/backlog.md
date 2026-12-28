@@ -53,10 +53,10 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - Implement and verify both download and file import. Offer a manual update check for downloaded packs and a visible marker for collections imported from a file. Establish which upstream collections publish a usable release or checksum before offering online updates for a file import.
   - Review the Home warning for network sources under the [download hosting and offline audio plan](plans/2026-12-05-download-hosting-and-offline-audio.md#home-audio-warning) *(Completed 2026-12-07 on `codex/download-hosting-archive`)*.
 
-#### 1.1.3. Multiple Anki Card Formats (Note Types)
-* **Primary authority:** [2026-11-18-yomitan-features.md](plans/2026-11-18-yomitan-features.md#L14), [2026-09-26-initial-plan.md](plans/2026-09-26-initial-plan.md#L230).
-* **Concept:** Yomitan parity feature allowing users to maintain multiple card formats (e.g. "Vocabulary", "Sentence Card", "Audio Card", "Kanji") simultaneously, switching between them on the fly or selecting per-deck templates without reconfiguring global field mappings.
-* **Status:** Deferred in initial Anki rework to keep mobile UI uncluttered; currently one active model is configured with remembered field mappings per note type.
+#### 1.1.3. Multi-Profile Flashcards (Multiple Anki Formats + Naminori Integration)
+* **Primary authority:** [2026-12-28-flashcard-profiles-and-naminori.md](plans/2026-12-28-flashcard-profiles-and-naminori.md), [2026-11-18-yomitan-features.md](plans/2026-11-18-yomitan-features.md#L14), [2026-09-26-initial-plan.md](plans/2026-09-26-initial-plan.md#L230).
+* **Concept:** Generalize per-language Anki settings into **Flashcards (Anki)** profiles (AI-profiles style: inline for 0–1 profile, list + dedicated full-screen editor for 2+ profiles) with cross-language prefill/template copying, multi-format Yomitan import, quick active-profile switching in `BubbleMenu` (and Search), per-profile broken warnings on Home, and an optional **Naminori** profile for Japanese (`ja`) using the public Naminori REST API (Keystore token, deck picker, media toggles, editable prefilled plain-text fields, batched duplicate status with `...` animation, non-blocking example adding, and Forced Offline Mode handling).
+* **Status:** Implemented on `features/flashcard-profiles-naminori` (Phases 1–5 complete; review-loop and Phase 6 device/release verification in progress).
 
 #### 1.1.4. Audio Normalization & Gain for Sentence Clips *(Implemented & merged on `main`, 2026-11-30)*
 * **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L394).
@@ -266,6 +266,6 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - **Urdu (`ur`):** **Implemented and merged into `main` (`83a0ec8a`)** alongside Group 6 (`UrduSupport`, RTL terminators, `Noto Nastaliq Urdu`, `paddle-arabic`, `wty-ur-ru` exception).
   - **Yiddish (`yi`), Egyptian Arabic (`arz`), Assyrian Neo-Aramaic (`aii`):** **Cancelled** by owner decision (`2026-12-05`). No further source languages (or extra interface locales beyond the 27) are planned.
 
-### 6.3. Upstream Wiktextract Issue #1734 Tracking
-* **Primary authority:** [status.md](status.md#L298, L627), [2026-10-20-group-6-research.md](plans/2026-10-20-group-6-research.md#L1611).
-* **Scope:** Upstream bug in `wiktextract` (#1734) causing mislabeled Turkic cases (Kyrgyz, Kazakh). If upstream does not fix in time, implement the prepared local tag-renaming fallback.
+### 6.3. Upstream Wiktextract Issue #1734 Tracking *(Resolved 2026-12-29)*
+* **Primary authority:** [status.md](status.md), [2026-10-20-group-6-research.md](plans/2026-10-20-group-6-research.md#L1611).
+* **Status:** Closed upstream and verified in `daxida/wty-release` (`2026.12.13`). `tatuylonen/wiktextract#1734` closed on `2026-12-07` via merged PR `#1756` (our `#1757` was closed as a duplicate); sub-issue `#1758` (Khakas/Altai/Shor `<td>` header cells, languages not in Screenlate) closed on `2026-12-15` via merged PR `#1795`. Spot-checked `wty-tt-ru`, `wty-ba-ru`, and `wty-ky-ru` (`2026.12.13`): genitive/locative/dative/ablative tags are now correct (`китапның` → `genitive singular`, `китаплардан` → `ablative plural`, `китапта` → `locative singular`, `китепке` → `dative singular`, `китептен` → `ablative singular`). No local tag-renaming fallback or catalog change is needed (`resolveLatest: true` is already enabled).

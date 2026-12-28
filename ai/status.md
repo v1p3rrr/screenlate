@@ -1,5 +1,19 @@
 # Status
 
+## Multi-profile Flashcards (Anki) + Naminori (2026-12-29)
+
+- Implemented Phases 1–5 on `features/flashcard-profiles-naminori` (rebased onto `main` `15324ee75`):
+  - `core:anki`: `FlashcardProfile`, `NaminoriProfileConfig`, `LanguageFlashcardSettings`, `LastSavedNote`, lossless v1->v2 migration, `KeystoreNaminoriSecretStore`, `NaminoriClient` / `NaminoriTextFormatter` / `NaminoriStatusCache` / `NaminoriMediaPrep`, refactored `AnkiNotes` / `NotePreparation`, 27-locale error strings, unit + `MockWebServer` tests.
+  - `app`: `Flashcards (Anki)` multi-profile UI (0–1 inline / 2+ list), DEX-split Anki & Naminori profile editors, cross-language prefill & matching-model template copy, non-blocking AnkiDroid card, Yomitan multi-format import, Search top-bar profile chip, sentence audio active-profile hint, Home broken-profile & Naminori offline warnings, Keystore token exclusion/wipe in `BackupManager` / `SettingsReset`, `fun.naminori.app` manifest `<queries>`.
+  - `overlay`: `BubbleMenu` inline profile switcher (including camera photo language), animated dot checking badge (`·`->`··`->`···`, static on e-ink), `PopupNotes`/`popup.js` Naminori duplicate check, non-blocking add, example adding, `Save as default`, and `Open last note` for Anki & Naminori.
+  - Localization & docs: all new/updated `core:anki`, `overlay`, and `app` strings localized across 27 locales (`TranslationsTest` passed); updated `README.md`, `docs/architecture.md`, `docs/usage.md`, `ai/test-model.md` (`ANK60`–`ANK67`), `ai/backlog.md`, and `ai/status.md`.
+
+## Upstream wiktextract #1734 resolved (2026-12-29)
+
+- Verified closure of `tatuylonen/wiktextract#1734` (closed `2026-12-07` via merged PR `#1756`; our PR `#1757` closed as duplicate) and sub-issue `#1758` (Khakas/Altai/Shor `<td>` header cells, closed `2026-12-15` via merged PR `#1795`).
+- Verified live `daxida/wty-release` `latest` (`2026.12.13`) already carries the `#1756` fixes for `wty-tt-ru` (`китапның` → `genitive singular`, `китапларның` → `genitive plural`, `китаптан` → `ablative singular`, `китаплардан` → `ablative plural`), `wty-ba-ru` (`китаптың` → `genitive singular`, `китапта` → `locative singular`, `китаптан` → `ablative singular`), and `wty-ky-ru` (`китептин` → `genitive singular`, `китепке` → `dative singular`, `китептен` → `ablative singular`). `wty-kk-ru` is also at `2026.12.13`.
+- No code or catalog changes needed (`formTagNames` fallback was never added; `resolveLatest: true` is already set for all four catalog entries). Marked §6.3 resolved in `ai/backlog.md`.
+
 ## Performance and concurrency audit fixes (2026-12-29)
 
 - Completed five sequential performance and concurrency hardening commits on `main` (`ba4fc3e3e`, `33dd35916`, `f3b6d1daa`, `c88f37d26`, `9c564e2f5`), each passing full Gradle verification and fresh-context multi-round adversarial review (`0 Blocking` findings remaining):

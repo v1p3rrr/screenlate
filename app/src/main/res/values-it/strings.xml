@@ -1378,13 +1378,13 @@
     <string name="naminori_error_network">Impossibile contattare Naminori.</string>
     <string name="naminori_error_server">Naminori ha restituito un errore imprevisto.</string>
     <string name="yomitan_summary_anki_profiles">Profili importati (%1$d): %2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
+    <string name="sentence_recording_other_profile_hint">L’audio della frase è disattivato nel profilo attivo, ma attivo in: %1$s. Cambia profilo o attivalo nelle impostazioni delle carte.</string>
+    <string name="search_flashcards_profile_label">Profilo carte: %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori è offline</string>
+    <string name="home_problem_naminori_offline_body">La modalità offline forzata disattiva il controllo dei duplicati e l’invio delle carte a Naminori per %1$s.</string>
+    <string name="home_problem_naminori_switch_anki">Passa ad Anki</string>
+    <string name="home_problem_naminori_configure_anki">Configura Anki</string>
     <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="home_anki_naminori_default">Naminori: Mazzo predefinito dell’account</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

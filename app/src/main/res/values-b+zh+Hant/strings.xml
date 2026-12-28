@@ -1352,13 +1352,13 @@
     <string name="naminori_error_network">無法連線至 Naminori。</string>
     <string name="naminori_error_server">Naminori 傳回非預期的錯誤。</string>
     <string name="yomitan_summary_anki_profiles">已匯入設定檔（%1$d）：%2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
-    <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="sentence_recording_other_profile_hint">目前設定檔已停用例句音訊，但已在以下設定檔啟用：%1$s。請切換設定檔或在卡片設定中啟用。</string>
+    <string name="search_flashcards_profile_label">卡片設定檔：%1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori 處於離線狀態</string>
+    <string name="home_problem_naminori_offline_body">強制離線模式會停用 %1$s 的 Naminori 重複檢查與製卡功能。</string>
+    <string name="home_problem_naminori_switch_anki">切換至 Anki</string>
+    <string name="home_problem_naminori_configure_anki">設定 Anki</string>
+    <string name="home_anki_naminori_ready">Naminori：%1$s</string>
+    <string name="home_anki_naminori_default">Naminori：帳號預設牌組</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

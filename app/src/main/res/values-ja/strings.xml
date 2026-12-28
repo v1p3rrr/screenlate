@@ -1352,13 +1352,13 @@
     <string name="naminori_error_network">Naminori に接続できませんでした。</string>
     <string name="naminori_error_server">Naminori から予期しないエラーが返されました。</string>
     <string name="yomitan_summary_anki_profiles">インポートしたプロファイル（%1$d）：%2$s</string>
-    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
-    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
-    <string name="home_problem_naminori_offline_title">Naminori is offline</string>
-    <string name="home_problem_naminori_offline_body">Forced Offline Mode disables Naminori duplicate checks and card export for %1$s.</string>
-    <string name="home_problem_naminori_switch_anki">Switch to Anki</string>
-    <string name="home_problem_naminori_configure_anki">Configure Anki</string>
-    <string name="home_anki_naminori_ready">Naminori: %1$s</string>
-    <string name="home_anki_naminori_default">Naminori: Account default deck</string>
+    <string name="sentence_recording_other_profile_hint">現在のプロファイルでは文の音声が無効ですが、次のプロファイルで有効です：%1$s。プロファイルを切り替えるか、カード設定で有効にしてください。</string>
+    <string name="search_flashcards_profile_label">カードプロファイル：%1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori はオフラインです</string>
+    <string name="home_problem_naminori_offline_body">強制オフラインモードが有効なため、%1$s の Naminori 重複確認とカード追加は無効です。</string>
+    <string name="home_problem_naminori_switch_anki">Anki に切り替え</string>
+    <string name="home_problem_naminori_configure_anki">Anki を設定</string>
+    <string name="home_anki_naminori_ready">Naminori：%1$s</string>
+    <string name="home_anki_naminori_default">Naminori：アカウントのデフォルトデッキ</string>
     <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>
