@@ -310,7 +310,7 @@ fun ScreenlateNavHost(
             composable<HomeRoute> {
                 HomeScreen(
                     onOpenDictionaries = { go(DictionariesRoute()) },
-                    onOpenAnki = { language -> go(AnkiRoute(language?.code)) },
+                    onOpenAnki = { language, profileId -> go(AnkiRoute(language?.code, profileId)) },
                     onOpenAudio = { language -> go(AudioRoute(language?.code)) },
                     onOpenAppText = { go(RecognitionRoute(showAppText = true)) },
                     onOpenLanguages = { go(LanguagesRoute) },

@@ -9,7 +9,12 @@ import com.vpr.screenlate.backup.BackupManager
 import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.naminori.InMemoryNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
+import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
 import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.preferenceKey
@@ -38,6 +43,9 @@ class SettingsReset internal constructor(
     private val audioSettings: AudioSettingsRepository,
     private val aiSecretStore: AiSecretStore,
     private val aiService: AiService,
+    private val naminoriSecretStore: NaminoriSecretStore = InMemoryNaminoriSecretStore(),
+    private val naminoriStatusCache: NaminoriStatusCache = NaminoriStatusCache(),
+    private val invalidateAnkiNotes: () -> Unit = {},
     private val runWhenBackupIdle: suspend (suspend () -> Unit) -> Unit = { it() },
 ) {
     @Inject
@@ -48,6 +56,9 @@ class SettingsReset internal constructor(
         audioSettings: AudioSettingsRepository,
         aiSecretStore: AiSecretStore,
         aiService: AiService,
+        naminoriSecretStore: NaminoriSecretStore,
+        naminoriStatusCache: NaminoriStatusCache,
+        ankiNotes: AnkiNotes,
         backupManager: BackupManager,
     ) : this(
         context = context,
@@ -56,6 +67,9 @@ class SettingsReset internal constructor(
         audioSettings = audioSettings,
         aiSecretStore = aiSecretStore,
         aiService = aiService,
+        naminoriSecretStore = naminoriSecretStore,
+        naminoriStatusCache = naminoriStatusCache,
+        invalidateAnkiNotes = ankiNotes::invalidateNaminori,
         runWhenBackupIdle = backupManager::runWhenIdle,
     )
     /** Every section of every language, update announcements and the one-time hints. */
@@ -86,6 +100,11 @@ class SettingsReset internal constructor(
         if (SettingsSection.AI in sections) {
             withContext(Dispatchers.IO) { aiSecretStore.clearAll() }
             aiService.invalidateCache()
+        }
+        if (SettingsSection.ANKI in sections && (language == null || language == Language.JAPANESE)) {
+            withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
+            naminoriStatusCache.invalidateAll()
+            invalidateAnkiNotes()
         }
     }
 }
@@ -139,11 +158,13 @@ object SettingsKeys {
         "overlay_multi_window_capture",
     )
 
-    /** Shared screenshot crop memory keys belonging to the Anki settings page. */
+    /** Shared screenshot crop memory and last-saved note keys belonging to the Anki settings page. */
     private val sharedAnkiKeys = setOf(
         CropAreaRepository.REMEMBER_AREA_KEY,
         CropAreaRepository.PORTRAIT_KEY,
         CropAreaRepository.LANDSCAPE_KEY,
+        AnkiSettingsRepository.LAST_SAVED_NOTE_JSON_KEY,
+        AnkiSettingsRepository.LAST_SAVED_NOTE_LEGACY_KEY,
     )
 
     /** Per-language keys set on the Languages screen, which has no reset of its own: only the full reset clears them. */

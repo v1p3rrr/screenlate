@@ -1394,4 +1394,11 @@
     <string name="yomitan_summary_anki_profiles">Импортировано профилей (%1$d): %2$s</string>
     <string name="sentence_recording_other_profile_hint">Аудио предложения отключено в активном профиле, но включено в: %1$s. Переключите профиль или включите его в настройках карточек.</string>
     <string name="search_flashcards_profile_label">Профиль карточек: %1$s</string>
+    <string name="home_problem_naminori_offline_title">Naminori недоступен в офлайн-режиме</string>
+    <string name="home_problem_naminori_offline_body">Принудительный офлайн-режим отключает проверку дубликатов и отправку карточек в Naminori (%1$s).</string>
+    <string name="home_problem_naminori_switch_anki">Переключить на Anki</string>
+    <string name="home_problem_naminori_configure_anki">Настроить Anki</string>
+    <string name="home_anki_naminori_ready">Naminori: %1$s</string>
+    <string name="home_anki_naminori_default">Naminori: колода по умолчанию</string>
+    <string name="home_anki_profile_prefix">%1$s · %2$s</string>
 </resources>

@@ -10,6 +10,10 @@
     <!-- Media projection screen and playback audio capture. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
 
+    <queries>
+        <package android:name="fun.naminori.app" />
+    </queries>
+
     <application>
         <service
             android:name=".ScreenlateAccessibilityService"

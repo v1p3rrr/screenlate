@@ -11,6 +11,11 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
 import com.vpr.screenlate.core.ai.AiSettingsRepository
+import com.vpr.screenlate.core.anki.naminori.InMemoryNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
+import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
@@ -316,12 +321,86 @@ class BackupManagerTest {
         assertThat(unrelated.isDirectory).isTrue()
     }
 
+    @Test
+    fun `restoring Japanese ANKI clears Naminori secret and migrates v1 Anki settings while English restore keeps token`() = runTest {
+        val ctx = TestContext(File(temp, "naminori-wipe"))
+        val ja = stringPreferencesKey("anki_settings")
+        val en = stringPreferencesKey("anki_settings_en")
+        val legacyV1 = """{"deckId":10,"deckName":"V1Deck","modelId":20,"modelName":"V1Model","fields":{"Word":"{expression}"}}"""
+        val store = MemoryStore(mutablePreferencesOf(ja to "existing", en to "existing-en"))
+        val storage = DictionaryStorage(ctx)
+        val repo = DictionaryRepository(FakeDao(), FakeEngine(), storage, store, DictionaryLanguageDetector(ctx))
+        val naminoriSecrets = InMemoryNaminoriSecretStore("nmn_secret_123")
+        val statusCache = NaminoriStatusCache().apply { markTokenInvalid() }
+        var invalidated = 0
+        val manager = createManager(ctx, store, repo, storage, FakeAiSecretStore(), naminoriSecrets, statusCache) { invalidated++ }
+
+        // English-only ANKI restore leaves Japanese Naminori token intact.
+        val enBytes = ByteArrayOutputStream().also {
+            BackupArchive.write(it, BackupArchive.Contents(
+                manifest = BackupManifest(
+                    appVersion = "1.2",
+                    createdAt = 1,
+                    sections = listOf(BackupSection.ANKI),
+                    languages = listOf("en"),
+                    sectionLanguages = mapOf("ANKI" to listOf("en")),
+                ),
+                settings = BackupPreferences.encode(mutablePreferencesOf(en to legacyV1)),
+                dictionaries = BackupDictionaryList(emptyList()),
+            ))
+        }.toByteArray()
+        manager.restoreFromStream(
+            input = ByteArrayInputStream(enBytes),
+            total = enBytes.size.toLong(),
+            sections = setOf(BackupSection.ANKI),
+            fontIds = emptySet(),
+            dictionaryIndices = emptySet(),
+            languages = setOf("en"),
+        )
+        assertThat(naminoriSecrets.hasToken()).isTrue()
+        assertThat(invalidated).isEqualTo(0)
+
+        // Japanese v1 ANKI restore clears token, invalidates cache, and migrates v1 JSON into v2 multi-profile settings.
+        val jaBytes = ByteArrayOutputStream().also {
+            BackupArchive.write(it, BackupArchive.Contents(
+                manifest = BackupManifest(
+                    appVersion = "1.2",
+                    createdAt = 2,
+                    sections = listOf(BackupSection.ANKI),
+                    languages = listOf("ja"),
+                    sectionLanguages = mapOf("ANKI" to listOf("ja")),
+                ),
+                settings = BackupPreferences.encode(mutablePreferencesOf(ja to legacyV1)),
+                dictionaries = BackupDictionaryList(emptyList()),
+            ))
+        }.toByteArray()
+        manager.restoreFromStream(
+            input = ByteArrayInputStream(jaBytes),
+            total = jaBytes.size.toLong(),
+            sections = setOf(BackupSection.ANKI),
+            fontIds = emptySet(),
+            dictionaryIndices = emptySet(),
+            languages = setOf("ja"),
+        )
+        assertThat(naminoriSecrets.hasToken()).isFalse()
+        assertThat(statusCache.tokenInvalid).isFalse()
+        assertThat(invalidated).isGreaterThan(0)
+        val migrated = AnkiSettingsRepository(store).currentLanguageSettings(Language.JAPANESE)
+        assertThat(migrated.profiles).hasSize(1)
+        assertThat(migrated.activeProfile?.kind).isEqualTo(FlashcardProfileKind.ANKI)
+        assertThat(migrated.activeProfile?.deckName).isEqualTo("V1Deck")
+        assertThat(migrated.activeProfile?.modelName).isEqualTo("V1Model")
+    }
+
     private fun createManager(
         ctx: TestContext,
         store: DataStore<Preferences>,
         repo: DictionaryRepository,
         storage: DictionaryStorage,
         secretStore: AiSecretStore,
+        naminoriSecretStore: NaminoriSecretStore = InMemoryNaminoriSecretStore(),
+        naminoriStatusCache: NaminoriStatusCache = NaminoriStatusCache(),
+        invalidateAnkiNotes: () -> Unit = {},
     ): BackupManager {
         val appSettings = AppSettingsRepository(store)
         val http = OkHttpClient()
@@ -340,6 +419,9 @@ class BackupManagerTest {
             catalog = DictionaryCatalog(ctx, http),
             aiService = aiService,
             aiSecretStore = secretStore,
+            naminoriSecretStore = naminoriSecretStore,
+            naminoriStatusCache = naminoriStatusCache,
+            invalidateAnkiNotes = invalidateAnkiNotes,
             cancelActiveImports = {},
         )
     }

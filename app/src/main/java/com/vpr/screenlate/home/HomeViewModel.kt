@@ -10,13 +10,14 @@ import com.vpr.screenlate.core.ai.AiSettingsRepository
 import com.vpr.screenlate.core.ai.AiTargetRef
 import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.AnkiProblem
-import com.vpr.screenlate.core.anki.AnkiStatus
+import com.vpr.screenlate.core.anki.ProfileProblem
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.audio.AudioSource
 import com.vpr.screenlate.core.anki.audio.AudioSourceFailure
-import com.vpr.screenlate.core.anki.settings.AnkiSettings
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
@@ -64,8 +65,13 @@ import kotlinx.coroutines.withContext
 
 data class DictionarySummary(val installed: Int = 0, val enabled: Int = 0, val importing: Boolean = false)
 
-/** Deck and note type when Anki export is configured, null otherwise. */
-data class AnkiSummary(val deck: String, val model: String)
+/** Active profile summary when configured, null otherwise. */
+data class AnkiSummary(
+    val deck: String,
+    val model: String,
+    val isNaminori: Boolean = false,
+    val profileName: String? = null,
+)
 
 /** Files of a downloaded or imported dictionary are gone; [catalogEntry] allows downloading it again. */
 data class MissingDictionary(val dictionary: DictionaryEntity, val catalogEntry: CatalogEntry?)
@@ -136,8 +142,22 @@ internal fun installProgress(tasks: List<ImportTask>, entries: List<CatalogEntry
 
 /** Something that broke without the user changing Screenlate's settings. */
 sealed interface HomeProblem {
-    /** A broken note setup; [language] names whose setup while several languages are turned on. */
-    data class Anki(val problem: AnkiProblem, val language: Language? = null) : HomeProblem
+    /** A broken flashcard profile setup (active or inactive, AnkiDroid or Naminori). */
+    data class FlashcardProfile(
+        val problem: AnkiProblem,
+        val language: Language,
+        val profileId: String,
+        val profileName: String,
+        val kind: FlashcardProfileKind,
+        val showProfileName: Boolean,
+        val showLanguage: Boolean,
+    ) : HomeProblem
+
+    /** Active Naminori profile blocked by Forced Offline Mode. */
+    data class NaminoriOffline(
+        val language: Language,
+        val hasAnkiProfile: Boolean,
+    ) : HomeProblem
 
     /** Downloaded or imported dictionaries whose files are gone, in one card. */
     data class MissingDictionaries(val dictionaries: List<MissingDictionary>) : HomeProblem
@@ -207,7 +227,7 @@ class HomeViewModel @Inject constructor(
     private val audioSettings: AudioSettingsRepository,
     private val overlaySettings: OverlaySettingsRepository,
     private val dictionaryReset: DictionaryReset,
-    ankiSettings: AnkiSettingsRepository,
+    private val ankiSettings: AnkiSettingsRepository,
     private val profiles: LanguageProfiles,
     private val installs: LanguageInstallation,
     private val models: OcrModelStore,
@@ -243,14 +263,14 @@ class HomeViewModel @Inject constructor(
         if (list.size == languages.turnedOn.size) languages to list else null
     }.filterNotNull()
 
-    /** The active language's note setup. */
+    /** The active language's active flashcard profile summary. */
     val anki: StateFlow<AnkiSummary?> = profiles.active
-        .flatMapLatest { ankiSettings.settings(it) }
+        .flatMapLatest { ankiSettings.languageSettings(it) }
         .map(::ankiSummary)
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(5_000),
-            ankiSettings.cachedSettings(profiles.cachedState?.active ?: Language.JAPANESE)?.let(::ankiSummary),
+            ankiSettings.cachedLanguageSettings(profiles.cachedState?.active ?: Language.JAPANESE)?.let(::ankiSummary),
         )
 
     val dictionaries: StateFlow<DictionarySummary> =
@@ -330,11 +350,14 @@ class HomeViewModel @Inject constructor(
             mutableRemoveError.value = null
             val found = mutableListOf<HomeProblem>()
             val languages = profiles.current()
-            for (language in languages.turnedOn) {
-                (notes.status(language) as? AnkiStatus.Broken)?.let {
-                    found += HomeProblem.Anki(it.problem, language.takeIf { languages.several })
-                }
-            }
+            val settingsByLanguage = languages.turnedOn.associateWith { ankiSettings.currentLanguageSettings(it) }
+            val profileProblems = notes.allProfileProblems(languages.turnedOn)
+            found += collectFlashcardHomeProblems(
+                languages = languages,
+                settingsByLanguage = settingsByLanguage,
+                profileProblems = profileProblems,
+                offlineMode = appSettings.blocksRemoteAccess(),
+            )
             val activeTaskIds = imports.tasks.first().filterNot { it.finished }.mapTo(hashSetOf()) { it.id }
             downloading.entries.removeAll { (_, taskId) -> taskId !in activeTaskIds }
             val missing = try {
@@ -461,6 +484,16 @@ class HomeViewModel @Inject constructor(
         }
     }
 
+    fun switchToConfiguredAnki(language: Language) {
+        viewModelScope.launch {
+            val current = ankiSettings.currentLanguageSettings(language)
+            val target = current.profiles.firstOrNull { it.kind == FlashcardProfileKind.ANKI && it.configured }
+                ?: return@launch
+            ankiSettings.setActiveProfile(language, target.id)
+            refresh()
+        }
+    }
+
     fun dismissAudioFailures() {
         audio.clearFailures()
         checked.value = checked.value.filterNot { it is HomeProblem.AudioSources }
@@ -471,8 +504,66 @@ class HomeViewModel @Inject constructor(
     }
 }
 
-private fun ankiSummary(settings: AnkiSettings): AnkiSummary? =
-    if (settings.configured) AnkiSummary(settings.deckName.orEmpty(), settings.modelName.orEmpty()) else null
+internal fun collectFlashcardHomeProblems(
+    languages: LanguageProfilesState,
+    settingsByLanguage: Map<Language, LanguageFlashcardSettings>,
+    profileProblems: List<ProfileProblem>,
+    offlineMode: Boolean,
+): List<HomeProblem> = buildList {
+    val activeOfflineNaminoriLanguages = hashSetOf<Language>()
+    if (offlineMode) {
+        for (language in languages.turnedOn) {
+            val settings = settingsByLanguage[language] ?: continue
+            val active = settings.activeProfile ?: continue
+            if (active.kind == FlashcardProfileKind.NAMINORI && active.configured) {
+                activeOfflineNaminoriLanguages += language
+                val hasAnki = settings.profiles.any { it.kind == FlashcardProfileKind.ANKI && it.configured }
+                add(HomeProblem.NaminoriOffline(language, hasAnkiProfile = hasAnki))
+            }
+        }
+    }
+    for (item in profileProblems) {
+        val settings = settingsByLanguage[item.language]
+        if (item.problem == AnkiProblem.NAMINORI_OFFLINE && item.language in activeOfflineNaminoriLanguages &&
+            settings?.activeProfileId == item.profileId
+        ) {
+            continue
+        }
+        val profileCount = settings?.profiles?.count { it.configured || it.id == item.profileId } ?: 1
+        add(
+            HomeProblem.FlashcardProfile(
+                problem = item.problem,
+                language = item.language,
+                profileId = item.profileId,
+                profileName = item.profileName,
+                kind = item.kind,
+                showProfileName = profileCount > 1,
+                showLanguage = languages.several,
+            ),
+        )
+    }
+}
+
+private fun ankiSummary(settings: LanguageFlashcardSettings): AnkiSummary? {
+    val active = settings.activeProfile ?: return null
+    if (!active.configured) return null
+    val multipleConfigured = settings.profiles.count { it.configured } > 1
+    val profileName = active.displayName().takeIf { multipleConfigured }
+    return when (active.kind) {
+        FlashcardProfileKind.ANKI -> AnkiSummary(
+            deck = active.deckName.orEmpty(),
+            model = active.modelName.orEmpty(),
+            isNaminori = false,
+            profileName = profileName,
+        )
+        FlashcardProfileKind.NAMINORI -> AnkiSummary(
+            deck = active.naminori.deckName.orEmpty(),
+            model = "",
+            isNaminori = true,
+            profileName = profileName,
+        )
+    }
+}
 
 internal fun isOutdatedWebViewVersion(versionName: String?): Boolean {
     val major = versionName?.split('.')?.firstOrNull()?.toIntOrNull() ?: return false

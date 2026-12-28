@@ -46,6 +46,7 @@
         <package android:name="com.evenwell.powersaving.g3" />
         <package android:name="com.letv.android.letvsafe" />
         <package android:name="com.htc.pitroad" />
+        <package android:name="fun.naminori.app" />
     </queries>
 
     <!-- tools:replace: the AnkiDroid API library declares its own allowBackup and label. -->

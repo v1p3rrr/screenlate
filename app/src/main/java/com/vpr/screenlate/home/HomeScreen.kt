@@ -73,7 +73,7 @@ import com.vpr.screenlate.update.UpdateViewModel
 @Composable
 fun HomeScreen(
     onOpenDictionaries: () -> Unit,
-    onOpenAnki: (Language?) -> Unit,
+    onOpenAnki: (Language?, String?) -> Unit,
     onOpenAudio: (Language?) -> Unit,
     onOpenAppText: () -> Unit,
     onOpenLanguages: () -> Unit,
@@ -335,7 +335,7 @@ private fun ProblemsCard(
     viewModel: HomeViewModel,
     offlineMode: Boolean,
     onOpenDictionaries: () -> Unit,
-    onOpenAnki: (Language?) -> Unit,
+    onOpenAnki: (Language?, String?) -> Unit,
     onOpenAudio: (Language?) -> Unit,
     onOpenAi: () -> Unit,
     onOpenTranslation: () -> Unit,
@@ -356,10 +356,44 @@ private fun ProblemsCard(
                 )
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     when (problem) {
-                        is HomeProblem.Anki -> {
-                            problem.language?.let { Text(it.displayName(), style = MaterialTheme.typography.titleSmall) }
+                        is HomeProblem.FlashcardProfile -> {
+                            val header = buildList {
+                                if (problem.showLanguage) add(problem.language.displayName())
+                                if (problem.showProfileName) add(problem.profileName)
+                            }.joinToString(" · ")
+                            if (header.isNotEmpty()) {
+                                Text(header, style = MaterialTheme.typography.titleSmall)
+                            }
                             Text(stringResource(problem.problem.message))
-                            TextButton(onClick = { onOpenAnki(problem.language) }) { Text(stringResource(R.string.problems_open_anki)) }
+                            TextButton(onClick = { onOpenAnki(problem.language, problem.profileId) }) {
+                                Text(stringResource(R.string.problems_open_anki))
+                            }
+                        }
+                        is HomeProblem.NaminoriOffline -> {
+                            Text(
+                                stringResource(R.string.home_problem_naminori_offline_title),
+                                style = MaterialTheme.typography.titleSmall,
+                            )
+                            Text(
+                                stringResource(
+                                    R.string.home_problem_naminori_offline_body,
+                                    problem.language.displayName(),
+                                ),
+                            )
+                            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (problem.hasAnkiProfile) {
+                                    TextButton(onClick = { viewModel.switchToConfiguredAnki(problem.language) }) {
+                                        Text(stringResource(R.string.home_problem_naminori_switch_anki))
+                                    }
+                                    TextButton(onClick = { onOpenAnki(problem.language, null) }) {
+                                        Text(stringResource(R.string.problems_open_anki))
+                                    }
+                                } else {
+                                    TextButton(onClick = { onOpenAnki(problem.language, null) }) {
+                                        Text(stringResource(R.string.home_problem_naminori_configure_anki))
+                                    }
+                                }
+                            }
                         }
                         is HomeProblem.MissingDictionaries -> {
                             Text(stringResource(R.string.problems_dictionaries_missing))

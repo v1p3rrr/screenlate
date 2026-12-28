@@ -27,6 +27,7 @@ class SettingsKeysTest {
         ),
         SettingsSection.ANKI to listOf(
             "anki_settings", "anki_settings_en", "anki_remember_crop_area", "anki_crop_portrait", "anki_crop_landscape",
+            "flashcard_last_saved_note", "anki_last_added_note",
         ),
         SettingsSection.AUDIO to listOf(
             "audio_settings", "audio_sources_chosen", "audio_settings_en",

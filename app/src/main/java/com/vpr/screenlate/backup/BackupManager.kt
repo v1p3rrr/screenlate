@@ -10,6 +10,10 @@ import androidx.datastore.preferences.core.edit
 import com.vpr.screenlate.BuildConfig
 import com.vpr.screenlate.core.ai.AiSecretStore
 import com.vpr.screenlate.core.ai.AiService
+import com.vpr.screenlate.core.anki.AnkiNotes
+import com.vpr.screenlate.core.anki.naminori.InMemoryNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.language.lookupDictionaryCodes
@@ -154,6 +158,9 @@ class BackupManager internal constructor(
     private val catalog: DictionaryCatalog,
     private val aiService: AiService,
     private val aiSecretStore: AiSecretStore,
+    private val naminoriSecretStore: NaminoriSecretStore = InMemoryNaminoriSecretStore(),
+    private val naminoriStatusCache: NaminoriStatusCache = NaminoriStatusCache(),
+    private val invalidateAnkiNotes: () -> Unit = {},
     private val cancelActiveImports: suspend () -> Unit,
     private val restoreWhileImportsPaused: suspend (suspend () -> RestoreSummary) -> RestoreSummary = { it() },
 ) {
@@ -171,6 +178,9 @@ class BackupManager internal constructor(
         catalog: DictionaryCatalog,
         aiService: AiService,
         aiSecretStore: AiSecretStore,
+        naminoriSecretStore: NaminoriSecretStore,
+        naminoriStatusCache: NaminoriStatusCache,
+        ankiNotes: AnkiNotes,
         imports: DictionaryImports,
     ) : this(
         context = context,
@@ -185,6 +195,9 @@ class BackupManager internal constructor(
         catalog = catalog,
         aiService = aiService,
         aiSecretStore = aiSecretStore,
+        naminoriSecretStore = naminoriSecretStore,
+        naminoriStatusCache = naminoriStatusCache,
+        invalidateAnkiNotes = ankiNotes::invalidateNaminori,
         cancelActiveImports = { imports.cancelAll() },
         restoreWhileImportsPaused = { block -> imports.withImportsPaused(block) },
     )
@@ -633,11 +646,23 @@ class BackupManager internal constructor(
             aiSecretStore.clearAll()
             aiService.invalidateCache()
         }
+        val ankiScope = (legacySectionOnlyLanguages[BackupSection.ANKI] ?: emptySet()) +
+            (effectiveSectionLanguages[BackupSection.ANKI] ?: allowedLanguages)
+        val wipesNaminoriSecret = BackupSection.ANKI in sections && Language.JAPANESE in ankiScope
+        if (wipesNaminoriSecret) {
+            naminoriSecretStore.clearToken()
+            naminoriStatusCache.invalidateAll()
+            invalidateAnkiNotes()
+        }
         preferences.edit {
             BackupPreferences.restore(it, backup, sections, allowedLanguages, effectiveSectionLanguages, legacySectionOnlyLanguages)
         }
         if (BackupSection.AI in sections) {
             aiService.invalidateCache()
+        }
+        if (wipesNaminoriSecret) {
+            naminoriStatusCache.invalidateAll()
+            invalidateAnkiNotes()
         }
     }
 

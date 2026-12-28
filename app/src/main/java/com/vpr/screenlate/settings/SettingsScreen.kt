@@ -238,8 +238,15 @@ fun SettingsScreen(
                 SettingsEntry(
                     R.drawable.ic_style,
                     stringResource(R.string.anki_title),
-                    anki?.let { stringResource(R.string.home_anki_ready, it.deck, it.model) }
-                        ?: stringResource(R.string.home_anki_not_configured),
+                    anki?.let { summary ->
+                        val target = if (summary.isNaminori) {
+                            if (summary.deck.isNotBlank()) stringResource(R.string.home_anki_naminori_ready, summary.deck)
+                            else stringResource(R.string.home_anki_naminori_default)
+                        } else {
+                            stringResource(R.string.home_anki_ready, summary.deck, summary.model)
+                        }
+                        summary.profileName?.let { stringResource(R.string.home_anki_profile_prefix, it, target) } ?: target
+                    } ?: stringResource(R.string.home_anki_not_configured),
                 ) { onOpen(SettingsPage.ANKI) }
                 SettingsEntry(R.drawable.ic_volume_up, stringResource(R.string.audio_title), stringResource(R.string.settings_audio_summary)) {
                     onOpen(SettingsPage.AUDIO)
