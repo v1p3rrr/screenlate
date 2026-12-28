@@ -541,7 +541,7 @@ private fun JapaneseStarterCard(
 }
 
 @Composable
-private fun ProfilesCard(
+internal fun ProfilesCard(
     profiles: List<FlashcardProfile>,
     activeProfileId: String?,
     profileStatuses: Map<String, AnkiStatus>,
