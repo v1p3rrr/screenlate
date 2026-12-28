@@ -91,6 +91,14 @@ internal class PendingNoteController(
         return true
     }
 
+    fun cancelForProfileChange(): Boolean {
+        val running = active?.takeIf { !it.writing } ?: return false
+        running.afterSuccess = null
+        running.afterCancellation = null
+        running.job.cancel()
+        return true
+    }
+
     fun choose(request: String, choice: Attachments): Boolean =
         active?.takeIf { it.request == request }?.choice?.complete(choice) == true
 

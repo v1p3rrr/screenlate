@@ -337,4 +337,25 @@
     <string name="overlay_sentence_word_missing">Mot recherché introuvable dans la phrase ; la mise en évidence Anki sera vide.</string>
     <string name="overlay_sentence_too_long">%1$d caractères maximum.</string>
     <string name="overlay_ai_sentence_changed">Phrase modifiée</string>
+    <string name="overlay_menu_flashcards_profile">Flashcards: %1$s</string>
+    <string name="overlay_menu_profiles_expand">Show flashcard profiles</string>
+    <string name="overlay_menu_profiles_collapse">Hide flashcard profiles</string>
+    <string name="overlay_open_in_naminori">Open in Naminori</string>
+    <string name="overlay_open_on_naminori_web">Open on naminori.fun</string>
+    <string name="overlay_add_example">Add example</string>
+    <string name="overlay_enable_in_naminori">Enable in Naminori</string>
+    <string name="overlay_sentence_audio_other_profile">Sentence audio is disabled in the active profile. Switch to %1$s or enable it in Flashcards settings.</string>
+    <string name="overlay_naminori_added">Added to Naminori</string>
+    <string name="overlay_naminori_added_deck">Added to Naminori (%1$s)</string>
+    <string name="overlay_naminori_added_example">Added example in Naminori</string>
+    <string name="overlay_naminori_added_example_deck">Added example in Naminori (%1$s)</string>
+    <string name="overlay_naminori_added_silent_audio_dropped">Added to Naminori (silent audio was skipped)</string>
+    <string name="overlay_naminori_tags_failed">Added to Naminori, but tags were not applied</string>
+    <string name="overlay_naminori_open_offline">Forced Offline Mode is active. Turn it off or install Naminori to open online.</string>
+    <string name="overlay_naminori_error_rate_limited">Too many requests to Naminori. Try again shortly.</string>
+    <string name="overlay_naminori_error_quota">Naminori media storage quota exceeded.</string>
+    <string name="overlay_naminori_error_too_large">Media file exceeds Naminori’s 8 MiB limit.</string>
+    <string name="overlay_naminori_error_timeout">Naminori request timed out.</string>
+    <string name="overlay_naminori_error_network">Could not reach Naminori.</string>
+    <string name="overlay_naminori_error_server">Naminori returned an unexpected error.</string>
 </resources>

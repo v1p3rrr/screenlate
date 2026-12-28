@@ -3,19 +3,25 @@ package com.vpr.screenlate.overlay.anki
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
 import android.os.Build
 import android.widget.Toast
 import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import com.vpr.screenlate.core.anki.AddResult
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.anki.AnkiDroid
 import com.vpr.screenlate.core.anki.AnkiNotes
+import com.vpr.screenlate.core.anki.R as CoreAnkiR
 import com.vpr.screenlate.core.anki.NotePreparation
 import com.vpr.screenlate.core.anki.NoteRequest
 import com.vpr.screenlate.core.anki.NoteWriteDeadline
 import com.vpr.screenlate.core.anki.NotePreparationResult
 import com.vpr.screenlate.core.anki.SentenceAudioAttachment
+import com.vpr.screenlate.core.anki.naminori.NaminoriClient
+import com.vpr.screenlate.core.anki.naminori.NaminoriError
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
 import com.vpr.screenlate.core.anki.audio.AudioCandidate
 import com.vpr.screenlate.core.anki.audio.AudioClip
 import com.vpr.screenlate.core.anki.audio.AudioError
@@ -191,6 +197,7 @@ class PopupNotes(
     private val cropAreaSettings: CropAreaRepository? = null,
     private val audioEditor: AudioEditorController? = null,
     private val recordingSettings: RecordingSettingsRepository? = null,
+    private val isOffline: () -> Boolean = { false },
     private val currentAudioContext: () -> AudioContextId? = { null },
     private val currentNoteSourceId: (() -> String?)? = null,
     private val onPreparationRetired: () -> Unit = {},
@@ -212,6 +219,9 @@ class PopupNotes(
 
     /** Notes that the 📖 buttons of the current view open, by entry index. */
     private val openableNotes = mutableMapOf<Int, List<Long>>()
+
+    /** Entries that exist in Naminori or were added to Naminori in this scan, by entry index. */
+    private val naminoriOpenable = mutableSetOf<Int>()
 
     /** `(expression, reading)` sequence last passed to [onResultsShown], to preserve [openableNotes] on refined redraws. */
     private var lastShownTerms: List<Pair<String, String>>? = null
@@ -253,6 +263,22 @@ class PopupNotes(
         if (pendingNote.cancelForLanguage(language)) toast(context.getString(R.string.anki_operation_settings_changed))
     }
 
+    fun onActiveProfileChanged(changedLanguage: Language) {
+        if (pendingNote.cancelForProfileChange()) toast(context.getString(R.string.anki_operation_settings_changed))
+        if (changedLanguage != language()) return
+        duplicateJob?.cancel()
+        statusCache.clear()
+        openableNotes.clear()
+        naminoriOpenable.clear()
+        if (!isShowing() || page.noteActions !== this) return
+        scope.launch {
+            refreshActions()
+            if (isShowing() && page.noteActions === this@PopupNotes && !currentTerms().isNullOrEmpty()) {
+                markNotes()
+            }
+        }
+    }
+
     /** The clip chosen for each term; the choice goes into `{audio}`. */
     private val chosenClips = mutableMapOf<Pair<String, String>, AudioClip>()
     private var lastNoteConfig: JsonObject? = null
@@ -264,23 +290,48 @@ class PopupNotes(
         page.noteActions = this
     }
 
+    private fun naminoriOpenMode(): String {
+        val hasApp = runCatching {
+            context.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
+        }.getOrDefault(false)
+        return when {
+            hasApp -> "app"
+            !isOffline() -> "web"
+            else -> "none"
+        }
+    }
+
     /** Shows or hides the entry buttons according to the current settings. Call before showing results. */
     suspend fun refreshActions() {
-        val ankiSettings = notes.settings(language())
+        val currentLang = language()
+        val langSettings = notes.languageSettings(currentLang)
+        val activeProfile = langSettings.activeProfile
+        val ankiSettings = notes.settings(currentLang)
         var status = ankiStatus()
         if (status == AnkiStatus.NotConfigured && ankiSettings.configured) {
             statusCache.clear()
             status = ankiStatus()
         }
         val ankiReady = status == AnkiStatus.Ready
-        val currentAudio = audioSettings.current(language())
+        val isNaminori = activeProfile?.kind == FlashcardProfileKind.NAMINORI
+        val currentAudio = audioSettings.current(currentLang)
         val audioEnabled = currentAudio.wordSources().isNotEmpty()
         val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
         page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the
         // audio regions order the transcriptions.
-        val regions = AudioRegion.ordered(currentAudio.regions, language().support.audioRegions)
-        val markers = if (ankiReady) notes.usedMarkers(language()) else emptySet()
+        val regions = AudioRegion.ordered(currentAudio.regions, currentLang.support.audioRegions)
+        val markers = if (ankiReady) notes.usedMarkers(currentLang) else emptySet()
+        val offerPictureSetup = ankiReady && if (isNaminori) {
+            !activeProfile.naminori.includeScreenshot
+        } else {
+            "screenshot" !in markers
+        }
+        val offerAudioSetup = ankiReady && Build.VERSION.SDK_INT >= 29 && if (isNaminori) {
+            !activeProfile.naminori.includeSentenceAudio
+        } else {
+            FieldTemplate.SENTENCE_AUDIO !in markers
+        }
         val config = buildJsonObject {
             put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)
             put("frequencyModes", buildJsonObject { lookup.frequencyModes().forEach { (title, mode) -> put(title, mode) } })
@@ -296,11 +347,13 @@ class PopupNotes(
             put("pronunciationColorsInAnki", JsonPrimitive(ankiSettings.pronunciationColorsInAnki))
             val hasAudio = Build.VERSION.SDK_INT >= 29 && currentAudioContext() != null
             put("editorByDefault", JsonPrimitive(recordingSettings?.cachedSettings?.defaultEditor ?: false))
-            put("offerPictureFieldSetup", JsonPrimitive(ankiReady && "screenshot" !in markers))
-            put("offerAudioFieldSetup", JsonPrimitive(ankiReady && Build.VERSION.SDK_INT >= 29 &&
-                FieldTemplate.SENTENCE_AUDIO !in markers))
+            put("offerPictureFieldSetup", JsonPrimitive(offerPictureSetup))
+            put("offerAudioFieldSetup", JsonPrimitive(offerAudioSetup))
             put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in markers && hasAudio))
-            put("sortFrequencyMode", JsonPrimitive(lookup.sortFrequencyMode(language()).orEmpty()))
+            put("sortFrequencyMode", JsonPrimitive(lookup.sortFrequencyMode(currentLang).orEmpty()))
+            put("targetKind", JsonPrimitive(if (isNaminori) "naminori" else "anki"))
+            put("naminoriOpenMode", JsonPrimitive(if (isNaminori) naminoriOpenMode() else "none"))
+            put("naminoriDeckName", JsonPrimitive(activeProfile?.naminori?.deckName.orEmpty()))
         }
         lastNoteConfig = config
         page.setNoteConfig(config)
@@ -316,11 +369,17 @@ class PopupNotes(
         audioPlayback.onResultsShown(results, position)
         if (terms != lastShownTerms) {
             openableNotes.clear()
+            naminoriOpenable.clear()
         }
         lastShownTerms = terms
         duplicateJob?.cancel()
+        val delayMs = if (notes.cachedActiveProfile(language())?.kind == FlashcardProfileKind.NAMINORI) {
+            NAMINORI_STATUS_DELAY_MS
+        } else {
+            DUPLICATE_CHECK_DELAY_MS
+        }
         duplicateJob = scope.launch {
-            delay(DUPLICATE_CHECK_DELAY_MS)
+            delay(delayMs)
             markNotes()
         }
         // Auto-play waits until the aim rests on a word, so words passed on the way stay silent.
@@ -384,6 +443,7 @@ class PopupNotes(
         lastShownTerms = null
         scanNotes.close()
         openableNotes.clear()
+        naminoriOpenable.clear()
         chosenClips.clear()
         translationSession.clear()
     }
@@ -397,11 +457,15 @@ class PopupNotes(
 
     /** Words added during this scan get 📖; duplicates get 📖 or a mark, depending on the duplicate behavior. */
     private suspend fun markNotes() {
-        val settings = notes.settings(language())
+        val currentLang = language()
+        val langSettings = notes.languageSettings(currentLang)
+        val activeProfile = langSettings.activeProfile
+        val settings = notes.settings(currentLang)
         if (ankiStatus() != AnkiStatus.Ready) return
         val terms = currentTerms() ?: return
         openableNotes.clear()
-        val markers = notes.duplicateCheckMarkers(language())
+        naminoriOpenable.clear()
+        val markers = notes.duplicateCheckMarkers(currentLang)
         val firstFieldUsesSentence = markers.any { it in SENTENCE_DUPLICATE_MARKERS }
         val currentSentence = if (firstFieldUsesSentence) {
             runCatchingNonCancel { noteSource().sentence() }.getOrNull()
@@ -410,10 +474,12 @@ class PopupNotes(
         }
         val scanSentenceKey = duplicateSentenceScope(markers, currentSentence)
         val known = mutableMapOf<Int, String>()
+        val isNaminori = activeProfile?.kind == FlashcardProfileKind.NAMINORI
         terms.forEachIndexed { index, term ->
             scanNotes[term, scanSentenceKey]?.let { ids ->
                 openableNotes[index] = ids
-                known[index] = "added"
+                known[index] = if (isNaminori) "duplicate_naminori_exists" else "added"
+                if (isNaminori) naminoriOpenable += index
             }
         }
         if (known.isNotEmpty()) page.setNoteStates(known, keepPreparing = true)
@@ -436,7 +502,7 @@ class PopupNotes(
         val needsFurigana = "sentence-furigana" in markers || "sentence-furigana-plain" in markers
         val sentence = if (needsFurigana) {
             runCatchingNonCancel {
-                currentSentence?.let { sentenceFurigana(it.text, language(), settings.pronunciationColorsInAnki) }
+                currentSentence?.let { sentenceFurigana(it.text, currentLang, settings.pronunciationColorsInAnki) }
             }.getOrNull()
         } else {
             null
@@ -445,6 +511,44 @@ class PopupNotes(
             index in known || terms.getOrNull(index)?.let { scanNotes[it, scanSentenceKey] != null } == true
         val checking = entries.indices.filterNot(::isAlreadyAdded).associateWith { "duplicate_checking" }
         if (checking.isNotEmpty()) page.setNoteStates(checking, keepPreparing = true)
+
+        if (isNaminori) {
+            val uncheckedIndices = entries.indices.filterNot(::isAlreadyAdded)
+            if (uncheckedIndices.isEmpty()) return
+            val entryValues = uncheckedIndices.map { index ->
+                entries[index].values.toMutableMap().also { values ->
+                    putSentenceValues(currentSentence, values)
+                    cachedTranslation?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
+                    sentence?.putInto(values, mutableMapOf())
+                }
+            }
+            val lookups = try {
+                notes.checkNaminoriDuplicates(currentLang, entryValues)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "Naminori duplicate check failed", e.redacted())
+                List(uncheckedIndices.size) { DuplicateLookup.FAILED }
+            }
+            val updates = mutableMapOf<Int, String>()
+            uncheckedIndices.forEachIndexed { pos, index ->
+                if (isAlreadyAdded(index)) return@forEachIndexed
+                val lookup = lookups.getOrElse(pos) { DuplicateLookup.FAILED }
+                when (lookup.kind) {
+                    DuplicateMatchKind.CHECK_FAILED -> naminoriOpenable.remove(index)
+                    DuplicateMatchKind.NAMINORI_EXISTS,
+                    DuplicateMatchKind.OTHER_DECK_ONLY,
+                    -> naminoriOpenable += index
+                    DuplicateMatchKind.IN_TARGET_DECK,
+                    DuplicateMatchKind.NONE,
+                    -> naminoriOpenable.remove(index)
+                }
+                updates[index] = naminoriDuplicateUiState(lookup.kind)
+            }
+            if (updates.isNotEmpty()) page.setNoteStates(updates, keepPreparing = true)
+            return
+        }
+
         entries.forEachIndexed { index, entry ->
             if (isAlreadyAdded(index)) return@forEachIndexed
             val lookup = try {
@@ -453,7 +557,7 @@ class PopupNotes(
                 putSentenceValues(currentSentence, values)
                 cachedTranslation?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                 sentence?.putInto(values, alternate)
-                notes.duplicateLookup(language(), values, alternate)
+                notes.duplicateLookup(currentLang, values, alternate)
             } catch (e: CancellationException) {
                 // The view changed: its marks must not reach the next one.
                 throw e
@@ -564,7 +668,9 @@ class PopupNotes(
                 cleanupPreparedNote(session)
             }
             val shown = state?.let { showState(scan, index, session.term, it, session.opens, session.sentenceScope) } == true
-            if (state == "added" && shown) afterCompletion { if (scan == scanNotes.scan) onNoteAdded() }
+            if ((state == "added" || state == "duplicate_naminori_exists") && shown) {
+                afterCompletion { if (scan == scanNotes.scan) onNoteAdded() }
+            }
         }
     }
 
@@ -918,7 +1024,14 @@ class PopupNotes(
                     ?.let { values[FieldTemplate.SENTENCE_TRANSLATION] = escapeHtml(it) }
                 session.screenshot = session.screenshotTask?.await()
                 session.clip = session.clipTask?.await()
-                val noteRequest = NoteRequest(values, session.screenshot, session.clip, alternatePronunciation = alternatePronunciation)
+                val noteRequest = NoteRequest(
+                    values = values,
+                    screenshot = session.screenshot,
+                    audio = session.clip,
+                    alternatePronunciation = alternatePronunciation,
+                    matchedText = data.matchedText,
+                    hasDeinflectionTrace = data.hasDeinflectionTrace,
+                )
                 notes.preparation(target, noteRequest, force).also {
                     cachedPreparation = it
                 }
@@ -1027,7 +1140,7 @@ class PopupNotes(
                 "audio ${session.clip != null && !pronunciationTransferFailed}, " +
                 "sentenceAudio ${session.sentenceAudio is SentenceAudioAttachment.Attached}, translation ${FieldTemplate.SENTENCE_TRANSLATION in values}, forced $force",
         )
-        if (result is AddResult.Added || result is AddResult.Updated) {
+        if (result is AddResult.Added || result is AddResult.Updated || result is AddResult.AddedNaminori) {
             if (screenshotTransferFailed) {
                 toast(context.getString(R.string.anki_image_transfer_failed))
             }
@@ -1041,6 +1154,9 @@ class PopupNotes(
         session.sentenceScope = sentenceScope
         val (resultState, ids) = report(scan, noteTerm, result, sentenceScope)
         session.opens = ids
+        if (result is AddResult.AddedNaminori && resultState == "duplicate_naminori_exists") {
+            naminoriOpenable += index
+        }
         return resultState
     }
 
@@ -1070,8 +1186,30 @@ class PopupNotes(
     }
 
     override fun onOpenNote(index: Int) {
+        if (notes.cachedActiveProfile(language())?.kind == FlashcardProfileKind.NAMINORI || index in naminoriOpenable) {
+            openNaminoriTarget()
+            return
+        }
         val ids = openableNotes[index] ?: return
         if (anki.browseNotes(ids)) onAnkiOpened() else toast(context.getString(R.string.anki_not_installed))
+    }
+
+    private fun openNaminoriTarget() {
+        val launch = runCatching {
+            context.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE)
+        }.getOrNull()
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(launch) }.onSuccess { onAnkiOpened() }
+            return
+        }
+        if (!isOffline()) {
+            val intent = Intent(Intent.ACTION_VIEW, NaminoriClient.NAMINORI_DECKS_WEB_URL.toUri())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { context.startActivity(intent) }.onSuccess { onAnkiOpened() }
+            return
+        }
+        toast(context.getString(R.string.overlay_naminori_open_offline))
     }
 
     override fun onPlayAudio(index: Int, expression: String, reading: String) = play(expression, reading)
@@ -1320,9 +1458,20 @@ class PopupNotes(
                 toast(context.getString(R.string.anki_error, result.message))
                 "error" to null
             }
-            is AddResult.AddedNaminori -> "added" to null
+            is AddResult.AddedNaminori -> {
+                val message = naminoriAddedMessage(context, result)
+                toast(message)
+                scanNotes.add(scan, term, emptyList(), sentenceScope)
+                "duplicate_naminori_exists" to null
+            }
             is AddResult.NaminoriFailed -> {
-                toast(context.getString(R.string.anki_error, result.error.toString()))
+                toast(context.getString(naminoriErrorStringRes(result.error)))
+                if (result.error == NaminoriError.Unauthorized ||
+                    result.error == NaminoriError.Offline ||
+                    result.error == NaminoriError.DeckNotFound
+                ) {
+                    statusCache.clear()
+                }
                 "error" to null
             }
         }
@@ -1353,6 +1502,8 @@ class PopupNotes(
     private data class NoteDataDto(
         val noteLanguage: String? = null,
         val lookupSentence: String? = null,
+        val matchedText: String? = null,
+        val hasDeinflectionTrace: Boolean = false,
         val values: Map<String, String>,
         val media: List<MediaRef> = emptyList(),
         val term: TermDto,
@@ -1382,11 +1533,49 @@ class PopupNotes(
         const val NOTE_WRITE_FEEDBACK_MS = 10_000L
         const val TAG = "PopupNotes"
         const val DUPLICATE_CHECK_DELAY_MS = 100L
+        const val NAMINORI_STATUS_DELAY_MS = 400L
         const val ANKI_STATUS_TTL_MS = 5_000L
         const val AUTO_PLAY_DELAY_MS = 500L
         const val SCREENSHOT_QUALITY = 85
         val IMG_SRC = Regex("""src="([^"]+)"""")
     }
+}
+
+internal fun naminoriDuplicateUiState(kind: DuplicateMatchKind): String = when (kind) {
+    DuplicateMatchKind.CHECK_FAILED -> "duplicate_error"
+    DuplicateMatchKind.NAMINORI_EXISTS -> "duplicate_naminori_exists"
+    DuplicateMatchKind.OTHER_DECK_ONLY -> "duplicate_other_deck"
+    DuplicateMatchKind.IN_TARGET_DECK, DuplicateMatchKind.NONE -> ""
+}
+
+internal fun naminoriAddedMessage(context: Context, result: AddResult.AddedNaminori): String = when {
+    result.silentAudioDropped -> context.getString(R.string.overlay_naminori_added_silent_audio_dropped)
+    result.tagsFailed -> context.getString(R.string.overlay_naminori_tags_failed)
+    result.addedAsExample -> {
+        val deck = result.deckName?.takeIf { it.isNotBlank() }
+        if (deck != null) context.getString(R.string.overlay_naminori_added_example_deck, deck)
+        else context.getString(R.string.overlay_naminori_added_example)
+    }
+    else -> {
+        val deck = result.deckName?.takeIf { it.isNotBlank() }
+        if (deck != null) context.getString(R.string.overlay_naminori_added_deck, deck)
+        else context.getString(R.string.overlay_naminori_added)
+    }
+}
+
+@androidx.annotation.StringRes
+internal fun naminoriErrorStringRes(error: NaminoriError): Int = when (error) {
+    NaminoriError.Offline -> CoreAnkiR.string.anki_problem_naminori_offline
+    NaminoriError.NoToken -> CoreAnkiR.string.anki_problem_naminori_no_token
+    NaminoriError.Unauthorized -> CoreAnkiR.string.anki_problem_naminori_token_invalid
+    is NaminoriError.RateLimited -> R.string.overlay_naminori_error_rate_limited
+    NaminoriError.QuotaExceeded -> R.string.overlay_naminori_error_quota
+    NaminoriError.PayloadTooLarge -> R.string.overlay_naminori_error_too_large
+    NaminoriError.SilentAudio -> R.string.overlay_naminori_error_server
+    NaminoriError.DeckNotFound -> CoreAnkiR.string.anki_problem_naminori_deck_missing
+    NaminoriError.Timeout -> R.string.overlay_naminori_error_timeout
+    NaminoriError.NetworkError -> R.string.overlay_naminori_error_network
+    is NaminoriError.ServerError, NaminoriError.BadResponse -> R.string.overlay_naminori_error_server
 }
 
 internal val SENTENCE_DUPLICATE_MARKERS = setOf(

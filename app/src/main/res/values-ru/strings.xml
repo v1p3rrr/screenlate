@@ -1392,4 +1392,6 @@
     <string name="naminori_error_network">Не удалось связаться с Naminori.</string>
     <string name="naminori_error_server">Naminori вернул неожиданный ответ.</string>
     <string name="yomitan_summary_anki_profiles">Импортировано профилей (%1$d): %2$s</string>
+    <string name="sentence_recording_other_profile_hint">Аудио предложения отключено в активном профиле, но включено в: %1$s. Переключите профиль или включите его в настройках карточек.</string>
+    <string name="search_flashcards_profile_label">Профиль карточек: %1$s</string>
 </resources>

@@ -231,6 +231,12 @@ class AnkiNotes internal constructor(
     suspend fun languageSettings(language: Language): LanguageFlashcardSettings =
         settingsRepository.currentLanguageSettings(language)
 
+    fun cachedLanguageSettings(language: Language): LanguageFlashcardSettings? =
+        settingsRepository.cachedLanguageSettings(language)
+
+    suspend fun setActiveProfile(language: Language, profileId: String) =
+        settingsRepository.setActiveProfile(language, profileId)
+
     suspend fun activeProfile(language: Language): FlashcardProfile? =
         languageSettings(language).activeProfile
 

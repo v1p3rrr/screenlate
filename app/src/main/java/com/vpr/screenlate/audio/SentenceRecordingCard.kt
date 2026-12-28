@@ -71,7 +71,8 @@ fun SentenceRecordingCard(
     val recordingSettings by viewModel.recordingSettingsState.collectAsStateWithLifecycle()
     val setup by viewModel.sentenceAudioSetup.collectAsStateWithLifecycle()
     val audioPermissionBlocked by SentenceRecordingControl.audioPermissionBlocked.collectAsStateWithLifecycle()
-    val hasSentenceAudioMarker = setup?.takeIf { it.first == language }?.second
+    val setupState = setup?.takeIf { it.first == language }?.second
+    val hasSentenceAudioMarker = setupState is SentenceAudioSetupState.Ready
     var showSilenceDialog by remember { mutableStateOf(false) }
 
     LifecycleResumeEffect(context) {
@@ -85,7 +86,7 @@ fun SentenceRecordingCard(
         SwitchRow(
             label = stringResource(R.string.sentence_recording_toggle),
             checked = isRecording,
-            enabled = isRecording || hasSentenceAudioMarker == true,
+            enabled = isRecording || hasSentenceAudioMarker,
             onChange = { enabled ->
                 if (!viewModel.setRecordingEnabled(enabled) && enabled) {
                     Toast.makeText(context, R.string.home_bubble_stopped, Toast.LENGTH_SHORT).show()
@@ -114,7 +115,21 @@ fun SentenceRecordingCard(
             }
         }
 
-        if (hasSentenceAudioMarker == false) {
+        if (setupState is SentenceAudioSetupState.AvailableInOtherProfile) {
+            Hint(
+                text = stringResource(
+                    R.string.sentence_recording_other_profile_hint,
+                    setupState.profileNames.joinToString(", "),
+                ),
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+            TextButton(
+                onClick = onOpenAnkiSettings,
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(R.string.sentence_guide_setup_action))
+            }
+        } else if (setupState is SentenceAudioSetupState.Missing) {
             Hint(
                 text = stringResource(R.string.sentence_guide_missing_field),
                 modifier = Modifier.padding(vertical = 4.dp),

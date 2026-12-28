@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
@@ -62,6 +65,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.note.Sentence
+import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
 import com.vpr.screenlate.core.common.language.support
@@ -111,6 +116,7 @@ fun SearchScreen(
     val results by viewModel.results.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
     val profiles by viewModel.profilesState.collectAsStateWithLifecycle()
+    val flashcardSettings by viewModel.flashcardSettings.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val dark = themeMode.isDark(isSystemInDarkTheme())
     val eInk = LocalEInk.current
@@ -227,6 +233,7 @@ fun SearchScreen(
             },
             translation = viewModel.translation,
             cropEditor = null,
+            isOffline = viewModel.isOffline,
             currentNoteSourceId = { currentPage()?.sourceId },
             onAnkiOpened = {},
             // The app's own search keeps its results: auto-hide is for the popup over other apps.
@@ -255,6 +262,19 @@ fun SearchScreen(
             Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), styles)
         }
         page.setStyles(encoded)
+    }
+    var observedProfileKey by remember { mutableStateOf<Pair<Language, String?>?>(null) }
+    LaunchedEffect(language, flashcardSettings.activeProfileId) {
+        val next = language to flashcardSettings.activeProfileId
+        val previous = observedProfileKey
+        observedProfileKey = next
+        if (previous != null &&
+            previous.first == language &&
+            previous.second != next.second &&
+            holder.displayed?.results?.language == language
+        ) {
+            holder.notes.onActiveProfileChanged(language)
+        }
     }
     LaunchedEffect(Unit) { viewModel.appearance.collect { page.setAppearance(it) } }
     LaunchedEffect(language, results, query.trim(), rendererEpoch) {
@@ -324,6 +344,7 @@ fun SearchScreen(
                     modifier = Modifier.weight(1f),
                 )
                 if (allowLanguageSelection && profiles.several) SearchLanguageButton(language, profiles, viewModel::selectLanguage)
+                SearchFlashcardProfileButton(flashcardSettings, viewModel::selectFlashcardProfile)
             }
             // Nothing can be found until a dictionary with definitions is on; the page says why.
             if (query.isNotBlank() && results?.language == language &&
@@ -393,6 +414,69 @@ private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesS
                         { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
                     } else null,
                     modifier = Modifier.semantics { selected = item == language },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SearchFlashcardProfileButton(
+    flashcardSettings: LanguageFlashcardSettings,
+    onSelect: (String) -> Unit,
+) {
+    val configured = remember(flashcardSettings.profiles) {
+        flashcardSettings.profiles.filter { it.configured }
+    }
+    if (configured.size < 2) return
+    val active = flashcardSettings.activeProfile ?: configured.first()
+    var expanded by remember { mutableStateOf(false) }
+    val activeName = active.displayName()
+    val description = stringResource(R.string.search_flashcards_profile_label, activeName)
+    Box {
+        OutlinedButton(
+            onClick = { expanded = true },
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .widthIn(max = 128.dp)
+                .semantics { contentDescription = description },
+        ) {
+            Text(
+                text = activeName,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, modifier = Modifier.heightIn(max = 480.dp)) {
+            Hint(stringResource(R.string.flashcards_profiles_title), modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp))
+            configured.forEach { profile ->
+                val subtitle = when (profile.kind) {
+                    FlashcardProfileKind.ANKI -> listOfNotNull(profile.deckName, profile.modelName)
+                        .filter { it.isNotBlank() }
+                        .joinToString(" · ")
+                        .ifEmpty { "AnkiDroid" }
+                    FlashcardProfileKind.NAMINORI -> profile.naminori.deckName?.takeIf { it.isNotBlank() }
+                        ?.let { "Naminori · $it" }
+                        ?: "Naminori"
+                }
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(profile.displayName())
+                            Hint(subtitle)
+                        }
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(profile.id)
+                    },
+                    trailingIcon = if (profile.id == active.id) {
+                        { Icon(painterResource(R.drawable.ic_check), contentDescription = null) }
+                    } else null,
+                    modifier = Modifier.semantics { selected = profile.id == active.id },
                 )
             }
         }

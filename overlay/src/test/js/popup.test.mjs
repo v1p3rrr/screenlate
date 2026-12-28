@@ -2957,3 +2957,99 @@ test('setAppearance skips rewriting unchanged fontFaces, customCss, and font pre
     assert.equal(customCssWrites, 2);
     assert.equal(preloadCalls, 2);
 });
+
+test('Naminori target: duplicate_naminori_exists allows non-blocking tap, shows hold actions, setup label, and inflection metadata', () => {
+    const css = readFileSync(new URL('../../main/assets/popup/popup.css', import.meta.url), 'utf8');
+    assert.match(css, /@keyframes dup-dots/);
+    assert.match(css, /:root\[data-theme="eink"\] \.action-add\[data-state="duplicate_checking"\]/);
+
+    Popup.setActions({ anki: true, audio: false });
+    Popup.setNoteConfig({
+        markers: ['expression', 'reading'],
+        offerPictureFieldSetup: true,
+        offerAudioFieldSetup: true,
+        targetKind: 'naminori',
+        naminoriOpenMode: 'app',
+        naminoriDeckName: 'Anime',
+    });
+    const inflectedResult = {
+        matched: '食べた',
+        trace: [{ name: 'past' }],
+        term: {
+            expression: '食べる',
+            reading: 'たべる',
+            glossaries: [{ dictionary: 'Dict [1]', content: JSON.stringify(['to eat']) }],
+        },
+    };
+    Popup.render(state({
+        noteLanguage: 'ja',
+        sentence: '猫が魚を食べた。',
+        results: [inflectedResult],
+        labels: {
+            ...labels,
+            addExample: 'Add example',
+            openInNaminori: 'Open in Naminori',
+            openOnNaminoriWeb: 'Open on naminori.fun',
+            enableInNaminori: 'Enable in Naminori',
+        },
+    }));
+
+    const add = content.querySelector('.action-add');
+    Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
+    assert.equal(add.dataset.icon, 'openUpdate');
+    assert.equal(add.getAttribute('aria-label'), 'Add example');
+
+    // Single tap must NOT open Naminori — it submits a new example immediately.
+    page.calls.length = 0;
+    tap(add);
+    assert.equal(page.calls.some(([name]) => name === 'onOpenNote'), false);
+    const preparedCall = page.calls.find(([name]) => name === 'onPrepareNote');
+    assert.ok(preparedCall);
+    const preparedPayload = JSON.parse(preparedCall[3]);
+    assert.equal(preparedPayload.matchedText, '食べた');
+    assert.equal(preparedPayload.hasDeinflectionTrace, true);
+    assert.equal(page.calls.some(([name]) => name === 'onCommitPreparedNote'), true);
+
+    // Clear preparing flag, hold button to verify Naminori setup chip & hold menu actions.
+    Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
+    hold(add);
+    const setupText = [...page.document.querySelectorAll('.add-menu-setup .add-menu-chip-label')].map(el => el.textContent);
+    assert.equal(setupText.some(t => t.includes('Enable in Naminori')), true);
+    const actionLabels = [...page.document.querySelectorAll('.add-menu-actions .menu-label')].map(el => el.textContent);
+    assert.deepEqual(actionLabels, ['Add example', 'Open in Naminori']);
+
+    // Secondary open action switches to web label when app not installed, or hides when offline.
+    page.document.querySelector('.add-menu-actions .menu-item:last-child').click();
+    assert.equal(page.calls.some(([name, idx]) => name === 'onOpenNote' && idx === 0), true);
+
+    Popup.setNoteConfig({
+        markers: ['expression', 'reading'],
+        offerPictureFieldSetup: false,
+        offerAudioFieldSetup: false,
+        targetKind: 'naminori',
+        naminoriOpenMode: 'web',
+    });
+    Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
+    hold(add);
+    assert.deepEqual(
+        [...page.document.querySelectorAll('.add-menu-actions .menu-label')].map(el => el.textContent),
+        ['Add example', 'Open on naminori.fun'],
+    );
+    // Dismiss open menu cleanly via outside pointerdown/pointerup before opening next menu.
+    press(page.document.body, 'pointerdown');
+    press(page.document.body, 'pointerup');
+
+    Popup.setNoteConfig({
+        markers: ['expression', 'reading'],
+        offerPictureFieldSetup: false,
+        offerAudioFieldSetup: false,
+        targetKind: 'naminori',
+        naminoriOpenMode: 'none',
+    });
+    Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
+    hold(add);
+    assert.deepEqual(
+        [...page.document.querySelectorAll('.add-menu-actions .menu-label')].map(el => el.textContent),
+        ['Add example'],
+    );
+});

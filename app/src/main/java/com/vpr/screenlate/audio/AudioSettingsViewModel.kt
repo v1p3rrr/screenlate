@@ -81,6 +81,12 @@ data class PendingImportConflict(
     val existing: OfflineAudioCollection,
 )
 
+sealed interface SentenceAudioSetupState {
+    data object Ready : SentenceAudioSetupState
+    data class AvailableInOtherProfile(val profileNames: List<String>) : SentenceAudioSetupState
+    data object Missing : SentenceAudioSetupState
+}
+
 /** Audio settings of the language the Audio page shows: its sources, and the auto play and volume all languages share. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
@@ -271,9 +277,24 @@ class AudioSettingsViewModel @Inject constructor(
         .map { it is SentenceRecordingState.Recording }
         .stateIn(viewModelScope, SharingStarted.Eagerly, sentenceRecorder.isRecording)
 
-    val sentenceAudioSetup: StateFlow<Pair<Language, Boolean>?> = shown.language
+    val sentenceAudioSetup: StateFlow<Pair<Language, SentenceAudioSetupState>?> = shown.language
         .flatMapLatest { language ->
-            ankiSettings.settings(language).map { language to it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+            ankiSettings.languageSettings(language).map { langSettings ->
+                val activeReady = langSettings.activeProfile?.usesMarker(FieldTemplate.SENTENCE_AUDIO) == true
+                val state = if (activeReady) {
+                    SentenceAudioSetupState.Ready
+                } else {
+                    val others = langSettings.profiles
+                        .filter { it.id != langSettings.activeProfileId && it.configured && it.usesMarker(FieldTemplate.SENTENCE_AUDIO) }
+                        .map { it.displayName() }
+                    if (others.isNotEmpty()) {
+                        SentenceAudioSetupState.AvailableInOtherProfile(others)
+                    } else {
+                        SentenceAudioSetupState.Missing
+                    }
+                }
+                language to state
+            }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 

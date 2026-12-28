@@ -8,6 +8,8 @@ import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
+import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
@@ -67,6 +69,7 @@ class SearchViewModel @Inject constructor(
     val audioPlayer: AudioPlayer,
     val translation: SentenceTranslation,
     appSettings: AppSettingsRepository,
+    private val ankiSettings: AnkiSettingsRepository,
     private val pageAppearance: PageAppearance,
     profiles: LanguageProfiles,
     private val installation: LanguageInstallation,
@@ -82,6 +85,19 @@ class SearchViewModel @Inject constructor(
     fun selectLanguage(language: Language) {
         val state = profilesState.value
         if (language in state.turnedOn) overrideLanguage.value = language.takeUnless { it == state.active }
+    }
+
+    val flashcardSettings: StateFlow<LanguageFlashcardSettings> = language
+        .flatMapLatest { ankiSettings.languageSettings(it) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(5_000),
+            ankiSettings.cachedLanguageSettings(profilesState.value.active) ?: LanguageFlashcardSettings(),
+        )
+
+    fun selectFlashcardProfile(profileId: String) {
+        val current = language.value
+        viewModelScope.launch { ankiSettings.setActiveProfile(current, profileId) }
     }
 
     /** Fonts and custom CSS of the result page. */

@@ -603,17 +603,24 @@ a {
 }
 
 .action-add[data-state="duplicate_checking"]:not([data-note-preparing]):not([data-note-writing])::after {
-    content: "";
+    content: "\00B7\00B7\00B7";
     position: absolute;
-    top: 3px;
-    right: 3px;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    border: 1.5px solid var(--muted);
-    border-top-color: var(--accent);
+    top: 1px;
+    right: 2px;
+    width: 1ch;
+    overflow: hidden;
+    white-space: nowrap;
+    text-align: left;
+    font-family: ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 9px;
+    background: var(--bg);
+    color: var(--accent);
+    padding: 0 1px;
+    border-radius: 4px;
     opacity: 0;
-    animation: spin 0.8s linear infinite, dup-fade-in 0.15s ease 0.25s forwards;
+    animation: dup-dots 0.9s step-end infinite, dup-fade-in 0.15s ease 0.25s forwards;
     pointer-events: none;
 }
 
@@ -635,6 +642,12 @@ a {
     pointer-events: none;
 }
 
+@keyframes dup-dots {
+    0%, 33.3% { width: 1ch; }
+    33.4%, 66.6% { width: 2ch; }
+    66.7%, 100% { width: 3ch; }
+}
+
 @keyframes dup-fade-in {
     to { opacity: 1; }
 }
@@ -642,8 +655,15 @@ a {
 @media (prefers-reduced-motion: reduce) {
     .action-add[data-state="duplicate_checking"]:not([data-note-preparing]):not([data-note-writing])::after {
         animation: none;
+        width: 3ch;
         opacity: 1;
     }
+}
+
+:root[data-theme="eink"] .action-add[data-state="duplicate_checking"]:not([data-note-preparing]):not([data-note-writing])::after {
+    animation: none;
+    width: 3ch;
+    opacity: 1;
 }
 
 .add-menu-status {
@@ -659,7 +679,8 @@ a {
 .action-add[data-state="added"],
 .action-add[data-state="open"],
 .action-add[data-state="duplicate_new"],
-.action-add[data-state="duplicate_overwrite"] {
+.action-add[data-state="duplicate_overwrite"],
+.action-add[data-state="duplicate_naminori_exists"] {
     color: var(--frequency-fg);
     background: var(--frequency-bg);
 }
@@ -674,7 +695,7 @@ a {
     opacity: 0.5;
 }
 
-:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_other_deck"]),
+:root[data-note-wait="true"] .action-add:not([data-state="added"]):not([data-state="open"]):not([data-state="duplicate_new"]):not([data-state="duplicate_overwrite"]):not([data-state="duplicate_naminori_exists"]):not([data-state="duplicate_other_deck"]),
 :root[data-note-wait="true"] #ai-action,
 :root[data-note-wait="true"] #translate,
 :root[data-note-wait="true"] .action-ai,

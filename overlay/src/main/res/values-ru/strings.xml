@@ -338,4 +338,25 @@
     <string name="overlay_sentence_word_missing">Искомое слово не найдено в предложении; выделение в Anki будет пустым.</string>
     <string name="overlay_sentence_too_long">Максимум %1$d символов.</string>
     <string name="overlay_ai_sentence_changed">Предложение изменено</string>
+    <string name="overlay_menu_flashcards_profile">Карточки: %1$s</string>
+    <string name="overlay_menu_profiles_expand">Показать профили карточек</string>
+    <string name="overlay_menu_profiles_collapse">Скрыть профили карточек</string>
+    <string name="overlay_open_in_naminori">Открыть в Naminori</string>
+    <string name="overlay_open_on_naminori_web">Открыть на naminori.fun</string>
+    <string name="overlay_add_example">Добавить пример</string>
+    <string name="overlay_enable_in_naminori">Включить в Naminori</string>
+    <string name="overlay_sentence_audio_other_profile">Аудио предложения отключено в активном профиле. Переключитесь на «%1$s» или включите его в настройках карточек.</string>
+    <string name="overlay_naminori_added">Добавлено в Naminori</string>
+    <string name="overlay_naminori_added_deck">Добавлено в Naminori (%1$s)</string>
+    <string name="overlay_naminori_added_example">Пример добавлен в Naminori</string>
+    <string name="overlay_naminori_added_example_deck">Пример добавлен в Naminori (%1$s)</string>
+    <string name="overlay_naminori_added_silent_audio_dropped">Добавлено в Naminori (тихое аудио пропущено)</string>
+    <string name="overlay_naminori_tags_failed">Добавлено в Naminori, но теги не применились</string>
+    <string name="overlay_naminori_open_offline">Включён принудительный офлайн-режим. Отключите его или установите приложение Naminori.</string>
+    <string name="overlay_naminori_error_rate_limited">Слишком много запросов к Naminori. Попробуйте чуть позже.</string>
+    <string name="overlay_naminori_error_quota">Превышен лимит медиахранилища Naminori.</string>
+    <string name="overlay_naminori_error_too_large">Файл медиа превышает лимит Naminori в 8 МиБ.</string>
+    <string name="overlay_naminori_error_timeout">Истекло время ожидания ответа от Naminori.</string>
+    <string name="overlay_naminori_error_network">Не удалось связаться с Naminori.</string>
+    <string name="overlay_naminori_error_server">Naminori вернул непредвиденную ошибку.</string>
 </resources>

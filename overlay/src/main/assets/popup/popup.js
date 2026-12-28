@@ -161,7 +161,7 @@ const Popup = (() => {
     let actions = { anki: false, audio: false };
     /** The drawn entries' language is written right to left (state.rightToLeft). */
     let rightToLeft = false;
-    let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, pronunciationColorsInAnki: false };
+    let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, pronunciationColorsInAnki: false, targetKind: 'anki', naminoriOpenMode: 'none', naminoriDeckName: '' };
     const screenshotAvailable = () => (noteConfig.markers || []).includes('screenshot');
     const defaultScreenshot = () => screenshotAvailable() && Boolean(noteConfig.screenshotByDefault);
     let menu = null;
@@ -1394,6 +1394,8 @@ const Popup = (() => {
                 const data = NoteData.build(result, noteContext(selection), noteConfig.markers, true);
                 data.lookupSentence = (current && current.sentence) || '';
                 data.noteLanguage = (current && current.noteLanguage) || null;
+                data.matchedText = result.matched || '';
+                data.hasDeinflectionTrace = Array.isArray(result.trace) && result.trace.length > 0;
                 add.dataset.noteRequest = request;
                 ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data), (current && current.noteSourceId) || null);
                 return request;
@@ -1452,6 +1454,11 @@ const Popup = (() => {
                 const hasPicture = screenshotAvailable();
                 if (state === 'added' || state === 'open') {
                     if (!held) openNote();
+                    else openAddMenu(state, hasPicture, hasAudio);
+                    return;
+                }
+                if (state === 'duplicate_naminori_exists') {
+                    if (!held) addNote(screenshotByDefault, false);
                     else openAddMenu(state, hasPicture, hasAudio);
                     return;
                 }
@@ -1621,12 +1628,14 @@ const Popup = (() => {
                     return audio;
                 }));
             }
+            const setupSuffix = noteConfig.targetKind === 'naminori'
+                ? labelOf('enableInNaminori', 'Enable in Naminori')
+                : labelOf('setUpAttachmentField', 'Set up Anki field');
             const setupChip = (icon, label) => {
                 const chip = element('button', 'add-menu-chip add-menu-setup');
                 chip.type = 'button';
                 chip.innerHTML = icon;
-                chip.append(element('span', 'add-menu-chip-label',
-                    `${label} · ${labelOf('setUpAttachmentField', 'Set up Anki field')}`));
+                chip.append(element('span', 'add-menu-chip-label', `${label} · ${setupSuffix}`));
                 chip.addEventListener('click', event => {
                     event.stopPropagation();
                     closeMenu();
@@ -1696,7 +1705,20 @@ const Popup = (() => {
             };
             const addNew = () => commitSelected(true);
             const add = () => commitSelected(false);
-            if (state === 'added' || state === 'open') {
+            if (noteConfig.targetKind === 'naminori') {
+                const openKey = noteConfig.naminoriOpenMode === 'app'
+                    ? 'openInNaminori'
+                    : noteConfig.naminoriOpenMode === 'web'
+                        ? 'openOnNaminoriWeb'
+                        : null;
+                if (state === 'duplicate_naminori_exists' || state === 'added' || state === 'open') {
+                    addAction('addExample', add, true);
+                    if (openKey) addAction(openKey, options.onOpenInAnki);
+                } else {
+                    addAction('addNoteAction', add, true);
+                    if (openKey) addAction(openKey, options.onOpenInAnki);
+                }
+            } else if (state === 'added' || state === 'open') {
                 addAction('openInAnki', options.onOpenInAnki, true);
                 addAction('addAnyway', addNew);
             } else if (state === 'duplicate_new' || state === 'duplicate_other_deck') {
@@ -2139,13 +2161,14 @@ const Popup = (() => {
         const kind = (state === 'added' || state === 'open') ? 'open'
             : state === 'duplicate_new' ? 'openAdd'
             : state === 'duplicate_other_deck' ? 'openOtherDeckAdd'
-            : state === 'duplicate_overwrite' ? 'openUpdate'
+            : (state === 'duplicate_overwrite' || state === 'duplicate_naminori_exists') ? 'openUpdate'
             : 'add';
         if (button.dataset.icon !== kind) {
             button.dataset.icon = kind;
             button.innerHTML = ICONS[kind];
         }
-        const labelKey = kind === 'open' ? 'openNote'
+        const labelKey = state === 'duplicate_naminori_exists' ? 'addExample'
+            : kind === 'open' ? 'openNote'
             : kind === 'openUpdate' ? 'updateNote'
             : kind === 'openOtherDeckAdd' ? 'addNoteOtherDeck'
             : state === 'duplicate_checking' ? 'duplicateChecking'
@@ -3161,6 +3184,10 @@ const Popup = (() => {
         const buttons = document.querySelectorAll('.action-add');
         for (let i = 0; i < buttons.length; i++) {
             const button = buttons[i];
+            if (button.dataset.state === 'duplicate_naminori_exists') {
+                button.setAttribute('aria-label', labelOf('addExample'));
+                continue;
+            }
             const icon = button.dataset.icon || 'add';
             if (icon === 'add' || icon === 'openAdd') {
                 button.setAttribute('aria-label', labelOf(defaultScreenshot() ? 'addNoteScreenshot' : 'addNote'));
@@ -3170,7 +3197,7 @@ const Popup = (() => {
 
     function setNoteConfig(config) {
         const prevSort = (noteConfig && noteConfig.sortFrequencyMode) || '';
-        noteConfig = config || { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false };
+        noteConfig = config || { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, targetKind: 'anki', naminoriOpenMode: 'none', naminoriDeckName: '' };
         const nextSort = noteConfig.sortFrequencyMode || '';
         if (prevSort !== nextSort && current) {
             const states = captureNoteStates();

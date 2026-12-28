@@ -75,6 +75,29 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val onClick: () -> Unit,
     )
 
+    class ProfileOption(
+        val id: String,
+        val name: String,
+        val subtitle: String? = null,
+        val selected: Boolean,
+        val warning: Boolean = false,
+        val onClick: () -> Unit,
+    )
+
+    class ProfileSelector(
+        val label: String,
+        val expandContentDescription: String,
+        val collapseContentDescription: String,
+        val options: List<ProfileOption>,
+    ) {
+        constructor(label: String, options: List<ProfileOption>) : this(
+            label = label,
+            expandContentDescription = label,
+            collapseContentDescription = label,
+            options = options,
+        )
+    }
+
     /** Made again for each menu: a theme keeps the day or night look it was made with. */
     private var themed: Context = context
 
@@ -82,6 +105,12 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     private var eInk = false
     private val density = context.resources.displayMetrics.density
     private var window: View? = null
+    private var currentAnchor: Box? = null
+    private var currentArea: Box? = null
+    private var currentShadow = 0
+    private var currentCard: View? = null
+    private var currentParams: WindowManager.LayoutParams? = null
+    private var currentMaxWidth = 0
 
     /**
      * Overlays stay above the lock screen, where the menu would take the first touch of the unlock. The broadcast
@@ -96,7 +125,15 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
      * row above them; the row scrolls when it is wider than the menu. [dark] and [eInk] follow the app's theme, like the
      * popup.
      */
-    fun show(items: List<Item>, anchor: Box, bounds: Box, dark: Boolean, eInk: Boolean = false, chips: List<Chip> = emptyList()) {
+    fun show(
+        items: List<Item>,
+        anchor: Box,
+        bounds: Box,
+        dark: Boolean,
+        eInk: Boolean = false,
+        chips: List<Chip> = emptyList(),
+        profileSelector: ProfileSelector? = null,
+    ) {
         dismiss()
         this.eInk = eInk
         val night = Configuration(context.resources.configuration).apply {
@@ -107,19 +144,10 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         themed = ContextThemeWrapper(context, android.R.style.Theme_DeviceDefault_DayNight).apply { applyOverrideConfiguration(night) }
         val margin = MARGIN_DP * density
         val area = Box(bounds.left + margin, bounds.top + margin, bounds.right - margin, bounds.bottom - margin)
-        val card = card(items, chips)
+        val selector = profileSelector?.takeIf { it.options.isNotEmpty() }
+        val card = card(items, chips, selector)
         val maxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
-        card.measure(
-            MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.AT_MOST),
-            MeasureSpec.makeMeasureSpec(area.height.roundToInt().coerceAtLeast(1), MeasureSpec.AT_MOST),
-        )
-        val (x, y) = MenuPlacement.position(
-            card.measuredWidth.toFloat(),
-            card.measuredHeight.toFloat(),
-            anchor,
-            area,
-            GAP_DP * density,
-        )
+        val (x, y) = measureAndPositionCard(card, maxWidth, area, anchor)
         // Room around the card for its shadow.
         val shadow = (SHADOW_DP * density).roundToInt()
         val root = root(card, shadow)
@@ -131,6 +159,12 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         }
         if (!OverlayWindows.add(windowManager, root, params)) return
         window = root
+        currentAnchor = anchor
+        currentArea = area
+        currentShadow = shadow
+        currentCard = card
+        currentParams = params
+        currentMaxWidth = maxWidth
         ContextCompat.registerReceiver(
             context,
             screenOff,
@@ -149,11 +183,43 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     fun dismiss() {
         val view = window ?: return
         window = null
+        currentAnchor = null
+        currentArea = null
+        currentCard = null
+        currentParams = null
         runCatching { context.unregisterReceiver(screenOff) }
         runCatching { windowManager.removeView(view) }
     }
 
-    private fun card(items: List<Item>, chips: List<Chip>) = LinearLayout(themed).apply {
+    private fun measureAndPositionCard(card: View, maxWidth: Int, area: Box, anchor: Box): Pair<Float, Float> {
+        card.measure(
+            MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.AT_MOST),
+            MeasureSpec.makeMeasureSpec(area.height.roundToInt().coerceAtLeast(1), MeasureSpec.AT_MOST),
+        )
+        return MenuPlacement.position(
+            card.measuredWidth.toFloat(),
+            card.measuredHeight.toFloat(),
+            anchor,
+            area,
+            GAP_DP * density,
+        )
+    }
+
+    private fun relayoutForExpansion() {
+        val root = window ?: return
+        val card = currentCard ?: return
+        val anchor = currentAnchor ?: return
+        val area = currentArea ?: return
+        val params = currentParams ?: return
+        val (x, y) = measureAndPositionCard(card, currentMaxWidth, area, anchor)
+        params.x = x.roundToInt() - currentShadow
+        params.y = y.roundToInt() - currentShadow
+        params.width = card.measuredWidth + 2 * currentShadow
+        params.height = card.measuredHeight + 2 * currentShadow
+        runCatching { windowManager.updateViewLayout(root, params) }
+    }
+
+    private fun card(items: List<Item>, chips: List<Chip>, profileSelector: ProfileSelector?) = LinearLayout(themed).apply {
         orientation = LinearLayout.VERTICAL
         background = popupBackground()
         elevation = if (eInk) 0f else ELEVATION_DP * density
@@ -163,6 +229,10 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         setPadding(0, padding, 0, padding)
         if (chips.isNotEmpty()) {
             addView(chipRow(chips))
+            if (profileSelector != null || items.isNotEmpty()) addView(itemDivider())
+        }
+        if (profileSelector != null) {
+            addView(profileSelectorView(profileSelector))
             if (items.isNotEmpty()) addView(itemDivider())
         }
         val itemList = LinearLayout(themed).apply {
@@ -177,6 +247,140 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             addView(itemList, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
         }
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+    }
+
+    private fun profileSelectorView(selector: ProfileSelector): View {
+        val horizontal = (ITEM_PADDING_DP * density).roundToInt()
+        val vertical = (ITEM_VERTICAL_PADDING_DP * density).roundToInt()
+        val primary = if (eInk) Color.BLACK else color(android.R.attr.textColorPrimary)
+        val secondary = if (eInk) Color.BLACK else color(android.R.attr.textColorSecondary)
+        val accent = if (eInk) Color.BLACK else color(android.R.attr.colorAccent)
+
+        var expanded = false
+        val chevronView = TextView(themed).apply {
+            text = "\u25BE"
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
+            setTextColor(secondary)
+            gravity = Gravity.CENTER
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            setPaddingRelative((8 * density).roundToInt(), 0, 0, 0)
+        }
+        val headerLabel = TextView(themed).apply {
+            text = selector.label
+            attr(android.R.attr.textAppearanceLargePopupMenu).resourceId.takeIf { it != 0 }?.let(::setTextAppearance)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+            typeface = Typeface.DEFAULT_BOLD
+            isSingleLine = false
+            if (eInk) setTextColor(Color.BLACK)
+            layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val headerRow = LinearLayout(themed).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isClickable = true
+            isFocusable = true
+            setPaddingRelative(horizontal, vertical, horizontal, vertical)
+            contentDescription = selector.expandContentDescription
+            if (!eInk) {
+                attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let {
+                    background = themed.getDrawable(it)
+                }
+            }
+            addView(headerLabel)
+            addView(chevronView)
+        }
+        val optionsContainer = LinearLayout(themed).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            setPaddingRelative((8 * density).roundToInt(), 0, 0, (4 * density).roundToInt())
+            selector.options.forEach { option ->
+                val optionRow = LinearLayout(themed).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    isClickable = true
+                    isFocusable = true
+                    isSelected = option.selected
+                    val rowPadV = (6 * density).roundToInt()
+                    setPaddingRelative(horizontal, rowPadV, horizontal, rowPadV)
+                    if (!eInk) {
+                        attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let {
+                            background = themed.getDrawable(it)
+                        }
+                    }
+                    val textColumn = LinearLayout(themed).apply {
+                        orientation = LinearLayout.VERTICAL
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                        addView(TextView(themed).apply {
+                            text = option.name
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                            setTextColor(primary)
+                            if (option.selected) typeface = Typeface.DEFAULT_BOLD
+                            isSingleLine = false
+                        })
+                        val sub = option.subtitle?.takeIf { it.isNotBlank() }
+                        if (sub != null) {
+                            addView(TextView(themed).apply {
+                                text = sub
+                                setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+                                setTextColor(secondary)
+                                isSingleLine = false
+                            })
+                        }
+                    }
+                    addView(textColumn)
+                    if (option.warning) {
+                        val badge = TextView(themed).apply {
+                            text = "!"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
+                            typeface = Typeface.DEFAULT_BOLD
+                            setTextColor(if (eInk) Color.WHITE else Color.WHITE)
+                            gravity = Gravity.CENTER
+                            val badgeSize = (18 * density).roundToInt()
+                            background = GradientDrawable().apply {
+                                shape = GradientDrawable.OVAL
+                                setColor(if (eInk) Color.BLACK else Color.parseColor("#C62828"))
+                            }
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            layoutParams = LinearLayout.LayoutParams(badgeSize, badgeSize).apply {
+                                marginStart = (6 * density).roundToInt()
+                            }
+                        }
+                        addView(badge)
+                    }
+                    if (option.selected) {
+                        val check = TextView(themed).apply {
+                            text = "\u2713"
+                            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
+                            setTextColor(accent)
+                            typeface = Typeface.DEFAULT_BOLD
+                            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                            layoutParams = LinearLayout.LayoutParams(
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                                ViewGroup.LayoutParams.WRAP_CONTENT,
+                            ).apply { marginStart = (8 * density).roundToInt() }
+                        }
+                        addView(check)
+                    }
+                    setOnClickListener {
+                        dismiss()
+                        option.onClick()
+                    }
+                }
+                addView(optionRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            }
+        }
+        headerRow.setOnClickListener {
+            expanded = !expanded
+            optionsContainer.visibility = if (expanded) View.VISIBLE else View.GONE
+            chevronView.text = if (expanded) "\u25B4" else "\u25BE"
+            headerRow.contentDescription = if (expanded) selector.collapseContentDescription else selector.expandContentDescription
+            relayoutForExpansion()
+        }
+        return LinearLayout(themed).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(headerRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+            addView(optionsContainer, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
     }
 
     private fun chipRow(chips: List<Chip>) = HorizontalScrollView(themed).apply {

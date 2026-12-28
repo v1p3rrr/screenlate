@@ -1,0 +1,38 @@
+package com.vpr.screenlate.overlay.ui
+
+import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.core.common.geometry.Box
+import org.junit.Test
+
+class BubbleMenuProfileSelectorTest {
+
+    @Test
+    fun `ProfileSelector keeps options and defaults accessibility labels`() {
+        val clicked = mutableListOf<String>()
+        val options = listOf(
+            BubbleMenu.ProfileOption("p1", "Anki Mining", "Mining · Lapis", selected = true, warning = false) { clicked += "p1" },
+            BubbleMenu.ProfileOption("p2", "Naminori", "Naminori · Anime", selected = false, warning = true) { clicked += "p2" },
+        )
+        val selector = BubbleMenu.ProfileSelector("Flashcards: Anki Mining", options)
+        assertThat(selector.label).isEqualTo("Flashcards: Anki Mining")
+        assertThat(selector.expandContentDescription).isEqualTo(selector.label)
+        assertThat(selector.collapseContentDescription).isEqualTo(selector.label)
+        assertThat(selector.options).hasSize(2)
+        assertThat(selector.options[0].selected).isTrue()
+        assertThat(selector.options[1].warning).isTrue()
+        selector.options[1].onClick()
+        assertThat(clicked).containsExactly("p2")
+    }
+
+    @Test
+    fun `expanded menu height re-clamps safely inside usable bounds`() {
+        val bounds = Box(16f, 48f, 1064f, 2200f)
+        val anchor = Box(800f, 1800f, 960f, 1960f)
+        val (collapsedX, collapsedY) = MenuPlacement.position(480f, 360f, anchor, bounds, 8f)
+        val (expandedX, expandedY) = MenuPlacement.position(480f, 900f, anchor, bounds, 8f)
+        assertThat(collapsedX).isEqualTo(expandedX)
+        assertThat(expandedY).isAtLeast(bounds.top)
+        assertThat(expandedY + 900f).isAtMost(bounds.bottom)
+        assertThat(expandedY).isLessThan(collapsedY)
+    }
+}

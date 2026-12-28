@@ -1365,4 +1365,6 @@
     <string name="naminori_error_network">Naminori’ye ulaşılamadı.</string>
     <string name="naminori_error_server">Naminori beklenmeyen bir hata döndürdü.</string>
     <string name="yomitan_summary_anki_profiles">İçe aktarılan profiller (%1$d): %2$s</string>
+    <string name="sentence_recording_other_profile_hint">Sentence audio is disabled in the active profile, but enabled in: %1$s. Switch profiles or enable it in Flashcards settings.</string>
+    <string name="search_flashcards_profile_label">Flashcards profile: %1$s</string>
 </resources>
