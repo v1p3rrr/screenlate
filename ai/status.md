@@ -1,5 +1,15 @@
 # Status
 
+## Physical phone acceptance & backlog update (2026-12-29)
+
+- Owner confirmed physical-device verification of:
+  - Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow and UI adjustment (`1.1.1`).
+  - Naminori card creation from the phone with image and audio (`1.1.3`).
+  - Animated Sentence Audio Guide (`1.1.5`).
+  - Popup sentence editor (`1.1.6`).
+  - In-app release notes Markdown rendering (`1.2.4`).
+- Updated `ai/backlog.md` accordingly (also reflecting that `1.1.3` is merged on `main`, live-API-tested, and uses **Open Naminori** in the bubble menu instead of a card-specific popup link).
+
 ## Post-audit concurrency and cache hardening + Dev APK (2026-12-29)
 
 - Fixed five concurrency and cache edge cases surfaced by independent verification of the performance commits, plus in-place C++ `strip_form_of`, `AudioFinder` disk-prune stat snapshotting, and `OverlayController` locale-change `appLabelCache` clearing:

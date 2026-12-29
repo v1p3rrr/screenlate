@@ -17,7 +17,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - **Bubble, Anki & UX:** `BELOW_FINGER` aim position + double-tap cycle, on-screen interactive text selection, colored Anki pitch/tone export, cross-deck duplicate handling, redesigned Anki add menu with alternative/deferred note images, last saved note shortcut, tap actions in hold menus, subdivision flag localization, post-update release notes card + About button, backup format 2 with per-section language masks, Forced Offline Mode HTTP/system-speech enforcement, and Language moved right after Theme in Appearance settings.
   - **Audits completed:** 6-batch FMEA resilience audit (all 44 P0/P1 findings fixed) and performance audit fixes merged on `main`.
 - **Release status:** Preparing `v1.3.0` (release notes drafted at `.github/release-notes/v1.3.0.md`; no tag pushed yet).
-- **Physical device acceptance:** Owner already verified camera lookup, DeepSeek AI cloud flow, sentence audio recording, and video auto-pause on physical hardware; remaining physical checks include Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow, offline audio sorting (`AUD52`–`AUD54`), popup sentence editor (`POP66`–`POP70`), Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
+- **Physical device acceptance:** Owner already verified camera lookup, DeepSeek AI cloud flow, Android 17 `ACCESS_LOCAL_NETWORK` system prompt and UI fix, sentence audio recording, animated Sentence Audio Guide, popup sentence editor, in-app release notes Markdown, Naminori card creation with image and audio on phone, and video auto-pause on physical hardware; remaining physical checks include offline audio sorting (`AUD52`–`AUD54`), Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
 
 ---
 
@@ -37,7 +37,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 * **API-backed AI integration *(Implemented & merged on `main`, 2026-12-20)*:**
   - Dedicated `:core:ai` module with OpenAI-compatible and Anthropic-compatible wire adapters, cloud/local presets, Android Keystore AES-256-GCM secret storage (excluded from backups/logs/WebView), single-pass prompt renderer, zero-retry/redirect-safe HTTP gateway with in-flight deduplication and RAM-only cache, Settings → AI & scenario editor, opt-in AI sentence translation cascade & Anki reuse, and popup AI menu/bottom panel with safe DOM Markdown rendering across all 27 interface locales.
   - The [live local API 30 smoke test](test-model.md#2026-12-21-live-ai-smoke-test-with-lm-studio) passed on December 21 for both keyless LM Studio protocols and the requested popup actions.
-  - Remaining manual/physical acceptance: Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow and final visual checks (`AI13`–`AI14` in [test-model.md](test-model.md); cloud DeepSeek call already verified on phone).
+  - Physical acceptance *(Verified 2026-12-29)*: cloud DeepSeek call and Android 17 `ACCESS_LOCAL_NETWORK` system prompt flow + UI adjustment verified on the owner's phone.
 * **External app handoff, share sheet, and prompt copy *(Implemented & merged on `main`, 2026-12-21)*:**
   - User-selected installed Android apps via `<queries>` (`ACTION_PROCESS_TEXT` / `ACTION_SEND` `text/plain` + all launcher apps with copy-and-open fallback), configurable per-app delivery mode (`Auto`, `Process text`, `Share`, `Copy & open`), system share sheet, and clipboard prompt copy as global default or per-scenario targets (`AiTargetRef`, `AiExternalHandoff`, `AiExternalAppPicker`), real app icons in Settings and the popup AI menu, long-press-to-copy-prompt in the popup AI menu, compact OCR source icon badges with tap tooltips, refinement wait lock on AI/translate buttons, and updated Tips & gestures guide with AI and OCR source icon legends across all 27 locales.
 
@@ -56,7 +56,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.1.3. Multi-Profile Flashcards (Multiple Anki Formats + Naminori Integration)
 * **Primary authority:** [2026-12-28-flashcard-profiles-and-naminori.md](plans/2026-12-28-flashcard-profiles-and-naminori.md), [2026-11-18-yomitan-features.md](plans/2026-11-18-yomitan-features.md#L14), [2026-09-26-initial-plan.md](plans/2026-09-26-initial-plan.md#L230).
 * **Concept:** Generalize per-language Anki settings into **Flashcards (Anki)** profiles (AI-profiles style: inline for 0–1 profile, list + dedicated full-screen editor for 2+ profiles) with cross-language prefill/template copying, multi-format Yomitan import, quick active-profile switching in `BubbleMenu` (and Search), per-profile broken warnings on Home, and an optional **Naminori** profile for Japanese (`ja`) using the public Naminori REST API (Keystore token, deck picker, media toggles, editable prefilled plain-text fields, batched duplicate status with `...` animation, non-blocking example adding, and Forced Offline Mode handling).
-* **Status:** Implemented and verified on `features/flashcard-profiles-naminori` (Phases 1–6, 5-round `/review-loop`, API 30 emulator tests & screenshots, and ARM64 Dev APK complete; live Naminori account smoke test and physical phone acceptance pending).
+* **Status:** Implemented, verified, and merged on `main` (Phases 1–6, 5-round `/review-loop`, post-rebase review on `main`, API 30 emulator tests & screenshots, live Naminori API smoke test, and ARM64 Dev APK complete). Physical phone verification of adding a Naminori card with image and audio passed (`2026-12-29`); popup card-open action was removed in favor of **Open Naminori** in the bubble menu because Naminori exposes no card deep link.
 
 #### 1.1.4. Audio Normalization & Gain for Sentence Clips *(Implemented & merged on `main`, 2026-11-30)*
 * **Primary authority:** [video-audio-mining-context.md](notes/video-audio-mining-context.md#L46-L78), [2026-11-19-sentence-audio-recording.md](plans/2026-11-19-sentence-audio-recording.md#L394).
@@ -65,12 +65,12 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 #### 1.1.5. Animated Sentence Audio Guide and Anki Field Setup
 
 * **Plan:** [Sentence audio guide and Anki field setup](plans/2026-12-08-sentence-audio-guide.md).
-* **Status:** Implemented and merged on `main` (refreshed 2026-12-26 for the redesigned audio editor). Device acceptance is tracked in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
+* **Status:** Implemented and merged on `main` (refreshed 2026-12-26 for the redesigned audio editor). Verified on the owner's phone (`2026-12-29`). Device case tracking remains in REC67–REC70 in the [test model](test-model.md#rec-sentence-audio-recording).
 
 #### 1.1.6. Editable Sentence Scope in the Popup
 
 * **Plan:** [Editable sentence scope in the popup](plans/2026-12-24-popup-sentence-editor.md).
-* **Status:** Implemented, redesigned (`SentenceEditorActivity` Material 3 host), and merged on `main` (`7e91a73a4`; API 30 `SentenceEditorDeviceTest` passed, physical phone polish applied). Two-phase modal editor (`Boundaries | Text` tabs) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy. Remaining: full manual phone acceptance (`POP66`–`POP70`).
+* **Status:** Implemented, redesigned (`SentenceEditorActivity` Material 3 host), and merged on `main` (`7e91a73a4`; API 30 `SentenceEditorDeviceTest` passed, physical phone polish applied). Two-phase modal editor (`Boundaries | Text` tabs) flowing to Anki export/duplicate checks, AI scenarios, popup translation, and sentence copy. Verified on the owner's phone (`2026-12-29`).
 
 ---
 
@@ -90,7 +90,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 #### 1.2.4. In-App Release Notes Markdown Rendering *(Implemented 2026-12-05 on `main`)*
 * **Primary authority:** [2026-11-20-background-diagnostics.md](plans/2026-11-20-background-diagnostics.md#L65), [2026-12-05-backlog-1-2.md](plans/2026-12-05-backlog-1-2.md).
-* **Status:** Implemented in `ReleaseNotesMarkdown` and `ReleaseNotesView` (`app`) using a dependency-free Compose parser/renderer supporting headings, collapsible category sections (expanded by default), nested lists, inline formatting, safe HTTP(S) links, blockquotes, fenced code blocks, dividers, and light/dark/e-ink themes (`ReleaseNotesMarkdownTest`). Remaining follow-up: manual visual UI check (`UPD10` in [test-model.md](test-model.md)) when updating an earlier build.
+* **Status:** Implemented in `ReleaseNotesMarkdown` and `ReleaseNotesView` (`app`) using a dependency-free Compose parser/renderer supporting headings, collapsible category sections (expanded by default), nested lists, inline formatting, safe HTTP(S) links, blockquotes, fenced code blocks, dividers, and light/dark/e-ink themes (`ReleaseNotesMarkdownTest`). Verified on the owner's phone (`2026-12-29`).
 
 #### 1.2.5. Open Last Saved Anki Note from Bubble Long-Press Menu
 * **Origin:** User suggestion (2026-12-07).
