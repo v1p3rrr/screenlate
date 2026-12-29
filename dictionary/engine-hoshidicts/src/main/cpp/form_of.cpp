@@ -14,6 +14,55 @@ namespace {
 
 bool is_space(char c) { return c == ' ' || c == '\t' || c == '\n' || c == '\r'; }
 
+// Scans top-level elements of a JSON array without heap allocations; returns true only if at least one top-level
+// element begins with '[', which is required for form-of tuples `["lemma", ["tag", ...]]`.
+bool has_top_level_array_element(std::string_view sv) {
+  size_t pos = 0;
+  while (pos < sv.size() && is_space(sv[pos])) pos++;
+  if (pos >= sv.size() || sv[pos] != '[') return false;
+  pos++;
+  int depth = 1;
+  bool expect_element = true;
+  bool in_string = false;
+  while (pos < sv.size()) {
+    const char c = sv[pos++];
+    if (in_string) {
+      if (c == '\\') {
+        if (pos < sv.size()) pos++;
+      } else if (c == '"') {
+        in_string = false;
+      }
+      continue;
+    }
+    if (expect_element) {
+      if (is_space(c)) continue;
+      if (c == ']') return false;
+      if (c == '[') return true;
+      expect_element = false;
+    }
+    switch (c) {
+      case '"':
+        in_string = true;
+        break;
+      case '{':
+      case '[':
+        depth++;
+        break;
+      case '}':
+      case ']':
+        depth--;
+        if (depth == 0) return false;
+        break;
+      case ',':
+        if (depth == 1) expect_element = true;
+        break;
+      default:
+        break;
+    }
+  }
+  return false;
+}
+
 size_t length_of(const std::string& text) { return utf8::unchecked::distance(text.begin(), text.end()); }
 
 // Whether [a] matches the scanned text better than [b], in the order hoshidicts and Yomitan sort by before frequencies.
@@ -76,14 +125,14 @@ std::string normalize_kana(const std::string& text) {
 }  // namespace
 
 std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& items) {
-  if (glossary.find('[', 1) == std::string::npos) return glossary;
+  if (!has_top_level_array_element(glossary)) return glossary;
   std::vector<glz::raw_json> parts;
   if (glz::read_json(parts, glossary)) return glossary;
-  std::string rest = "[";
+  std::vector<size_t> kept_indices;
+  kept_indices.reserve(parts.size());
   bool removed = false;
-  bool empty = true;
-  for (const auto& part : parts) {
-    const std::string& raw = part.str;
+  for (size_t i = 0; i < parts.size(); i++) {
+    const std::string& raw = parts[i].str;
     size_t first = 0;
     while (first < raw.size() && is_space(raw[first])) first++;
     std::tuple<std::string, std::vector<std::string>> parsed;
@@ -92,12 +141,17 @@ std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& 
       items.push_back({std::move(std::get<0>(parsed)), std::move(std::get<1>(parsed))});
       continue;
     }
-    if (!empty) rest += ',';
-    rest += raw;
-    empty = false;
+    kept_indices.push_back(i);
   }
   if (!removed) return glossary;
-  return empty ? std::string() : rest + "]";
+  if (kept_indices.empty()) return std::string();
+  std::string rest = "[";
+  for (size_t idx = 0; idx < kept_indices.size(); idx++) {
+    if (idx > 0) rest += ',';
+    rest += parts[kept_indices[idx]].str;
+  }
+  rest += ']';
+  return rest;
 }
 
 std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(
@@ -135,6 +189,9 @@ std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(
 
   std::unordered_map<std::string, std::vector<TermResult>> lemmas;
   for (size_t i = 0; i < results.size(); i++) {
+    if (items[i].empty()) continue;
+    const std::string normalized_source_reading =
+        sources[i].reading.empty() ? std::string() : normalize_kana(sources[i].reading);
     for (const auto& item : items[i]) {
       auto found = lemmas.find(item.lemma);
       if (found == lemmas.end()) {
@@ -146,12 +203,12 @@ std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(
         found = lemmas.emplace(item.lemma, std::move(terms)).first;
       }
       for (const auto& term : found->second) {
-        if (!sources[i].reading.empty()) {
+        if (!normalized_source_reading.empty()) {
           std::string term_reading = term.reading;
           if (term_reading.empty() && is_all_kana(term.expression)) {
             term_reading = term.expression;
           }
-          if (!term_reading.empty() && normalize_kana(term_reading) != normalize_kana(sources[i].reading)) {
+          if (!term_reading.empty() && normalize_kana(term_reading) != normalized_source_reading) {
             continue;
           }
         }

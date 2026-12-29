@@ -5,8 +5,9 @@
 #include <algorithm>
 #include <climits>
 #include <map>
-#include <sstream>
+#include <numeric>
 #include <stdexcept>
+#include <string_view>
 #include <unordered_set>
 
 #include <glaze/glaze.hpp>
@@ -69,48 +70,64 @@ struct Match {
   bool respelled = false;
 };
 
-uint32_t flags_of(const std::string& rules, const std::unordered_map<std::string, uint32_t>& part_of_speech_flags) {
-  uint32_t flags = 0;
-  std::istringstream stream(rules);
-  std::string rule;
-  while (stream >> rule) {
-    auto it = part_of_speech_flags.find(rule);
-    if (it != part_of_speech_flags.end()) flags |= it->second;
+bool is_ascii_space(char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+}
+
+template <typename Fn>
+bool for_each_token(std::string_view text, Fn&& fn) {
+  size_t pos = 0;
+  while (pos < text.size()) {
+    while (pos < text.size() && is_ascii_space(text[pos])) pos++;
+    const size_t start = pos;
+    while (pos < text.size() && !is_ascii_space(text[pos])) pos++;
+    if (pos > start && !fn(text.substr(start, pos - start))) return false;
   }
+  return true;
+}
+
+uint32_t flags_of(std::string_view rules, const std::unordered_map<std::string_view, uint32_t>& part_of_speech_flags) {
+  uint32_t flags = 0;
+  for_each_token(rules, [&](std::string_view token) {
+    auto it = part_of_speech_flags.find(token);
+    if (it != part_of_speech_flags.end()) flags |= it->second;
+    return true;
+  });
   return flags;
 }
 
-bool is_space(char c) { return c == ' ' || c == 9 || c == 10 || c == 13; }
-
 // Whether an entry with part of speech [rules] fits the conditions of [p]; an entry without one fits an untyped
 // candidate too (see `isUntypedPhrasalVerb` and `untypedRules` in the language script).
-bool fits(const Pending& p, const std::string& rules,
-          const std::unordered_map<std::string, uint32_t>& part_of_speech_flags) {
+bool fits(const Pending& p, std::string_view rules,
+          const std::unordered_map<std::string_view, uint32_t>& part_of_speech_flags) {
   if (p.conditions == 0 || (p.conditions & flags_of(rules, part_of_speech_flags)) != 0) return true;
-  return p.untyped && std::all_of(rules.begin(), rules.end(), is_space);
+  return p.untyped && std::all_of(rules.begin(), rules.end(), is_ascii_space);
 }
 
 // Whether a glossary with [definition_tags] (space-separated) fits [tags]: it names one of them, or none at all.
-bool has_tag(const std::string& definition_tags, const std::vector<std::string>& tags) {
+bool has_tag(std::string_view definition_tags, const std::vector<std::string>& tags) {
   if (tags.empty()) return true;
-  std::istringstream stream(definition_tags);
-  std::string tag;
   bool any = false;
-  while (stream >> tag) {
+  bool matched = false;
+  for_each_token(definition_tags, [&](std::string_view token) {
     any = true;
-    if (std::find(tags.begin(), tags.end(), tag) != tags.end()) return true;
-  }
-  return !any;
+    for (const auto& tag : tags) {
+      if (token == tag) {
+        matched = true;
+        return false;
+      }
+    }
+    return true;
+  });
+  return matched || !any;
 }
 
-// Removes form-of items from a glossary (`screenlate_form_of::strip_form_of`) and collects them with the row's rules.
-// Dictionaries imported before the form-of table, and Japanese ones, still hold such items.
-std::string strip_form_of(const std::string& glossary, const std::string& rules, std::vector<FormOf>& form_of) {
-  std::vector<screenlate_form_of::FormOfItem> items;
-  std::string rest = screenlate_form_of::strip_form_of(glossary, items);
-  for (auto& item : items) form_of.push_back({std::move(item.lemma), std::move(item.tags), rules});
-  return rest;
-}
+// Per-term cached stripped glossaries and inline form-of items so `strip_form_of` runs at most once per (headword, glossary).
+struct CachedTerm {
+  TermResult term;
+  // Indexed in parallel with `term.glossaries`.
+  std::vector<std::vector<screenlate_form_of::FormOfItem>> inline_form_of;
+};
 
 std::optional<int> frequency_in(const TermResult& term, const std::string& dictionary, bool descending) {
   std::optional<int> best;
@@ -197,10 +214,31 @@ std::vector<CandidateResult> lookup_candidates(const DictionaryQuery& query, con
                                                const std::vector<LanguageCandidate>& candidates,
                                                const std::unordered_map<std::string, uint32_t>& part_of_speech_flags,
                                                const CandidateLookupOptions& options) {
-  std::unordered_map<std::string, std::vector<TermResult>> cache;
-  auto terms_for = [&](const std::string& text) -> const std::vector<TermResult>& {
+  std::unordered_map<std::string_view, uint32_t> pos_flags;
+  pos_flags.reserve(part_of_speech_flags.size());
+  for (const auto& [name, flags] : part_of_speech_flags) {
+    pos_flags.emplace(std::string_view(name), flags);
+  }
+
+  std::unordered_map<std::string, std::vector<CachedTerm>> cache;
+  auto terms_for = [&](const std::string& text) -> const std::vector<CachedTerm>& {
     auto it = cache.find(text);
-    if (it == cache.end()) it = cache.emplace(text, query.query(text)).first;
+    if (it == cache.end()) {
+      std::vector<TermResult> raw = query.query(text);
+      std::vector<CachedTerm> stripped;
+      stripped.reserve(raw.size());
+      for (auto& term : raw) {
+        CachedTerm cached;
+        cached.inline_form_of.resize(term.glossaries.size());
+        for (size_t i = 0; i < term.glossaries.size(); i++) {
+          term.glossaries[i].glossary =
+              screenlate_form_of::strip_form_of(term.glossaries[i].glossary, cached.inline_form_of[i]);
+        }
+        cached.term = std::move(term);
+        stripped.push_back(std::move(cached));
+      }
+      it = cache.emplace(text, std::move(stripped)).first;
+    }
     return it->second;
   };
 
@@ -210,13 +248,29 @@ std::vector<CandidateResult> lookup_candidates(const DictionaryQuery& query, con
   auto visit = [&](const Pending& p, std::vector<Pending>& next) {
     bool has_definitions = false;
     std::vector<FormOf> form_of;
-    for (const auto& term : terms_for(p.text)) {
-      if (!fits(p, term.rules, part_of_speech_flags)) continue;
-      TermResult copy = term;
-      std::erase_if(copy.glossaries, [&](const GlossaryEntry& g) { return !has_tag(g.definition_tags, p.tags); });
-      for (auto& glossary : copy.glossaries) glossary.glossary = strip_form_of(glossary.glossary, copy.rules, form_of);
-      std::erase_if(copy.glossaries, [](const GlossaryEntry& g) { return g.glossary.empty(); });
-      if (copy.glossaries.empty()) continue;
+    for (const auto& cached : terms_for(p.text)) {
+      const auto& term = cached.term;
+      if (!fits(p, term.rules, pos_flags)) continue;
+      std::vector<size_t> kept;
+      kept.reserve(term.glossaries.size());
+      for (size_t i = 0; i < term.glossaries.size(); i++) {
+        const auto& g = term.glossaries[i];
+        if (!has_tag(g.definition_tags, p.tags)) continue;
+        for (const auto& item : cached.inline_form_of[i]) {
+          form_of.push_back({item.lemma, item.tags, term.rules});
+        }
+        if (!g.glossary.empty()) kept.push_back(i);
+      }
+      if (kept.empty()) continue;
+      TermResult copy;
+      copy.expression = term.expression;
+      copy.reading = term.reading;
+      copy.rules = term.rules;
+      copy.score = term.score;
+      copy.frequencies = term.frequencies;
+      copy.pitches = term.pitches;
+      copy.glossaries.reserve(kept.size());
+      for (size_t i : kept) copy.glossaries.push_back(term.glossaries[i]);
       has_definitions = true;
       matches.push_back({p.matched, p.text, p.steps, p.chains, std::move(copy), p.respelled});
     }
@@ -225,7 +279,7 @@ std::vector<CandidateResult> lookup_candidates(const DictionaryQuery& query, con
     } else {
       for (const FormOfTable* table : tables) {
         for (auto& item : table->find(p.text)) {
-          if (!fits(p, item.rules, part_of_speech_flags)) continue;
+          if (!fits(p, item.rules, pos_flags)) continue;
           form_of.push_back(std::move(item));
         }
       }
@@ -339,38 +393,59 @@ std::vector<CandidateResult> lookup_candidates(const DictionaryQuery& query, con
     results.push_back(std::move(result));
   }
 
-  std::stable_sort(results.begin(), results.end(), [&](const CandidateResult& a, const CandidateResult& b) {
-    if (options.primary_reading.has_value()) {
-      const bool primary_a = a.term.reading == *options.primary_reading;
-      const bool primary_b = b.term.reading == *options.primary_reading;
-      if (primary_a != primary_b) return primary_a;
-    }
-    const size_t length_a = length_of(a.matched);
-    const size_t length_b = length_of(b.matched);
-    if (length_a != length_b) return length_a > length_b;
-    if (a.preprocessor_steps != b.preprocessor_steps) return a.preprocessor_steps < b.preprocessor_steps;
-    if (a.respelled != b.respelled) return b.respelled;
-    const size_t chain_a = shortest(a.chains);
-    const size_t chain_b = shortest(b.chains);
-    if (chain_a != chain_b) return chain_a < chain_b;
-    if (options.prefer_dictionary_forms) {
-      const bool form_a = shortest_has_form(a.chains);
-      const bool form_b = shortest_has_form(b.chains);
-      if (form_a != form_b) return form_a;
-    }
-    const bool exact_a = a.term.expression == a.deinflected;
-    const bool exact_b = b.term.expression == b.deinflected;
-    if (exact_a != exact_b) return exact_a;
-    if (options.frequency_dictionary.has_value()) {
-      const auto frequency_a = frequency_in(a.term, *options.frequency_dictionary, options.frequency_descending);
-      const auto frequency_b = frequency_in(b.term, *options.frequency_dictionary, options.frequency_descending);
-      if (frequency_a.has_value() != frequency_b.has_value()) return frequency_a.has_value();
-      if (frequency_a.has_value() && *frequency_a != *frequency_b) {
-        return options.frequency_descending ? *frequency_a > *frequency_b : *frequency_a < *frequency_b;
+  if (results.size() > 1) {
+    struct SortKey {
+      bool is_primary = false;
+      size_t matched_len = 0;
+      int preprocessor_steps = 0;
+      bool respelled = false;
+      size_t shortest_chain = 0;
+      bool shortest_form = false;
+      bool exact_match = false;
+      std::optional<int> frequency;
+      int score = 0;
+    };
+    std::vector<SortKey> keys;
+    keys.reserve(results.size());
+    for (const auto& r : results) {
+      SortKey key;
+      key.is_primary = options.primary_reading.has_value() && r.term.reading == *options.primary_reading;
+      key.matched_len = length_of(r.matched);
+      key.preprocessor_steps = r.preprocessor_steps;
+      key.respelled = r.respelled;
+      key.shortest_chain = shortest(r.chains);
+      key.shortest_form = options.prefer_dictionary_forms && shortest_has_form(r.chains);
+      key.exact_match = r.term.expression == r.deinflected;
+      if (options.frequency_dictionary.has_value()) {
+        key.frequency = frequency_in(r.term, *options.frequency_dictionary, options.frequency_descending);
       }
+      key.score = r.term.score;
+      keys.push_back(key);
     }
-    return a.term.score > b.term.score;
-  });
+    std::vector<size_t> order(results.size());
+    std::iota(order.begin(), order.end(), 0);
+    const bool descending = options.frequency_descending;
+    std::stable_sort(order.begin(), order.end(), [&keys, descending](size_t ia, size_t ib) {
+      const auto& a = keys[ia];
+      const auto& b = keys[ib];
+      if (a.is_primary != b.is_primary) return a.is_primary;
+      if (a.matched_len != b.matched_len) return a.matched_len > b.matched_len;
+      if (a.preprocessor_steps != b.preprocessor_steps) return a.preprocessor_steps < b.preprocessor_steps;
+      if (a.respelled != b.respelled) return b.respelled;
+      if (a.shortest_chain != b.shortest_chain) return a.shortest_chain < b.shortest_chain;
+      if (a.shortest_form != b.shortest_form) return a.shortest_form;
+      if (a.exact_match != b.exact_match) return a.exact_match;
+      if (a.frequency.has_value() != b.frequency.has_value()) return a.frequency.has_value();
+      if (a.frequency.has_value() && *a.frequency != *b.frequency) {
+        return descending ? *a.frequency > *b.frequency : *a.frequency < *b.frequency;
+      }
+      return a.score > b.score;
+    });
+    std::vector<CandidateResult> sorted;
+    sorted.reserve(results.size());
+    for (size_t idx : order) sorted.push_back(std::move(results[idx]));
+    results = std::move(sorted);
+  }
   if (options.max_results >= 0 && results.size() > static_cast<size_t>(options.max_results)) {
     results.resize(static_cast<size_t>(options.max_results));
   }

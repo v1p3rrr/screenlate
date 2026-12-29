@@ -5,6 +5,7 @@ import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.dictionary.api.DictionaryEngine
 import com.vpr.screenlate.dictionary.api.DictionaryImportException
+import com.vpr.screenlate.dictionary.api.DictionaryLookup
 import com.vpr.screenlate.dictionary.api.DictionaryMetadata
 import com.vpr.screenlate.dictionary.api.DictionarySet
 import com.vpr.screenlate.dictionary.api.ImportedDictionary
@@ -13,10 +14,13 @@ import com.vpr.screenlate.dictionary.api.languages.DictionaryLanguageDetector
 import com.vpr.screenlate.dictionary.api.model.DictionaryStyle
 import com.vpr.screenlate.dictionary.api.model.KanjiResult
 import com.vpr.screenlate.dictionary.api.model.LookupResult
+import com.vpr.screenlate.dictionary.api.settings.LookupSettingsRepository
+import javax.inject.Provider
 import java.io.File
 import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
@@ -357,6 +361,144 @@ class DictionaryIntegrityTest {
         assertThat(postRepairScan.verifiedCount).isEqualTo(1)
         assertThat(postRepairScan.damaged).isEmpty()
         assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("RepairDict")
+    }
+
+    @Test
+    fun `language switches bump loadedGeneration not registryGeneration so styles reload while cross-language caches persist`(): Unit = runBlocking {
+        var getAllCalls = 0
+        val baseDao = FakeDictionaryDao()
+        val dao = object : DictionaryDao by baseDao {
+            override suspend fun getAll(): List<DictionaryEntity> {
+                getAllCalls++
+                return baseDao.getAll()
+            }
+        }
+        val baseEngine = FakeEngine()
+        var stylesCalls = 0
+        val engine = object : DictionaryEngine by baseEngine {
+            override suspend fun styles(): List<DictionaryStyle> {
+                stylesCalls++
+                return baseEngine.loaded.terms.map { DictionaryStyle(it.name, ".${it.name}{}") }
+            }
+        }
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val prefs = PreferenceDataStoreFactory.create { File(base, "prefs_gen_split.preferences_pb") }
+        val repository = DictionaryRepository(dao, engine, storage, prefs, DictionaryLanguageDetector(null))
+        val lookup = DictionaryLookup(repository, engine, LookupSettingsRepository(prefs), Provider { error("unused") })
+
+        val enDict = repository.import(fakeArchive("EnDict"))
+        val regGenAfterImport = repository.registryGeneration
+        val loadedGenAfterImport = repository.loadedGeneration
+
+        // Switching to English loads the engine (loadedGeneration increments) without bumping registryGeneration.
+        val enStyles = lookup.styles(Language.ENGLISH)
+        assertThat(enStyles.map { it.dictionary }).containsExactly(enDict.directory)
+        assertThat(stylesCalls).isEqualTo(1)
+        assertThat(repository.registryGeneration).isEqualTo(regGenAfterImport)
+        assertThat(repository.loadedGeneration).isGreaterThan(loadedGenAfterImport)
+
+        // Cross-language frequencyModes() caches under registryGeneration.
+        val callsBeforeModes = getAllCalls
+        lookup.frequencyModes()
+        val callsAfterFirstModes = getAllCalls
+        assertThat(callsAfterFirstModes).isGreaterThan(callsBeforeModes)
+
+        // Switching to Japanese bumps loadedGeneration -> styles() reloads and returns empty, while registryGeneration stays unchanged.
+        val loadedBeforeJa = repository.loadedGeneration
+        val jaStyles = lookup.styles(Language.JAPANESE)
+        assertThat(jaStyles).isEmpty()
+        assertThat(stylesCalls).isEqualTo(2)
+        assertThat(repository.loadedGeneration).isGreaterThan(loadedBeforeJa)
+        assertThat(repository.registryGeneration).isEqualTo(regGenAfterImport)
+
+        // frequencyModes() must NOT re-query DAO after a language switch.
+        val callsBeforeCachedModes = getAllCalls
+        lookup.frequencyModes()
+        assertThat(getAllCalls).isEqualTo(callsBeforeCachedModes)
+
+        // Mutating the registry bumps both generations and invalidates frequencyModes().
+        repository.setEnabled(enDict.id, enabled = false)
+        assertThat(repository.registryGeneration).isGreaterThan(regGenAfterImport)
+        val callsBeforeInvalidatedModes = getAllCalls
+        lookup.frequencyModes()
+        assertThat(getAllCalls).isGreaterThan(callsBeforeInvalidatedModes)
+    }
+
+    @Test
+    fun `cachedMissingFiles skips disk rescans until registry or integrity changes`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val baseEngine = FakeEngine()
+        var isCompleteCalls = 0
+        val engine = object : DictionaryEngine by baseEngine {
+            override fun isComplete(directory: File): Boolean {
+                isCompleteCalls++
+                return baseEngine.isComplete(directory)
+            }
+        }
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_cached_missing.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val dict = repository.import(fakeArchive("CachedDict"))
+        val callsBeforeFirst = isCompleteCalls
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+        val callsAfterFirst = isCompleteCalls
+        assertThat(callsAfterFirst).isGreaterThan(callsBeforeFirst)
+
+        // Repeated calls reuse the cache with zero disk checks.
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+        assertThat(isCompleteCalls).isEqualTo(callsAfterFirst)
+
+        // Switching languages does not bump registryGeneration or integrityChanges, so cache stays hot.
+        repository.withLookup(Language.JAPANESE) {}
+        val callsAfterLangSwitch = isCompleteCalls
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+        assertThat(isCompleteCalls).isEqualTo(callsAfterLangSwitch)
+
+        // Deleting files + missingFiles() scans live without bumping integrityChanges; verifyIntegrity() bumps it and invalidates cache.
+        val integrityBefore = repository.integrityChanges.value
+        File(storage.directoryOf(dict), "blobs.bin").delete()
+        assertThat(repository.missingFiles().map { it.id }).containsExactly(dict.id)
+        assertThat(repository.integrityChanges.value).isEqualTo(integrityBefore)
+
+        repository.verifyIntegrity()
+        assertThat(repository.integrityChanges.value).isGreaterThan(integrityBefore)
+        val callsAfterVerify = isCompleteCalls
+        assertThat(repository.cachedMissingFiles().map { it.id }).containsExactly(dict.id)
+        assertThat(isCompleteCalls).isGreaterThan(callsAfterVerify)
+    }
+
+    @Test
+    fun `verifyIntegrity cancellation mid-scan still invalidates cachedMissingFiles`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_cancel_verify.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val dictA = repository.import(fakeArchive("CancelDictA", blobsContent = "abcdef"))
+        val dictB = repository.import(fakeArchive("CancelDictB", blobsContent = "123456"))
+        // Warm cache while both look intact to quick check (same-size tamper on dictA is hidden until full verify).
+        File(storage.directoryOf(dictA), "blobs.bin").writeBytes("Abcdef".encodeToByteArray())
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+        val integrityBefore = repository.integrityChanges.value
+
+        // Abort when verifying dictB after dictA was already marked failed on disk.
+        engine.onVerify = { dir ->
+            if (dir == storage.directoryOf(dictB)) throw CancellationException("cancelled mid-scan")
+            true
+        }
+        val cancelled = runCatching { repository.verifyIntegrity() }
+        assertThat(cancelled.exceptionOrNull()).isInstanceOf(CancellationException::class.java)
+        assertThat(repository.integrityChanges.value).isGreaterThan(integrityBefore)
+        assertThat(repository.cachedMissingFiles().map { it.id }).containsExactly(dictA.id)
     }
 
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {

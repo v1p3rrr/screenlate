@@ -5,8 +5,8 @@
 #include <algorithm>
 #include <climits>
 #include <map>
+#include <numeric>
 #include <optional>
-#include <sstream>
 #include <string>
 #include <string_view>
 #include <unordered_map>
@@ -17,12 +17,18 @@
 namespace screenlate_japanese {
 namespace {
 
-std::vector<std::string> split_whitespace(const std::string& str) {
+bool is_ascii_space(char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\f' || c == '\v';
+}
+
+std::vector<std::string> split_whitespace(std::string_view str) {
   std::vector<std::string> result;
-  std::istringstream iss(str);
-  std::string token;
-  while (iss >> token) {
-    result.push_back(std::move(token));
+  size_t pos = 0;
+  while (pos < str.size()) {
+    while (pos < str.size() && is_ascii_space(str[pos])) pos++;
+    const size_t start = pos;
+    while (pos < str.size() && !is_ascii_space(str[pos])) pos++;
+    if (pos > start) result.emplace_back(str.substr(start, pos - start));
   }
   return result;
 }
@@ -87,6 +93,7 @@ std::vector<JapaneseLookupResult> lookup_japanese(const DictionaryQuery& query, 
         const auto& terms = terms_for(deinflection.text);
         for (const auto& term : terms) {
           if (deinflection.conditions != 0) {
+            if (term.rules.empty()) continue;
             const auto dict_conditions = Deinflector::pos_to_conditions(split_whitespace(term.rules));
             if ((dict_conditions & deinflection.conditions) == 0) {
               continue;
@@ -186,51 +193,66 @@ std::vector<JapaneseLookupResult> lookup_japanese(const DictionaryQuery& query, 
     primary_reading = *options.primary_reading;
   }
 
-  std::stable_sort(
-      results.begin(), results.end(),
-      [&auto_frequency_dictionaries, frequency_dictionary, frequency_descending, primary_reading](
-          const JapaneseLookupResult& wrapped_a, const JapaneseLookupResult& wrapped_b) {
-        const auto& a = wrapped_a.result;
-        const auto& b = wrapped_b.result;
-        if (!primary_reading.empty()) {
-          const bool primary_a = a.term.reading == primary_reading;
-          const bool primary_b = b.term.reading == primary_reading;
-          if (primary_a != primary_b) return primary_a;
-        }
-
-        const auto len_a = utf8::distance(a.matched.begin(), a.matched.end());
-        const auto len_b = utf8::distance(b.matched.begin(), b.matched.end());
-        if (len_a != len_b) return len_a > len_b;
-
-        if (a.preprocessor_steps != b.preprocessor_steps) return a.preprocessor_steps < b.preprocessor_steps;
-
-        if (a.trace.size() != b.trace.size()) return a.trace.size() < b.trace.size();
-
-        const bool match_a = a.term.expression == a.deinflected;
-        const bool match_b = b.term.expression == b.deinflected;
-        if (match_a != match_b) return match_a;
-
+  if (results.size() > 1) {
+    struct SortKey {
+      bool is_primary = false;
+      size_t matched_len = 0;
+      int preprocessor_steps = 0;
+      size_t trace_size = 0;
+      bool exact_match = false;
+      std::vector<int> auto_freqs;
+      std::optional<int> sort_freq;
+      int score = 0;
+      bool reading_is_expr = false;
+    };
+    std::vector<SortKey> keys;
+    keys.reserve(results.size());
+    for (const auto& wrapped : results) {
+      const auto& r = wrapped.result;
+      SortKey key;
+      key.is_primary = !primary_reading.empty() && r.term.reading == primary_reading;
+      key.matched_len = static_cast<size_t>(utf8::distance(r.matched.begin(), r.matched.end()));
+      key.preprocessor_steps = r.preprocessor_steps;
+      key.trace_size = r.trace.size();
+      key.exact_match = r.term.expression == r.deinflected;
+      if (!auto_frequency_dictionaries.empty()) {
+        key.auto_freqs.reserve(auto_frequency_dictionaries.size());
         for (const auto& dictionary_name : auto_frequency_dictionaries) {
-          const int freq_a = get_freq_value_for_dict(a.term, dictionary_name, false).value_or(INT_MAX);
-          const int freq_b = get_freq_value_for_dict(b.term, dictionary_name, false).value_or(INT_MAX);
-          if (freq_a != freq_b) return freq_a < freq_b;
+          key.auto_freqs.push_back(get_freq_value_for_dict(r.term, dictionary_name, false).value_or(INT_MAX));
         }
-
-        if (frequency_dictionary.has_value()) {
-          const auto freq_a = get_freq_value_for_dict(a.term, *frequency_dictionary, frequency_descending);
-          const auto freq_b = get_freq_value_for_dict(b.term, *frequency_dictionary, frequency_descending);
-          if (freq_a.has_value() != freq_b.has_value()) return freq_a.has_value();
-          if (freq_a.has_value() && *freq_a != *freq_b) {
-            return frequency_descending ? *freq_a > *freq_b : *freq_a < *freq_b;
-          }
-        }
-
-        if (a.term.score != b.term.score) return a.term.score > b.term.score;
-
-        const bool a_reading_expr = a.term.expression == a.term.reading;
-        const bool b_reading_expr = b.term.expression == b.term.reading;
-        return a_reading_expr > b_reading_expr;
-      });
+      }
+      if (frequency_dictionary.has_value()) {
+        key.sort_freq = get_freq_value_for_dict(r.term, *frequency_dictionary, frequency_descending);
+      }
+      key.score = r.term.score;
+      key.reading_is_expr = r.term.expression == r.term.reading;
+      keys.push_back(std::move(key));
+    }
+    std::vector<size_t> order(results.size());
+    std::iota(order.begin(), order.end(), 0);
+    std::stable_sort(order.begin(), order.end(), [&keys, frequency_descending](size_t ia, size_t ib) {
+      const auto& a = keys[ia];
+      const auto& b = keys[ib];
+      if (a.is_primary != b.is_primary) return a.is_primary;
+      if (a.matched_len != b.matched_len) return a.matched_len > b.matched_len;
+      if (a.preprocessor_steps != b.preprocessor_steps) return a.preprocessor_steps < b.preprocessor_steps;
+      if (a.trace_size != b.trace_size) return a.trace_size < b.trace_size;
+      if (a.exact_match != b.exact_match) return a.exact_match;
+      for (size_t i = 0; i < a.auto_freqs.size(); i++) {
+        if (a.auto_freqs[i] != b.auto_freqs[i]) return a.auto_freqs[i] < b.auto_freqs[i];
+      }
+      if (a.sort_freq.has_value() != b.sort_freq.has_value()) return a.sort_freq.has_value();
+      if (a.sort_freq.has_value() && *a.sort_freq != *b.sort_freq) {
+        return frequency_descending ? *a.sort_freq > *b.sort_freq : *a.sort_freq < *b.sort_freq;
+      }
+      if (a.score != b.score) return a.score > b.score;
+      return a.reading_is_expr > b.reading_is_expr;
+    });
+    std::vector<JapaneseLookupResult> sorted;
+    sorted.reserve(results.size());
+    for (size_t idx : order) sorted.push_back(std::move(results[idx]));
+    results = std::move(sorted);
+  }
 
   return results;
 }

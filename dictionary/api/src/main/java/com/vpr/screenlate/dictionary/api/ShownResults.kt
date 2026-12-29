@@ -66,7 +66,12 @@ internal fun LookupResult.shownBy(support: LanguageSupport): LookupResult? =
 internal fun TermEntry.isReadingless(): Boolean {
     if (reading.isEmpty()) return true
     if (reading == expression) {
-        return expression.codePoints().anyMatch(Character::isIdeographic)
+        var i = 0
+        while (i < expression.length) {
+            val cp = Character.codePointAt(expression, i)
+            if (Character.isIdeographic(cp)) return true
+            i += Character.charCount(cp)
+        }
     }
     return false
 }
@@ -89,6 +94,7 @@ internal fun List<LookupResult>.mergeSameWords(dictionaryOrder: List<String>, su
         .filterValues { it.size == 1 }
         .mapValues { it.value.first() }
 
+    val rank = dictionaryRank(dictionaryOrder)
     val merged = LinkedHashMap<Pair<String, String>, LookupResult>()
     for (result in this) {
         val reading = if (!result.isReadingless()) {
@@ -107,7 +113,7 @@ internal fun List<LookupResult>.mergeSameWords(dictionaryOrder: List<String>, su
                 result
             }
         } else {
-            existing.joined(result.term, dictionaryOrder)
+            existing.joined(result.term, rank)
         }
     }
     return merged.values.toList()
@@ -123,7 +129,7 @@ internal fun List<LookupResult>.mergeSpellingVariants(
     support: LanguageSupport,
 ): List<LookupResult> {
     if (size < 2) return this
-    val rank = dictionaryOrder.withIndex().associate { it.value to it.index }
+    val rank = dictionaryRank(dictionaryOrder)
     fun mergeKey(result: LookupResult): Triple<String, String, List<Pair<String, String>>>? {
         val reading = support.normalizeReading(result.term.reading.ifEmpty { result.term.expression })
         if (reading.isEmpty()) return null
@@ -146,7 +152,7 @@ internal fun List<LookupResult>.mergeSpellingVariants(
             } else {
                 existing.term.alternativeExpressions
             }
-            val combined = existing.joined(result.term, dictionaryOrder, dedupeByContent = true)
+            val combined = existing.joined(result.term, rank, dedupeByContent = true)
             merged[key] = combined.copy(term = combined.term.copy(alternativeExpressions = alts))
         }
     }
@@ -163,23 +169,41 @@ internal fun List<LookupResult>.inScript(
     support: LanguageSupport,
     dictionaryOrder: List<String>,
 ): List<LookupResult> {
-    fun counterpart(result: LookupResult): LookupResult? {
-        val script = support.scriptOf(result.term.expression)
-        if (script == null || script == tag) return null
-        val spellings = support.inScript(MappedText.identity(result.term.expression), tag).map { it.text }.toSet()
-        val reading = support.normalizeReading(result.term.reading)
-        return firstOrNull { it.term.expression in spellings && support.normalizeReading(it.term.reading) == reading }
+    if (size < 2) return this
+    val rank = dictionaryRank(dictionaryOrder)
+    val byExpressionAndReading = HashMap<Pair<String, String>, Int>(size * 2)
+    val normalizedReadings = Array(size) { i -> support.normalizeReading(this[i].term.reading) }
+    for (i in indices) {
+        val result = this[i]
+        byExpressionAndReading.putIfAbsent(result.term.expression to normalizedReadings[i], i)
     }
-    val counterparts = associateWith(::counterpart)
     // Keyed by the shown word; it takes the first place of itself and the words it replaces.
     val shown = LinkedHashMap<LookupResult, LookupResult>()
-    for (result in this) {
-        val target = counterparts[result] ?: result
+    for (i in indices) {
+        val result = this[i]
+        val script = support.scriptOf(result.term.expression)
+        val target = if (script == null || script == tag) {
+            result
+        } else {
+            val reading = normalizedReadings[i]
+            val spellings = support.inScript(MappedText.identity(result.term.expression), tag)
+            var found: LookupResult? = null
+            var bestIndex = Int.MAX_VALUE
+            for (spelling in spellings) {
+                val idx = byExpressionAndReading[spelling.text to reading] ?: continue
+                // Preserve first-occurrence tie-breaking when multiple spellings match.
+                if (idx < bestIndex) {
+                    bestIndex = idx
+                    found = this[idx]
+                }
+            }
+            found ?: result
+        }
         val current = shown[target]
         shown[target] = when {
-            current == null -> if (target === result) result else target.joined(result.term, dictionaryOrder)
+            current == null -> if (target === result) result else target.joined(result.term, rank)
             target === result -> current
-            else -> current.joined(result.term, dictionaryOrder)
+            else -> current.joined(result.term, rank)
         }
     }
     return shown.values.toList()
@@ -212,22 +236,29 @@ internal suspend fun spelling(
     } ?: if (script == null) expression else conversions.first()
 }
 
+internal fun dictionaryRank(dictionaryOrder: List<String>): Map<String, Int> =
+    HashMap<String, Int>(dictionaryOrder.size * 2).apply {
+        dictionaryOrder.forEachIndexed { index, title -> put(title, index) }
+    }
+
 /** This result with [other]'s definitions, frequencies and pronunciations that it lacks. */
 private fun LookupResult.joined(
     other: TermEntry,
-    dictionaryOrder: List<String>,
+    rank: Map<String, Int>,
     dedupeByContent: Boolean = false,
 ): LookupResult {
-    val existingKeys = if (dedupeByContent) term.glossaries.mapTo(HashSet()) { it.dictionary to it.content } else null
-    val glossaries = if (existingKeys != null) {
+    val glossaries = if (dedupeByContent) {
+        val existingKeys = term.glossaries.mapTo(HashSet(term.glossaries.size * 2)) { it.dictionary to it.content }
         other.glossaries.filter { (it.dictionary to it.content) !in existingKeys }
     } else {
-        other.glossaries.filter { it !in term.glossaries }
+        val existingGlossaries = HashSet(term.glossaries)
+        other.glossaries.filter { it !in existingGlossaries }
     }
-    val frequencies = other.frequencies.filter { new -> term.frequencies.none { it.dictionary == new.dictionary } }
-    val pitches = other.pitches.filter { new -> term.pitches.none { it.dictionary == new.dictionary } }
+    val existingFreqDicts = if (term.frequencies.isEmpty()) emptySet() else term.frequencies.mapTo(HashSet()) { it.dictionary }
+    val frequencies = other.frequencies.filter { it.dictionary !in existingFreqDicts }
+    val existingPitchDicts = if (term.pitches.isEmpty()) emptySet() else term.pitches.mapTo(HashSet()) { it.dictionary }
+    val pitches = other.pitches.filter { it.dictionary !in existingPitchDicts }
     if (glossaries.isEmpty() && frequencies.isEmpty() && pitches.isEmpty()) return this
-    val rank = dictionaryOrder.withIndex().associate { it.value to it.index }
     val targetReading = if (term.isReadingless()) {
         other.reading.ifEmpty { term.reading }
     } else {

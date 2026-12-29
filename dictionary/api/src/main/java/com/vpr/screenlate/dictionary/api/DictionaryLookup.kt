@@ -21,6 +21,7 @@ import com.vpr.screenlate.dictionary.api.settings.LookupSettingsRepository
 import javax.inject.Inject
 import javax.inject.Provider
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Singleton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -47,7 +48,7 @@ class DictionaryLookup @Inject constructor(
     private var labelledTagNotes: LabelledTagNotes? = null
     private val cachedFrequencyModes = PerGeneration<Map<String, String>>()
     private val cachedTranscriptionTags = PerGeneration<Map<String, TranscriptionTags>>()
-    private val cachedReadingIndexes = PerGeneration<Pair<Language, List<ReadingIndex>>>()
+    private val cachedReadingIndexes = PerGeneration<ConcurrentHashMap<Language, List<ReadingIndex>>>()
 
     /**
      * @param scanLength characters of [text] to consider; the scan length setting when null.
@@ -95,12 +96,11 @@ class DictionaryLookup @Inject constructor(
             val engineOptions = options.copy(maxResults = engineLimit(limit, prepared.termDictionaries.size, aggregateSort))
             val script = settings.script?.takeIf { settings.fixedScript }
 
-            // [part]: the entries of a compound's part.
+            // [part]: the entries of a compound's part. Callers apply [shownBy] before passing candidates here.
             suspend fun shown(found: List<LookupResult>, start: LookupStart, part: Boolean = false): List<LookupResult> = YomitanSorter
                 .sort(found, options, prepared.termDictionaries, prepared.frequencyModes)
                 .let { if (part && support.capitalizedNouns) it.capitalizedFirst() else it }
                 .filter { start !is LookupStart.Whole || it.matched.length == start.length }
-                .mapNotNull { it.shownBy(support) }
                 .mergeSameWords(prepared.termDictionaries, support)
                 .let { if (script != null) it.inScript(script, support, prepared.termDictionaries) else it }
                 .let { if (settings.mergeVariants && support.hasCharacterEntries) it.mergeSpellingVariants(prepared.termDictionaries, support) else it }
@@ -141,7 +141,7 @@ class DictionaryLookup @Inject constructor(
                             scanLength = part.codePointCount(0, part.length),
                             searchResolution = SearchResolution.LETTER,
                         )
-                        engine.lookup(part, partOptions).map { it.asShown(support) }
+                        engine.lookup(part, partOptions).mapNotNull { it.asShown(support).shownBy(support) }
                     }
                 }?.map { shown(it, start, part = true) }?.markedAsCompound() ?: whole
             }
@@ -220,7 +220,7 @@ class DictionaryLookup @Inject constructor(
                     .onFailure { Log.w(TAG, "Skipping corrupt reading index: ${it.javaClass.simpleName}") }
                     .getOrDefault(emptyList())
             }
-            val words = readingWords(lists, settings.script, support).take(MAX_READING_WORDS)
+            val words = readingWords(lists, settings.script, support, limit = MAX_READING_WORDS)
             val limit = settings.maxResults.takeIf { it > 0 } ?: Int.MAX_VALUE
             val options = prepared.options.copy(maxResults = limit, language = language)
             val aggregateSort = FrequencySort.isAggregateTitle(options.frequencyDictionary)
@@ -257,10 +257,11 @@ class DictionaryLookup @Inject constructor(
         }
     }
 
-    /** The reading indexes of [language]'s dictionaries, kept for the generation of the language last asked. */
+    /** The reading indexes of [language]'s dictionaries, kept per language across language switches until registry changes. */
     private suspend fun readingIndexes(language: Language): List<ReadingIndex> {
-        val cached = cachedReadingIndexes.get(repository.generation) { language to repository.readingIndexes(language) }
-        return if (cached.first == language) cached.second else repository.readingIndexes(language)
+        val byLanguage = cachedReadingIndexes.get(repository.registryGeneration) { ConcurrentHashMap() }
+        byLanguage[language]?.let { return it }
+        return repository.readingIndexes(language).also { byLanguage[language] = it }
     }
 
     /**
@@ -299,7 +300,7 @@ class DictionaryLookup @Inject constructor(
     /** See [Transcriptions]; the tags are read only when a result has transcriptions. */
     private suspend fun List<LookupResult>.withTranscriptions(support: LanguageSupport): List<LookupResult> {
         if (none { result -> result.term.pitches.any { it.transcriptions.isNotEmpty() } }) return this
-        val tags = cachedTranscriptionTags.get(repository.generation) { repository.transcriptionTags() }
+        val tags = cachedTranscriptionTags.get(repository.registryGeneration) { repository.transcriptionTags() }
         return map { Transcriptions.prepare(it, tags, support.transcriptionRegionNames, support::firstTranscription) }
     }
 
@@ -308,9 +309,10 @@ class DictionaryLookup @Inject constructor(
 
     fun settingsUpdates(language: Language): Flow<LookupSettings> = lookupSettings.settings(language)
 
-    /** The same list until the dictionaries change, so callers can skip work for an unchanged one. */
+    /** The same list until the loaded dictionaries change, so callers can skip work for an unchanged one. */
     suspend fun styles(language: Language): List<DictionaryStyle> = repository.withLookup(language) {
-        cachedStyles.get(repository.generation) { engine.styles() }
+        // Must key on loadedGeneration because engine.styles() reflects only the currently loaded language.
+        cachedStyles.get(repository.loadedGeneration) { engine.styles() }
     }
 
     /** Reads an image from the dictionary set of the page or note's captured [language]. */
@@ -323,7 +325,7 @@ class DictionaryLookup @Inject constructor(
      * chips that name a region of another language's country ([RegionChips]) in [resources]' language.
      */
     suspend fun tagNotes(resources: Resources): List<DictionaryTagNotes> {
-        val notes = cachedTagNotes.get(repository.generation) { repository.tagNotes() }
+        val notes = cachedTagNotes.get(repository.registryGeneration) { repository.tagNotes() }
         val locale = resources.configuration.locales[0]
         labelledTagNotes?.takeIf { it.notes === notes && it.locale == locale }?.let { return it.labelled }
         return notes.map { RegionChips.labelled(it, resources) }.also { labelledTagNotes = LabelledTagNotes(notes, locale, it) }
@@ -346,7 +348,7 @@ class DictionaryLookup @Inject constructor(
     }
 
     /** `rank-based` or `occurrence-based` for each enabled frequency dictionary that declares it, by title. */
-    suspend fun frequencyModes(): Map<String, String> = cachedFrequencyModes.get(repository.generation) {
+    suspend fun frequencyModes(): Map<String, String> = cachedFrequencyModes.get(repository.registryGeneration) {
         repository.getAll()
             .filter { it.enabled }
             .mapNotNull { entity -> entity.frequencyMode?.let { entity.title to it } }
@@ -407,7 +409,13 @@ internal data class ReadingWord(val spelling: String, val original: String)
  * The words of each dictionary's reading index list ([lists], highest priority first) in turns, so the likely common
  * ones of each come first, each spelled in [script] where it is written in another, once.
  */
-internal fun readingWords(lists: List<List<String>>, script: String?, support: LanguageSupport): List<ReadingWord> {
+internal fun readingWords(
+    lists: List<List<String>>,
+    script: String?,
+    support: LanguageSupport,
+    limit: Int = Int.MAX_VALUE,
+): List<ReadingWord> {
+    if (limit <= 0) return emptyList()
     val words = LinkedHashMap<String, ReadingWord>()
     val longest = lists.maxOfOrNull { it.size } ?: 0
     for (index in 0 until longest) {
@@ -420,6 +428,7 @@ internal fun readingWords(lists: List<List<String>>, script: String?, support: L
                 word
             }
             words.putIfAbsent(spelling, ReadingWord(spelling, word))
+            if (words.size >= limit) return words.values.toList()
         }
     }
     return words.values.toList()

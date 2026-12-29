@@ -124,9 +124,13 @@ internal object DictionaryIntegrityFiles {
         return when (val read = readManifest(directory)) {
             ManifestRead.Missing -> true
             ManifestRead.Corrupt -> false
-            is ManifestRead.Present -> read.manifest.files.all { (path, recorded) ->
-                val target = resolveSafe(directory, path) ?: return@all false
-                target.isFile && target.length() == recorded.size
+            is ManifestRead.Present -> {
+                val rootCanonical = runCatching { directory.canonicalFile }.getOrNull() ?: return false
+                val prefix = rootCanonical.path + File.separator
+                read.manifest.files.all { (path, recorded) ->
+                    val target = resolveSafe(rootCanonical, prefix, path) ?: return@all false
+                    target.isFile && target.length() == recorded.size
+                }
             }
         }
     }
@@ -151,9 +155,13 @@ internal object DictionaryIntegrityFiles {
                 DictionaryIntegrityStatus.VERIFIED
             }
             is ManifestRead.Present -> {
-                val valid = read.manifest.files.all { (path, recorded) ->
-                    val target = resolveSafe(directory, path) ?: return@all false
-                    target.isFile && target.length() == recorded.size && sha256Hex(target) == recorded.sha256
+                val rootCanonical = runCatching { directory.canonicalFile }.getOrNull()
+                val valid = rootCanonical != null && run {
+                    val prefix = rootCanonical.path + File.separator
+                    read.manifest.files.all { (path, recorded) ->
+                        val target = resolveSafe(rootCanonical, prefix, path) ?: return@all false
+                        target.isFile && target.length() == recorded.size && sha256Hex(target) == recorded.sha256
+                    }
                 }
                 if (valid) {
                     clearFailed(directory)
@@ -188,12 +196,10 @@ internal object DictionaryIntegrityFiles {
         return true
     }
 
-    private fun resolveSafe(root: File, relativePath: String): File? {
+    private fun resolveSafe(rootCanonical: File, prefix: String, relativePath: String): File? {
         if (relativePath.isBlank()) return null
-        val rootCanonical = runCatching { root.canonicalFile }.getOrNull() ?: return null
         val candidate = File(rootCanonical, relativePath)
         val candidateCanonical = runCatching { candidate.canonicalFile }.getOrNull() ?: return null
-        val prefix = rootCanonical.path + File.separator
         return candidateCanonical.takeIf { it.path.startsWith(prefix) }
     }
 

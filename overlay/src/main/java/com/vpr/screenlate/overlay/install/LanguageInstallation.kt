@@ -108,8 +108,8 @@ class LanguageInstallation @Inject constructor(
             Triple(textSource, ocrEngines, offline)
         }.distinctUntilChanged()
         return combine(
-            repository.dictionaries.map { all ->
-                val missing = repository.missingFiles().mapTo(hashSetOf()) { it.id }
+            combine(repository.dictionaries, repository.integrityChanges) { all, _ ->
+                val missing = repository.cachedMissingFiles().mapTo(hashSetOf()) { it.id }
                 all.filterNot { it.id in missing }
             },
             imports.tasks,

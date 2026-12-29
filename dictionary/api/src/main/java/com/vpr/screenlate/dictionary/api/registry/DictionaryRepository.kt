@@ -66,15 +66,31 @@ class DictionaryRepository @Inject constructor(
     private var frequencyModes: Map<String, String> = emptyMap()
     private var termOrder: List<String> = emptyList()
     private var fallbackTitles: Set<String> = emptySet()
-    private val changes = AtomicInteger()
+    private val registryChanges = AtomicInteger()
+    private val loadedChanges = AtomicInteger()
     private val mutableIntegrityChanges = MutableStateFlow(0)
     val integrityChanges: StateFlow<Int> = mutableIntegrityChanges
 
+    private class MissingFilesCache(
+        val registryGeneration: Int,
+        val integrityGeneration: Int,
+        val missing: List<DictionaryEntity>,
+    )
+
+    @Volatile
+    private var missingFilesCache: MissingFilesCache? = null
+
+    /** Changes whenever the registry rows, switches, order, sidecars or files change; unaffected by language switches. */
+    val registryGeneration: Int get() = registryChanges.get()
+
     /**
-     * Changes whenever the loaded dictionaries, their switches, order or files may have changed; values derived from
-     * them (styles, tag descriptions) can be kept until it does.
+     * Changes whenever the engine's loaded dictionary set changes (either a registry change or switching languages).
+     * Language-scoped engine state such as CSS styles must key on this generation.
      */
-    val generation: Int get() = changes.get()
+    val loadedGeneration: Int get() = loadedChanges.get()
+
+    /** Alias of [loadedGeneration] kept for callers observing any dictionary or loaded-language change. */
+    val generation: Int get() = loadedChanges.get()
 
     val dictionaries: Flow<List<DictionaryEntity>> = dao.observeAll().onEach { cachedDictionaries = it }
 
@@ -524,7 +540,9 @@ class DictionaryRepository @Inject constructor(
     }
 
     private suspend fun reloadLocked() {
-        changes.incrementAndGet()
+        registryChanges.incrementAndGet()
+        loadedChanges.incrementAndGet()
+        missingFilesCache = null
         loadedState?.language?.let { load(it) }
     }
 
@@ -558,7 +576,7 @@ class DictionaryRepository @Inject constructor(
             val notes = runCatching { source(dictionary.title) }.getOrNull().orEmpty()
             storage.writeTagNotes(storage.directoryOf(dictionary), notes)
         }
-        if (missing.isNotEmpty()) changes.incrementAndGet()
+        if (missing.isNotEmpty()) registryChanges.incrementAndGet()
     }
 
     /** Whether lookups in [language] search a dictionary with definitions; reads the registry without loading the engine. */
@@ -567,12 +585,28 @@ class DictionaryRepository @Inject constructor(
     }
 
     /**
-     * Dictionaries whose files are gone, cut short or failed integrity checks.
+     * Dictionaries whose files are gone, cut short or failed integrity checks (always scans disk and refreshes the cache).
      */
     suspend fun missingFiles(): List<DictionaryEntity> = withContext(Dispatchers.IO) {
-        dao.getAll().filter { !isIntactQuick(it) }.also { missing ->
-            if (missing.isNotEmpty()) Log.w(TAG, "Files missing: ${missing.map { "${it.id} ${it.title}" }}")
+        val regGen = registryChanges.get()
+        val intGen = mutableIntegrityChanges.value
+        val missing = dao.getAll().filter { !isIntactQuick(it) }.also { found ->
+            if (found.isNotEmpty()) Log.w(TAG, "Files missing: ${found.map { "${it.id} ${it.title}" }}")
         }
+        if (registryChanges.get() == regGen && mutableIntegrityChanges.value == intGen) {
+            missingFilesCache = MissingFilesCache(regGen, intGen, missing)
+        }
+        missing
+    }
+
+    /** Cached view of [missingFiles] per `(registryGeneration, integrityChanges)` to avoid disk scans on UI tab switches. */
+    suspend fun cachedMissingFiles(): List<DictionaryEntity> {
+        val regGen = registryChanges.get()
+        val intGen = mutableIntegrityChanges.value
+        missingFilesCache?.takeIf { it.registryGeneration == regGen && it.integrityGeneration == intGen }?.let {
+            return it.missing
+        }
+        return missingFiles()
     }
 
     /**
@@ -586,35 +620,43 @@ class DictionaryRepository @Inject constructor(
             var legacyBaselined = 0
             val damaged = mutableListOf<DictionaryEntity>()
             var activeIntactStateChanged = false
-            for (dictionary in dao.getAll()) {
-                currentCoroutineContext().ensureActive()
-                val directory = storage.directoryOf(dictionary)
-                val loaded = loadedState
-                val activeLang = loaded?.language
-                val wasLoaded = if (loaded != null) dictionary.id in loaded.ids else isIntactQuick(dictionary)
-                val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
-                if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
-                val nowLoaded = when (status) {
-                    DictionaryIntegrityStatus.VERIFIED -> {
-                        verified++
-                        if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
+            var scannedAny = false
+            try {
+                for (dictionary in dao.getAll()) {
+                    currentCoroutineContext().ensureActive()
+                    val directory = storage.directoryOf(dictionary)
+                    val loaded = loadedState
+                    val activeLang = loaded?.language
+                    val wasLoaded = if (loaded != null) dictionary.id in loaded.ids else isIntactQuick(dictionary)
+                    scannedAny = true
+                    val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
+                    if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
+                    val nowLoaded = when (status) {
+                        DictionaryIntegrityStatus.VERIFIED -> {
+                            verified++
+                            if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
+                        }
+                        DictionaryIntegrityStatus.LEGACY_BASELINED -> {
+                            legacyBaselined++
+                            if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
+                        }
+                        DictionaryIntegrityStatus.DAMAGED -> {
+                            damaged += dictionary
+                            false
+                        }
                     }
-                    DictionaryIntegrityStatus.LEGACY_BASELINED -> {
-                        legacyBaselined++
-                        if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
-                    }
-                    DictionaryIntegrityStatus.DAMAGED -> {
-                        damaged += dictionary
-                        false
+                    if (nowLoaded != wasLoaded && dictionary.enabled) {
+                        activeIntactStateChanged = true
                     }
                 }
-                if (nowLoaded != wasLoaded && dictionary.enabled) {
-                    activeIntactStateChanged = true
+                if (activeIntactStateChanged) {
+                    mutex.withLock { reloadLocked() }
                 }
-            }
-            mutableIntegrityChanges.update { it + 1 }
-            if (activeIntactStateChanged) {
-                mutex.withLock { reloadLocked() }
+            } finally {
+                if (scannedAny) {
+                    missingFilesCache = null
+                    mutableIntegrityChanges.update { it + 1 }
+                }
             }
             IntegrityScanSummary(verified, legacyBaselined, damaged)
         }
@@ -662,7 +704,7 @@ class DictionaryRepository @Inject constructor(
         termOrder = terms.map { it.title }
         fallbackTitles = fallback.mapTo(HashSet()) { it.title }
         loadedState = LoadedState(language, (enabled + fallback).mapTo(HashSet()) { it.id })
-        changes.incrementAndGet()
+        loadedChanges.incrementAndGet()
     }
 
     /** Whether lookups in [language] load [dictionary]. */

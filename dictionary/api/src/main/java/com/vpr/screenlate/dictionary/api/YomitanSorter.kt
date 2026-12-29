@@ -16,7 +16,23 @@ import kotlin.math.floor
  * the engine.
  */
 object YomitanSorter {
-    private val LEADING_DIGITS = Regex("^\\d+")
+    private class SortKey(
+        val result: LookupResult,
+        val isPrimary: Boolean,
+        val matchedCodePoints: Int,
+        val preprocessorSteps: Int,
+        val respelled: Boolean,
+        val traceSize: Int,
+        val hasForm: Boolean,
+        val exactMatch: Boolean,
+        val frequency: Int?,
+        val readingless: Boolean,
+        val dictionaryIndex: Int,
+        val score: Int,
+        val expressionLength: Int,
+        val expression: String,
+        val glossariesSize: Int,
+    )
 
     /**
      * @param dictionaryOrder term dictionary titles, highest priority first.
@@ -29,73 +45,139 @@ object YomitanSorter {
         dictionaryOrder: List<String>,
         frequencyModes: Map<String, String> = emptyMap(),
     ): List<LookupResult> {
-        val priority = dictionaryOrder.withIndex().associate { (index, title) -> title to index }
+        if (results.size <= 1) return results
+        val priority = dictionaryRank(dictionaryOrder)
         val frequencyDictionary = options.frequencyDictionary.takeIf { options.frequencyOrder != FrequencyOrder.DISABLED }
         val aggregate = FrequencySort.isAggregateTitle(frequencyDictionary)
         val descending = !aggregate && options.frequencyOrder == FrequencyOrder.DESCENDING
+        val primaryReading = options.primaryReading
+        val preferDictionaryForms = options.language.support.preferDictionaryForms
 
-        fun frequency(result: LookupResult): Int? {
+        fun frequency(result: LookupResult, readingless: Boolean): Int? {
             if (frequencyDictionary == null) return null
-            if (aggregate && result.isReadingless()) return null
+            if (aggregate && readingless) return null
             if (frequencyDictionary == FrequencySort.HARMONIC_TITLE) {
                 return harmonicRank(result.term.frequencies, frequencyModes)
             }
             if (frequencyDictionary == FrequencySort.AVERAGE_TITLE) {
                 return averageRank(result.term.frequencies, frequencyModes)
             }
-            val values = result.term.frequencies
-                .filter { it.dictionary == frequencyDictionary }
-                .flatMap { group -> group.values.map { it.value } }
-                .filter { it >= 0 }
-            return if (descending) values.maxOrNull() else values.minOrNull()
+            var best: Int? = null
+            for (group in result.term.frequencies) {
+                if (group.dictionary != frequencyDictionary) continue
+                for (entry in group.values) {
+                    val v = entry.value
+                    if (v < 0) continue
+                    best = when {
+                        best == null -> v
+                        descending -> maxOf(best, v)
+                        else -> minOf(best, v)
+                    }
+                }
+            }
+            return best
         }
 
-        fun dictionaryIndex(result: LookupResult): Int =
-            result.term.glossaries.minOfOrNull { priority[it.dictionary] ?: Int.MAX_VALUE } ?: Int.MAX_VALUE
+        fun dictionaryIndex(result: LookupResult): Int {
+            var best = Int.MAX_VALUE
+            for (glossary in result.term.glossaries) {
+                val rank = priority[glossary.dictionary] ?: Int.MAX_VALUE
+                if (rank < best) best = rank
+            }
+            return best
+        }
 
-        val comparator = compareByDescending<LookupResult> { options.primaryReading != null && it.term.reading == options.primaryReading }
-            .thenByDescending { it.matched.codePointCount(0, it.matched.length) }
-            .thenBy { it.preprocessorSteps }
-            .thenBy { it.respelled }
-            .thenBy { it.trace.size }
-            .thenByDescending { options.language.support.preferDictionaryForms && it.trace.any { step -> step.form } }
-            .thenByDescending { it.term.expression == it.deinflected }
-            .thenComparator { a, b -> compareFrequency(frequency(a), frequency(b), descending) }
-            .thenBy { it.isReadingless() }
-            .thenBy { dictionaryIndex(it) }
-            .thenByDescending { it.term.score }
-            .thenByDescending { it.term.expression.length }
-            .thenBy { it.term.expression }
-            .thenByDescending { it.term.glossaries.size }
-        return results.sortedWith(comparator)
+        val keys = Array(results.size) { index ->
+            val r = results[index]
+            val readingless = r.isReadingless()
+            SortKey(
+                result = r,
+                isPrimary = primaryReading != null && r.term.reading == primaryReading,
+                matchedCodePoints = r.matched.codePointCount(0, r.matched.length),
+                preprocessorSteps = r.preprocessorSteps,
+                respelled = r.respelled,
+                traceSize = r.trace.size,
+                hasForm = preferDictionaryForms && r.trace.any { it.form },
+                exactMatch = r.term.expression == r.deinflected,
+                frequency = frequency(r, readingless),
+                readingless = readingless,
+                dictionaryIndex = dictionaryIndex(r),
+                score = r.term.score,
+                expressionLength = r.term.expression.length,
+                expression = r.term.expression,
+                glossariesSize = r.term.glossaries.size,
+            )
+        }
+        keys.sortWith { a, b ->
+            if (a.isPrimary != b.isPrimary) return@sortWith if (a.isPrimary) -1 else 1
+            if (a.matchedCodePoints != b.matchedCodePoints) return@sortWith b.matchedCodePoints.compareTo(a.matchedCodePoints)
+            if (a.preprocessorSteps != b.preprocessorSteps) return@sortWith a.preprocessorSteps.compareTo(b.preprocessorSteps)
+            if (a.respelled != b.respelled) return@sortWith if (a.respelled) 1 else -1
+            if (a.traceSize != b.traceSize) return@sortWith a.traceSize.compareTo(b.traceSize)
+            if (a.hasForm != b.hasForm) return@sortWith if (a.hasForm) -1 else 1
+            if (a.exactMatch != b.exactMatch) return@sortWith if (a.exactMatch) -1 else 1
+            val freqCmp = compareFrequency(a.frequency, b.frequency, descending)
+            if (freqCmp != 0) return@sortWith freqCmp
+            if (a.readingless != b.readingless) return@sortWith if (a.readingless) 1 else -1
+            if (a.dictionaryIndex != b.dictionaryIndex) return@sortWith a.dictionaryIndex.compareTo(b.dictionaryIndex)
+            if (a.score != b.score) return@sortWith b.score.compareTo(a.score)
+            if (a.expressionLength != b.expressionLength) return@sortWith b.expressionLength.compareTo(a.expressionLength)
+            val exprCmp = a.expression.compareTo(b.expression)
+            if (exprCmp != 0) return@sortWith exprCmp
+            b.glossariesSize.compareTo(a.glossariesSize)
+        }
+        return ArrayList<LookupResult>(keys.size).apply {
+            for (key in keys) add(key.result)
+        }
     }
 
     /** Harmonic mean of rank-based frequency numbers, matching `note.js` (`{frequency-harmonic-rank}`). */
     fun harmonicRank(frequencies: List<FrequencyGroup>, frequencyModes: Map<String, String> = emptyMap()): Int? {
-        val numbers = rankNumbers(frequencies, frequencyModes)
-        if (numbers.isEmpty()) return null
-        val sum = numbers.sumOf { 1.0 / it }
-        return if (sum > 0.0) floor(numbers.size / sum).toInt() else null
+        var count = 0
+        var sum = 0.0
+        forEachRankNumber(frequencies, frequencyModes) { n ->
+            count++
+            sum += 1.0 / n
+        }
+        return if (count > 0 && sum > 0.0) floor(count / sum).toInt() else null
     }
 
     /** Arithmetic mean of rank-based frequency numbers, matching `note.js` (`{frequency-average-rank}`). */
     fun averageRank(frequencies: List<FrequencyGroup>, frequencyModes: Map<String, String> = emptyMap()): Int? {
-        val numbers = rankNumbers(frequencies, frequencyModes)
-        if (numbers.isEmpty()) return null
-        return (numbers.sumOf { it.toLong() } / numbers.size).toInt()
+        var count = 0
+        var sum = 0L
+        forEachRankNumber(frequencies, frequencyModes) { n ->
+            count++
+            sum += n.toLong()
+        }
+        return if (count > 0) (sum / count).toInt() else null
     }
 
-    private fun rankNumbers(frequencies: List<FrequencyGroup>, frequencyModes: Map<String, String>): List<Int> =
-        frequencies.mapNotNull { group ->
-            if (!FrequencySort.isRankBased(frequencyModes[group.dictionary])) return@mapNotNull null
-            val first = group.values.firstOrNull() ?: return@mapNotNull null
-            val parsed = LEADING_DIGITS.find(first.displayValue)?.value?.toIntOrNull() ?: 0
-            when {
+    private inline fun forEachRankNumber(
+        frequencies: List<FrequencyGroup>,
+        frequencyModes: Map<String, String>,
+        action: (Int) -> Unit,
+    ) {
+        for (group in frequencies) {
+            if (!FrequencySort.isRankBased(frequencyModes[group.dictionary])) continue
+            val first = group.values.firstOrNull() ?: continue
+            val parsed = parseLeadingDigits(first.displayValue)
+            val value = when {
                 parsed > 0 -> parsed
                 first.value > 0 -> first.value
-                else -> null
+                else -> continue
             }
+            action(value)
         }
+    }
+
+    /** Parses leading ASCII digits without regex allocation; returns 0 when absent or overflowing [Int]. */
+    private fun parseLeadingDigits(text: String): Int {
+        var end = 0
+        while (end < text.length && text[end] in '0'..'9') end++
+        if (end == 0) return 0
+        return text.substring(0, end).toIntOrNull() ?: 0
+    }
 
     /** Terms with a frequency come before terms without one. */
     private fun compareFrequency(a: Int?, b: Int?, descending: Boolean): Int = when {

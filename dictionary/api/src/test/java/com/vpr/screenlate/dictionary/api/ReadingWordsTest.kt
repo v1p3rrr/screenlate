@@ -37,4 +37,12 @@ class ReadingWordsTest {
         assertThat(readingWords(emptyList(), simplified, chinese)).isEmpty()
         assertThat(readingWords(listOf(emptyList()), null, chinese)).isEmpty()
     }
+
+    @Test
+    fun `limit stops once enough unique converted spellings are collected`() {
+        val lists = listOf(listOf("圖書館", "图书馆", "電影", "電腦"), listOf("電話", "電影", "電視"))
+        val words = readingWords(lists, simplified, chinese, limit = 3)
+        assertThat(words.map { it.spelling }).containsExactly("图书馆", "电话", "电影").inOrder()
+        assertThat(readingWords(lists, simplified, chinese, limit = 0)).isEmpty()
+    }
 }

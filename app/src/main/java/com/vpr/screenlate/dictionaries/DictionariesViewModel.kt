@@ -373,7 +373,7 @@ class DictionariesViewModel @Inject constructor(
     fun show(language: Language) = shownLanguage.show(language)
 
     private suspend fun withoutFilesList(): List<DictionaryEntity> = try {
-        repository.missingFiles()
+        repository.cachedMissingFiles()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {

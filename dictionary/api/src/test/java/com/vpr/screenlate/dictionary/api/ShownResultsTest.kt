@@ -107,6 +107,21 @@ class ShownResultsTest {
     }
 
     @Test
+    fun `inScript preserves first-occurrence tie-breaking across multiple candidate spellings`() {
+        // 发 is zh-Hans and maps to multiple traditional spellings (發, 髮); whichever appears first in results wins.
+        val results = listOf(
+            result("发", "fā", "CC-CEDICT", frequency = 100),
+            result("髮", "fā", "Wiktionary"),
+            result("發", "fā", "Wiktionary"),
+        )
+
+        val shown = results.inScript("zh-Hant", chinese, order)
+
+        assertThat(shown.map { it.term.expression }).containsExactly("髮", "發").inOrder()
+        assertThat(shown[0].term.frequencies).hasSize(1)
+    }
+
+    @Test
     fun `a word no dictionary spells in the fixed script stays`() {
         val results = listOf(result("头发", "tóufa", "CC-CEDICT"))
 

@@ -197,6 +197,46 @@ class YomitanSorterTest {
         assertThat(sorted).containsExactly(withReading, withoutReading).inOrder()
     }
 
+    @Test
+    fun aggregateRankParsesLeadingDigitsFromDisplayAndSkipsNonPositiveOrNonDigit() {
+        fun entry(expression: String, vararg values: FrequencyValue) = LookupResult(
+            matched = "x",
+            deinflected = "x",
+            term = TermEntry(
+                expression = expression,
+                reading = "x",
+                glossaries = listOf(Glossary("Dict", "[]")),
+                frequencies = listOf(FrequencyGroup("JPDB", values.toList())),
+            ),
+        )
+        val fromDisplay = entry("a", FrequencyValue(0, "42㋕"))
+        val fromValue = entry("b", FrequencyValue(100, "100"))
+        val invalidDisplay = entry("c", FrequencyValue(0, "no-digits"), FrequencyValue(-1, "-5"))
+        val modes = mapOf("JPDB" to "rank-based")
+
+        val sorted = YomitanSorter.sort(
+            listOf(invalidDisplay, fromValue, fromDisplay),
+            LookupOptions(frequencyDictionary = FrequencySort.HARMONIC_TITLE, frequencyOrder = FrequencyOrder.ASCENDING),
+            listOf("Dict"),
+            modes,
+        )
+        assertThat(sorted).containsExactly(fromDisplay, fromValue, invalidDisplay).inOrder()
+    }
+
+    @Test
+    fun supplementaryPlaneIdeographWithSelfReadingIsTreatedAsReadingless() {
+        val extB = "\uD840\uDC00" // U+20000 (CJK Unified Ideographs Extension B)
+        val withReading = result(extB, reading = "てすと", frequency = 500)
+        val withoutReading = result(extB, reading = extB, frequency = 500)
+
+        val sorted = YomitanSorter.sort(
+            listOf(withoutReading, withReading),
+            options,
+            listOf("Dict"),
+        )
+        assertThat(sorted).containsExactly(withReading, withoutReading).inOrder()
+    }
+
     private fun sort(vararg results: LookupResult) = YomitanSorter.sort(results.toList(), options, listOf("Dict"))
 
     private fun result(
