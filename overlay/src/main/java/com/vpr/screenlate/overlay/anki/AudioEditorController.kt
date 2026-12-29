@@ -178,6 +178,8 @@ class AudioEditorController(
         var ready: Job? = null
         val waveforms = Channel<AudioEditorCommand>(Channel.CONFLATED)
         var waveformRequest = 0
+        var cachedOverview: Pair<Long, WaveformSummary>? = null
+        var sentOverviewRevision: Long = -1L
         var transferFailed = false
         var cancelled = false
         var blockedCaptureNotified = false
@@ -241,14 +243,56 @@ class AudioEditorController(
                         if (request.request != session.waveformRequest || request.sourceRevision != operation.sourceRevision) continue
                         val range = AudioRange(request.range[0], request.range[1])
                         val sourceRevision = operation.sourceRevision
-                        val overview = sentenceRecorder.waveformSummary(operation.source, 200, audioContextId)
-                        if (overview != null && overview.isDigitalSilence && !session.blockedCaptureNotified && active === session) {
+                        val source = operation.source
+                        val overviewToSend = if (session.sentOverviewRevision != sourceRevision) {
+                            val cached = session.cachedOverview?.takeIf { it.first == sourceRevision }?.second
+                            cached ?: sentenceRecorder.waveformSummary(source, 200, audioContextId)?.also {
+                                if (operation.sourceRevision == sourceRevision) {
+                                    session.cachedOverview = sourceRevision to it
+                                }
+                            }
+                        } else {
+                            null
+                        }
+                        if (released || active !== session || request.request != session.waveformRequest ||
+                            operation.sourceRevision != sourceRevision
+                        ) continue
+                        if (overviewToSend != null && overviewToSend.isDigitalSilence && !session.blockedCaptureNotified) {
                             session.blockedCaptureNotified = true
                             Toast.makeText(context, R.string.audio_editor_blocked_capture_warning, Toast.LENGTH_LONG).show()
                         }
-                        val segments = parseWaveformSegments(request.segments, operation.source) ?: emptyList()
+
+                        suspend fun deliverWaveform(
+                            peaks: FloatArray = FloatArray(0),
+                            segmentSummaries: List<Pair<AudioRange, WaveformSummary>> = emptyList(),
+                        ) {
+                            val encoded = withContext(Dispatchers.Default) {
+                                buildJsonObject {
+                                    put("operation", session.id)
+                                    put(
+                                        "waveform",
+                                        buildWaveformJson(
+                                            request = request.request,
+                                            sourceRevision = sourceRevision,
+                                            range = range,
+                                            peaks = peaks,
+                                            segmentSummaries = segmentSummaries,
+                                            overview = overviewToSend,
+                                        ),
+                                    )
+                                }.toString()
+                            }
+                            if (!released && active === session && request.request == session.waveformRequest &&
+                                operation.sourceRevision == sourceRevision
+                            ) {
+                                if (overviewToSend != null) session.sentOverviewRevision = sourceRevision
+                                page.audioEditorMessage(encoded)
+                            }
+                        }
+
+                        val segments = parseWaveformSegments(request.segments, source) ?: emptyList()
                         if (segments.isNotEmpty()) {
-                            val segmentSummaries = mutableListOf<Pair<AudioRange, com.vpr.screenlate.core.media.WaveformSummary>>()
+                            val segmentSummaries = mutableListOf<Pair<AudioRange, WaveformSummary>>()
                             var superseded = false
                             for ((seg, segBuckets) in allocateSegmentBuckets(segments, request.buckets)) {
                                 if (active !== session || request.request != session.waveformRequest ||
@@ -262,33 +306,15 @@ class AudioEditorController(
                             }
                             if (!superseded && active === session && request.request == session.waveformRequest &&
                                 operation.sourceRevision == sourceRevision && segmentSummaries.isNotEmpty()
-                            ) send(session) {
-                                put(
-                                    "waveform",
-                                    buildWaveformJson(
-                                        request = request.request,
-                                        sourceRevision = sourceRevision,
-                                        range = range,
-                                        segmentSummaries = segmentSummaries,
-                                        overview = overview,
-                                    ),
-                                )
+                            ) {
+                                deliverWaveform(segmentSummaries = segmentSummaries)
                             }
                         } else {
                             val summary = sentenceRecorder.waveformSummary(range, request.buckets, audioContextId)
                             if (active === session && request.request == session.waveformRequest &&
                                 operation.sourceRevision == sourceRevision && summary != null
-                            ) send(session) {
-                                put(
-                                    "waveform",
-                                    buildWaveformJson(
-                                        request = request.request,
-                                        sourceRevision = sourceRevision,
-                                        range = range,
-                                        peaks = summary.peaks,
-                                        overview = overview,
-                                    ),
-                                )
+                            ) {
+                                deliverWaveform(peaks = summary.peaks)
                             }
                         }
                     }

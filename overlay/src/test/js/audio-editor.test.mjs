@@ -1895,3 +1895,149 @@ test('panning within overscanned detail waveform reuses cached peaks and keeps w
     assert.equal(sent.filter(c => c.action === 'waveform').length, requestsBeforePan);
     AudioEditor.close();
 });
+
+test('cursor-only playback updates move only #sl-wave-cursor and #sl-playhead without rebuilding #sl-wave or requesting waveforms', async () => {
+    const sent = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => sent.push(JSON.parse(raw)) };
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'cursor-fast',
+        sampleRate: 1000,
+        sourceRevision: 1,
+        totalFrames: 120000,
+        selection: [20000, 60000],
+        overviewSummary: Array.from({ length: 100 }, () => 0.5),
+    });
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    const wave = page.document.getElementById('sl-wave');
+    const firstChildBefore = wave.firstElementChild;
+    const cursorLineBefore = wave.querySelector('#sl-wave-cursor');
+    const playhead = page.document.getElementById('sl-playhead');
+    assert.ok(firstChildBefore);
+    assert.ok(cursorLineBefore);
+    const x1Before = cursorLineBefore.getAttribute('x1');
+    const waveformsBefore = sent.filter(c => c.action === 'waveform').length;
+
+    // Cursor tick inside visible range updates only the cursor line and playhead.
+    const visibleFrame = Math.round(AudioEditor.state.view + AudioEditor.state.width * 0.6);
+    AudioEditor.receive({ operation: 'cursor-fast', previewSequence: AudioEditor.state.previewSequence, cursor: visibleFrame });
+    assert.equal(wave.firstElementChild, firstChildBefore);
+    assert.equal(wave.querySelector('#sl-wave-cursor'), cursorLineBefore);
+    assert.notEqual(cursorLineBefore.getAttribute('x1'), x1Before);
+    assert.equal(cursorLineBefore.getAttribute('x1'), cursorLineBefore.getAttribute('x2'));
+    assert.equal(cursorLineBefore.getAttribute('visibility'), null);
+    assert.equal(playhead.hidden, false);
+
+    // Out-of-view cursor tick hides both cursor line and playhead without rebuilding #sl-wave.
+    AudioEditor.receive({ operation: 'cursor-fast', previewSequence: AudioEditor.state.previewSequence, cursor: 119000 });
+    assert.equal(wave.firstElementChild, firstChildBefore);
+    assert.equal(wave.querySelector('#sl-wave-cursor'), cursorLineBefore);
+    assert.equal(cursorLineBefore.getAttribute('visibility'), 'hidden');
+    assert.equal(playhead.hidden, true);
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    assert.equal(sent.filter(c => c.action === 'waveform').length, waveformsBefore);
+    AudioEditor.close();
+});
+
+test('zooming updates only #sl-overview-viewport without rebuilding #sl-overview bars or #sl-cuts DOM', () => {
+    mockWaveGeometry();
+    AudioEditor.open({
+        operation: 'overview-fast',
+        sampleRate: 1000,
+        sourceRevision: 1,
+        totalFrames: 120000,
+        selection: [20000, 80000],
+        cuts: [[35000, 45000]],
+        overviewSummary: Array.from({ length: 100 }, () => 0.4),
+    });
+    const overview = page.document.getElementById('sl-overview');
+    const cuts = page.document.getElementById('sl-cuts');
+    const firstOverviewBar = overview.firstElementChild;
+    const viewportRect = overview.querySelector('#sl-overview-viewport');
+    const firstCutChip = cuts.firstElementChild;
+    assert.ok(firstOverviewBar);
+    assert.ok(viewportRect);
+    assert.ok(firstCutChip);
+    const widthBefore = parseFloat(viewportRect.getAttribute('width'));
+
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    assert.equal(overview.firstElementChild, firstOverviewBar);
+    assert.equal(overview.querySelector('#sl-overview-viewport'), viewportRect);
+    assert.ok(parseFloat(viewportRect.getAttribute('width')) < widthBefore);
+    assert.equal(cuts.firstElementChild, firstCutChip);
+    AudioEditor.close();
+});
+
+test('superseded waveform response still applies overview for matching sourceRevision without clobbering detail', async () => {
+    const commands = [];
+    page.window.ScreenlateBridge = { onAudioEditorCommand: raw => commands.push(JSON.parse(raw)) };
+    AudioEditor.open({
+        operation: 'overview-supersede',
+        sourceRevision: 3,
+        totalFrames: 4800000,
+        selection: [200000, 400000],
+    });
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    const first = commands.find(c => c.action === 'waveform');
+    assert.ok(first);
+    // Zoom in so waveformRequest advances before the first response arrives.
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
+    const latest = commands.filter(c => c.action === 'waveform').at(-1);
+    assert.notEqual(latest.request, first.request);
+
+    // First response arrives with overview; detail must be ignored as stale, but overview must be kept.
+    AudioEditor.receive({
+        operation: 'overview-supersede',
+        waveform: { request: first.request, sourceRevision: 3, range: first.range, peaks: [1, 1], overview: [0.2, 0.8] },
+    });
+    assert.equal(AudioEditor.state.detailSummary, null);
+    assert.deepEqual(Array.from(AudioEditor.state.overviewSummary), [0.2, 0.8]);
+
+    // Second response arrives without overview (same sourceRevision); overview remains populated.
+    AudioEditor.receive({
+        operation: 'overview-supersede',
+        waveform: { request: latest.request, sourceRevision: 3, range: latest.range, peaks: [0.3, 0.6] },
+    });
+    assert.deepEqual(Array.from(AudioEditor.state.detailSummary.peaks), [0.3, 0.6]);
+    assert.deepEqual(Array.from(AudioEditor.state.overviewSummary), [0.2, 0.8]);
+    AudioEditor.close();
+});
+
+test('syncStatusLineWrap skips redundant layout reads when status text and width are unchanged', () => {
+    const line = page.document.querySelector('.sl-status-line');
+    const label = page.document.getElementById('sl-record-label');
+    const total = page.document.getElementById('sl-total-wrap');
+    let lineWidth = 320;
+    let totalTop = 10;
+    let offsetTopReads = 0;
+    Object.defineProperty(line, 'clientWidth', { configurable: true, get: () => lineWidth });
+    Object.defineProperty(label, 'offsetHeight', { configurable: true, get: () => 18 });
+    Object.defineProperty(label, 'offsetTop', { configurable: true, get: () => 10 });
+    Object.defineProperty(total, 'offsetHeight', { configurable: true, get: () => 18 });
+    Object.defineProperty(total, 'offsetTop', { configurable: true, get: () => { offsetTopReads++; return totalTop; } });
+
+    AudioEditor.open({
+        operation: 'wrap-cache',
+        sampleRate: 1000,
+        totalFrames: 120000,
+        selection: [20000, 80000],
+        recording: true,
+    });
+    assert.equal(offsetTopReads, 1);
+    assert.equal(line.classList.contains('sl-status-wrapped'), false);
+
+    // Zooming triggers render() with unchanged status text and width -> zero extra wrap measurements.
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    tap(page.document.getElementById('sl-action-zoom-out'));
+    assert.equal(offsetTopReads, 1);
+
+    // Changing container width invalidates the wrap cache and re-measures once.
+    lineWidth = 180;
+    totalTop = 32;
+    tap(page.document.getElementById('sl-action-zoom-in'));
+    assert.equal(offsetTopReads, 2);
+    assert.equal(line.classList.contains('sl-status-wrapped'), true);
+    AudioEditor.close();
+});

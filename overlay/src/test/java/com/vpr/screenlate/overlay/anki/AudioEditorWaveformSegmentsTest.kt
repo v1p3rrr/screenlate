@@ -78,4 +78,17 @@ class AudioEditorWaveformSegmentsTest {
         assertThat(segmentsJson[0].jsonObject["peaks"]?.jsonArray?.map { it.jsonPrimitive.content }).containsExactly("0.25", "0.5").inOrder()
         assertThat(segmentsJson[1].jsonObject["range"]?.jsonArray?.map { it.jsonPrimitive.content }).containsExactly("10000", "19000").inOrder()
     }
+
+    @Test
+    fun `buildWaveformJson omits overview key when overview is null`() {
+        val payload = buildWaveformJson(
+            request = 6,
+            sourceRevision = 2L,
+            range = AudioRange(1_000L, 19_000L),
+            peaks = floatArrayOf(0.2f, 0.8f),
+            overview = null,
+        )
+        assertThat(payload["overview"]).isNull()
+        assertThat(payload["peaks"]?.jsonArray?.map { it.jsonPrimitive.content }).containsExactly("0.2", "0.8").inOrder()
+    }
 }

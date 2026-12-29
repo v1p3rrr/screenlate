@@ -100,6 +100,11 @@ var AudioEditor = (() => {
     let waveformRequest = 0;
     let waveformKey = '';
     let waveformFrame = null;
+    let scrollbarFrame = null;
+    let lastStatusWrapKey = '';
+    let lastTotalHtml = null;
+    let lastCutsHtml = null;
+    let overviewBaseState = null;
     let resetWaveWrapTracking = null;
     let isWaveInteracting = () => false;
     let toastTimeout = null;
@@ -155,6 +160,7 @@ var AudioEditor = (() => {
         hostTargetHeight = Number(targetHeight) || hostMaxHeight;
         if (expanded !== undefined) state.expanded = Boolean(expanded);
         resetFitCache();
+        lastStatusWrapKey = '';
         applyHostBoundsClasses();
         const w = typeof window !== 'undefined' ? window.innerWidth : 0;
         const h = typeof window !== 'undefined' ? window.innerHeight : 0;
@@ -547,6 +553,23 @@ var AudioEditor = (() => {
             activeHandleDrag.initialUpdate = data;
             return;
         }
+        const previewOnly = data.phase === undefined &&
+            data.speed === undefined &&
+            !data.initialSelection &&
+            !data.timeline &&
+            !data.waveform &&
+            !data.status &&
+            !data.refresh &&
+            data.proposals === undefined &&
+            !data.error &&
+            (data.cursor !== undefined || data.playing !== undefined);
+        if (previewOnly) {
+            if (data.previewSequence === undefined || data.previewSequence === state.previewSequence) {
+                if (data.cursor !== undefined) updateCursor(data.cursor);
+                if (data.playing !== undefined) setPlaying(data.playing);
+            }
+            return;
+        }
         if (data.phase !== undefined) {
             if (data.phase === 'exporting' && state.phase !== 'exporting') {
                 finishActiveHold({ commit: true, schedulePreview: false });
@@ -577,11 +600,17 @@ var AudioEditor = (() => {
             state.sourceRevision = data.timeline.sourceRevision;
             updateTimeline(data.timeline, Boolean(data.refresh && data.refresh.addedFrames > 0));
         }
-        if (data.waveform && data.waveform.sourceRevision === state.sourceRevision &&
-            data.waveform.request === waveformRequest) {
-            state.detailSummary = data.waveform;
-            if (data.waveform.overview) state.overviewSummary = data.waveform.overview;
-            render();
+        if (data.waveform && data.waveform.sourceRevision === state.sourceRevision) {
+            let needsRender = false;
+            if (data.waveform.overview) {
+                state.overviewSummary = data.waveform.overview;
+                needsRender = true;
+            }
+            if (data.waveform.request === waveformRequest) {
+                state.detailSummary = data.waveform;
+                needsRender = true;
+            }
+            if (needsRender) render();
         }
         if (data.status) {
             const status = data.status;
@@ -1075,6 +1104,27 @@ var AudioEditor = (() => {
         const visStart = overview ? from : state.view;
         const visEnd = overview ? end : xToFrame(w, detailMap, detailViewWx);
 
+        if (overview) {
+            const ovVisEnd = xToFrame(detailMap.w, detailMap, detailViewWx);
+            const viewLeft = x(state.view);
+            const viewWidth = Math.max(8, x(ovVisEnd) - viewLeft);
+            const viewportRect = svg.querySelector('#sl-overview-viewport');
+            if (viewportRect && overviewBaseState &&
+                overviewBaseState.w === w &&
+                overviewBaseState.start === start &&
+                overviewBaseState.end === end &&
+                overviewBaseState.a === state.a &&
+                overviewBaseState.b === state.b &&
+                overviewBaseState.scanFrame === state.scanFrame &&
+                overviewBaseState.summary === state.overviewSummary &&
+                overviewBaseState.summaryLen === state.overviewSummary.length
+            ) {
+                viewportRect.setAttribute('x', String(viewLeft));
+                viewportRect.setAttribute('width', String(viewWidth));
+                return;
+            }
+        }
+
         svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
         svg.setAttribute('preserveAspectRatio', 'none');
         let html = '';
@@ -1164,12 +1214,26 @@ var AudioEditor = (() => {
             html += `<line x1="${markerX}" x2="${markerX}" y1="0" y2="${overview ? h : 94}" stroke="#99630b" stroke-width="2"/>`;
         }
 
-        if (!overview && state.cursor >= visStart && state.cursor <= visEnd) {
-            const curX = x(state.cursor);
-            html += `<line x1="${curX}" x2="${curX}" y1="0" y2="94" stroke="var(--fg)" stroke-width="1.5"/>`;
+        if (!overview) {
+            const curVisible = state.cursor >= visStart && state.cursor <= visEnd;
+            const curX = curVisible ? x(state.cursor) : 0;
+            const visAttr = curVisible ? '' : ' visibility="hidden"';
+            html += `<line id="sl-wave-cursor" x1="${curX}" x2="${curX}" y1="0" y2="94" stroke="var(--fg)" stroke-width="1.5"${visAttr}/>`;
         }
 
         svg.innerHTML = html;
+        if (overview) {
+            overviewBaseState = {
+                w,
+                start,
+                end,
+                a: state.a,
+                b: state.b,
+                scanFrame: state.scanFrame,
+                summary: state.overviewSummary,
+                summaryLen: state.overviewSummary.length,
+            };
+        }
     }
 
     function syncStatusLineWrap() {
@@ -1177,15 +1241,19 @@ var AudioEditor = (() => {
         const label = document.getElementById('sl-record-label');
         const total = document.getElementById('sl-total-wrap');
         if (!line || !label || !total) return false;
+        const fontSize = document.documentElement.style.getPropertyValue('--font-size-no-units');
+        const key = JSON.stringify([line.clientWidth, fontSize, label.textContent, total.textContent]);
+        if (key === lastStatusWrapKey) return false;
         const wasWrapped = line.classList.contains('sl-status-wrapped');
         line.classList.remove('sl-status-wrapped');
-        const wrapped = label.offsetHeight > 0 && total.offsetHeight > 0 &&
-            total.offsetTop > label.offsetTop + 2;
+        const measured = label.offsetHeight > 0 && total.offsetHeight > 0;
+        const wrapped = measured && total.offsetTop > label.offsetTop + 2;
         if (wrapped) line.classList.add('sl-status-wrapped');
+        lastStatusWrapKey = measured ? key : '';
         return wrapped !== wasWrapped;
     }
 
-    function renderStatus() {
+    function renderStatus(skipWrap) {
         const captureStopped = state.reason === 'capture_stopped';
         const stopped = captureStopped || state.recording === false;
         const limited = !captureStopped && state.limit;
@@ -1238,7 +1306,7 @@ var AudioEditor = (() => {
             if (refreshRow.hidden !== nextRefreshHidden) layoutChanged = true;
             refreshRow.hidden = nextRefreshHidden;
         }
-        if (syncStatusLineWrap()) layoutChanged = true;
+        if (!skipWrap && syncStatusLineWrap()) layoutChanged = true;
         return layoutChanged;
     }
 
@@ -1283,17 +1351,21 @@ var AudioEditor = (() => {
                 labelOf('audio_editor_expand', 'Expand editor'));
         }
 
-        renderStatus();
+        renderStatus(true);
 
         const totalWrap = document.getElementById('sl-total-wrap');
         const retainedFrames = Math.max(0, (state.sourceEnd !== undefined ? state.sourceEnd : state.totalFrames) - (state.sourceStart || 0));
         const formattedTotal = formatTime(retainedFrames / state.sampleRate);
         if (totalWrap) {
-            totalWrap.innerHTML = escapeHtml(labelOf('audio_editor_retained', 'Retained: %1$s'))
+            const nextTotalHtml = escapeHtml(labelOf('audio_editor_retained', 'Retained: %1$s'))
                 .replace('%1$s', `<span id="sl-total">${escapeHtml(formattedTotal)}</span>`);
+            if (nextTotalHtml !== lastTotalHtml) {
+                totalWrap.innerHTML = nextTotalHtml;
+                lastTotalHtml = nextTotalHtml;
+            }
         } else {
             const totalEl = document.getElementById('sl-total');
-            if (totalEl) totalEl.textContent = formattedTotal;
+            if (totalEl && totalEl.textContent !== formattedTotal) totalEl.textContent = formattedTotal;
         }
         syncStatusLineWrap();
 
@@ -1430,7 +1502,7 @@ var AudioEditor = (() => {
         // Cut chips
         const cutsContainer = document.getElementById('sl-cuts');
         if (cutsContainer) {
-            cutsContainer.innerHTML = state.cuts.map((c, i) => {
+            const nextCutsHtml = state.cuts.map((c, i) => {
                 const selectLabel = escapeHtml(labelOf('audio_editor_select_cut', 'Edit cut %1$d').replace('%1$d', String(i + 1)));
                 const removeLabel = escapeHtml(labelOf('audio_editor_remove_cut', 'Restore excluded section'));
                 const activeClass = i === state.activeCut && state.activeSuggestion < 0 ? ' sl-active-cut' : '';
@@ -1439,6 +1511,10 @@ var AudioEditor = (() => {
                     `<button type="button" data-remove-cut="${i}" aria-label="${removeLabel}">×</button>` +
                     `</span>`;
             }).join('');
+            if (nextCutsHtml !== lastCutsHtml) {
+                cutsContainer.innerHTML = nextCutsHtml;
+                lastCutsHtml = nextCutsHtml;
+            }
         }
 
         renderNudgePanel();
@@ -1469,9 +1545,12 @@ var AudioEditor = (() => {
 
         updateScrollbar();
         reportPreferredSize();
-        requestAnimationFrame(() => {
-            updateScrollbar();
-        });
+        if (scrollbarFrame === null) {
+            scrollbarFrame = requestAnimationFrame(() => {
+                scrollbarFrame = null;
+                updateScrollbar();
+            });
+        }
     }
 
     function labelOf(key, fallback) {
@@ -2026,8 +2105,14 @@ var AudioEditor = (() => {
         state.newFrames = data.newFrames || 0;
         state.overviewSummary = data.overviewSummary || [];
         state.detailSummary = null;
+        if (scrollbarFrame !== null) cancelAnimationFrame(scrollbarFrame);
+        scrollbarFrame = null;
         waveformKey = '';
         waveformRequest++;
+        lastStatusWrapKey = '';
+        lastTotalHtml = null;
+        lastCutsHtml = null;
+        overviewBaseState = null;
         state.labels = data.labels || {};
         state.minPauseSeconds = Number.isFinite(data.minPauseSeconds) && data.minPauseSeconds > 0 ? data.minPauseSeconds : 1.5;
         state.edgeMarginMillis = Number.isFinite(data.edgeMarginMillis) && data.edgeMarginMillis >= 0 ? data.edgeMarginMillis : 150;
@@ -2177,10 +2262,11 @@ var AudioEditor = (() => {
 
     function updateCursor(frame) {
         state.cursor = frame;
+        const map = buildTimelineMap();
+        const viewWx = viewWorldX(map);
+        const curPx = frameToX(frame, map, viewWx);
         const playhead = document.getElementById('sl-playhead');
         if (playhead) {
-            const map = buildTimelineMap();
-            const curPx = frameToX(frame, map, viewWorldX(map));
             const inView = curPx >= -1 && curPx <= map.w + 1;
             playhead.hidden = !inView;
             playhead.min = 0;
@@ -2188,12 +2274,23 @@ var AudioEditor = (() => {
             playhead.value = clamp(curPx, 0, map.w);
         }
         const waveSvg = document.getElementById('sl-wave');
-        if (waveSvg) drawWave(waveSvg, false);
-
-        updateScrollbar();
-        requestAnimationFrame(() => {
-            updateScrollbar();
-        });
+        if (waveSvg) {
+            const cursorLine = waveSvg.querySelector('#sl-wave-cursor');
+            if (cursorLine) {
+                const visEnd = xToFrame(map.w, map, viewWx);
+                const visible = frame >= state.view && frame <= visEnd;
+                if (visible) {
+                    const xStr = String(curPx);
+                    cursorLine.setAttribute('x1', xStr);
+                    cursorLine.setAttribute('x2', xStr);
+                    cursorLine.removeAttribute('visibility');
+                } else {
+                    cursorLine.setAttribute('visibility', 'hidden');
+                }
+            } else {
+                drawWave(waveSvg, false);
+            }
+        }
     }
 
     function childNaturalWidth(el) {
@@ -2398,7 +2495,13 @@ var AudioEditor = (() => {
         suppressClickButton = null;
         if (waveformFrame !== null) cancelAnimationFrame(waveformFrame);
         waveformFrame = null;
+        if (scrollbarFrame !== null) cancelAnimationFrame(scrollbarFrame);
+        scrollbarFrame = null;
         waveformKey = '';
+        lastStatusWrapKey = '';
+        lastTotalHtml = null;
+        lastCutsHtml = null;
+        overviewBaseState = null;
         state.detailSummary = null;
         gestureRevision++;
         state.isOpen = false;
@@ -3948,7 +4051,10 @@ var AudioEditor = (() => {
                 resizeSettleTimeout = null;
             }
         }
-        if (state.isOpen) render();
+        if (state.isOpen) {
+            lastStatusWrapKey = '';
+            render();
+        }
     });
 
     return {

@@ -2865,3 +2865,95 @@ test('sentence editor: selection guard, keyboard activation, focus restoration, 
     Popup.focusSourceHeader();
     assert.equal(page.document.activeElement, source);
 });
+
+test('heavier text scriptObserver ignores mutations inside #audio-editor, #sl-editor-pill, and #sl-dialog-layer', async () => {
+    Popup.setAppearance({
+        textWeight: 600,
+        textStroke: 0,
+        textScope: 'script',
+        scriptPattern: '[A-Za-z]',
+    });
+    Popup.render(state({ source: { text: 'hello world', matched: 5 }, results: [result('hello', '', 'greeting')] }));
+    await settle();
+    assert.ok(content.querySelectorAll('.script-run').length > 0);
+    assert.ok(page.document.getElementById('source').querySelectorAll('.script-run').length > 0);
+
+    const editor = page.document.getElementById('audio-editor');
+    const pill = page.document.getElementById('sl-editor-pill');
+    const dialogLayer = page.document.getElementById('sl-dialog-layer');
+    const AudioEditor = page.global('AudioEditor');
+    AudioEditor.open({
+        operation: 'latin-script',
+        totalFrames: 480000,
+        selection: [100000, 300000],
+        term: 'hello',
+        reading: 'world',
+    });
+    page.document.getElementById('sl-dialog-title').textContent = 'Dialog Title';
+    page.document.getElementById('sl-pill-title').textContent = 'Sentence audio';
+    await settle();
+
+    assert.equal(editor.querySelectorAll('.script-run').length, 0);
+    assert.equal(pill.querySelectorAll('.script-run').length, 0);
+    assert.equal(dialogLayer.querySelectorAll('.script-run').length, 0);
+    AudioEditor.close();
+});
+
+test('setAppearance skips rewriting unchanged fontFaces, customCss, and font preload on collapsedDictionaries changes', () => {
+    const fontFacesEl = page.document.getElementById('font-faces');
+    const customCssEl = page.document.getElementById('custom-css');
+    let fontFacesWrites = 0;
+    let customCssWrites = 0;
+    const origFontFacesDesc = Object.getOwnPropertyDescriptor(page.window.Node.prototype, 'textContent');
+    Object.defineProperty(fontFacesEl, 'textContent', {
+        configurable: true,
+        get() { return origFontFacesDesc.get.call(this); },
+        set(v) { fontFacesWrites++; origFontFacesDesc.set.call(this, v); },
+    });
+    Object.defineProperty(customCssEl, 'textContent', {
+        configurable: true,
+        get() { return origFontFacesDesc.get.call(this); },
+        set(v) { customCssWrites++; origFontFacesDesc.set.call(this, v); },
+    });
+    let preloadCalls = 0;
+    Object.defineProperty(page.document, 'fonts', {
+        configurable: true,
+        value: {
+            load: () => {
+                preloadCalls++;
+                return Promise.resolve([]);
+            },
+        },
+    });
+
+    const baseAppearance = {
+        fontFaces: '@font-face { font-family: "TestFont"; src: local("TestFont"); }',
+        customCss: '.tag { color: blue; }',
+        preload: 'TestFont',
+        preloadText: '猫',
+        collapsedDictionaries: [],
+    };
+    Popup.render(state());
+    Popup.setAppearance(baseAppearance);
+    assert.equal(fontFacesWrites, 1);
+    assert.equal(customCssWrites, 1);
+    assert.equal(preloadCalls, 1);
+
+    // Toggling collapsedDictionaries with identical CSS/fonts must not rewrite style nodes or reload fonts.
+    Popup.setAppearance({ ...baseAppearance, collapsedDictionaries: ['Dict [1]'] });
+    assert.equal(fontFacesWrites, 1);
+    assert.equal(customCssWrites, 1);
+    assert.equal(preloadCalls, 1);
+
+    // Updating customCss rewrites only #custom-css.
+    Popup.setAppearance({ ...baseAppearance, customCss: '.tag { color: green; }' });
+    assert.equal(fontFacesWrites, 1);
+    assert.equal(customCssWrites, 2);
+    assert.equal(preloadCalls, 1);
+
+    // Updating fontFaces rewrites #font-faces and re-triggers font preload.
+    Popup.setAppearance({ ...baseAppearance, fontFaces: '@font-face { font-family: "TestFont"; src: local("Alt"); }', customCss: '.tag { color: green; }' });
+    assert.equal(fontFacesWrites, 2);
+    assert.equal(customCssWrites, 2);
+    assert.equal(preloadCalls, 2);
+});

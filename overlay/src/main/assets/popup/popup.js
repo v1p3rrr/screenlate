@@ -2882,11 +2882,16 @@ const Popup = (() => {
     const BOLD_WEIGHT = 600;
     /** Elements whose text is not marked: editable fields, code, and SVG (such as pitch graphs), where spans do not belong. */
     const UNMARKED_TAGS = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'INPUT', 'SELECT', 'OPTION']);
+    const UNMARKED_IDS = new Set(['audio-editor', 'sl-editor-pill', 'sl-dialog-layer']);
     const HTML_NAMESPACE = 'http://www.w3.org/1999/xhtml';
 
     /** { weight, runs } while the language's script is drawn heavier; runs matches a run of its characters. */
     let scriptRuns = null;
     let heavierKey = null;
+    let lastFontFaces = null;
+    let lastCustomCss = null;
+    let lastPreloadKey = null;
+    const scriptRoots = () => [source, translationBox, content, info, aiPanel].filter(Boolean);
     const scriptObserver = new MutationObserver(records => {
         const nodes = [];
         for (const record of records) {
@@ -2923,8 +2928,11 @@ const Popup = (() => {
         } catch (e) {
             return;
         }
-        scriptObserver.observe(document.body, { childList: true, subtree: true, characterData: true });
-        markScript([document.body]);
+        const roots = scriptRoots();
+        for (const container of roots) {
+            scriptObserver.observe(container, { childList: true, subtree: true, characterData: true });
+        }
+        markScript(roots);
     }
 
     /**
@@ -2969,7 +2977,8 @@ const Popup = (() => {
 
     function unmarked(node) {
         return node.namespaceURI !== HTML_NAMESPACE || UNMARKED_TAGS.has(node.tagName) ||
-            node.hasAttribute('contenteditable') || node.classList.contains('script-run');
+            UNMARKED_IDS.has(node.id) || node.hasAttribute('contenteditable') ||
+            node.classList.contains('script-run');
     }
 
     function insideUnmarked(node) {
@@ -3023,10 +3032,18 @@ const Popup = (() => {
         root.lang = appearance.lang || '';
         root.dataset.definitionCopy = appearance.definitionCopy || '';
         root.dataset.pronunciationColors = String(Boolean(appearance.pronunciationColors));
-        fontFaces.textContent = appearance.fontFaces || '';
+        const nextFontFaces = appearance.fontFaces || '';
+        if (nextFontFaces !== lastFontFaces) {
+            fontFaces.textContent = nextFontFaces;
+            lastFontFaces = nextFontFaces;
+        }
         root.style.setProperty('--font-family', appearance.fontFamily || 'sans-serif');
         if (appearance.fontSize) root.style.setProperty('--font-size-no-units', String(appearance.fontSize));
-        customCss.textContent = appearance.customCss || '';
+        const nextCustomCss = appearance.customCss || '';
+        if (nextCustomCss !== lastCustomCss) {
+            customCss.textContent = nextCustomCss;
+            lastCustomCss = nextCustomCss;
+        }
         setHeavierText(appearance);
         appearanceColors = {
             light: {
@@ -3048,8 +3065,16 @@ const Popup = (() => {
         };
         applyColors();
         if (appearance.preload && document.fonts) {
-            const font = `1em "${appearance.preload.replace(/"/g, '\\"')}"`;
-            document.fonts.load(font, appearance.preloadText || undefined).catch(() => {});
+            const preloadKey = JSON.stringify([appearance.preload, appearance.preloadText || '', nextFontFaces]);
+            if (preloadKey !== lastPreloadKey) {
+                lastPreloadKey = preloadKey;
+                const font = `1em "${appearance.preload.replace(/"/g, '\\"')}"`;
+                document.fonts.load(font, appearance.preloadText || undefined).catch(() => {
+                    if (lastPreloadKey === preloadKey) lastPreloadKey = null;
+                });
+            }
+        } else {
+            lastPreloadKey = null;
         }
         if (appearance.externalLinks) {
             const changed = JSON.stringify(appearance.externalLinks) !== JSON.stringify(externalLinks);
