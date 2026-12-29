@@ -4,7 +4,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 
 ---
 
-## Current Status & Context (2026-12-28)
+## Current Status & Context (2026-12-29)
 
 - **Production / `main` baseline (pre-`v1.3.0`):** Released `v1.2.0` (`62` source languages), followed on `main` by:
   - **Group 6 + Urdu languages** (now **70 source languages** across **27 interface locales**), Japanese alternative deinflection chains under `+N`, first-run overview, `Tips & gestures` guide, popular-first language pickers with search, diagnostics isolation to `src/debug/`, and structured Compose Markdown release notes.
