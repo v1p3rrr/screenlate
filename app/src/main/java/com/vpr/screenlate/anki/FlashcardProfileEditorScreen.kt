@@ -67,7 +67,7 @@ fun FlashcardProfileEditorScreen(
         viewModel.clearNaminoriTestState()
     }
     LifecycleResumeEffect(Unit) {
-        viewModel.refresh()
+        viewModel.refreshOnResume()
         onPauseOrDispose { }
     }
 
@@ -105,6 +105,7 @@ fun FlashcardProfileEditorScreen(
     var draftFields by remember(initialProfile.id) { mutableStateOf(state.fieldsFor(initialProfile)) }
     var confirmingDiscard by remember { mutableStateOf(false) }
     var confirmingDelete by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.fieldsByModel, draft.modelId) {
         val modelId = draft.modelId
@@ -116,18 +117,20 @@ fun FlashcardProfileEditorScreen(
         }
     }
 
-    val dirty = existing == null || draft != initialProfile || tokenInput.isNotBlank()
-    val canSave = if (draft.kind == FlashcardProfileKind.NAMINORI) {
+    val dirty = draft != initialProfile || tokenInput.isNotBlank()
+    val canSave = !saving && if (draft.kind == FlashcardProfileKind.NAMINORI) {
         draft.naminori.wordTemplate.isNotBlank() && draft.naminori.readingTemplate.isNotBlank()
     } else {
         state.availability == AnkiAvailability.READY || existing != null
     }
     fun saveAndClose() {
+        if (saving) return
         val candidateToken = if (draft.kind == FlashcardProfileKind.NAMINORI && tokenInput.isNotBlank()) {
             tokenInput.trim()
         } else {
             null
         }
+        saving = true
         if (viewModel.saveProfile(
                 language = language,
                 profile = draft,
@@ -136,6 +139,8 @@ fun FlashcardProfileEditorScreen(
             )
         ) {
             onBack()
+        } else {
+            saving = false
         }
     }
     fun handleBack() {

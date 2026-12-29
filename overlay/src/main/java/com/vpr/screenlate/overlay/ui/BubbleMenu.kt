@@ -149,8 +149,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val selector = profileSelector?.takeIf { it.options.isNotEmpty() }
         val card = card(items, chips, selector)
         val maxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
-        val (x, y) = measureAndPositionCard(card, maxWidth, area, anchor)
-        placedAbove = y < anchor.top
+        val (x, y, above) = measureAndPositionCard(card, maxWidth, area, anchor)
+        placedAbove = above
         // Room around the card for its shadow.
         val shadow = (SHADOW_DP * density).roundToInt()
         val root = root(card, shadow)
@@ -195,18 +195,20 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         runCatching { windowManager.removeView(view) }
     }
 
-    private fun measureAndPositionCard(card: View, maxWidth: Int, area: Box, anchor: Box): Pair<Float, Float> {
+    private fun measureAndPositionCard(card: View, maxWidth: Int, area: Box, anchor: Box): Triple<Float, Float, Boolean> {
         card.measure(
             MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.AT_MOST),
             MeasureSpec.makeMeasureSpec(area.height.roundToInt().coerceAtLeast(1), MeasureSpec.AT_MOST),
         )
-        return MenuPlacement.position(
+        val above = MenuPlacement.chooseSide(card.measuredHeight.toFloat(), anchor, area, GAP_DP * density)
+        val (x, y) = MenuPlacement.position(
             card.measuredWidth.toFloat(),
             card.measuredHeight.toFloat(),
             anchor,
             area,
             GAP_DP * density,
         )
+        return Triple(x, y, above)
     }
 
     private fun relayoutForExpansion() {
@@ -231,7 +233,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                 above,
             )
         } else {
-            measureAndPositionCard(card, currentMaxWidth, area, anchor)
+            val (px, py, _) = measureAndPositionCard(card, currentMaxWidth, area, anchor)
+            px to py
         }
         params.x = x.roundToInt() - currentShadow
         params.y = y.roundToInt() - currentShadow
@@ -697,16 +700,20 @@ internal object MenuPlacement {
      * more room. Horizontally it grows from the anchor toward the middle of the screen, so a bubble near the right edge
      * gets a menu that ends at its right side. The menu never leaves [bounds] when it fits in them.
      */
-    fun position(width: Float, height: Float, anchor: Box, bounds: Box, gap: Float): Pair<Float, Float> {
-        val x = if (anchor.centerX > bounds.centerX) anchor.right - width else anchor.left
+    /** Whether the menu should open above [anchor] inside [bounds]. */
+    fun chooseSide(height: Float, anchor: Box, bounds: Box, gap: Float): Boolean {
         val below = anchor.bottom + gap
         val above = anchor.top - gap - height
-        val y = when {
-            above >= bounds.top -> above
-            below + height <= bounds.bottom -> below
-            anchor.top - bounds.top >= bounds.bottom - anchor.bottom -> above
-            else -> below
+        return when {
+            above >= bounds.top -> true
+            below + height <= bounds.bottom -> false
+            else -> anchor.top - bounds.top >= bounds.bottom - anchor.bottom
         }
+    }
+
+    fun position(width: Float, height: Float, anchor: Box, bounds: Box, gap: Float): Pair<Float, Float> {
+        val x = if (anchor.centerX > bounds.centerX) anchor.right - width else anchor.left
+        val y = if (chooseSide(height, anchor, bounds, gap)) anchor.top - gap - height else anchor.bottom + gap
         return x.coerceIn(bounds.left, max(bounds.left, bounds.right - width)) to
             y.coerceIn(bounds.top, max(bounds.top, bounds.bottom - height))
     }

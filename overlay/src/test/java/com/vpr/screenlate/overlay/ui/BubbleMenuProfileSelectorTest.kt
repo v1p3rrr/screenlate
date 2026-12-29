@@ -53,4 +53,16 @@ class BubbleMenuProfileSelectorTest {
         assertThat(yBelow).isEqualTo(anchor.bottom + gap)
         assertThat(yBelow).isGreaterThan(anchor.top)
     }
+
+    @Test
+    fun `chooseSide picks larger side even when neither fits and position clamps y`() {
+        val bounds = Box(0f, 100f, 1000f, 900f)
+        val anchorNearTop = Box(800f, 200f, 900f, 300f)
+        // Height 750 fits neither above (100px) nor below (592px); bottom has more space.
+        assertThat(MenuPlacement.chooseSide(750f, anchorNearTop, bounds, 8f)).isFalse()
+        val (_, clampedY) = MenuPlacement.position(400f, 750f, anchorNearTop, bounds, 8f)
+        assertThat(clampedY).isLessThan(anchorNearTop.top)
+        // chooseSide still correctly reports below (false), not above.
+        assertThat(MenuPlacement.availableHeight(anchorNearTop, bounds, 8f, above = false)).isEqualTo(592f)
+    }
 }

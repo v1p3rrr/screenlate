@@ -1184,7 +1184,7 @@ class PopupNotes(
     ): Boolean {
         if (scan != scanNotes.scan) return false
         if (profileId != null && notes.cachedActiveProfile(language())?.id != profileId) return false
-        if (!shouldApplyScopedNoteState(sentenceScope, noteSource().context(false).sentence)) {
+        if (!shouldApplyScopedNoteState(sentenceScope, noteSource().sentence())) {
             return false
         }
         val entry = if (term == null) index else entryOf(currentTerms() ?: return false, index, term) ?: return false

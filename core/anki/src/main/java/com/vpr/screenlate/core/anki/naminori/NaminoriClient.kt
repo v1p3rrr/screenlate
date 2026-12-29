@@ -333,6 +333,7 @@ class NaminoriClient internal constructor(
             val contextElem = obj["context"]
             val contextAdded = when {
                 obj["contextAdded"]?.booleanOrNull() != null -> obj["contextAdded"]!!.booleanOrNull()!!
+                contextElem is JsonPrimitive && contextElem.booleanOrNull != null -> contextElem.booleanOrNull!!
                 contextElem is JsonPrimitive && contextElem.isString ->
                     contextElem.content.isNotBlank() && contextElem.content != "none"
                 contextElem != null && contextElem !is JsonNull -> true
@@ -599,26 +600,37 @@ class NaminoriClient internal constructor(
         private const val TAG = "NaminoriClient"
         private const val USER_AGENT = "Screenlate (https://github.com/v1p3rrr/screenlate)"
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
-        private val SAFE_ASCII_DETAIL = Regex("""[^A-Za-z0-9_.:/\- ,()\[\]]""")
+        private val SAFE_IDENT = Regex("""^[A-Za-z0-9_.-]{1,32}$""")
+        private val SAFE_NUMBER = Regex("""^-?[0-9]+(\.[0-9]+)?$""")
+        private val KNOWN_ERROR_TAGS = setOf(
+            "bad input", "invalid body", "invalid_body", "validation_error", "unauthorized",
+            "forbidden", "not_found", "deck_not_found", "silent audio", "silent_audio",
+            "quota exceeded", "quota_exceeded", "too_large", "payload_too_large",
+            "rate_limited", "rate limited", "internal_error", "server_error",
+        )
         private val ERROR_JSON = Json { ignoreUnknownKeys = true }
 
         /**
-         * Summarizes a JSON error body strictly into schema/metadata tokens (keys, ASCII-only error/code,
-         * and Zod-style `issues`/`errors`/`details` fields) so non-ASCII user text can never enter logs.
+         * Summarizes a JSON error body strictly into schema metadata (keys, allowlisted error tags,
+         * Zod issue `path`/`code`/`expected`/numeric bounds, and `details` field counts) so neither
+         * non-ASCII nor arbitrary ASCII user text/tokens/URLs can ever enter logs.
          */
         internal fun summarizeSafeErrorBody(bodyText: String): String {
             val obj = runCatching {
                 ERROR_JSON.parseToJsonElement(bodyText) as? JsonObject
             }.getOrNull() ?: return ""
-            fun cleanAscii(raw: String, maxLen: Int = 80): String =
-                SAFE_ASCII_DETAIL.replace(raw, "").replace(Regex("""\s+"""), " ").trim().take(maxLen)
+            fun safeIdent(raw: String): String? =
+                raw.trim().takeIf { SAFE_IDENT.matches(it) && !it.startsWith("nmn_", ignoreCase = true) }
+            fun safeNum(raw: String): String? =
+                raw.trim().takeIf { SAFE_NUMBER.matches(it) && it.length <= 16 }
 
             val parts = mutableListOf<String>()
-            val keys = obj.keys.map { cleanAscii(it, 32) }.filter { it.isNotEmpty() }.take(8)
+            val keys = obj.keys.mapNotNull(::safeIdent).take(8)
             if (keys.isNotEmpty()) parts += "keys=[${keys.joinToString(",")}]"
-            listOf("error", "code", "field").forEach { key ->
-                val v = (obj[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { cleanAscii(it) }
-                if (!v.isNullOrEmpty()) parts += "$key=$v"
+            listOf("error", "code").forEach { key ->
+                val raw = (obj[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.trim()?.lowercase()
+                    ?: return@forEach
+                if (raw in KNOWN_ERROR_TAGS) parts += "$key=$raw"
             }
             val issueList = listOf("issues", "errors", "details")
                 .firstNotNullOfOrNull { obj[it] as? JsonArray }
@@ -626,14 +638,19 @@ class NaminoriClient internal constructor(
                 val formatted = issueList.take(5).mapNotNull { elem ->
                     val issue = elem as? JsonObject ?: return@mapNotNull null
                     val fields = mutableListOf<String>()
-                    val path = (issue["path"] as? JsonArray)?.mapNotNull {
-                        (it as? JsonPrimitive)?.content?.let { seg -> cleanAscii(seg, 32) }
-                    }?.filter { it.isNotEmpty() }?.joinToString(".")
-                        ?: (issue["path"] as? JsonPrimitive)?.content?.let { cleanAscii(it, 48) }
-                    if (!path.isNullOrEmpty()) fields += "path=$path"
-                    listOf("code", "expected", "received", "maximum", "minimum").forEach { meta ->
-                        val v = (issue[meta] as? JsonPrimitive)?.content?.let { cleanAscii(it, 32) }
-                        if (!v.isNullOrEmpty()) fields += "$meta=$v"
+                    val path = (issue["path"] as? JsonArray)
+                        ?.mapNotNull { (it as? JsonPrimitive)?.content?.let(::safeIdent) }
+                        ?.takeIf { it.isNotEmpty() }
+                        ?.joinToString(".")
+                        ?: (issue["path"] as? JsonPrimitive)?.content?.let(::safeIdent)
+                    if (path != null) fields += "path=$path"
+                    listOf("code", "expected").forEach { meta ->
+                        val v = (issue[meta] as? JsonPrimitive)?.content?.let(::safeIdent)
+                        if (v != null) fields += "$meta=$v"
+                    }
+                    listOf("maximum", "minimum").forEach { meta ->
+                        val v = (issue[meta] as? JsonPrimitive)?.content?.let(::safeNum)
+                        if (v != null) fields += "$meta=$v"
                     }
                     fields.takeIf { it.isNotEmpty() }?.joinToString(" ")?.let { "{$it}" }
                 }
@@ -642,21 +659,11 @@ class NaminoriClient internal constructor(
             val detailsObj = obj["details"] as? JsonObject
             if (detailsObj != null && detailsObj.isNotEmpty()) {
                 val formatted = detailsObj.entries.take(5).mapNotNull { (field, value) ->
-                    val cleanField = cleanAscii(field, 32)
-                    if (cleanField.isEmpty()) return@mapNotNull null
-                    val messages = (value as? JsonArray)
-                        ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
-                        ?.take(3)
-                        ?.map { cleanAscii(it, 64) }
-                        ?.filter { it.isNotEmpty() }
-                        .orEmpty()
-                    if (messages.isNotEmpty()) {
-                        "$cleanField=[${messages.joinToString("; ")}]"
-                    } else {
-                        cleanField
-                    }
+                    val cleanField = safeIdent(field) ?: return@mapNotNull null
+                    val count = (value as? JsonArray)?.size ?: 0
+                    if (count > 0) "$cleanField:$count" else cleanField
                 }
-                if (formatted.isNotEmpty()) parts += "details={${formatted.joinToString(", ")}}"
+                if (formatted.isNotEmpty()) parts += "details={${formatted.joinToString(",")}}"
             }
             return parts.joinToString(" ").take(240)
         }

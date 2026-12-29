@@ -266,6 +266,7 @@ class YomitanSettingsImporterTest {
         override suspend fun update(dictionary: DictionaryEntity) {}
         override suspend fun update(dictionaries: List<DictionaryEntity>) {}
         override suspend fun delete(dictionary: DictionaryEntity) {}
+        override suspend fun deleteAll() {}
     }
 
     private class FakeEngine : DictionaryEngine {

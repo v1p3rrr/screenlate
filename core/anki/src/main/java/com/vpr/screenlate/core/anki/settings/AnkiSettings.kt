@@ -9,12 +9,9 @@ import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
-<<<<<<< HEAD
 import java.util.concurrent.ConcurrentHashMap
-=======
 import javax.inject.Inject
 import javax.inject.Singleton
->>>>>>> 3a1b8c38a (Add multi-profile flashcard settings, Naminori REST client, and Keystore secret storage)
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
