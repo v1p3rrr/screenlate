@@ -16,7 +16,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
   - **In-popup sentence editor:** translucent `SentenceEditorActivity` with Material 3 `Boundaries | Text` tabs, syncing to translation, AI, Anki export/duplicate checks, and copy.
   - **Bubble, Anki & UX:** `BELOW_FINGER` aim position + double-tap cycle, on-screen interactive text selection, colored Anki pitch/tone export, cross-deck duplicate handling, redesigned Anki add menu with alternative/deferred note images, last saved note shortcut, tap actions in hold menus, subdivision flag localization, post-update release notes card + About button, backup format 2 with per-section language masks, Forced Offline Mode HTTP/system-speech enforcement, and Language moved right after Theme in Appearance settings.
   - **Audits completed:** 6-batch FMEA resilience audit (all 44 P0/P1 findings fixed) and performance audit fixes merged on `main`.
-- **Release status:** Preparing `v1.3.0` (release notes drafted at `.github/release-notes/v1.3.0.md`; no tag pushed yet).
+- **Release status:** Released `v1.3.0` (tag pushed `2026-12-28`); preparing `v1.3.1` (release notes drafted at `.github/release-notes/v1.3.1.md`).
 - **Physical device acceptance:** Owner already verified camera lookup, DeepSeek AI cloud flow, Android 17 `ACCESS_LOCAL_NETWORK` system prompt and UI fix, sentence audio recording, animated Sentence Audio Guide, popup sentence editor, in-app release notes Markdown, Naminori card creation with image and audio on phone, and video auto-pause on physical hardware; remaining physical checks include offline audio sorting (`AUD52`–`AUD54`), Group 6 cases (`GRP6-1`..`GRP6-5`), and legacy API 24 hardware.
 
 ---
