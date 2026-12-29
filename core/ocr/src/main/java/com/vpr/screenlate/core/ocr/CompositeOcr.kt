@@ -99,6 +99,7 @@ class CompositeOcr internal constructor(
         focus: () -> Float? = { null },
     ): Flow<OcrUpdate> = channelFlow {
         // A language the device cannot read goes to the cloud alone, unless the device alone was asked for.
+        (device as? DeviceOcr)?.ensureReady()
         val deviceReads = deviceReads(language)
         if (!deviceReads && options.engines == OcrEngines.DEVICE) throw NoDeviceOcrException()
         if (options.engines == OcrEngines.CLOUD || !deviceReads) {
@@ -108,7 +109,7 @@ class CompositeOcr internal constructor(
         }
         val lensSkipped = when {
             options.engines == OcrEngines.DEVICE -> null
-            !isOnline() -> OfflineException()
+            !withContext(worker) { isOnline() } -> OfflineException()
             lensPaused() -> LensPausedException()
             else -> null
         }
@@ -155,9 +156,11 @@ class CompositeOcr internal constructor(
             coroutineContext.job.cancelChildren()
         }
     }.map { update ->
-        when (update) {
-            is OcrUpdate.Draft -> update.copy(page = update.page.inLanguage(language))
-            is OcrUpdate.Final -> update.copy(page = update.page.inLanguage(language))
+        withContext(worker) {
+            when (update) {
+                is OcrUpdate.Draft -> update.copy(page = update.page.inLanguage(language))
+                is OcrUpdate.Final -> update.copy(page = update.page.inLanguage(language))
+            }
         }
     }
 
@@ -173,7 +176,7 @@ class CompositeOcr internal constructor(
     }
 
     private suspend fun recognizeWithLens(image: Bitmap, language: Language): OcrPage {
-        if (!isOnline()) throw OfflineException()
+        if (!withContext(worker) { isOnline() }) throw OfflineException()
         if (lensPaused()) throw LensPausedException()
         return try {
             askLens { lens.recognize(image, language) }
@@ -284,8 +287,9 @@ class CompositeOcr internal constructor(
     fun deviceModelChanges(language: Language): Flow<Unit> = deviceModels(language).drop(1).map { }
 
     /** Loads the on-device model for [language], which would otherwise delay the first draft. */
-    suspend fun warmUp(language: Language) {
-        if (!device.reads(language)) return
+    suspend fun warmUp(language: Language) = withContext(worker) {
+        (device as? DeviceOcr)?.ensureReady()
+        if (!device.reads(language)) return@withContext
         val image = Bitmap.createBitmap(WARM_UP_SIZE, WARM_UP_SIZE, Bitmap.Config.ARGB_8888)
         try {
             val started = SystemClock.elapsedRealtime()
@@ -305,12 +309,12 @@ class CompositeOcr internal constructor(
      * the crop only adds to a result the caller already has.
      */
     suspend fun recognizeRegion(image: Bitmap, language: Language): OcrPage? {
-        if (!isOnline() || lensPaused()) return null
+        if (lensPaused() || !withContext(worker) { isOnline() }) return null
         return runCatching { askLens { lens.recognize(image, language) } }
             .onFailure { if (it is CancellationException) throw it }
             .onFailure(::noteLensFailure)
             .getOrNull()
-            ?.inLanguage(language)
+            ?.let { page -> withContext(worker) { page.inLanguage(language) } }
     }
 
     @Volatile

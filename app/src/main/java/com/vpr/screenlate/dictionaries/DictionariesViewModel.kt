@@ -485,7 +485,10 @@ class DictionariesViewModel @Inject constructor(
                 // Fetch once so dictionary and model checks evaluate the same catalog revision.
                 val entries = catalog.entries().last()
                 val dictionaries = async { dictionaryUpdates.check(entries) }
-                val models = async { modelUpdates(entries, store.models.value) }
+                val models = async {
+                    store.ensureInitialized()
+                    modelUpdates(entries, store.models.value)
+                }
                 UpdateCheck(dictionaries.await(), models.await())
             }
         }

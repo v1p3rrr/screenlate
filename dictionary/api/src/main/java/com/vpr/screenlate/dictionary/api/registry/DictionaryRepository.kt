@@ -170,86 +170,102 @@ class DictionaryRepository @Inject constructor(
             // The engine's step cannot be stopped; a cancelled import ends here instead of registering its dictionary.
             currentCoroutineContext().ensureActive()
             onRegister()
-            return mutex.withLock {
-                val existing = replaced(replaces, metadata.title, kind, bundled)
-                val adopted = storage.adopt(imported.directory)
-                var collided: DictionaryEntity? = null
-                var collidedDeleted = false
-                var updatedExisting = false
-                var insertedEntity: DictionaryEntity? = null
-                try {
-                    // An update may take the title of another installed dictionary, which it then replaces as well.
-                    collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
-                    if (collided != null) {
-                        dao.delete(collided)
-                        collidedDeleted = true
+            var failedAdopted: File? = null
+            val (saved, obsoleteDirs) = try {
+                mutex.withLock {
+                    val existing = replaced(replaces, metadata.title, kind, bundled)
+                    val adopted = storage.adopt(imported.directory)
+                    var collided: DictionaryEntity? = null
+                    var collidedDeleted = false
+                    var updatedExisting = false
+                    var insertedEntity: DictionaryEntity? = null
+                    try {
+                        // An update may take the title of another installed dictionary, which it then replaces as well.
+                        collided = dao.findByTitle(metadata.title)?.takeIf { it.id != existing?.id }
+                        if (collided != null) {
+                            dao.delete(collided)
+                            collidedDeleted = true
+                        }
+                        val entity = DictionaryEntity(
+                            id = existing?.id ?: 0,
+                            title = metadata.title,
+                            revision = metadata.revision,
+                            kind = kind,
+                            sourceLanguage = source ?: detected?.source,
+                            targetLanguage = (target ?: detected?.target ?: indexLanguage(metadata.targetLanguage))
+                                .takeIf { kind.hasTarget },
+                            frequencyMode = metadata.frequencyMode,
+                            enabled = existing?.enabled ?: true,
+                            priority = existing?.priority ?: (dao.maxPriority() + 1),
+                            directory = adopted,
+                            termCount = metadata.termCount,
+                            frequencyCount = metadata.frequencyCount,
+                            pitchCount = metadata.pitchCount,
+                            kanjiCount = metadata.kanjiCount,
+                            mediaCount = metadata.mediaCount,
+                            isUpdatable = metadata.isUpdatable,
+                            indexUrl = metadata.indexUrl,
+                            downloadUrl = metadata.downloadUrl,
+                            author = metadata.author,
+                            url = metadata.url,
+                            description = metadata.description,
+                            attribution = metadata.attribution,
+                            bundled = bundled || existing?.bundled == true,
+                            importedAt = System.currentTimeMillis(),
+                            installRoute = installRoute,
+                        )
+                        val saved = if (existing == null) {
+                            val id = dao.insert(entity)
+                            entity.copy(id = id).also { insertedEntity = it }
+                        } else {
+                            dao.update(entity)
+                            updatedExisting = true
+                            entity
+                        }
+                        reloadLocked()
+                        // The old files are unmapped only after the reload; delete them outside the lock below.
+                        val obsolete = listOfNotNull(existing, collided)
+                            .filter { it.directory != saved.directory }
+                            .map { storage.directoryOf(it) }
+                        Log.i(
+                            TAG,
+                            "Registered ${saved.title} as ${saved.id} in ${System.currentTimeMillis() - started} ms" +
+                                (existing?.let { ", replacing ${it.id} ${it.title}" } ?: "") +
+                                (collided?.let { ", removing ${it.id} ${it.title} of the same title" } ?: ""),
+                        )
+                        saved to obsolete
+                    } catch (t: Throwable) {
+                        val inserted = insertedEntity
+                        val restoredCollided = if (collidedDeleted) collided else null
+                        withContext(NonCancellable) {
+                            runCatching {
+                                when {
+                                    inserted != null -> dao.delete(inserted)
+                                    updatedExisting && existing != null -> dao.update(existing)
+                                }
+                                if (restoredCollided != null) {
+                                    dao.insert(restoredCollided)
+                                }
+                            }.onFailure { Log.w(TAG, "Restoring registry state after failed import failed", it) }
+                            runCatching { reloadLocked() }
+                                .onFailure { Log.w(TAG, "Reloading registry after failed import failed", it) }
+                        }
+                        failedAdopted = File(storage.root, adopted)
+                        throw t
                     }
-                    val entity = DictionaryEntity(
-                        id = existing?.id ?: 0,
-                        title = metadata.title,
-                        revision = metadata.revision,
-                        kind = kind,
-                        sourceLanguage = source ?: detected?.source,
-                        targetLanguage = (target ?: detected?.target ?: indexLanguage(metadata.targetLanguage))
-                            .takeIf { kind.hasTarget },
-                        frequencyMode = metadata.frequencyMode,
-                        enabled = existing?.enabled ?: true,
-                        priority = existing?.priority ?: (dao.maxPriority() + 1),
-                        directory = adopted,
-                        termCount = metadata.termCount,
-                        frequencyCount = metadata.frequencyCount,
-                        pitchCount = metadata.pitchCount,
-                        kanjiCount = metadata.kanjiCount,
-                        mediaCount = metadata.mediaCount,
-                        isUpdatable = metadata.isUpdatable,
-                        indexUrl = metadata.indexUrl,
-                        downloadUrl = metadata.downloadUrl,
-                        author = metadata.author,
-                        url = metadata.url,
-                        description = metadata.description,
-                        attribution = metadata.attribution,
-                        bundled = bundled || existing?.bundled == true,
-                        importedAt = System.currentTimeMillis(),
-                        installRoute = installRoute,
-                    )
-                    val saved = if (existing == null) {
-                        val id = dao.insert(entity)
-                        entity.copy(id = id).also { insertedEntity = it }
-                    } else {
-                        dao.update(entity)
-                        updatedExisting = true
-                        entity
-                    }
-                    reloadLocked()
-                    // The old files are unmapped only after the reload.
-                    listOfNotNull(existing, collided).forEach { storage.directoryOf(it).deleteRecursively() }
-                    Log.i(
-                        TAG,
-                        "Registered ${saved.title} as ${saved.id} in ${System.currentTimeMillis() - started} ms" +
-                            (existing?.let { ", replacing ${it.id} ${it.title}" } ?: "") +
-                            (collided?.let { ", removing ${it.id} ${it.title} of the same title" } ?: ""),
-                    )
-                    saved
-                } catch (t: Throwable) {
-                    val inserted = insertedEntity
-                    val restoredCollided = if (collidedDeleted) collided else null
-                    withContext(NonCancellable) {
-                        runCatching {
-                            when {
-                                inserted != null -> dao.delete(inserted)
-                                updatedExisting && existing != null -> dao.update(existing)
-                            }
-                            if (restoredCollided != null) {
-                                dao.insert(restoredCollided)
-                            }
-                        }.onFailure { Log.w(TAG, "Restoring registry state after failed import failed", it) }
-                        runCatching { reloadLocked() }
-                            .onFailure { Log.w(TAG, "Reloading registry after failed import failed", it) }
-                    }
-                    File(storage.root, adopted).deleteRecursively()
-                    throw t
+                }
+            } catch (t: Throwable) {
+                failedAdopted?.let { dir ->
+                    withContext(NonCancellable + Dispatchers.IO) { dir.deleteRecursively() }
+                }
+                throw t
+            }
+            if (obsoleteDirs.isNotEmpty()) {
+                withContext(NonCancellable + Dispatchers.IO) {
+                    obsoleteDirs.forEach { it.deleteRecursively() }
                 }
             }
+            return saved
         } finally {
             staging.deleteRecursively()
         }
@@ -346,23 +362,31 @@ class DictionaryRepository @Inject constructor(
      * [DictionaryStorage.newStagingDirectory]) that is moved into storage. One with the same title is replaced and
      * keeps its position and switch; a new one goes last with the switch from [dictionary].
      */
-    suspend fun restore(dictionary: DictionaryEntity, files: File): DictionaryEntity = mutex.withLock {
-        val existing = dao.findByTitle(dictionary.title)
-        val entity = dictionary.copy(
-            id = existing?.id ?: 0,
-            enabled = existing?.enabled ?: dictionary.enabled,
-            priority = existing?.priority ?: (dao.maxPriority() + 1),
-            directory = storage.adopt(files),
-        )
-        val saved = if (existing == null) {
-            entity.copy(id = dao.insert(entity))
-        } else {
-            dao.update(entity)
-            entity
+    suspend fun restore(dictionary: DictionaryEntity, files: File): DictionaryEntity {
+        val (saved, obsoleteDir) = mutex.withLock {
+            val existing = dao.findByTitle(dictionary.title)
+            val entity = dictionary.copy(
+                id = existing?.id ?: 0,
+                enabled = existing?.enabled ?: dictionary.enabled,
+                priority = existing?.priority ?: (dao.maxPriority() + 1),
+                directory = storage.adopt(files),
+            )
+            val saved = if (existing == null) {
+                entity.copy(id = dao.insert(entity))
+            } else {
+                dao.update(entity)
+                entity
+            }
+            reloadLocked()
+            val obsolete = existing?.takeIf { it.directory != saved.directory }?.let { storage.directoryOf(it) }
+            saved to obsolete
         }
-        reloadLocked()
-        existing?.let { storage.directoryOf(it).deleteRecursively() }
-        saved
+        if (obsoleteDir != null) {
+            withContext(NonCancellable + Dispatchers.IO) {
+                obsoleteDir.deleteRecursively()
+            }
+        }
+        return saved
     }
 
     /**
@@ -398,27 +422,38 @@ class DictionaryRepository @Inject constructor(
         result
     }
 
-    suspend fun delete(id: Long) = mutex.withLock {
-        val dictionary = dao.get(id)
-        if (dictionary == null) {
-            Log.i(TAG, "Dictionary $id to delete is already gone")
-            return@withLock
+    suspend fun delete(id: Long) {
+        val dir = mutex.withLock {
+            val dictionary = withContext(Dispatchers.IO) { dao.get(id) }
+            if (dictionary == null) {
+                Log.i(TAG, "Dictionary $id to delete is already gone")
+                return@withLock null
+            }
+            Log.i(TAG, "Deleting $id ${dictionary.title}")
+            withContext(Dispatchers.IO) { dao.delete(dictionary) }
+            reloadLocked()
+            storage.directoryOf(dictionary)
+        } ?: return
+        withContext(NonCancellable + Dispatchers.IO) {
+            if (!dir.deleteRecursively()) Log.w(TAG, "Some files of $id were not deleted")
         }
-        Log.i(TAG, "Deleting $id ${dictionary.title}")
-        dao.delete(dictionary)
-        reloadLocked()
-        if (!storage.directoryOf(dictionary).deleteRecursively()) Log.w(TAG, "Some files of $id were not deleted")
     }
 
     /** Deletes every dictionary and forgets the chosen sort dictionary. */
-    suspend fun deleteAll() = mutex.withLock {
-        val all = dao.getAll()
-        Log.i(TAG, "Deleting all ${all.size} dictionaries")
-        all.forEach { dao.delete(it) }
-        preferences.edit { prefs -> Language.entries.forEach { prefs.remove(sortKey(it)) } }
-        reloadLocked()
-        val kept = all.count { !storage.directoryOf(it).deleteRecursively() }
-        if (kept > 0) Log.w(TAG, "Files of $kept dictionaries were not all deleted")
+    suspend fun deleteAll() {
+        val dirs = mutex.withLock {
+            val all = withContext(Dispatchers.IO) { dao.getAll() }
+            Log.i(TAG, "Deleting all ${all.size} dictionaries")
+            withContext(Dispatchers.IO) { all.forEach { dao.delete(it) } }
+            preferences.edit { prefs -> Language.entries.forEach { prefs.remove(sortKey(it)) } }
+            reloadLocked()
+            all.map { storage.directoryOf(it) }
+        }
+        if (dirs.isEmpty()) return
+        withContext(NonCancellable + Dispatchers.IO) {
+            val kept = dirs.count { !it.deleteRecursively() }
+            if (kept > 0) Log.w(TAG, "Files of $kept dictionaries were not all deleted")
+        }
     }
 
     /** Keeps [language]'s dictionaries loaded and unchanged until [query] finishes. Do not call registry mutations inside it. */
@@ -598,7 +633,7 @@ class DictionaryRepository @Inject constructor(
         }
     }
 
-    private suspend fun load(language: Language) {
+    private suspend fun load(language: Language) = withContext(Dispatchers.IO) {
         val all = dao.getAll()
         val enabled = all.filter { usable(it, language) }
         // Only definitions (isReadBy): the fallback language's frequencies, transcriptions and characters are not this

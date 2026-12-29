@@ -12,10 +12,15 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.zip.ZipInputStream
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -57,11 +62,24 @@ class ModelChecksumException : IOException("The downloaded model does not match 
  * [verify] reads them, is [damaged] and counts as not installed.
  */
 @Singleton
-class OcrModelStore internal constructor(private val root: File) {
+class OcrModelStore internal constructor(
+    private val root: File,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val cleanupDispatcher: CoroutineDispatcher = Dispatchers.Unconfined,
+    eagerInit: Boolean = true,
+) {
     @Inject
-    constructor(@ApplicationContext context: Context) : this(File(context.filesDir, DIRECTORY))
+    constructor(@ApplicationContext context: Context) : this(
+        root = File(context.filesDir, DIRECTORY),
+        io = Dispatchers.IO,
+        cleanupDispatcher = Dispatchers.IO,
+        eagerInit = false,
+    )
 
     private val mutex = Mutex()
+    private val cleanupScope = CoroutineScope(SupervisorJob() + cleanupDispatcher)
+    private val initScope = CoroutineScope(SupervisorJob() + io)
+    private val initialized = CompletableDeferred<Unit>()
 
     /** Serializes acquiring a model with publishing or removing its files. */
     private val lock = Any()
@@ -72,6 +90,31 @@ class OcrModelStore internal constructor(private val root: File) {
     private var nextGeneration = 1L
 
     init {
+        if (eagerInit) {
+            initializeLocked()
+            initialized.complete(Unit)
+        } else {
+            initScope.launch {
+                runCatching { ensureInitialized() }
+                    .onFailure { Log.w(TAG, "Deferred OCR model store init failed: ${it.javaClass.simpleName}") }
+            }
+        }
+    }
+
+    /** Ensures startup recovery and initial disk scan have completed off the main thread. */
+    suspend fun ensureInitialized() {
+        if (initialized.isCompleted) return
+        withContext(io) {
+            mutex.withLock {
+                if (!initialized.isCompleted) {
+                    initializeLocked()
+                    initialized.complete(Unit)
+                }
+            }
+        }
+    }
+
+    private fun initializeLocked() {
         // Older versions replaced a directory by renaming it to .old first. Recover it if the swap was interrupted.
         root.listFiles().orEmpty().filter { it.name.startsWith('.') && it.name.endsWith(".old") }.forEach { old ->
             val id = manifest(old)?.getProperty(KEY_ID)
@@ -87,10 +130,17 @@ class OcrModelStore internal constructor(private val root: File) {
 
         val revisions = revisions()
         nextGeneration = (revisions.maxOfOrNull { it.model.generation } ?: 0L) + 1
-        val latest = revisions.latest().mapTo(hashSetOf()) { it.model }
-        revisions.filter { it.model !in latest || File(it.model.directory, DELETED).exists() }
-            .forEach { it.model.directory.deleteRecursively() }
-        scan()
+        val latest = revisions.latest()
+        val latestModels = latest.mapTo(hashSetOf()) { it.model }
+        val kept = mutableListOf<Revision>()
+        for (rev in revisions) {
+            if (rev.model !in latestModels || File(rev.model.directory, DELETED).exists()) {
+                rev.model.directory.deleteRecursively()
+            } else {
+                kept += rev
+            }
+        }
+        synchronized(lock) { scan(kept) }
     }
 
     /** The installed models. */
@@ -105,11 +155,12 @@ class OcrModelStore internal constructor(private val root: File) {
     fun isInstalled(id: String, version: String): Boolean = model(id)?.version == version
 
     /** Checks [archive] against [spec] and installs it in place of an installed version; [archive] stays. */
-    suspend fun install(spec: OcrModelSpec, archive: File): InstalledOcrModel = withContext(Dispatchers.IO) {
+    suspend fun install(spec: OcrModelSpec, archive: File): InstalledOcrModel = withContext(io) {
         require(spec.id.isSafeName()) { "Bad model id" }
         val name = spec.file ?: MODEL_FILE
         require(name.split('/').all { it.isSafeName() }) { "Bad model file name" }
         if (!sha256(archive).equals(spec.sha256, ignoreCase = true)) throw ModelChecksumException()
+        ensureInitialized()
         mutex.withLock {
             root.mkdirs()
             val staging = File(root, ".${spec.id}.new").apply { deleteRecursively() }
@@ -123,17 +174,21 @@ class OcrModelStore internal constructor(private val root: File) {
         }
     }
 
-    /** A new empty directory inside the store, for [restore]. */
-    fun newStagingDirectory(): File = File(root, ".restore-${UUID.randomUUID()}").apply { mkdirs() }
+    /** A new empty directory inside the store, for [restore]. Awaits startup sweep so it is never pruned. */
+    suspend fun newStagingDirectory(): File {
+        ensureInitialized()
+        return withContext(io) { File(root, ".restore-${UUID.randomUUID()}").apply { mkdirs() } }
+    }
 
     /**
      * Installs the files in [staging] (from [newStagingDirectory], laid out as [InstalledOcrModel.files] gave them) as
      * the model [id] in place of an installed version. For a backup, which has no checksum to check; [staging] is
      * moved or deleted.
      */
-    suspend fun restore(id: String, version: String, engine: String, staging: File): InstalledOcrModel = withContext(Dispatchers.IO) {
+    suspend fun restore(id: String, version: String, engine: String, staging: File): InstalledOcrModel = withContext(io) {
         try {
             require(id.isSafeName()) { "Bad model id" }
+            ensureInitialized()
             mutex.withLock { place(id, version, engine, staging) }
         } finally {
             staging.deleteRecursively()
@@ -151,12 +206,13 @@ class OcrModelStore internal constructor(private val root: File) {
             setProperty(KEY_GENERATION, generation.toString())
             record(staging)
         }.let { manifest -> write(staging, manifest) }
-        synchronized(lock) {
+        val toDelete = synchronized(lock) {
             val previous = revisions().filter { it.model.id == id }.map { it.model }
             if (!staging.renameTo(target)) throw IOException("Cannot install the model")
             scan()
-            previous.forEach(::retire)
+            previous.mapNotNull(::retireLocked)
         }
+        toDelete.forEach { it.deleteRecursively() }
         Log.i(TAG, "OCR model installed")
         return requireNotNull(model(id))
     }
@@ -176,32 +232,46 @@ class OcrModelStore internal constructor(private val root: File) {
         AutoCloseable { if (closed.compareAndSet(false, true)) release(revisions) }
     }
 
-    private fun release(models: Set<InstalledOcrModel>) = synchronized(lock) {
-        models.forEach { model ->
-            val left = (holds[model] ?: 1) - 1
-            if (left > 0) {
-                holds[model] = left
-            } else {
-                holds -= model
-                if (retired.remove(model)) model.directory.deleteRecursively()
+    private fun release(models: Set<InstalledOcrModel>) {
+        val toDelete = synchronized(lock) {
+            buildList {
+                models.forEach { model ->
+                    val left = (holds[model] ?: 1) - 1
+                    if (left > 0) {
+                        holds[model] = left
+                    } else {
+                        holds -= model
+                        if (retired.remove(model)) add(model.directory)
+                    }
+                }
             }
+        }
+        if (toDelete.isNotEmpty()) {
+            cleanupScope.launch { toDelete.forEach { it.deleteRecursively() } }
         }
     }
 
-    private fun retire(model: InstalledOcrModel) {
-        if (model in holds) retired += model else model.directory.deleteRecursively()
-    }
+    /** Returns [model]'s directory if it can be deleted immediately outside [lock], or null if held. */
+    private fun retireLocked(model: InstalledOcrModel): File? =
+        if (model in holds) {
+            retired += model
+            null
+        } else {
+            model.directory
+        }
 
     /** Hides [ids] now; their files stay on disk while a scan holds them. */
-    suspend fun delete(ids: Collection<String>) = withContext(Dispatchers.IO) {
+    suspend fun delete(ids: Collection<String>) = withContext(io) {
+        ensureInitialized()
         mutex.withLock {
-            synchronized(lock) {
+            val toDelete = synchronized(lock) {
                 val removed = revisions().filter { it.model.id in ids }.sortedBy { it.model.generation }
                 // Mark older revisions first, so losing the process cannot bring one back after deletion.
                 removed.forEach { File(it.model.directory, DELETED).createNewFile() }
                 scan()
-                removed.forEach { retire(it.model) }
+                removed.mapNotNull { retireLocked(it.model) }
             }
+            toDelete.forEach { it.deleteRecursively() }
         }
     }
 
@@ -209,7 +279,8 @@ class OcrModelStore internal constructor(private val root: File) {
      * Checks again whether each model's files are there with their sizes; records the files of a model installed
      * before the store recorded them, as they are now.
      */
-    suspend fun recheck() = withContext(Dispatchers.IO) {
+    suspend fun recheck() = withContext(io) {
+        ensureInitialized()
         mutex.withLock {
             revisions().latest().filterNot { File(it.model.directory, DELETED).exists() }.forEach { (model, properties) ->
                 if (recorded(properties).isEmpty()) {
@@ -222,12 +293,14 @@ class OcrModelStore internal constructor(private val root: File) {
     }
 
     /** Checks the current files of [ids], marking revisions that have changed as damaged. */
-    suspend fun verify(ids: Collection<String>): Boolean = withContext(Dispatchers.IO) {
+    suspend fun verify(ids: Collection<String>): Boolean = withContext(io) {
+        ensureInitialized()
         mutex.withLock { verify { it.id in ids } }
     }
 
     /** A failed engine must never mark a replacement's files as damaged. */
-    internal suspend fun verifyModels(models: List<InstalledOcrModel>): Boolean = withContext(Dispatchers.IO) {
+    internal suspend fun verifyModels(models: List<InstalledOcrModel>): Boolean = withContext(io) {
+        ensureInitialized()
         mutex.withLock { verify { it in models } }
     }
 
@@ -249,10 +322,10 @@ class OcrModelStore internal constructor(private val root: File) {
         return damaged
     }
 
-    private fun scan() {
+    private fun scan(sourceRevisions: List<Revision> = revisions().latest()) {
         val healthy = mutableListOf<InstalledOcrModel>()
         val damaged = mutableListOf<InstalledOcrModel>()
-        revisions().latest().forEach { (model, properties) ->
+        sourceRevisions.forEach { (model, properties) ->
             if (File(model.directory, DELETED).exists()) return@forEach
             val whole = properties.getProperty(KEY_DAMAGED) != true.toString() &&
                 recorded(properties).all { (path, file) -> model.file(path).let { it.isFile && it.length() == file.size } }

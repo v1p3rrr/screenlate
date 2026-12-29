@@ -4,6 +4,8 @@ import android.graphics.Bitmap
 import com.vpr.screenlate.core.common.geometry.Box
 import com.vpr.screenlate.core.photos.PhotoImage
 import com.vpr.screenlate.overlay.capture.SharedScreenshot
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** A photo's note picture is scaled down to about the pixels of a phone screenshot. */
 internal const val NOTE_MAX_PIXELS = 4_000_000L
@@ -36,7 +38,7 @@ class ScreenNoteImage(private val shot: SharedScreenshot) : NoteImage {
 
     override suspend fun preview(maxWidth: Int, maxHeight: Int) = shot.bitmap
 
-    override suspend fun crop(selection: Box): Bitmap {
+    override suspend fun crop(selection: Box): Bitmap = withContext(Dispatchers.Default) {
         val image = shot.bitmap
         val box = requireNotNull(selection.intersection(bounds))
         val left = (box.left - bounds.left).toInt().coerceIn(0, image.width - 1)
@@ -45,7 +47,7 @@ class ScreenNoteImage(private val shot: SharedScreenshot) : NoteImage {
         val height = box.height.toInt().coerceIn(1, image.height - top)
         val crop = Bitmap.createBitmap(image, left, top, width, height)
         // For the whole of an immutable bitmap createBitmap returns the screenshot itself.
-        return if (crop === image) image.copy(image.config ?: Bitmap.Config.ARGB_8888, false) else crop
+        if (crop === image) image.copy(image.config ?: Bitmap.Config.ARGB_8888, false) else crop
     }
 
     override fun close() {

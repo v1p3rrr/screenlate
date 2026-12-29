@@ -217,6 +217,8 @@ class BackupManager internal constructor(
 
     /** The fonts, dictionaries and languages a backup can hold now, with their sizes. */
     suspend fun files(): BackupFiles = withContext(Dispatchers.IO) {
+        fonts.ensureLoaded()
+        models.ensureInitialized()
         val sizes = fonts.sizes()
         val turnedOn = profiles.current().turnedOn
         val codes = turnedOn.flatMap { listOf(it.code) + it.lookupDictionaryCodes }
@@ -283,7 +285,12 @@ class BackupManager internal constructor(
                 }
                 val withList = BackupSection.DICTIONARY_LIST in sections
                 val listed = if (withList) installed else installed.filter { it.id in withFiles }
-                val fontFiles = if (BackupSection.FONTS in sections) fonts.backup(fontIds) else null
+                val fontFiles = if (BackupSection.FONTS in sections) {
+                    fonts.ensureLoaded()
+                    fonts.backup(fontIds)
+                } else {
+                    null
+                }
                 val included = sections.filterTo(linkedSetOf()) {
                     when (it) {
                         BackupSection.FONTS -> fontFiles != null
@@ -291,6 +298,7 @@ class BackupManager internal constructor(
                         else -> true
                     }
                 }
+                models.ensureInitialized()
                 val modelLanguages = modelLanguages()
                 val chosenModels = models.models.value.filter { model -> modelLanguages(model.id).any { it in resourceCodes } }
                 val settings = TranslationSettingsRepository.withButton(preferences.data.first()).toMutablePreferences()
@@ -474,6 +482,7 @@ class BackupManager internal constructor(
             // Phase 1: stream fonts, models and dictionaries into staging directories only; no persistent state
             // (Room, DataStore, Keystore, fonts, models) is touched until the archive finishes reading cleanly.
             var list = BackupDictionaryList(emptyList())
+            models.ensureInitialized()
             val counted = Counting(input) { read ->
                 if (total != null && total > 0) mutableState.value = BackupState.Working(true, read.toFloat() / total)
             }

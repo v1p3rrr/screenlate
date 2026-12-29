@@ -22,8 +22,10 @@ import javax.inject.Inject
 import javax.inject.Provider
 import java.util.Locale
 import javax.inject.Singleton
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 
 /**
  * Entry point for lookups: loads the enabled dictionaries on first use and applies the language's spelling variants,
@@ -68,8 +70,8 @@ class DictionaryLookup @Inject constructor(
         aimedAt: Int = 0,
         aimedCharAt: Int = aimedAt,
         fromOcr: Boolean = false,
-    ): List<LookupResult> {
-        if (text.isBlank()) return emptyList()
+    ): List<LookupResult> = withContext(Dispatchers.Default) {
+        if (text.isBlank()) return@withContext emptyList()
         val settings = lookupSettings.current(language)
         val support = language.support
         val aimedSlice = text.substring(aimedAt)
@@ -79,8 +81,8 @@ class DictionaryLookup @Inject constructor(
         }
         val hasStart = support.lookupStart(aimedSlice, latinAsNative = settings.romaji) != null ||
             aimedReplacement?.let { support.lookupStart(it.text, latinAsNative = settings.romaji) != null } == true
-        if (!hasStart) return emptyList()
-        return repository.withLookup(language) { prepared ->
+        if (!hasStart) return@withContext emptyList()
+        repository.withLookup(language) { prepared ->
             val limit = settings.maxResults.takeIf { it > 0 } ?: Int.MAX_VALUE
             val options = prepared.options.copy(
                 scanLength = scanLength ?: settings.scanLength,
@@ -176,18 +178,19 @@ class DictionaryLookup @Inject constructor(
      * covers the query, up to [LookupSettings.MAX_SCAN_LENGTH] characters, instead of the scan length setting. In a
      * language with [LanguageSupport.readingSearch], the words whose reading the query spells (pinyin) follow.
      */
-    suspend fun lookupQuery(text: String, language: Language, primaryReading: String? = null): List<LookupResult> {
-        val found = lookup(text, language, scanLength = queryScanLength(text), primaryReading = primaryReading)
-        val support = language.support
-        val query = text.trim()
-        val key = if (support.readingSearch) support.readingKey(query) else null
-        if (key == null) return found
-        // The engine finds a word whose reading is typed exactly as the dictionary writes it (匙 for "shi"); the reading
-        // search finds it as well, in its own order.
-        val spelled = found.filter { it.term.expression == it.matched }
-        val shown = spelled.mapTo(HashSet()) { it.term.expression to it.term.reading }
-        return spelled + readingMatches(query, key, language).filter { (it.term.expression to it.term.reading) !in shown }
-    }
+    suspend fun lookupQuery(text: String, language: Language, primaryReading: String? = null): List<LookupResult> =
+        withContext(Dispatchers.Default) {
+            val found = lookup(text, language, scanLength = queryScanLength(text), primaryReading = primaryReading)
+            val support = language.support
+            val query = text.trim()
+            val key = if (support.readingSearch) support.readingKey(query) else null
+            if (key == null) return@withContext found
+            // The engine finds a word whose reading is typed exactly as the dictionary writes it (匙 for "shi"); the reading
+            // search finds it as well, in its own order.
+            val spelled = found.filter { it.term.expression == it.matched }
+            val shown = spelled.mapTo(HashSet()) { it.term.expression to it.term.reading }
+            spelled + readingMatches(query, key, language).filter { (it.term.expression to it.term.reading) !in shown }
+        }
 
     /**
      * [expression] read as [reading] in the script [tag] (`LanguageSupport.scriptTags`), checked against the term

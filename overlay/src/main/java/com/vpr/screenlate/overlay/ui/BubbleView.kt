@@ -131,6 +131,7 @@ class BubbleView(context: Context) : View(context) {
     /** A characteristic letter of the lookup language (あ for Japanese); empty for none. */
     var glyph: String = ""
         set(value) {
+            if (field == value) return
             field = value
             invalidate()
         }
@@ -138,6 +139,7 @@ class BubbleView(context: Context) : View(context) {
     /** Language of [glyph], for region-specific glyph forms. */
     var glyphLanguage: String = ""
         set(value) {
+            if (field == value) return
             field = value
             glyphPaint.textLocale = if (value.isEmpty()) Locale.getDefault() else Locale.forLanguageTag(value)
             invalidate()
@@ -145,6 +147,7 @@ class BubbleView(context: Context) : View(context) {
 
     var showCenterDot: Boolean = false
         set(value) {
+            if (field == value) return
             field = value
             invalidate()
         }

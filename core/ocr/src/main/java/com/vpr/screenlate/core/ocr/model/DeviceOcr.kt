@@ -59,6 +59,7 @@ class DeviceOcr internal constructor(
     private val verify: suspend (List<InstalledOcrModel>) -> Unit = {},
     /** Emits whenever what reads the language may have changed: its choice or the installed models. */
     private val changes: (Language) -> Flow<Any?> = { emptyFlow() },
+    private val ensureReady: suspend () -> Unit = {},
 ) : OcrEngine {
     @Inject
     constructor(
@@ -76,6 +77,7 @@ class DeviceOcr internal constructor(
         store::holdModels,
         { store.verifyModels(it) },
         { combine(choices.chosen(it), store.models) { chosen, models -> chosen to models } },
+        store::ensureInitialized,
     )
 
     private val engines = engines.associateBy { it.id }
@@ -92,6 +94,7 @@ class DeviceOcr internal constructor(
     }
 
     override suspend fun recognize(image: Bitmap, language: Language): OcrPage {
+        ensureReady()
         // A scan needs the engines again: a release asked for while an attempt was pinned no longer applies.
         synchronized(pinLock) { releasePending = false }
         // A model replaced or deleted during selection gives way to the currently installed set.
@@ -128,8 +131,16 @@ class DeviceOcr internal constructor(
             throw e
         }
 
+    /** Waits for on-device model store initialization before inspecting installed models. */
+    suspend fun ensureReady() {
+        ensureReady.invoke()
+    }
+
     /** What reads [language] now; null when nothing on the device can. */
-    suspend fun active(language: Language): DeviceModel? = select(language, installed().associateBy { it.id })
+    suspend fun active(language: Language): DeviceModel? {
+        ensureReady()
+        return select(language, installed().associateBy { it.id })
+    }
 
     /**
      * Holds [modelId] for a multi-image attempt, never another model; null when it cannot read [language]. The model
@@ -137,6 +148,7 @@ class DeviceOcr internal constructor(
      * Its files are verified once, on the attempt's first failure.
      */
     suspend fun pin(language: Language, modelId: String): PinnedDeviceOcr? {
+        ensureReady()
         repeat(MAX_SELECTIONS) {
             val models = installed().associateBy { it.id }
             val selected = when {

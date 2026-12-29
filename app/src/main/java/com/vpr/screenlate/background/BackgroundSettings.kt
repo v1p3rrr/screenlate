@@ -9,6 +9,8 @@ import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.net.toUri
 import com.vpr.screenlate.core.common.log.Log
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /** The system settings that decide whether the bubble keeps running in the background. */
 internal object BackgroundSettings {
@@ -27,10 +29,26 @@ internal object BackgroundSettings {
     fun appInfo(context: Context): Intent =
         Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, "package:${context.packageName}".toUri())
 
+    private val UNINITIALIZED = Any()
+    @Volatile
+    private var cachedStartupScreen: Any? = UNINITIALIZED
+
     /** The phone maker's startup settings, or null when the phone has none of the known ones. */
-    fun startupScreen(context: Context): Intent? =
-        StartupScreens.find { opens(context.packageManager, it) }
+    fun startupScreen(context: Context): Intent? {
+        val cached = cachedStartupScreen
+        if (cached !== UNINITIALIZED) return (cached as? Intent)?.let { Intent(it) }
+        val found = StartupScreens.find { opens(context.packageManager, it) }
             ?.let { Intent().setComponent(ComponentName(it.packageName, it.className)) }
+        cachedStartupScreen = found
+        return found?.let { Intent(it) }
+    }
+
+    /** Resolves and caches [startupScreen] off the main thread. */
+    suspend fun startupScreenOffMain(context: Context): Intent? {
+        val cached = cachedStartupScreen
+        if (cached !== UNINITIALIZED) return (cached as? Intent)?.let { Intent(it) }
+        return withContext(Dispatchers.IO) { startupScreen(context) }
+    }
 
     /** Opens the first of [intents] the system accepts; a maker may remove or rename a screen. */
     fun open(context: Context, vararg intents: Intent?) {

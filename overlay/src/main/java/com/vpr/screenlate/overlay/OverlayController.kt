@@ -526,6 +526,13 @@ class OverlayController(
     private var appliedOfflineMode = false
     private var appliedForegroundPackage: String? = null
     private var lastScreen: Box? = null
+    private var cachedPhotoUsableBounds: Box? = null
+    private val appLabelCache: MutableMap<String, String> = java.util.Collections.synchronizedMap(
+        object : LinkedHashMap<String, String>(32, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?): Boolean =
+                size > MAX_APP_LABEL_CACHE
+        },
+    )
     private var scanLength = LookupSettings.DEFAULT_SCAN_LENGTH
     private var themeMode = ThemeMode.SYSTEM
     private var eInk = false
@@ -790,6 +797,7 @@ class OverlayController(
      */
     fun onConfigurationChanged() {
         textSelection.dismiss()
+        cachedPhotoUsableBounds = null
         val screen = screenBounds()
         val resized = screen != lastScreen
         lastScreen = screen
@@ -1221,9 +1229,9 @@ class OverlayController(
 
     /** Screen area not covered by system bars or the display cutout. */
     private fun usableBounds(metrics: WindowMetrics? = null): Box {
-        val bounds = WindowMetricsCompat.screenBounds(windowManager)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val m = metrics ?: windowManager.maximumWindowMetrics
+            val bounds = m.bounds
             val insets = m.windowInsets.getInsetsIgnoringVisibility(
                 WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
             )
@@ -1234,6 +1242,7 @@ class OverlayController(
                 (bounds.height() - insets.bottom).toFloat(),
             )
         }
+        val bounds = WindowMetricsCompat.screenBounds(windowManager)
         val insets = WindowMetricsCompat.systemBarInsets(service, windowManager)
         return Box(
             insets.left.toFloat(),
@@ -1266,10 +1275,10 @@ class OverlayController(
     }
 
     /** @param position along the dock's edge; the saved one by default. */
-    private fun placeDocked(position: Float = settings.dockPosition) {
+    private fun placeDocked(position: Float = settings.dockPosition, screen: DockPlacement.Screen? = null) {
         bubbleView.dockSide = settings.dockSide
         bubbleView.docked = true
-        val window = DockPlacement.window(settings.dockSide, position, bubbleSize, dockScreen())
+        val window = DockPlacement.window(settings.dockSide, position, bubbleSize, screen ?: dockScreen())
         val (cx, cy) = DockPlacement.center(window, bubbleSize, settings.dockSide)
         val shown = Box(
             window.x.toFloat(),
@@ -1306,6 +1315,7 @@ class OverlayController(
      * the bars, which moves the dock. Not while the bubble is touched: it would jump under the finger.
      */
     fun onWindowsChanged(structuralChange: Boolean = true) {
+        cachedPhotoUsableBounds = null
         autoPauseCoordinator.onWindowsChanged(structuralChange)
         if (attached && state == State.DOCKED && !touching) placeDocked()
     }
@@ -1732,7 +1742,7 @@ class OverlayController(
                         if (alongDock && screen != null) {
                             val x = event.rawX - grabDx
                             val y = event.rawY - grabDy
-                            placeDocked(DockPlacement.position(settings.dockSide, x, y, screen))
+                            placeDocked(DockPlacement.position(settings.dockSide, x, y, screen), screen)
                         } else {
                             dragTo(event.rawX - grabDx, event.rawY - grabDy)
                         }
@@ -1816,6 +1826,7 @@ class OverlayController(
         bubbleView.loading = false
         cancelPendingSingleTap()
         scanSource = null
+        cachedPhotoUsableBounds = null
     }
 
     /**
@@ -2125,7 +2136,9 @@ class OverlayController(
 
     /** The reads of the screen; scans reach them only through [screenReads]. */
     private inner class ControllerScreenReader : ScreenReader<CapturedScreen> {
-        override fun prepareCloud() = ocr.prepareLens()
+        override fun prepareCloud() {
+            scope.launch(Dispatchers.Default) { ocr.prepareLens() }
+        }
 
         override suspend fun capture(): CapturedScreen {
             val (cx, cy) = bubbleCenter()
@@ -2270,7 +2283,10 @@ class OverlayController(
             val anchor = Box.unionOf(boxes)
             shownLookup = view.copy(anchor = anchor ?: view.anchor)
             // A word moved out of the photo's visible part keeps the popup where it was.
-            if (anchor != null) popup.move(anchor, bubbleBox(), usableBounds(), MAX_POPUP_DP * density)
+            if (anchor != null) {
+                val usable = cachedPhotoUsableBounds ?: usableBounds().also { cachedPhotoUsableBounds = it }
+                popup.move(anchor, bubbleBox(), usable, MAX_POPUP_DP * density)
+            }
         }
         if (popupDismissed) return
         val (x, y) = aim ?: aimPoint()
@@ -2604,36 +2620,40 @@ class OverlayController(
         val scan = scanId
         val audioContextId = currentScanAudioContextId
         val photo = scanSource as? LookupSource.Photo
-        // A photo's text comes from the camera, not from the app in front.
-        val documentTitle = if (photo != null) {
-            service.getString(R.string.anki_photo_document_title)
-        } else {
-            foregroundPackage?.let(::appLabel).orEmpty()
-        }
+        val capturedPackage = foregroundPackage
         // The word's paragraph with the padding around it, in the coordinates of the note's image.
         fun focusIn(image: Box, padding: Float): Box? {
             if (layout == null || position == null) return null
             return CropFocus.of(layout.readingParagraphs[position.paragraphIndex].lines.map { it.box }, padding, image)
         }
-        val provider = NoteSource { withScreenshot ->
-            if (photo != null) {
-                fun valid(): Boolean {
-                    if (scan != scanId) return false
-                    val live = lookupSources.source.value
-                    if (live is LookupSource.Photo &&
-                        live.documentId == photo.documentId &&
-                        live.revision == photo.revision
-                    ) {
-                        return true
-                    }
-                    // While returning from SentenceEditorActivity over Camera Photo Lookup, CameraScreen's ON_RESUME
-                    // may still be in flight for a few milliseconds; allow non-screenshot in-memory sentence reads.
-                    return !withScreenshot && sentenceEditorReturning
-                }
-                if (!valid()) throw CancellationException("Photo source changed")
+        suspend fun resolveDocumentTitle(includeDocumentTitle: Boolean): String {
+            if (!includeDocumentTitle) return ""
+            // A photo's text comes from the camera, not from the app in front.
+            if (photo != null) return service.getString(R.string.anki_photo_document_title)
+            val pkg = capturedPackage ?: return ""
+            return appLabelOffMain(pkg).orEmpty()
+        }
+        fun isPhotoValid(withScreenshot: Boolean): Boolean {
+            if (photo == null) return true
+            if (scan != scanId) return false
+            val live = lookupSources.source.value
+            if (live is LookupSource.Photo &&
+                live.documentId == photo.documentId &&
+                live.revision == photo.revision
+            ) {
+                return true
+            }
+            // While returning from SentenceEditorActivity over Camera Photo Lookup, CameraScreen's ON_RESUME
+            // may still be in flight for a few milliseconds; allow non-screenshot in-memory sentence reads.
+            return !withScreenshot && sentenceEditorReturning
+        }
+        suspend fun buildContext(withScreenshot: Boolean, includeDocumentTitle: Boolean): NoteContext {
+            val documentTitle = resolveDocumentTitle(includeDocumentTitle)
+            return if (photo != null) {
+                if (!isPhotoValid(withScreenshot)) throw CancellationException("Photo source changed")
                 val pinned = if (withScreenshot) photos.pinImage(photo.documentId) else null
                 // A photo deleted or replaced meanwhile drops the note, as any change of the source does.
-                if (!valid()) {
+                if (!isPhotoValid(withScreenshot)) {
                     pinned?.close()
                     throw CancellationException("Photo source changed")
                 }
@@ -2655,7 +2675,13 @@ class OverlayController(
             }
         }
         return object : NoteSource {
-            override suspend fun context(screenshot: Boolean) = provider.context(screenshot)
+            override suspend fun context(screenshot: Boolean) = buildContext(screenshot, includeDocumentTitle = true)
+            override suspend fun context(screenshot: Boolean, includeDocumentTitle: Boolean) =
+                buildContext(screenshot, includeDocumentTitle)
+            override suspend fun sentence(): Sentence? {
+                if (!isPhotoValid(withScreenshot = false)) throw CancellationException("Photo source changed")
+                return sentence
+            }
             override fun retainAudio(): SentenceRecorder.ContextLease? =
                 if (photo == null) audioContextId?.let { sentenceRecorder?.retainContext(it) } else null
         }
@@ -2798,6 +2824,13 @@ class OverlayController(
             }
         }
         return screenshot?.takeIf { scan == scanId && it.retain() }
+    }
+
+    private suspend fun appLabelOffMain(packageName: String): String? {
+        appLabelCache[packageName]?.let { return it }
+        return withContext(Dispatchers.IO) {
+            appLabel(packageName)?.also { appLabelCache[packageName] = it }
+        }
     }
 
     private fun appLabel(packageName: String): String? = runCatching {
@@ -3501,6 +3534,7 @@ class OverlayController(
         /** Long enough for the recognition to copy the screenshot and leave the main thread. */
         const val PAGE_CREATION_DELAY_MS = 150L
         const val WEBVIEW_UNAVAILABLE_TOAST_COOLDOWN_MS = 5_000L
+        const val MAX_APP_LABEL_CACHE = 64
     }
 
     /** The latest recognition result of a scan in screen coordinates; [page] is null when recognition failed. */

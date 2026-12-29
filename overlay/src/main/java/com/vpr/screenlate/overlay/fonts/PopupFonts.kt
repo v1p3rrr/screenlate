@@ -61,22 +61,47 @@ class PopupFonts constructor(
     @ApplicationContext private val context: Context,
     private val client: OkHttpClient,
     private val isOffline: () -> Boolean = { false },
+    eagerInit: Boolean = true,
 ) {
     @Inject
     constructor(
         @ApplicationContext context: Context,
         client: OkHttpClient,
         appSettings: AppSettingsRepository,
-    ) : this(context, client, isOffline = { appSettings.cachedOfflineMode == true })
+    ) : this(context, client, isOffline = { appSettings.cachedOfflineMode == true }, eagerInit = false)
 
     private val directory = File(context.filesDir, PageFonts.DIRECTORY)
     private val index = File(directory, FontBackup.INDEX)
     private val json = Json { ignoreUnknownKeys = true }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val lock = Mutex()
+    @Volatile
+    private var loaded = false
 
-    private val mutableInstalled = MutableStateFlow(readIndex())
+    private val mutableInstalled = MutableStateFlow<List<InstalledFont>>(emptyList())
     val installed: StateFlow<List<InstalledFont>> = mutableInstalled
+
+    init {
+        if (eagerInit) {
+            ensureLoadedLocked()
+        } else {
+            scope.launch { ensureLoaded() }
+        }
+    }
+
+    /** Loads the installed font index off the main thread once. */
+    suspend fun ensureLoaded() {
+        if (loaded) return
+        withContext(Dispatchers.IO) {
+            lock.withLock { ensureLoadedLocked() }
+        }
+    }
+
+    private fun ensureLoadedLocked() {
+        if (loaded) return
+        mutableInstalled.value = readIndex()
+        loaded = true
+    }
 
     private val mutableDownloads = MutableStateFlow<Map<String, FontDownload>>(emptyMap())
 
@@ -127,6 +152,7 @@ class PopupFonts constructor(
                 ?: displayName(uri)?.substringBeforeLast('.')?.takeIf { it.isNotBlank() }
                 ?: DEFAULT_NAME
             lock.withLock {
+                ensureLoadedLocked()
                 val existing = mutableInstalled.value.firstOrNull { it.catalogId == null && it.family == family }
                 val id = existing?.id ?: "file-${newId()}"
                 // A new file name every time: a page that loaded the replaced file must not keep it from its cache.
@@ -161,6 +187,7 @@ class PopupFonts constructor(
     /** Removes an installed font; its files go once the list without it is stored. */
     suspend fun delete(id: String) = withContext(Dispatchers.IO) {
         lock.withLock {
+            ensureLoadedLocked()
             val font = mutableInstalled.value.firstOrNull { it.id == id } ?: return@withLock
             try {
                 save(mutableInstalled.value - font)
@@ -196,6 +223,7 @@ class PopupFonts constructor(
      */
     suspend fun restore(source: File, ids: Set<String>): Int = withContext(Dispatchers.IO) {
         lock.withLock {
+            ensureLoadedLocked()
             val listed = runCatching { FontBackup.decode(File(source, FontBackup.INDEX).readText()) }
                 .onFailure { Log.w(TAG, "Backup font list unreadable", it.redacted()) }
                 .getOrDefault(emptyList())
@@ -247,12 +275,14 @@ class PopupFonts constructor(
                 FontFile(name, file.weight)
             }
             lock.withLock {
+                ensureLoadedLocked()
                 val replaced = mutableInstalled.value.filter { it.id == font.id }
                 save(mutableInstalled.value - replaced.toSet() + InstalledFont(font.id, font.family, files, font.id))
                 replaced.flatMap { it.files }.forEach { File(directory, it.name).delete() }
             }
         } catch (e: Throwable) {
             lock.withLock {
+                ensureLoadedLocked()
                 val listed = mutableInstalled.value.flatMap { it.files }.map { it.name }.toSet()
                 written.filter { it.name !in listed }.forEach { it.delete() }
             }

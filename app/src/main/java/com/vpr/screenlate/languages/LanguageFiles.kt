@@ -191,6 +191,7 @@ class LanguageFiles internal constructor(
 
     /** The installed models only [codes] use among the turned-on languages. */
     private suspend fun models(codes: Set<String>): List<InstalledOcrModel> {
+        store.ensureInitialized()
         if (store.models.value.isEmpty()) return emptyList()
         val others = profiles.state.first().turnedOn.map { it.code } - codes
         val entries = withContext(Dispatchers.IO) { localCatalog() }.entries
@@ -212,6 +213,7 @@ class LanguageFiles internal constructor(
      * version does not support.
      */
     suspend fun leftovers(turnedOn: List<Language>): List<LanguageLeftovers> {
+        store.ensureInitialized()
         val dictionaries = repository.getAll().filter { dictionary ->
             dictionary.sourceLanguage != null && turnedOn.none { dictionary.isReadBy(it) }
         }

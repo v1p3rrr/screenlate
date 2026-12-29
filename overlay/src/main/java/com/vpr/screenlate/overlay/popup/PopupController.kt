@@ -442,6 +442,7 @@ class PopupController(
         val maxTop = maxOf(minTop, screen.bottom - edgeMargin - current.height)
         val newLeft = (current.left + dx).coerceIn(minLeft, maxLeft)
         val newTop = (current.top + dy).coerceIn(minTop, maxTop)
+        if (newLeft == current.left && newTop == current.top) return
         val newBounds = Box(newLeft, newTop, newLeft + current.width, newTop + current.height)
         if (!isCollapsed) hasDraggedEditor = true
         bounds = newBounds

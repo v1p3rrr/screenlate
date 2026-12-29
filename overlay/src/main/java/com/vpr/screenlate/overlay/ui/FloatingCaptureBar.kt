@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
@@ -15,6 +16,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -106,6 +108,7 @@ class FloatingCaptureBar(
             private var startWinX = 0
             private var startWinY = 0
             private var dragging = false
+            private var dragBounds: Box? = null
 
             override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
                 when (ev.actionMasked) {
@@ -115,6 +118,7 @@ class FloatingCaptureBar(
                         startWinX = params.x
                         startWinY = params.y
                         dragging = false
+                        dragBounds = usableBox()
                     }
                     MotionEvent.ACTION_MOVE -> {
                         if (!dragging && (abs(ev.rawX - startRawX) > touchSlop || abs(ev.rawY - startRawY) > touchSlop)) {
@@ -123,7 +127,10 @@ class FloatingCaptureBar(
                             return true
                         }
                     }
-                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> dragging = false
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        dragging = false
+                        dragBounds = null
+                    }
                 }
                 return super.onInterceptTouchEvent(ev)
             }
@@ -137,6 +144,7 @@ class FloatingCaptureBar(
                         startWinX = params.x
                         startWinY = params.y
                         dragging = false
+                        dragBounds = usableBox()
                         return true
                     }
                     MotionEvent.ACTION_MOVE -> {
@@ -147,12 +155,13 @@ class FloatingCaptureBar(
                             closeMenu.dismiss()
                         }
                         if (dragging) {
-                            moveTo(this, params, startWinX + dx, startWinY + dy)
+                            moveTo(this, params, startWinX + dx, startWinY + dy, bounds = dragBounds ?: usableBox())
                         }
                         return true
                     }
                     MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                         dragging = false
+                        dragBounds = null
                         return true
                     }
                 }
@@ -338,7 +347,7 @@ class FloatingCaptureBar(
             current.root.measuredWidth
         }
         val h = current.root.height.takeIf { it > 0 } ?: current.root.measuredHeight
-        moveTo(current.root, current.params, current.params.x, current.params.y, w, h)
+        moveTo(current.root, current.params, current.params.x, current.params.y, w, h, bounds = bounds, forceLayout = true)
     }
 
     /** Dismisses the floating bar and any open close menu, cancelling an awaiting caller. */
@@ -354,8 +363,11 @@ class FloatingCaptureBar(
         y: Int,
         width: Int = view.width.takeIf { it > 0 } ?: view.measuredWidth,
         height: Int = view.height.takeIf { it > 0 } ?: view.measuredHeight,
+        bounds: Box = usableBox(),
+        forceLayout: Boolean = false,
     ) {
-        val (cx, cy) = clamp(x, y, width, height, usableBox())
+        val (cx, cy) = clamp(x, y, width, height, bounds)
+        if (!forceLayout && cx == params.x && cy == params.y) return
         params.x = cx
         params.y = cy
         lastX = cx
@@ -364,6 +376,19 @@ class FloatingCaptureBar(
     }
 
     private fun usableBox(): Box {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val metrics = windowManager.maximumWindowMetrics
+            val screen = metrics.bounds
+            val insets = metrics.windowInsets.getInsetsIgnoringVisibility(
+                WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout(),
+            )
+            return Box(
+                (screen.left + insets.left).toFloat(),
+                (screen.top + insets.top).toFloat(),
+                (screen.right - insets.right).toFloat(),
+                (screen.bottom - insets.bottom).toFloat(),
+            )
+        }
         val screen = WindowMetricsCompat.screenBounds(windowManager)
         val insets = WindowMetricsCompat.systemBarInsets(context, windowManager)
         return Box(

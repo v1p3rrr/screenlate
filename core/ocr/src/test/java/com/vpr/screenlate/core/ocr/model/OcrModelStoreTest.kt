@@ -281,4 +281,29 @@ class OcrModelStoreTest {
         assertThat(OcrModelStore(root).model("det")).isEqualTo(second)
         assertThat(first.directory.exists()).isFalse()
     }
+
+    @Test
+    fun `deferred initialization populates models on io and deletes retired holds asynchronously`() = runTest {
+        val archive = file("det.bin", "weights")
+        val first = store.install(spec(archive), archive)
+
+        val deferred = OcrModelStore(
+            root = root,
+            io = kotlinx.coroutines.Dispatchers.IO,
+            cleanupDispatcher = kotlinx.coroutines.Dispatchers.IO,
+            eagerInit = false,
+        )
+        deferred.ensureInitialized()
+        assertThat(deferred.model("det")).isEqualTo(first)
+
+        val held = requireNotNull(deferred.hold(listOf("det")))
+        deferred.delete(listOf("det"))
+        assertThat(deferred.models.value).isEmpty()
+        assertThat(first.directory.exists()).isTrue()
+        held.close()
+        kotlinx.coroutines.withTimeout(5_000) {
+            while (first.directory.exists()) kotlinx.coroutines.delay(10)
+        }
+        assertThat(first.directory.exists()).isFalse()
+    }
 }

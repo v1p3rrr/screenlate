@@ -128,6 +128,10 @@ internal fun webpSize(width: Int, height: Int): Pair<Int, Int> {
 fun interface NoteSource {
     /** The provider keeps the captured source identity; [screenshot] lazily asks for its picture after choice. */
     suspend fun context(screenshot: Boolean): NoteContext
+    /** As [context], optionally skipping [NoteContext.documentTitle] when the note template does not use `{document-title}`. */
+    suspend fun context(screenshot: Boolean, includeDocumentTitle: Boolean): NoteContext = context(screenshot)
+    /** Fast path for sentence-only checks (e.g. duplicate detection) without resolving image or document title. */
+    suspend fun sentence(): Sentence? = context(false, includeDocumentTitle = false).sentence
     /** Reserve the original audio session synchronously with Prepare, before waiting for attachment choice. */
     fun retainAudio(): SentenceRecorder.ContextLease? = null
 }
@@ -269,12 +273,13 @@ class PopupNotes(
             status = ankiStatus()
         }
         val ankiReady = status == AnkiStatus.Ready
-        val audioEnabled = audioSettings.current(language()).wordSources().isNotEmpty()
+        val currentAudio = audioSettings.current(language())
+        val audioEnabled = currentAudio.wordSources().isNotEmpty()
         val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
         page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the
         // audio regions order the transcriptions.
-        val regions = AudioRegion.ordered(audioSettings.current(language()).regions, language().support.audioRegions)
+        val regions = AudioRegion.ordered(currentAudio.regions, language().support.audioRegions)
         val markers = if (ankiReady) notes.usedMarkers(language()) else emptySet()
         val config = buildJsonObject {
             put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)
@@ -399,7 +404,7 @@ class PopupNotes(
         val markers = notes.duplicateCheckMarkers(language())
         val firstFieldUsesSentence = markers.any { it in SENTENCE_DUPLICATE_MARKERS }
         val currentSentence = if (firstFieldUsesSentence) {
-            runCatchingNonCancel { noteSource().context(false).sentence }.getOrNull()
+            runCatchingNonCancel { noteSource().sentence() }.getOrNull()
         } else {
             null
         }
@@ -605,7 +610,7 @@ class PopupNotes(
         session.screenshotTask?.let { task ->
             withContext(NonCancellable) { task.cancelAndJoin() }
         }
-        (session.sentenceAudio as? SentenceAudioAttachment.Attached)?.file?.delete()
+        val audioFile = (session.sentenceAudio as? SentenceAudioAttachment.Attached)?.file
         if (session.deferredModeEntered) {
             imageHost?.dismissFloatingBar()
             imageHost?.setDeferredCaptureActive(false)
@@ -613,8 +618,16 @@ class PopupNotes(
         if (session.currentImage !== session.originalImage) session.currentImage?.close()
         session.originalImage?.close()
         session.picture?.recycle()
-        synchronized(session.createdScreenshots) { session.createdScreenshots.toList() }.forEach { it.delete() }
-        session.screenshot?.delete()
+        val filesToDelete = buildList {
+            audioFile?.let(::add)
+            synchronized(session.createdScreenshots) { addAll(session.createdScreenshots) }
+            session.screenshot?.let(::add)
+        }
+        if (filesToDelete.isNotEmpty()) {
+            withContext(NonCancellable + Dispatchers.IO) {
+                filesToDelete.forEach { it.delete() }
+            }
+        }
     }
 
     private suspend fun readClipboardImage(host: NoteImageHost): NoteImage? = when (val clipResult = host.readFromClipboard()) {
@@ -803,13 +816,18 @@ class PopupNotes(
             operation.cancel()
         }
         val used = target.markers
-        val frozen = source.context(false)
+        val needsDocumentTitle = "document-title" in used
+        val frozen = source.context(false, includeDocumentTitle = needsDocumentTitle)
         requireContext()
         if (scan != scanNotes.scan) return null
         val attachments = attachments()
         val effectiveWithAudio = attachments.audio ?: defaultAudio
         val force = attachments.force
-        val noteContext = if (attachments.screenshot && "screenshot" in used) source.context(true) else frozen
+        val noteContext = if (attachments.screenshot && "screenshot" in used) {
+            source.context(true, includeDocumentTitle = needsDocumentTitle)
+        } else {
+            frozen
+        }
         session.originalImage = noteContext.image
         session.currentImage = session.originalImage
         if (attachments.audio == true && FieldTemplate.SENTENCE_AUDIO in used &&
@@ -853,7 +871,9 @@ class PopupNotes(
             if (pronunciationConfigChanged) values.put(marker, alternate).orEmpty() else alternate
         }
         putSentenceValues(noteContext.sentence, values)
-        values["document-title"] = escapeHtml(noteContext.documentTitle)
+        if (needsDocumentTitle) {
+            values["document-title"] = escapeHtml(noteContext.documentTitle)
+        }
         // ClipboardManager must be obtained on the main thread (Android 7-8 creates a Handler inside it).
         val clipboardData = if ("clipboard-text" in used) currentClip() else null
         if ("clipboard-text" in used) {

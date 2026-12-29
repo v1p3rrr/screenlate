@@ -66,7 +66,9 @@ object FieldTemplate {
     val APP_MARKERS = listOf(SENTENCE_TRANSLATION, SENTENCE_AUDIO)
 
     /** Markers that exist only for some languages (Yomitan offers pitch accents for Japanese only). */
-    private val LANGUAGE_MARKERS = Language.entries.flatMap { it.support.ankiMarkers }.distinct()
+    private val LANGUAGE_MARKERS: List<String> by lazy {
+        Language.entries.flatMap { it.support.ankiMarkers }.distinct()
+    }
 
     /** Pronunciation in the phonetic alphabet; offered only while a pronunciation dictionary is on. */
     const val PHONETIC_TRANSCRIPTIONS = "phonetic-transcriptions"

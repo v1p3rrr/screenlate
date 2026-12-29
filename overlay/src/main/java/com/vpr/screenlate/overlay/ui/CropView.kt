@@ -84,6 +84,7 @@ class CropView(context: Context, private val image: Bitmap) : View(context) {
                 drag = pick(event.x, event.y)
             }
             MotionEvent.ACTION_MOVE -> {
+                if (drag == Drag.NONE) return true
                 val dx = event.x - lastX
                 val dy = event.y - lastY
                 lastX = event.x

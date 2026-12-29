@@ -1,6 +1,7 @@
 package com.vpr.screenlate.background
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -14,6 +15,7 @@ import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -41,13 +43,21 @@ class BackgroundTipViewModel @Inject constructor(private val settings: AppSettin
 /** Whether the background work tip is badged now. */
 @Composable
 fun rememberBackgroundTipBadge(viewModel: BackgroundTipViewModel = hiltViewModel()): Boolean {
-    val context = LocalContext.current
     val seen by viewModel.seen.collectAsStateWithLifecycle()
-    val hasStartupScreen = remember { BackgroundSettings.startupScreen(context) != null }
-    var batteryExempt by remember { mutableStateOf(BackgroundSettings.isBatteryExempt(context)) }
+    if (seen != false) return false
+    val context = LocalContext.current
+    var hasStartupScreen by remember { mutableStateOf(false) }
+    var batteryExempt by remember { mutableStateOf(true) }
+    var resumeTick by remember { mutableStateOf(0) }
     LifecycleResumeEffect(Unit) {
-        batteryExempt = BackgroundSettings.isBatteryExempt(context)
+        resumeTick++
         onPauseOrDispose { }
     }
-    return seen == false && (!batteryExempt || hasStartupScreen)
+    LaunchedEffect(Unit) {
+        hasStartupScreen = BackgroundSettings.startupScreenOffMain(context) != null
+    }
+    LaunchedEffect(resumeTick) {
+        batteryExempt = withContext(Dispatchers.IO) { BackgroundSettings.isBatteryExempt(context) }
+    }
+    return !batteryExempt || hasStartupScreen
 }

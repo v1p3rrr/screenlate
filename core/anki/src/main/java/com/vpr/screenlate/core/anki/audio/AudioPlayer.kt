@@ -105,15 +105,52 @@ class AudioPlayer internal constructor(
             { op.isCurrent() && !playback.requiresPrivateSpeech }, { finish(op) })
     }
 
-    private fun playFile(op: Operation, file: File, volume: Float): Boolean {
+    private suspend fun playFile(op: Operation, file: File, volume: Float): Boolean {
         if (!op.canPlay()) return false
-        val output = outputFactory().also { op.output = it }
-        output.prepare(file, volume, ready = {
-            if (op.canPlay()) {
-                try { output.start() } catch (_: Exception) { finish(op) }
-            } else finish(op)
-        }, finished = { finish(op) })
-        return true
+        return op.prepareMutex.withLock {
+            if (!op.canPlay()) return@withLock false
+            var created: FileAudioOutput? = null
+            try {
+                withContext(io) {
+                    if (!op.isCurrent()) return@withContext
+                    val candidate = outputFactory()
+                    created = candidate
+                    candidate.prepare(
+                        file,
+                        volume,
+                        ready = {
+                            scope.launch {
+                                if (op.canPlay()) {
+                                    val started = withContext(io) {
+                                        if (!op.isCurrent()) return@withContext false
+                                        runCatching { candidate.start() }.isSuccess
+                                    }
+                                    if (!started) finish(op)
+                                } else {
+                                    finish(op)
+                                }
+                            }
+                        },
+                        finished = { finish(op) },
+                    )
+                }
+                val readyOutput = created ?: return@withLock false
+                if (!op.canPlay()) {
+                    withContext(NonCancellable + io) { runCatching { readyOutput.close() } }
+                    created = null
+                    return@withLock false
+                }
+                op.output = readyOutput
+                created = null
+                true
+            } catch (e: Throwable) {
+                val leaked = created
+                if (leaked != null) {
+                    withContext(NonCancellable + io) { runCatching { leaked.close() } }
+                }
+                throw e
+            }
+        }
     }
 
     private fun finish(op: Operation) {
@@ -129,8 +166,13 @@ class AudioPlayer internal constructor(
             if (op.released) return@withLock true
             if (op.speechPending && !speech.stop()) return@withLock false
             op.speechPending = false
-            try { op.output?.close() } catch (_: Exception) { return@withLock false }
-            op.output = null
+            val closedOutput = op.prepareMutex.withLock {
+                val output = op.output ?: return@withLock true
+                val ok = withContext(io) { runCatching { output.close() }.isSuccess }
+                if (ok) op.output = null
+                ok
+            }
+            if (!closedOutput) return@withLock false
             val removed = withContext(io) {
                 synchronized(op) { op.file?.let { !it.exists() || it.delete() } ?: true }
             }
@@ -144,7 +186,7 @@ class AudioPlayer internal constructor(
     }
 
     private class Operation(val canStart: () -> Boolean) {
-        var lease: PlaybackCoordinator.Lease? = null
+        @Volatile var lease: PlaybackCoordinator.Lease? = null
         var job: Job? = null
         var output: FileAudioOutput? = null
         @Volatile var file: File? = null
@@ -152,6 +194,7 @@ class AudioPlayer internal constructor(
         var stopping = false
         var released = false
         var speechPending = false
+        val prepareMutex = Mutex()
         val close = Mutex()
         val finishQueued = java.util.concurrent.atomic.AtomicBoolean()
         fun isCurrent() = !retired && lease?.isCurrent == true

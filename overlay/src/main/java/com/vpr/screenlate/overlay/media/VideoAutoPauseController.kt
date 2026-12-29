@@ -22,6 +22,9 @@ interface ControlledMediaSession {
     val canPause: Boolean
     val canPlay: Boolean
 
+    fun isPlayingAndPausable(): Boolean = isPlaying && canPause
+    fun isPausedAndPlayable(): Boolean = isPaused && canPlay
+
     fun pause()
     fun play()
     fun registerCallback(observer: MediaSessionObserver)
@@ -126,7 +129,7 @@ class VideoAutoPauseController(
         if (current.targetPackage !in visiblePackages) {
             return ResumeOutcome.SKIPPED_BACKGROUND
         }
-        if (!current.observedPause || !current.controlled.isPaused || !current.controlled.canPlay) {
+        if (!current.observedPause || !current.controlled.isPausedAndPlayable()) {
             return ResumeOutcome.SKIPPED_USER_CHANGED
         }
         current.controlled.play()
@@ -150,7 +153,7 @@ class VideoAutoPauseController(
         var candidate: ControlledMediaSession? = null
         var chosenPackage: String? = null
         for (pkg in targetPackages) {
-            val match = active.firstOrNull { it.packageName == pkg && it.isPlaying && it.canPause }
+            val match = active.firstOrNull { it.packageName == pkg && it.isPlayingAndPausable() }
             if (match != null) {
                 candidate = match
                 chosenPackage = pkg
@@ -228,7 +231,6 @@ private class AndroidMediaSessionSource(private val context: Context) : Platform
 
     override fun activeSessions(): List<ControlledMediaSession> {
         val msm = manager ?: return emptyList()
-        if (!hasPermission()) return emptyList()
         return try {
             msm.getActiveSessions(NotificationAccess.componentName(context))
                 .map { AndroidControlledSession(it, handler) }
@@ -264,6 +266,18 @@ private class AndroidControlledSession(
             val actions = controller.playbackState?.actions ?: return false
             return (actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE)) != 0L
         }
+
+    override fun isPlayingAndPausable(): Boolean {
+        val state = controller.playbackState ?: return false
+        return state.state in PLAYING_STATES &&
+            (state.actions and (PlaybackState.ACTION_PAUSE or PlaybackState.ACTION_PLAY_PAUSE)) != 0L
+    }
+
+    override fun isPausedAndPlayable(): Boolean {
+        val state = controller.playbackState ?: return false
+        return state.state == PlaybackState.STATE_PAUSED &&
+            (state.actions and (PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PLAY_PAUSE)) != 0L
+    }
 
     override fun pause() {
         controller.transportControls.pause()

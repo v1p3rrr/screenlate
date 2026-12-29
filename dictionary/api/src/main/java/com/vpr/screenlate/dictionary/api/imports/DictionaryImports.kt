@@ -394,7 +394,11 @@ class DictionaryImports constructor(
         Log.i(LOG_TAG, "Task $id dismissed")
         preferences.edit { it[DISMISSED] = it[DISMISSED].orEmpty() + id.toString() }
         val info = workManager.getWorkInfoByIdFlow(id).first() ?: return
-        if (info.tagValue(SOURCE_TAG_PREFIX) in DOWNLOAD_SOURCES) archiveOf(info)?.takeIf { it.isNotEmpty() }?.let(::deleteDownload)
+        if (info.tagValue(SOURCE_TAG_PREFIX) in DOWNLOAD_SOURCES) {
+            archiveOf(info)?.takeIf { it.isNotEmpty() }?.let { archive ->
+                withContext(Dispatchers.IO) { deleteDownload(archive) }
+            }
+        }
     }
 
     /**

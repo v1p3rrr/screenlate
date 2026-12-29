@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -37,6 +38,8 @@ import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.theme.AccentDefaults
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * Battery optimization, the phone's own startup settings and the keep-alive notification, which all keep the bubble
@@ -56,12 +59,18 @@ fun BackgroundWorkScreen(
     val notifications = rememberNotificationsPermission(
         onGranted = { if (bubbleSettings?.keepAlive == true) BubbleKeepAliveService.repost(context) },
     )
-    var batteryExempt by remember { mutableStateOf(BackgroundSettings.isBatteryExempt(context)) }
-    val startupScreen = remember { BackgroundSettings.startupScreen(context) }
+    var batteryExempt by remember { mutableStateOf(true) }
+    var resumeTick by remember { mutableStateOf(0) }
+    val startupScreen by produceState<android.content.Intent?>(initialValue = null, context) {
+        value = BackgroundSettings.startupScreenOffMain(context)
+    }
     LaunchedEffect(Unit) { tip.markSeen() }
     LifecycleResumeEffect(Unit) {
-        batteryExempt = BackgroundSettings.isBatteryExempt(context)
+        resumeTick++
         onPauseOrDispose { }
+    }
+    LaunchedEffect(resumeTick) {
+        batteryExempt = withContext(Dispatchers.IO) { BackgroundSettings.isBatteryExempt(context) }
     }
 
     SettingsScaffold(

@@ -7,6 +7,7 @@ import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -217,6 +218,111 @@ class AudioPlayerTest {
         assertThat(directory.listFiles()!!.toList()).isEmpty()
         assertThat(speech.liveStarts).isEqualTo(0)
         capture.close()
+    }
+
+    @Test
+    fun fileOutputCreationPreparationAndReleaseRunOnIoDispatcher() = runTest {
+        val playback = PlaybackCoordinator()
+        val mainExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "audio-main-test") }
+        val ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "audio-io-test") }
+        val mainDispatcher = mainExecutor.asCoroutineDispatcher()
+        val ioDispatcher = ioExecutor.asCoroutineDispatcher()
+        try {
+            val threads = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val canStartThreads = java.util.Collections.synchronizedList(mutableListOf<String>())
+            val startedLatch = java.util.concurrent.CountDownLatch(1)
+            lateinit var readyCallback: () -> Unit
+            val clip = folder.newFile("clip.wav").apply { writeBytes(byteArrayOf(1, 2)) }
+            val output = object : FileAudioOutput {
+                override fun prepare(file: File, volume: Float, ready: () -> Unit, finished: () -> Unit) {
+                    threads += "prepare:${Thread.currentThread().name.substringBefore(" @")}"
+                    readyCallback = ready
+                }
+                override fun start() {
+                    threads += "start:${Thread.currentThread().name.substringBefore(" @")}"
+                    startedLatch.countDown()
+                }
+                override fun close() {
+                    threads += "close:${Thread.currentThread().name.substringBefore(" @")}"
+                }
+            }
+            val player = AudioPlayer(
+                folder.newFolder(),
+                AudioSettingsRepository(MemoryDataStore()),
+                playback,
+                FakeSpeech(),
+                {
+                    threads += "create:${Thread.currentThread().name.substringBefore(" @")}"
+                    output
+                },
+                mainDispatcher,
+                ioDispatcher,
+            )
+            assertThat(
+                player.play(Pronunciation.Clip(AudioClip(clip, "fixture", "wav"))) {
+                    canStartThreads += Thread.currentThread().name.substringBefore(" @")
+                    true
+                },
+            ).isTrue()
+            readyCallback()
+            assertThat(startedLatch.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue()
+            assertThat(player.stop()).isTrue()
+            assertThat(canStartThreads).isNotEmpty()
+            assertThat(canStartThreads.distinct()).containsExactly("audio-main-test")
+            assertThat(threads).containsExactly(
+                "create:audio-io-test",
+                "prepare:audio-io-test",
+                "start:audio-io-test",
+                "close:audio-io-test",
+            ).inOrder()
+        } finally {
+            mainExecutor.shutdownNow()
+            ioExecutor.shutdownNow()
+        }
+    }
+
+    @Test
+    fun cancellationDuringFilePrepareClosesCreatedOutputWithoutLeaking() = runTest {
+        val playback = PlaybackCoordinator()
+        val mainExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "audio-main-cancel") }
+        val ioExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "audio-io-cancel") }
+        val mainDispatcher = mainExecutor.asCoroutineDispatcher()
+        val ioDispatcher = ioExecutor.asCoroutineDispatcher()
+        try {
+            val enteredPrepare = java.util.concurrent.CountDownLatch(1)
+            val allowFinishPrepare = java.util.concurrent.CountDownLatch(1)
+            val closed = java.util.concurrent.atomic.AtomicBoolean(false)
+            val clip = folder.newFile("cancel.wav").apply { writeBytes(byteArrayOf(1, 2)) }
+            val output = object : FileAudioOutput {
+                override fun prepare(file: File, volume: Float, ready: () -> Unit, finished: () -> Unit) {
+                    enteredPrepare.countDown()
+                    allowFinishPrepare.await(5, java.util.concurrent.TimeUnit.SECONDS)
+                }
+                override fun start() = Unit
+                override fun close() {
+                    closed.set(true)
+                }
+            }
+            val player = AudioPlayer(
+                folder.newFolder(),
+                AudioSettingsRepository(MemoryDataStore()),
+                playback,
+                FakeSpeech(),
+                { output },
+                mainDispatcher,
+                ioDispatcher,
+            )
+            val playJob = async(mainDispatcher) { player.play(Pronunciation.Clip(AudioClip(clip, "fixture", "wav"))) }
+            assertThat(enteredPrepare.await(5, java.util.concurrent.TimeUnit.SECONDS)).isTrue()
+            val stopJob = async(mainDispatcher) { player.stop() }
+            allowFinishPrepare.countDown()
+            assertThat(playJob.await()).isFalse()
+            assertThat(stopJob.await()).isTrue()
+            assertThat(closed.get()).isTrue()
+        } finally {
+            mainExecutor.shutdownNow()
+            ioExecutor.shutdownNow()
+        }
     }
 
     private class FakeOutput : FileAudioOutput {

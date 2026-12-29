@@ -126,7 +126,10 @@ class YomitanSettingsImporter @Inject constructor(
         } else {
             rawCss
         }
-        css?.let { appearance.setCustomCss(language, it) }
+        css?.let {
+            appearance.setCustomCss(language, it)
+            fonts.ensureLoaded()
+        }
         return AppearanceOutcome(
             fontSize = profile.fontSize?.coerceIn(PopupAppearance.MIN_FONT_SIZE, PopupAppearance.MAX_FONT_SIZE),
             cssLines = css?.lines()?.count { it.isNotBlank() } ?: 0,

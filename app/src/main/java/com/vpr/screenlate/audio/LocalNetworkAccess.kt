@@ -66,8 +66,13 @@ class LocalNetworkViewModel @Inject constructor(
  * Each source is asked about once per process; the system stops showing the request after two refusals.
  */
 @Composable
-fun LocalNetworkAskEffect(viewModel: LocalNetworkViewModel = hiltViewModel()) {
+fun LocalNetworkAskEffect() {
     if (Build.VERSION.SDK_INT < LOCAL_NETWORK_SDK) return
+    LocalNetworkAskEffectContent()
+}
+
+@Composable
+private fun LocalNetworkAskEffectContent(viewModel: LocalNetworkViewModel = hiltViewModel()) {
     val context = LocalContext.current
     val urls by viewModel.localSources.collectAsStateWithLifecycle()
     var asked by rememberSaveable { mutableStateOf(emptyList<String>()) }

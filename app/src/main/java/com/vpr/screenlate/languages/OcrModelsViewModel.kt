@@ -77,6 +77,7 @@ class OcrModelsViewModel @Inject constructor(
     fun delete(option: OcrModelOption) {
         if (option.deletion !is ModelDeletion.Allowed) return
         viewModelScope.launch {
+            store.ensureInitialized()
             val entries = withContext(Dispatchers.IO) { catalog.local() }
             store.delete(modelsToDelete(option.id, entries, store.models.value.map { it.id }))
         }

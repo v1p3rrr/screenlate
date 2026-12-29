@@ -110,16 +110,20 @@ class LayerView(context: Context) : View(context) {
     }
 
     fun setAim(x: Float, y: Float) {
-        aim = x to y
+        val next = x to y
+        if (aim == next) return
+        aim = next
         contentChanged()
     }
 
     fun clearAim() {
+        if (aim == null) return
         aim = null
         contentChanged()
     }
 
     fun setWordBoxes(boxes: List<Box>) {
+        if (wordBoxes == boxes) return
         wordBoxes = boxes
         contentChanged()
     }
@@ -171,8 +175,14 @@ class LayerView(context: Context) : View(context) {
         val empty = aim == null && wordBoxes.isEmpty() && (allLineBoxes.isEmpty() || allLinesAlpha <= 0f)
         removeCallbacks(hide)
         when {
-            concealed -> visibility = GONE
-            empty -> postDelayed(hide, HIDE_DELAY_MS)
+            concealed -> {
+                if (visibility == GONE) return
+                visibility = GONE
+            }
+            empty -> {
+                if (visibility == GONE) return
+                postDelayed(hide, HIDE_DELAY_MS)
+            }
             else -> visibility = VISIBLE
         }
         invalidate()

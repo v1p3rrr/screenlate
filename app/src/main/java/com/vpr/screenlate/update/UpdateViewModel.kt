@@ -6,12 +6,14 @@ import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -40,22 +42,18 @@ class UpdateViewModel @Inject constructor(
         return if (matches && Releases.parsedNotes(release).isNotEmpty()) release else null
     }
 
-    private val initialInstalledNotes: Release? = matchingNotes(settingsRepository.cachedSettings?.installedRelease)
-    private val initialPostUpdateCard: Release? = initialInstalledNotes?.takeIf {
-        settingsRepository.cachedSettings?.dismissedInstalledTag != it.tag
-    }
-
     /** Saved notes for the currently installed version (only when updated through the in-app updater). */
     val installedNotes: StateFlow<Release?> = settings
         .map { it?.installedRelease }
         .distinctUntilChanged()
         .map(::matchingNotes)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, initialInstalledNotes)
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     /** Post-update card shown on Home until dismissed, hidden when a newer update announcement is shown. */
     val postUpdateCard: StateFlow<Release?> = combine(installedNotes, announcedHere, settings) { installed, pending, current ->
         if (installed != null && pending == null && current?.dismissedInstalledTag != installed.tag) installed else null
-    }.stateIn(viewModelScope, SharingStarted.Eagerly, initialPostUpdateCard)
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     init {
         viewModelScope.launch {

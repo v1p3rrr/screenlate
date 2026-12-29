@@ -285,36 +285,38 @@ class HoshidictsEngine @Inject constructor(@param:ApplicationContext private val
          * [foldsMarks][com.vpr.screenlate.core.common.language.LanguageSupport.foldsMarks], by the source language
          * dictionaries name ([Language.dictionaryCode], and the [other codes][Language.otherCodes] they may name).
          */
-        val HEADWORD_MARKS: ByteArray = buildJsonObject {
-            for (language in Language.entries.distinctBy { it.dictionaryCode }) {
-                val support = language.support
-                val marks = support.headwordMarks
-                    ?: if (support.foldsMarks) HeadwordMarks(marks = "", bases = "") else continue
-                val entry = buildJsonObject {
-                    put("marks", marks.marks)
-                    put("bases", marks.bases)
-                    put("every_headword", marks.everyHeadword)
-                    put("replacements", buildJsonObject { marks.replacements.forEach { (from, to) -> put(from, to) } })
-                    put(
-                        "further_replacements",
-                        buildJsonObject { marks.furtherReplacements.forEach { (from, to) -> put(from, to) } },
-                    )
-                    put("lemmas_as_written", marks.lemmasAsWritten)
-                    put("forms_in_script", marks.formsInScript)
-                    put("mark_bases", buildJsonObject { marks.markBases.forEach { (mark, bases) -> put(mark, bases) } })
-                    put("letter_marks", marks.letterMarks)
-                    put("letter_bases", marks.letterBases)
-                    put("comparative_prefixes", buildJsonArray { marks.comparativePrefixes.forEach { add(it) } })
-                    put("dropped_forms", buildJsonArray { marks.droppedForms.forEach { add(it) } })
-                    put(
-                        "ending_replacements",
-                        buildJsonObject { marks.endingReplacements.forEach { (from, to) -> put(from, to) } },
-                    )
-                    put("fold_marks", support.foldsMarks)
+        val HEADWORD_MARKS: ByteArray by lazy {
+            buildJsonObject {
+                for (language in Language.entries.distinctBy { it.dictionaryCode }) {
+                    val support = language.support
+                    val marks = support.headwordMarks
+                        ?: if (support.foldsMarks) HeadwordMarks(marks = "", bases = "") else continue
+                    val entry = buildJsonObject {
+                        put("marks", marks.marks)
+                        put("bases", marks.bases)
+                        put("every_headword", marks.everyHeadword)
+                        put("replacements", buildJsonObject { marks.replacements.forEach { (from, to) -> put(from, to) } })
+                        put(
+                            "further_replacements",
+                            buildJsonObject { marks.furtherReplacements.forEach { (from, to) -> put(from, to) } },
+                        )
+                        put("lemmas_as_written", marks.lemmasAsWritten)
+                        put("forms_in_script", marks.formsInScript)
+                        put("mark_bases", buildJsonObject { marks.markBases.forEach { (mark, bases) -> put(mark, bases) } })
+                        put("letter_marks", marks.letterMarks)
+                        put("letter_bases", marks.letterBases)
+                        put("comparative_prefixes", buildJsonArray { marks.comparativePrefixes.forEach { add(it) } })
+                        put("dropped_forms", buildJsonArray { marks.droppedForms.forEach { add(it) } })
+                        put(
+                            "ending_replacements",
+                            buildJsonObject { marks.endingReplacements.forEach { (from, to) -> put(from, to) } },
+                        )
+                        put("fold_marks", support.foldsMarks)
+                    }
+                    for (code in listOf(language.dictionaryCode) + Language.otherCodes(language)) put(code, entry)
                 }
-                for (code in listOf(language.dictionaryCode) + Language.otherCodes(language)) put(code, entry)
-            }
-        }.toString().encodeToByteArray()
+            }.toString().encodeToByteArray()
+        }
 
         // Values of hoshidicts' LookupFrequencyOrder.
         const val ORDER_ASCENDING = 1

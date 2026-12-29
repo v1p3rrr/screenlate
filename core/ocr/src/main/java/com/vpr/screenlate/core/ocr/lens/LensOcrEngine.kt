@@ -83,19 +83,21 @@ class LensOcrEngine internal constructor(
 
     internal suspend fun sendEncoded(jpeg: ByteArray, sentWidth: Int, sentHeight: Int, language: Language): ByteArray {
         val started = clock()
-        val body = LensProtocol.buildRequest(
-            image = jpeg,
-            width = sentWidth,
-            height = sentHeight,
-            language = language.dictionaryCode,
-            requestId = Random.nextLong() and Long.MAX_VALUE,
-        )
-        val request = Request.Builder()
-            .url(endpointUrl)
-            .header("X-Goog-Api-Key", API_KEY)
-            .header("User-Agent", USER_AGENT)
-            .post(body.toRequestBody(PROTOBUF))
-            .build()
+        val request = withContext(Dispatchers.Default) {
+            val body = LensProtocol.buildRequest(
+                image = jpeg,
+                width = sentWidth,
+                height = sentHeight,
+                language = language.dictionaryCode,
+                requestId = Random.nextLong() and Long.MAX_VALUE,
+            )
+            Request.Builder()
+                .url(endpointUrl)
+                .header("X-Goog-Api-Key", API_KEY)
+                .header("User-Agent", USER_AGENT)
+                .post(body.toRequestBody(PROTOBUF))
+                .build()
+        }
         preconnection.awaitOpening(PRECONNECT_WAIT_MS)
         // The body arrives after the headers, possibly slowly: it is read off the caller's (main) thread.
         return withContext(Dispatchers.IO) {
