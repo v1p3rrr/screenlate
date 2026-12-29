@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">โปรไฟล์การ์ด</string>
     <string name="overlay_menu_profiles_expand">แสดงโปรไฟล์บัตรคำ</string>
     <string name="overlay_menu_profiles_collapse">ซ่อนโปรไฟล์บัตรคำ</string>
-    <string name="overlay_open_in_naminori">เปิดใน Naminori</string>
+    <string name="overlay_open_in_naminori">เปิด Naminori</string>
     <string name="overlay_open_on_naminori_web">เปิดบน naminori.fun</string>
     <string name="overlay_add_example">เพิ่มตัวอย่าง</string>
     <string name="overlay_enable_in_naminori">เปิดใช้งานใน Naminori</string>

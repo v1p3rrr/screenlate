@@ -341,7 +341,7 @@
     <string name="overlay_menu_flashcards_profile">Профиль карточек</string>
     <string name="overlay_menu_profiles_expand">Показать профили карточек</string>
     <string name="overlay_menu_profiles_collapse">Скрыть профили карточек</string>
-    <string name="overlay_open_in_naminori">Открыть в Naminori</string>
+    <string name="overlay_open_in_naminori">Открыть Naminori</string>
     <string name="overlay_open_on_naminori_web">Открыть на naminori.fun</string>
     <string name="overlay_add_example">Добавить пример</string>
     <string name="overlay_enable_in_naminori">Включить в Naminori</string>

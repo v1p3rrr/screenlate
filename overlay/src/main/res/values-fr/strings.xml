@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">Profil de cartes</string>
     <string name="overlay_menu_profiles_expand">Afficher les profils de cartes</string>
     <string name="overlay_menu_profiles_collapse">Masquer les profils de cartes</string>
-    <string name="overlay_open_in_naminori">Ouvrir dans Naminori</string>
+    <string name="overlay_open_in_naminori">Ouvrir Naminori</string>
     <string name="overlay_open_on_naminori_web">Ouvrir sur naminori.fun</string>
     <string name="overlay_add_example">Ajouter un exemple</string>
     <string name="overlay_enable_in_naminori">Activer dans Naminori</string>

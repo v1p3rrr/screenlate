@@ -3010,17 +3010,17 @@ test('Naminori target: duplicate_naminori_exists allows non-blocking tap, shows 
     assert.equal(preparedPayload.hasDeinflectionTrace, true);
     assert.equal(page.calls.some(([name]) => name === 'onCommitPreparedNote'), true);
 
-    // Clear preparing flag, hold button to verify Naminori setup chip & hold menu actions.
+    // Clear preparing flag, hold button to verify Naminori setup chip & hold menu omits open-card action.
     Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
     hold(add);
     const setupText = [...page.document.querySelectorAll('.add-menu-setup .add-menu-chip-label')].map(el => el.textContent);
     assert.equal(setupText.some(t => t.includes('Enable in Naminori')), true);
     const actionLabels = [...page.document.querySelectorAll('.add-menu-actions .menu-label')].map(el => el.textContent);
-    assert.deepEqual(actionLabels, ['Add example', 'Open in Naminori']);
+    assert.deepEqual(actionLabels, ['Add example']);
 
-    // Secondary open action switches to web label when app not installed, or hides when offline.
-    page.document.querySelector('.add-menu-actions .menu-item:last-child').click();
-    assert.equal(page.calls.some(([name, idx]) => name === 'onOpenNote' && idx === 0), true);
+    // Dismiss open menu cleanly via outside pointerdown/pointerup before testing other modes.
+    press(page.document.body, 'pointerdown');
+    press(page.document.body, 'pointerup');
 
     Popup.setNoteConfig({
         markers: ['expression', 'reading'],
@@ -3033,9 +3033,8 @@ test('Naminori target: duplicate_naminori_exists allows non-blocking tap, shows 
     hold(add);
     assert.deepEqual(
         [...page.document.querySelectorAll('.add-menu-actions .menu-label')].map(el => el.textContent),
-        ['Add example', 'Open on naminori.fun'],
+        ['Add example'],
     );
-    // Dismiss open menu cleanly via outside pointerdown/pointerup before opening next menu.
     press(page.document.body, 'pointerdown');
     press(page.document.body, 'pointerup');
 

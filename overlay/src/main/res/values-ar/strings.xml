@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">ملف البطاقات</string>
     <string name="overlay_menu_profiles_expand">إظهار ملفات البطاقات</string>
     <string name="overlay_menu_profiles_collapse">إخفاء ملفات البطاقات</string>
-    <string name="overlay_open_in_naminori">فتح في Naminori</string>
+    <string name="overlay_open_in_naminori">فتح Naminori</string>
     <string name="overlay_open_on_naminori_web">فتح على naminori.fun</string>
     <string name="overlay_add_example">إضافة مثال</string>
     <string name="overlay_enable_in_naminori">تفعيل في Naminori</string>

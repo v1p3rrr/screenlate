@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">플래시카드 프로필</string>
     <string name="overlay_menu_profiles_expand">카드 프로필 표시</string>
     <string name="overlay_menu_profiles_collapse">카드 프로필 숨기기</string>
-    <string name="overlay_open_in_naminori">Naminori에서 열기</string>
+    <string name="overlay_open_in_naminori">Naminori 열기</string>
     <string name="overlay_open_on_naminori_web">naminori.fun에서 열기</string>
     <string name="overlay_add_example">예문 추가</string>
     <string name="overlay_enable_in_naminori">Naminori에서 사용</string>

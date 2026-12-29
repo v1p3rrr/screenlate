@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">Προφίλ καρτών</string>
     <string name="overlay_menu_profiles_expand">Εμφάνιση προφίλ καρτών</string>
     <string name="overlay_menu_profiles_collapse">Απόκρυψη προφίλ καρτών</string>
-    <string name="overlay_open_in_naminori">Άνοιγμα στο Naminori</string>
+    <string name="overlay_open_in_naminori">Άνοιγμα του Naminori</string>
     <string name="overlay_open_on_naminori_web">Άνοιγμα στο naminori.fun</string>
     <string name="overlay_add_example">Προσθήκη παραδείγματος</string>
     <string name="overlay_enable_in_naminori">Ενεργοποίηση στο Naminori</string>

@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">Kártyaprofil</string>
     <string name="overlay_menu_profiles_expand">Kártyaprofilok megjelenítése</string>
     <string name="overlay_menu_profiles_collapse">Kártyaprofilok elrejtése</string>
-    <string name="overlay_open_in_naminori">Megnyitás a Naminoriban</string>
+    <string name="overlay_open_in_naminori">Naminori megnyitása</string>
     <string name="overlay_open_on_naminori_web">Megnyitás a naminori.fun oldalon</string>
     <string name="overlay_add_example">Példa hozzáadása</string>
     <string name="overlay_enable_in_naminori">Engedélyezés a Naminoriban</string>

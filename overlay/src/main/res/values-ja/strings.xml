@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">カードプロフィール</string>
     <string name="overlay_menu_profiles_expand">カードプロファイルを表示</string>
     <string name="overlay_menu_profiles_collapse">カードプロファイルを非表示</string>
-    <string name="overlay_open_in_naminori">Naminori で開く</string>
+    <string name="overlay_open_in_naminori">Naminori を開く</string>
     <string name="overlay_open_on_naminori_web">naminori.fun で開く</string>
     <string name="overlay_add_example">例文を追加</string>
     <string name="overlay_enable_in_naminori">Naminori で有効にする</string>

@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">Hồ sơ thẻ</string>
     <string name="overlay_menu_profiles_expand">Hiện hồ sơ thẻ ghi nhớ</string>
     <string name="overlay_menu_profiles_collapse">Ẩn hồ sơ thẻ ghi nhớ</string>
-    <string name="overlay_open_in_naminori">Mở trong Naminori</string>
+    <string name="overlay_open_in_naminori">Mở Naminori</string>
     <string name="overlay_open_on_naminori_web">Mở trên naminori.fun</string>
     <string name="overlay_add_example">Thêm ví dụ</string>
     <string name="overlay_enable_in_naminori">Bật trong Naminori</string>

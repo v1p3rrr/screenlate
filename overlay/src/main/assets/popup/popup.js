@@ -1706,17 +1706,10 @@ const Popup = (() => {
             const addNew = () => commitSelected(true);
             const add = () => commitSelected(false);
             if (noteConfig.targetKind === 'naminori') {
-                const openKey = noteConfig.naminoriOpenMode === 'app'
-                    ? 'openInNaminori'
-                    : noteConfig.naminoriOpenMode === 'web'
-                        ? 'openOnNaminoriWeb'
-                        : null;
                 if (state === 'duplicate_naminori_exists' || state === 'added' || state === 'open') {
                     addAction('addExample', add, true);
-                    if (openKey) addAction(openKey, options.onOpenInAnki);
                 } else {
                     addAction('addNoteAction', add, true);
-                    if (openKey) addAction(openKey, options.onOpenInAnki);
                 }
             } else if (state === 'added' || state === 'open') {
                 addAction('openInAnki', options.onOpenInAnki, true);

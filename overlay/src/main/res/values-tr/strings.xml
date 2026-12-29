@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">Kart profili</string>
     <string name="overlay_menu_profiles_expand">Kart profillerini göster</string>
     <string name="overlay_menu_profiles_collapse">Kart profillerini gizle</string>
-    <string name="overlay_open_in_naminori">Naminori\'de aç</string>
+    <string name="overlay_open_in_naminori">Naminori’yi aç</string>
     <string name="overlay_open_on_naminori_web">naminori.fun üzerinde aç</string>
     <string name="overlay_add_example">Örnek ekle</string>
     <string name="overlay_enable_in_naminori">Naminori\'de etkinleştir</string>

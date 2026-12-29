@@ -340,7 +340,7 @@
     <string name="overlay_menu_flashcards_profile">卡片配置</string>
     <string name="overlay_menu_profiles_expand">显示卡片配置</string>
     <string name="overlay_menu_profiles_collapse">隐藏卡片配置</string>
-    <string name="overlay_open_in_naminori">在 Naminori 中打开</string>
+    <string name="overlay_open_in_naminori">打开 Naminori</string>
     <string name="overlay_open_on_naminori_web">在 naminori.fun 上打开</string>
     <string name="overlay_add_example">添加例句</string>
     <string name="overlay_enable_in_naminori">在 Naminori 中启用</string>
