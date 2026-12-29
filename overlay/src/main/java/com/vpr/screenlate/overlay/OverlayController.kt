@@ -1658,6 +1658,7 @@ class OverlayController(
             eInk = eInk,
             chips = chips,
             profileSelector = profileSelector,
+            avoidAnchorHorizontally = state == State.DOCKED && !settings.dockSide.horizontal,
         )
     }
 

@@ -113,6 +113,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     private var currentParams: WindowManager.LayoutParams? = null
     private var currentMaxWidth = 0
     private var placedAbove: Boolean? = null
+    private var currentTopY: Float? = null
+    private var currentAvoidHorizontal = false
 
     /**
      * Overlays stay above the lock screen, where the menu would take the first touch of the unlock. The broadcast
@@ -125,7 +127,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     /**
      * Shows [items] beside [anchor] (the bubble) where [bounds] (the usable screen) has room for them, with [chips] in a
      * row above them; the row scrolls when it is wider than the menu. [dark] and [eInk] follow the app's theme, like the
-     * popup.
+     * popup. When [avoidAnchorHorizontally] is true and there is room beside [anchor], the menu clears [anchor]
+     * horizontally and expands downward from its initial top edge.
      */
     fun show(
         items: List<Item>,
@@ -135,6 +138,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         eInk: Boolean = false,
         chips: List<Chip> = emptyList(),
         profileSelector: ProfileSelector? = null,
+        avoidAnchorHorizontally: Boolean = false,
     ) {
         dismiss()
         this.eInk = eInk
@@ -148,9 +152,20 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val area = Box(bounds.left + margin, bounds.top + margin, bounds.right - margin, bounds.bottom - margin)
         val selector = profileSelector?.takeIf { it.options.isNotEmpty() }
         val card = card(items, chips, selector)
-        val maxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
-        val (x, y, above) = measureAndPositionCard(card, maxWidth, area, anchor)
-        placedAbove = above
+        val gap = GAP_DP * density
+        val fullMaxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
+        val sideWidth = if (avoidAnchorHorizontally) {
+            MenuPlacement.availableHorizontalSpace(anchor, area, gap)
+        } else {
+            Float.POSITIVE_INFINITY
+        }
+        val effectiveAvoidHorizontal = avoidAnchorHorizontally && sideWidth >= MIN_WIDTH_DP * density
+        val maxWidth = if (effectiveAvoidHorizontal) {
+            min(fullMaxWidth.toFloat(), sideWidth).toInt().coerceAtLeast(1)
+        } else {
+            fullMaxWidth
+        }
+        val (x, y, above) = measureAndPositionCard(card, maxWidth, area, anchor, effectiveAvoidHorizontal)
         // Room around the card for its shadow.
         val shadow = (SHADOW_DP * density).roundToInt()
         val root = root(card, shadow)
@@ -168,6 +183,9 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         currentCard = card
         currentParams = params
         currentMaxWidth = maxWidth
+        placedAbove = above
+        currentTopY = y
+        currentAvoidHorizontal = effectiveAvoidHorizontal
         ContextCompat.registerReceiver(
             context,
             screenOff,
@@ -191,22 +209,32 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         currentCard = null
         currentParams = null
         placedAbove = null
+        currentTopY = null
+        currentAvoidHorizontal = false
         runCatching { context.unregisterReceiver(screenOff) }
         runCatching { windowManager.removeView(view) }
     }
 
-    private fun measureAndPositionCard(card: View, maxWidth: Int, area: Box, anchor: Box): Triple<Float, Float, Boolean> {
+    private fun measureAndPositionCard(
+        card: View,
+        maxWidth: Int,
+        area: Box,
+        anchor: Box,
+        avoidAnchorHorizontally: Boolean,
+    ): Triple<Float, Float, Boolean> {
+        val gap = GAP_DP * density
         card.measure(
             MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.AT_MOST),
             MeasureSpec.makeMeasureSpec(area.height.roundToInt().coerceAtLeast(1), MeasureSpec.AT_MOST),
         )
-        val above = MenuPlacement.chooseSide(card.measuredHeight.toFloat(), anchor, area, GAP_DP * density)
+        val above = MenuPlacement.chooseSide(card.measuredHeight.toFloat(), anchor, area, gap)
         val (x, y) = MenuPlacement.position(
             card.measuredWidth.toFloat(),
             card.measuredHeight.toFloat(),
             anchor,
             area,
-            GAP_DP * density,
+            gap,
+            avoidAnchorHorizontally = avoidAnchorHorizontally,
         )
         return Triple(x, y, above)
     }
@@ -217,9 +245,25 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val anchor = currentAnchor ?: return
         val area = currentArea ?: return
         val params = currentParams ?: return
+        val gap = GAP_DP * density
         val above = placedAbove
-        val (x, y) = if (above != null) {
-            val availHeight = MenuPlacement.availableHeight(anchor, area, GAP_DP * density, above)
+        val topY = currentTopY
+        val (x, y) = if (currentAvoidHorizontal && topY != null) {
+            card.measure(
+                MeasureSpec.makeMeasureSpec(currentMaxWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(area.height.roundToInt().coerceAtLeast(1), MeasureSpec.AT_MOST),
+            )
+            MenuPlacement.positionFixedTop(
+                card.measuredWidth.toFloat(),
+                card.measuredHeight.toFloat(),
+                topY,
+                anchor,
+                area,
+                gap,
+                avoidAnchorHorizontally = true,
+            )
+        } else if (above != null) {
+            val availHeight = MenuPlacement.availableHeight(anchor, area, gap, above)
             card.measure(
                 MeasureSpec.makeMeasureSpec(currentMaxWidth, MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(availHeight.roundToInt(), MeasureSpec.AT_MOST),
@@ -229,11 +273,11 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                 card.measuredHeight.toFloat(),
                 anchor,
                 area,
-                GAP_DP * density,
+                gap,
                 above,
             )
         } else {
-            val (px, py, _) = measureAndPositionCard(card, currentMaxWidth, area, anchor)
+            val (px, py, _) = measureAndPositionCard(card, currentMaxWidth, area, anchor, currentAvoidHorizontal)
             px to py
         }
         params.x = x.roundToInt() - currentShadow
@@ -694,12 +738,6 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
 /** Where the bubble menu goes, in screen coordinates. */
 internal object MenuPlacement {
 
-    /**
-     * Top-left corner of a [width] × [height] menu next to [anchor] inside [bounds]: above the anchor when it fits
-     * there, so the finger holding the bubble does not cover it, otherwise below; when neither fits, on the side with
-     * more room. Horizontally it grows from the anchor toward the middle of the screen, so a bubble near the right edge
-     * gets a menu that ends at its right side. The menu never leaves [bounds] when it fits in them.
-     */
     /** Whether the menu should open above [anchor] inside [bounds]. */
     fun chooseSide(height: Float, anchor: Box, bounds: Box, gap: Float): Boolean {
         val below = anchor.bottom + gap
@@ -711,11 +749,64 @@ internal object MenuPlacement {
         }
     }
 
-    fun position(width: Float, height: Float, anchor: Box, bounds: Box, gap: Float): Pair<Float, Float> {
-        val x = if (anchor.centerX > bounds.centerX) anchor.right - width else anchor.left
+    /** Horizontal room beside [anchor] inside [bounds] when the menu must not overlap it horizontally. */
+    fun availableHorizontalSpace(anchor: Box, bounds: Box, gap: Float): Float =
+        if (anchor.centerX > bounds.centerX) {
+            (anchor.left - gap - bounds.left).coerceAtLeast(0f)
+        } else {
+            (bounds.right - (anchor.right + gap)).coerceAtLeast(0f)
+        }
+
+    private fun horizontalPosition(
+        width: Float,
+        anchor: Box,
+        bounds: Box,
+        gap: Float,
+        avoidAnchorHorizontally: Boolean,
+    ): Float {
+        val onRight = anchor.centerX > bounds.centerX
+        val rawX = when {
+            avoidAnchorHorizontally && onRight -> anchor.left - gap - width
+            avoidAnchorHorizontally -> anchor.right + gap
+            onRight -> anchor.right - width
+            else -> anchor.left
+        }
+        return rawX.coerceIn(bounds.left, max(bounds.left, bounds.right - width))
+    }
+
+    /**
+     * Top-left corner of a [width] × [height] menu next to [anchor] inside [bounds]: above the anchor when it fits
+     * there, so the finger holding the bubble does not cover it, otherwise below; when neither fits, on the side with
+     * more room. Horizontally it grows from the anchor toward the middle of the screen, so a bubble near the right edge
+     * gets a menu that ends at its right side (or at `anchor.left - gap` when [avoidAnchorHorizontally] is true). The
+     * menu never leaves [bounds] when it fits in them.
+     */
+    fun position(
+        width: Float,
+        height: Float,
+        anchor: Box,
+        bounds: Box,
+        gap: Float,
+        avoidAnchorHorizontally: Boolean = false,
+    ): Pair<Float, Float> {
+        val x = horizontalPosition(width, anchor, bounds, gap, avoidAnchorHorizontally)
         val y = if (chooseSide(height, anchor, bounds, gap)) anchor.top - gap - height else anchor.bottom + gap
-        return x.coerceIn(bounds.left, max(bounds.left, bounds.right - width)) to
-            y.coerceIn(bounds.top, max(bounds.top, bounds.bottom - height))
+        return x to y.coerceIn(bounds.top, max(bounds.top, bounds.bottom - height))
+    }
+
+    /** Keeps a resized menu's top edge at [topY] (expanding downward first), shifting up only if it hits [bounds.bottom]. */
+    fun positionFixedTop(
+        width: Float,
+        height: Float,
+        topY: Float,
+        anchor: Box,
+        bounds: Box,
+        gap: Float,
+        avoidAnchorHorizontally: Boolean,
+    ): Pair<Float, Float> {
+        val x = horizontalPosition(width, anchor, bounds, gap, avoidAnchorHorizontally)
+        val y = topY.coerceIn(bounds.top, max(bounds.top, bounds.bottom - height))
+        return x to y
     }
 
     /** Available vertical room on the chosen side of [anchor] inside [bounds]. */
