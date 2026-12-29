@@ -2996,7 +2996,7 @@ test('Naminori target: duplicate_naminori_exists allows non-blocking tap, shows 
 
     const add = content.querySelector('.action-add');
     Popup.setNoteStates({ 0: 'duplicate_naminori_exists' });
-    assert.equal(add.dataset.icon, 'openUpdate');
+    assert.equal(add.dataset.icon, 'openAdd');
     assert.equal(add.getAttribute('aria-label'), 'Add example');
 
     // Single tap must NOT open Naminori — it submits a new example immediately.

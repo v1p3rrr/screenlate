@@ -1371,7 +1371,7 @@
     <string name="naminori_include_sentence_audio">Dźwięk zdania</string>
     <string name="naminori_include_sentence_audio_hint">Włącza nagrywanie zdania i przesyłanie dźwięku do Naminori.</string>
     <string name="naminori_fields_how">Opis pól Naminori</string>
-    <string name="naminori_fields_info">Naminori dopasowuje słowa do swojego słownika po Słowie i Czytaniu. Zapasowe znaczenie jest używane tylko przy braku hasła; własne znaczenie zastępuje wyświetlane tłumaczenie, jeśli nie jest puste. Kod HTML jest automatycznie usuwany.</string>
+    <string name="naminori_fields_info">Naminori dopasowuje słowa do swojego słownika po Słowie i Czytaniu.\n\nZapasowe znaczenie jest używane tylko przy braku hasła.\n\nWłasne znaczenie zastępuje wyświetlane tłumaczenie, jeśli nie jest puste.\n\nKod HTML jest automatycznie usuwany.</string>
     <string name="naminori_field_word">Słowo (jp)</string>
     <string name="naminori_field_reading">Czytanie (kana)</string>
     <string name="naminori_field_fallback_meaning">Zapasowe znaczenie (ru)</string>

@@ -1332,7 +1332,7 @@
     <string name="naminori_include_sentence_audio">文の音声</string>
     <string name="naminori_include_sentence_audio_hint">文の再生録音と Naminori への音声アップロードを有効にします。</string>
     <string name="naminori_fields_how">Naminori フィールド仕様</string>
-    <string name="naminori_fields_info">Naminori は単語と読みで内蔵辞書と照合します。予備の意味は辞書に載っていない場合のみ使われ、独自の意味が空でない場合は表示訳を上書きします。HTML は自動的にプレーンテキストへ変換されます。</string>
+    <string name="naminori_fields_info">Naminori は単語と読みで内蔵辞書と照合します。\n\n予備の意味は辞書に載っていない場合のみ使われます。\n\n独自の意味が空でない場合は表示訳を上書きします。\n\nHTML は自動的にプレーンテキストへ変換されます。</string>
     <string name="naminori_field_word">単語 (jp)</string>
     <string name="naminori_field_reading">読み (kana)</string>
     <string name="naminori_field_fallback_meaning">予備の意味 (ru)</string>

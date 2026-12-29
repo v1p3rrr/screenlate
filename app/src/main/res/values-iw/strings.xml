@@ -1359,7 +1359,7 @@
     <string name="naminori_include_sentence_audio">שמע משפט</string>
     <string name="naminori_include_sentence_audio_hint">מאפשר הקלטת שמע משפט והעלאת שמע ל-Naminori.</string>
     <string name="naminori_fields_how">מדריך שדות Naminori</string>
-    <string name="naminori_fields_info">Naminori מתאים מילים למילון שלו לפי מילה וקריאה. משמעות גיבוי משמשת רק כשהמילה חסרה שם; משמעות מותאמת אישית מחליפה את התרגום המוצג כשהיא אינה ריקה. עיצוב HTML מומר אוטומטית לטקסט רגיל.</string>
+    <string name="naminori_fields_info">Naminori מתאים מילים למילון שלו לפי מילה וקריאה.\n\nמשמעות גיבוי משמשת רק כשהמילה חסרה שם.\n\nמשמעות מותאמת אישית מחליפה את התרגום המוצג כשהיא אינה ריקה.\n\nעיצוב HTML מומר אוטומטית לטקסט רגיל.</string>
     <string name="naminori_field_word">מילה (jp)</string>
     <string name="naminori_field_reading">קריאה (kana)</string>
     <string name="naminori_field_fallback_meaning">משמעות גיבוי (ru)</string>

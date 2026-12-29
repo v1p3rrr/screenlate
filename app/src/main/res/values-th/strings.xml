@@ -1324,7 +1324,7 @@
     <string name="naminori_include_sentence_audio">เสียงประโยค</string>
     <string name="naminori_include_sentence_audio_hint">เปิดการบันทึกเสียงประโยคและอัปโหลดเสียงไปยัง Naminori</string>
     <string name="naminori_fields_how">อ้างอิงฟิลด์ของ Naminori</string>
-    <string name="naminori_fields_info">Naminori จับคู่คำกับพจนานุกรมของตนด้วยคำศัพท์และคำอ่าน ความหมายสำรองใช้เฉพาะเมื่อไม่พบคำนั้น; ความหมายกำหนดเองจะแทนที่คำแปลที่แสดงเมื่อไม่ว่าง รูปแบบ HTML จะถูกแปลงเป็นข้อความล้วนโดยอัตโนมัติ</string>
+    <string name="naminori_fields_info">Naminori จับคู่คำกับพจนานุกรมของตนด้วยคำศัพท์และคำอ่าน\n\nความหมายสำรองใช้เฉพาะเมื่อไม่พบคำนั้น\n\nความหมายกำหนดเองจะแทนที่คำแปลที่แสดงเมื่อไม่ว่าง\n\nรูปแบบ HTML จะถูกแปลงเป็นข้อความล้วนโดยอัตโนมัติ</string>
     <string name="naminori_field_word">คำศัพท์ (jp)</string>
     <string name="naminori_field_reading">คำอ่าน (kana)</string>
     <string name="naminori_field_fallback_meaning">ความหมายสำรอง (ru)</string>

@@ -1337,7 +1337,7 @@
     <string name="naminori_include_sentence_audio">वाक्य ऑडियो</string>
     <string name="naminori_include_sentence_audio_hint">वाक्य रिकॉर्डिंग और Naminori पर ऑडियो अपलोड सक्षम करता है।</string>
     <string name="naminori_fields_how">Naminori फ़ील्ड संदर्भ</string>
-    <string name="naminori_fields_info">Naminori शब्द और पठन द्वारा अपने शब्दकोश से शब्दों का मिलान करता है। फ़ॉलबैक अर्थ केवल तब उपयोग होता है जब शब्द वहाँ न हो; खाली न होने पर कस्टम अर्थ दिखाए गए अनुवाद को बदल देता है। HTML फ़ॉर्मैटिंग अपने आप सादे पाठ में बदल जाती है।</string>
+    <string name="naminori_fields_info">Naminori शब्द और पठन द्वारा अपने शब्दकोश से शब्दों का मिलान करता है।\n\nफ़ॉलबैक अर्थ केवल तब उपयोग होता है जब शब्द वहाँ न हो।\n\nखाली न होने पर कस्टम अर्थ दिखाए गए अनुवाद को बदल देता है।\n\nHTML फ़ॉर्मैटिंग अपने आप सादे पाठ में बदल जाती है।</string>
     <string name="naminori_field_word">शब्द (jp)</string>
     <string name="naminori_field_reading">पठन (kana)</string>
     <string name="naminori_field_fallback_meaning">फ़ॉलबैक अर्थ (ru)</string>

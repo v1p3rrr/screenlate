@@ -1332,7 +1332,7 @@
     <string name="naminori_include_sentence_audio">문장 오디오</string>
     <string name="naminori_include_sentence_audio_hint">문장 재생 녹음 및 Naminori 오디오 업로드를 사용합니다.</string>
     <string name="naminori_fields_how">Naminori 필드 안내</string>
-    <string name="naminori_fields_info">Naminori는 단어와 읽기로 자체 사전을 매칭합니다. 대체 뜻은 사전에 없을 때만 사용되며, 사용자 지정 뜻이 비어 있지 않으면 표시되는 번역을 덮어씁니다. HTML은 자동으로 일반 텍스트로 변환됩니다.</string>
+    <string name="naminori_fields_info">Naminori는 단어와 읽기로 자체 사전을 매칭합니다.\n\n대체 뜻은 사전에 없을 때만 사용됩니다.\n\n사용자 지정 뜻이 비어 있지 않으면 표시되는 번역을 덮어씁니다.\n\nHTML은 자동으로 일반 텍스트로 변환됩니다.</string>
     <string name="naminori_field_word">단어 (jp)</string>
     <string name="naminori_field_reading">읽기 (kana)</string>
     <string name="naminori_field_fallback_meaning">대체 뜻 (ru)</string>

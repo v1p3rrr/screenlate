@@ -1337,7 +1337,7 @@
     <string name="naminori_include_sentence_audio">جملے کا آڈیو</string>
     <string name="naminori_include_sentence_audio_hint">جملہ ریکارڈنگ اور Naminori پر آڈیو اپ لوڈ کو فعال کرتا ہے۔</string>
     <string name="naminori_fields_how">Naminori فیلڈز کا حوالہ</string>
-    <string name="naminori_fields_info">Naminori الفاظ کو لفظ اور قرأت کے ذریعے اپنی لغت سے ملاتا ہے۔ متبادل معنی صرف تب استعمال ہوتا ہے جب لفظ وہاں موجود نہ ہو؛ خالی نہ ہونے پر حسبِ منشا معنی دکھائے گئے ترجمے کی جگہ لیتا ہے۔ HTML فارمیٹنگ خودکار طور پر سادہ متن میں بدل جاتی ہے۔</string>
+    <string name="naminori_fields_info">Naminori الفاظ کو لفظ اور قرأت کے ذریعے اپنی لغت سے ملاتا ہے۔\n\nمتبادل معنی صرف تب استعمال ہوتا ہے جب لفظ وہاں موجود نہ ہو۔\n\nخالی نہ ہونے پر حسبِ منشا معنی دکھائے گئے ترجمے کی جگہ لیتا ہے۔\n\nHTML فارمیٹنگ خودکار طور پر سادہ متن میں بدل جاتی ہے۔</string>
     <string name="naminori_field_word">لفظ (jp)</string>
     <string name="naminori_field_reading">قرأت (kana)</string>
     <string name="naminori_field_fallback_meaning">متبادل معنی (ru)</string>

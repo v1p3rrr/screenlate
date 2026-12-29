@@ -1332,7 +1332,7 @@
     <string name="naminori_include_sentence_audio">句子音频</string>
     <string name="naminori_include_sentence_audio_hint">启用句子回放录音并将音频上传到 Naminori。</string>
     <string name="naminori_fields_how">Naminori 字段说明</string>
-    <string name="naminori_fields_info">Naminori 按词汇和读音匹配内置词典。仅当其词典缺词时使用备选释义；自定义释义非空时覆盖显示译文。HTML 格式会自动转为纯文本。</string>
+    <string name="naminori_fields_info">Naminori 按词汇和读音匹配内置词典。\n\n仅当其词典缺词时使用备选释义。\n\n自定义释义非空时覆盖显示译文。\n\nHTML 格式会自动转为纯文本。</string>
     <string name="naminori_field_word">词汇 (jp)</string>
     <string name="naminori_field_reading">读音 (kana)</string>
     <string name="naminori_field_fallback_meaning">备选释义 (ru)</string>

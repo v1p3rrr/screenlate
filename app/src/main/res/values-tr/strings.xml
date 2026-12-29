@@ -1345,7 +1345,7 @@
     <string name="naminori_include_sentence_audio">Cümle sesi</string>
     <string name="naminori_include_sentence_audio_hint">Cümle kaydını ve Naminori’ye ses yüklemeyi etkinleştirir.</string>
     <string name="naminori_fields_how">Naminori alan rehberi</string>
-    <string name="naminori_fields_info">Naminori kelimeleri kendi sözlüğüyle Kelime ve Okuma üzerinden eşleştirir. Yedek anlam yalnızca sözlükte yoksa kullanılır; özel anlam boş değilse görünen çevirinin yerini alır. HTML otomatik olarak düz metne çevrilir.</string>
+    <string name="naminori_fields_info">Naminori kelimeleri kendi sözlüğüyle Kelime ve Okuma üzerinden eşleştirir.\n\nYedek anlam yalnızca sözlükte yoksa kullanılır.\n\nÖzel anlam boş değilse görünen çevirinin yerini alır.\n\nHTML otomatik olarak düz metne çevrilir.</string>
     <string name="naminori_field_word">Kelime (jp)</string>
     <string name="naminori_field_reading">Okuma (kana)</string>
     <string name="naminori_field_fallback_meaning">Yedek anlam (ru)</string>

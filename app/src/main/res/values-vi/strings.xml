@@ -1332,7 +1332,7 @@
     <string name="naminori_include_sentence_audio">Âm thanh câu</string>
     <string name="naminori_include_sentence_audio_hint">Bật ghi âm câu phát lại và tải lên âm thanh tới Naminori.</string>
     <string name="naminori_fields_how">Tham khảo trường Naminori</string>
-    <string name="naminori_fields_info">Naminori khớp từ với từ điển của mình bằng Từ và Cách đọc. Nghĩa dự phòng chỉ dùng khi từ bị thiếu; nghĩa tùy chỉnh ghi đè bản dịch hiển thị khi không trống. Định dạng HTML tự động chuyển thành văn bản thuần.</string>
+    <string name="naminori_fields_info">Naminori khớp từ với từ điển của mình bằng Từ và Cách đọc.\n\nNghĩa dự phòng chỉ dùng khi từ bị thiếu.\n\nNghĩa tùy chỉnh ghi đè bản dịch hiển thị khi không trống.\n\nĐịnh dạng HTML tự động chuyển thành văn bản thuần.</string>
     <string name="naminori_field_word">Từ (jp)</string>
     <string name="naminori_field_reading">Cách đọc (kana)</string>
     <string name="naminori_field_fallback_meaning">Nghĩa dự phòng (ru)</string>

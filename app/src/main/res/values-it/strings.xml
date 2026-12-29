@@ -1358,7 +1358,7 @@
     <string name="naminori_include_sentence_audio">Audio frase</string>
     <string name="naminori_include_sentence_audio_hint">Attiva la registrazione della frase e l’invio audio a Naminori.</string>
     <string name="naminori_fields_how">Riferimento campi Naminori</string>
-    <string name="naminori_fields_info">Naminori associa le parole al proprio dizionario tramite Parola e Lettura. Il significato di riserva si usa solo se la parola manca; il significato personalizzato sostituisce la traduzione se non vuoto. L’HTML viene convertito in testo semplice.</string>
+    <string name="naminori_fields_info">Naminori associa le parole al proprio dizionario tramite Parola e Lettura.\n\nIl significato di riserva si usa solo se la parola manca.\n\nIl significato personalizzato sostituisce la traduzione se non vuoto.\n\nL’HTML viene convertito in testo semplice.</string>
     <string name="naminori_field_word">Parola (jp)</string>
     <string name="naminori_field_reading">Lettura (kana)</string>
     <string name="naminori_field_fallback_meaning">Significato di riserva (ru)</string>

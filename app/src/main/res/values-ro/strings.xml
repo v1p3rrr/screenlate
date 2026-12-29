@@ -1350,7 +1350,7 @@
     <string name="naminori_include_sentence_audio">Sunet propoziție</string>
     <string name="naminori_include_sentence_audio_hint">Activează înregistrarea sunetului propoziției și încărcarea în Naminori.</string>
     <string name="naminori_fields_how">Referință câmpuri Naminori</string>
-    <string name="naminori_fields_info">Naminori potrivește cuvintele cu propriul dicționar după Cuvânt și Citire. Sensul de rezervă se folosește doar când cuvântul lipsește; sensul personalizat înlocuiește traducerea afișată dacă nu este gol. Formatarea HTML este convertită automat în text simplu.</string>
+    <string name="naminori_fields_info">Naminori potrivește cuvintele cu propriul dicționar după Cuvânt și Citire.\n\nSensul de rezervă se folosește doar când cuvântul lipsește.\n\nSensul personalizat înlocuiește traducerea afișată dacă nu este gol.\n\nFormatarea HTML este convertită automat în text simplu.</string>
     <string name="naminori_field_word">Cuvânt (jp)</string>
     <string name="naminori_field_reading">Citire (kana)</string>
     <string name="naminori_field_fallback_meaning">Sens de rezervă (ru)</string>

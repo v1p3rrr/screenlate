@@ -2152,9 +2152,9 @@ const Popup = (() => {
         else delete button.dataset.state;
         if (!button.classList.contains('action-add')) return;
         const kind = (state === 'added' || state === 'open') ? 'open'
-            : state === 'duplicate_new' ? 'openAdd'
+            : (state === 'duplicate_new' || state === 'duplicate_naminori_exists') ? 'openAdd'
             : state === 'duplicate_other_deck' ? 'openOtherDeckAdd'
-            : (state === 'duplicate_overwrite' || state === 'duplicate_naminori_exists') ? 'openUpdate'
+            : state === 'duplicate_overwrite' ? 'openUpdate'
             : 'add';
         if (button.dataset.icon !== kind) {
             button.dataset.icon = kind;

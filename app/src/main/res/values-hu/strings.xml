@@ -1337,7 +1337,7 @@
     <string name="naminori_include_sentence_audio">Mondat hangja</string>
     <string name="naminori_include_sentence_audio_hint">Engedélyezi a mondathang rögzítését és feltöltését a Naminoriba.</string>
     <string name="naminori_fields_how">Naminori-mezők útmutatója</string>
-    <string name="naminori_fields_info">A Naminori Szó és Olvasat alapján párosítja a szavakat a szótárával. A tartalék jelentés csak akkor kerül felhasználásra, ha a szó hiányzik; az egyéni jelentés felülírja a megjelenített fordítást, ha nem üres. A HTML-formázás automatikusan egyszerű szöveggé alakul.</string>
+    <string name="naminori_fields_info">A Naminori Szó és Olvasat alapján párosítja a szavakat a szótárával.\n\nA tartalék jelentés csak akkor kerül felhasználásra, ha a szó hiányzik.\n\nAz egyéni jelentés felülírja a megjelenített fordítást, ha nem üres.\n\nA HTML-formázás automatikusan egyszerű szöveggé alakul.</string>
     <string name="naminori_field_word">Szó (jp)</string>
     <string name="naminori_field_reading">Olvasat (kana)</string>
     <string name="naminori_field_fallback_meaning">Tartalék jelentés (ru)</string>

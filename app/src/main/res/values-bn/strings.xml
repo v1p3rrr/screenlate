@@ -1337,7 +1337,7 @@
     <string name="naminori_include_sentence_audio">বাক্যের অডিও</string>
     <string name="naminori_include_sentence_audio_hint">বাক্য রেকর্ডিং ও Naminori-তে অডিও আপলোড চালু করে।</string>
     <string name="naminori_fields_how">Naminori ফিল্ড নির্দেশিকা</string>
-    <string name="naminori_fields_info">Naminori শব্দ ও পাঠ অনুযায়ী নিজস্ব অভিধানে শব্দ মেলায়। ফলব্যাক অর্থ কেবল তখনই ব্যবহৃত হয় যখন শব্দটি সেখানে না থাকে; খালি না থাকলে কাস্টম অর্থ দেখানো অনুবাদ প্রতিস্থাপন করে। HTML বিন্যাস স্বয়ংক্রিয়ভাবে সাধারণ পাঠ্যে রূপান্তরিত হয়।</string>
+    <string name="naminori_fields_info">Naminori শব্দ ও পাঠ অনুযায়ী নিজস্ব অভিধানে শব্দ মেলায়।\n\nফলব্যাক অর্থ কেবল তখনই ব্যবহৃত হয় যখন শব্দটি সেখানে না থাকে।\n\nখালি না থাকলে কাস্টম অর্থ দেখানো অনুবাদ প্রতিস্থাপন করে।\n\nHTML বিন্যাস স্বয়ংক্রিয়ভাবে সাধারণ পাঠ্যে রূপান্তরিত হয়।</string>
     <string name="naminori_field_word">শব্দ (jp)</string>
     <string name="naminori_field_reading">পাঠ (kana)</string>
     <string name="naminori_field_fallback_meaning">ফলব্যাক অর্থ (ru)</string>

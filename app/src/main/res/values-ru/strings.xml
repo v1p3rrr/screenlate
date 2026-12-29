@@ -1372,7 +1372,7 @@
     <string name="naminori_include_sentence_audio">Аудио предложения</string>
     <string name="naminori_include_sentence_audio_hint">Включает запись аудио предложения и отправку клипа в Naminori.</string>
     <string name="naminori_fields_how">Справка по полям Naminori</string>
-    <string name="naminori_fields_info">Naminori сопоставляет слова со своим словарём по полям «Слово» и «Чтение». Резервное значение используется, только если слова нет в словаре Naminori; своё значение заменяет отображаемый перевод, если оно не пустое. HTML-разметка автоматически очищается до простого текста.</string>
+    <string name="naminori_fields_info">Naminori сопоставляет слова со своим словарём по полям «Слово» и «Чтение».\n\nРезервное значение используется, только если слова нет в словаре Naminori.\n\nСвоё значение заменяет отображаемый перевод, если оно не пустое.\n\nHTML-разметка автоматически очищается до простого текста.</string>
     <string name="naminori_field_word">Слово (jp)</string>
     <string name="naminori_field_reading">Чтение (kana)</string>
     <string name="naminori_field_fallback_meaning">Резервное значение (ru)</string>

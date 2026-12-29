@@ -1346,7 +1346,7 @@
     <string name="naminori_include_sentence_audio">صدای جمله</string>
     <string name="naminori_include_sentence_audio_hint">ضبط صدای پخش جمله و بارگذاری آن در Naminori را فعال می‌کند.</string>
     <string name="naminori_fields_how">راهنمای فیلدهای Naminori</string>
-    <string name="naminori_fields_info">Naminori واژه‌ها را بر اساس واژه و خوانش با واژه‌نامه خود تطبیق می‌دهد. معنای جایگزین فقط وقتی واژه آنجا نباشد استفاده می‌شود؛ معنای سفارشی در صورت پر بودن جایگزین ترجمه نمایش‌داده‌شده می‌شود. قالب‌بندی HTML خودکار به متن ساده تبدیل می‌شود.</string>
+    <string name="naminori_fields_info">Naminori واژه‌ها را بر اساس واژه و خوانش با واژه‌نامه خود تطبیق می‌دهد.\n\nمعنای جایگزین فقط وقتی واژه آنجا نباشد استفاده می‌شود.\n\nمعنای سفارشی در صورت پر بودن جایگزین ترجمه نمایش‌داده‌شده می‌شود.\n\nقالب‌بندی HTML خودکار به متن ساده تبدیل می‌شود.</string>
     <string name="naminori_field_word">واژه (jp)</string>
     <string name="naminori_field_reading">خوانش (kana)</string>
     <string name="naminori_field_fallback_meaning">معنای جایگزین (ru)</string>

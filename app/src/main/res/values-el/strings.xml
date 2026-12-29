@@ -1337,7 +1337,7 @@
     <string name="naminori_include_sentence_audio">Ήχος πρότασης</string>
     <string name="naminori_include_sentence_audio_hint">Ενεργοποιεί την εγγραφή ήχου αναπαραγωγής πρότασης και το ανέβασμα στο Naminori.</string>
     <string name="naminori_fields_how">Οδηγός πεδίων Naminori</string>
-    <string name="naminori_fields_info">Το Naminori αντιστοιχίζει τις λέξεις στο λεξικό του βάσει Λέξης και Ανάγνωσης. Η εναλλακτική σημασία χρησιμοποιείται μόνο όταν λείπει η λέξη εκεί· η προσαρμοσμένη σημασία υπερισχύει όταν δεν είναι κενή. Η μορφοποίηση HTML μετατρέπεται αυτόματα σε απλό κείμενο.</string>
+    <string name="naminori_fields_info">Το Naminori αντιστοιχίζει τις λέξεις στο λεξικό του βάσει Λέξης και Ανάγνωσης.\n\nΗ εναλλακτική σημασία χρησιμοποιείται μόνο όταν λείπει η λέξη εκεί.\n\nΗ προσαρμοσμένη σημασία υπερισχύει όταν δεν είναι κενή.\n\nΗ μορφοποίηση HTML μετατρέπεται αυτόματα σε απλό κείμενο.</string>
     <string name="naminori_field_word">Λέξη (jp)</string>
     <string name="naminori_field_reading">Ανάγνωση (kana)</string>
     <string name="naminori_field_fallback_meaning">Εναλλακτική σημασία (ru)</string>

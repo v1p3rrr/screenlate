@@ -1363,7 +1363,7 @@
     <string name="naminori_include_sentence_audio">Zvuk věty</string>
     <string name="naminori_include_sentence_audio_hint">Zapne nahrávání zvuku věty a nahrávání audia do Naminori.</string>
     <string name="naminori_fields_how">Přehled polí Naminori</string>
-    <string name="naminori_fields_info">Naminori přiřazuje slova ke svému slovníku podle Slova a Čtení. Záložní význam se použije jen tehdy, když tam slovo chybí; vlastní význam přepíše zobrazený překlad, pokud není prázdný. Formátování HTML se automaticky převede na prostý text.</string>
+    <string name="naminori_fields_info">Naminori přiřazuje slova ke svému slovníku podle Slova a Čtení.\n\nZáložní význam se použije jen tehdy, když tam slovo chybí.\n\nVlastní význam přepíše zobrazený překlad, pokud není prázdný.\n\nFormátování HTML se automaticky převede na prostý text.</string>
     <string name="naminori_field_word">Slovo (jp)</string>
     <string name="naminori_field_reading">Čtení (kana)</string>
     <string name="naminori_field_fallback_meaning">Záložní význam (ru)</string>

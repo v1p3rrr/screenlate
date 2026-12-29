@@ -1345,7 +1345,7 @@
     <string name="naminori_include_sentence_audio">Satz-Audio</string>
     <string name="naminori_include_sentence_audio_hint">Aktiviert die Satz-Audioaufnahme und den Upload zu Naminori.</string>
     <string name="naminori_fields_how">Naminori-Felderreferenz</string>
-    <string name="naminori_fields_info">Naminori gleicht Wörter über Wort und Lesung mit seinem eigenen Wörterbuch ab. Ersatzbedeutung wird nur bei fehlenden Einträgen genutzt; eigene Bedeutung überschreibt die angezeigte Übersetzung, wenn nicht leer. HTML wird automatisch in Klartext umgewandelt.</string>
+    <string name="naminori_fields_info">Naminori gleicht Wörter über Wort und Lesung mit seinem eigenen Wörterbuch ab.\n\nErsatzbedeutung wird nur bei fehlenden Einträgen genutzt.\n\nEigene Bedeutung überschreibt die angezeigte Übersetzung, wenn nicht leer.\n\nHTML wird automatisch in Klartext umgewandelt.</string>
     <string name="naminori_field_word">Wort (jp)</string>
     <string name="naminori_field_reading">Lesung (kana)</string>
     <string name="naminori_field_fallback_meaning">Ersatzbedeutung (ru)</string>

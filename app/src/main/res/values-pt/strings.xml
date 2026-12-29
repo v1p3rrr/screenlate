@@ -1358,7 +1358,7 @@
     <string name="naminori_include_sentence_audio">Áudio da frase</string>
     <string name="naminori_include_sentence_audio_hint">Ativa a gravação de frase e o envio de áudio para o Naminori.</string>
     <string name="naminori_fields_how">Referência dos campos Naminori</string>
-    <string name="naminori_fields_info">O Naminori associa palavras ao próprio dicionário por Palavra e Leitura. O significado alternativo é usado apenas se faltar lá; o significado personalizado substitui a tradução exibida quando não vazio. HTML é convertido em texto simples.</string>
+    <string name="naminori_fields_info">O Naminori associa palavras ao próprio dicionário por Palavra e Leitura.\n\nO significado alternativo é usado apenas se faltar lá.\n\nO significado personalizado substitui a tradução exibida quando não vazio.\n\nHTML é convertido em texto simples.</string>
     <string name="naminori_field_word">Palavra (jp)</string>
     <string name="naminori_field_reading">Leitura (kana)</string>
     <string name="naminori_field_fallback_meaning">Significado alternativo (ru)</string>

@@ -1354,7 +1354,7 @@
     <string name="naminori_include_sentence_audio">Sentence audio</string>
     <string name="naminori_include_sentence_audio_hint">Enables sentence playback recording and audio upload to Naminori.</string>
     <string name="naminori_fields_how">Naminori fields reference</string>
-    <string name="naminori_fields_info">Naminori matches words to its own dictionary by Word and Reading. Fallback meaning is used only when a word is missing there; Custom meaning overrides the shown translation when non-empty. HTML formatting is stripped to plain text automatically.</string>
+    <string name="naminori_fields_info">Naminori matches words to its own dictionary by Word and Reading.\n\nFallback meaning is used only when a word is missing there.\n\nCustom meaning overrides the shown translation when non-empty.\n\nHTML formatting is stripped to plain text automatically.</string>
     <string name="naminori_field_word">Word (jp)</string>
     <string name="naminori_field_reading">Reading (kana)</string>
     <string name="naminori_field_fallback_meaning">Fallback meaning (ru)</string>

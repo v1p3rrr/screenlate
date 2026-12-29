@@ -1397,7 +1397,7 @@
     <string name="naminori_include_sentence_audio">صوت الجملة</string>
     <string name="naminori_include_sentence_audio_hint">يفعّل تسجيل صوت الجملة ورفعه إلى Naminori.</string>
     <string name="naminori_fields_how">مرجع حقول Naminori</string>
-    <string name="naminori_fields_info">يطابق Naminori الكلمات مع قاموسه عبر الكلمة والقراءة. يُستخدم المعنى البديل فقط عند غياب الكلمة فيه؛ ويتجاوز المعنى المخصّص الترجمة المعروضة إذا لم يكن فارغًا. تُزال وسوم HTML تلقائيًا.</string>
+    <string name="naminori_fields_info">يطابق Naminori الكلمات مع قاموسه عبر الكلمة والقراءة.\n\nيُستخدم المعنى البديل فقط عند غياب الكلمة فيه.\n\nيتجاوز المعنى المخصّص الترجمة المعروضة إذا لم يكن فارغًا.\n\nتُزال وسوم HTML تلقائيًا.</string>
     <string name="naminori_field_word">الكلمة (jp)</string>
     <string name="naminori_field_reading">القراءة (kana)</string>
     <string name="naminori_field_fallback_meaning">المعنى البديل (ru)</string>

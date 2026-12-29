@@ -1324,7 +1324,7 @@
     <string name="naminori_include_sentence_audio">Audio kalimat</string>
     <string name="naminori_include_sentence_audio_hint">Mengaktifkan perekaman audio kalimat dan pengunggahan ke Naminori.</string>
     <string name="naminori_fields_how">Referensi bidang Naminori</string>
-    <string name="naminori_fields_info">Naminori mencocokkan kata ke kamusnya berdasarkan Kata dan Bacaan. Arti cadangan hanya dipakai jika kata tidak ditemukan; Arti khusus menimpa terjemahan jika tidak kosong. Format HTML otomatis diubah menjadi teks polos.</string>
+    <string name="naminori_fields_info">Naminori mencocokkan kata ke kamusnya berdasarkan Kata dan Bacaan.\n\nArti cadangan hanya dipakai jika kata tidak ditemukan.\n\nArti khusus menimpa terjemahan jika tidak kosong.\n\nFormat HTML otomatis diubah menjadi teks polos.</string>
     <string name="naminori_field_word">Kata (jp)</string>
     <string name="naminori_field_reading">Bacaan (kana)</string>
     <string name="naminori_field_fallback_meaning">Arti cadangan (ru)</string>

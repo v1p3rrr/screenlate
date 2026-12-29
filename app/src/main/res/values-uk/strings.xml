@@ -1363,7 +1363,7 @@
     <string name="naminori_include_sentence_audio">Аудіо речення</string>
     <string name="naminori_include_sentence_audio_hint">Вмикає запис аудіо речення та надсилання кліпу в Naminori.</string>
     <string name="naminori_fields_how">Довідка щодо полів Naminori</string>
-    <string name="naminori_fields_info">Naminori зіставляє слова зі своїм словником за Слово й Читання. Запасне значення використовується, лише якщо слова немає у словнику Naminori; власне значення замінює показаний переклад, якщо не порожнє. HTML-розмітка автоматично очищається.</string>
+    <string name="naminori_fields_info">Naminori зіставляє слова зі своїм словником за Слово й Читання.\n\nЗапасне значення використовується, лише якщо слова немає у словнику Naminori.\n\nВласне значення замінює показаний переклад, якщо не порожнє.\n\nHTML-розмітка автоматично очищається.</string>
     <string name="naminori_field_word">Слово (jp)</string>
     <string name="naminori_field_reading">Читання (kana)</string>
     <string name="naminori_field_fallback_meaning">Запасне значення (ru)</string>
