@@ -52,6 +52,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -216,8 +218,15 @@ class HomeViewModel @Inject constructor(
     val offlineMode: StateFlow<Boolean> = appSettings.offlineMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), appSettings.cachedOfflineMode ?: false)
 
-    val installation: StateFlow<InstallationStatus?> = profiles.active.flatMapLatest(installs::observe)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val turnedOnInstallations: StateFlow<Map<Language, InstallationStatus>> = profiles.state
+        .map { it.turnedOn }
+        .distinctUntilChanged()
+        .flatMapLatest { installs.observeAll(it) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    val installation: StateFlow<InstallationStatus?> = combine(profiles.active, turnedOnInstallations) { active, statuses ->
+        statuses[active]
+    }.distinctUntilChanged().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** For the names of catalog downloads; the local catalog, without network access. */
     val catalogEntries: StateFlow<List<CatalogEntry>> = flow { emit(withContext(Dispatchers.IO) { catalog.local() }) }
@@ -229,9 +238,10 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { profiles.setActive(language) }
     }
 
-    private val languageInstallations = profiles.state.flatMapLatest { languages ->
-        combine(languages.turnedOn.map(installs::observe)) { statuses -> languages to statuses.toList() }
-    }
+    private val languageInstallations = combine(profiles.state, turnedOnInstallations) { languages, statuses ->
+        val list = languages.turnedOn.mapNotNull { statuses[it] }
+        if (list.size == languages.turnedOn.size) languages to list else null
+    }.filterNotNull()
 
     /** The active language's note setup. */
     val anki: StateFlow<AnkiSummary?> = profiles.active

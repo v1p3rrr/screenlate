@@ -13,6 +13,7 @@ import com.vpr.screenlate.core.common.settings.cached
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
@@ -28,7 +29,35 @@ import kotlinx.serialization.json.jsonArray
 class AiSettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
-    val settings: Flow<AiSettings> = dataStore.data.map(::read)
+    private data class RawAiSettings(
+        val profiles: String?,
+        val activeProfile: String?,
+        val externalApps: String?,
+        val defaultTarget: String?,
+        val answerLanguage: String?,
+        val scenarios: String?,
+        val translationDefault: Boolean?,
+        val ankiAutoTranslate: Boolean?,
+        val ankiTimeoutSec: Int?,
+    )
+
+    private fun readRaw(prefs: Preferences): RawAiSettings = RawAiSettings(
+        profiles = prefs[PROFILES],
+        activeProfile = prefs[ACTIVE_PROFILE],
+        externalApps = prefs[EXTERNAL_APPS],
+        defaultTarget = prefs[DEFAULT_TARGET],
+        answerLanguage = prefs[ANSWER_LANGUAGE],
+        scenarios = prefs[SCENARIOS],
+        translationDefault = prefs[TRANSLATION_DEFAULT],
+        ankiAutoTranslate = prefs[ANKI_AUTO_TRANSLATE],
+        ankiTimeoutSec = prefs[ANKI_TIMEOUT_SEC],
+    )
+
+    val settings: Flow<AiSettings> = dataStore.data
+        .map(::readRaw)
+        .distinctUntilChanged()
+        .map(::decodeRaw)
+        .distinctUntilChanged()
 
     /** Last read [AiSettings] snapshot, or null before the first read. */
     val cachedSettings: AiSettings? get() = dataStore.cached(::read)
@@ -316,16 +345,18 @@ class AiSettingsRepository @Inject constructor(
         dataStore.edit { it[ANKI_TIMEOUT_SEC] = clamped }
     }
 
-    private fun read(prefs: Preferences): AiSettings {
-        val profiles = readProfiles(prefs)
-        val storedActive = prefs[ACTIVE_PROFILE]
+    private fun read(prefs: Preferences): AiSettings = decodeRaw(readRaw(prefs))
+
+    private fun decodeRaw(raw: RawAiSettings): AiSettings {
+        val profiles = decodeProfiles(raw.profiles)
+        val storedActive = raw.activeProfile
         val activeProfileId = storedActive?.takeIf { id -> profiles.any { it.id == id } }
             ?: profiles.firstOrNull()?.id
-        val externalApps = readExternalApps(prefs)
-        val defaultTarget = resolveStoredDefaultTarget(readDefaultTargetRaw(prefs), profiles, activeProfileId, externalApps)
-        val answerLanguage = readAnswerLanguage(prefs)
-        val scenarios = readScenarios(prefs)
-        val ankiTimeout = (prefs[ANKI_TIMEOUT_SEC] ?: AiSettings.DEFAULT_ANKI_TIMEOUT_SECONDS)
+        val externalApps = decodeExternalApps(raw.externalApps)
+        val defaultTarget = resolveStoredDefaultTarget(decodeDefaultTargetRaw(raw.defaultTarget), profiles, activeProfileId, externalApps)
+        val answerLanguage = decodeAnswerLanguage(raw.answerLanguage)
+        val scenarios = decodeScenarios(raw.scenarios)
+        val ankiTimeout = (raw.ankiTimeoutSec ?: AiSettings.DEFAULT_ANKI_TIMEOUT_SECONDS)
             .coerceIn(AiSettings.MIN_ANKI_TIMEOUT_SECONDS, AiSettings.MAX_ANKI_TIMEOUT_SECONDS)
         return AiSettings(
             profiles = profiles,
@@ -334,14 +365,16 @@ class AiSettingsRepository @Inject constructor(
             defaultTarget = defaultTarget,
             answerLanguage = answerLanguage,
             scenarios = scenarios,
-            translationByDefault = prefs[TRANSLATION_DEFAULT] ?: false,
-            ankiAutoTranslate = prefs[ANKI_AUTO_TRANSLATE] ?: false,
+            translationByDefault = raw.translationDefault ?: false,
+            ankiAutoTranslate = raw.ankiAutoTranslate ?: false,
             ankiTimeoutSeconds = ankiTimeout,
         )
     }
 
-    private fun readExternalApps(prefs: Preferences): List<AiExternalApp> {
-        val raw = prefs[EXTERNAL_APPS] ?: return emptyList()
+    private fun readExternalApps(prefs: Preferences): List<AiExternalApp> = decodeExternalApps(prefs[EXTERNAL_APPS])
+
+    private fun decodeExternalApps(raw: String?): List<AiExternalApp> {
+        if (raw == null) return emptyList()
         return runCatching {
             json.parseToJsonElement(raw).jsonArray.mapNotNull { item ->
                 (item as? JsonObject)?.let {
@@ -356,8 +389,10 @@ class AiSettingsRepository @Inject constructor(
         }
     }
 
-    private fun readDefaultTargetRaw(prefs: Preferences): AiTargetRef {
-        val raw = prefs[DEFAULT_TARGET] ?: return AiTargetRef.Default
+    private fun readDefaultTargetRaw(prefs: Preferences): AiTargetRef = decodeDefaultTargetRaw(prefs[DEFAULT_TARGET])
+
+    private fun decodeDefaultTargetRaw(raw: String?): AiTargetRef {
+        if (raw == null) return AiTargetRef.Default
         return runCatching { json.decodeFromString(AiTargetRef.serializer(), raw) }
             .getOrElse {
                 Log.w(TAG, "Stored AI default target is unreadable, using default", it.redacted())
@@ -385,8 +420,10 @@ class AiSettingsRepository @Inject constructor(
         label = app.label.trim().ifEmpty { app.packageName.trim() },
     )
 
-    private fun readProfiles(prefs: Preferences): List<AiProfile> {
-        val raw = prefs[PROFILES] ?: return emptyList()
+    private fun readProfiles(prefs: Preferences): List<AiProfile> = decodeProfiles(prefs[PROFILES])
+
+    private fun decodeProfiles(raw: String?): List<AiProfile> {
+        if (raw == null) return emptyList()
         return runCatching {
             json.parseToJsonElement(raw).jsonArray.mapNotNull { item ->
                 (item as? JsonObject)?.let {
@@ -399,8 +436,8 @@ class AiSettingsRepository @Inject constructor(
         }
     }
 
-    private fun readAnswerLanguage(prefs: Preferences): AiAnswerLanguage {
-        val raw = prefs[ANSWER_LANGUAGE] ?: return AiAnswerLanguage.Interface
+    private fun decodeAnswerLanguage(raw: String?): AiAnswerLanguage {
+        if (raw == null) return AiAnswerLanguage.Interface
         return runCatching {
             when (val parsed = json.decodeFromString(AiAnswerLanguage.serializer(), raw)) {
                 AiAnswerLanguage.Interface -> AiAnswerLanguage.Interface
@@ -415,8 +452,10 @@ class AiSettingsRepository @Inject constructor(
         }
     }
 
-    private fun readScenarios(prefs: Preferences): List<AiScenario> {
-        val raw = prefs[SCENARIOS] ?: return AiBuiltInPrompts.defaultScenarios()
+    private fun readScenarios(prefs: Preferences): List<AiScenario> = decodeScenarios(prefs[SCENARIOS])
+
+    private fun decodeScenarios(raw: String?): List<AiScenario> {
+        if (raw == null) return AiBuiltInPrompts.defaultScenarios()
         val stored = runCatching {
             json.parseToJsonElement(raw).jsonArray.mapNotNull { item ->
                 (item as? JsonObject)?.let {

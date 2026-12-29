@@ -11,9 +11,11 @@ import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
 import java.util.Locale
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -76,23 +78,64 @@ data class LookupSettings(
 class LookupSettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
+    private data class LanguageKeys(
+        val scanLength: Preferences.Key<Int>,
+        val singleKanji: Preferences.Key<Boolean>,
+        val mergeVariants: Preferences.Key<Boolean>,
+        val textReplacements: Preferences.Key<String>,
+        val script: Preferences.Key<String>,
+        val fixedScript: Preferences.Key<Boolean>,
+    )
+
+    private data class RawLookupSettings(
+        val scanLength: Int?,
+        val maxResults: Int?,
+        val romaji: Boolean?,
+        val singleKanji: Boolean?,
+        val mergeVariants: Boolean?,
+        val textReplacements: String?,
+        val script: String?,
+        val fixedScript: Boolean?,
+    )
+
+    private fun readRaw(prefs: Preferences, keys: LanguageKeys) = RawLookupSettings(
+        scanLength = prefs[keys.scanLength],
+        maxResults = prefs[MAX_RESULTS],
+        romaji = prefs[ROMAJI],
+        singleKanji = prefs[keys.singleKanji],
+        mergeVariants = prefs[keys.mergeVariants],
+        textReplacements = prefs[keys.textReplacements],
+        script = prefs[keys.script],
+        fixedScript = prefs[keys.fixedScript],
+    )
+
     // Restored backups write the values without the setters' checks.
-    private fun read(prefs: Preferences, language: Language): LookupSettings =
+    private fun decodeRaw(raw: RawLookupSettings, language: Language): LookupSettings =
         LookupSettings(
-            scanLength = (prefs[scanLengthKey(language)] ?: language.support.defaultScanLength)
+            scanLength = (raw.scanLength ?: language.support.defaultScanLength)
                 .coerceIn(LookupSettings.MIN_SCAN_LENGTH, LookupSettings.MAX_SCAN_LENGTH),
-            maxResults = (prefs[MAX_RESULTS] ?: LookupSettings.DEFAULT_MAX_RESULTS).coerceAtLeast(0),
-            romaji = prefs[ROMAJI] ?: false,
-            singleKanji = prefs[singleKanjiKey(language)] ?: true,
-            mergeVariants = prefs[mergeVariantsKey(language)] ?: false,
-            textReplacements = prefs[textReplacementsKey(language)]?.let(::decodeReplacements).orEmpty(),
+            maxResults = (raw.maxResults ?: LookupSettings.DEFAULT_MAX_RESULTS).coerceAtLeast(0),
+            romaji = raw.romaji ?: false,
+            singleKanji = raw.singleKanji ?: true,
+            mergeVariants = raw.mergeVariants ?: false,
+            textReplacements = raw.textReplacements?.let(::decodeReplacements).orEmpty(),
             script = language.support.scriptTags.takeIf { it.isNotEmpty() }?.let { tags ->
-                prefs[scriptKey(language)]?.takeIf { it in tags } ?: language.support.defaultScriptTag(Locale.getDefault())
+                raw.script?.takeIf { it in tags } ?: language.support.defaultScriptTag(Locale.getDefault())
             },
-            fixedScript = prefs[fixedScriptKey(language)] ?: false,
+            fixedScript = raw.fixedScript ?: false,
         )
 
-    fun settings(language: Language): Flow<LookupSettings> = dataStore.data.map { read(it, language) }
+    private fun read(prefs: Preferences, language: Language): LookupSettings =
+        decodeRaw(readRaw(prefs, keysFor(language)), language)
+
+    fun settings(language: Language): Flow<LookupSettings> {
+        val keys = keysFor(language)
+        return dataStore.data
+            .map { readRaw(it, keys) }
+            .distinctUntilChanged()
+            .map { decodeRaw(it, language) }
+            .distinctUntilChanged()
+    }
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     fun cachedSettings(language: Language): LookupSettings? = dataStore.cached { read(it, language) }
@@ -101,7 +144,7 @@ class LookupSettingsRepository @Inject constructor(
 
     suspend fun setScanLength(language: Language, value: Int) {
         dataStore.edit {
-            it[scanLengthKey(language)] = value.coerceIn(LookupSettings.MIN_SCAN_LENGTH, LookupSettings.MAX_SCAN_LENGTH)
+            it[keysFor(language).scanLength] = value.coerceIn(LookupSettings.MIN_SCAN_LENGTH, LookupSettings.MAX_SCAN_LENGTH)
         }
     }
 
@@ -114,15 +157,15 @@ class LookupSettingsRepository @Inject constructor(
     }
 
     suspend fun setSingleKanji(language: Language, enabled: Boolean) {
-        dataStore.edit { it[singleKanjiKey(language)] = enabled }
+        dataStore.edit { it[keysFor(language).singleKanji] = enabled }
     }
 
     suspend fun setMergeVariants(language: Language, enabled: Boolean) {
-        dataStore.edit { it[mergeVariantsKey(language)] = enabled }
+        dataStore.edit { it[keysFor(language).mergeVariants] = enabled }
     }
 
     suspend fun setTextReplacements(language: Language, rules: List<TextReplacement>) {
-        val key = textReplacementsKey(language)
+        val key = keysFor(language).textReplacements
         dataStore.edit {
             if (rules.isEmpty()) it.remove(key) else it[key] = json.encodeToString(replacementsSerializer, rules)
         }
@@ -131,11 +174,11 @@ class LookupSettingsRepository @Inject constructor(
     /** [tag] is one of the language's `LanguageSupport.scriptTags`. */
     suspend fun setScript(language: Language, tag: String) {
         require(tag in language.support.scriptTags)
-        dataStore.edit { it[scriptKey(language)] = tag }
+        dataStore.edit { it[keysFor(language).script] = tag }
     }
 
     suspend fun setFixedScript(language: Language, enabled: Boolean) {
-        dataStore.edit { it[fixedScriptKey(language)] = enabled }
+        dataStore.edit { it[keysFor(language).fixedScript] = enabled }
     }
 
     private companion object {
@@ -148,16 +191,17 @@ class LookupSettingsRepository @Inject constructor(
         val MAX_RESULTS = intPreferencesKey("lookup_max_results")
         val ROMAJI = booleanPreferencesKey("lookup_romaji")
 
-        fun scanLengthKey(language: Language) = intPreferencesKey(language.preferenceKey("lookup_scan_length"))
+        val LANGUAGE_KEYS = ConcurrentHashMap<Language, LanguageKeys>()
 
-        fun singleKanjiKey(language: Language) = booleanPreferencesKey(language.preferenceKey("lookup_single_kanji"))
-
-        fun mergeVariantsKey(language: Language) = booleanPreferencesKey(language.preferenceKey("lookup_merge_variants"))
-
-        fun textReplacementsKey(language: Language) = stringPreferencesKey(language.preferenceKey("lookup_text_replacements"))
-
-        fun scriptKey(language: Language) = stringPreferencesKey(language.preferenceKey("language_script"))
-
-        fun fixedScriptKey(language: Language) = booleanPreferencesKey(language.preferenceKey("language_fixed_script"))
+        fun keysFor(language: Language): LanguageKeys = LANGUAGE_KEYS.computeIfAbsent(language) {
+            LanguageKeys(
+                scanLength = intPreferencesKey(it.preferenceKey("lookup_scan_length")),
+                singleKanji = booleanPreferencesKey(it.preferenceKey("lookup_single_kanji")),
+                mergeVariants = booleanPreferencesKey(it.preferenceKey("lookup_merge_variants")),
+                textReplacements = stringPreferencesKey(it.preferenceKey("lookup_text_replacements")),
+                script = stringPreferencesKey(it.preferenceKey("language_script")),
+                fixedScript = booleanPreferencesKey(it.preferenceKey("language_fixed_script")),
+            )
+        }
     }
 }

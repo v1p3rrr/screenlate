@@ -522,6 +522,9 @@ class OverlayController(
     )
 
     private var settings = OverlaySettings()
+    private var settingsApplied = false
+    private var appliedOfflineMode = false
+    private var appliedForegroundPackage: String? = null
     private var lastScreen: Box? = null
     private var scanLength = LookupSettings.DEFAULT_SCAN_LENGTH
     private var themeMode = ThemeMode.SYSTEM
@@ -710,7 +713,7 @@ class OverlayController(
                                     Triple(
                                         "app",
                                         externalApp.label,
-                                        AiExternalHandoff.loadAppIconDataUri(service, pkg),
+                                        AiExternalHandoff.loadAppIconDataUri(service, pkg, verifyInstalled = false),
                                     )
                                 }
                                 com.vpr.screenlate.core.ai.AiTargetRef.ShareSheet -> Triple("share", null, null)
@@ -912,6 +915,12 @@ class OverlayController(
 
     private fun applySettings(new: OverlaySettings) {
         val previous = settings
+        if (settingsApplied && new == previous && offlineMode == appliedOfflineMode && foregroundPackage == appliedForegroundPackage) {
+            return
+        }
+        settingsApplied = true
+        appliedOfflineMode = offlineMode
+        appliedForegroundPackage = foregroundPackage
         settings = new
         BackgroundDiagnostics.update("overlay_settings") {
             it.copy(textSource = new.textSource.name, ocrMode = new.effectiveOcrEngines(offlineMode).name,
@@ -3108,7 +3117,11 @@ class OverlayController(
                         LookupPage.TranslationMenuItem(
                             id = "${ExternalTranslatorApps.MENU_ID_PREFIX}${app.packageName}",
                             label = app.label,
-                            iconDataUri = AiExternalHandoff.loadAppIconDataUri(service, app.packageName),
+                            iconDataUri = AiExternalHandoff.loadAppIconDataUri(
+                                service,
+                                app.packageName,
+                                verifyInstalled = false,
+                            ),
                             external = true,
                         )
                     }

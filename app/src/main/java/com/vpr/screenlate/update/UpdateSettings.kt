@@ -10,6 +10,7 @@ import com.vpr.screenlate.core.common.settings.cached
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -42,21 +43,47 @@ data class UpdateSettings(
 
 @Singleton
 class UpdateSettingsRepository @Inject constructor(private val dataStore: DataStore<Preferences>) {
-    private val readUpdateSettings: (Preferences) -> UpdateSettings = { prefs ->
-        val installed = prefs[INSTALLED_RELEASE]?.let { raw ->
-            runCatching { json.decodeFromString<Release>(raw) }.getOrNull()
+    private data class RawUpdateSettings(
+        val announce: Boolean?,
+        val lastCheck: Long?,
+        val announcedTag: String?,
+        val installedRelease: String?,
+        val dismissedInstalledTag: String?,
+        val lastSeenVersionCode: Long?,
+    )
+
+    private fun readRaw(prefs: Preferences) = RawUpdateSettings(
+        announce = prefs[ANNOUNCE],
+        lastCheck = prefs[LAST_CHECK],
+        announcedTag = prefs[ANNOUNCED],
+        installedRelease = prefs[INSTALLED_RELEASE],
+        dismissedInstalledTag = prefs[DISMISSED_INSTALLED],
+        lastSeenVersionCode = prefs[LAST_SEEN_VERSION_CODE],
+    )
+
+    private fun decodeRaw(raw: RawUpdateSettings): UpdateSettings {
+        val installed = raw.installedRelease?.let { stored ->
+            runCatching { json.decodeFromString<Release>(stored) }.getOrNull()
         }
-        UpdateSettings(
-            announce = prefs[ANNOUNCE] ?: true,
-            lastCheck = prefs[LAST_CHECK] ?: 0,
-            announcedTag = prefs[ANNOUNCED],
+        return UpdateSettings(
+            announce = raw.announce ?: true,
+            lastCheck = raw.lastCheck ?: 0,
+            announcedTag = raw.announcedTag,
             installedRelease = installed,
-            dismissedInstalledTag = prefs[DISMISSED_INSTALLED],
-            lastSeenVersionCode = prefs[LAST_SEEN_VERSION_CODE],
+            dismissedInstalledTag = raw.dismissedInstalledTag,
+            lastSeenVersionCode = raw.lastSeenVersionCode,
         )
     }
 
-    val settings: Flow<UpdateSettings> = dataStore.data.map { readUpdateSettings(it) }
+    private val readUpdateSettings: (Preferences) -> UpdateSettings = { prefs ->
+        decodeRaw(readRaw(prefs))
+    }
+
+    val settings: Flow<UpdateSettings> = dataStore.data
+        .map(::readRaw)
+        .distinctUntilChanged()
+        .map(::decodeRaw)
+        .distinctUntilChanged()
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     val cachedSettings: UpdateSettings? get() = dataStore.cached(readUpdateSettings)

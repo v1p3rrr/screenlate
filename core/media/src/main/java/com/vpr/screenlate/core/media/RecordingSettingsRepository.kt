@@ -9,31 +9,30 @@ import com.vpr.screenlate.core.common.settings.cached
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 @Singleton
 class RecordingSettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
-    private fun Preferences.booleanOrNull(key: Preferences.Key<Boolean>): Boolean? = asMap()[key] as? Boolean
-    private fun Preferences.longOrNull(key: Preferences.Key<Long>): Long? = asMap()[key] as? Long
-
     private val readSettings: (Preferences) -> RecordingSettings = { prefs ->
-        val enabled = prefs.booleanOrNull(RECORDING_ENABLED) ?: false
-        val defaultEditor = prefs.booleanOrNull(DEFAULT_EDITOR) ?: true
-        val normalizeAudio = prefs.booleanOrNull(NORMALIZE_AUDIO) ?: true
-        val h = prefs.longOrNull(HISTORY_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_HISTORY_MILLIS
-        val w = prefs.longOrNull(WAITING_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_WAITING_MILLIS
-        val e = prefs.longOrNull(EDITOR_MILLIS)?.takeIf(::isValidLimit) ?: DEFAULT_EDITOR_MILLIS
+        val map = prefs.asMap()
+        val enabled = map[RECORDING_ENABLED] as? Boolean ?: false
+        val defaultEditor = map[DEFAULT_EDITOR] as? Boolean ?: true
+        val normalizeAudio = map[NORMALIZE_AUDIO] as? Boolean ?: true
+        val h = (map[HISTORY_MILLIS] as? Long)?.takeIf(::isValidLimit) ?: DEFAULT_HISTORY_MILLIS
+        val w = (map[WAITING_MILLIS] as? Long)?.takeIf(::isValidLimit) ?: DEFAULT_WAITING_MILLIS
+        val e = (map[EDITOR_MILLIS] as? Long)?.takeIf(::isValidLimit) ?: DEFAULT_EDITOR_MILLIS
         val validatedLimits = RecordingLimits(historyMillis = h, waitingMillis = w, editorMillis = e)
-        val minSilence = prefs.longOrNull(MIN_SILENCE_MILLIS)
+        val minSilence = (map[MIN_SILENCE_MILLIS] as? Long)
             ?.takeIf { it in RecordingSettings.MIN_SILENCE_RANGE }
             ?: RecordingSettings.DEFAULT_MIN_SILENCE_MILLIS
-        val silenceMargin = prefs.longOrNull(SILENCE_MARGIN_MILLIS)
+        val silenceMargin = (map[SILENCE_MARGIN_MILLIS] as? Long)
             ?.takeIf { it in RecordingSettings.SILENCE_MARGIN_RANGE }
             ?: RecordingSettings.DEFAULT_SILENCE_MARGIN_MILLIS
-        val fineControlsOpen = prefs.booleanOrNull(FINE_CONTROLS_OPEN) ?: false
-        val nudgeStepMillis = prefs.longOrNull(NUDGE_STEP_MILLIS)
+        val fineControlsOpen = map[FINE_CONTROLS_OPEN] as? Boolean ?: false
+        val nudgeStepMillis = (map[NUDGE_STEP_MILLIS] as? Long)
             ?.takeIf { it in RecordingSettings.NUDGE_STEP_OPTIONS }
             ?: RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS
         RecordingSettings(
@@ -48,7 +47,7 @@ class RecordingSettingsRepository @Inject constructor(
         )
     }
 
-    val settings: Flow<RecordingSettings> = dataStore.data.map { readSettings(it) }
+    val settings: Flow<RecordingSettings> = dataStore.data.map(readSettings).distinctUntilChanged()
 
     val cachedSettings: RecordingSettings get() = cachedSettingsOrNull ?: RecordingSettings()
 

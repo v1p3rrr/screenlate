@@ -1,11 +1,14 @@
 package com.vpr.screenlate.core.media
 
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -227,5 +230,24 @@ class RecordingSettingsRepositoryTest {
         assertThat(settings.fineControlsOpen).isFalse()
         assertThat(settings.nudgeStepMillis).isEqualTo(RecordingSettings.DEFAULT_NUDGE_STEP_MILLIS)
         assertThat(settings.limits).isEqualTo(RecordingLimits())
+    }
+
+    @Test
+    fun unrelatedPreferenceWritesDoNotReEmitRecordingSettings() = runTest {
+        val dataStore = MemoryDataStore()
+        val repository = RecordingSettingsRepository(dataStore)
+        val emissions = mutableListOf<RecordingSettings>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.settings.collect { emissions += it }
+        }
+
+        dataStore.edit { it[intPreferencesKey("unrelated_setting")] = 42 }
+        dataStore.edit { it[intPreferencesKey("unrelated_setting")] = 43 }
+        assertThat(emissions).hasSize(1)
+
+        repository.setNormalizeAudio(false)
+        assertThat(emissions).hasSize(2)
+        assertThat(emissions.last().normalizeAudio).isFalse()
+        job.cancel()
     }
 }

@@ -10,10 +10,12 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -93,32 +95,87 @@ enum class DefinitionCopyMode(val id: String) {
 class PopupAppearanceRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
-    private fun read(prefs: Preferences, language: Language): PopupAppearance =
+    private data class LanguageKeys(
+        val font: Preferences.Key<String>,
+        val fontAllText: Preferences.Key<Boolean>,
+        val customCss: Preferences.Key<String>,
+        val pronunciationColors: Preferences.Key<Boolean>,
+    )
+
+    private data class RawPopupAppearance(
+        val fontId: String?,
+        val fontForAllText: Boolean?,
+        val fontSize: Int?,
+        val textWeight: Int?,
+        val letterThickness: Int?,
+        val customCss: String?,
+        val copyDefinitions: Boolean?,
+        val copyMode: String?,
+        val pronunciationColors: Boolean?,
+        val externalGoogleImages: Boolean?,
+        val externalJpdb: Boolean?,
+        val externalNadeshiko: Boolean?,
+        val externalImmersionKit: Boolean?,
+        val collapsedDictionaries: Set<String>?,
+        val tapLookup: Boolean?,
+    )
+
+    private fun readRaw(prefs: Preferences, keys: LanguageKeys) = RawPopupAppearance(
+        fontId = prefs[keys.font],
+        fontForAllText = prefs[keys.fontAllText],
+        fontSize = prefs[FONT_SIZE],
+        textWeight = prefs[TEXT_WEIGHT],
+        letterThickness = prefs[LETTER_THICKNESS],
+        customCss = prefs[keys.customCss],
+        copyDefinitions = prefs[COPY_DEFINITIONS],
+        copyMode = prefs[COPY_MODE],
+        pronunciationColors = prefs[keys.pronunciationColors],
+        externalGoogleImages = prefs[EXTERNAL_GOOGLE_IMAGES],
+        externalJpdb = prefs[EXTERNAL_JPDB],
+        externalNadeshiko = prefs[EXTERNAL_NADESHIKO],
+        externalImmersionKit = prefs[EXTERNAL_IMMERSION_KIT],
+        collapsedDictionaries = prefs[COLLAPSED_DICTIONARIES],
+        tapLookup = prefs[TAP_LOOKUP],
+    )
+
+    private fun decodeRaw(raw: RawPopupAppearance): PopupAppearance =
         PopupAppearance(
-            fontId = prefs[fontKey(language)]?.takeIf { it.isNotEmpty() },
-            fontForAllText = prefs[fontAllTextKey(language)] ?: false,
+            fontId = raw.fontId?.takeIf { it.isNotEmpty() },
+            fontForAllText = raw.fontForAllText ?: false,
             // A restored backup may hold a size outside this version's range.
-            fontSize = (prefs[FONT_SIZE] ?: PopupAppearance.DEFAULT_FONT_SIZE)
+            fontSize = (raw.fontSize ?: PopupAppearance.DEFAULT_FONT_SIZE)
                 .coerceIn(PopupAppearance.MIN_FONT_SIZE, PopupAppearance.MAX_FONT_SIZE),
-            textWeight = PopupAppearance.textWeight(prefs[TEXT_WEIGHT] ?: PopupAppearance.NORMAL_WEIGHT),
-            letterThickness = PopupAppearance.letterThickness(prefs[LETTER_THICKNESS] ?: 0),
-            customCss = prefs[customCssKey(language)].orEmpty(),
-            copyDefinitions = prefs[COPY_DEFINITIONS] ?: false,
-            copyMode = DefinitionCopyMode.of(prefs[COPY_MODE]),
-            pronunciationColors = prefs[pronunciationColorsKey(language)] ?: false,
-            externalGoogleImages = prefs[EXTERNAL_GOOGLE_IMAGES] ?: false,
-            externalJpdb = prefs[EXTERNAL_JPDB] ?: false,
-            externalNadeshiko = prefs[EXTERNAL_NADESHIKO] ?: false,
-            externalImmersionKit = prefs[EXTERNAL_IMMERSION_KIT] ?: false,
-            collapsedDictionaries = prefs[COLLAPSED_DICTIONARIES].orEmpty(),
-            tapLookup = prefs[TAP_LOOKUP] ?: true,
+            textWeight = PopupAppearance.textWeight(raw.textWeight ?: PopupAppearance.NORMAL_WEIGHT),
+            letterThickness = PopupAppearance.letterThickness(raw.letterThickness ?: 0),
+            customCss = raw.customCss.orEmpty(),
+            copyDefinitions = raw.copyDefinitions ?: false,
+            copyMode = DefinitionCopyMode.of(raw.copyMode),
+            pronunciationColors = raw.pronunciationColors ?: false,
+            externalGoogleImages = raw.externalGoogleImages ?: false,
+            externalJpdb = raw.externalJpdb ?: false,
+            externalNadeshiko = raw.externalNadeshiko ?: false,
+            externalImmersionKit = raw.externalImmersionKit ?: false,
+            collapsedDictionaries = raw.collapsedDictionaries.orEmpty(),
+            tapLookup = raw.tapLookup ?: true,
         )
 
+    private fun read(prefs: Preferences, keys: LanguageKeys): PopupAppearance = decodeRaw(readRaw(prefs, keys))
+
     /** The page's appearance for text in [language]. */
-    fun appearance(language: Language): Flow<PopupAppearance> = dataStore.data.map { read(it, language) }
+    fun appearance(language: Language): Flow<PopupAppearance> {
+        val keys = keysFor(language)
+        return dataStore.data
+            .map { readRaw(it, keys) }
+            .distinctUntilChanged()
+            .map(::decodeRaw)
+            .distinctUntilChanged()
+    }
 
     /** The appearance as last read, for a screen's first frame; null before the first read. */
-    fun cachedAppearance(language: Language): PopupAppearance? = dataStore.cached { read(it, language) }
+    fun cachedAppearance(language: Language): PopupAppearance? {
+        val keys = keysFor(language)
+        return dataStore.cached { read(it, keys) }
+    }
 
     /** The text size every language shares. */
     suspend fun fontSize(): Int = appearance(Language.JAPANESE).first().fontSize
@@ -132,11 +189,11 @@ class PopupAppearanceRepository @Inject constructor(
     }
 
     suspend fun setFont(language: Language, id: String?) {
-        dataStore.edit { it[fontKey(language)] = id.orEmpty() }
+        dataStore.edit { it[keysFor(language).font] = id.orEmpty() }
     }
 
     suspend fun setFontForAllText(language: Language, enabled: Boolean) {
-        dataStore.edit { it[fontAllTextKey(language)] = enabled }
+        dataStore.edit { it[keysFor(language).fontAllText] = enabled }
     }
 
     suspend fun setFontSize(size: Int) {
@@ -154,7 +211,7 @@ class PopupAppearanceRepository @Inject constructor(
     }
 
     suspend fun setPronunciationColors(language: Language, enabled: Boolean) {
-        dataStore.edit { it[pronunciationColorsKey(language)] = enabled }
+        dataStore.edit { it[keysFor(language).pronunciationColors] = enabled }
     }
 
     suspend fun setExternalGoogleImages(enabled: Boolean) {
@@ -179,7 +236,7 @@ class PopupAppearanceRepository @Inject constructor(
 
     suspend fun setCustomCss(language: Language, css: String) {
         // Empty is the default: a reset's pending save then leaves no key behind.
-        val key = customCssKey(language)
+        val key = keysFor(language).customCss
         dataStore.edit { if (css.isEmpty()) it.remove(key) else it[key] = css }
     }
 
@@ -192,14 +249,16 @@ class PopupAppearanceRepository @Inject constructor(
     }
 
     private companion object {
-        fun fontKey(language: Language) = stringPreferencesKey(language.preferenceKey("popup_font"))
+        val LANGUAGE_KEYS = ConcurrentHashMap<Language, LanguageKeys>()
 
-        fun fontAllTextKey(language: Language) = booleanPreferencesKey(language.preferenceKey("popup_font_all_text"))
-
-        fun customCssKey(language: Language) = stringPreferencesKey(language.preferenceKey("popup_custom_css"))
-
-        fun pronunciationColorsKey(language: Language) =
-            booleanPreferencesKey(language.preferenceKey("popup_pronunciation_colors"))
+        fun keysFor(language: Language): LanguageKeys = LANGUAGE_KEYS.computeIfAbsent(language) {
+            LanguageKeys(
+                font = stringPreferencesKey(it.preferenceKey("popup_font")),
+                fontAllText = booleanPreferencesKey(it.preferenceKey("popup_font_all_text")),
+                customCss = stringPreferencesKey(it.preferenceKey("popup_custom_css")),
+                pronunciationColors = booleanPreferencesKey(it.preferenceKey("popup_pronunciation_colors")),
+            )
+        }
 
         val FONT_SIZE = intPreferencesKey("popup_font_size")
         val TEXT_WEIGHT = intPreferencesKey("popup_text_weight")

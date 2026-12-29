@@ -13,6 +13,7 @@ import com.vpr.screenlate.core.ocr.OcrEngines
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 
 enum class DockSide {
@@ -134,50 +135,117 @@ data class OverlaySettings(
 class OverlaySettingsRepository @Inject constructor(
     private val dataStore: DataStore<Preferences>,
 ) {
-    private val readOverlaySettings: (Preferences) -> OverlaySettings = { prefs ->
-        val defaults = OverlaySettings()
-        val dockTopBottom = prefs[DOCK_TOP_BOTTOM] ?: defaults.dockTopBottom
-        val storedSide = prefs[DOCK_SIDE]?.let { stored -> DockSide.entries.firstOrNull { it.name == stored } }
+    private data class RawOverlaySettings(
+        val bubbleVisible: Boolean?,
+        val dockSide: String?,
+        val dockPosition: Float?,
+        val dockTopBottom: Boolean?,
+        val aimMode: String?,
+        val aimCycle: Set<String>?,
+        val highlightWord: Boolean?,
+        val haptics: Boolean?,
+        val hiddenPackages: Set<String>?,
+        val textSource: String?,
+        val bubbleSizeDp: Int?,
+        val smallText: String?,
+        val showSourceText: Boolean?,
+        val ocrEngines: String?,
+        val ocrSaving: Boolean?,
+        val multiWindowCapture: Boolean?,
+        val keepAlive: Boolean?,
+        val hideAfterAdd: Boolean?,
+        val hideOffWord: Boolean?,
+        val hideOnOutsideTap: Boolean?,
+        val bubbleUseAppColor: Boolean?,
+        val bubbleCustomColor: Int?,
+        val diagnosticsHud: Boolean?,
+        val videoAutoPause: Boolean?,
+        val videoAutoResume: Boolean?,
+    )
+
+    private fun readRaw(prefs: Preferences) = RawOverlaySettings(
+        bubbleVisible = prefs[BUBBLE_VISIBLE],
+        dockSide = prefs[DOCK_SIDE],
+        dockPosition = prefs[DOCK_POSITION],
+        dockTopBottom = prefs[DOCK_TOP_BOTTOM],
+        aimMode = prefs[AIM_MODE],
+        aimCycle = prefs[AIM_CYCLE],
+        highlightWord = prefs[HIGHLIGHT_WORD],
+        haptics = prefs[HAPTICS],
+        hiddenPackages = prefs[HIDDEN_PACKAGES],
+        textSource = prefs[TEXT_SOURCE],
+        bubbleSizeDp = prefs[BUBBLE_SIZE],
+        smallText = prefs[SMALL_TEXT],
+        showSourceText = prefs[SHOW_SOURCE_TEXT],
+        ocrEngines = prefs[OCR_ENGINES],
+        ocrSaving = prefs[OCR_SAVING],
+        multiWindowCapture = prefs[MULTI_WINDOW_CAPTURE],
+        keepAlive = prefs[KEEP_ALIVE],
+        hideAfterAdd = prefs[HIDE_AFTER_ADD],
+        hideOffWord = prefs[HIDE_OFF_WORD],
+        hideOnOutsideTap = prefs[HIDE_ON_OUTSIDE_TAP],
+        bubbleUseAppColor = prefs[BUBBLE_USE_APP_COLOR],
+        bubbleCustomColor = prefs[BUBBLE_CUSTOM_COLOR],
+        diagnosticsHud = prefs[DIAGNOSTICS_HUD],
+        videoAutoPause = prefs[VIDEO_AUTO_PAUSE],
+        videoAutoResume = prefs[VIDEO_AUTO_RESUME],
+    )
+
+    private fun decodeRaw(raw: RawOverlaySettings): OverlaySettings {
+        val defaults = DEFAULTS
+        val dockTopBottom = raw.dockTopBottom ?: defaults.dockTopBottom
+        val storedSide = raw.dockSide?.let { stored -> DockSide.entries.firstOrNull { it.name == stored } }
             ?: defaults.dockSide
         // A restored backup may hold a top dock without the switch that allows it.
-        val (dockSide, dockPosition) = (prefs[DOCK_POSITION] ?: defaults.dockPosition).let { position ->
+        val (dockSide, dockPosition) = (raw.dockPosition ?: defaults.dockPosition).let { position ->
             if (dockTopBottom) storedSide to position else DockSide.sideFor(storedSide, position)
         }
-        OverlaySettings(
-            bubbleVisible = prefs[BUBBLE_VISIBLE] ?: defaults.bubbleVisible,
+        return OverlaySettings(
+            bubbleVisible = raw.bubbleVisible ?: defaults.bubbleVisible,
             dockSide = dockSide,
             dockPosition = dockPosition,
             dockTopBottom = dockTopBottom,
-            aimMode = prefs[AIM_MODE]?.let { stored -> AimMode.entries.firstOrNull { it.name == stored } }
+            aimMode = raw.aimMode?.let { stored -> AimMode.entries.firstOrNull { it.name == stored } }
                 ?: defaults.aimMode,
-            aimCycle = readAimCycle(prefs),
-            highlightWord = prefs[HIGHLIGHT_WORD] ?: defaults.highlightWord,
-            haptics = prefs[HAPTICS] ?: defaults.haptics,
-            hiddenPackages = prefs[HIDDEN_PACKAGES] ?: defaults.hiddenPackages,
-            textSource = prefs[TEXT_SOURCE]?.let { stored -> TextSource.entries.firstOrNull { it.name == stored } }
+            aimCycle = decodeAimCycle(raw.aimCycle),
+            highlightWord = raw.highlightWord ?: defaults.highlightWord,
+            haptics = raw.haptics ?: defaults.haptics,
+            hiddenPackages = raw.hiddenPackages ?: defaults.hiddenPackages,
+            textSource = raw.textSource?.let { stored -> TextSource.entries.firstOrNull { it.name == stored } }
                 ?: defaults.textSource,
-            bubbleSizeDp = (prefs[BUBBLE_SIZE] ?: defaults.bubbleSizeDp)
+            bubbleSizeDp = (raw.bubbleSizeDp ?: defaults.bubbleSizeDp)
                 .coerceIn(OverlaySettings.MIN_BUBBLE_DP, OverlaySettings.MAX_BUBBLE_DP),
-            smallText = prefs[SMALL_TEXT]?.let { stored -> SmallTextMode.entries.firstOrNull { it.name == stored } }
+            smallText = raw.smallText?.let { stored -> SmallTextMode.entries.firstOrNull { it.name == stored } }
                 ?: defaults.smallText,
-            showSourceText = prefs[SHOW_SOURCE_TEXT] ?: defaults.showSourceText,
-            ocrEngines = prefs[OCR_ENGINES]?.let { stored -> OcrEngines.entries.firstOrNull { it.name == stored } }
+            showSourceText = raw.showSourceText ?: defaults.showSourceText,
+            ocrEngines = raw.ocrEngines?.let { stored -> OcrEngines.entries.firstOrNull { it.name == stored } }
                 ?: defaults.ocrEngines,
-            ocrSaving = prefs[OCR_SAVING] ?: defaults.ocrSaving,
-            multiWindowCapture = prefs[MULTI_WINDOW_CAPTURE] ?: defaults.multiWindowCapture,
-            keepAlive = prefs[KEEP_ALIVE] ?: defaults.keepAlive,
-            hideAfterAdd = prefs[HIDE_AFTER_ADD] ?: defaults.hideAfterAdd,
-            hideOffWord = prefs[HIDE_OFF_WORD] ?: defaults.hideOffWord,
-            hideOnOutsideTap = prefs[HIDE_ON_OUTSIDE_TAP] ?: defaults.hideOnOutsideTap,
-            bubbleUseAppColor = prefs[BUBBLE_USE_APP_COLOR] ?: defaults.bubbleUseAppColor,
-            bubbleCustomColor = prefs[BUBBLE_CUSTOM_COLOR] ?: defaults.bubbleCustomColor,
-            diagnosticsHud = prefs[DIAGNOSTICS_HUD] ?: defaults.diagnosticsHud,
-            videoAutoPause = prefs[VIDEO_AUTO_PAUSE] ?: defaults.videoAutoPause,
-            videoAutoResume = prefs[VIDEO_AUTO_RESUME] ?: defaults.videoAutoResume,
+            ocrSaving = raw.ocrSaving ?: defaults.ocrSaving,
+            multiWindowCapture = raw.multiWindowCapture ?: defaults.multiWindowCapture,
+            keepAlive = raw.keepAlive ?: defaults.keepAlive,
+            hideAfterAdd = raw.hideAfterAdd ?: defaults.hideAfterAdd,
+            hideOffWord = raw.hideOffWord ?: defaults.hideOffWord,
+            hideOnOutsideTap = raw.hideOnOutsideTap ?: defaults.hideOnOutsideTap,
+            bubbleUseAppColor = raw.bubbleUseAppColor ?: defaults.bubbleUseAppColor,
+            bubbleCustomColor = raw.bubbleCustomColor ?: defaults.bubbleCustomColor,
+            diagnosticsHud = raw.diagnosticsHud ?: defaults.diagnosticsHud,
+            videoAutoPause = raw.videoAutoPause ?: defaults.videoAutoPause,
+            videoAutoResume = raw.videoAutoResume ?: defaults.videoAutoResume,
         )
     }
 
-    val settings: Flow<OverlaySettings> = dataStore.data.map { readOverlaySettings(it) }
+    private val readOverlaySettings: (Preferences) -> OverlaySettings = { prefs ->
+        decodeRaw(readRaw(prefs))
+    }
+
+    val settings: Flow<OverlaySettings> = dataStore.data
+        .map(::readRaw)
+        .distinctUntilChanged()
+        .map(::decodeRaw)
+        .distinctUntilChanged()
+
+    /** Whether the bubble is set to show, narrowed to avoid waking on unrelated preference writes. */
+    val bubbleVisible: Flow<Boolean> = dataStore.data.map { it[BUBBLE_VISIBLE] ?: DEFAULTS.bubbleVisible }.distinctUntilChanged()
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     val cachedSettings: OverlaySettings? get() = dataStore.cached(readOverlaySettings)
@@ -229,8 +297,10 @@ class OverlaySettingsRepository @Inject constructor(
         }
     }
 
-    private fun readAimCycle(prefs: Preferences): Set<AimMode> =
-        prefs[AIM_CYCLE]?.let { stored -> AimMode.entries.filter { it.name in stored }.toSet() }
+    private fun readAimCycle(prefs: Preferences): Set<AimMode> = decodeAimCycle(prefs[AIM_CYCLE])
+
+    private fun decodeAimCycle(stored: Set<String>?): Set<AimMode> =
+        stored?.let { values -> AimMode.entries.filter { it.name in values }.toSet() }
             ?.takeIf { it.size >= 2 } ?: OverlaySettings.DEFAULT_AIM_CYCLE
 
     suspend fun setHighlightWord(enabled: Boolean) {
@@ -311,6 +381,8 @@ class OverlaySettingsRepository @Inject constructor(
 
     companion object {
         const val VIDEO_AUTO_RESUME_TOUCHED_KEY = "popup_video_auto_resume_touched"
+
+        private val DEFAULTS = OverlaySettings()
 
         private val BUBBLE_VISIBLE = booleanPreferencesKey("overlay_bubble_visible")
         private val DOCK_SIDE = stringPreferencesKey("overlay_dock_side")

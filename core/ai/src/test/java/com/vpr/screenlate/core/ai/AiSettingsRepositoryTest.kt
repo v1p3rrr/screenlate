@@ -1,7 +1,10 @@
 package com.vpr.screenlate.core.ai
 
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -182,5 +185,24 @@ class AiSettingsRepositoryTest {
 
         repo.deleteExternalApp("ext_1")
         assertThat(repo.current().defaultTarget).isEqualTo(AiTargetRef.ExternalApp("ext_2"))
+    }
+
+    @Test
+    fun unrelatedPreferenceWritesDoNotReEmitSettings() = runTest {
+        val store = MemoryDataStore()
+        val repo = AiSettingsRepository(store)
+        val emissions = mutableListOf<AiSettings>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repo.settings.collect { emissions += it }
+        }
+
+        store.edit { it[intPreferencesKey("unrelated_key")] = 1 }
+        store.edit { it[intPreferencesKey("unrelated_key")] = 2 }
+        assertThat(emissions).hasSize(1)
+
+        repo.setTranslationByDefault(true)
+        assertThat(emissions).hasSize(2)
+        assertThat(emissions.last().translationByDefault).isTrue()
+        job.cancel()
     }
 }

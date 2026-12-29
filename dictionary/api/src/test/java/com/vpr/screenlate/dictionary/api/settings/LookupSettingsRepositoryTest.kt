@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -57,5 +59,23 @@ class LookupSettingsRepositoryTest {
         assertThat(repository.current(Language.ENGLISH).scanLength).isEqualTo(LookupSettings.DEFAULT_SCAN_LENGTH)
         repository.setScanLength(Language.GEORGIAN, 16)
         assertThat(repository.current(Language.GEORGIAN).scanLength).isEqualTo(16)
+    }
+
+    @Test
+    fun unrelatedPreferenceWritesDoNotReEmitLookupSettings() = runTest {
+        val repository = LookupSettingsRepository(dataStore)
+        val emissions = mutableListOf<LookupSettings>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            repository.settings(Language.JAPANESE).collect { emissions += it }
+        }
+
+        dataStore.edit { it[intPreferencesKey("unrelated_key")] = 7 }
+        repository.setScanLength(Language.ENGLISH, 20)
+        assertThat(emissions).hasSize(1)
+
+        repository.setScanLength(Language.JAPANESE, 24)
+        assertThat(emissions).hasSize(2)
+        assertThat(emissions.last().scanLength).isEqualTo(24)
+        job.cancel()
     }
 }

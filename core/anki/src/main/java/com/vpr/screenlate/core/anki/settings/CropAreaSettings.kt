@@ -10,6 +10,7 @@ import com.vpr.screenlate.core.common.settings.cached
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -94,15 +95,33 @@ class CropAreaRepository @Inject constructor(
     private fun readCrop(raw: String?): NormalizedCrop? =
         raw?.let { runCatching { json.decodeFromString<NormalizedCrop>(it) }.getOrNull() }?.takeIf { it.isValid }
 
+    private data class RawCropArea(
+        val rememberArea: Boolean?,
+        val portrait: String?,
+        val landscape: String?,
+    )
+
+    private fun readRaw(prefs: Preferences) = RawCropArea(
+        rememberArea = prefs[REMEMBER_AREA],
+        portrait = prefs[PORTRAIT],
+        landscape = prefs[LANDSCAPE],
+    )
+
+    private fun decodeRaw(raw: RawCropArea): CropAreaSettings = CropAreaSettings(
+        rememberArea = raw.rememberArea ?: false,
+        portrait = readCrop(raw.portrait),
+        landscape = readCrop(raw.landscape),
+    )
+
     private val readSettings: (Preferences) -> CropAreaSettings = { prefs ->
-        CropAreaSettings(
-            rememberArea = prefs[REMEMBER_AREA] ?: false,
-            portrait = readCrop(prefs[PORTRAIT]),
-            landscape = readCrop(prefs[LANDSCAPE]),
-        )
+        decodeRaw(readRaw(prefs))
     }
 
-    val settings: Flow<CropAreaSettings> = dataStore.data.map(readSettings)
+    val settings: Flow<CropAreaSettings> = dataStore.data
+        .map(::readRaw)
+        .distinctUntilChanged()
+        .map(::decodeRaw)
+        .distinctUntilChanged()
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     val cachedSettings: CropAreaSettings? get() = dataStore.cached(readSettings)

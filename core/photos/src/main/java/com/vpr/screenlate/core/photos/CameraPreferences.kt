@@ -40,14 +40,20 @@ class CameraPreferences @Inject constructor(
     @param:CameraPreferenceStore private val store: DataStore<Preferences>,
     private val profiles: LanguageProfiles,
 ) {
-    val languages = combine(store.data, profiles.state) { preferences, profile ->
-        val selected = preferences[LANGUAGE]?.let(Language::of)?.takeIf { it in profile.turnedOn } ?: profile.active
-        CameraLanguages(selected, profile.turnedOn, profile.active, profile.turnedOn.associateWith(profile::flagCountry))
-    }.onEach { selection ->
-        store.edit { preferences ->
-            if (preferences[LANGUAGE]?.let(Language::of) == null) preferences[LANGUAGE] = selection.selected.code
+    val languages = combine(
+        store.data.map { it[LANGUAGE] }.distinctUntilChanged(),
+        profiles.state,
+    ) { storedCode, profile ->
+        val stored = storedCode?.let(Language::of)
+        val selected = stored?.takeIf { it in profile.turnedOn } ?: profile.active
+        (stored == null) to CameraLanguages(selected, profile.turnedOn, profile.active, profile.turnedOn.associateWith(profile::flagCountry))
+    }.onEach { (needsPersist, selection) ->
+        if (needsPersist) {
+            store.edit { preferences ->
+                if (preferences[LANGUAGE]?.let(Language::of) == null) preferences[LANGUAGE] = selection.selected.code
+            }
         }
-    }.distinctUntilChanged()
+    }.map { it.second }.distinctUntilChanged()
 
     suspend fun select(language: Language) {
         if (language in profiles.current().turnedOn) store.edit { it[LANGUAGE] = language.code }

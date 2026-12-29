@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -58,9 +59,9 @@ class UpdateViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            combine(updates.state, settingsRepository.settings) { state, settings -> state to settings }.collect { (state, settings) ->
+            combine(updates.state, settings.filterNotNull()) { state, current -> state to current }.collect { (state, current) ->
                 val release = (state as? UpdateState.Available)?.release ?: return@collect
-                if (settings.announce && settings.announcedTag != release.tag && announcedHere.value == null) {
+                if (current.announce && current.announcedTag != release.tag && announcedHere.value == null) {
                     announcedHere.value = release
                     settingsRepository.setAnnounced(release.tag)
                 }

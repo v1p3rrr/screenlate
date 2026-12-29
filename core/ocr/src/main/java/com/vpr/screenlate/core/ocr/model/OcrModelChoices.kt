@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.preferenceKey
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -35,11 +36,18 @@ fun interface LanguageModels {
 /** The on-device model the user chose per language: a [LanguageModel.id] or [ML_KIT]; none means the default. */
 @Singleton
 class OcrModelChoices @Inject constructor(private val dataStore: DataStore<Preferences>) {
-    fun chosen(language: Language): Flow<String?> = dataStore.data.map { it[key(language)] }.distinctUntilChanged()
+    fun chosen(language: Language): Flow<String?> {
+        val prefKey = key(language)
+        return dataStore.data.map { it[prefKey] }.distinctUntilChanged()
+    }
 
     /** The choice of every language that has one. */
     val all: Flow<Map<Language, String>> = dataStore.data.map { preferences ->
-        Language.entries.mapNotNull { language -> preferences[key(language)]?.let { language to it } }.toMap()
+        buildMap {
+            for ((language, prefKey) in ALL_KEYS) {
+                preferences[prefKey]?.let { put(language, it) }
+            }
+        }
     }.distinctUntilChanged()
 
     suspend fun choose(language: Language, id: String) {
@@ -53,7 +61,13 @@ class OcrModelChoices @Inject constructor(private val dataStore: DataStore<Prefe
         /** The preference name; another language than Japanese adds its code ([preferenceKey]). */
         const val KEY = "ocr_model"
 
-        private fun key(language: Language) = stringPreferencesKey(language.preferenceKey(KEY))
+        private val KEYS = ConcurrentHashMap<Language, Preferences.Key<String>>()
+        private val ALL_KEYS: List<Pair<Language, Preferences.Key<String>>> by lazy {
+            Language.entries.map { it to key(it) }
+        }
+
+        private fun key(language: Language): Preferences.Key<String> =
+            KEYS.computeIfAbsent(language) { stringPreferencesKey(it.preferenceKey(KEY)) }
     }
 }
 

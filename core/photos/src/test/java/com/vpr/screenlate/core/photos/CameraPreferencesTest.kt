@@ -9,8 +9,10 @@ import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -68,10 +70,38 @@ class CameraPreferencesTest {
         assertThat(camera.history.first()).isEqualTo(HistorySettings(autoSave = true, limits = HistoryLimits(50, 500)))
     }
 
+    @Test
+    fun languagesDoesNotRewriteStoreOnceLanguageIsStored() = runTest {
+        val profiles = LanguageProfiles(MemoryStore())
+        profiles.turnOn(Language.ENGLISH)
+        val cameraStore = MemoryStore()
+        val camera = CameraPreferences(cameraStore, profiles)
+        val emissions = mutableListOf<CameraLanguages>()
+        val job = backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) {
+            camera.languages.collect { emissions += it }
+        }
+        assertThat(cameraStore.writeCount).isEqualTo(1)
+        assertThat(emissions).hasSize(1)
+
+        camera.setHighAccuracy(true)
+        camera.setAutoSave(true)
+        assertThat(cameraStore.writeCount).isEqualTo(3)
+        assertThat(emissions).hasSize(1)
+
+        profiles.setActive(Language.JAPANESE)
+        assertThat(cameraStore.writeCount).isEqualTo(3)
+        assertThat(emissions).hasSize(2)
+        job.cancel()
+    }
+
     private class MemoryStore : DataStore<Preferences> {
         override val data = MutableStateFlow(emptyPreferences())
         private val mutex = Mutex()
+        var writeCount = 0
+            private set
+
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences = mutex.withLock {
+            writeCount++
             transform(data.value).also { data.value = it }
         }
     }

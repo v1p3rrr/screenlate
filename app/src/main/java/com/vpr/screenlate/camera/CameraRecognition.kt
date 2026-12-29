@@ -34,10 +34,11 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -130,26 +131,53 @@ class CameraRecognitionController @Inject constructor(
     override val blocked = mutableBlock.asStateFlow()
     private var action: Job? = null
 
-    override val state: StateFlow<CameraRecognitionState?> = preferences.languages.flatMapLatest { language ->
-        val gaps = if (language.enabled.isEmpty()) flowOf(emptyMap()) else {
-            combine(language.enabled.map { installation.observe(it, imageSource = true) }) { statuses ->
-                statuses.mapNotNull { status -> status.gap()?.let { status.language to it } }.toMap()
-            }
-        }
-        val engines = combine(settings.settings, preferences.highAccuracy, appSettings.offlineMode) { current, tiled, offline ->
-            current.effectiveOcrEngines(offline) to tiled
-        }
-        combine(engines, device.activeUpdates(language.selected), installation.observe(language.selected, imageSource = true),
-            jobs.work, gaps) { (ocrEngines, tiled), model, status, work, gapsByLanguage ->
-            CameraRecognitionState(language.selected, language.enabled,
-                PhotoOcrSettings(ocrEngines, if (ocrEngines == OcrEngines.CLOUD) null else model?.id, tiled), status, work,
-                language.active, language.flags, gapsByLanguage)
-        }
-    }.retryWhen { error, attempt ->
+    private val enabledStatuses = preferences.languages
+        .map { (it.enabled + it.selected).toSet() }
+        .distinctUntilChanged()
+        .flatMapLatest { observed -> installation.observeAll(observed.toList(), imageSource = true) }
+
+    private val engines = combine(
+        settings.settings.map { it.ocrEngines }.distinctUntilChanged(),
+        preferences.highAccuracy,
+        appSettings.offlineMode,
+    ) { ocrEngines, tiled, offline ->
+        (if (offline) OcrEngines.DEVICE else ocrEngines) to tiled
+    }.distinctUntilChanged()
+
+    private val selectedModel = preferences.languages
+        .map { it.selected }
+        .distinctUntilChanged()
+        .flatMapLatest { selected -> device.activeUpdates(selected).map { selected to it } }
+        .distinctUntilChanged()
+
+    override val state: StateFlow<CameraRecognitionState?> = combine(
+        preferences.languages,
+        engines,
+        selectedModel,
+        enabledStatuses,
+        jobs.work,
+    ) { language, (ocrEngines, tiled), (modelLanguage, model), statuses, work ->
+        if (modelLanguage != language.selected) return@combine null
+        val selectedStatus = statuses[language.selected] ?: return@combine null
+        if (!language.enabled.all { it in statuses }) return@combine null
+        val gapsByLanguage = language.enabled.mapNotNull { lang ->
+            statuses[lang]?.gap()?.let { lang to it }
+        }.toMap()
+        CameraRecognitionState(
+            language = language.selected,
+            languages = language.enabled,
+            settings = PhotoOcrSettings(ocrEngines, if (ocrEngines == OcrEngines.CLOUD) null else model?.id, tiled),
+            installation = selectedStatus,
+            work = work,
+            active = language.active,
+            flags = language.flags,
+            gaps = gapsByLanguage,
+        )
+    }.filterNotNull().retryWhen { error, attempt ->
         if (attempt == 0L) Log.w("Camera", "Recognition settings unavailable: " + error.javaClass.simpleName)
         delay(1000)
         true // Retry only observing local settings/readiness. This never starts OCR.
-    }.stateIn(scope, SharingStarted.Eagerly, null)
+    }.stateIn(scope, SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000, replayExpirationMillis = 0), null)
 
     override fun select(language: Language) {
         scope.launch {

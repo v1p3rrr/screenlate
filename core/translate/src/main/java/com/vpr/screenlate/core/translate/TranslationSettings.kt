@@ -13,6 +13,7 @@ import com.vpr.screenlate.core.common.settings.cached
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
@@ -51,7 +52,29 @@ data class TranslationSettings(
 
 @Singleton
 class TranslationSettingsRepository @Inject constructor(private val dataStore: DataStore<Preferences>) {
-    val settings: Flow<TranslationSettings> = dataStore.data.map(::read)
+    private data class RawTranslationSettings(
+        val button: Boolean?,
+        val ankiField: Boolean?,
+        val services: String?,
+        val language: String?,
+        val favorites: Set<String>?,
+        val externalApp: String?,
+    )
+
+    private fun readRaw(prefs: Preferences) = RawTranslationSettings(
+        button = prefs[BUTTON],
+        ankiField = prefs[ANKI],
+        services = prefs[SERVICES],
+        language = prefs[LANGUAGE],
+        favorites = prefs[FAVORITES],
+        externalApp = prefs[EXTERNAL_APP],
+    )
+
+    val settings: Flow<TranslationSettings> = dataStore.data
+        .map(::readRaw)
+        .distinctUntilChanged()
+        .map(::decodeRaw)
+        .distinctUntilChanged()
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     val cachedSettings: TranslationSettings? get() = dataStore.cached(::read)
@@ -98,21 +121,25 @@ class TranslationSettingsRepository @Inject constructor(private val dataStore: D
         }
     }
 
-    private fun read(prefs: Preferences) = TranslationSettings(
-        button = prefs[BUTTON] ?: DEFAULT.button,
-        ankiField = prefs[ANKI] ?: true,
-        services = readServices(prefs),
-        language = prefs[LANGUAGE]?.takeIf { TranslationLanguages.of(it) != null },
-        favorites = prefs[FAVORITES].orEmpty(),
-        externalAppPackage = prefs[EXTERNAL_APP]?.trim()?.ifEmpty { null },
+    private fun read(prefs: Preferences) = decodeRaw(readRaw(prefs))
+
+    private fun decodeRaw(raw: RawTranslationSettings) = TranslationSettings(
+        button = raw.button ?: DEFAULT.button,
+        ankiField = raw.ankiField ?: true,
+        services = decodeServices(raw.services),
+        language = raw.language?.takeIf { TranslationLanguages.of(it) != null },
+        favorites = raw.favorites.orEmpty(),
+        externalAppPackage = raw.externalApp?.trim()?.ifEmpty { null },
     )
 
     /**
      * The stored order; services this version does not know (settings of a newer version) are left out, and services
      * missing from it (added by a newer version) come last, turned on.
      */
-    private fun readServices(prefs: Preferences): List<ServiceChoice> {
-        val raw = prefs[SERVICES] ?: return TranslationSettings.DEFAULT_SERVICES
+    private fun readServices(prefs: Preferences): List<ServiceChoice> = decodeServices(prefs[SERVICES])
+
+    private fun decodeServices(raw: String?): List<ServiceChoice> {
+        if (raw == null) return TranslationSettings.DEFAULT_SERVICES
         val stored = runCatching {
             json.parseToJsonElement(raw).jsonArray.mapNotNull { item ->
                 (item as? JsonObject)?.let { runCatching { json.decodeFromJsonElement<ServiceChoice>(it) }.getOrNull() }

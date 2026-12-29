@@ -13,6 +13,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -43,10 +44,11 @@ class DictionaryReset @Inject constructor(
     val error: StateFlow<String?> = mutableError
 
     /** Whether a reset was given up after the app died during it twice; until [dismissGaveUp] or a reset succeeds. */
-    val gaveUp: Flow<Boolean> = preferences.data.map { it[GAVE_UP] == true }
+    val gaveUp: Flow<Boolean> = preferences.data.map { it[GAVE_UP] == true }.distinctUntilChanged()
 
     /** Whether the start screen has yet to tell once about [gaveUp]. */
-    val gaveUpUntold: Flow<Boolean> = preferences.data.map { it[GAVE_UP] == true && it[GAVE_UP_TOLD] != true }
+    val gaveUpUntold: Flow<Boolean> =
+        preferences.data.map { it[GAVE_UP] == true && it[GAVE_UP_TOLD] != true }.distinctUntilChanged()
 
     /**
      * Cancels running and queued imports, deletes every dictionary and installs the bundled ones of this version, which

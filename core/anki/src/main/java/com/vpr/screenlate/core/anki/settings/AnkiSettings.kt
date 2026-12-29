@@ -9,7 +9,9 @@ import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.KSerializer
@@ -180,11 +182,13 @@ class AnkiSettingsRepository @Inject constructor(
         coerceInputValues = true
     }
 
-    private fun read(prefs: Preferences, language: Language): AnkiSettings {
-        val raw = prefs[key(language)]?.let { runCatching { json.decodeFromString<AnkiSettings>(it) }.getOrNull() }
+    private fun decode(raw: String?): AnkiSettings {
+        val parsed = raw?.let { runCatching { json.decodeFromString<AnkiSettings>(it) }.getOrNull() }
             ?: return AnkiSettings()
-        return migrateLegacyMarkers(raw)
+        return migrateLegacyMarkers(parsed)
     }
+
+    private fun read(prefs: Preferences, language: Language): AnkiSettings = decode(prefs[key(language)])
 
     private fun migrateLegacyMarkers(settings: AnkiSettings): AnkiSettings {
         val migratedFields = settings.fields.mapValues { (_, v) -> FieldTemplate.migrateLegacyClipboardImage(v) }
@@ -198,7 +202,14 @@ class AnkiSettingsRepository @Inject constructor(
         }
     }
 
-    fun settings(language: Language): Flow<AnkiSettings> = dataStore.data.map { read(it, language) }
+    fun settings(language: Language): Flow<AnkiSettings> {
+        val prefKey = key(language)
+        return dataStore.data
+            .map { it[prefKey] }
+            .distinctUntilChanged()
+            .map(::decode)
+            .distinctUntilChanged()
+    }
 
     /** The settings as last read, for a screen's first frame; null before the first read. */
     fun cachedSettings(language: Language): AnkiSettings? = dataStore.cached { read(it, language) }
@@ -226,6 +237,8 @@ class AnkiSettingsRepository @Inject constructor(
         const val KEY = "anki_settings"
 
         private val LAST_SAVED_NOTE = longPreferencesKey("anki_last_added_note")
-        private fun key(language: Language) = stringPreferencesKey(language.preferenceKey(KEY))
+        private val LANGUAGE_KEYS = ConcurrentHashMap<Language, Preferences.Key<String>>()
+        private fun key(language: Language): Preferences.Key<String> =
+            LANGUAGE_KEYS.computeIfAbsent(language) { stringPreferencesKey(it.preferenceKey(KEY)) }
     }
 }

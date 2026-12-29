@@ -11,6 +11,7 @@ import com.vpr.screenlate.core.ocr.model.ModelOcrEngine
 import com.vpr.screenlate.core.ocr.model.OcrModelChoices
 import com.vpr.screenlate.core.ocr.model.OcrModelStore
 import com.vpr.screenlate.dictionary.api.catalog.DictionaryCatalog
+import com.vpr.screenlate.dictionary.api.imports.DictionaryImportWorker.Companion.SOURCE_MODEL
 import com.vpr.screenlate.dictionary.api.imports.DictionaryImports
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -18,8 +19,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -40,13 +43,13 @@ class OcrModelsViewModel @Inject constructor(
 
     /** Null until the first read. */
     val lists: StateFlow<List<LanguageModelList>?> = combine(
-        languageProfiles.state,
+        languageProfiles.state.map { it.turnedOn }.distinctUntilChanged(),
         catalog.entries(),
         store.models,
         choices.all,
-        imports.tasks,
-    ) { profiles, entries, installed, chosen, tasks ->
-        ocrModelLists(profiles.turnedOn, entries, installed.associate { it.id to it.bytes }, chosen, mlKit::reads, engineIds, tasks)
+        imports.tasks.map { tasks -> tasks.filter { !it.finished && it.source == SOURCE_MODEL } }.distinctUntilChanged(),
+    ) { turnedOn, entries, installed, chosen, tasks ->
+        ocrModelLists(turnedOn, entries, installed.associate { it.id to it.bytes }, chosen, mlKit::reads, engineIds, tasks)
     }.flowOn(Dispatchers.IO).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** The languages' flags ([LanguageProfilesState.flagCountry]); null until the first read. */

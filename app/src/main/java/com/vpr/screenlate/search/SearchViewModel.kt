@@ -34,7 +34,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -93,7 +95,12 @@ class SearchViewModel @Inject constructor(
     val isOffline: () -> Boolean = appSettings::blocksRemoteAccess
 
     val results: StateFlow<SearchResults?> = combine(
-        query.debounce(SEARCH_DELAY_MS), language.flatMapLatest { selected -> installation.observe(selected).mapLatest { selected to it } },
+        query.debounce(SEARCH_DELAY_MS),
+        language.flatMapLatest { selected ->
+            installation.observe(selected)
+                .distinctUntilChanged(::sameSearchReadiness)
+                .map { selected to it }
+        },
     ) { text, (language, status) -> Triple(text, language, status) }
         .mapLatest { (text, language, status) -> if (text.isBlank()) null else search(text, language, status = status) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -143,3 +150,17 @@ class SearchViewModel @Inject constructor(
 
 internal fun searchLanguage(state: LanguageProfilesState, override: Language?): Language =
     override?.takeIf { it in state.turnedOn } ?: state.active
+
+/**
+ * Ignores download-progress percent ticks so Search neither re-runs lookups while ready nor re-renders the static
+ * missing-dictionary prompt. Still fires when readiness flips, failure/running state changes while unready, or an
+ * unfinished task finishes (its id leaves [InstallationStatus.tasks]) so newly installed dictionaries appear.
+ */
+internal fun sameSearchReadiness(old: InstallationStatus, new: InstallationStatus): Boolean {
+    if (old.language != new.language || old.dictionaryReady != new.dictionaryReady) return false
+    return if (old.dictionaryReady) {
+        old.tasks.size == new.tasks.size && old.tasks.indices.all { i -> old.tasks[i].id == new.tasks[i].id }
+    } else {
+        (old.failures > 0) == (new.failures > 0) && old.tasks.isNotEmpty() == new.tasks.isNotEmpty()
+    }
+}

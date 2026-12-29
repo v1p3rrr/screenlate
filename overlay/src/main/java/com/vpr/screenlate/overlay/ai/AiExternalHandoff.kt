@@ -117,7 +117,7 @@ object AiExternalHandoff {
     /** Returns true when [packageName] is currently installed and enabled on the device. */
     fun isAppInstalled(context: Context, packageName: String): Boolean {
         if (packageName.isBlank()) return false
-        return runCatching {
+        val installed = runCatching {
             val pm = context.packageManager
             val info = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 pm.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
@@ -127,16 +127,25 @@ object AiExternalHandoff {
             }
             info.enabled
         }.getOrDefault(false)
+        if (!installed) iconCache.remove(packageName)
+        return installed
     }
 
     /**
      * Renders the installed app's launcher icon into a compact `data:image/png;base64,...` URI
      * suitable for the popup WebView menu. Call off the main thread.
+     *
+     * Pass [verifyInstalled] = `false` when the caller has just verified installation via
+     * [isAppInstalled] or `PackageManager` to avoid a redundant Binder IPC.
      */
-    fun loadAppIconDataUri(context: Context, packageName: String, sizePx: Int = 36): String? {
+    fun loadAppIconDataUri(
+        context: Context,
+        packageName: String,
+        sizePx: Int = 36,
+        verifyInstalled: Boolean = true,
+    ): String? {
         if (packageName.isBlank()) return null
-        if (!isAppInstalled(context, packageName)) {
-            iconCache.remove(packageName)
+        if (verifyInstalled && !isAppInstalled(context, packageName)) {
             return null
         }
         iconCache[packageName]?.let { return it }

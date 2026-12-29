@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
@@ -84,29 +85,55 @@ class LanguageInstallation @Inject constructor(
      * @param engines the recognition engines to check in place of the overlay's setting, such as a photo's; on-device
      *   only requires the language's device model.
      */
-    fun observe(language: Language, imageSource: Boolean = false, engines: OcrEngines? = null): Flow<InstallationStatus> = combine(
-        repository.dictionaries.map { all ->
-            val missing = repository.missingFiles().mapTo(hashSetOf()) { it.id }
-            all.filterNot { it.id in missing }
-        },
-        imports.tasks,
-        flow { emit(catalog.localCatalog()) }.flowOn(Dispatchers.IO),
-        models.models,
-        combine(settings.settings, appSettings.offlineMode, ::Pair),
-    ) { dictionaries, tasks, catalog, models, (settings, offline) ->
-        installationStatus(
-            language,
-            dictionaries,
-            tasks,
-            catalog,
-            models,
-            bundled.language,
-            device.reads(language),
-            settings.copy(ocrEngines = engines ?: settings.ocrEngines),
-            imageSource,
-            offlineMode = offline,
-        )
-    }.distinctUntilChanged()
+    fun observe(language: Language, imageSource: Boolean = false, engines: OcrEngines? = null): Flow<InstallationStatus> =
+        observeAll(listOf(language), imageSource = imageSource, engines = engines)
+            .map { it.getValue(language) }
+            .distinctUntilChanged()
+
+    /**
+     * Observes readiness for all [languages] in a single shared subscription, reading missing dictionary files and
+     * the local catalog once per update instead of once per language.
+     */
+    fun observeAll(
+        languages: List<Language>,
+        imageSource: Boolean = false,
+        engines: OcrEngines? = null,
+    ): Flow<Map<Language, InstallationStatus>> {
+        if (languages.isEmpty()) return flowOf(emptyMap())
+        val unique = languages.distinct()
+        val ocrConfig = combine(
+            settings.settings.map { it.textSource to (engines ?: it.ocrEngines) }.distinctUntilChanged(),
+            appSettings.offlineMode,
+        ) { (textSource, ocrEngines), offline ->
+            Triple(textSource, ocrEngines, offline)
+        }.distinctUntilChanged()
+        return combine(
+            repository.dictionaries.map { all ->
+                val missing = repository.missingFiles().mapTo(hashSetOf()) { it.id }
+                all.filterNot { it.id in missing }
+            },
+            imports.tasks,
+            flow { emit(catalog.localCatalog()) }.flowOn(Dispatchers.IO),
+            models.models,
+            ocrConfig,
+        ) { dictionaries, tasks, catalog, models, (textSource, ocrEngines, offline) ->
+            val effectiveSettings = OverlaySettings(textSource = textSource, ocrEngines = ocrEngines)
+            unique.associateWith { language ->
+                installationStatus(
+                    language,
+                    dictionaries,
+                    tasks,
+                    catalog,
+                    models,
+                    bundled.language,
+                    device.reads(language),
+                    effectiveSettings,
+                    imageSource,
+                    offlineMode = offline,
+                )
+            }
+        }.distinctUntilChanged()
+    }
 
     suspend fun current(language: Language): InstallationStatus = observe(language).first()
 }

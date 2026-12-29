@@ -23,12 +23,12 @@ class BubbleTileService : TileService() {
     override fun onStartListening() {
         super.onStartListening()
         listening = scope.launch {
-            overlaySettings.settings.collect { settings ->
+            overlaySettings.bubbleVisible.collect { visible ->
                 val tile = qsTile ?: return@collect
                 val serviceEnabled = OverlayServiceStatus.isEnabled(this@BubbleTileService)
                 tile.state = when {
                     !serviceEnabled -> Tile.STATE_UNAVAILABLE
-                    settings.bubbleVisible -> Tile.STATE_ACTIVE
+                    visible -> Tile.STATE_ACTIVE
                     else -> Tile.STATE_INACTIVE
                 }
                 tile.updateTile()
@@ -44,7 +44,7 @@ class BubbleTileService : TileService() {
     override fun onClick() {
         super.onClick()
         scope.launch {
-            val visible = overlaySettings.settings.first().bubbleVisible
+            val visible = overlaySettings.bubbleVisible.first()
             overlaySettings.setBubbleVisible(!visible)
         }
     }

@@ -12,6 +12,7 @@ import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -25,7 +26,7 @@ class AppSettingsRepository @Inject constructor(
         prefs[THEME_MODE]?.let { stored -> ThemeMode.entries.firstOrNull { it.name == stored } } ?: ThemeMode.SYSTEM
     }
 
-    val themeMode: Flow<ThemeMode> = dataStore.data.map { readThemeMode(it) }
+    val themeMode: Flow<ThemeMode> = dataStore.data.map { readThemeMode(it) }.distinctUntilChanged()
 
     /** [themeMode] as last read, for a screen's first frame; null before the first read. */
     val cachedThemeMode: ThemeMode? get() = dataStore.cached(readThemeMode)
@@ -61,7 +62,7 @@ class AppSettingsRepository @Inject constructor(
         }
     }
 
-    val paletteConfig: Flow<AppPaletteConfig> = dataStore.data.map { readPaletteConfig(it) }
+    val paletteConfig: Flow<AppPaletteConfig> = dataStore.data.map { readPaletteConfig(it) }.distinctUntilChanged()
 
     /** [paletteConfig] as last read, for a screen's first frame; null before the first read. */
     val cachedPaletteConfig: AppPaletteConfig? get() = dataStore.cached(readPaletteConfig)
@@ -95,7 +96,8 @@ class AppSettingsRepository @Inject constructor(
         if (readPaletteConfig(prefs).useSystemWallpaper) AppColors.SYSTEM else AppColors.SCREENLATE
     }
 
-    val appColors: Flow<AppColors> = paletteConfig.map { if (it.useSystemWallpaper) AppColors.SYSTEM else AppColors.SCREENLATE }
+    val appColors: Flow<AppColors> =
+        paletteConfig.map { if (it.useSystemWallpaper) AppColors.SYSTEM else AppColors.SCREENLATE }.distinctUntilChanged()
 
     /** [appColors] as last read, for a screen's first frame; null before the first read. */
     val cachedAppColors: AppColors? get() = cachedPaletteConfig?.let { if (it.useSystemWallpaper) AppColors.SYSTEM else AppColors.SCREENLATE }
@@ -113,7 +115,7 @@ class AppSettingsRepository @Inject constructor(
      * E-ink mode: a black-and-white theme without animations or translucent fills, for screens that refresh slowly and
      * show few shades. It overrides the theme mode.
      */
-    val eInk: Flow<Boolean> = dataStore.data.map { it[E_INK] ?: false }
+    val eInk: Flow<Boolean> = dataStore.data.map { it[E_INK] ?: false }.distinctUntilChanged()
 
     /** [eInk] as last read, for a screen's first frame; null before the first read. */
     val cachedEInk: Boolean? get() = dataStore.cached { it[E_INK] ?: false }
@@ -126,7 +128,7 @@ class AppSettingsRepository @Inject constructor(
     }
 
     /** Whether the home screen has offered e-ink mode on a device that looks like an e-ink reader (offered once). */
-    val eInkHintSeen: Flow<Boolean> = dataStore.data.map { it[E_INK_HINT_SEEN] ?: false }
+    val eInkHintSeen: Flow<Boolean> = dataStore.data.map { it[E_INK_HINT_SEEN] ?: false }.distinctUntilChanged()
 
     suspend fun setEInkHintSeen() {
         dataStore.edit { it[E_INK_HINT_SEEN] = true }
@@ -139,7 +141,7 @@ class AppSettingsRepository @Inject constructor(
         val bubble = change(E_INK_BUBBLE_BEFORE, E_INK_BUBBLE_AFTER)
         val font = change(E_INK_FONT_BEFORE, E_INK_FONT_AFTER)
         if (bubble == null && font == null) null else EInkEnlargement(bubble, font)
-    }
+    }.distinctUntilChanged()
 
     /** Stores [enlargement], or clears it when null. */
     suspend fun setEInkEnlargement(enlargement: EInkEnlargement?) {
@@ -159,14 +161,14 @@ class AppSettingsRepository @Inject constructor(
     }
 
     /** Whether the notification permission was asked for when an import or download started (asked once). */
-    val notificationPermissionAsked: Flow<Boolean> = dataStore.data.map { it[NOTIFICATIONS_ASKED] ?: false }
+    val notificationPermissionAsked: Flow<Boolean> = dataStore.data.map { it[NOTIFICATIONS_ASKED] ?: false }.distinctUntilChanged()
 
     suspend fun setNotificationPermissionAsked() {
         dataStore.edit { it[NOTIFICATIONS_ASKED] = true }
     }
 
     /** Whether the user has seen the background work tip, which is badged in the settings until then. */
-    val backgroundTipSeen: Flow<Boolean> = dataStore.data.map { it[BACKGROUND_TIP_SEEN] ?: false }
+    val backgroundTipSeen: Flow<Boolean> = dataStore.data.map { it[BACKGROUND_TIP_SEEN] ?: false }.distinctUntilChanged()
 
     /** [backgroundTipSeen] as last read, for a screen's first frame; null before the first read. */
     val cachedBackgroundTipSeen: Boolean? get() = dataStore.cached { it[BACKGROUND_TIP_SEEN] ?: false }
@@ -179,7 +181,7 @@ class AppSettingsRepository @Inject constructor(
      * Whether the user agreed to what the accessibility service reads and sends, in the dialog shown before its
      * settings open. Not part of backups: a new device asks again.
      */
-    val accessibilityAgreed: Flow<Boolean> = dataStore.data.map { it[ACCESSIBILITY_AGREED] ?: false }
+    val accessibilityAgreed: Flow<Boolean> = dataStore.data.map { it[ACCESSIBILITY_AGREED] ?: false }.distinctUntilChanged()
 
     /** [accessibilityAgreed] as last read, for a screen's first frame; null before the first read. */
     val cachedAccessibilityAgreed: Boolean? get() = dataStore.cached { it[ACCESSIBILITY_AGREED] ?: false }
@@ -189,13 +191,13 @@ class AppSettingsRepository @Inject constructor(
     }
 
     /** Whether Forced Offline Mode is active, blocking all outbound network traffic and using on-device fallbacks. */
-    val offlineMode: Flow<Boolean> = dataStore.data.map { it[OFFLINE_MODE] ?: false }
+    val offlineMode: Flow<Boolean> = dataStore.data.map { it[OFFLINE_MODE] ?: false }.distinctUntilChanged()
 
     /** [offlineMode] as last read; null before the first read. */
     val cachedOfflineMode: Boolean? get() = dataStore.cached { it[OFFLINE_MODE] ?: false }
 
     /** For synchronous HTTP, WebView and speech callbacks off the main thread. A read failure blocks access. */
-    fun blocksRemoteAccess(): Boolean = runBlocking { isOfflineForNetwork() }
+    fun blocksRemoteAccess(): Boolean = cachedOfflineMode ?: runBlocking { isOfflineForNetwork() }
 
     suspend fun isOfflineForNetwork(): Boolean = try {
         offlineMode.first()
@@ -213,7 +215,7 @@ class AppSettingsRepository @Inject constructor(
     }
 
     /** Preferred source route for catalog downloads, updates, and repairs. */
-    val downloadSource: Flow<DownloadSourcePreference> = dataStore.data.map { readDownloadSource(it) }
+    val downloadSource: Flow<DownloadSourcePreference> = dataStore.data.map { readDownloadSource(it) }.distinctUntilChanged()
 
     /** [downloadSource] as last read; null before the first read. */
     val cachedDownloadSource: DownloadSourcePreference? get() = dataStore.cached(readDownloadSource)

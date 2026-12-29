@@ -10,6 +10,7 @@ import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.network.LocalNetwork
 import com.vpr.screenlate.core.common.settings.cached
 import com.vpr.screenlate.core.common.settings.preferenceKey
+import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -242,9 +243,26 @@ class AudioSettingsRepository private constructor(
         coerceInputValues = true
     }
 
-    fun settings(language: Language): Flow<AudioSettings> =
-        combine(dataStore.data, installed) { prefs, packs -> read(prefs, language).withCollections(language, packs) }
-            .onStart { loadCollections() }
+    private data class RawAudioSettings(
+        val sharedJson: String?,
+        val chosen: Boolean?,
+        val ownJson: String?,
+    )
+
+    fun settings(language: Language): Flow<AudioSettings> {
+        val ownKey = if (language == Language.JAPANESE) null else keyFor(language)
+        val rawPrefs = dataStore.data
+            .map { prefs -> RawAudioSettings(prefs[KEY], prefs[CHOSEN], ownKey?.let { prefs[it] }) }
+            .distinctUntilChanged()
+            .map { raw -> decodeForLanguage(language, raw.sharedJson, raw.chosen, raw.ownJson) }
+            .distinctUntilChanged()
+        val languagePacks = installed
+            .map { packs -> packs.filter { it.collection.language == language } }
+            .distinctUntilChanged()
+        return combine(rawPrefs, languagePacks) { settings, packs ->
+            settings.withCollections(language, packs)
+        }.distinctUntilChanged().onStart { loadCollections() }
+    }
 
     /** Configured URL templates that can require local network permission, in language and source order. */
     fun localAudioUrls(): Flow<List<String>> = dataStore.data
@@ -280,7 +298,7 @@ class AudioSettingsRepository private constructor(
                 if (updated.autoPlay != shared.autoPlay || updated.volume != shared.volume) {
                     prefs[KEY] = json.encodeToString(shared.copy(autoPlay = updated.autoPlay, volume = updated.volume))
                 }
-                prefs[stringPreferencesKey(language.preferenceKey(KEY.name))] =
+                prefs[keyFor(language)] =
                     json.encodeToString(updated.copy(autoPlay = false, volume = 100))
             }
         }
@@ -300,21 +318,38 @@ class AudioSettingsRepository private constructor(
         return if (reconciled == sources) this else copy(sources = reconciled)
     }
 
-    private fun read(prefs: Preferences, language: Language): AudioSettings {
-        val shared = readOwn(prefs, Language.JAPANESE)
+    private fun read(prefs: Preferences, language: Language): AudioSettings = decodeForLanguage(
+        language = language,
+        sharedRaw = prefs[KEY],
+        chosen = prefs[CHOSEN],
+        ownRaw = if (language == Language.JAPANESE) null else prefs[keyFor(language)],
+    )
+
+    private fun decodeForLanguage(
+        language: Language,
+        sharedRaw: String?,
+        chosen: Boolean?,
+        ownRaw: String?,
+    ): AudioSettings {
+        val shared = decodeOwnJapanese(sharedRaw, chosen)
         if (language == Language.JAPANESE) return shared
-        return readOwn(prefs, language).copy(autoPlay = shared.autoPlay, volume = shared.volume)
+        val own = ownRaw?.let(::decode) ?: AudioSettings(sources = AudioSettings.defaultSources(language))
+        return own.copy(autoPlay = shared.autoPlay, volume = shared.volume)
     }
 
     /** What [language]'s own key holds; for languages other than Japanese only the sources and regions count. */
     private fun readOwn(prefs: Preferences, language: Language): AudioSettings {
         if (language != Language.JAPANESE) {
-            return prefs[stringPreferencesKey(language.preferenceKey(KEY.name))]?.let(::decode)
+            return prefs[keyFor(language)]?.let(::decode)
                 ?: AudioSettings(sources = AudioSettings.defaultSources(language))
         }
-        val stored = prefs[KEY]?.let(::decode) ?: return AudioSettings()
+        return decodeOwnJapanese(prefs[KEY], prefs[CHOSEN])
+    }
+
+    private fun decodeOwnJapanese(raw: String?, chosen: Boolean?): AudioSettings {
+        val stored = raw?.let(::decode) ?: return AudioSettings()
         // Versions before the full source set stored their only default; that was never the user's choice.
-        return if (prefs[CHOSEN] != true && stored.sources == LEGACY_DEFAULT) stored.copy(sources = AudioSettings().sources) else stored
+        return if (chosen != true && stored.sources == LEGACY_DEFAULT) stored.copy(sources = AudioSettings().sources) else stored
     }
 
     /** Sources of a type this version does not know (settings of a newer version) are left out, not the whole list. */
@@ -330,7 +365,11 @@ class AudioSettingsRepository private constructor(
 
     private companion object {
         val KEY = stringPreferencesKey("audio_settings")
-        val SOURCE_KEYS = Language.entries.map { stringPreferencesKey(it.preferenceKey(KEY.name)) }
+        val LANGUAGE_KEYS = ConcurrentHashMap<Language, Preferences.Key<String>>()
+        fun keyFor(language: Language): Preferences.Key<String> =
+            if (language == Language.JAPANESE) KEY
+            else LANGUAGE_KEYS.computeIfAbsent(language) { stringPreferencesKey(it.preferenceKey(KEY.name)) }
+        val SOURCE_KEYS by lazy { Language.entries.map(::keyFor) }
         val CHOSEN = booleanPreferencesKey("audio_sources_chosen")
         val LEGACY_DEFAULT = listOf(AudioSource(AudioSourceType.JAPANESE_POD_101))
     }
