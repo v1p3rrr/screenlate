@@ -137,22 +137,23 @@ object CorpusCountsDictionary {
      * Cyrillic word is і), the counts of tokens that become one word added up. Only words of letters, with hyphens or
      * apostrophes between them, are kept: numbers, punctuation and tokens such as "Кабар/" are left out.
      */
-    fun leipzigWords(gzipped: InputStream, limit: Int, support: LanguageSupport?, locale: Locale): List<String> {
-        val list = tarEntry(GZIPInputStream(gzipped)) { it.endsWith("-words.txt") }
-            ?: throw IOException("No word list in the archive")
-        val counts = LinkedHashMap<String, Long>()
-        list.bufferedReader().useLines { lines ->
-            for (line in lines) {
-                val fields = line.split('\t')
-                val count = fields.getOrNull(2)?.toLongOrNull()
-                if (fields.size != 3 || count == null) throw IOException("Not a Leipzig word list")
-                if (!LEIPZIG_WORD.matches(fields[1])) continue
-                val word = fields[1].lowercase(locale).let { support?.frequencyWord(it) ?: it }
-                counts[word] = (counts[word] ?: 0) + count
+    fun leipzigWords(gzipped: InputStream, limit: Int, support: LanguageSupport?, locale: Locale): List<String> =
+        GZIPInputStream(gzipped).use { inflated ->
+            val list = tarEntry(inflated) { it.endsWith("-words.txt") }
+                ?: throw IOException("No word list in the archive")
+            val counts = LinkedHashMap<String, Long>()
+            list.bufferedReader().useLines { lines ->
+                for (line in lines) {
+                    val fields = line.split('\t')
+                    val count = fields.getOrNull(2)?.toLongOrNull()
+                    if (fields.size != 3 || count == null) throw IOException("Not a Leipzig word list")
+                    if (!LEIPZIG_WORD.matches(fields[1])) continue
+                    val word = fields[1].lowercase(locale).let { support?.frequencyWord(it) ?: it }
+                    counts[word] = (counts[word] ?: 0) + count
+                }
             }
+            counts.entries.sortedByDescending { it.value }.take(limit).map { it.key }
         }
-        return counts.entries.sortedByDescending { it.value }.take(limit).map { it.key }
-    }
 
     /**
      * The [limit] heaviest words of a weighted list ([Format.WEIGHTS]), the heaviest first and those of equal weight in

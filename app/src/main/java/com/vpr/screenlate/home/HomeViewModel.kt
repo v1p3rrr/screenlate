@@ -366,12 +366,10 @@ class HomeViewModel @Inject constructor(
             }
             val order = listOf(languages.active) + (languages.turnedOn - languages.active)
             found += audioFailureCards(audio.recentFailures(), order.map { it to audioSettings.current(it).wordSources() }, languages.several)
-            checkWebViewVersion(context)?.let {
-                found += HomeProblem.OutdatedWebView(it)
-            }
             val currentAi = aiSettings.current()
             val currentTranslation = translationSettings.current()
-            val (missingAiApps, missingTranslator) = withContext(Dispatchers.IO) {
+            val (outdatedWebView, missingAiApps, missingTranslator) = withContext(Dispatchers.IO) {
+                val webView = checkWebViewVersion(context)
                 val aiMissing = findMissingUsedExternalAiApps(currentAi) { pkg ->
                     AiExternalHandoff.isAppInstalled(context, pkg)
                 }
@@ -381,7 +379,10 @@ class HomeViewModel @Inject constructor(
                 } else {
                     null
                 }
-                aiMissing to translatorMissing
+                Triple(webView, aiMissing, translatorMissing)
+            }
+            if (outdatedWebView != null) {
+                found += HomeProblem.OutdatedWebView(outdatedWebView)
             }
             if (missingAiApps.isNotEmpty()) {
                 found += HomeProblem.MissingExternalAiApps(missingAiApps)

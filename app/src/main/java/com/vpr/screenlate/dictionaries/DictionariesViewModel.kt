@@ -42,6 +42,7 @@ import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.NonCancellable
@@ -54,6 +55,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
@@ -245,6 +247,7 @@ internal fun modelUpdates(entries: List<CatalogEntry>, installed: List<Installed
         ModelUpdate(entry, model.version, its.map { it.sourceLanguage }.distinct()).takeIf { entry.version != model.version }
     }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class DictionariesViewModel @Inject constructor(
     private val repository: DictionaryRepository,
@@ -274,40 +277,52 @@ class DictionariesViewModel @Inject constructor(
     /** Null until the user checks dictionary integrity. */
     val integrityState: StateFlow<IntegrityCheckState?> = integrityCheck
 
+    // Language-scoped remote CSS check: only re-runs when the shown language, dictionaries, or integrity change.
+    private val remoteCssChecks = combine(
+        repository.dictionaries,
+        repository.integrityChanges,
+        shownLanguage.language,
+    ) { _, _, shown -> shown }
+        .mapLatest { shown -> remoteCss(shown) }
+        .onStart { emit(cache.last?.remoteCss ?: emptyMap()) }
+
+    // Language-independent file/size/leftover checks: unaffected by switching the shown language tab.
+    private val storageChecks = combine(
+        repository.dictionaries,
+        profiles.state.map { it.turnedOn }.distinctUntilChanged(),
+        store.models,
+        repository.integrityChanges,
+    ) { dictionaries, turnedOn, models, _ ->
+        StorageCheckInputs(dictionaries, turnedOn, models)
+    }
+        .mapLatest { (dictionaries, turnedOn, models) ->
+            val missing = withoutFilesList()
+            val missingIds = missing.mapTo(hashSetOf()) { it.id }
+            val bundledRepairable = missing.filter { dictionaryRepair.isRepairableFromBundle(it) }.mapTo(hashSetOf()) { it.id }
+            StorageChecks(
+                missingIds,
+                bundledRepairable,
+                sizes(ofOtherLanguages(dictionaries, turnedOn)),
+                leftoverCards(turnedOn, catalog.local(), models, Locale.getDefault()),
+            )
+        }
+        .onStart {
+            emit(
+                cache.last?.let {
+                    StorageChecks(it.withoutFiles, it.bundledRepairableIds, it.sizes, it.otherModels)
+                } ?: StorageChecks(),
+            )
+        }
+
     val state: StateFlow<DictionariesState> = combine(
         repository.dictionaries,
         combine(imports.tasks, imports.online, appSettings.offlineMode, appSettings.downloadSource, ::ImportEnvironment),
         catalog.entries(),
         combine(repository.sortDictionaryIds(), profiles.state, shownLanguage.language, ::Triple),
         // Reading the styles loads the engine and checking files takes a moment; the list does not wait for them.
-        combine(
-            repository.dictionaries,
-            profiles.state.map { it.turnedOn }.distinctUntilChanged(),
-            store.models,
-            repository.integrityChanges,
-            shownLanguage.language,
-        ) { dictionaries, turnedOn, models, _, shown ->
-            FileCheckInputs(dictionaries, turnedOn, models, shown)
-        }
-            .map { (dictionaries, turnedOn, models, shown) ->
-                val missing = withoutFilesList()
-                val missingIds = missing.mapTo(hashSetOf()) { it.id }
-                val bundledRepairable = missing.filter { dictionaryRepair.isRepairableFromBundle(it) }.mapTo(hashSetOf()) { it.id }
-                FileChecks(
-                    remoteCss(shown),
-                    missingIds,
-                    bundledRepairable,
-                    sizes(ofOtherLanguages(dictionaries, turnedOn)),
-                    leftoverCards(turnedOn, catalog.local(), models, Locale.getDefault()),
-                )
-            }
-            .onStart {
-                emit(
-                    cache.last?.let {
-                        FileChecks(it.remoteCss, it.withoutFiles, it.bundledRepairableIds, it.sizes, it.otherModels)
-                    } ?: FileChecks(),
-                )
-            },
+        combine(remoteCssChecks, storageChecks) { remoteCss, storage ->
+            FileChecks(remoteCss, storage.withoutFiles, storage.bundledRepairable, storage.sizes, storage.models)
+        },
     ) { dictionaries, env, entries, (sortIds, profileState, shown), checks ->
         val items = catalogItems(entries, dictionaries, env.tasks)
         val shownDictionaries = dictionaries.filter { it.isReadBy(shown) }
@@ -483,7 +498,7 @@ class DictionariesViewModel @Inject constructor(
         viewModelScope.launch {
             updateCheck.value = coroutineScope {
                 // Fetch once so dictionary and model checks evaluate the same catalog revision.
-                val entries = catalog.entries().last()
+                val entries = catalog.entries(forceRefresh = true).last()
                 val dictionaries = async { dictionaryUpdates.check(entries) }
                 val models = async {
                     store.ensureInitialized()
@@ -668,12 +683,19 @@ private data class ImportEnvironment(
     val downloadSource: DownloadSourcePreference,
 )
 
-/** Inputs that trigger [FileChecks] recalculation. */
-private data class FileCheckInputs(
+/** Language-independent inputs that trigger [StorageChecks] recalculation. */
+private data class StorageCheckInputs(
     val dictionaries: List<DictionaryEntity>,
     val turnedOn: List<Language>,
     val models: List<com.vpr.screenlate.core.ocr.model.InstalledOcrModel>,
-    val shown: Language,
+)
+
+/** Language-independent disk/model checks, kept across language tab switches. */
+private data class StorageChecks(
+    val withoutFiles: Set<Long> = emptySet(),
+    val bundledRepairable: Set<Long> = emptySet(),
+    val sizes: Map<Long, Long> = emptyMap(),
+    val models: Map<String, List<LeftoverModel>> = emptyMap(),
 )
 
 /** Results of the checks that read files, which the list does not wait for. */

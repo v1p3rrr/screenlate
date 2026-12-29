@@ -71,6 +71,7 @@ internal class PcmStorageCoordinator(
     private var stoppingSource = false
     private val stopFailed = AtomicBoolean(false)
     private var closeRequested = false
+    private var lastDiskCheckChunk = -1L
     private var lastProcessingMillis = 0L
     @Volatile private var captureStartNanos = 0L
     @Volatile private var terminated = false
@@ -276,14 +277,24 @@ internal class PcmStorageCoordinator(
         block.use {
             val h = checkNotNull(history)
             try {
-                val requiredSpace = Math.addExact(config.minFreeSpaceBytes, block.count.toLong())
-                if (config.usableSpace(directory) < requiredSpace) throw HistoryQuotaException()
                 check(block.firstFrame == h.committedEnd) { "PCM publication is not contiguous" }
                 val endFrame = Math.addExact(h.committedEnd, block.count / config.frameBytes.toLong())
+                val startChunk = block.firstFrame / config.chunkFrames
+                val completesChunk = endFrame % config.chunkFrames == 0L
+                val onChunkBoundary = lastDiskCheckChunk < 0 || startChunk != lastDiskCheckChunk || completesChunk
+                if (onChunkBoundary) {
+                    val requiredSpace = Math.addExact(config.minFreeSpaceBytes, block.count.toLong())
+                    if (config.usableSpace(directory) < requiredSpace) throw HistoryQuotaException()
+                }
                 block.gapEndNanos?.let { gapNanos ->
                     timeline?.onSuspendGap(block.firstFrame, endFrame, gapNanos, processingTime())
                 }
-                retain(endFrame)
+                if (onChunkBoundary || block.gapEndNanos != null) {
+                    retain(endFrame)
+                }
+                if (onChunkBoundary) {
+                    lastDiskCheckChunk = if (completesChunk) endFrame / config.chunkFrames else startChunk
+                }
                 h.append(block.bytes, block.count)
             } catch (_: HistoryQuotaException) {
                 queue?.close()

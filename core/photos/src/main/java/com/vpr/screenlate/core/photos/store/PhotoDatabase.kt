@@ -15,8 +15,10 @@ import androidx.room.Transaction
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
-@Database(entities = [PhotoEntity::class, CurrentPhotoEntity::class], version = 3, exportSchema = true)
+@Database(entities = [PhotoEntity::class, CurrentPhotoEntity::class], version = 4, exportSchema = true)
 abstract class PhotoDatabase : RoomDatabase() {
     abstract fun photoDao(): PhotoDao
 
@@ -33,6 +35,13 @@ abstract class PhotoDatabase : RoomDatabase() {
                 db.execSQL("UPDATE photos SET savedAt = createdAt WHERE saved = 1")
             }
         }
+
+        /** Composite index for history ordering queries (`WHERE saved = 1 ORDER BY savedAt DESC, id DESC`). */
+        val MIGRATION_3_4: Migration = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_photos_saved_savedAt_id ON photos (saved, savedAt, id)")
+            }
+        }
     }
 }
 
@@ -46,7 +55,10 @@ abstract class PhotoDatabase : RoomDatabase() {
  * @property language the code of the committed recognition's language; null before the first.
  * @property savedAt when the photo joined the history, which lists the latest first; 0 when it is not in it.
  */
-@Entity(tableName = "photos")
+@Entity(
+    tableName = "photos",
+    indices = [Index(value = ["saved", "savedAt", "id"])],
+)
 data class PhotoEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val directory: String,
@@ -75,6 +87,9 @@ data class CurrentPhotoEntity(@PrimaryKey val slot: Int = 0, val photoId: Long)
 abstract class PhotoDao {
     @Query(CURRENT)
     abstract fun observeCurrent(): Flow<PhotoEntity?>
+
+    @Query("SELECT photoId FROM current_photo WHERE slot = 0 LIMIT 1")
+    abstract fun observeCurrentId(): Flow<Long?>
 
     @Query(CURRENT)
     abstract suspend fun current(): PhotoEntity?
@@ -142,6 +157,7 @@ abstract class PhotoDao {
 /** The photo metadata [PhotoStore] needs; [PhotoDao] in the app, a map in unit tests. */
 internal interface PhotoIndex {
     fun observeCurrent(): Flow<PhotoEntity?>
+    fun observeCurrentId(): Flow<Long?> = observeCurrent().map { it?.id }.distinctUntilChanged()
     suspend fun current(): PhotoEntity?
     suspend fun get(id: Long): PhotoEntity?
     suspend fun all(): List<PhotoEntity>
@@ -165,6 +181,7 @@ internal interface PhotoIndex {
 
 internal class RoomPhotoIndex(private val dao: PhotoDao) : PhotoIndex {
     override fun observeCurrent() = dao.observeCurrent()
+    override fun observeCurrentId() = dao.observeCurrentId()
     override suspend fun current() = dao.current()
     override suspend fun get(id: Long) = dao.get(id)
     override suspend fun all() = dao.all()

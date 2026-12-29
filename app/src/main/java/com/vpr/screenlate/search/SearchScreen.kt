@@ -243,10 +243,18 @@ fun SearchScreen(
 
     LaunchedEffect(Unit) {
         if (initialQuery.isNotBlank() && viewModel.query.value.isBlank()) viewModel.query.value = initialQuery
-        page.setTagNotes(Json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), viewModel.tagNotes(context.resources)))
+        val tagNotes = viewModel.tagNotes(context.resources)
+        val encoded = withContext(Dispatchers.Default) {
+            Json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), tagNotes)
+        }
+        page.setTagNotes(encoded)
     }
     LaunchedEffect(language) {
-        page.setStyles(Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), viewModel.styles(language)))
+        val styles = viewModel.styles(language)
+        val encoded = withContext(Dispatchers.Default) {
+            Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), styles)
+        }
+        page.setStyles(encoded)
     }
     LaunchedEffect(Unit) { viewModel.appearance.collect { page.setAppearance(it) } }
     LaunchedEffect(language, results, query.trim(), rendererEpoch) {

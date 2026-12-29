@@ -333,7 +333,9 @@ fun PhotoHistoryScreen(onBack: () -> Unit, viewModel: PhotoHistoryViewModel = hi
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HistoryTile(entry: HistoryEntry, selected: Boolean, country: String?, onClick: () -> Unit, onLongClick: () -> Unit) {
-    val date = DateUtils.formatSameDayTime(entry.createdAt, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT).toString()
+    val date = remember(entry.createdAt) {
+        DateUtils.formatSameDayTime(entry.createdAt, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT).toString()
+    }
     val description = listOfNotNull(date, entry.language?.displayName()).joinToString(listSeparator())
     val image = rememberThumbnail(entry.thumbnail)
     val shape = RoundedCornerShape(8.dp)

@@ -122,6 +122,19 @@ class YomitanBackup private constructor(
             }
         }
         scanner.endArray()
+        if (!measuring && table != null) {
+            val bank = when (table) {
+                Table.TERMS -> Bank.TERM
+                Table.TERM_META -> Bank.TERM_META
+                Table.KANJI -> Bank.KANJI
+                Table.KANJI_META -> Bank.KANJI_META
+                Table.TAG_META -> Bank.TAG
+                Table.MEDIA, Table.DICTIONARIES -> null
+            }
+            if (bank != null) {
+                targets.values.forEach { it.archive?.flush(bank) }
+            }
+        }
     }
 
     private fun handleSummary(summary: JsonObject) {

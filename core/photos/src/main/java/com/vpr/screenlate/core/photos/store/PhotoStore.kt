@@ -129,6 +129,10 @@ class PhotoStore internal constructor(
         .distinctUntilChanged()
         .flowOn(io)
 
+    override val currentId: Flow<Long?> = index.observeCurrentId()
+        .distinctUntilChanged()
+        .flowOn(io)
+
     override suspend fun newCaptureFile(): File = locked {
         staging.mkdirs()
         File(staging, "${UUID.randomUUID()}$CAPTURE_SUFFIX")
@@ -194,7 +198,8 @@ class PhotoStore internal constructor(
         val directory = File(root, row.directory)
         val name = "attempt-${UUID.randomUUID()}"
         val file = File(directory, name)
-        writeAtomically(file, AttemptCodec.encode(attempt))
+        // Intermediate tile checkpoints stay crash-safe via atomic rename without per-tile fsync stalls.
+        writeAtomically(file, AttemptCodec.encode(attempt), sync = false)
         try {
             if (!stored { index.setAttempt(documentId, attempt.basedOn, name) }) {
                 file.delete()
@@ -265,6 +270,7 @@ class PhotoStore internal constructor(
     }
 
     override val entries: Flow<List<HistoryEntry>> = index.observeHistory()
+        .map { rows -> rows.map { it.copy(attemptFile = null) } }
         .distinctUntilChanged()
         .map { rows -> rows.map(::entryOf) }
         .distinctUntilChanged()
@@ -491,13 +497,13 @@ class PhotoStore internal constructor(
         const val RECOGNITION = "recognition-"
         const val TEMP_SUFFIX = ".tmp"
 
-        /** Written and flushed to the disk under a temporary name, then renamed: readers see the old file or the new. */
-        fun writeAtomically(file: File, bytes: ByteArray) {
+        /** Written under a temporary name, optionally flushed to disk, then renamed: readers see the old file or the new. */
+        fun writeAtomically(file: File, bytes: ByteArray, sync: Boolean = true) {
             val temp = File(file.parentFile, file.name + TEMP_SUFFIX)
             try {
                 FileOutputStream(temp).use { out ->
                     out.write(bytes)
-                    out.fd.sync()
+                    if (sync) out.fd.sync()
                 }
                 if (!temp.renameTo(file)) {
                     file.delete()

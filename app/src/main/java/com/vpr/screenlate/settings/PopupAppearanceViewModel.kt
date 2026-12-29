@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
+import com.vpr.screenlate.core.common.log.Log
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.translate.TranslationSettings
 import com.vpr.screenlate.core.translate.TranslationSettingsRepository
@@ -203,9 +204,8 @@ class PopupAppearanceViewModel @Inject constructor(
 
     /** Deletes [font]; a language that used it goes back to the phone's font. */
     fun delete(font: InstalledFont) = launch {
-        Language.entries
-            .filter { repository.appearance(it).first().fontId == font.id }
-            .forEach { repository.setFont(it, null) }
+        repository.clearFont(font.id)
+        cache.latestByFont.keys.removeIf { it.second == font.id }
         fonts.delete(font.id)
     }
 
@@ -237,7 +237,10 @@ class PopupAppearanceViewModel @Inject constructor(
         // An edit made within the save delay would go with the view model's scope.
         val pending = cssEdits.value ?: return
         if (pending.css != savedCss(pending.language)) {
-            CoroutineScope(Dispatchers.IO).launch { repository.setCustomCss(pending.language, pending.css) }
+            CoroutineScope(Dispatchers.IO).launch {
+                runCatching { repository.setCustomCss(pending.language, pending.css) }
+                    .onFailure { Log.w(TAG, "Failed to persist pending custom CSS on clear", it) }
+            }
         }
     }
 
@@ -252,28 +255,35 @@ class PopupAppearanceViewModel @Inject constructor(
             loaded.toMap() + listOfNotNull(cachedTypeface(language, null, weight)?.let { SYSTEM to it })
         }
 
-    /** The typefaces of the font list already built, so the list opens in its fonts; the rest follow. */
+    /** The typefaces of the font list already built in memory, without main-thread file stats; the rest follow on IO. */
     private fun cachedTypefaces(installed: List<InstalledFont>, language: Language): Map<String, Typeface> {
         val weight = PopupAppearance.NORMAL_WEIGHT
-        val fontsBuilt = installed.mapNotNull { font -> cache.byKey[key(language, font, weight)]?.let { font.id to it } }
-        return fontsBuilt.toMap() + listOfNotNull(cache.byKey[key(language, null, weight)]?.let { SYSTEM to it })
+        val fontsBuilt = installed.mapNotNull { font ->
+            cache.latestByFont[Triple(language, font.id, weight)]?.let { font.id to it }
+        }
+        return fontsBuilt.toMap() + listOfNotNull(
+            cache.latestByFont[Triple(language, null, weight)]?.let { SYSTEM to it },
+        )
     }
 
-    /** The preview's typeface for [language]'s saved appearance, if already built. */
+    /** The preview's typeface for [language]'s saved appearance if already built in memory, without disk I/O. */
     private fun cachedPreview(language: Language): Typeface? {
         val appearance = repository.cachedAppearance(language) ?: return null
         val font = fonts.installed.value.firstOrNull { it.id == appearance.fontId }
-        return cache.byKey[key(language, font, appearance.textWeight)]
+        return cache.latestByFont[Triple(language, font?.id, appearance.textWeight)]
     }
 
     /** [typeface] for [font] (the phone's for [language] when null) at [weight], built once while the app runs. */
     private fun cachedTypeface(language: Language, font: InstalledFont?, weight: Int): Typeface? {
         val key = key(language, font, weight)
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+        val built = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             val file = font?.files?.firstOrNull()?.let(fonts::file) ?: return null
-            return cache.byKey[key] ?: runCatching { Typeface.createFromFile(file) }.getOrNull()?.also { cache.byKey[key] = it }
+            cache.byKey[key] ?: runCatching { Typeface.createFromFile(file) }.getOrNull()?.also { cache.byKey[key] = it }
+        } else {
+            cache.byKey[key] ?: typeface(sources(language, font), weight)?.also { cache.byKey[key] = it }
         }
-        return cache.byKey[key] ?: typeface(sources(language, font), weight)?.also { cache.byKey[key] = it }
+        if (built != null) cache.latestByFont[Triple(language, font?.id, weight)] = built
+        return built
     }
 
     /** A font's files with their change times, so a file added again under the same name is read again. */
@@ -324,6 +334,7 @@ class PopupAppearanceViewModel @Inject constructor(
     }
 
     companion object {
+        private const val TAG = "PopupAppearance"
         const val SYSTEM = ""
         const val CSS_SAVE_DELAY_MS = 400L
 

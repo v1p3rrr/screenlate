@@ -2,15 +2,16 @@ package com.vpr.screenlate.languages
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -54,8 +55,8 @@ import kotlinx.coroutines.launch
 
 @HiltViewModel
 class FirstRunViewModel @Inject constructor(private val switch: LanguageSwitch) : ViewModel() {
-    /** Popular languages first ([switch.bundledLanguage] at the top), then the remaining languages by name. */
-    val languages: List<Language> = LanguageOrder.ordered(Language.entries, primary = switch.bundledLanguage)
+    /** Supported languages; [FirstRunScreen] orders and partitions them for the active UI locale. */
+    val languages: List<Language> = Language.entries
 
     val preselected: Language get() = switch.bundledLanguage
 
@@ -125,39 +126,49 @@ fun FirstRunScreen(onSetup: (Language) -> Unit, onDone: () -> Unit, viewModel: F
             )
         },
     ) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .selectableGroup(),
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(stringResource(R.string.first_run_question), style = MaterialTheme.typography.headlineSmall)
-            LanguageSearchField(query = query, onQueryChange = { query = it })
-            Column(Modifier.selectableGroup()) {
-                if (query.isBlank()) {
-                    if (sections.popular.isNotEmpty() && sections.others.isNotEmpty()) {
+            item(key = "header") {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(bottom = 12.dp)) {
+                    Text(stringResource(R.string.first_run_question), style = MaterialTheme.typography.headlineSmall)
+                    LanguageSearchField(query = query, onQueryChange = { query = it })
+                }
+            }
+            if (query.isBlank()) {
+                if (sections.popular.isNotEmpty() && sections.others.isNotEmpty()) {
+                    item(key = "popular_heading") {
                         LanguageSectionHeading(stringResource(R.string.languages_popular))
-                        sections.popular.forEach { language ->
-                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
-                        }
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                        LanguageSectionHeading(stringResource(R.string.languages_other))
-                        sections.others.forEach { language ->
-                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
-                        }
-                    } else {
-                        sections.all.forEach { language ->
-                            FirstRunLanguageRow(language, chosen == language) { chosen = language }
-                        }
                     }
-                } else if (matches.isEmpty()) {
-                    Hint(stringResource(R.string.translation_language_none_found))
-                } else {
-                    matches.forEach { language ->
+                    items(sections.popular, key = { it.code }) { language ->
                         FirstRunLanguageRow(language, chosen == language) { chosen = language }
                     }
+                    item(key = "other_heading") {
+                        Column {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
+                            LanguageSectionHeading(stringResource(R.string.languages_other))
+                        }
+                    }
+                    items(sections.others, key = { it.code }) { language ->
+                        FirstRunLanguageRow(language, chosen == language) { chosen = language }
+                    }
+                } else {
+                    items(sections.all, key = { it.code }) { language ->
+                        FirstRunLanguageRow(language, chosen == language) { chosen = language }
+                    }
+                }
+            } else if (matches.isEmpty()) {
+                item(key = "empty") {
+                    Hint(stringResource(R.string.translation_language_none_found))
+                }
+            } else {
+                items(matches, key = { it.code }) { language ->
+                    FirstRunLanguageRow(language, chosen == language) { chosen = language }
                 }
             }
         }

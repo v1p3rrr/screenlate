@@ -15,6 +15,11 @@ internal class DeferredRelease(private val mutex: Mutex, private val close: () -
         afterHold()
     }
 
+    /** Cancels a queued release once a new holder has acquired [mutex]. */
+    fun cancel() {
+        pending = false
+    }
+
     /** Call after unlocking the mutex. */
     fun afterHold() {
         // A request that failed to lock set pending before the holder unlocked, so the holder sees it here.

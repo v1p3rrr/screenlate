@@ -35,4 +35,7 @@ interface DictionaryDao {
 
     @Delete
     suspend fun delete(dictionary: DictionaryEntity)
+
+    @Query("DELETE FROM dictionaries")
+    suspend fun deleteAll()
 }

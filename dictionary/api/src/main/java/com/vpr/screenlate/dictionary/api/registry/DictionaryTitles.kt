@@ -1,9 +1,12 @@
 package com.vpr.screenlate.dictionary.api.registry
 
+private val REVISION_MARK = Regex("""\s*[\[(（][^\])）]*\d[^\])）]*[\])）]\s*""")
+private val WHITESPACE = Regex("""\s+""")
+
 /** Dictionary titles without revision marks such as `[2026-01-04]` or `(v1.2)`, for matching across versions. */
 fun dictionaryKey(title: String): String = title
-    .replace(Regex("""\s*[\[(（][^\])）]*\d[^\])）]*[\])）]\s*"""), " ")
-    .replace(Regex("""\s+"""), " ")
+    .replace(REVISION_MARK, " ")
+    .replace(WHITESPACE, " ")
     .trim()
     .lowercase()
 

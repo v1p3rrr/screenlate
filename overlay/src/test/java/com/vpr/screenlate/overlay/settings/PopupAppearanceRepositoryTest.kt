@@ -96,4 +96,17 @@ class PopupAppearanceRepositoryTest {
         assertThat(updated.tapLookup).isFalse()
         assertThat(store.state.value.asMap().keys.map { it.name }).contains("popup_tap_lookup")
     }
+
+    @Test
+    fun `clearFont removes the deleted font from every matching language in one atomic edit`() = runTest {
+        repository.setFont(Language.JAPANESE, "shared")
+        repository.setFont(Language.ENGLISH, "shared")
+        repository.setFont(Language.KOREAN, "other")
+
+        repository.clearFont("shared")
+
+        assertThat(repository.appearance(Language.JAPANESE).first().fontId).isNull()
+        assertThat(repository.appearance(Language.ENGLISH).first().fontId).isNull()
+        assertThat(repository.appearance(Language.KOREAN).first().fontId).isEqualTo("other")
+    }
 }

@@ -600,6 +600,7 @@ class OverlayAudioLifecycleDeviceTest {
         override suspend fun update(dictionary: DictionaryEntity) = Unit
         override suspend fun update(dictionaries: List<DictionaryEntity>) = Unit
         override suspend fun delete(dictionary: DictionaryEntity) = Unit
+        override suspend fun deleteAll() = Unit
     }
 
     private object EmptyEngine : DictionaryEngine {

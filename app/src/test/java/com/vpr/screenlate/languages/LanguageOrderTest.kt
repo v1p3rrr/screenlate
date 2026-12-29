@@ -3,6 +3,7 @@ package com.vpr.screenlate.languages
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.displayName
+import com.vpr.screenlate.core.common.settings.LanguageProfilesState
 import java.text.Collator
 import java.util.Locale
 import org.junit.Test
@@ -80,5 +81,17 @@ class LanguageOrderTest {
     fun filterHandlesNoMatchesAndCombiningMarks() {
         assertThat(LanguageOrder.filter(Language.entries, "zzzzzz", Locale.ENGLISH)).isEmpty()
         assertThat(LanguageOrder.filter(Language.entries, "\u0301", Locale.ENGLISH)).isEmpty()
+    }
+
+    @Test
+    fun languagesStatePrecomputesRestOnceAndLeavesItEmptyWhileLeftoversLoad() {
+        val profiles = LanguageProfilesState.DEFAULT
+        val loading = LanguagesState(profiles = profiles, leftovers = null)
+        assertThat(loading.rest).isEmpty()
+
+        val loaded = LanguagesState(profiles = profiles, leftovers = emptyList())
+        assertThat(loaded.rest).isNotEmpty()
+        assertThat(loaded.rest).doesNotContain(profiles.active)
+        assertThat(loaded.rest).isSameInstanceAs(loaded.rest)
     }
 }

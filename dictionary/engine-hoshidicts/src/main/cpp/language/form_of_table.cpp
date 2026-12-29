@@ -31,10 +31,6 @@ void put_u64(std::vector<uint8_t>& out, uint64_t value) {
   for (int i = 0; i < 8; i++) out.push_back(static_cast<uint8_t>(value >> (8 * i)));
 }
 
-void set_u64(std::vector<uint8_t>& out, size_t at, uint64_t value) {
-  for (int i = 0; i < 8; i++) out[at + i] = static_cast<uint8_t>(value >> (8 * i));
-}
-
 void put_varint(std::vector<uint8_t>& out, uint64_t value) {
   while (value >= 0x80) {
     out.push_back(static_cast<uint8_t>(value | 0x80));
@@ -184,31 +180,58 @@ void FormOfTableBuilder::write(const std::filesystem::path& path) const {
   }
   tag_set_offsets.push_back(checked_u32(tag_set_data.size()));
 
-  std::vector<uint8_t> out;
-  out.insert(out.end(), kMagic, kMagic + 4);
-  put_u32(out, kVersion);
-  put_u32(out, checked_u32(keys.size()));
-  put_u32(out, checked_u32(block_offsets.size()));
-  put_u32(out, checked_u32(strings_.size()));
-  put_u32(out, checked_u32(tag_sets_.size()));
-  const size_t offsets_at = out.size();
-  for (int i = 0; i < 6; i++) put_u64(out, 0);
+  std::vector<uint8_t> header;
+  header.reserve(4 + 5 * 4 + 6 * 8);
+  header.insert(header.end(), kMagic, kMagic + 4);
+  put_u32(header, kVersion);
+  put_u32(header, checked_u32(keys.size()));
+  put_u32(header, checked_u32(block_offsets.size()));
+  put_u32(header, checked_u32(strings_.size()));
+  put_u32(header, checked_u32(tag_sets_.size()));
 
-  auto section = [&](int index, auto&& append) {
-    set_u64(out, offsets_at + 8 * index, out.size());
-    append();
-  };
-  section(0, [&] { for (uint32_t offset : block_offsets) put_u32(out, offset); });
-  section(1, [&] { out.insert(out.end(), blocks.begin(), blocks.end()); });
-  section(2, [&] { for (uint32_t offset : string_offsets) put_u32(out, offset); });
-  section(3, [&] { out.insert(out.end(), string_data.begin(), string_data.end()); });
-  section(4, [&] { for (uint32_t offset : tag_set_offsets) put_u32(out, offset); });
-  section(5, [&] { out.insert(out.end(), tag_set_data.begin(), tag_set_data.end()); });
+  const uint64_t offset0 = header.size() + 6 * 8;
+  const uint64_t offset1 = offset0 + static_cast<uint64_t>(block_offsets.size()) * 4;
+  const uint64_t offset2 = offset1 + static_cast<uint64_t>(blocks.size());
+  const uint64_t offset3 = offset2 + static_cast<uint64_t>(string_offsets.size()) * 4;
+  const uint64_t offset4 = offset3 + static_cast<uint64_t>(string_data.size());
+  const uint64_t offset5 = offset4 + static_cast<uint64_t>(tag_set_offsets.size()) * 4;
+  put_u64(header, offset0);
+  put_u64(header, offset1);
+  put_u64(header, offset2);
+  put_u64(header, offset3);
+  put_u64(header, offset4);
+  put_u64(header, offset5);
 
   const std::filesystem::path partial = path.string() + ".partial";
   FILE* file = std::fopen(partial.c_str(), "wb");
   if (file == nullptr) throw std::runtime_error("cannot write the form-of table");
-  const bool written = std::fwrite(out.data(), 1, out.size(), file) == out.size();
+
+  auto write_bytes = [file](const uint8_t* data, size_t count) {
+    return count == 0 || std::fwrite(data, 1, count, file) == count;
+  };
+  auto write_u32s = [file](const std::vector<uint32_t>& values) {
+    uint8_t buf[4096];
+    size_t buffered = 0;
+    for (uint32_t v : values) {
+      buf[buffered++] = static_cast<uint8_t>(v & 0xff);
+      buf[buffered++] = static_cast<uint8_t>((v >> 8) & 0xff);
+      buf[buffered++] = static_cast<uint8_t>((v >> 16) & 0xff);
+      buf[buffered++] = static_cast<uint8_t>((v >> 24) & 0xff);
+      if (buffered == sizeof(buf)) {
+        if (std::fwrite(buf, 1, buffered, file) != buffered) return false;
+        buffered = 0;
+      }
+    }
+    return buffered == 0 || std::fwrite(buf, 1, buffered, file) == buffered;
+  };
+
+  const bool written = write_bytes(header.data(), header.size()) &&
+                       write_u32s(block_offsets) &&
+                       write_bytes(blocks.data(), blocks.size()) &&
+                       write_u32s(string_offsets) &&
+                       write_bytes(string_data.data(), string_data.size()) &&
+                       write_u32s(tag_set_offsets) &&
+                       write_bytes(tag_set_data.data(), tag_set_data.size());
   const bool closed = std::fclose(file) == 0;
   std::error_code error;
   if (!written || !closed) {

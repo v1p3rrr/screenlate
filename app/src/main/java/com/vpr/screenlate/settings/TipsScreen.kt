@@ -18,9 +18,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -289,15 +289,14 @@ fun TipsScreen(
 ) {
     val sections = TipsCatalog.sections()
     SettingsScaffold(stringResource(R.string.tips_title), onBack) { padding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(padding),
+            contentPadding = PaddingValues(16.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            sections.forEach { section ->
+            items(sections, key = { it.titleRes }) { section ->
                 SectionCard(title = stringResource(section.titleRes)) {
                     section.items.forEachIndexed { index, item ->
                         if (index > 0) HorizontalDivider()

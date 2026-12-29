@@ -143,9 +143,9 @@ object FieldTemplate {
 
     /** Yomitan's getKebabCase: the dictionary part of `single-glossary-*` and `single-frequency-*` markers. */
     fun kebab(title: String): String = title
-        .replace(Regex("""[\s_　]"""), "-")
-        .replace(Regex("""[^\p{L}\p{N}-]"""), "")
-        .replace(Regex("-{2,}"), "-")
+        .replace(KEBAB_SPACE, "-")
+        .replace(KEBAB_NON_ALNUM, "")
+        .replace(KEBAB_DASHES, "-")
         .trim('-')
         .lowercase()
 
@@ -215,6 +215,9 @@ object FieldTemplate {
     }
 
     private const val RIGHT_TO_LEFT_SPAN = """<span dir="rtl">"""
+    private val KEBAB_SPACE = Regex("""[\s_　]""")
+    private val KEBAB_NON_ALNUM = Regex("""[^\p{L}\p{N}-]""")
+    private val KEBAB_DASHES = Regex("-{2,}")
     private val DIRECTION = Regex("""\bdir\s*=""", RegexOption.IGNORE_CASE)
     private val TAGS_ONLY = Regex("""(?:\s*<[^<>]*>)*\s*""")
     private val TAG = Regex("""<(/?)([a-zA-Z][a-zA-Z0-9]*)[^<>]*?(/?)>""")

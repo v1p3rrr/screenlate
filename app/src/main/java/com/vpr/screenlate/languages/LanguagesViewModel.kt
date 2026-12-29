@@ -19,6 +19,7 @@ import com.vpr.screenlate.overlay.install.LanguageInstallation
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -47,14 +49,25 @@ data class LanguagesState(
     val statuses: Map<Language, InstallationStatus> = emptyMap(),
     val leftovers: List<LanguageLeftovers>? = null,
     val scripts: Map<Language, LookupSettings> = emptyMap(),
-) {
     /** Supported languages that are off and have no files, ordered with popular languages first and others by name. */
-    val rest: List<Language>
-        get() = LanguageOrder.ordered(
-            Language.entries.filter { language ->
-                language !in profiles.turnedOn && leftovers.orEmpty().none { language in it.languages }
-            },
-        )
+    val rest: List<Language> = computeRest(profiles, leftovers),
+) {
+    companion object {
+        internal fun computeRest(
+            profiles: LanguageProfilesState,
+            leftovers: List<LanguageLeftovers>?,
+        ): List<Language> {
+            if (leftovers == null) return emptyList()
+            val leftoverLanguages = HashSet<Language>().apply {
+                leftovers.forEach { addAll(it.languages) }
+            }
+            return LanguageOrder.ordered(
+                Language.entries.filter { language ->
+                    language !in profiles.turnedOn && language !in leftoverLanguages
+                },
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -100,11 +113,13 @@ class LanguagesViewModel @Inject constructor(
     val state: StateFlow<LanguagesState> =
         combine(profiles.state, statuses, leftovers, scripts) { state, statuses, leftovers, scripts ->
             LanguagesState(state, statuses, leftovers, scripts)
-        }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        LanguagesState(profiles.cachedState ?: LanguageProfilesState.DEFAULT),
-    )
+        }
+            .flowOn(Dispatchers.Default)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(5_000),
+                LanguagesState(profiles.cachedState ?: LanguageProfilesState.DEFAULT, rest = emptyList()),
+            )
 
     private val setupRequests = Channel<Language>(Channel.BUFFERED)
 

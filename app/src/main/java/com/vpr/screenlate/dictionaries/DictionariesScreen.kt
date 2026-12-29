@@ -572,6 +572,7 @@ private fun OtherLanguagesCard(others: List<OtherLanguage>, onOpenLanguages: () 
     // A model several such languages list is counted once.
     val models = others.flatMap { it.models }.distinctBy { it.id }
     val bytes = others.map { it.bytes }.takeIf { it.all { size -> size != null } }?.sumOf { it!! }?.plus(models.sumOf { it.bytes })
+    val formattedBytes = remember(context, bytes) { bytes?.let { Formatter.formatShortFileSize(context, it) } }
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
             Text(stringResource(R.string.dictionaries_other_languages), style = MaterialTheme.typography.titleMedium)
@@ -580,7 +581,7 @@ private fun OtherLanguagesCard(others: List<OtherLanguage>, onOpenLanguages: () 
                     others.joinToString(listSeparator()) { languageName(it.code) },
                     pluralStringResource(R.plurals.dictionaries_other_language_count, count, count).takeIf { count > 0 },
                     pluralStringResource(R.plurals.languages_model_count, models.size, models.size).takeIf { models.isNotEmpty() },
-                    bytes?.let { Formatter.formatShortFileSize(context, it) },
+                    formattedBytes,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -1171,9 +1172,13 @@ private fun CatalogCard(
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 Text(entry.displayTitle(), style = MaterialTheme.typography.bodyLarge)
+                val context = LocalContext.current
                 val languages = listOfNotNull(entry.sourceLanguage, entry.targetLanguage).joinToString(" → ")
+                val downloadSize = remember(context, entry.downloadBytes) {
+                    Formatter.formatShortFileSize(context, entry.downloadBytes)
+                }
                 Text(
-                    listOf(languages, Formatter.formatShortFileSize(LocalContext.current, entry.downloadBytes), entry.license)
+                    listOf(languages, downloadSize, entry.license)
                         .filter { it.isNotEmpty() }
                         .joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,

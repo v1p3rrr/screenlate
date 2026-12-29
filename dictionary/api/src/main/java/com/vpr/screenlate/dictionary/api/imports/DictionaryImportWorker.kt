@@ -233,7 +233,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     val id = inputData.getString(KEY_ENTRY_ID)
                     val entry = catalogEntries.firstOrNull { it.id == id && it.isModel } ?: error("The model is not in the catalog")
                     listOf(
-                        download(entry.downloadUrl, name) { archive ->
+                        download(entry.downloadUrl, name) { archive, _ ->
                             models.install(entry, archive)
                             entry.title
                         },
@@ -542,15 +542,21 @@ class DictionaryImportWorker @AssistedInject constructor(
             expectedSha256 = expectedSha256,
             expectedSize = expectedSize,
             client = client,
-        ) { file ->
+        ) { file, verifiedByDownload ->
             if (built != null) {
+                val effectiveSha256 = expectedSha256 ?: built.sha256
+                val effectiveSize = expectedSize ?: built.downloadSize.takeIf { it > 0 }
+                val alreadyVerified = verifiedByDownload &&
+                    effectiveSha256 == expectedSha256 &&
+                    effectiveSize == expectedSize
                 buildAndImport(
                     entry = built,
                     source = file,
                     name = name,
-                    expectedSha256 = expectedSha256 ?: built.sha256,
-                    expectedSize = expectedSize ?: built.downloadSize.takeIf { it > 0 },
+                    expectedSha256 = effectiveSha256,
+                    expectedSize = effectiveSize,
                     installRoute = route.kind,
+                    alreadyVerified = alreadyVerified,
                 )
             } else {
                 importDownloaded(
@@ -559,6 +565,7 @@ class DictionaryImportWorker @AssistedInject constructor(
                     expectedSha256 = expectedSha256,
                     expectedSize = expectedSize,
                     installRoute = route.kind,
+                    alreadyVerified = verifiedByDownload,
                 )
             }
         }
@@ -580,9 +587,11 @@ class DictionaryImportWorker @AssistedInject constructor(
         expectedSha256: String? = null,
         expectedSize: Long? = null,
         client: OkHttpClient = downloadClient,
-        install: suspend (File) -> String,
+        install: suspend (File, Boolean) -> String,
     ): String {
-        if (url.startsWith(ASSET_URL_PREFIX)) return installAsset(url.removePrefix(ASSET_URL_PREFIX), name, install)
+        if (url.startsWith(ASSET_URL_PREFIX)) {
+            return installAsset(url.removePrefix(ASSET_URL_PREFIX), name) { file -> install(file, false) }
+        }
         // Queued by an older version: no archive of its own to continue.
         val archive = inputData.getString(KEY_ARCHIVE)?.let(storage::downloadFile) ?: storage.newArchiveFile()
         val state = storage.downloadState(archive)
@@ -638,7 +647,7 @@ class DictionaryImportWorker @AssistedInject constructor(
             return oneImportAtATime(name) {
                 setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_IMPORT))
                 updateNotificationProgress(NOTIFY_STAGE_INDETERMINATE, -1)
-                install(archive)
+                install(archive, true)
             }
         } finally {
             // WorkManager runs a task it stopped again (the network constraint stops the import too); that run imports
@@ -679,8 +688,9 @@ class DictionaryImportWorker @AssistedInject constructor(
         expectedSha256: String?,
         expectedSize: Long? = null,
         installRoute: DownloadRouteKind? = null,
+        alreadyVerified: Boolean = false,
     ): String {
-        requireDownloadLengthAndChecksum(archive, expectedSize, expectedSha256)
+        if (!alreadyVerified) requireDownloadLengthAndChecksum(archive, expectedSize, expectedSha256)
         val replaces = inputData.getLong(KEY_REPLACE_ID, -1).takeIf { it >= 0 }
         return importArchive(archive, replaces = replaces, formsOnly = formsOnly, installRoute = installRoute).title
     }
@@ -696,8 +706,10 @@ class DictionaryImportWorker @AssistedInject constructor(
         expectedSha256: String? = entry.sha256,
         expectedSize: Long? = null,
         installRoute: DownloadRouteKind? = null,
+        alreadyVerified: Boolean = false,
     ): String {
-        requireDownloadLengthAndChecksum(source, expectedSize, requireNotNull(expectedSha256))
+        val requiredSha256 = requireNotNull(expectedSha256)
+        if (!alreadyVerified) requireDownloadLengthAndChecksum(source, expectedSize, requiredSha256)
         setProgress(workDataOf(KEY_NAME to name, KEY_STAGE to STAGE_CONVERT))
         val archive = storage.newArchiveFile()
         try {

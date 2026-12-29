@@ -170,7 +170,7 @@ internal class BingTranslator(
                 answer["statusCode"]?.let { throw TokenRejectedException((it as? JsonPrimitive)?.intOrNull?.toString() ?: "?") }
                 badAnswer(answerShape(body))
             }
-            return MicrosoftAnswer.parse(body)
+            return MicrosoftAnswer.parse(answer, body)
         }
     }
 }

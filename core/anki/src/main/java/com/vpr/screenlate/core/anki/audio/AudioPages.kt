@@ -193,18 +193,17 @@ internal object AudioPages {
     }
 
     /** The speaker in a Lingua Libre file title (`File:LL-Q1860 (eng)-Speaker-cat.wav`, `…-Speaker-Cat.wav`). */
-    fun linguaLibreSpeaker(title: String, term: String, marks: String = "", variants: List<String> = emptyList()): String {
+    fun linguaLibreSpeaker(title: String, term: String, marks: String = "", variants: List<String> = emptyList()): String =
+        linguaLibreSpeaker(title, linguaLibrePattern(term, marks, variants))
+
+    private fun linguaLibrePattern(term: String, marks: String, variants: List<String>): Regex =
+        Regex("-${titleTerm(term, marks, variants)}\\.wav$", RegexOption.IGNORE_CASE)
+
+    private fun linguaLibreSpeaker(title: String, wordPattern: Regex): String {
         val rest = title.substringAfter(")-", "")
-        val word = linguaLibreWord(rest, term, marks, variants)
+        val word = wordPattern.find(rest)?.groupValues?.get(1)
         return if (word != null) rest.dropLast(word.length + ".wav".length + 1) else rest.substringBeforeLast('-', "")
     }
-
-    /**
-     * The word a Lingua Libre title ends with (`Speaker-كِتَاب.wav`) when it is [term], with or without [marks], in
-     * either case (`Speaker-Uisge.wav`).
-     */
-    private fun linguaLibreWord(rest: String, term: String, marks: String, variants: List<String>): String? =
-        Regex("-${titleTerm(term, marks, variants)}\\.wav$", RegexOption.IGNORE_CASE).find(rest)?.groupValues?.get(1)
 
     /**
      * Lingua Libre recordings (title to URL) with their speakers, those closest to [term] read as [reading] first
@@ -221,17 +220,24 @@ internal object AudioPages {
         reading: String = "",
         variants: List<String> = emptyList(),
     ): List<Found> {
-        fun rank(title: String): Int {
-            val word = linguaLibreWord(title.substringAfter(")-", ""), term, marks, variants).orEmpty()
-            return recordingRank(word, term, reading, marks)
-        }
-        val order = compareBy<Pair<String, String>> { (title, _) -> rank(title) }
-            .thenBy { (title, _) -> languageIndex(title, wikidataIds) }
-            .thenBy { (title, _) -> '-' in linguaLibreSpeaker(title, term, marks, variants) }
+        val wordPattern = linguaLibrePattern(term, marks, variants)
+        class Keyed(val url: String, val speaker: String, val rank: Int, val langIndex: Int, val hasHyphen: Boolean)
         return files
-            .filter { (title, _) -> wikidataIds.isEmpty() || languageIndex(title, wikidataIds) < wikidataIds.size }
-            .sortedWith(order)
-            .map { (title, url) -> Found(url, linguaLibreSpeaker(title, term, marks, variants), rank(title)) }
+            .mapNotNull { (title, url) ->
+                val langIndex = languageIndex(title, wikidataIds)
+                if (wikidataIds.isNotEmpty() && langIndex >= wikidataIds.size) return@mapNotNull null
+                val rest = title.substringAfter(")-", "")
+                val word = wordPattern.find(rest)?.groupValues?.get(1)
+                val speaker = if (word != null) {
+                    rest.dropLast(word.length + ".wav".length + 1)
+                } else {
+                    rest.substringBeforeLast('-', "")
+                }
+                val rank = recordingRank(word.orEmpty(), term, reading, marks)
+                Keyed(url, speaker, rank, langIndex, '-' in speaker)
+            }
+            .sortedWith(compareBy<Keyed>({ it.rank }, { it.langIndex }, { it.hasHyphen }))
+            .map { Found(it.url, it.speaker, it.rank) }
     }
 
     /** Where the item a Lingua Libre title names is in [wikidataIds]; after them all for another. */
@@ -312,8 +318,9 @@ internal object AudioPages {
     ): List<Pair<String, String>> {
         if (regions.isEmpty()) return files
         val other = regions.indexOf(AudioRegion.OTHER).takeIf { it >= 0 } ?: regions.size
+        val pattern = wiktionaryTitle(term, languageCode, regions, marks)
         return files.sortedBy { (title, _) ->
-            val code = wiktionaryRegion(title, term, languageCode, regions, marks)
+            val code = pattern.find(title.removePrefix("File:"))?.groupValues?.get(1)?.lowercase()?.ifEmpty { null }
             regions.indexOfFirst { code != null && code in it.codes }.takeIf { it >= 0 } ?: other
         }
     }

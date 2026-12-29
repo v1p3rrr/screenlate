@@ -1070,4 +1070,30 @@ class AudioFinderTest {
         val error = finder.test(source, "猫", "ねこ", Language.JAPANESE).exceptionOrNull()
         assertThat(error).isInstanceOf(java.io.IOException::class.java)
     }
+
+    @Test
+    fun `disk cache pruning deletes expired clips while preserving fresh clips and local subdirectory`() {
+        val cacheDir = folder.newFolder("disk_prune")
+        val nowMs = 1_000_000_000_000L
+        val pruningFinder = AudioFinder(cacheDir, client, settings, clock = { nowMs })
+        val expiredClip = java.io.File(cacheDir, "old_clip.mp3").apply {
+            writeBytes(byteArrayOf(1, 2, 3))
+            setLastModified(nowMs - AudioFinder.DISK_CACHE_TTL_MS - 10_000L)
+        }
+        val freshClip = java.io.File(cacheDir, "fresh_clip.mp3").apply {
+            writeBytes(byteArrayOf(4, 5, 6))
+            setLastModified(nowMs - 1_000L)
+        }
+        val localDir = java.io.File(cacheDir, "local").apply { mkdirs() }
+        val localFile = java.io.File(localDir, "gen-1.opus").apply {
+            writeBytes(byteArrayOf(7, 8, 9))
+            setLastModified(nowMs - AudioFinder.DISK_CACHE_TTL_MS - 60_000L)
+        }
+
+        pruningFinder.pruneDiskCacheIfDue()
+
+        assertThat(expiredClip.exists()).isFalse()
+        assertThat(freshClip.exists()).isTrue()
+        assertThat(localFile.exists()).isTrue()
+    }
 }

@@ -162,6 +162,8 @@ class AnkiSettingsViewModel @Inject constructor(
         shown.show(language)
     }
 
+    private var skipNextResumeRefresh = true
+
     init {
         viewModelScope.launch {
             shown.language.collect { language ->
@@ -169,6 +171,15 @@ class AnkiSettingsViewModel @Inject constructor(
                 refresh(language)
             }
         }
+    }
+
+    /** Re-reads AnkiDroid's decks, note types and fields when returning to the screen, skipping the initial resume already covered by [init]. */
+    fun refreshOnResume() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        refresh()
     }
 
     /** Re-reads AnkiDroid's decks, note types and fields, e.g. after the permission was granted. */

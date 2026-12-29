@@ -48,9 +48,10 @@ class LogFile(
 
     /** Queues a line; [error]'s stack trace follows it as logcat prints one. */
     fun append(level: Char, tag: String, message: String, error: Throwable? = null) {
-        val text = format(level, tag, message, error)
+        val timestamp = clock()
+        val tid = android.os.Process.myTid()
         try {
-            executor.execute { write(text) }
+            executor.execute { write(format(level, tag, message, error, timestamp, tid)) }
         } catch (_: RuntimeException) {
             // Rejected after a shutdown; nothing is lost that logcat does not have.
         }
@@ -79,9 +80,16 @@ class LogFile(
         }
     }
 
-    internal fun format(level: Char, tag: String, message: String, error: Throwable?): String {
-        val stamp = timeFormat.get()!!.format(Date(clock()))
-        val prefix = String.format(Locale.US, "%s %5d %5d %c %s: ", stamp, processId, android.os.Process.myTid(), level, tag)
+    internal fun format(
+        level: Char,
+        tag: String,
+        message: String,
+        error: Throwable?,
+        timestamp: Long = clock(),
+        tid: Int = android.os.Process.myTid(),
+    ): String {
+        val stamp = timeFormat.get()!!.format(Date(timestamp))
+        val prefix = String.format(Locale.US, "%s %5d %5d %c %s: ", stamp, processId, tid, level, tag)
         val body = if (error == null) message else message + "\n" + error.stackTraceToString().trimEnd()
         return buildString { body.lineSequence().forEach { append(prefix).append(it).append('\n') } }
     }

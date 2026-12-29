@@ -615,6 +615,11 @@ class DictionaryIntegrityTest {
             publish()
         }
 
+        override suspend fun deleteAll() {
+            items.clear()
+            publish()
+        }
+
         private fun publish() {
             flow.value = items.values.sortedWith(compareBy({ it.priority }, { it.id }))
         }

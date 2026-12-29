@@ -615,6 +615,7 @@ object SettingsIndex {
     }.let { list -> list + AboutDiagnosticsSupport.searchIndexItems() }
 
     private val DIACRITICS = "\\p{M}+".toRegex()
+    private val WHITESPACE = "\\s+".toRegex()
 
     private fun String.normalizeForSearch(): String =
         Normalizer.normalize(this, Normalizer.Form.NFD).replace(DIACRITICS, "").lowercase()
@@ -627,7 +628,7 @@ object SettingsIndex {
     fun search(query: String, resolveString: (Int) -> String): List<SettingsIndexItem> {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return emptyList()
-        val tokens = trimmed.normalizeForSearch().split("\\s+".toRegex()).filter { it.isNotEmpty() }
+        val tokens = trimmed.normalizeForSearch().split(WHITESPACE).filter { it.isNotEmpty() }
         if (tokens.isEmpty()) return emptyList()
 
         return items.filter { item ->

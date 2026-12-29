@@ -620,20 +620,25 @@ std::optional<std::string> split_bank(const std::string& content, ArchiveSplit& 
       append(row);
     }
   };
+  std::vector<glz::raw_json_view> fields;
+  std::vector<glz::raw_json_view> items;
+  std::vector<std::tuple<std::string, std::vector<std::string>>> form_of;
+  std::vector<std::string_view> definitions;
+  std::string expression;
   for (const auto& row : rows) {
     // Wiktionary's exports repeat some rows (mk-en 1,448), which would show the same definitions twice.
     if (!seen_rows.insert(row_hash(row.str)).second) {
       changed = true;
       continue;
     }
-    std::vector<glz::raw_json_view> fields;
-    std::vector<glz::raw_json_view> items;
+    fields.clear();
+    items.clear();
     if (glz::read_json(fields, row.str) || fields.size() < 6 || glz::read_json(items, fields[5].str)) {
       keep(row.str);
       continue;
     }
-    std::vector<std::tuple<std::string, std::vector<std::string>>> form_of;
-    std::vector<std::string_view> definitions;
+    form_of.clear();
+    definitions.clear();
     for (const auto& item : items) {
       std::tuple<std::string, std::vector<std::string>> parsed;
       if (is_array(item.str) && !glz::read_json(parsed, item.str) && !std::get<0>(parsed).empty()) {
@@ -644,7 +649,7 @@ std::optional<std::string> split_bank(const std::string& content, ArchiveSplit& 
     }
     // A headword whose definitions a dictionary imported for its forms only leaves out, listed apart.
     const bool listed = forms_only && !definitions.empty();
-    std::string expression;
+    expression.clear();
     if ((form_of.empty() && !keys_headwords && !listed) || glz::read_json(expression, fields[0].str) ||
         expression.empty()) {
       keep(row.str);

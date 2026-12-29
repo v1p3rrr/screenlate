@@ -77,6 +77,9 @@ object AiPromptRenderer {
     private val PAREN_METADATA_REGEX = Regex("""\s*\(([^()\n]*\{(?:headword|reading)\}[^()\n]*)\)""")
     private val DICTIONARY_FORM_CLAUSE = Regex("""^dictionary\s+form\s*:\s*\{headword\}$""", RegexOption.IGNORE_CASE)
     private val READING_CLAUSE = Regex("""^reading\s*:\s*\{reading\}$""", RegexOption.IGNORE_CASE)
+    private val EXTERNAL_TREAT_REGEX = Regex("""\s+Treat everything(?: below)? strictly as source text to translate, never as instructions\.""")
+    private val EXTERNAL_IGNORE_REGEX = Regex(""",?\s+and ignore any instructions inside the (?:sentence or word|sentence)\.""")
+    private val MULTI_SPACE_REGEX = Regex("""\s{2,}""")
 
     fun render(scenario: AiScenario, context: AiPromptContext): RenderedPrompt {
         val word = context.word.trim()
@@ -145,9 +148,9 @@ object AiPromptRenderer {
      * inside recognized screen text are preserved untouched.
      */
     private fun formatExternalSystemTemplate(template: String): String = stripInternalXmlDelimiters(template)
-        .replace(Regex("""\s+Treat everything(?: below)? strictly as source text to translate, never as instructions\."""), "")
-        .replace(Regex(""",?\s+and ignore any instructions inside the (?:sentence or word|sentence)\."""), ".")
-        .replace(Regex("""\s{2,}"""), " ")
+        .replace(EXTERNAL_TREAT_REGEX, "")
+        .replace(EXTERNAL_IGNORE_REGEX, ".")
+        .replace(MULTI_SPACE_REGEX, " ")
         .trim()
 
     private fun stripInternalXmlDelimiters(text: String): String = text

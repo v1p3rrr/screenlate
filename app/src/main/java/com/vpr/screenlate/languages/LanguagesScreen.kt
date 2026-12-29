@@ -414,6 +414,9 @@ private fun LeftoverCard(
                 }
                 Text(leftoverName(leftover.code), style = MaterialTheme.typography.titleMedium)
             }
+            val totalSize = remember(context, leftover.bytes) {
+                leftover.bytes?.let { Formatter.formatShortFileSize(context, it) }
+            }
             Hint(
                 listOfNotNull(
                     leftover.dictionaries.size.takeIf { it > 0 }?.let {
@@ -422,7 +425,7 @@ private fun LeftoverCard(
                     leftover.models.size.takeIf { it > 0 }?.let {
                         pluralStringResource(R.plurals.languages_model_count, it, it)
                     },
-                    leftover.bytes?.let { Formatter.formatShortFileSize(context, it) },
+                    totalSize,
                 ).joinToString(" · "),
             )
             if (leftover.languages.isEmpty()) Hint(stringResource(R.string.languages_not_supported))
@@ -434,7 +437,11 @@ private fun LeftoverCard(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(modifier = Modifier.weight(1f).padding(vertical = 8.dp)) {
                             Text(dictionary.displayTitle(), style = MaterialTheme.typography.bodyLarge)
-                            leftover.sizes[dictionary.id]?.let { Hint(Formatter.formatShortFileSize(context, it)) }
+                            val dictBytes = leftover.sizes[dictionary.id]
+                            val dictSize = remember(context, dictBytes) {
+                                dictBytes?.let { Formatter.formatShortFileSize(context, it) }
+                            }
+                            dictSize?.let { Hint(it) }
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Hint(
                                     "${stringResource(R.string.dictionaries_languages)}: " +
@@ -453,14 +460,16 @@ private fun LeftoverCard(
                     HorizontalDivider()
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         Text(model.title, style = MaterialTheme.typography.bodyLarge)
-                        Hint(stringResource(R.string.languages_model_size, Formatter.formatShortFileSize(context, model.bytes)))
+                        val modelSize = remember(context, model.bytes) { Formatter.formatShortFileSize(context, model.bytes) }
+                        Hint(stringResource(R.string.languages_model_size, modelSize))
                     }
                 }
                 leftover.offlineAudio.forEach { pack ->
                     HorizontalDivider()
                     Column(modifier = Modifier.padding(vertical = 8.dp)) {
                         Text(pack.name, style = MaterialTheme.typography.bodyLarge)
-                        Hint(Formatter.formatShortFileSize(context, pack.bytes))
+                        val packSize = remember(context, pack.bytes) { Formatter.formatShortFileSize(context, pack.bytes) }
+                        Hint(packSize)
                     }
                 }
             }

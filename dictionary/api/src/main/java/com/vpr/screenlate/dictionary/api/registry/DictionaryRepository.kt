@@ -460,7 +460,7 @@ class DictionaryRepository @Inject constructor(
         val dirs = mutex.withLock {
             val all = withContext(Dispatchers.IO) { dao.getAll() }
             Log.i(TAG, "Deleting all ${all.size} dictionaries")
-            withContext(Dispatchers.IO) { all.forEach { dao.delete(it) } }
+            withContext(Dispatchers.IO) { dao.deleteAll() }
             preferences.edit { prefs -> Language.entries.forEach { prefs.remove(sortKey(it)) } }
             reloadLocked()
             all.map { storage.directoryOf(it) }

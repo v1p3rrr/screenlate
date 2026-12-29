@@ -423,6 +423,7 @@ class BackupManagerTest {
         override suspend fun update(dictionary: DictionaryEntity) = synchronized(rows) { rows[dictionary.id] = dictionary; publish() }
         override suspend fun update(dictionaries: List<DictionaryEntity>) = synchronized(rows) { dictionaries.forEach { rows[it.id] = it }; publish() }
         override suspend fun delete(dictionary: DictionaryEntity) = synchronized(rows) { rows.remove(dictionary.id); publish() }
+        override suspend fun deleteAll() = synchronized(rows) { rows.clear(); publish() }
     }
 
     private class FakeEngine : DictionaryEngine {

@@ -179,7 +179,9 @@ private fun cameraStatusText(status: CameraStatus): String {
             parts += status.language?.let { stringResource(R.string.camera_recognized, it.displayName()) }
                 ?: stringResource(R.string.camera_status_recognized)
             regions(status.done, status.total)
-            parts += DateUtils.formatSameDayTime(status.at, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT).toString()
+            parts += remember(status.at) {
+                DateUtils.formatSameDayTime(status.at, System.currentTimeMillis(), DateFormat.SHORT, DateFormat.SHORT).toString()
+            }
             pending(status.pending)
         }
         is CameraStatus.Unrecognized -> {

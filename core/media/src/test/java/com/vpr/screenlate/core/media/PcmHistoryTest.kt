@@ -191,6 +191,21 @@ class PcmHistoryTest {
         history.close()
     }
 
+    @Test fun defaultWriterReusesHandleAcrossAppendsAndRotatesCleanlyOnChunkBoundary() {
+        val dir = temporary.newFolder()
+        val history = PcmHistory(dir, chunkFrames = 6, maxBytes = 1024, maxFiles = 32)
+        history.retain(listOf(AudioRange(0, 20)))
+        history.append(pcm(0, 2))
+        history.append(pcm(2, 5))
+        history.append(pcm(5, 9))
+        history.append(pcm(9, 13))
+        assertThat(history.committedEnd).isEqualTo(13)
+        assertThat(history.files).isEqualTo(3)
+        history.snapshot(AudioRange(0, 13)).use { assertThat(read(it)).isEqualTo(pcm(0, 13)) }
+        history.close()
+        assertThat(dir.listFiles().orEmpty()).isEmpty()
+    }
+
     private fun read(snapshot: PcmHistory.Snapshot): ByteArray = snapshot.openStream().use { it.readBytes() }
 
     private fun pcm(start: Int, end: Int): ByteArray = ByteArray((end - start) * 2).also { output ->

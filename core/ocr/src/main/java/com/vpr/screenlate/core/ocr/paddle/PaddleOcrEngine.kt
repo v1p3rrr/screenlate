@@ -68,6 +68,7 @@ class PaddleOcrEngine @Inject constructor() : ModelOcrEngine {
             trim.cancel()
             try {
                 mutex.withLock {
+                    deferredRelease.cancel()
                     val detectorModel = required.singleOrNull() ?: throw IOException("A recognizer needs one detector")
                     val detector = loaded(detectorModel, detector, { detector = it }) { detector(it) }
                     val recognizer = loaded(model, recognizer, { recognizer = it }) { recognizer(it) }

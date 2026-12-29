@@ -21,6 +21,7 @@ class AppLanguageResources(
     private val base: Context,
     private val locales: () -> LocaleList? = { AppLanguage.locales(base) },
 ) {
+    @Volatile
     private var cached: Cached? = null
 
     fun resources(fallback: Resources): Resources {

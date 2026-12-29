@@ -12,8 +12,11 @@ import javax.inject.Singleton
  */
 @Singleton
 class PopupTypefaces @Inject constructor() {
-    /** By font key and weight; see [PopupAppearanceViewModel]. */
+    /** By font key (mtime-validated on IO) and weight; see [PopupAppearanceViewModel]. */
     val byKey = ConcurrentHashMap<String, Typeface>()
+
+    /** Most recent typeface per `(language, fontId, weight)` for main-thread initial values without disk `stat()`. */
+    val latestByFont = ConcurrentHashMap<Triple<Language, String?, Int>, Typeface>()
 
     /** Whether the phone declares no font for a language; a language not yet checked is missing from the map. */
     val systemFontMissing = ConcurrentHashMap<Language, Boolean>()

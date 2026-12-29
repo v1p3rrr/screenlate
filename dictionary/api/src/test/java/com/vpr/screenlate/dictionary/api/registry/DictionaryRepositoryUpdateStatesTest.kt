@@ -138,6 +138,11 @@ class DictionaryRepositoryUpdateStatesTest {
             rows.remove(dictionary.id)
             publish()
         }
+
+        override suspend fun deleteAll() = synchronized(rows) {
+            rows.clear()
+            publish()
+        }
     }
 
     private fun testEntity(title: String) = DictionaryEntity(

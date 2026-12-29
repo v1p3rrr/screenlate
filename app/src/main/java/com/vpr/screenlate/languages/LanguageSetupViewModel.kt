@@ -24,11 +24,13 @@ import com.vpr.screenlate.dictionary.api.registry.DictionaryStorage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.util.Locale
 import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -107,7 +109,9 @@ class LanguageSetupViewModel @Inject constructor(
         connectivity,
     ) { (catalog, installed, _), chosen, picks, (offlineMode, online) ->
         build(catalog, installed, chosen, picks, offlineMode, online)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LanguageSetupState(language))
+    }
+        .flowOn(Dispatchers.IO)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LanguageSetupState(language))
 
     private fun build(
         catalog: Catalog,

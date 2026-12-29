@@ -58,7 +58,7 @@ class PhotoDatabaseTest {
     }
 
     private fun open() = Room.databaseBuilder(context, PhotoDatabase::class.java, databaseName)
-        .addMigrations(PhotoDatabase.MIGRATION_1_2, PhotoDatabase.MIGRATION_2_3).build()
+        .addMigrations(PhotoDatabase.MIGRATION_1_2, PhotoDatabase.MIGRATION_2_3, PhotoDatabase.MIGRATION_3_4).build()
 
     @Test
     fun versionOneMetadataMigratesWithoutDroppingTheCurrentPhotoOrRecognition() = runTest {
@@ -131,6 +131,33 @@ class PhotoDatabaseTest {
         assertThat(dao.history().map { it.directory to it.savedAt }).containsExactly("newer" to 9L, "older" to 7L).inOrder()
         assertThat(dao.current()!!.savedAt).isEqualTo(0)
         assertThat(dao.current()!!.language).isNull()
+    }
+
+    @Test
+    fun versionThreeMigratesToVersionFourWithHistoryIndex() = runTest {
+        database.close()
+        context.deleteDatabase(databaseName)
+        val path = context.getDatabasePath(databaseName)
+        path.parentFile!!.mkdirs()
+        SQLiteDatabase.openOrCreateDatabase(path, null).use { legacy ->
+            legacy.execSQL("CREATE TABLE photos (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, directory TEXT NOT NULL, " +
+                "rawWidth INTEGER NOT NULL, rawHeight INTEGER NOT NULL, orientation INTEGER NOT NULL, imageBytes INTEGER NOT NULL, " +
+                "createdAt INTEGER NOT NULL, recognitionFile TEXT, recognitionRevision INTEGER NOT NULL, saved INTEGER NOT NULL, " +
+                "attemptFile TEXT, language TEXT, savedAt INTEGER NOT NULL DEFAULT 0)")
+            legacy.execSQL("CREATE TABLE current_photo (slot INTEGER NOT NULL, photoId INTEGER NOT NULL, PRIMARY KEY(slot), " +
+                "FOREIGN KEY(photoId) REFERENCES photos(id) ON UPDATE NO ACTION ON DELETE CASCADE)")
+            legacy.execSQL("CREATE INDEX index_current_photo_photoId ON current_photo(photoId)")
+            legacy.execSQL("INSERT INTO photos VALUES (1, 'older', 4000, 3000, 6, 42, 7, NULL, 0, 1, NULL, 'ja', 100)")
+            legacy.execSQL("INSERT INTO photos VALUES (2, 'newer', 4000, 3000, 6, 42, 9, NULL, 0, 1, NULL, 'en', 200)")
+            legacy.version = 3
+        }
+        database = open()
+        val dao = database.photoDao()
+        assertThat(dao.history().map { it.directory }).containsExactly("newer", "older").inOrder()
+        database.openHelper.readableDatabase.query("PRAGMA index_list(photos)").use { cursor ->
+            val indexes = buildList { while (cursor.moveToNext()) add(cursor.getString(1)) }
+            assertThat(indexes).contains("index_photos_saved_savedAt_id")
+        }
     }
 
     @Test

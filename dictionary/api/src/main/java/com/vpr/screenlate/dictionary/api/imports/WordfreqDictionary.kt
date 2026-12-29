@@ -48,8 +48,8 @@ object WordfreqDictionary {
     }
 
     /** The first [limit] words of a gzipped word list, the most frequent first. */
-    fun words(gzipped: InputStream, limit: Int): List<String> {
-        val reader = MsgPackReader(GZIPInputStream(gzipped))
+    fun words(gzipped: InputStream, limit: Int): List<String> = GZIPInputStream(gzipped).use { inflated ->
+        val reader = MsgPackReader(inflated)
         val count = reader.readArrayHeader()
         val header = if (count > 0) reader.readValue() as? Map<*, *> else null
         if (header?.get("format") != "cB" || header["version"] != 1L) throw IOException("Not a wordfreq word list")
@@ -60,7 +60,7 @@ object WordfreqDictionary {
             }
             if (words.size >= limit) return words
         }
-        return words
+        words
     }
 
     /**

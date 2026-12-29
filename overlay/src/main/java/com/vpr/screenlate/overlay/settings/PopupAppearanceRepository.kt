@@ -192,6 +192,16 @@ class PopupAppearanceRepository @Inject constructor(
         dataStore.edit { it[keysFor(language).font] = id.orEmpty() }
     }
 
+    /** Clears [fontId] from every language that currently selects it in one atomic edit. */
+    suspend fun clearFont(fontId: String) {
+        dataStore.edit { prefs ->
+            for (language in Language.entries) {
+                val key = keysFor(language).font
+                if (prefs[key] == fontId) prefs[key] = ""
+            }
+        }
+    }
+
     suspend fun setFontForAllText(language: Language, enabled: Boolean) {
         dataStore.edit { it[keysFor(language).fontAllText] = enabled }
     }

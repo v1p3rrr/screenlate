@@ -37,6 +37,7 @@ internal class PcmHistory(
 ) : AutoCloseable {
     private val chunks = mutableListOf<Chunk>()
     private var active: Chunk? = null
+    private var activeOutput: RandomAccessFile? = null
     private var keep = emptyList<AudioRange>()
     private var closed = false
     private var released = false
@@ -78,9 +79,10 @@ internal class PcmHistory(
                 val chunk = active ?: newChunk().also { active = it }
                 val length = minOf(count - offset, (chunkFrames - chunk.frames) * FRAME_BYTES)
                 try {
-                    writer.write(chunk.file, chunk.frames.toLong() * FRAME_BYTES, pcm, offset, length)
+                    writeToActive(chunk, chunk.frames.toLong() * FRAME_BYTES, pcm, offset, length)
                 } catch (error: IOException) {
                     failed = true
+                    closeActiveOutput()
                     // A failed write must not publish or expose its possibly partial bytes.
                     runCatching { RandomAccessFile(chunk.file, "rw").use { it.setLength(chunk.frames.toLong() * FRAME_BYTES) } }
                     throw error
@@ -90,7 +92,10 @@ internal class PcmHistory(
                 storedBytes += length
                 writtenBytes += length
                 offset += length
-                if (chunk.frames == chunkFrames) active = null
+                if (chunk.frames == chunkFrames) {
+                    closeActiveOutput()
+                    active = null
+                }
             }
         } finally {
             val unwritten = count.toLong() - writtenBytes
@@ -127,9 +132,25 @@ internal class PcmHistory(
     override fun close() {
         if (closed) return
         closed = true
+        closeActiveOutput()
         active = null
         keep = emptyList()
         prune()
+    }
+
+    private fun writeToActive(chunk: Chunk, position: Long, bytes: ByteArray, offset: Int, length: Int) {
+        if (writer !== FilePcmWriter) {
+            writer.write(chunk.file, position, bytes, offset, length)
+            return
+        }
+        val output = activeOutput ?: RandomAccessFile(chunk.file, "rw").also { activeOutput = it }
+        if (output.filePointer != position) output.seek(position)
+        output.write(bytes, offset, length)
+    }
+
+    private fun closeActiveOutput() {
+        activeOutput?.let { runCatching { it.close() } }
+        activeOutput = null
     }
 
     private fun newChunk(): Chunk {

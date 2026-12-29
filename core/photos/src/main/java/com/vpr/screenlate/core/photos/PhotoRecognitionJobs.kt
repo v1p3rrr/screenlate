@@ -63,14 +63,14 @@ class PhotoRecognitionJobs internal constructor(
 
     init {
         scope.launch {
-            documents.current.retryWhen { error, attempt ->
+            documents.currentId.retryWhen { error, attempt ->
                 // Without this observation a replaced photo's attempt would run on until its next store write.
                 if (attempt == 0L) Log.w("PhotoOCR", "Document observation failed: " + error.javaClass.simpleName)
                 delay(OBSERVATION_RETRY_MS)
                 true
-            }.collect { photo ->
+            }.collect { currentPhotoId ->
                 synchronized(this@PhotoRecognitionJobs) {
-                    if (target != null && target != photo?.id) {
+                    if (target != null && target != currentPhotoId) {
                         job?.cancel()
                         target = null
                         mutableWork.value = null

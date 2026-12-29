@@ -22,6 +22,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -52,7 +54,9 @@ import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.ownDirection
 import com.vpr.screenlate.update.AboutUpdateCard
 import com.vpr.screenlate.update.UpdateViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 const val SOURCE_URL = "https://github.com/v1p3rrr/screenlate"
 
@@ -72,12 +76,16 @@ fun AboutScreen(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val dictionaries by viewModel.dictionaries.collectAsStateWithLifecycle()
-    val appIcon = remember(context, density) {
-        runCatching {
-            val drawable = context.packageManager.getApplicationIcon(context.packageName)
-            val sizePx = with(density) { AppIconSize.roundToPx() }
-            drawable.toBitmap(sizePx, sizePx).asImageBitmap()
-        }.getOrNull()
+    val version = remember(context) { versionName(context) }
+    val appIcon by produceState<ImageBitmap?>(initialValue = null, context, density) {
+        val sizePx = with(density) { AppIconSize.roundToPx() }
+        value = withContext(Dispatchers.IO) {
+            runCatching {
+                context.packageManager.getApplicationIcon(context.packageName)
+                    .toBitmap(sizePx, sizePx)
+                    .asImageBitmap()
+            }.getOrNull()
+        }
     }
     var sharing by remember { mutableStateOf(false) }
     var savedLog by remember { mutableStateOf<SavedLog?>(null) }
@@ -108,14 +116,14 @@ fun AboutScreen(
                     }
                 },
             ) {
-                Text(stringResource(R.string.about_version, versionName(context)))
+                Text(stringResource(R.string.about_version, version))
                 Text(stringResource(R.string.about_description))
                 Hint(stringResource(R.string.about_author))
                 Hint(stringResource(R.string.about_license))
                 OutlinedButton(onClick = { openUrl(context, SOURCE_URL) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.about_source), textAlign = TextAlign.Center)
                 }
-                OutlinedButton(onClick = { openUrl(context, ProblemReport.url(versionName(context))) }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = { openUrl(context, ProblemReport.url(version)) }, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.about_report_bug), textAlign = TextAlign.Center)
                 }
                 OutlinedButton(onClick = { showDisclosure = true }, modifier = Modifier.fillMaxWidth()) {
@@ -123,7 +131,7 @@ fun AboutScreen(
                 }
                 if (showDisclosure) AccessibilityDisclosureDialog(onDismiss = { showDisclosure = false })
             }
-            AboutUpdateCard(updates, versionName(context))
+            AboutUpdateCard(updates, version)
             SectionCard(title = stringResource(R.string.about_licenses)) {
                 Hint(stringResource(R.string.about_licenses_hint))
                 OutlinedButton(onClick = onOpenLibraries, modifier = Modifier.fillMaxWidth()) {

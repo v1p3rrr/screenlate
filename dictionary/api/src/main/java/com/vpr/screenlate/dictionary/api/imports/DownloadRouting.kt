@@ -104,6 +104,7 @@ internal object ScreenlateRoutePolicy {
  */
 internal object RevisionOrder {
     private val PART_RE = Regex("\\d+|\\D+")
+    private val NUMERIC_SUFFIX_RE = Regex("(?:[-]#)+")
 
     fun isNewer(installed: String, candidate: String, opaqueAssumedNewer: Boolean): Boolean {
         if (candidate.isBlank() || candidate == installed) return false
@@ -139,7 +140,7 @@ internal object RevisionOrder {
     private fun isNumericSuffixExtension(shorter: String, longer: String): Boolean {
         if (!longer.startsWith(shorter) || longer.length <= shorter.length) return false
         val suffix = longer.substring(shorter.length)
-        return suffix.matches(Regex("(?:[-]#)+"))
+        return NUMERIC_SUFFIX_RE.matches(suffix)
     }
 
     private data class Tokens(val skeleton: String, val numbers: List<Long>)

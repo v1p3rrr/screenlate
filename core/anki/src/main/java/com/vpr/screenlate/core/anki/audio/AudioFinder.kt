@@ -169,7 +169,7 @@ class AudioFinder internal constructor(
         language: Language,
         sources: List<AudioSource>,
     ): Pair<AudioClip?, AudioLookupFailure?> = withContext(Dispatchers.IO) {
-        offlineCollections?.refresh()
+        offlineCollections?.ensureLoaded()
         val profile = settings.current(language)
         val requested = if (profile.offlineCollectionsOnly) profile.wordSources() else sources
         val offline = isOffline()
@@ -345,7 +345,7 @@ class AudioFinder internal constructor(
         language: Language,
         sources: List<AudioSource>? = null,
     ): CandidateLookup = withContext(Dispatchers.IO) {
-        offlineCollections?.refresh()
+        offlineCollections?.ensureLoaded()
         val profile = settings.current(language)
         val requested = if (profile.offlineCollectionsOnly) {
             profile.wordSources()
@@ -741,6 +741,7 @@ class AudioFinder internal constructor(
             val file = File(directory, "${termKey}_$urlKey.$extension")
             publishAudioCacheFile(file) { it.writeBytes(bytes) }
             publishAudioCacheFile(File(directory, "${termKey}_$urlKey.meta")) { it.writeText(url) }
+            pruneDiskCacheIfDue()
             AudioClip(file, url, extension)
         }
         if (clip != null) {
@@ -748,6 +749,39 @@ class AudioFinder internal constructor(
             downloads[key] = Kept(clip, clock())
         }
         return clip
+    }
+
+    @Volatile
+    private var lastDiskPruneAt = Long.MIN_VALUE
+
+    /** Prunes expired or oversized cached clips under [directory] at most once per [DISK_PRUNE_INTERVAL_MS]; leaves subdirectories untouched. */
+    internal fun pruneDiskCacheIfDue() {
+        val now = clock()
+        val previous = lastDiskPruneAt
+        if (previous != Long.MIN_VALUE && now - previous < DISK_PRUNE_INTERVAL_MS) return
+        synchronized(clipCache) {
+            if (lastDiskPruneAt != Long.MIN_VALUE && now - lastDiskPruneAt < DISK_PRUNE_INTERVAL_MS) return
+            lastDiskPruneAt = now
+        }
+        val files = directory.listFiles()?.filter { it.isFile } ?: return
+        val cutoff = now - DISK_CACHE_TTL_MS
+        val kept = ArrayList<File>(files.size)
+        var totalBytes = 0L
+        for (file in files) {
+            if (file.lastModified() < cutoff) {
+                file.delete()
+            } else {
+                kept += file
+                totalBytes += file.length()
+            }
+        }
+        if (totalBytes <= DISK_CACHE_MAX_BYTES) return
+        kept.sortBy { it.lastModified() }
+        for (file in kept) {
+            if (totalBytes <= DISK_CACHE_MAX_BYTES) break
+            val len = file.length()
+            if (file.delete()) totalBytes -= len
+        }
     }
 
     /** Whether an answer is Yomitan's `audioSourceList`, with or without its `type`. */
@@ -934,6 +968,11 @@ class AudioFinder internal constructor(
 
         /** How long a found clip, or "none" for a word, is kept before the sources are asked again. */
         internal const val CACHE_MS = 60_000L
+
+        /** Disk clip cache TTL and size cap for `cacheDir/audio` (leaves `cacheDir/audio/local/` untouched). */
+        internal const val DISK_CACHE_TTL_MS = 7L * 24 * 60 * 60 * 1000L
+        internal const val DISK_CACHE_MAX_BYTES = 50L * 1024 * 1024
+        private const val DISK_PRUNE_INTERVAL_MS = 60L * 60 * 1000L
 
         /** Consecutive transient/network failures required before warning on Home. */
         internal const val FAILURE_THRESHOLD = 2

@@ -2,6 +2,8 @@ package com.vpr.screenlate.core.photos
 
 import java.io.File
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 /**
  * The current photo and its committed text. It lives until it is replaced or cleared: through navigation, the app in
@@ -10,6 +12,10 @@ import kotlinx.coroutines.flow.Flow
 interface PhotoDocuments {
     /** The current photo; null when there is none. Its stored text is read off the main thread. */
     val current: Flow<PhotoDocument?>
+
+    /** The current photo's id only, so observers like recognition jobs avoid deserializing OCR JSON on tile checkpoints. */
+    val currentId: Flow<Long?>
+        get() = current.map { it?.id }.distinctUntilChanged()
 
     /** Pins the original pixels of [documentId] until closed, even after replacement or deletion; null if gone. */
     suspend fun pinImage(documentId: Long): PhotoImage?

@@ -57,7 +57,7 @@ class DictionaryUpdates @Inject constructor(
         if (appSettings.offlineMode.first()) return emptyList()
         val preference = appSettings.downloadSource.first()
         val dictionaries = repository.getAll()
-        val catalogEntries = entries ?: withContext(Dispatchers.IO) { catalog.entries().last() }
+        val catalogEntries = entries ?: withContext(Dispatchers.IO) { catalog.entries(forceRefresh = true).last() }
         return RoutedUpdateChecker.checkAll(dictionaries, catalogEntries, httpClient, preference)
     }
 

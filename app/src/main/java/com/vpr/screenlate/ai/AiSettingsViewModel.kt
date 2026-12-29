@@ -28,6 +28,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -73,17 +74,18 @@ class AiSettingsViewModel @Inject constructor(
 
     init {
         viewModelScope.launch {
-            settings.collect { current ->
-                refreshKeysOffMain(current?.profiles.orEmpty())
-            }
+            settings
+                .map { current -> current?.profiles.orEmpty().map(AiProfile::id) }
+                .distinctUntilChanged()
+                .collect { ids -> refreshKeysOffMain(ids) }
         }
     }
 
-    private suspend fun refreshKeysOffMain(profiles: List<AiProfile>) {
+    private suspend fun refreshKeysOffMain(profileIds: List<String>) {
         val (loaded, corrupted) = withContext(Dispatchers.IO) {
-            val map = LinkedHashMap<String, String>(profiles.size)
-            for (profile in profiles) {
-                map[profile.id] = secretStore.getKey(profile.id).orEmpty()
+            val map = LinkedHashMap<String, String>(profileIds.size)
+            for (id in profileIds) {
+                map[id] = secretStore.getKey(id).orEmpty()
             }
             map to secretStore.isCorrupted()
         }

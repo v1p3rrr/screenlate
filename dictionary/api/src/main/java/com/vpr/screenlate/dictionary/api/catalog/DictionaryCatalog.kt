@@ -13,7 +13,11 @@ import com.vpr.screenlate.dictionary.api.registry.isFormsOnly
 import com.vpr.screenlate.dictionary.api.registry.updatesItself
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -384,23 +388,29 @@ class DictionaryCatalog internal constructor(
     private val httpClient: OkHttpClient,
     private val isOffline: () -> Boolean = { false },
     private val remoteUrl: String = REMOTE_URL,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     constructor(
         @ApplicationContext context: Context,
         httpClient: OkHttpClient,
         isOffline: () -> Boolean = { false },
-    ) : this(context, httpClient, isOffline, REMOTE_URL)
+    ) : this(context, httpClient, isOffline, REMOTE_URL, System::currentTimeMillis)
 
     @Inject
     constructor(
         @ApplicationContext context: Context,
         httpClient: OkHttpClient,
         appSettings: AppSettingsRepository,
-    ) : this(context, httpClient, isOffline = { appSettings.cachedOfflineMode == true }, REMOTE_URL)
+    ) : this(context, httpClient, isOffline = { appSettings.cachedOfflineMode == true }, REMOTE_URL, System::currentTimeMillis)
 
     private val cacheFile = File(context.filesDir, "catalog-v2.json")
-    private val fetchMutex = Mutex()
+    private val etagFile = File(context.filesDir, "catalog-v2.etag")
+    private val fetchLock = Any()
     private val cacheLock = Any()
+    private val fetchScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private var inFlightFetch: Deferred<Catalog?>? = null
+    @Volatile
+    private var lastFetchedAtMs: Long = Long.MIN_VALUE
 
     private val measuredSizes: Map<String, MeasuredSize> by lazy {
         runCatching { context.assets.open(SIZES_ASSET).use { parseSizes(it.readBytes().decodeToString()) } }
@@ -409,14 +419,14 @@ class DictionaryCatalog internal constructor(
     }
 
     /** Emits the cached or bundled catalog at once, then the fetched one if it differs. */
-    fun catalog(): Flow<Catalog> = flow {
+    fun catalog(forceRefresh: Boolean = false): Flow<Catalog> = flow {
         val local = withContext(Dispatchers.IO) { localCatalog() }
         emit(local)
-        val remote = fetch()
+        val remote = fetch(forceRefresh)
         if (remote != null && remote != local) emit(remote)
     }
 
-    fun entries(): Flow<List<CatalogEntry>> = catalog().map { it.entries }
+    fun entries(forceRefresh: Boolean = false): Flow<List<CatalogEntry>> = catalog(forceRefresh).map { it.entries }
 
     /** The last fetched or the bundled catalog, without network access; parsed again only when a fetch changed it. */
     fun localCatalog(): Catalog = synchronized(cacheLock) {
@@ -436,42 +446,87 @@ class DictionaryCatalog internal constructor(
     private fun cached(): Catalog? =
         runCatching { if (cacheFile.exists()) parse(cacheFile.readText(), measuredSizes) else null }.getOrNull()
 
-    private suspend fun fetch(): Catalog? {
-        if (isOffline()) return null
-        return fetchMutex.withLock {
-            withContext(Dispatchers.IO) {
-                try {
-                    httpClient.newCall(Request.Builder().url(remoteUrl).build()).execute().use { response ->
-                        if (!response.isSuccessful) return@withContext null
-                        val text = response.body.string()
-                        val catalog = parse(text, measuredSizes) ?: return@withContext null
-                        synchronized(cacheLock) {
-                            writeCacheFile(text)
-                            parsed = cacheFile.lastModified() to catalog
-                            File(context.filesDir, FORMAT_1_CACHE).delete()
-                        }
-                        catalog
-                    }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.i(TAG, "Catalog fetch failed: ${e.message}")
-                    null
-                }
-            }
+    private fun readEtag(): String? = synchronized(cacheLock) {
+        if (!cacheFile.exists() || !etagFile.exists()) return@synchronized null
+        runCatching { etagFile.readText().trim().takeIf(String::isNotEmpty) }.getOrNull()
+    }
+
+    private fun writeEtag(etag: String?) {
+        if (etag.isNullOrBlank()) {
+            etagFile.delete()
+        } else {
+            runCatching { writeTextAtomically(etagFile, etag) }
         }
     }
 
-    private fun writeCacheFile(text: String) {
-        val parent = cacheFile.parentFile ?: context.filesDir
+    private suspend fun fetch(forceRefresh: Boolean): Catalog? {
+        if (isOffline()) return null
+        val deferred = synchronized(fetchLock) {
+            val existing = inFlightFetch
+            if (existing != null && existing.isActive) {
+                existing
+            } else {
+                val now = clock()
+                if (!forceRefresh && lastFetchedAtMs != Long.MIN_VALUE && now - lastFetchedAtMs < FRESHNESS_TTL_MS) {
+                    return null
+                }
+                fetchScope.async {
+                    executeFetch()
+                }.also { created ->
+                    inFlightFetch = created
+                    created.invokeOnCompletion {
+                        synchronized(fetchLock) {
+                            if (inFlightFetch === created) inFlightFetch = null
+                        }
+                    }
+                }
+            }
+        }
+        return deferred.await()
+    }
+
+    private fun executeFetch(): Catalog? {
+        return try {
+            val requestBuilder = Request.Builder().url(remoteUrl)
+            readEtag()?.let { requestBuilder.header("If-None-Match", it) }
+            httpClient.newCall(requestBuilder.build()).execute().use { response ->
+                if (response.code == HTTP_NOT_MODIFIED) {
+                    lastFetchedAtMs = clock()
+                    return null
+                }
+                if (!response.isSuccessful) return null
+                val text = response.body.string()
+                val catalog = parse(text, measuredSizes) ?: return null
+                val etag = response.header("ETag")
+                synchronized(cacheLock) {
+                    writeCacheFile(text)
+                    writeEtag(etag)
+                    parsed = cacheFile.lastModified() to catalog
+                    File(context.filesDir, FORMAT_1_CACHE).delete()
+                }
+                lastFetchedAtMs = clock()
+                catalog
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Log.i(TAG, "Catalog fetch failed: ${e.message}")
+            null
+        }
+    }
+
+    private fun writeCacheFile(text: String) = writeTextAtomically(cacheFile, text)
+
+    private fun writeTextAtomically(target: File, text: String) {
+        val parent = target.parentFile ?: context.filesDir
         parent.mkdirs()
-        val temp = File(parent, "${cacheFile.name}.tmp")
+        val temp = File(parent, "${target.name}.tmp")
         try {
             temp.writeText(text)
-            if (!temp.renameTo(cacheFile)) {
-                cacheFile.delete()
-                if (!temp.renameTo(cacheFile)) {
-                    cacheFile.writeText(text)
+            if (!temp.renameTo(target)) {
+                target.delete()
+                if (!temp.renameTo(target)) {
+                    target.writeText(text)
                 }
             }
         } finally {
@@ -518,6 +573,8 @@ class DictionaryCatalog internal constructor(
         }
 
         private const val TAG = "DictionaryCatalog"
+        private const val HTTP_NOT_MODIFIED = 304
+        internal const val FRESHNESS_TTL_MS = 15 * 60 * 1000L
         private const val ASSET = "catalog/dictionaries-v2.json"
         private const val SIZES_ASSET = "catalog/installed-sizes.json"
         private val FORMATS = 1..2

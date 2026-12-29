@@ -100,7 +100,7 @@ fun AnkiSettingsScreen(
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.refresh() }
     val focusManager = LocalFocusManager.current
     LifecycleResumeEffect(Unit) {
-        viewModel.refresh()
+        viewModel.refreshOnResume()
         onPauseOrDispose { }
     }
 

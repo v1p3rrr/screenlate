@@ -612,6 +612,30 @@ class PhotoStoreTest {
         assertThat(photo.image.parentFile!!.list()!!.filter { it.endsWith(".tmp") }).isEmpty()
     }
 
+    @Test
+    fun `currentId tracks active photo and intermediate attempt saves do not re-emit history entries`() = runTest {
+        val store = store()
+        assertThat(store.currentId.first()).isNull()
+        val photo = store.replaceCurrent(store.capture())
+        assertThat(store.currentId.first()).isEqualTo(photo.id)
+        assertThat(store.save(photo.id, HistoryLimits())).isTrue()
+
+        val emissions = mutableListOf<Int>()
+        val collector = launch(kotlinx.coroutines.Dispatchers.Unconfined) {
+            store.entries.collect { emissions += it.size }
+        }
+        try {
+            val initialEmissions = emissions.size
+            assertThat(store.saveAttempt(photo.id, attempt(photo, "a1"), replace = true)).isTrue()
+            assertThat(store.saveAttempt(photo.id, attempt(photo, "a1"), replace = false)).isTrue()
+            assertThat(emissions.size).isEqualTo(initialEmissions)
+        } finally {
+            collector.cancel()
+        }
+        store.clearCurrent()
+        assertThat(store.currentId.first()).isNull()
+    }
+
     private fun photoDirectories(): List<String> = root.list()!!.filter { it != ".staging" }
 
     private suspend fun failure(block: suspend () -> Unit): Throwable? = try {

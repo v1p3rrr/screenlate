@@ -77,6 +77,11 @@ class OfflineAudioCollections internal constructor(
         File(context.cacheDir, "audio/local"),
     )
 
+    private class CachedDatabase(val generation: String, val database: OfflineAudioDatabase) {
+        var readers: Int = 0
+        var retired: Boolean = false
+    }
+
     private val registry = File(root, "collections.json")
     private val json = Json { ignoreUnknownKeys = true }
     private val lock = Any()
@@ -85,6 +90,7 @@ class OfflineAudioCollections internal constructor(
     private var collections = emptyList<OfflineAudioCollection>()
     private val broken = mutableSetOf<String>()
     private val sourcesChecked = mutableSetOf<String>()
+    private val openDatabases = HashMap<String, CachedDatabase>()
     private val _installed = MutableStateFlow<List<InstalledOfflineAudio>>(emptyList())
     val installed = _installed.asStateFlow()
 
@@ -112,10 +118,10 @@ class OfflineAudioCollections internal constructor(
         // Non-blocking lock so lookups never stall behind a long-running import/download.
         if (!writer.tryLock()) return@withContext
         try {
-            synchronized(lock) {
-                if (!loadForLookup()) return@synchronized
+            val next = synchronized(lock) {
+                if (!loadForLookup()) return@synchronized null
                 var changed = false
-                val next = collections.map { pack ->
+                val updated = collections.map { pack ->
                     val found = nonEmpty[pack.generation]
                     if (found != null && pack.sources.isEmpty()) {
                         changed = true
@@ -125,13 +131,17 @@ class OfflineAudioCollections internal constructor(
                     }
                 }
                 if (changed) {
-                    runCatching { commit(next) }.onSuccess {
-                        sourcesChecked.addAll(nonEmpty.keys)
-                    }.onFailure {
-                        Log.w(TAG, "Persisting discovered offline audio sources failed", it.redacted())
-                    }
+                    updated
                 } else {
                     sourcesChecked.addAll(nonEmpty.keys)
+                    null
+                }
+            }
+            if (next != null) {
+                runCatching { commitUnderWriter(next) }.onSuccess {
+                    synchronized(lock) { sourcesChecked.addAll(nonEmpty.keys) }
+                }.onFailure {
+                    Log.w(TAG, "Persisting discovered offline audio sources failed", it.redacted())
                 }
             }
         } finally {
@@ -209,7 +219,7 @@ class OfflineAudioCollections internal constructor(
                 val discoveredSources = readSources(stage)
                 FileOutputStream(stage, true).use { it.fd.sync() }
                 val id = effectiveReplaces ?: operationId.toString()
-                synchronized(lock) {
+                val (next, priorGeneration) = synchronized(lock) {
                     job.ensureActive()
                     if (resolvedSha256 != null) {
                         val hasUsableDuplicate = collections.any {
@@ -239,14 +249,16 @@ class OfflineAudioCollections internal constructor(
                         sourceSha256 = resolvedSha256,
                         sourceSize = resolvedSize,
                     )
-                    moveFile(stage, file)
                     val prior = collections.firstOrNull { it.id == id }
-                    val next = if (prior == null) collections + collection else collections.map {
+                    val updated = if (prior == null) collections + collection else collections.map {
                         if (it.id == id) collection else it
                     }
-                    commit(next)
-                    prior?.let { deleteGenerationFiles(it.generation) }
+                    updated to prior?.generation
                 }
+                moveFile(stage, file)
+                val retiredDb = commitUnderWriter(next)
+                retiredDb.forEach { runCatching { it.close() } }
+                priorGeneration?.let { deleteGenerationFiles(it) }
             } finally {
                 probe.delete()
                 stage.delete()
@@ -254,8 +266,10 @@ class OfflineAudioCollections internal constructor(
                 File(root, "$generation.partial-wal").delete()
                 File(root, "$generation.partial-shm").delete()
                 File(root, "$generation.partial.zip").delete()
-                synchronized(lock) {
-                    if (collections.none { it.generation == generation }) deleteGenerationFiles(generation)
+                val shouldDelete = synchronized(lock) { collections.none { it.generation == generation } }
+                if (shouldDelete) {
+                    retireDatabase(generation)?.let { runCatching { it.close() } }
+                    deleteGenerationFiles(generation)
                 }
             }
         }
@@ -265,19 +279,20 @@ class OfflineAudioCollections internal constructor(
     suspend fun move(id: String, delta: Int) = withContext(Dispatchers.IO) {
         if (delta == 0) return@withContext
         writer.withLock {
-            synchronized(lock) {
+            val next = synchronized(lock) {
                 load()
-                val moved = collections.firstOrNull { it.id == id } ?: return@synchronized
+                val moved = collections.firstOrNull { it.id == id } ?: return@synchronized null
                 val sameLanguage = collections.filter { it.language == moved.language }.toMutableList()
                 val pos = sameLanguage.indexOfFirst { it.id == id }
                 val target = pos + delta
-                if (pos < 0 || target !in sameLanguage.indices) return@synchronized
+                if (pos < 0 || target !in sameLanguage.indices) return@synchronized null
                 val item = sameLanguage.removeAt(pos)
                 sameLanguage.add(target, item)
                 val reordered = sameLanguage.iterator()
-                val next = collections.map { if (it.language == moved.language) reordered.next() else it }
-                commit(next)
-            }
+                collections.map { if (it.language == moved.language) reordered.next() else it }
+            } ?: return@withLock
+            val retired = commitUnderWriter(next)
+            retired.forEach { runCatching { it.close() } }
         }
     }
 
@@ -309,12 +324,14 @@ class OfflineAudioCollections internal constructor(
 
     suspend fun remove(id: String) = withContext(Dispatchers.IO) {
         writer.withLock {
-            synchronized(lock) {
+            val (next, priorGeneration) = synchronized(lock) {
                 load()
-                val prior = collections.firstOrNull { it.id == id } ?: return@synchronized
-                commit(collections.filterNot { it.id == id })
-                deleteGenerationFiles(prior.generation)
-            }
+                val prior = collections.firstOrNull { it.id == id } ?: return@synchronized null
+                collections.filterNot { it.id == id } to prior.generation
+            } ?: return@withLock
+            val retired = commitUnderWriter(next)
+            retired.forEach { runCatching { it.close() } }
+            deleteGenerationFiles(priorGeneration)
         }
     }
 
@@ -330,13 +347,15 @@ class OfflineAudioCollections internal constructor(
         reading: String,
         language: Language,
         preferredSubSources: List<String> = emptyList(),
-    ): List<AudioCandidate> = synchronized(lock) {
-        if (!loadForLookup()) return emptyList()
+    ): List<AudioCandidate> {
         if (source.type == AudioSourceType.OFFLINE_COLLECTION && !source.enabled) return emptyList()
-        val languagePacks = if (source.collectionId.isNotEmpty()) {
-            collections.filter { it.id == source.collectionId && it.language == language && usable(it) }
-        } else {
-            collections.filter { it.language == language && usable(it) }
+        val languagePacks = synchronized(lock) {
+            if (!loadForLookup()) return emptyList()
+            if (source.collectionId.isNotEmpty()) {
+                collections.filter { it.id == source.collectionId && it.language == language && usable(it) }
+            } else {
+                collections.filter { it.language == language && usable(it) }
+            }
         }
         val subSourceFilter = source.subSource.takeIf(String::isNotBlank)
         val matches = languagePacks.flatMapIndexed { packIndex, collection ->
@@ -352,7 +371,7 @@ class OfflineAudioCollections internal constructor(
                 { it.third.source },
             ),
         )
-        matches.take(64).map { (_, collection, match) ->
+        return matches.take(64).map { (_, collection, match) ->
             val reference = OfflineAudioReference(collection.generation, match.rowId, collection.name, match.rank)
             AudioCandidate(
                 id = "local:${collection.generation}:${match.rowId}",
@@ -369,10 +388,11 @@ class OfflineAudioCollections internal constructor(
         }
     }
 
-    internal fun materialize(reference: OfflineAudioReference): AudioClip? = synchronized(lock) {
-        if (!loadForLookup()) return null
-        val collection = collections.firstOrNull { it.generation == reference.generation } ?: return null
-        if (!usable(collection)) return null
+    internal fun materialize(reference: OfflineAudioReference): AudioClip? {
+        val collection = synchronized(lock) {
+            if (!loadForLookup()) return null
+            collections.firstOrNull { it.generation == reference.generation }?.takeIf(::usable)
+        } ?: return null
         val data = read(collection) { it.bytes(reference.rowId) } ?: return null
         val extension = offlineAudioExtension(data) ?: return null
         if (!cache.isDirectory && !cache.mkdirs()) return null
@@ -387,17 +407,92 @@ class OfflineAudioCollections internal constructor(
                 partial.delete()
             }
         }
+        val stillActive = synchronized(lock) { collections.any { it.generation == reference.generation } }
+        if (!stillActive) {
+            file.delete()
+            return null
+        }
         file.setLastModified(System.currentTimeMillis())
-        AudioClip(file, "", extension, reference.generation)
+        return AudioClip(file, "", extension, reference.generation)
+    }
+
+    private fun acquireDatabase(collection: OfflineAudioCollection): CachedDatabase? {
+        synchronized(lock) {
+            if (!usable(collection)) return null
+            openDatabases[collection.generation]?.let { existing ->
+                existing.readers++
+                return existing
+            }
+        }
+        val opened = try {
+            OfflineAudioDatabase(databaseFile(collection.generation))
+        } catch (_: SQLiteException) {
+            synchronized(lock) {
+                if (collections.any { it.generation == collection.generation }) {
+                    broken.add(collection.generation)
+                    publish()
+                }
+            }
+            return null
+        }
+        var duplicateToClose: OfflineAudioDatabase? = null
+        val acquired = synchronized(lock) {
+            val stillActive = collections.any { it.generation == collection.generation } && usable(collection)
+            if (!stillActive) {
+                duplicateToClose = opened
+                null
+            } else {
+                val existing = openDatabases[collection.generation]
+                if (existing != null) {
+                    duplicateToClose = opened
+                    existing.readers++
+                    existing
+                } else {
+                    CachedDatabase(collection.generation, opened).also {
+                        it.readers = 1
+                        openDatabases[collection.generation] = it
+                    }
+                }
+            }
+        }
+        duplicateToClose?.let { runCatching { it.close() } }
+        return acquired
+    }
+
+    private fun releaseDatabase(entry: CachedDatabase, failed: Boolean) {
+        val toClose = synchronized(lock) {
+            entry.readers--
+            if (failed) {
+                if (openDatabases[entry.generation] === entry) {
+                    openDatabases.remove(entry.generation)
+                }
+                entry.retired = true
+                if (collections.any { it.generation == entry.generation }) {
+                    broken.add(entry.generation)
+                    publish()
+                }
+            }
+            entry.database.takeIf { entry.retired && entry.readers == 0 }
+        }
+        toClose?.let { runCatching { it.close() } }
+    }
+
+    private fun retireDatabase(generation: String): OfflineAudioDatabase? = synchronized(lock) {
+        val entry = openDatabases.remove(generation) ?: return@synchronized null
+        entry.retired = true
+        entry.database.takeIf { entry.readers == 0 }
     }
 
     private fun <T> read(collection: OfflineAudioCollection, read: (OfflineAudioDatabase) -> T): T? {
+        val entry = acquireDatabase(collection) ?: return null
+        var failed = false
         return try {
-            OfflineAudioDatabase(databaseFile(collection.generation)).use(read)
+            read(entry.database)
         } catch (_: SQLiteException) {
-            broken.add(collection.generation)
-            publish()
+            failed = true
             null
+        } finally {
+            releaseDatabase(entry, failed)
         }
     }
 
@@ -442,7 +537,8 @@ class OfflineAudioCollections internal constructor(
         cache.listFiles()?.filter { it.lastModified() < cutoff }?.forEach { it.delete() }
     }
 
-    private fun commit(next: List<OfflineAudioCollection>) {
+    /** Persists [next] outside [lock] (serialized by [writer]), then swaps in-memory state and retires removed DB handles. */
+    private fun commitUnderWriter(next: List<OfflineAudioCollection>): List<OfflineAudioDatabase> {
         val stage = File(root, "registry-next.json")
         try {
             FileOutputStream(stage).use {
@@ -450,11 +546,24 @@ class OfflineAudioCollections internal constructor(
                 it.fd.sync()
             }
             moveFile(stage, registry)
-            collections = next
-            val activeGenerations = next.map { it.generation }.toSet()
-            broken.retainAll(activeGenerations)
-            sourcesChecked.retainAll(activeGenerations)
-            publish()
+            return synchronized(lock) {
+                collections = next
+                val activeGenerations = next.map { it.generation }.toSet()
+                broken.retainAll(activeGenerations)
+                sourcesChecked.retainAll(activeGenerations)
+                val retired = mutableListOf<OfflineAudioDatabase>()
+                val iterator = openDatabases.entries.iterator()
+                while (iterator.hasNext()) {
+                    val (gen, entry) = iterator.next()
+                    if (gen !in activeGenerations) {
+                        iterator.remove()
+                        entry.retired = true
+                        if (entry.readers == 0) retired += entry.database
+                    }
+                }
+                publish()
+                retired
+            }
         } finally {
             stage.delete()
         }

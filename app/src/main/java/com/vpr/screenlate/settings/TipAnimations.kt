@@ -90,11 +90,11 @@ fun BubbleGestureAnimation(
     modifier: Modifier = Modifier,
 ) {
     val eInk = LocalEInk.current
-    val phase = if (eInk) {
-        0.55f
+    val phaseState = if (eInk) {
+        null
     } else {
         val transition = rememberInfiniteTransition(label = "bubbleGesture")
-        val animated by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -103,7 +103,6 @@ fun BubbleGestureAnimation(
             ),
             label = "phase",
         )
-        animated
     }
     val accent = if (eInk) Color.Black else MaterialTheme.colorScheme.primary
     val fg = if (eInk) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
@@ -113,6 +112,7 @@ fun BubbleGestureAnimation(
 
     VisualContainer(modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val phase = phaseState?.value ?: 0.55f
             when (gesture) {
                 BubbleGesture.PULL_SCAN -> drawPullScan(phase, eInk, accent, bgText, bubbleFill, bubbleContent)
                 BubbleGesture.SINGLE_TAP -> drawSingleTap(phase, eInk, accent, bgText, bubbleFill, bubbleContent)
@@ -528,11 +528,11 @@ fun WelcomeIllustrationBox(
         return
     }
     val eInk = LocalEInk.current
-    val phase = if (eInk) {
-        0.55f
+    val phaseState = if (eInk) {
+        null
     } else {
         val transition = rememberInfiniteTransition(label = "welcomeIllustration")
-        val animated by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 0f,
             targetValue = 1f,
             animationSpec = infiniteRepeatable(
@@ -541,7 +541,6 @@ fun WelcomeIllustrationBox(
             ),
             label = "phase",
         )
-        animated
     }
     val accent = if (eInk) Color.Black else MaterialTheme.colorScheme.primary
     val fg = if (eInk) Color.Black else MaterialTheme.colorScheme.onSurfaceVariant
@@ -550,6 +549,7 @@ fun WelcomeIllustrationBox(
 
     VisualContainer(modifier) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val phase = phaseState?.value ?: 0.55f
             when (illustration) {
                 WelcomeIllustration.POPUP_DICTIONARY ->
                     drawPopupDictionary(phase, eInk, accent, fg, cardBg, cardBorder)

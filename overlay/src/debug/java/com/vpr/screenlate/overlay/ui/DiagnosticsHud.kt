@@ -1,11 +1,15 @@
 package com.vpr.screenlate.overlay.ui
 
 import android.annotation.SuppressLint
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MotionEvent
@@ -13,6 +17,7 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.vpr.screenlate.core.common.diagnostics.ProcessDiagnostics
 import com.vpr.screenlate.overlay.R
 import kotlin.math.roundToInt
@@ -29,11 +34,14 @@ class DiagnosticsHud(
     private var containerView: View? = null
     private val handler = Handler(Looper.getMainLooper())
     private var attached = false
+    private var screenOn = true
+    private var screenReceiver: BroadcastReceiver? = null
 
     private val refreshRunnable = object : Runnable {
         override fun run() {
+            if (!attached || !screenOn) return
             updateMetrics()
-            if (attached) {
+            if (attached && screenOn) {
                 handler.postDelayed(this, REFRESH_INTERVAL_MS)
             }
         }
@@ -146,8 +154,13 @@ class DiagnosticsHud(
         containerView = container
         if (OverlayWindows.add(windowManager, container, params)) {
             attached = true
-            updateMetrics()
-            handler.postDelayed(refreshRunnable, REFRESH_INTERVAL_MS)
+            val powerManager = context.getSystemService(PowerManager::class.java)
+            screenOn = powerManager?.isInteractive != false
+            registerScreenReceiver()
+            if (screenOn) {
+                updateMetrics()
+                handler.postDelayed(refreshRunnable, REFRESH_INTERVAL_MS)
+            }
         }
     }
 
@@ -155,12 +168,49 @@ class DiagnosticsHud(
         if (!attached) return
         attached = false
         handler.removeCallbacks(refreshRunnable)
+        unregisterScreenReceiver()
         containerView?.let { v ->
             runCatching { windowManager.removeView(v) }
         }
         containerView = null
         metricsText = null
         stateText = null
+    }
+
+    private fun registerScreenReceiver() {
+        if (screenReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context, intent: Intent) {
+                when (intent.action) {
+                    Intent.ACTION_SCREEN_OFF -> {
+                        screenOn = false
+                        handler.removeCallbacks(refreshRunnable)
+                    }
+                    Intent.ACTION_SCREEN_ON -> {
+                        screenOn = true
+                        if (attached) {
+                            handler.removeCallbacks(refreshRunnable)
+                            updateMetrics()
+                            handler.postDelayed(refreshRunnable, REFRESH_INTERVAL_MS)
+                        }
+                    }
+                }
+            }
+        }
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
+        }
+        runCatching {
+            ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        }.onSuccess { screenReceiver = receiver }
+    }
+
+    private fun unregisterScreenReceiver() {
+        screenReceiver?.let { receiver ->
+            runCatching { context.unregisterReceiver(receiver) }
+        }
+        screenReceiver = null
     }
 
     private fun updateMetrics() {

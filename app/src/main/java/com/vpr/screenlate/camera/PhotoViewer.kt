@@ -122,12 +122,14 @@ internal fun PhotoViewer(document: PhotoDocument, onViewport: (Long, PhotoViewpo
         val bounds = area
         if (image != null && frame != null && bounds != null) {
             val composed = remember(image) { image.asImageBitmap() }
+            val detailImage = remember(detail) { detail?.bitmap?.asImageBitmap() }
             val transform = imageToViewer(document, frame, bounds.left, bounds.top)
             Canvas(Modifier.fillMaxSize()) {
                 withTransform({ transform(transform) }) {
                     drawImage(composed, dstSize = IntSize(document.rawWidth, document.rawHeight))
-                    detail?.let { patch ->
-                        drawImage(patch.bitmap.asImageBitmap(), dstOffset = IntOffset(patch.raw.left, patch.raw.top),
+                    val patch = detail
+                    if (patch != null && detailImage != null) {
+                        drawImage(detailImage, dstOffset = IntOffset(patch.raw.left, patch.raw.top),
                             dstSize = IntSize(patch.raw.width(), patch.raw.height()))
                     }
                 }

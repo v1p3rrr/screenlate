@@ -40,4 +40,21 @@ class DeferredReleaseTest {
         release.afterHold()
         assertThat(closes).isEqualTo(0)
     }
+
+    @Test
+    fun `cancel clears a queued release so a new holder does not immediately close its own models`() {
+        assertThat(mutex.tryLock()).isTrue()
+        release.request()
+        release.cancel()
+        mutex.unlock()
+        release.afterHold()
+        assertThat(closes).isEqualTo(0)
+
+        // A new request after cancel still closes once the holder unlocks.
+        assertThat(mutex.tryLock()).isTrue()
+        release.request()
+        mutex.unlock()
+        release.afterHold()
+        assertThat(closes).isEqualTo(1)
+    }
 }
