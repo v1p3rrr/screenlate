@@ -501,6 +501,64 @@ class DictionaryIntegrityTest {
         assertThat(repository.cachedMissingFiles().map { it.id }).containsExactly(dictA.id)
     }
 
+    @Test
+    fun `verifyIntegrity bumps registryChanges when a non-active language dictionary changes intact state`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_non_active_verify.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val enDict = repository.import(fakeArchive("NonActiveEn", blobsContent = "payload"))
+        // Switch active loaded language to Japanese so English is non-active.
+        repository.withLookup(Language.JAPANESE) {}
+        val regBeforeDamage = repository.registryGeneration
+
+        // Same-size tamper (quick check still sees intact) on non-active English dictionary must bump registryChanges.
+        File(storage.directoryOf(enDict), "blobs.bin").writeText("Payload")
+        assertThat(repository.verifyIntegrity().damaged.map { it.id }).containsExactly(enDict.id)
+        val regAfterSameSizeDamage = repository.registryGeneration
+        assertThat(regAfterSameSizeDamage).isGreaterThan(regBeforeDamage)
+        assertThat(repository.registryChanges.value).isEqualTo(regAfterSameSizeDamage)
+
+        // Size-changing tamper (quick check already false) must also bump registryChanges on verifyIntegrity.
+        File(storage.directoryOf(enDict), "blobs.bin").writeText("tampered")
+        assertThat(repository.verifyIntegrity().damaged.map { it.id }).containsExactly(enDict.id)
+        val regAfterDamage = repository.registryGeneration
+        assertThat(regAfterDamage).isGreaterThan(regAfterSameSizeDamage)
+        assertThat(repository.registryChanges.value).isEqualTo(regAfterDamage)
+
+        // Restoring the non-active English dictionary must bump registryGeneration again so readingIndexes cache refreshes.
+        File(storage.directoryOf(enDict), "blobs.bin").writeText("payload")
+        assertThat(repository.verifyIntegrity().damaged).isEmpty()
+        assertThat(repository.registryGeneration).isGreaterThan(regAfterDamage)
+        assertThat(repository.registryChanges.value).isEqualTo(repository.registryGeneration)
+    }
+
+    @Test
+    fun `registryChanges emits after reloadLocked so cachedMissingFiles updates after repair`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_repair_signal.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+
+        val original = repository.import(fakeArchive("SignalDict", blobsContent = "v1"))
+        File(storage.directoryOf(original), "blobs.bin").delete()
+        assertThat(repository.cachedMissingFiles().map { it.id }).containsExactly(original.id)
+        val regBeforeRepair = repository.registryChanges.value
+
+        repository.import(fakeArchive("SignalDict", blobsContent = "v2"), replaces = original.id)
+        assertThat(repository.registryChanges.value).isGreaterThan(regBeforeRepair)
+        assertThat(repository.cachedMissingFiles()).isEmpty()
+    }
+
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {
         val zip = File(base, "$title.zip")
         ZipOutputStream(zip.outputStream()).use { out ->

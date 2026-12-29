@@ -231,8 +231,7 @@ std::vector<CandidateResult> lookup_candidates(const DictionaryQuery& query, con
         CachedTerm cached;
         cached.inline_form_of.resize(term.glossaries.size());
         for (size_t i = 0; i < term.glossaries.size(); i++) {
-          term.glossaries[i].glossary =
-              screenlate_form_of::strip_form_of(term.glossaries[i].glossary, cached.inline_form_of[i]);
+          screenlate_form_of::strip_form_of(term.glossaries[i].glossary, cached.inline_form_of[i]);
         }
         cached.term = std::move(term);
         stripped.push_back(std::move(cached));

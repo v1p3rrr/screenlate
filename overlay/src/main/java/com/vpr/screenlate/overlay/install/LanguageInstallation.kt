@@ -28,6 +28,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -108,13 +109,16 @@ class LanguageInstallation @Inject constructor(
             Triple(textSource, ocrEngines, offline)
         }.distinctUntilChanged()
         return combine(
-            combine(repository.dictionaries, repository.integrityChanges) { all, _ ->
+            combine(repository.dictionaries, repository.registryChanges, repository.integrityChanges) { all, _, _ ->
                 val missing = repository.cachedMissingFiles().mapTo(hashSetOf()) { it.id }
                 all.filterNot { it.id in missing }
             },
             imports.tasks,
             flow { emit(catalog.localCatalog()) }.flowOn(Dispatchers.IO),
-            models.models,
+            flow {
+                models.ensureInitialized()
+                emitAll(models.models)
+            },
             ocrConfig,
         ) { dictionaries, tasks, catalog, models, (textSource, ocrEngines, offline) ->
             val effectiveSettings = OverlaySettings(textSource = textSource, ocrEngines = ocrEngines)

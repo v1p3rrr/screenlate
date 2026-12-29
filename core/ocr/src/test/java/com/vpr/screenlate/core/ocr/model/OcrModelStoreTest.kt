@@ -306,4 +306,40 @@ class OcrModelStoreTest {
         }
         assertThat(first.directory.exists()).isFalse()
     }
+
+    @Test
+    fun `delete skips retired revisions currently being cleaned up asynchronously`() = runTest {
+        val queued = ArrayDeque<Runnable>()
+        val deferredCleanup = object : kotlinx.coroutines.CoroutineDispatcher() {
+            override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) {
+                queued.addLast(block)
+            }
+        }
+        val controlled = OcrModelStore(
+            root = root,
+            io = kotlinx.coroutines.Dispatchers.IO,
+            cleanupDispatcher = deferredCleanup,
+            eagerInit = true,
+        )
+        val archive1 = file("det1.bin", "weights-1")
+        val archive2 = file("det2.bin", "weights-2")
+        val first = controlled.install(spec(archive1, version = "1"), archive1)
+        val hold = requireNotNull(controlled.hold(listOf("det")))
+        val second = controlled.install(spec(archive2, version = "2"), archive2)
+        hold.close()
+        // Gen 1 deletion is now queued in cleanupScope (in-flight in `deleting`).
+        assertThat(queued).hasSize(1)
+
+        // Even while gen 1 is in-flight for deletion, delete() must skip it and cleanly remove gen 2 without IOException.
+        controlled.delete(listOf("det"))
+        assertThat(controlled.models.value).isEmpty()
+        assertThat(second.directory.exists()).isFalse()
+        // Gen 1 must remain untouched for the queued cleanup task, carry its crash-safety marker, and hide it from backup files.
+        assertThat(first.directory.exists()).isTrue()
+        assertThat(File(first.directory, OcrModelStore.DELETED).exists()).isTrue()
+        assertThat(first.files.map { it.name }).doesNotContain(OcrModelStore.DELETED)
+
+        queued.removeFirst().run()
+        assertThat(first.directory.exists()).isFalse()
+    }
 }

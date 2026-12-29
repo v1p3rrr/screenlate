@@ -47,7 +47,10 @@ data class InstalledOcrModel(
 
     /** The model's own files, without the store's description of it; what [OcrModelStore.restore] takes back. */
     val files: List<File>
-        get() = directory.walkTopDown().filter { it.isFile && it != File(directory, OcrModelStore.MANIFEST) }.sortedBy { it.path }.toList()
+        get() = directory.walkTopDown()
+            .filter { it.isFile && it != File(directory, OcrModelStore.MANIFEST) && it != File(directory, OcrModelStore.DELETED) }
+            .sortedBy { it.path }
+            .toList()
 }
 
 /** The downloaded archive is not the file the catalog pinned. */
@@ -85,6 +88,7 @@ class OcrModelStore internal constructor(
     private val lock = Any()
     private val holds = HashMap<InstalledOcrModel, Int>()
     private val retired = HashSet<InstalledOcrModel>()
+    private val deleting = HashSet<File>()
     private val installed = MutableStateFlow<List<InstalledOcrModel>>(emptyList())
     private val broken = MutableStateFlow<List<InstalledOcrModel>>(emptyList())
     private var nextGeneration = 1L
@@ -241,19 +245,32 @@ class OcrModelStore internal constructor(
                         holds[model] = left
                     } else {
                         holds -= model
-                        if (retired.remove(model)) add(model.directory)
+                        if (retired.remove(model)) {
+                            deleting += model.directory
+                            add(model.directory)
+                        }
                     }
                 }
             }
         }
         if (toDelete.isNotEmpty()) {
-            cleanupScope.launch { toDelete.forEach { it.deleteRecursively() } }
+            cleanupScope.launch {
+                for (directory in toDelete) {
+                    try {
+                        directory.deleteRecursively()
+                    } finally {
+                        synchronized(lock) { deleting -= directory }
+                    }
+                }
+            }
         }
     }
 
     /** Returns [model]'s directory if it can be deleted immediately outside [lock], or null if held. */
     private fun retireLocked(model: InstalledOcrModel): File? =
         if (model in holds) {
+            // Mark retired revisions so a crash after deleting a newer revision cannot resurrect this older directory.
+            runCatching { File(model.directory, DELETED).createNewFile() }
             retired += model
             null
         } else {
@@ -339,8 +356,11 @@ class OcrModelStore internal constructor(
 
     private fun List<Revision>.latest() = groupBy { it.model.id }.values.map { group -> group.maxBy { it.model.generation } }
 
-    private fun revisions(): List<Revision> =
-        root.listFiles().orEmpty().filter { it.isDirectory && (!it.name.startsWith('.') || it.name.endsWith(".installed")) }
+    private fun revisions(): List<Revision> {
+        val ignored = synchronized(lock) { buildSet { addAll(deleting); retired.forEach { add(it.directory) } } }
+        return root.listFiles().orEmpty().filter {
+            it.isDirectory && it !in ignored && (!it.name.startsWith('.') || it.name.endsWith(".installed"))
+        }
             .mapNotNull { directory ->
                 val properties = manifest(directory) ?: return@mapNotNull null
                 val id = properties.getProperty(KEY_ID)?.takeIf { it.isSafeName() } ?: return@mapNotNull null
@@ -356,6 +376,7 @@ class OcrModelStore internal constructor(
                 )
                 Revision(model, properties)
             }
+    }
 
     private fun revisionName(id: String, generation: Long) = ".$id.$generation.installed"
 
@@ -426,7 +447,7 @@ class OcrModelStore internal constructor(
         private const val FILE_PREFIX = "file."
 
         /** Marks a model deleted while a scan held it; [scan] skips it, the release or the next start deletes it. */
-        private const val DELETED = ".deleted"
+        internal const val DELETED = ".deleted"
         private val ZIP_MAGIC = byteArrayOf(0x50, 0x4B, 0x03, 0x04)
 
         fun sha256(file: File): String {

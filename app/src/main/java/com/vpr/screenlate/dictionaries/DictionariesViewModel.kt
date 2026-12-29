@@ -280,9 +280,10 @@ class DictionariesViewModel @Inject constructor(
     // Language-scoped remote CSS check: only re-runs when the shown language, dictionaries, or integrity change.
     private val remoteCssChecks = combine(
         repository.dictionaries,
+        repository.registryChanges,
         repository.integrityChanges,
         shownLanguage.language,
-    ) { _, _, shown -> shown }
+    ) { _, _, _, shown -> shown }
         .mapLatest { shown -> remoteCss(shown) }
         .onStart { emit(cache.last?.remoteCss ?: emptyMap()) }
 
@@ -291,8 +292,9 @@ class DictionariesViewModel @Inject constructor(
         repository.dictionaries,
         profiles.state.map { it.turnedOn }.distinctUntilChanged(),
         store.models,
+        repository.registryChanges,
         repository.integrityChanges,
-    ) { dictionaries, turnedOn, models, _ ->
+    ) { dictionaries, turnedOn, models, _, _ ->
         StorageCheckInputs(dictionaries, turnedOn, models)
     }
         .mapLatest { (dictionaries, turnedOn, models) ->

@@ -803,6 +803,7 @@ class OverlayController(
     fun onConfigurationChanged() {
         textSelection.dismiss()
         cachedPhotoUsableBounds = null
+        appLabelCache.clear()
         val screen = screenBounds()
         val resized = screen != lastScreen
         lastScreen = screen

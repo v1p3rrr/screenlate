@@ -1,5 +1,17 @@
 # Status
 
+## Post-audit concurrency and cache hardening + Dev APK (2026-12-29)
+
+- Fixed five concurrency and cache edge cases surfaced by independent verification of the performance commits, plus in-place C++ `strip_form_of`, `AudioFinder` disk-prune stat snapshotting, and `OverlayController` locale-change `appLabelCache` clearing:
+  - `LanguageInstallation.observeAll()` now awaits `OcrModelStore.ensureInitialized()` before emitting `models.models` (eliminating cold-start false "OCR model missing" aborts in `current()`) and combines `DictionaryRepository.registryChanges`.
+  - `MlKitOcrEngine.recognize()` checks `ensureActive()` then runs `process().await()` inside one `withContext(NonCancellable + Dispatchers.Default)` block so cancellation cannot recycle the `Bitmap` while GMS ML Kit still reads pixels.
+  - `OcrModelStore` tracks in-flight `deleting` and `retired` directories in `revisions()`, marks held retired revisions with `.deleted` in `retireLocked()`, and excludes `.deleted` from `InstalledOcrModel.files` (with regression coverage in `OcrModelStoreTest`).
+  - `DictionaryRepository` exposes `registryChanges: StateFlow<Int>`, clears `missingFilesCache` before emitting in `reloadLocked()` (wired into `LanguageInstallation` and `DictionariesViewModel`), and bumps `registryChanges` in `verifyIntegrity()` `finally` when `scannedAny && !reloaded` so non-active-language caches (`DictionaryLookup.cachedReadingIndexes`) invalidate reliably (with regression coverage in `DictionaryIntegrityTest`).
+  - Made `screenlate_form_of::strip_form_of` in-place (`void strip_form_of(std::string&, ...)`) in `form_of.hpp` / `form_of.cpp` / `candidate_lookup.cpp` for zero-copy fast paths.
+- Completed 2 full-scope fresh-context review-loop rounds (`0 Blocking` remaining).
+- Verification: `assembleDebug testDebugUnitTest lintDebug :build-logic:convention:test :app:lintVitalRelease` (`BUILD SUCCESSFUL`, 1,103 tasks), `npm --prefix scripts/page-tests test` (`350/350`), and `scripts/check-dex-method-sizes.py` (`OK`, largest `27,228 <= 32,768` units).
+- Built minified ARM64 Dev APK `testdata/local-research/builds/screenlate-dev-06805b85-min.apk` (`38,751,187` bytes, `debuggable = true`, mapping `screenlate-dev-06805b85-min.mapping.prt`).
+
 ## Multi-profile Flashcards (Anki) + Naminori (2026-12-29)
 
 - Implemented, live-verified, reviewed, and rebased onto `main` (`15324ee75`):

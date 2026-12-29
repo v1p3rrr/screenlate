@@ -765,21 +765,22 @@ class AudioFinder internal constructor(
         }
         val files = directory.listFiles()?.filter { it.isFile } ?: return
         val cutoff = now - DISK_CACHE_TTL_MS
-        val kept = ArrayList<File>(files.size)
+        val kept = ArrayList<Triple<File, Long, Long>>(files.size)
         var totalBytes = 0L
         for (file in files) {
-            if (file.lastModified() < cutoff) {
+            val modified = file.lastModified()
+            if (modified < cutoff) {
                 file.delete()
             } else {
-                kept += file
-                totalBytes += file.length()
+                val len = file.length()
+                kept += Triple(file, modified, len)
+                totalBytes += len
             }
         }
         if (totalBytes <= DISK_CACHE_MAX_BYTES) return
-        kept.sortBy { it.lastModified() }
-        for (file in kept) {
+        kept.sortBy { it.second }
+        for ((file, _, len) in kept) {
             if (totalBytes <= DISK_CACHE_MAX_BYTES) break
-            val len = file.length()
             if (file.delete()) totalBytes -= len
         }
     }

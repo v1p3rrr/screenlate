@@ -76,7 +76,7 @@ bool better(const LookupResult& a, const LookupResult& b) {
 
 // Moves the form-of items of [term]'s glossaries to [items] and drops the glossaries left empty.
 void strip_term(TermResult& term, std::vector<FormOfItem>& items) {
-  for (auto& glossary : term.glossaries) glossary.glossary = strip_form_of(glossary.glossary, items);
+  for (auto& glossary : term.glossaries) strip_form_of(glossary.glossary, items);
   std::erase_if(term.glossaries, [](const GlossaryEntry& g) { return g.glossary.empty(); });
 }
 
@@ -124,10 +124,10 @@ std::string normalize_kana(const std::string& text) {
 
 }  // namespace
 
-std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& items) {
-  if (!has_top_level_array_element(glossary)) return glossary;
+void strip_form_of(std::string& glossary, std::vector<FormOfItem>& items) {
+  if (!has_top_level_array_element(glossary)) return;
   std::vector<glz::raw_json> parts;
-  if (glz::read_json(parts, glossary)) return glossary;
+  if (glz::read_json(parts, glossary)) return;
   std::vector<size_t> kept_indices;
   kept_indices.reserve(parts.size());
   bool removed = false;
@@ -143,15 +143,18 @@ std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& 
     }
     kept_indices.push_back(i);
   }
-  if (!removed) return glossary;
-  if (kept_indices.empty()) return std::string();
+  if (!removed) return;
+  if (kept_indices.empty()) {
+    glossary.clear();
+    return;
+  }
   std::string rest = "[";
   for (size_t idx = 0; idx < kept_indices.size(); idx++) {
     if (idx > 0) rest += ',';
     rest += parts[kept_indices[idx]].str;
   }
   rest += ']';
-  return rest;
+  glossary = std::move(rest);
 }
 
 std::vector<screenlate_japanese::JapaneseLookupResult> follow_form_of(

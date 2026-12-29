@@ -35,6 +35,8 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 
@@ -89,11 +91,11 @@ class MlKitOcrEngine @Inject constructor() : OcrEngine {
 
     override suspend fun recognize(image: Bitmap, language: Language): OcrPage {
         val support = language.support
-        val task = withContext(Dispatchers.Default) {
-            recognizer(support.ocrScript).process(InputImage.fromBitmap(image, 0))
+        currentCoroutineContext().ensureActive()
+        // A running task cannot be stopped and keeps reading the pixels, so submission and await stay non-cancellable.
+        val text = withContext(NonCancellable + Dispatchers.Default) {
+            recognizer(support.ocrScript).process(InputImage.fromBitmap(image, 0)).await()
         }
-        // A running task cannot be stopped and keeps reading the pixels, so a cancelled call still waits for it.
-        val text = withContext(NonCancellable) { task.await() }
         val separator = support.wordSeparator
         // Checking every character against the pixels takes a while on a dense page; the caller may be the main thread.
         val paragraphs = withContext(Dispatchers.Default) {

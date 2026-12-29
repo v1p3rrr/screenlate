@@ -66,7 +66,8 @@ class DictionaryRepository @Inject constructor(
     private var frequencyModes: Map<String, String> = emptyMap()
     private var termOrder: List<String> = emptyList()
     private var fallbackTitles: Set<String> = emptySet()
-    private val registryChanges = AtomicInteger()
+    private val mutableRegistryChanges = MutableStateFlow(0)
+    val registryChanges: StateFlow<Int> = mutableRegistryChanges
     private val loadedChanges = AtomicInteger()
     private val mutableIntegrityChanges = MutableStateFlow(0)
     val integrityChanges: StateFlow<Int> = mutableIntegrityChanges
@@ -81,7 +82,7 @@ class DictionaryRepository @Inject constructor(
     private var missingFilesCache: MissingFilesCache? = null
 
     /** Changes whenever the registry rows, switches, order, sidecars or files change; unaffected by language switches. */
-    val registryGeneration: Int get() = registryChanges.get()
+    val registryGeneration: Int get() = mutableRegistryChanges.value
 
     /**
      * Changes whenever the engine's loaded dictionary set changes (either a registry change or switching languages).
@@ -540,9 +541,9 @@ class DictionaryRepository @Inject constructor(
     }
 
     private suspend fun reloadLocked() {
-        registryChanges.incrementAndGet()
-        loadedChanges.incrementAndGet()
         missingFilesCache = null
+        mutableRegistryChanges.update { it + 1 }
+        loadedChanges.incrementAndGet()
         loadedState?.language?.let { load(it) }
     }
 
@@ -576,7 +577,7 @@ class DictionaryRepository @Inject constructor(
             val notes = runCatching { source(dictionary.title) }.getOrNull().orEmpty()
             storage.writeTagNotes(storage.directoryOf(dictionary), notes)
         }
-        if (missing.isNotEmpty()) registryChanges.incrementAndGet()
+        if (missing.isNotEmpty()) mutableRegistryChanges.update { it + 1 }
     }
 
     /** Whether lookups in [language] search a dictionary with definitions; reads the registry without loading the engine. */
@@ -588,12 +589,12 @@ class DictionaryRepository @Inject constructor(
      * Dictionaries whose files are gone, cut short or failed integrity checks (always scans disk and refreshes the cache).
      */
     suspend fun missingFiles(): List<DictionaryEntity> = withContext(Dispatchers.IO) {
-        val regGen = registryChanges.get()
+        val regGen = mutableRegistryChanges.value
         val intGen = mutableIntegrityChanges.value
         val missing = dao.getAll().filter { !isIntactQuick(it) }.also { found ->
             if (found.isNotEmpty()) Log.w(TAG, "Files missing: ${found.map { "${it.id} ${it.title}" }}")
         }
-        if (registryChanges.get() == regGen && mutableIntegrityChanges.value == intGen) {
+        if (mutableRegistryChanges.value == regGen && mutableIntegrityChanges.value == intGen) {
             missingFilesCache = MissingFilesCache(regGen, intGen, missing)
         }
         missing
@@ -601,7 +602,7 @@ class DictionaryRepository @Inject constructor(
 
     /** Cached view of [missingFiles] per `(registryGeneration, integrityChanges)` to avoid disk scans on UI tab switches. */
     suspend fun cachedMissingFiles(): List<DictionaryEntity> {
-        val regGen = registryChanges.get()
+        val regGen = mutableRegistryChanges.value
         val intGen = mutableIntegrityChanges.value
         missingFilesCache?.takeIf { it.registryGeneration == regGen && it.integrityGeneration == intGen }?.let {
             return it.missing
@@ -620,6 +621,7 @@ class DictionaryRepository @Inject constructor(
             var legacyBaselined = 0
             val damaged = mutableListOf<DictionaryEntity>()
             var activeIntactStateChanged = false
+            var reloaded = false
             var scannedAny = false
             try {
                 for (dictionary in dao.getAll()) {
@@ -651,10 +653,12 @@ class DictionaryRepository @Inject constructor(
                 }
                 if (activeIntactStateChanged) {
                     mutex.withLock { reloadLocked() }
+                    reloaded = true
                 }
             } finally {
                 if (scannedAny) {
                     missingFilesCache = null
+                    if (!reloaded) mutableRegistryChanges.update { it + 1 }
                     mutableIntegrityChanges.update { it + 1 }
                 }
             }

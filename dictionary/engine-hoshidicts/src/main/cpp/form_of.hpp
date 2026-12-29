@@ -18,9 +18,9 @@ struct FormOfItem {
   std::vector<std::string> tags;
 };
 
-// Removes the form-of items from [glossary], a JSON array, and appends them to [items]. Returns the rest of the array,
-// or an empty string when nothing remains.
-std::string strip_form_of(const std::string& glossary, std::vector<FormOfItem>& items);
+// Removes the form-of items from [glossary] in place, a JSON array, and appends them to [items]. Leaves [glossary]
+// unchanged when nothing was removed, or clears it when nothing remains.
+void strip_form_of(std::string& glossary, std::vector<FormOfItem>& items);
 
 // [results] with their form-of items followed one step, as Yomitan: the items leave the glossaries, a result left
 // without definitions goes, and the terms its lemmas name follow it with the matched text, the rule chain plus the
