@@ -173,7 +173,7 @@ class DictionaryImports constructor(
         storage,
         preferences,
         offlineModeFlow = appSettings.offlineMode,
-        isOffline = { appSettings.cachedOfflineMode == true },
+        isOffline = appSettings::blocksRemoteAccess,
         downloadSourceFlow = appSettings.downloadSource,
     )
 

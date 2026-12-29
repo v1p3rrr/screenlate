@@ -118,6 +118,7 @@ fun SearchScreen(
     val profiles by viewModel.profilesState.collectAsStateWithLifecycle()
     val flashcardSettings by viewModel.flashcardSettings.collectAsStateWithLifecycle()
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
+    val offlineMode by viewModel.offlineMode.collectAsStateWithLifecycle()
     val dark = themeMode.isDark(isSystemInDarkTheme())
     val eInk = LocalEInk.current
     val theme = when {
@@ -274,6 +275,14 @@ fun SearchScreen(
             holder.displayed?.results?.language == language
         ) {
             holder.notes.onActiveProfileChanged(language)
+        }
+    }
+    var observedOffline by remember { mutableStateOf<Boolean?>(null) }
+    LaunchedEffect(offlineMode) {
+        val previous = observedOffline
+        observedOffline = offlineMode
+        if (previous != null && previous != offlineMode && holder.displayed != null) {
+            holder.notes.onOfflineModeChanged()
         }
     }
     LaunchedEffect(Unit) { viewModel.appearance.collect { page.setAppearance(it) } }

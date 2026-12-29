@@ -563,6 +563,9 @@ class AnkiSettingsRepository @Inject constructor(
         return prefs[LAST_SAVED_NOTE]?.let(LastSavedNote::Anki)
     }
 
+    private fun readLastSavedAnkiNoteId(prefs: Preferences): Long? =
+        prefs[LAST_SAVED_NOTE] ?: (readLastSavedNote(prefs) as? LastSavedNote.Anki)?.noteId
+
     fun cachedLastSavedNote(): LastSavedNote? = dataStore.cached(::readLastSavedNote)
 
     suspend fun lastSavedNote(): LastSavedNote? = readLastSavedNote(dataStore.data.first())
@@ -570,9 +573,8 @@ class AnkiSettingsRepository @Inject constructor(
     suspend fun rememberSavedNote(note: LastSavedNote) {
         dataStore.edit { prefs ->
             prefs[LAST_SAVED_NOTE_JSON] = json.encodeToString(LastSavedNote.serializer(), note)
-            when (note) {
-                is LastSavedNote.Anki -> prefs[LAST_SAVED_NOTE] = note.noteId
-                is LastSavedNote.Naminori -> prefs.remove(LAST_SAVED_NOTE)
+            if (note is LastSavedNote.Anki) {
+                prefs[LAST_SAVED_NOTE] = note.noteId
             }
         }
     }
@@ -581,7 +583,17 @@ class AnkiSettingsRepository @Inject constructor(
         dataStore.edit { prefs ->
             if (readLastSavedNote(prefs) == note) {
                 prefs.remove(LAST_SAVED_NOTE_JSON)
+            }
+            if (note is LastSavedNote.Anki && prefs[LAST_SAVED_NOTE] == note.noteId) {
                 prefs.remove(LAST_SAVED_NOTE)
+            }
+        }
+    }
+
+    suspend fun clearLastSavedNaminoriNote() {
+        dataStore.edit { prefs ->
+            if (readLastSavedNote(prefs) is LastSavedNote.Naminori) {
+                prefs.remove(LAST_SAVED_NOTE_JSON)
             }
         }
     }
@@ -593,9 +605,9 @@ class AnkiSettingsRepository @Inject constructor(
         }
     }
 
-    fun cachedLastSavedNoteId(): Long? = (cachedLastSavedNote() as? LastSavedNote.Anki)?.noteId
+    fun cachedLastSavedNoteId(): Long? = dataStore.cached(::readLastSavedAnkiNoteId)
 
-    suspend fun lastSavedNoteId(): Long? = (lastSavedNote() as? LastSavedNote.Anki)?.noteId
+    suspend fun lastSavedNoteId(): Long? = readLastSavedAnkiNoteId(dataStore.data.first())
 
     suspend fun rememberSavedNote(id: Long) = rememberSavedNote(LastSavedNote.Anki(id))
 

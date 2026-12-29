@@ -133,7 +133,7 @@ class AudioFinder internal constructor(
         File(context.cacheDir, "audio"),
         httpClient,
         settings,
-        isOffline = { appSettings.cachedOfflineMode == true },
+        isOffline = appSettings::blocksRemoteAccess,
         offlineCollections = offlineCollections,
     )
 
@@ -281,7 +281,7 @@ class AudioFinder internal constructor(
         val sources = settings.current(language).wordSources()
         val speech = Pronunciation.Speech.of(term, reading, language)
         if (sources.firstOrNull()?.type == AudioSourceType.TEXT_TO_SPEECH) return PronunciationLookup(speech)
-        if (isOffline()) {
+        if (withContext(Dispatchers.IO) { isOffline() }) {
             findWithFailure(term, reading, language, sources).first?.let { return PronunciationLookup(Pronunciation.Clip(it)) }
             return PronunciationLookup(speech)
         }

@@ -401,7 +401,7 @@ class DictionaryCatalog internal constructor(
         @ApplicationContext context: Context,
         httpClient: OkHttpClient,
         appSettings: AppSettingsRepository,
-    ) : this(context, httpClient, isOffline = { appSettings.cachedOfflineMode == true }, REMOTE_URL, System::currentTimeMillis)
+    ) : this(context, httpClient, isOffline = appSettings::blocksRemoteAccess, REMOTE_URL, System::currentTimeMillis)
 
     private val cacheFile = File(context.filesDir, "catalog-v2.json")
     private val etagFile = File(context.filesDir, "catalog-v2.etag")
@@ -460,7 +460,7 @@ class DictionaryCatalog internal constructor(
     }
 
     private suspend fun fetch(forceRefresh: Boolean): Catalog? {
-        if (isOffline()) return null
+        if (withContext(Dispatchers.IO) { isOffline() }) return null
         val deferred = synchronized(fetchLock) {
             val existing = inFlightFetch
             if (existing != null && existing.isActive) {

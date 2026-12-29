@@ -20,7 +20,7 @@ class NetworkStatus internal constructor(
         @ApplicationContext context: Context,
         appSettings: AppSettingsRepository,
     ) : this(
-        isOffline = { appSettings.cachedOfflineMode == true },
+        isOffline = appSettings::blocksRemoteAccess,
         systemOnline = { checkSystemOnline(context) },
     )
 

@@ -66,4 +66,15 @@ class AnkiStatusCacheTest {
         now = 5_000
         assertThat(cache.get(Language.ENGLISH) { AnkiStatus.NotConfigured }).isEqualTo(AnkiStatus.NotConfigured)
     }
+
+    @Test
+    fun `changing profile or offline key within TTL bypasses cached status for the same language`() = runTest {
+        assertThat(cache.get(Language.JAPANESE, key = "naminori:online") { AnkiStatus.Ready }).isEqualTo(AnkiStatus.Ready)
+        now = 1_000
+        assertThat(cache.get(Language.JAPANESE, key = "naminori:offline") { AnkiStatus.NotConfigured })
+            .isEqualTo(AnkiStatus.NotConfigured)
+        now = 2_000
+        assertThat(cache.get(Language.JAPANESE, key = "anki:online") { AnkiStatus.Ready })
+            .isEqualTo(AnkiStatus.Ready)
+    }
 }

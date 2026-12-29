@@ -208,6 +208,10 @@ class PopupNotes(
 ) : LookupPage.NoteActions {
     private val json = Json { ignoreUnknownKeys = true }
     private var duplicateJob: Job? = null
+    private var actionsJob: Job? = null
+    private var actionsRevision = 0L
+    private var configRevision = 0L
+    private var viewRevision = 0L
     private val statusCache = AnkiStatusCache(ANKI_STATUS_TTL_MS)
     private var lastAutoPlayed: Pair<String, String>? = null
     private var autoPlayJob: Job? = null
@@ -267,15 +271,35 @@ class PopupNotes(
     fun onActiveProfileChanged(changedLanguage: Language) {
         if (pendingNote.cancelForProfileChange()) toast(context.getString(R.string.anki_operation_settings_changed))
         if (changedLanguage != language()) return
+        refreshVisibleNoteState()
+    }
+
+    fun onOfflineModeChanged() {
+        refreshVisibleNoteState()
+    }
+
+    private fun refreshVisibleNoteState() {
+        configRevision++
+        actionsJob?.cancel()
+        actionsJob = null
         duplicateJob?.cancel()
         statusCache.clear()
+        if (!isShowing() || page.noteActions !== this) return
         openableNotes.clear()
         naminoriOpenable.clear()
-        if (!isShowing() || page.noteActions !== this) return
-        scope.launch {
-            refreshActions()
-            if (isShowing() && page.noteActions === this@PopupNotes && !currentTerms().isNullOrEmpty()) {
-                markNotes()
+        val startView = viewRevision
+        val rev = ++actionsRevision
+        actionsJob = scope.launch {
+            if (!refreshActionsInternal(rev, configRevision)) return@launch
+            if (rev != actionsRevision || startView != viewRevision || !isShowing() || page.noteActions !== this@PopupNotes) {
+                return@launch
+            }
+            val terms = currentTerms()
+            if (rev == actionsRevision && startView == viewRevision &&
+                isShowing() && page.noteActions === this@PopupNotes && !terms.isNullOrEmpty()
+            ) {
+                duplicateJob?.cancel()
+                duplicateJob = scope.launch { markNotes() }
             }
         }
     }
@@ -291,38 +315,56 @@ class PopupNotes(
         page.noteActions = this
     }
 
-    private fun naminoriOpenMode(): String {
-        val hasApp = runCatching {
-            context.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
-        }.getOrDefault(false)
-        return when {
-            hasApp -> "app"
-            !isOffline() -> "web"
-            else -> "none"
-        }
-    }
+    private data class AnkiStatusKey(
+        val language: Language,
+        val profile: FlashcardProfile?,
+        val tokenVersion: Long,
+        val tokenInvalid: Boolean,
+        val deckMissing: Boolean,
+        val offline: Boolean,
+    )
+
+    private suspend fun statusKey(language: Language, activeProfile: FlashcardProfile?): AnkiStatusKey = AnkiStatusKey(
+        language = language,
+        profile = activeProfile,
+        tokenVersion = notes.naminoriTokenVersion.value,
+        tokenInvalid = notes.naminoriTokenInvalid,
+        deckMissing = notes.naminoriDeckMissing,
+        offline = withContext(Dispatchers.IO) { isOffline() },
+    )
 
     /** Shows or hides the entry buttons according to the current settings. Call before showing results. */
     suspend fun refreshActions() {
+        actionsJob?.cancel()
+        actionsJob = null
+        val rev = ++actionsRevision
+        while (rev == actionsRevision) {
+            val startConfig = configRevision
+            if (refreshActionsInternal(rev, startConfig)) return
+            if (rev != actionsRevision || startConfig == configRevision) return
+        }
+    }
+
+    private suspend fun refreshActionsInternal(revision: Long, startConfig: Long): Boolean {
+        fun stale() = revision != actionsRevision || startConfig != configRevision
         val currentLang = language()
         val langSettings = notes.languageSettings(currentLang)
         val activeProfile = langSettings.activeProfile
         val flags = activeProfileNoteFlags(activeProfile)
-        var status = ankiStatus()
-        if (status == AnkiStatus.NotConfigured && flags.configured) {
-            statusCache.clear()
-            status = ankiStatus()
-        }
+        val status = ankiStatus(currentLang, statusKey(currentLang, activeProfile))
+        if (stale()) return false
         val ankiReady = status == AnkiStatus.Ready
         val isNaminori = activeProfile?.kind == FlashcardProfileKind.NAMINORI
         val currentAudio = audioSettings.current(currentLang)
+        if (stale()) return false
         val audioEnabled = currentAudio.wordSources().isNotEmpty()
         val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
-        page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
-        // The frequency modes also order each dictionary's frequency values in the popup, with or without Anki, and the
-        // audio regions order the transcriptions.
         val regions = AudioRegion.ordered(currentAudio.regions, currentLang.support.audioRegions)
         val markers = if (ankiReady) notes.usedMarkers(currentLang) else emptySet()
+        val frequencyModes = lookup.frequencyModes()
+        val sortFrequencyMode = lookup.sortFrequencyMode(currentLang).orEmpty()
+        if (stale()) return false
+        page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         val offerPictureSetup = ankiReady && if (isNaminori) {
             !activeProfile.naminori.includeScreenshot
         } else {
@@ -335,7 +377,7 @@ class PopupNotes(
         }
         val config = buildJsonObject {
             put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)
-            put("frequencyModes", buildJsonObject { lookup.frequencyModes().forEach { (title, mode) -> put(title, mode) } })
+            put("frequencyModes", buildJsonObject { frequencyModes.forEach { (title, mode) -> put(title, mode) } })
             put("regions", buildJsonArray {
                 regions.forEach { region ->
                     add(buildJsonObject {
@@ -351,20 +393,23 @@ class PopupNotes(
             put("offerPictureFieldSetup", JsonPrimitive(offerPictureSetup))
             put("offerAudioFieldSetup", JsonPrimitive(offerAudioSetup))
             put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in markers && hasAudio))
-            put("sortFrequencyMode", JsonPrimitive(lookup.sortFrequencyMode(currentLang).orEmpty()))
+            put("sortFrequencyMode", JsonPrimitive(sortFrequencyMode))
             put("targetKind", JsonPrimitive(if (isNaminori) "naminori" else "anki"))
-            put("naminoriOpenMode", JsonPrimitive(if (isNaminori) naminoriOpenMode() else "none"))
+            put("naminoriOpenMode", JsonPrimitive("none"))
             put("naminoriDeckName", JsonPrimitive(activeProfile?.naminori?.deckName.orEmpty()))
         }
         lastNoteConfig = config
         page.setNoteConfig(config)
+        return true
     }
 
     /** The Anki setup is checked against AnkiDroid at most every few seconds, not for every word. */
-    private suspend fun ankiStatus(): AnkiStatus = statusCache.get(language(), notes::status)
+    private suspend fun ankiStatus(currentLang: Language, key: AnkiStatusKey): AnkiStatus =
+        statusCache.get(currentLang, key, notes::status)
 
     /** Called after a view with results is shown: schedules the duplicate check and auto-play. */
     fun onResultsShown(results: List<LookupResult>, position: TextPosition? = null) {
+        viewRevision++
         val terms = results.map { it.term.expression to it.term.reading }
         val firstTerm = terms.firstOrNull()
         audioPlayback.onResultsShown(results, position)
@@ -399,11 +444,13 @@ class PopupNotes(
         onResultsHidden()
         lastShownTerms = null
         openableNotes.clear()
+        naminoriOpenable.clear()
         duplicateJob = scope.launch { markNotes() }
     }
 
     /** The popup went away without closing the scan, e.g. the aim moved to text without results. */
     fun onResultsHidden() {
+        viewRevision++
         duplicateJob?.cancel()
         cancelPendingAudio()
     }
@@ -438,6 +485,9 @@ class PopupNotes(
         pendingNote.contextEnded()
         imageHost?.dismissFloatingBar()
         cropEditor?.cancel()
+        actionsRevision++
+        actionsJob?.cancel()
+        actionsJob = null
         onResultsHidden()
         statusCache.clear()
         lastAutoPlayed = null
@@ -451,6 +501,7 @@ class PopupNotes(
 
     /** Re-evaluates duplicate marks after the active view's sentence was edited. */
     fun onSentenceChanged() {
+        viewRevision++
         duplicateJob?.cancel()
         if (!isShowing()) return
         duplicateJob = scope.launch { markNotes() }
@@ -463,7 +514,7 @@ class PopupNotes(
         val activeProfile = langSettings.activeProfile
         val flags = activeProfileNoteFlags(activeProfile)
         val activeProfileId = activeProfile?.id.orEmpty()
-        if (ankiStatus() != AnkiStatus.Ready) return
+        if (ankiStatus(currentLang, statusKey(currentLang, activeProfile)) != AnkiStatus.Ready) return
         val terms = currentTerms() ?: return
         openableNotes.clear()
         naminoriOpenable.clear()
@@ -1211,13 +1262,16 @@ class PopupNotes(
             runCatching { context.startActivity(launch) }.onSuccess { onAnkiOpened() }
             return
         }
-        if (!isOffline()) {
-            val intent = Intent(Intent.ACTION_VIEW, NaminoriClient.NAMINORI_DECKS_WEB_URL.toUri())
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(intent) }.onSuccess { onAnkiOpened() }
-            return
+        scope.launch {
+            val offline = withContext(Dispatchers.IO) { isOffline() }
+            if (!offline) {
+                val intent = Intent(Intent.ACTION_VIEW, NaminoriClient.NAMINORI_DECKS_WEB_URL.toUri())
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(intent) }.onSuccess { onAnkiOpened() }
+            } else {
+                toast(context.getString(R.string.overlay_naminori_open_offline))
+            }
         }
-        toast(context.getString(R.string.overlay_naminori_open_offline))
     }
 
     override fun onPlayAudio(index: Int, expression: String, reading: String) = play(expression, reading)
@@ -1312,6 +1366,9 @@ class PopupNotes(
         audioEditor?.release()
         imageHost?.dismissFloatingBar()
         cropEditor?.cancel()
+        actionsRevision++
+        actionsJob?.cancel()
+        actionsJob = null
         onResultsHidden()
         page.noteActions = null
     }

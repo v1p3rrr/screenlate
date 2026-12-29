@@ -121,7 +121,7 @@ class AnkiSettingsMigrationTest {
     }
 
     @Test
-    fun `last saved note supports both legacy Anki long key and Naminori sealed JSON`() = runBlocking {
+    fun `last saved note keeps Anki note id independent of Naminori saves and clears cleanly`() = runBlocking {
         val store = MemoryDataStore()
         store.edit { it[longPreferencesKey(AnkiSettingsRepository.LAST_SAVED_NOTE_LEGACY_KEY)] = 77L }
 
@@ -129,15 +129,32 @@ class AnkiSettingsMigrationTest {
         assertThat(repo.lastSavedNote()).isEqualTo(LastSavedNote.Anki(77L))
         assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 
+        // Saving a Naminori card must not wipe the last Anki note ID.
         val naminoriNote = LastSavedNote.Naminori(cardId = "card-123", deckId = "deck-1", deckName = "Core")
         repo.rememberSavedNote(naminoriNote)
         assertThat(repo.lastSavedNote()).isEqualTo(naminoriNote)
-        assertThat(repo.lastSavedNoteId()).isNull()
+        assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 
+        // Forgetting an unrelated Naminori note leaves both untouched.
         repo.forgetSavedNote(LastSavedNote.Naminori(cardId = "other"))
         assertThat(repo.lastSavedNote()).isEqualTo(naminoriNote)
+        assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 
-        repo.forgetSavedNote(naminoriNote)
+        // Clearing Naminori on profile deletion removes the Naminori entry while keeping Anki's last note ID.
+        repo.clearLastSavedNaminoriNote()
+        assertThat(repo.lastSavedNote()).isEqualTo(LastSavedNote.Anki(77L))
+        assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
+
+        // Forgetting the Anki note ID removes it cleanly.
+        repo.forgetSavedNote(77L)
+        assertThat(repo.lastSavedNoteId()).isNull()
         assertThat(repo.lastSavedNote()).isNull()
+
+        // Even if a Naminori note is still stored, forgetting the Anki note leaves lastSavedNoteId() null.
+        repo.rememberSavedNote(88L)
+        repo.rememberSavedNote(naminoriNote)
+        repo.forgetSavedNote(88L)
+        assertThat(repo.lastSavedNoteId()).isNull()
+        assertThat(repo.lastSavedNote()).isEqualTo(naminoriNote)
     }
 }

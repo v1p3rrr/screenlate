@@ -40,6 +40,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
@@ -232,6 +233,19 @@ class AnkiNotes internal constructor(
     suspend fun languageSettings(language: Language): LanguageFlashcardSettings =
         settingsRepository.currentLanguageSettings(language)
 
+    fun languageSettingsFlow(language: Language): Flow<LanguageFlashcardSettings> =
+        settingsRepository.languageSettings(language)
+
+    val naminoriTokenVersion: StateFlow<Long> get() = naminoriSecrets.tokenVersion
+
+    val naminoriTokenInvalid: Boolean get() = naminoriStatusCache.tokenInvalid
+
+    val naminoriDeckMissing: Boolean get() = naminoriStatusCache.deckMissing
+
+    suspend fun hasUsableNaminoriToken(): Boolean = withContext(Dispatchers.IO) {
+        !naminoriSecrets.isCorrupted() && naminoriSecrets.hasToken()
+    }
+
     fun cachedLanguageSettings(language: Language): LanguageFlashcardSettings? =
         settingsRepository.cachedLanguageSettings(language)
 
@@ -344,8 +358,11 @@ class AnkiNotes internal constructor(
     suspend fun profileStatus(language: Language, profile: FlashcardProfile): AnkiStatus {
         if (profile.kind == FlashcardProfileKind.NAMINORI) {
             if (language != Language.JAPANESE) return AnkiStatus.NotConfigured
-            if (naminoriSecrets.isCorrupted()) return AnkiStatus.Broken(AnkiProblem.NAMINORI_KEYSTORE_CORRUPTED)
-            if (!naminoriSecrets.hasToken()) {
+            val (corrupted, hasToken, offline) = withContext(Dispatchers.IO) {
+                Triple(naminoriSecrets.isCorrupted(), naminoriSecrets.hasToken(), isOffline())
+            }
+            if (corrupted) return AnkiStatus.Broken(AnkiProblem.NAMINORI_KEYSTORE_CORRUPTED)
+            if (!hasToken) {
                 return if (profile.naminori.tokenPreviouslyConfigured) {
                     AnkiStatus.Broken(AnkiProblem.NAMINORI_NO_TOKEN)
                 } else {
@@ -353,7 +370,7 @@ class AnkiNotes internal constructor(
                 }
             }
             if (!profile.configured) return AnkiStatus.NotConfigured
-            if (isOffline()) return AnkiStatus.Broken(AnkiProblem.NAMINORI_OFFLINE)
+            if (offline) return AnkiStatus.Broken(AnkiProblem.NAMINORI_OFFLINE)
             if (naminoriStatusCache.tokenInvalid) return AnkiStatus.Broken(AnkiProblem.NAMINORI_TOKEN_INVALID)
             if (naminoriStatusCache.deckMissing) return AnkiStatus.Broken(AnkiProblem.NAMINORI_DECK_MISSING)
             return AnkiStatus.Ready

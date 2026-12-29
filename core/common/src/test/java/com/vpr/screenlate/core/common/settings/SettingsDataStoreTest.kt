@@ -140,4 +140,61 @@ class SettingsDataStoreTest {
         withTimeout(5_000) { snapshotStore.snapshot.first { settings.cachedOfflineMode == true } }
         assertThat(settings.blocksRemoteAccess()).isTrue()
     }
+
+    @Test
+    fun `snapshot is already updated before data collectors observe a write`() = runBlocking<Unit> {
+        val state = MutableStateFlow(emptyPreferences())
+        val delegate = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = state
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                transform(state.value).also { state.value = it }
+        }
+        val snapshotStore = SnapshotDataStore(delegate)
+        val profiles = LanguageProfiles(snapshotStore)
+        withTimeout(5_000) { snapshotStore.snapshot.first { it != null } }
+
+        profiles.turnOn(com.vpr.screenlate.core.common.Language.CHINESE, activate = true)
+        profiles.turnOn(com.vpr.screenlate.core.common.Language.ENGLISH, activate = false)
+
+        val observed = mutableListOf<Pair<com.vpr.screenlate.core.common.Language, com.vpr.screenlate.core.common.Language?>>()
+        val collector = launch(kotlinx.coroutines.Dispatchers.Unconfined) {
+            profiles.active.collect { emitted ->
+                observed += emitted to profiles.cachedState?.active
+            }
+        }
+
+        profiles.setActive(com.vpr.screenlate.core.common.Language.JAPANESE)
+        profiles.setActive(com.vpr.screenlate.core.common.Language.ENGLISH)
+        profiles.setActive(com.vpr.screenlate.core.common.Language.CHINESE)
+        collector.cancel()
+
+        assertThat(observed).containsExactly(
+            com.vpr.screenlate.core.common.Language.CHINESE to com.vpr.screenlate.core.common.Language.CHINESE,
+            com.vpr.screenlate.core.common.Language.JAPANESE to com.vpr.screenlate.core.common.Language.JAPANESE,
+            com.vpr.screenlate.core.common.Language.ENGLISH to com.vpr.screenlate.core.common.Language.ENGLISH,
+            com.vpr.screenlate.core.common.Language.CHINESE to com.vpr.screenlate.core.common.Language.CHINESE,
+        ).inOrder()
+    }
+
+    @Test
+    fun `snapshot data propagates initial load failure and recovers on subsequent read`() = runBlocking<Unit> {
+        var shouldFail = true
+        val state = MutableStateFlow<Preferences>(mutablePreferencesOf(booleanPreferencesKey("offline_mode") to true))
+        val delegate = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow {
+                if (shouldFail) throw IOException("Transient read error")
+                state.collect { emit(it) }
+            }
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                transform(state.value).also { state.value = it }
+        }
+        val snapshotStore = SnapshotDataStore(delegate)
+        val firstAttempt = runCatching { snapshotStore.data.first() }
+        assertThat(firstAttempt.exceptionOrNull()).isInstanceOf(IOException::class.java)
+
+        shouldFail = false
+        val recovered = snapshotStore.data.first()
+        assertThat(recovered[booleanPreferencesKey("offline_mode")]).isTrue()
+        assertThat(snapshotStore.snapshot()?.get(booleanPreferencesKey("offline_mode"))).isTrue()
+    }
 }

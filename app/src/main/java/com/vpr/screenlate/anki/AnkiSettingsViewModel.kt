@@ -501,6 +501,11 @@ class AnkiSettingsViewModel @Inject constructor(
                     }
                     if (deletedNaminori) {
                         withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
+                        try {
+                            settingsRepository.clearLastSavedNaminoriNote()
+                        } catch (_: java.io.IOException) {
+                            // Shortcut cleanup is best-effort.
+                        }
                         naminoriStatusCache.invalidateAll()
                         mutableNaminoriTest.value = NaminoriTestUiState.Idle
                         cache.naminoriDecks.value = emptyList()
@@ -508,7 +513,7 @@ class AnkiSettingsViewModel @Inject constructor(
                     notes.invalidate()
                 }
             }
-            refresh(language)
+            if (language == shown.language.value) refresh(language)
         }
     }
 
@@ -757,11 +762,13 @@ class AnkiSettingsViewModel @Inject constructor(
 
     private fun updateInlineAnkiProfile(
         profileId: String?,
+        refreshAfter: Boolean = false,
         transform: (FlashcardProfile, LanguageFlashcardSettings) -> FlashcardProfile,
     ) {
         val language = shown.language.value
         viewModelScope.launch {
             var naminoriDeckChanged = false
+            var statusInputsChanged = refreshAfter
             settingsRepository.updateLanguageSettings(language) { current ->
                 val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
                 val base = existing ?: FlashcardProfile(
@@ -772,6 +779,13 @@ class AnkiSettingsViewModel @Inject constructor(
                 val updated = transform(base, current)
                 if (updated.kind == FlashcardProfileKind.NAMINORI && updated.naminori.deckId != base.naminori.deckId) {
                     naminoriDeckChanged = true
+                }
+                if (updated.configured != base.configured) {
+                    statusInputsChanged = true
+                }
+                val firstField = updated.modelId?.let { connection.value.fieldsByModel[it]?.firstOrNull() }
+                if (firstField != null && updated.fields[firstField].isNullOrBlank() != base.fields[firstField].isNullOrBlank()) {
+                    statusInputsChanged = true
                 }
                 val nextProfiles = if (existing != null) {
                     current.profiles.map { if (it.id == existing.id) updated else it }
@@ -786,21 +800,19 @@ class AnkiSettingsViewModel @Inject constructor(
             if (naminoriDeckChanged) {
                 naminoriStatusCache.clearDeckMissing()
                 notes.invalidate()
+                if (language == shown.language.value) refresh(language)
+            } else if (statusInputsChanged && language == shown.language.value) {
                 refresh(language)
             }
         }
     }
 
     fun selectInlineDeck(profileId: String?, deck: AnkiDeck) {
-        val language = shown.language.value
-        updateInlineAnkiProfile(profileId) { p, _ -> p.copy(deckId = deck.id, deckName = deck.name) }
-        refresh(language)
+        updateInlineAnkiProfile(profileId, refreshAfter = true) { p, _ -> p.copy(deckId = deck.id, deckName = deck.name) }
     }
 
     fun clearInlineDeck(profileId: String?) {
-        val language = shown.language.value
-        updateInlineAnkiProfile(profileId) { p, _ -> p.copy(deckId = null, deckName = null) }
-        refresh(language)
+        updateInlineAnkiProfile(profileId, refreshAfter = true) { p, _ -> p.copy(deckId = null, deckName = null) }
     }
 
     fun selectInlineModel(profileId: String?, model: AnkiModel) {

@@ -33,8 +33,8 @@ import com.vpr.screenlate.core.anki.AnkiStatus
 import com.vpr.screenlate.core.anki.SentenceAudioStartStatus
 import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.core.anki.naminori.NaminoriClient
+import com.vpr.screenlate.core.anki.settings.FlashcardProfile
 import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
-import com.vpr.screenlate.core.anki.settings.LastSavedNote
 import com.vpr.screenlate.overlay.anki.AudioEditorController
 import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
@@ -530,6 +530,9 @@ class OverlayController(
     private var settingsApplied = false
     private var appliedOfflineMode = false
     private var appliedForegroundPackage: String? = null
+    @Volatile
+    private var hasUsableNaminoriToken = false
+    private var lastObservedFlashcardProfile: Pair<Language, String?>? = null
     private var lastScreen: Box? = null
     private var cachedPhotoUsableBounds: Box? = null
     private val appLabelCache: MutableMap<String, String> = java.util.Collections.synchronizedMap(
@@ -684,7 +687,7 @@ class OverlayController(
         scope.launch { lookupSources.source.collect(::onLookupSource) }
         scope.launch {
             profiles.active.collect { saved ->
-                if (bubbleLanguageWrite?.isActive != true) onActiveLanguage(profiles.cachedState?.active ?: saved)
+                if (bubbleLanguageWrite?.isActive != true) onActiveLanguage(saved)
             }
         }
         scope.launch {
@@ -759,9 +762,29 @@ class OverlayController(
             }
         }
         scope.launch {
+            anki.notes.naminoriTokenVersion.collect {
+                hasUsableNaminoriToken = anki.notes.hasUsableNaminoriToken()
+            }
+        }
+        scope.launch {
+            scanLanguage.flatMapLatest { lang ->
+                anki.notes.languageSettingsFlow(lang).map { lang to it.activeProfileId }.distinctUntilChanged()
+            }.collect { next ->
+                val previous = lastObservedFlashcardProfile
+                lastObservedFlashcardProfile = next
+                if (previous != null && previous.first == next.first && previous.second != next.second) {
+                    popupNotes.onActiveProfileChanged(next.first)
+                }
+            }
+        }
+        var offlineObserved = false
+        scope.launch {
             appSettings.offlineMode.collect {
+                val changed = offlineObserved && offlineMode != it
+                offlineObserved = true
                 offlineMode = it
                 applySettings(settings)
+                if (changed) popupNotes.onOfflineModeChanged()
             }
         }
     }
@@ -1536,7 +1559,15 @@ class OverlayController(
             }
             CopyMenuText.paragraph(layout, aimed, shown)
         }
-        val inApp = foregroundPackage == service.packageName || scanSource is LookupSource.Photo
+        val activeSource = scanSource ?: lookupSources.source.value
+        val inApp = foregroundPackage == service.packageName || activeSource is LookupSource.Photo
+        val flashcardLanguage = when (activeSource) {
+            is LookupSource.Photo -> glyphLanguage(activeSource, activeLanguage)
+            else -> if (scanSource == null) activeLanguage else language
+        }
+        val flashcardSettings = anki.notes.cachedLanguageSettings(flashcardLanguage)
+        val activeFlashcardProfile = flashcardSettings?.activeProfile
+        val offline = appSettings.cachedOfflineMode ?: true
         val items = buildList {
             if (state == State.FLOATING) {
                 add(BubbleMenu.Item(service.getString(R.string.overlay_menu_scan)) { startScan(flashLines = true) })
@@ -1545,23 +1576,37 @@ class OverlayController(
             if (layout != null && layout.paragraphs.any { it.isNotEmpty() }) {
                 add(BubbleMenu.Item(service.getString(R.string.overlay_select_text)) { openTextSelection(layout) })
             }
-            when (anki.notes.cachedLastSavedNote()) {
-                is LastSavedNote.Anki -> {
+            val naminoriReadyForShortcut = activeFlashcardProfile?.kind == FlashcardProfileKind.NAMINORI &&
+                activeFlashcardProfile.configured &&
+                hasUsableNaminoriToken
+            val hasNaminoriApp = if (naminoriReadyForShortcut) {
+                runCatching {
+                    service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
+                }.getOrDefault(false)
+            } else {
+                false
+            }
+            when (
+                resolveBubbleFlashcardShortcut(
+                    activeProfile = activeFlashcardProfile,
+                    hasLastAnkiNote = anki.notes.cachedLastSavedNoteId() != null,
+                    hasNaminoriToken = hasUsableNaminoriToken,
+                    hasNaminoriApp = hasNaminoriApp,
+                    offline = offline,
+                )
+            ) {
+                BubbleFlashcardShortcut.LAST_ANKI_NOTE -> {
                     add(BubbleMenu.Item(service.getString(R.string.overlay_menu_last_anki_note), ::openLastAnkiNote))
                 }
-                is LastSavedNote.Naminori -> {
-                    val hasNaminoriApp = runCatching {
-                        service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE) != null
-                    }.getOrDefault(false)
-                    if (hasNaminoriApp) {
-                        add(BubbleMenu.Item(service.getString(R.string.overlay_open_in_naminori), ::openLastAnkiNote))
-                    } else if (!appSettings.blocksRemoteAccess()) {
-                        add(BubbleMenu.Item(service.getString(R.string.overlay_open_on_naminori_web), ::openLastAnkiNote))
-                    }
+                BubbleFlashcardShortcut.OPEN_NAMINORI_APP -> {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_open_in_naminori), ::openNaminori))
                 }
-                null -> Unit
+                BubbleFlashcardShortcut.OPEN_NAMINORI_WEB -> {
+                    add(BubbleMenu.Item(service.getString(R.string.overlay_open_on_naminori_web), ::openNaminori))
+                }
+                BubbleFlashcardShortcut.NONE -> Unit
             }
-            if (Build.VERSION.SDK_INT >= 29 && scanSource !is LookupSource.Photo && sentenceRecorder != null) {
+            if (Build.VERSION.SDK_INT >= 29 && activeSource !is LookupSource.Photo && sentenceRecorder != null) {
                 val recordingLanguage = activeLanguage
                 val hasField = anki.notes.cachedUsesMarker(recordingLanguage, FieldTemplate.SENTENCE_AUDIO)
                 val guideAction = BubbleMenu.TrailingAction(
@@ -1588,7 +1633,7 @@ class OverlayController(
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
         }
         val locale = service.resources.configuration.locales[0]
-        val shown = languages.quick.takeIf { it.size > 1 && scanSource !is LookupSource.Photo }.orEmpty()
+        val shown = languages.quick.takeIf { it.size > 1 && activeSource !is LookupSource.Photo }.orEmpty()
         val codes = FlagCodes(languages)
         val chips = shown.map { language ->
             val flag = if (eInk) null else Flags.of(languages, language)
@@ -1605,17 +1650,9 @@ class OverlayController(
                 }
             }
         }
-        val currentSource = scanSource
-        val flashcardLanguage = when (currentSource) {
-            is LookupSource.Photo -> glyphLanguage(currentSource, activeLanguage)
-            null -> activeLanguage
-            else -> language
-        }
-        val flashcardSettings = anki.notes.cachedLanguageSettings(flashcardLanguage)
         val configuredProfiles = flashcardSettings?.profiles.orEmpty().filter { it.configured }
         val profileSelector = if (configuredProfiles.size >= 2) {
             val activeProfile = flashcardSettings?.activeProfile ?: configuredProfiles.first()
-            val offline = appSettings.blocksRemoteAccess()
             val options = configuredProfiles.map { profile ->
                 val subtitle = when (profile.kind) {
                     FlashcardProfileKind.ANKI -> listOfNotNull(profile.deckName, profile.modelName)
@@ -1635,7 +1672,10 @@ class OverlayController(
                 ) {
                     scope.launch {
                         anki.notes.setActiveProfile(flashcardLanguage, profile.id)
-                        popupNotes.onActiveProfileChanged(flashcardLanguage)
+                        if (flashcardLanguage == scanLanguage.value && lastObservedFlashcardProfile != flashcardLanguage to profile.id) {
+                            lastObservedFlashcardProfile = flashcardLanguage to profile.id
+                            popupNotes.onActiveProfileChanged(flashcardLanguage)
+                        }
                     }
                 }
             }
@@ -1664,42 +1704,39 @@ class OverlayController(
 
     private fun openLastAnkiNote() {
         scope.launch {
-            val saved = try {
-                anki.notes.lastSavedNote()
+            val id = try {
+                anki.notes.lastSavedNoteId()
             } catch (_: java.io.IOException) {
-                anki.notes.cachedLastSavedNote()
+                anki.notes.cachedLastSavedNoteId()
             }
-            when (saved) {
-                is LastSavedNote.Anki -> {
-                    val id = saved.noteId
-                    if (anki.ankiDroid.noteExists(id) == false) {
-                        runCatching { anki.notes.forgetSavedNote(saved) }
-                        Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
-                    } else if (anki.ankiDroid.browseNotes(listOf(id))) {
-                        dock(resumeVideo = false)
-                    } else {
-                        Toast.makeText(service, R.string.anki_not_installed, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                is LastSavedNote.Naminori -> {
-                    val launch = service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE)
-                    if (launch != null) {
-                        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { service.startActivity(launch) }
-                            .onSuccess { dock(resumeVideo = false) }
-                    } else if (!appSettings.blocksRemoteAccess()) {
-                        val intent = Intent(Intent.ACTION_VIEW, NaminoriClient.NAMINORI_DECKS_WEB_URL.toUri())
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { service.startActivity(intent) }
-                            .onSuccess { dock(resumeVideo = false) }
-                    } else {
-                        Toast.makeText(service, R.string.overlay_naminori_open_offline, Toast.LENGTH_SHORT).show()
-                    }
-                }
-                null -> {
-                    Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
-                }
+            if (id == null) {
+                Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
+            } else if (anki.ankiDroid.noteExists(id) == false) {
+                runCatching { anki.notes.forgetSavedNote(id) }
+                Toast.makeText(service, R.string.overlay_last_anki_note_missing, Toast.LENGTH_SHORT).show()
+            } else if (anki.ankiDroid.browseNotes(listOf(id))) {
+                dock(resumeVideo = false)
+            } else {
+                Toast.makeText(service, R.string.anki_not_installed, Toast.LENGTH_SHORT).show()
             }
+        }
+    }
+
+    private fun openNaminori() {
+        val launch = runCatching {
+            service.packageManager.getLaunchIntentForPackage(NaminoriClient.NAMINORI_PACKAGE)
+        }.getOrNull()
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { service.startActivity(launch) }
+                .onSuccess { dock(resumeVideo = false) }
+        } else if (!(appSettings.cachedOfflineMode ?: true)) {
+            val intent = Intent(Intent.ACTION_VIEW, NaminoriClient.NAMINORI_DECKS_WEB_URL.toUri())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching { service.startActivity(intent) }
+                .onSuccess { dock(resumeVideo = false) }
+        } else {
+            Toast.makeText(service, R.string.overlay_naminori_open_offline, Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -3651,6 +3688,31 @@ class OverlayController(
 
 internal fun shouldRefineAllBands(scanFailed: Boolean, hasRecognizedPage: Boolean, mode: SmallTextMode): Boolean =
     !scanFailed && hasRecognizedPage && mode == SmallTextMode.ALWAYS
+
+internal enum class BubbleFlashcardShortcut {
+    NONE,
+    LAST_ANKI_NOTE,
+    OPEN_NAMINORI_APP,
+    OPEN_NAMINORI_WEB,
+}
+
+internal fun resolveBubbleFlashcardShortcut(
+    activeProfile: FlashcardProfile?,
+    hasLastAnkiNote: Boolean,
+    hasNaminoriToken: Boolean,
+    hasNaminoriApp: Boolean,
+    offline: Boolean,
+): BubbleFlashcardShortcut = when (activeProfile?.kind) {
+    FlashcardProfileKind.NAMINORI -> when {
+        !activeProfile.configured || !hasNaminoriToken -> BubbleFlashcardShortcut.NONE
+        hasNaminoriApp -> BubbleFlashcardShortcut.OPEN_NAMINORI_APP
+        !offline -> BubbleFlashcardShortcut.OPEN_NAMINORI_WEB
+        else -> BubbleFlashcardShortcut.NONE
+    }
+    FlashcardProfileKind.ANKI, null -> {
+        if (hasLastAnkiNote) BubbleFlashcardShortcut.LAST_ANKI_NOTE else BubbleFlashcardShortcut.NONE
+    }
+}
 
 /**
  * Serializes AI panel requests so that immediate cancel or rapid scenario switching cancels any in-flight

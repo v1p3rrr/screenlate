@@ -68,7 +68,7 @@ class PopupFonts constructor(
         @ApplicationContext context: Context,
         client: OkHttpClient,
         appSettings: AppSettingsRepository,
-    ) : this(context, client, isOffline = { appSettings.cachedOfflineMode == true }, eagerInit = false)
+    ) : this(context, client, isOffline = appSettings::blocksRemoteAccess, eagerInit = false)
 
     private val directory = File(context.filesDir, PageFonts.DIRECTORY)
     private val index = File(directory, FontBackup.INDEX)
@@ -115,13 +115,13 @@ class PopupFonts constructor(
     }
 
     fun download(font: CatalogFont) {
-        if (isOffline()) {
-            mutableDownloads.update { it + (font.id to FontDownload.Failed) }
-            return
-        }
         if (mutableDownloads.value[font.id] is FontDownload.Running) return
         mutableDownloads.update { it + (font.id to FontDownload.Running(0f)) }
         scope.launch {
+            if (isOffline()) {
+                mutableDownloads.update { it + (font.id to FontDownload.Failed) }
+                return@launch
+            }
             val result = runCatching { fetch(font) }
             result.onFailure { Log.w(TAG, "Font download failed", it.redacted()) }
             mutableDownloads.update { if (result.isSuccess) it - font.id else it + (font.id to FontDownload.Failed) }

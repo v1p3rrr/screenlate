@@ -108,6 +108,9 @@ class SearchViewModel @Inject constructor(
     val themeMode: StateFlow<ThemeMode> =
         appSettings.themeMode.stateIn(viewModelScope, SharingStarted.Eagerly, appSettings.cachedThemeMode ?: ThemeMode.SYSTEM)
 
+    val offlineMode: StateFlow<Boolean> =
+        appSettings.offlineMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), appSettings.cachedOfflineMode ?: false)
+
     val isOffline: () -> Boolean = appSettings::blocksRemoteAccess
 
     val results: StateFlow<SearchResults?> = combine(
