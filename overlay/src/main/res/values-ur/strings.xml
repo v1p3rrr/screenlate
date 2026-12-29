@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">تلاش کیا گیا لفظ جملے میں نہیں ملا؛ Anki نمایاں حصہ خالی رہے گا۔</string>
     <string name="overlay_sentence_too_long">زیادہ سے زیادہ %1$d حروف۔</string>
     <string name="overlay_ai_sentence_changed">جملہ تبدیل ہو گیا</string>
-    <string name="overlay_menu_flashcards_profile">فلیش کارڈز: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">فلیش کارڈ پروفائل</string>
     <string name="overlay_menu_profiles_expand">فلیش کارڈ پروفائلز دکھائیں</string>
     <string name="overlay_menu_profiles_collapse">فلیش کارڈ پروفائلز چھپائیں</string>
     <string name="overlay_open_in_naminori">Naminori میں کھولیں</string>

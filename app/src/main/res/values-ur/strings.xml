@@ -1330,7 +1330,6 @@
     <string name="naminori_test_success_named">منسلک: %1$s۔ لوڈ شدہ ڈیک: %2$d۔</string>
     <string name="naminori_default_deck">اکاؤنٹ کا ڈیفالٹ ڈیک</string>
     <string name="naminori_privacy_hint">اس پروفائل سے شامل کردہ کارڈز، جملے، اسکرین شاٹس اور آڈیو naminori.fun پر بھیجے جاتے ہیں۔ ڈپلیکیٹ جانچ آن ہونے پر تلاش کیے گئے جاپانی الفاظ اور قرأتیں بھی وہاں بھیجی جاتی ہیں۔</string>
-    <string name="naminori_adding_media_title">ڈپلیکیٹس اور میڈیا</string>
     <string name="naminori_duplicate_check_hint">Naminori میں تلاش کیے گئے الفاظ چیک کرتا ہے۔ موجودہ لفظ پر ٹیپ کرنے سے نئی مثال شامل ہو جاتی ہے۔</string>
     <string name="naminori_include_screenshot">اسکرین شاٹ</string>
     <string name="naminori_include_word_audio">لفظ کا آڈیو</string>

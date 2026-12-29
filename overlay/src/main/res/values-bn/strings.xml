@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">খোঁজা শব্দটি বাক্যে পাওয়া যায়নি; Anki হাইলাইট খালি থাকবে।</string>
     <string name="overlay_sentence_too_long">সর্বোচ্চ %1$d অক্ষর।</string>
     <string name="overlay_ai_sentence_changed">বাক্য পরিবর্তিত হয়েছে</string>
-    <string name="overlay_menu_flashcards_profile">ফ্ল্যাশকার্ড: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">ফ্ল্যাশকার্ড প্রোফাইল</string>
     <string name="overlay_menu_profiles_expand">ফ্ল্যাশকার্ড প্রোফাইল দেখান</string>
     <string name="overlay_menu_profiles_collapse">ফ্ল্যাশকার্ড প্রোফাইল লুকান</string>
     <string name="overlay_open_in_naminori">Naminori-তে খুলুন</string>

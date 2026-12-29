@@ -1351,7 +1351,6 @@
     <string name="naminori_test_success_named">Connecté : %1$s. Paquets chargés : %2$d.</string>
     <string name="naminori_default_deck">Paquet par défaut du compte</string>
     <string name="naminori_privacy_hint">Les cartes, phrases, captures et audios ajoutés avec ce profil sont envoyés à naminori.fun. Avec la détection des doublons activée, les mots et lectures consultés y sont aussi transmis.</string>
-    <string name="naminori_adding_media_title">Doublons et médias</string>
     <string name="naminori_duplicate_check_hint">Vérifie les mots consultés sur Naminori. Toucher un mot existant ajoute tout de même le nouvel exemple.</string>
     <string name="naminori_include_screenshot">Capture d’écran</string>
     <string name="naminori_include_word_audio">Audio du mot</string>

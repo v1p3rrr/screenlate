@@ -1352,7 +1352,6 @@
     <string name="naminori_test_success_named">מחובר: %1$s. חפיסות שנטענו: %2$d.</string>
     <string name="naminori_default_deck">חפיסת ברירת המחדל של החשבון</string>
     <string name="naminori_privacy_hint">כרטיסיות, משפטים, צילומי מסך ושמע שנוספו עם פרופיל זה נשלחים אל naminori.fun. כשבדיקת כפילויות פעילה, גם מילים וקריאות יפניות שמחופשות נשלחות לשם.</string>
-    <string name="naminori_adding_media_title">כפילויות ומדיה</string>
     <string name="naminori_duplicate_check_hint">בודק מילים שמחופשות ב-Naminori. הקשה על מילה קיימת תוסיף דוגמה חדשה.</string>
     <string name="naminori_include_screenshot">צילום מסך</string>
     <string name="naminori_include_word_audio">שמע מילה</string>

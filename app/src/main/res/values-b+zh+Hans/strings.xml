@@ -1325,7 +1325,6 @@
     <string name="naminori_test_success_named">已连接：%1$s。已加载牌组：%2$d。</string>
     <string name="naminori_default_deck">账号默认牌组</string>
     <string name="naminori_privacy_hint">使用此配置文件添加的卡片、句子、截图和音频会发送到 naminori.fun。启用重复检查时，查询的日语词汇和读音也会发送到该处。</string>
-    <string name="naminori_adding_media_title">重复与媒体</string>
     <string name="naminori_duplicate_check_hint">在 Naminori 中检查已查询词汇。点击已有词汇仍会添加新例句。</string>
     <string name="naminori_include_screenshot">截图</string>
     <string name="naminori_include_word_audio">单词音频</string>

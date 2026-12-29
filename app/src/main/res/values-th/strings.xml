@@ -1317,7 +1317,6 @@
     <string name="naminori_test_success_named">เชื่อมต่อแล้ว: %1$s โหลดสำรับแล้ว: %2$d</string>
     <string name="naminori_default_deck">สำรับเริ่มต้นของบัญชี</string>
     <string name="naminori_privacy_hint">บัตรคำ ประโยค ภาพหน้าจอ และเสียงที่เพิ่มด้วยโปรไฟล์นี้จะถูกส่งไปยัง naminori.fun เมื่อเปิดการตรวจสอบรายการซ้ำ คำศัพท์และคำอ่านภาษาญี่ปุ่นที่ค้นหาจะถูกส่งไปที่นั่นด้วย</string>
-    <string name="naminori_adding_media_title">รายการซ้ำและสื่อ</string>
     <string name="naminori_duplicate_check_hint">ตรวจสอบคำที่ค้นหาใน Naminori การแตะคำที่มีอยู่แล้วจะยังเพิ่มตัวอย่างใหม่ให้</string>
     <string name="naminori_include_screenshot">ภาพหน้าจอ</string>
     <string name="naminori_include_word_audio">เสียงคำศัพท์</string>

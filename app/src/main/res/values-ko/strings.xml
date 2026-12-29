@@ -1325,7 +1325,6 @@
     <string name="naminori_test_success_named">연결됨: %1$s. 불러온 덱: %2$d개.</string>
     <string name="naminori_default_deck">계정 기본 덱</string>
     <string name="naminori_privacy_hint">이 프로필로 추가한 카드, 문장, 스크린샷, 오디오는 naminori.fun으로 전송됩니다. 중복 확인이 켜져 있으면 조회한 일본어 단어와 읽기도 전송됩니다.</string>
-    <string name="naminori_adding_media_title">중복 및 미디어</string>
     <string name="naminori_duplicate_check_hint">조회한 단어를 Naminori에서 확인합니다. 이미 있는 단어를 탭해도 새 예문이 추가됩니다.</string>
     <string name="naminori_include_screenshot">스크린샷</string>
     <string name="naminori_include_word_audio">단어 오디오</string>

@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Mot recherché introuvable dans la phrase ; la mise en évidence Anki sera vide.</string>
     <string name="overlay_sentence_too_long">%1$d caractères maximum.</string>
     <string name="overlay_ai_sentence_changed">Phrase modifiée</string>
-    <string name="overlay_menu_flashcards_profile">Cartes : %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Profil de cartes</string>
     <string name="overlay_menu_profiles_expand">Afficher les profils de cartes</string>
     <string name="overlay_menu_profiles_collapse">Masquer les profils de cartes</string>
     <string name="overlay_open_in_naminori">Ouvrir dans Naminori</string>

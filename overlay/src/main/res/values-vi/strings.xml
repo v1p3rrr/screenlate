@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Không tìm thấy từ tra cứu trong câu; phần nổi bật trong Anki sẽ để trống.</string>
     <string name="overlay_sentence_too_long">Tối đa %1$d ký tự.</string>
     <string name="overlay_ai_sentence_changed">Câu đã thay đổi</string>
-    <string name="overlay_menu_flashcards_profile">Thẻ ghi nhớ: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Hồ sơ thẻ</string>
     <string name="overlay_menu_profiles_expand">Hiện hồ sơ thẻ ghi nhớ</string>
     <string name="overlay_menu_profiles_collapse">Ẩn hồ sơ thẻ ghi nhớ</string>
     <string name="overlay_open_in_naminori">Mở trong Naminori</string>

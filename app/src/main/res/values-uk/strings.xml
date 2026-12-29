@@ -1356,7 +1356,6 @@
     <string name="naminori_test_success_named">Підключено: %1$s. Завантажено колод: %2$d.</string>
     <string name="naminori_default_deck">Колода облікового запису за замовчуванням</string>
     <string name="naminori_privacy_hint">Картки, речення, знімки екрана й аудіо цього профілю надсилаються на naminori.fun. За увімкненої перевірки дублікатів туди також передаються японські слова й читання, що переглядаються.</string>
-    <string name="naminori_adding_media_title">Дублікати й медіа</string>
     <string name="naminori_duplicate_check_hint">Перевіряє переглянуті слова в Naminori. Натискання на наявне слово додає до нього новий приклад.</string>
     <string name="naminori_include_screenshot">Знімок екрана</string>
     <string name="naminori_include_word_audio">Аудіо слова</string>

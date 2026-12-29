@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">句子中找不到查詢的單字；Anki 醒目提示將為空。</string>
     <string name="overlay_sentence_too_long">上限為 %1$d 個字元。</string>
     <string name="overlay_ai_sentence_changed">句子已變更</string>
-    <string name="overlay_menu_flashcards_profile">卡片：%1$s</string>
+    <string name="overlay_menu_flashcards_profile">卡片設定</string>
     <string name="overlay_menu_profiles_expand">顯示卡片設定檔</string>
     <string name="overlay_menu_profiles_collapse">隱藏卡片設定檔</string>
     <string name="overlay_open_in_naminori">在 Naminori 中開啟</string>

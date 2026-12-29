@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">המילה שנבדקה לא נמצאה במשפט; ההדגשה ב-Anki תישאר ריקה.</string>
     <string name="overlay_sentence_too_long">מקסימום %1$d תווים.</string>
     <string name="overlay_ai_sentence_changed">המשפט השתנה</string>
-    <string name="overlay_menu_flashcards_profile">כרטיסיות: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">פרופיל כרטיסיות</string>
     <string name="overlay_menu_profiles_expand">הצג פרופילי כרטיסיות</string>
     <string name="overlay_menu_profiles_collapse">הסתר פרופילי כרטיסיות</string>
     <string name="overlay_open_in_naminori">פתח ב-Naminori</string>

@@ -198,6 +198,13 @@ fun AnkiSettingsScreen(
                 else -> {
                     val single = langSettings.profiles.firstOrNull()
                     if (single?.kind == FlashcardProfileKind.NAMINORI) {
+                        OutlinedButton(
+                            onClick = ::handleAddProfileClick,
+                            enabled = state.availability == AnkiAvailability.READY,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.flashcards_add_profile), textAlign = TextAlign.Center)
+                        }
                         var tokenInput by remember(single.id) { mutableStateOf("") }
                         NaminoriProfileEditorContent(
                             profile = single,
@@ -229,12 +236,12 @@ fun AnkiSettingsScreen(
                                 Text(stringResource(R.string.naminori_save_token), textAlign = TextAlign.Center)
                             }
                         }
-                        SingleProfileActionRow(
-                            canAdd = state.availability == AnkiAvailability.READY,
-                            addLabel = stringResource(R.string.flashcards_add_profile),
-                            onAdd = ::handleAddProfileClick,
-                            onDelete = { deletingProfile = single },
-                        )
+                        OutlinedButton(
+                            onClick = { deletingProfile = single },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.flashcards_delete_profile), textAlign = TextAlign.Center)
+                        }
                     } else {
                         // 0 profiles on non-Japanese OR 1 Anki profile on any language: inline Anki editor.
                         val profile = single ?: FlashcardProfile(
@@ -264,6 +271,12 @@ fun AnkiSettingsScreen(
                                     modifier = Modifier.pending(state.refreshing),
                                     verticalArrangement = Arrangement.spacedBy(16.dp),
                                 ) {
+                                    OutlinedButton(
+                                        onClick = ::handleAddProfileClick,
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(stringResource(R.string.flashcards_add_profile), textAlign = TextAlign.Center)
+                                    }
                                     AnkiProfileEditors(state.language, "${profile.id}_${profile.modelId}") {
                                         AnkiProfileEditorContent(
                                             language = state.language,
@@ -344,18 +357,11 @@ fun AnkiSettingsScreen(
                                         )
                                     }
                                     if (single != null) {
-                                        SingleProfileActionRow(
-                                            canAdd = true,
-                                            addLabel = stringResource(R.string.flashcards_add_profile),
-                                            onAdd = ::handleAddProfileClick,
-                                            onDelete = { deletingProfile = single },
-                                        )
-                                    } else {
                                         OutlinedButton(
-                                            onClick = ::handleAddProfileClick,
+                                            onClick = { deletingProfile = single },
                                             modifier = Modifier.fillMaxWidth(),
                                         ) {
-                                            Text(stringResource(R.string.flashcards_add_profile), textAlign = TextAlign.Center)
+                                            Text(stringResource(R.string.flashcards_delete_profile), textAlign = TextAlign.Center)
                                         }
                                     }
                                 }

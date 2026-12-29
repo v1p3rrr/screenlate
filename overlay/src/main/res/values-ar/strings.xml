@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">لم يُعثر على الكلمة المبحوث عنها في الجملة؛ سيبقى تمييز Anki فارغاً.</string>
     <string name="overlay_sentence_too_long">الحد الأقصى %1$d حرف.</string>
     <string name="overlay_ai_sentence_changed">تغيّرت الجملة</string>
-    <string name="overlay_menu_flashcards_profile">البطاقات: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">ملف البطاقات</string>
     <string name="overlay_menu_profiles_expand">إظهار ملفات البطاقات</string>
     <string name="overlay_menu_profiles_collapse">إخفاء ملفات البطاقات</string>
     <string name="overlay_open_in_naminori">فتح في Naminori</string>

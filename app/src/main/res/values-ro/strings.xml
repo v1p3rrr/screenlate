@@ -1343,7 +1343,6 @@
     <string name="naminori_test_success_named">Conectat: %1$s. Pachete încărcate: %2$d.</string>
     <string name="naminori_default_deck">Pachetul implicit al contului</string>
     <string name="naminori_privacy_hint">Cartonașele, propozițiile, capturile de ecran și sunetul adăugate cu acest profil sunt trimise către naminori.fun. Când verificarea duplicatelor este activă, cuvintele și citirile japoneze căutate sunt trimise și ele.</string>
-    <string name="naminori_adding_media_title">Duplicate și media</string>
     <string name="naminori_duplicate_check_hint">Verifică cuvintele căutate în Naminori. Atingerea unui cuvânt existent adaugă totuși noul exemplu.</string>
     <string name="naminori_include_screenshot">Captură de ecran</string>
     <string name="naminori_include_word_audio">Sunet cuvânt</string>

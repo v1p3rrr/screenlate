@@ -1325,7 +1325,6 @@
     <string name="naminori_test_success_named">接続済み：%1$s。読み込んだデッキ：%2$d 件。</string>
     <string name="naminori_default_deck">アカウントの初期デッキ</string>
     <string name="naminori_privacy_hint">このプロファイルで追加するカード、例文、スクリーンショット、音声は naminori.fun に送信されます。重複確認が有効な場合、検索した日本語の語句と読みも送信されます。</string>
-    <string name="naminori_adding_media_title">重複確認とメディア</string>
     <string name="naminori_duplicate_check_hint">Naminori で語句を確認します。既存の単語をタップしても新しい例文として追加されます。</string>
     <string name="naminori_include_screenshot">スクリーンショット</string>
     <string name="naminori_include_word_audio">単語音声</string>

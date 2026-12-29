@@ -1330,7 +1330,6 @@
     <string name="naminori_test_success_named">Csatlakozva: %1$s. Betöltött paklik: %2$d.</string>
     <string name="naminori_default_deck">Fiók alapértelmezett paklija</string>
     <string name="naminori_privacy_hint">Az ezzel a profillal hozzáadott kártyák, mondatok, képernyőképek és hanganyagok a naminori.fun címre kerülnek. Ha a duplikáció-ellenőrzés aktív, a keresett japán szavak és olvasatok is elküldésre kerülnek.</string>
-    <string name="naminori_adding_media_title">Duplikációk és média</string>
     <string name="naminori_duplicate_check_hint">Ellenőrzi a keresett szavakat a Naminoriban. Meglévő szóra koppintva új példát ad hozzá.</string>
     <string name="naminori_include_screenshot">Képernyőkép</string>
     <string name="naminori_include_word_audio">Szó hangja</string>

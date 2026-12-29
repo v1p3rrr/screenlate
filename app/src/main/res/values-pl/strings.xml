@@ -1364,7 +1364,6 @@
     <string name="naminori_test_success_named">Połączono: %1$s. Wczytano talii: %2$d.</string>
     <string name="naminori_default_deck">Domyślna talia konta</string>
     <string name="naminori_privacy_hint">Fiszki, zdania, zrzuty ekranu i dźwięk dodawane tym profilem są wysyłane do naminori.fun. Przy włączonym sprawdzaniu duplikatów wysyłane są też wyszukiwane japońskie słowa i czytania.</string>
-    <string name="naminori_adding_media_title">Duplikaty i multimedia</string>
     <string name="naminori_duplicate_check_hint">Sprawdza wyszukane słowa w Naminori. Stuknięcie istniejącego słowa nadal dodaje nowy przykład.</string>
     <string name="naminori_include_screenshot">Zrzut ekranu</string>
     <string name="naminori_include_word_audio">Dźwięk słowa</string>

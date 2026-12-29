@@ -1317,7 +1317,6 @@
     <string name="naminori_test_success_named">Terhubung: %1$s. Dek dimuat: %2$d.</string>
     <string name="naminori_default_deck">Dek bawaan akun</string>
     <string name="naminori_privacy_hint">Kartu, kalimat, tangkapan layar, dan audio yang ditambahkan dengan profil ini dikirim ke naminori.fun. Saat pemeriksaan duplikat aktif, kata dan bacaan bahasa Jepang yang dicari juga dikirim ke sana.</string>
-    <string name="naminori_adding_media_title">Duplikat dan media</string>
     <string name="naminori_duplicate_check_hint">Memeriksa kata yang dicari di Naminori. Mengetuk kata yang sudah ada tetap menambahkan contoh baru.</string>
     <string name="naminori_include_screenshot">Tangkapan layar</string>
     <string name="naminori_include_word_audio">Audio kata</string>

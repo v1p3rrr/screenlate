@@ -90,9 +90,9 @@ class NaminoriClientTest {
             jsonResponse(
                 """
                 {
-                  "results": {
-                    "橋\u0000はし": { "card": true, "cardId": "c1", "deckName": "Mining", "state": "review" },
-                    "猫\u0000ねこ": { "card": false, "elsewhere": { "deckName": "Other" } }
+                  "statuses": {
+                    "橋\u0000はし": { "card": true, "cardId": "c1", "deck": { "id": "d1", "name": "Mining" }, "state": "review", "suspended": false },
+                    "猫\u0000ねこ": { "card": false, "suspended": false, "deck": null, "elsewhere": { "deckName": "Other" } }
                   }
                 }
                 """.trimIndent(),
@@ -146,10 +146,10 @@ class NaminoriClientTest {
     }
 
     @Test
-    fun `mineWord and addTags omit sourceUrl and classify 401 404 429 and redirects`() = runBlocking<Unit> {
+    fun `mineWord sends required text strings and addTags and classifies 401 404 429 and redirects`() = runBlocking<Unit> {
         server.enqueue(
             jsonResponse(
-                """{"ok":true,"status":"exists","cardId":"c-99","deckId":"d-1","deckName":"JP","context":{"id":"ctx-1"}}""",
+                """{"ok":true,"status":"exists","cardId":"c-99","deckId":"d-1","deckName":"JP","context":"scene","selectionKept":true}""",
             ),
         )
         val mined = client.mineWord(
@@ -166,8 +166,25 @@ class NaminoriClientTest {
             NaminoriMineResponse(status = "exists", cardId = "c-99", deckId = "d-1", deckName = "JP", contextAdded = true),
         )
         val mineBody = server.takeRequest().body?.utf8().orEmpty()
-        assertThat(mineBody).doesNotContain("sourceUrl")
         assertThat(mineBody).contains(""""kind":"manga"""")
+        assertThat(mineBody).contains("\"sourceUrl\":\"\"")
+        assertThat(mineBody).contains(""""sourceTitle":"Book"""")
+        assertThat(mineBody).contains(""""snippet":"猫がいる"""")
+
+        server.enqueue(
+            jsonResponse(
+                """{"ok":true,"status":"exists","cardId":"c-99","deckId":"d-1","deckName":"JP","context":"none"}""",
+            ),
+        )
+        val noCtx = client.mineWord(
+            NaminoriMineRequest(jp = "猫", kana = "ねこ", ru = "кошка", text = NaminoriMineText(image = "/api/media/a.webp")),
+        ) as NaminoriResult.Success
+        assertThat(noCtx.value.contextAdded).isFalse()
+        val mediaOnlyBody = server.takeRequest().body?.utf8().orEmpty()
+        assertThat(mediaOnlyBody).contains("\"sourceUrl\":\"\"")
+        assertThat(mediaOnlyBody).contains("\"sourceTitle\":\"\"")
+        assertThat(mediaOnlyBody).contains("\"snippet\":\"\"")
+        assertThat(mediaOnlyBody).contains(""""image":"/api/media/a.webp"""")
 
         server.enqueue(jsonResponse("""{"ok":true}"""))
         assertThat(client.addTags("c-99", listOf("anime", "core"))).isEqualTo(NaminoriResult.Success(Unit))
@@ -187,7 +204,7 @@ class NaminoriClientTest {
         // Redirects must not be followed
         server.enqueue(MockResponse.Builder().code(302).addHeader("Location", "https://evil.example/steal").build())
         assertThat(client.getMe()).isEqualTo(NaminoriResult.Failure(NaminoriError.BadResponse))
-        assertThat(server.requestCount).isEqualTo(6)
+        assertThat(server.requestCount).isEqualTo(7)
     }
 
     @Test
@@ -221,5 +238,45 @@ class NaminoriClientTest {
         job.join()
         assertThat(caughtCancel).isTrue()
         assertThat(returned).isNull()
+    }
+
+    @Test
+    fun `summarizeSafeErrorBody keeps schema metadata and strips non-ASCII user text`() {
+        val raw = """
+            {
+              "error": "invalid_body 猫 кошка",
+              "code": "VALIDATION_ERROR",
+              "issues": [
+                {"path": ["text", "kind"], "code": "invalid_enum_value", "received": "manga", "message": "bad 猫 value"},
+                {"path": ["ru"], "code": "too_big", "maximum": 1000, "message": "перевод слишком длинный"}
+              ]
+            }
+        """.trimIndent()
+        val summary = NaminoriClient.summarizeSafeErrorBody(raw)
+        assertThat(summary).contains("error=invalid_body")
+        assertThat(summary).contains("code=VALIDATION_ERROR")
+        assertThat(summary).contains("path=text.kind code=invalid_enum_value received=manga")
+        assertThat(summary).contains("path=ru code=too_big maximum=1000")
+        assertThat(summary).doesNotContain("猫")
+        assertThat(summary).doesNotContain("кошка")
+        assertThat(summary).doesNotContain("перевод")
+        assertThat(NaminoriClient.summarizeSafeErrorBody("not json 猫")).isEmpty()
+
+        val naminoriZod = """
+            {
+              "ok": false,
+              "error": "bad input",
+              "message": "Сервер не понял запрос",
+              "details": {
+                "text": ["Invalid input: expected string, received undefined"],
+                "ru": ["Too big: expected string to have <=1500 characters"]
+              }
+            }
+        """.trimIndent()
+        val zodSummary = NaminoriClient.summarizeSafeErrorBody(naminoriZod)
+        assertThat(zodSummary).contains("error=bad input")
+        assertThat(zodSummary).contains("text=[Invalid input: expected string, received undefined]")
+        assertThat(zodSummary).contains("ru=[Too big: expected string to have 1500 characters]")
+        assertThat(zodSummary).doesNotContain("Сервер")
     }
 }

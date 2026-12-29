@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Kata yang dicari tidak ditemukan dalam kalimat; sorotan Anki akan kosong.</string>
     <string name="overlay_sentence_too_long">Maksimal %1$d karakter.</string>
     <string name="overlay_ai_sentence_changed">Kalimat berubah</string>
-    <string name="overlay_menu_flashcards_profile">Kartu: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Profil kartu</string>
     <string name="overlay_menu_profiles_expand">Tampilkan profil kartu</string>
     <string name="overlay_menu_profiles_collapse">Sembunyikan profil kartu</string>
     <string name="overlay_open_in_naminori">Buka di Naminori</string>

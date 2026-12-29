@@ -28,6 +28,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.settings.OverwriteMode
 import com.vpr.screenlate.core.common.Language
+import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.components.doneClearsFocus
 
@@ -225,6 +227,7 @@ internal fun TemplateField(
     dictionaryMarkers: List<String> = emptyList(),
     overwriteMode: OverwriteMode? = null,
     onOverwriteModeSelect: ((OverwriteMode) -> Unit)? = null,
+    showLabel: Boolean = true,
     addMarker: (template: String, marker: String) -> String = { text, marker -> "$text{$marker}" },
     onChange: (String) -> Unit,
 ) {
@@ -235,18 +238,22 @@ internal fun TemplateField(
         if (!focused && template != text) text = template
     }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = field,
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.weight(1f, fill = false),
-            )
-            if (overwriteMode != null && onOverwriteModeSelect != null) {
-                OverwriteModeBadge(mode = overwriteMode, onSelect = onOverwriteModeSelect)
+        if (showLabel || (overwriteMode != null && onOverwriteModeSelect != null)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (showLabel) {
+                    Text(
+                        text = field,
+                        style = MaterialTheme.typography.labelLarge,
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                }
+                if (overwriteMode != null && onOverwriteModeSelect != null) {
+                    OverwriteModeBadge(mode = overwriteMode, onSelect = onOverwriteModeSelect)
+                }
             }
         }
         OutlinedTextField(
@@ -320,5 +327,49 @@ internal fun EditableText(
         modifier = Modifier
             .fillMaxWidth()
             .onFocusChanged { focused = it.isFocused },
+    )
+}
+
+/**
+ * Non-editable card media field displaying a locked monospace marker tag paired with an enable/disable switch.
+ */
+@Composable
+internal fun FixedMediaField(
+    label: String,
+    marker: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    hint: String? = null,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        SwitchRow(
+            label = label,
+            checked = checked,
+            onChange = onCheckedChange,
+            hint = hint,
+        )
+        DisabledTemplatePreview(
+            value = "{$marker}",
+            alpha = if (checked) 1f else 0.5f,
+        )
+    }
+}
+
+/** Grey read-only monospace field box for locked media tags or currently disabled optional template fields. */
+@Composable
+internal fun DisabledTemplatePreview(
+    value: String,
+    alpha: Float = 0.5f,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = {},
+        enabled = false,
+        readOnly = true,
+        singleLine = true,
+        textStyle = MaterialTheme.typography.bodyMedium.copy(fontFamily = FontFamily.Monospace),
+        modifier = Modifier
+            .fillMaxWidth()
+            .alpha(alpha),
     )
 }

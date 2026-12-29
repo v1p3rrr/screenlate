@@ -348,7 +348,7 @@
     <string name="overlay_sentence_word_missing">Looked-up word not found in sentence; Anki highlight will be empty.</string>
     <string name="overlay_sentence_too_long">Maximum %1$d characters.</string>
     <string name="overlay_ai_sentence_changed">Sentence changed</string>
-    <string name="overlay_menu_flashcards_profile">Flashcards: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Flashcards profile</string>
     <string name="overlay_menu_profiles_expand">Show flashcard profiles</string>
     <string name="overlay_menu_profiles_collapse">Hide flashcard profiles</string>
     <string name="overlay_open_in_naminori">Open in Naminori</string>

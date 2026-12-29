@@ -67,8 +67,9 @@ internal data class NaminoriPreparedPayload(
         if (sourceTitle == null && snippet == null && imageUrl == null && sentenceAudioUrl == null) return null
         return NaminoriMineText(
             kind = "manga",
-            sourceTitle = sourceTitle,
-            snippet = snippet,
+            sourceUrl = "",
+            sourceTitle = sourceTitle.orEmpty(),
+            snippet = snippet.orEmpty(),
             image = imageUrl,
             audio = sentenceAudioUrl,
         )

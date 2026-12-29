@@ -246,6 +246,8 @@ class FlashcardProfilesDeviceTest {
         }
         compose.waitForIdle()
         compose.onNodeWithText("Naminori").assertIsDisplayed()
+        compose.onNodeWithText("{screenshot}").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("{audio}").performScrollTo().assertIsDisplayed()
         saveScreenshot("flashcards_dark_naminori.png")
     }
 

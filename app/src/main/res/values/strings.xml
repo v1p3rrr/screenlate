@@ -1347,7 +1347,6 @@
     <string name="naminori_test_success_named">Connected: %1$s. Decks loaded: %2$d.</string>
     <string name="naminori_default_deck">Account default deck</string>
     <string name="naminori_privacy_hint">Cards, sentences, screenshots, and audio added with this profile are sent to naminori.fun. With duplicate checking enabled, looked-up Japanese words and readings are also sent there.</string>
-    <string name="naminori_adding_media_title">Duplicates and media</string>
     <string name="naminori_duplicate_check_hint">Checks looked-up words against Naminori. Tapping an existing word still adds the new example.</string>
     <string name="naminori_include_screenshot">Screenshot</string>
     <string name="naminori_include_word_audio">Word audio</string>

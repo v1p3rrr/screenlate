@@ -35,4 +35,22 @@ class BubbleMenuProfileSelectorTest {
         assertThat(expandedY + 900f).isAtMost(bounds.bottom)
         assertThat(expandedY).isLessThan(collapsedY)
     }
+
+    @Test
+    fun `positionFixedSide keeps expanded menu on the same vertical side and bounds availableHeight`() {
+        val bounds = Box(16f, 48f, 1064f, 2200f)
+        val anchor = Box(800f, 900f, 960f, 1060f)
+        val gap = 8f
+        val availAbove = MenuPlacement.availableHeight(anchor, bounds, gap, above = true)
+        assertThat(availAbove).isEqualTo(844f)
+        val (_, yAbove) = MenuPlacement.positionFixedSide(480f, availAbove, anchor, bounds, gap, above = true)
+        assertThat(yAbove).isEqualTo(bounds.top)
+        assertThat(yAbove).isLessThan(anchor.top)
+
+        val availBelow = MenuPlacement.availableHeight(anchor, bounds, gap, above = false)
+        assertThat(availBelow).isEqualTo(1132f)
+        val (_, yBelow) = MenuPlacement.positionFixedSide(480f, 500f, anchor, bounds, gap, above = false)
+        assertThat(yBelow).isEqualTo(anchor.bottom + gap)
+        assertThat(yBelow).isGreaterThan(anchor.top)
+    }
 }

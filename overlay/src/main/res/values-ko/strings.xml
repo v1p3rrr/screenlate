@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">찾은 단어가 문장에 없습니다. Anki 강조 표시는 비워집니다.</string>
     <string name="overlay_sentence_too_long">최대 %1$d자까지 입력할 수 있습니다.</string>
     <string name="overlay_ai_sentence_changed">문장이 변경됨</string>
-    <string name="overlay_menu_flashcards_profile">플래시카드: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">플래시카드 프로필</string>
     <string name="overlay_menu_profiles_expand">카드 프로필 표시</string>
     <string name="overlay_menu_profiles_collapse">카드 프로필 숨기기</string>
     <string name="overlay_open_in_naminori">Naminori에서 열기</string>

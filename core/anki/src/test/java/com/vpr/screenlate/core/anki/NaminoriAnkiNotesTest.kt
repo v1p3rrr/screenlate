@@ -177,6 +177,9 @@ class NaminoriAnkiNotesTest {
         assertThat(mineBody).contains(""""image":"/api/media/img1.webp"""")
         assertThat(mineBody).contains(""""wordAudio":"/api/media/word1.mp3"""")
         assertThat(mineBody).contains(""""audio":"/api/media/sent1.mp3"""")
+        assertThat(mineBody).contains("\"sourceUrl\":\"\"")
+        assertThat(mineBody).contains(""""sourceTitle":"Reader"""")
+        assertThat(mineBody).contains(""""snippet":"コーヒーを飲む"""")
 
         assertThat(notes.lastSavedNote()).isEqualTo(
             LastSavedNote.Naminori("c-1", "123e4567-e89b-12d3-a456-426614174000", "Core"),

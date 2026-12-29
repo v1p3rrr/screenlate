@@ -99,12 +99,19 @@ class BubbleProfileSwitcherDeviceTest {
             }
             delay(250)
             val root = windows.last()
+            val collapsedLoc = IntArray(2)
             withContext(Dispatchers.Main) {
+                root.getLocationOnScreen(collapsedLoc)
                 val header = findText(root, "Mining Senren")
                 assertThat(header).isNotNull()
                 clickableAncestor(header!!)?.performClick()
             }
             delay(250)
+            val expandedLoc = IntArray(2)
+            withContext(Dispatchers.Main) { root.getLocationOnScreen(expandedLoc) }
+            val collapsedAbove = collapsedLoc[1] < anchor.top
+            val expandedAbove = expandedLoc[1] < anchor.top
+            assertThat(expandedAbove).isEqualTo(collapsedAbove)
             saveScreenshot(context, "bubble_menu_light.png")
 
             withContext(Dispatchers.Main) {

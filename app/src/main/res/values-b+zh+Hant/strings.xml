@@ -1325,7 +1325,6 @@
     <string name="naminori_test_success_named">已連線：%1$s。已載入牌組：%2$d。</string>
     <string name="naminori_default_deck">帳號預設牌組</string>
     <string name="naminori_privacy_hint">使用此設定檔新增的卡片、句子、螢幕擷取畫面與音訊會傳送至 naminori.fun。啟用重複檢查時，查詢的日文單字與讀音也會傳送至該處。</string>
-    <string name="naminori_adding_media_title">重複與媒體</string>
     <string name="naminori_duplicate_check_hint">在 Naminori 中檢查查詢的單字。點選已存在單字仍會新增例句。</string>
     <string name="naminori_include_screenshot">螢幕擷取畫面</string>
     <string name="naminori_include_word_audio">單字音訊</string>

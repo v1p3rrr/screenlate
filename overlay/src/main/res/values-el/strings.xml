@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Η λέξη αναζήτησης δεν βρέθηκε στην πρόταση· η επισήμανση στο Anki θα μείνει κενή.</string>
     <string name="overlay_sentence_too_long">Μέγιστο %1$d χαρακτήρες.</string>
     <string name="overlay_ai_sentence_changed">Η πρόταση άλλαξε</string>
-    <string name="overlay_menu_flashcards_profile">Κάρτες: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Προφίλ καρτών</string>
     <string name="overlay_menu_profiles_expand">Εμφάνιση προφίλ καρτών</string>
     <string name="overlay_menu_profiles_collapse">Απόκρυψη προφίλ καρτών</string>
     <string name="overlay_open_in_naminori">Άνοιγμα στο Naminori</string>

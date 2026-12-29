@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">ไม่พบคำที่ค้นหาในประโยค การเน้นคำใน Anki จะว่างเปล่า</string>
     <string name="overlay_sentence_too_long">สูงสุด %1$d อักขระ</string>
     <string name="overlay_ai_sentence_changed">ประโยคเปลี่ยนแล้ว</string>
-    <string name="overlay_menu_flashcards_profile">บัตรคำ: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">โปรไฟล์การ์ด</string>
     <string name="overlay_menu_profiles_expand">แสดงโปรไฟล์บัตรคำ</string>
     <string name="overlay_menu_profiles_collapse">ซ่อนโปรไฟล์บัตรคำ</string>
     <string name="overlay_open_in_naminori">เปิดใน Naminori</string>

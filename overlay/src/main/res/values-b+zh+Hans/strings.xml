@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">句子中未找到所查词；Anki 高亮将为空。</string>
     <string name="overlay_sentence_too_long">最多 %1$d 个字符。</string>
     <string name="overlay_ai_sentence_changed">句子已更改</string>
-    <string name="overlay_menu_flashcards_profile">卡片：%1$s</string>
+    <string name="overlay_menu_flashcards_profile">卡片配置</string>
     <string name="overlay_menu_profiles_expand">显示卡片配置</string>
     <string name="overlay_menu_profiles_collapse">隐藏卡片配置</string>
     <string name="overlay_open_in_naminori">在 Naminori 中打开</string>

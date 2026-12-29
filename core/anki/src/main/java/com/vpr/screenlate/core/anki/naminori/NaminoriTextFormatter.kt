@@ -4,13 +4,14 @@ package com.vpr.screenlate.core.anki.naminori
  * Plain-text conversion, length bounds, fallback rules, and display/URL validators for Naminori requests and responses.
  */
 object NaminoriTextFormatter {
-    const val MAX_JP = 100
-    const val MAX_KANA = 100
-    const val MAX_WRITTEN = 100
-    const val MAX_RU = 4000
+    const val MAX_JP = 60
+    const val MAX_KANA = 60
+    const val MAX_WRITTEN = 60
+    const val MAX_RU = 1500
     const val MAX_SELECTION = 1500
     const val MAX_SNIPPET = 1000
     const val MAX_SOURCE_TITLE = 200
+    const val MAX_SOURCE_URL = 2000
 
     private val STYLE_BLOCK = Regex("""<style\b[^>]*>[\s\S]*?</style>""", RegexOption.IGNORE_CASE)
     private val SCRIPT_BLOCK = Regex("""<script\b[^>]*>[\s\S]*?</script>""", RegexOption.IGNORE_CASE)
@@ -18,7 +19,7 @@ object NaminoriTextFormatter {
     private val ANY_TAG = Regex("""<[^<>]*>""")
     private val ENTITY = Regex("""&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|nbsp);""")
     private val MULTI_NEWLINE = Regex("""\n{3,}""")
-    private val MEDIA_PATH = Regex("""^/api/media/[A-Za-z0-9._-]+$""")
+    private val MEDIA_PATH = Regex("""^/api/media/[A-Za-z0-9._-]{1,80}$""")
     private val UUID_PATTERN = Regex("""^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$""")
 
     /** Strips `<style>`/`<script>` blocks and HTML tags, converts block breaks to `\n`, and decodes HTML entities. */

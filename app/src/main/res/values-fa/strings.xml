@@ -1339,7 +1339,6 @@
     <string name="naminori_test_success_named">متصل شد: %1$s. دسته‌های بارگیری‌شده: %2$d.</string>
     <string name="naminori_default_deck">دسته پیش‌فرض حساب</string>
     <string name="naminori_privacy_hint">کارت‌ها، جمله‌ها، نماگرفت‌ها و صدای افزوده‌شده با این نمایه به naminori.fun ارسال می‌شوند. با فعال بودن بررسی تکرار، واژه‌ها و خوانش‌های ژاپنی جست‌وجوشده نیز به آنجا فرستاده می‌شوند.</string>
-    <string name="naminori_adding_media_title">تکراری‌ها و رسانه</string>
     <string name="naminori_duplicate_check_hint">واژه‌های جست‌وجوشده را در Naminori بررسی می‌کند. با ضربه روی واژه موجود همچنان مثال جدید افزوده می‌شود.</string>
     <string name="naminori_include_screenshot">نماگرفت</string>
     <string name="naminori_include_word_audio">صدای واژه</string>

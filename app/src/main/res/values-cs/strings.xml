@@ -1356,7 +1356,6 @@
     <string name="naminori_test_success_named">Připojeno: %1$s. Načteno balíčků: %2$d.</string>
     <string name="naminori_default_deck">Výchozí balíček účtu</string>
     <string name="naminori_privacy_hint">Kartičky, věty, snímky obrazovky a zvuk přidané tímto profilem se odesílají na naminori.fun. Při zapnuté kontrole duplicit se tam odesílají také vyhledávaná japonská slova a čtení.</string>
-    <string name="naminori_adding_media_title">Duplicity a média</string>
     <string name="naminori_duplicate_check_hint">Kontroluje vyhledávaná slova v Naminori. Klepnutím na existující slovo přidáte nový příklad.</string>
     <string name="naminori_include_screenshot">Snímek obrazovky</string>
     <string name="naminori_include_word_audio">Zvuk slova</string>

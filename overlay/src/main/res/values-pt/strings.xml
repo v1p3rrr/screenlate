@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Palavra pesquisada não encontrada na frase; o destaque no Anki ficará vazio.</string>
     <string name="overlay_sentence_too_long">Máximo de %1$d caracteres.</string>
     <string name="overlay_ai_sentence_changed">Frase alterada</string>
-    <string name="overlay_menu_flashcards_profile">Cartões: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Perfil de cartões</string>
     <string name="overlay_menu_profiles_expand">Mostrar perfis de cartões</string>
     <string name="overlay_menu_profiles_collapse">Ocultar perfis de cartões</string>
     <string name="overlay_open_in_naminori">Abrir no Naminori</string>

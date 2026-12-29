@@ -1338,7 +1338,6 @@
     <string name="naminori_test_success_named">Bağlandı: %1$s. Yüklenen deste: %2$d.</string>
     <string name="naminori_default_deck">Hesap varsayılan destesi</string>
     <string name="naminori_privacy_hint">Bu profille eklenen kartlar, cümleler, ekran görüntüleri ve sesler naminori.fun adresine gönderilir. Yinelenen denetimi açıkken bakılan Japonca kelimeler ve okumalar da gönderilir.</string>
-    <string name="naminori_adding_media_title">Yinelenenler ve medya</string>
     <string name="naminori_duplicate_check_hint">Bakılan kelimeleri Naminori üzerinde denetler. Var olan bir kelimeye dokunmak yine yeni örneği ekler.</string>
     <string name="naminori_include_screenshot">Ekran görüntüsü</string>
     <string name="naminori_include_word_audio">Kelime sesi</string>

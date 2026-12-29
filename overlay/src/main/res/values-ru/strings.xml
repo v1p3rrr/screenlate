@@ -338,7 +338,7 @@
     <string name="overlay_sentence_word_missing">Искомое слово не найдено в предложении; выделение в Anki будет пустым.</string>
     <string name="overlay_sentence_too_long">Максимум %1$d символов.</string>
     <string name="overlay_ai_sentence_changed">Предложение изменено</string>
-    <string name="overlay_menu_flashcards_profile">Карточки: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Профиль карточек</string>
     <string name="overlay_menu_profiles_expand">Показать профили карточек</string>
     <string name="overlay_menu_profiles_collapse">Скрыть профили карточек</string>
     <string name="overlay_open_in_naminori">Открыть в Naminori</string>

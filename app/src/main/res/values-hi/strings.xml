@@ -1330,7 +1330,6 @@
     <string name="naminori_test_success_named">कनेक्ट हुआ: %1$s। लोड किए गए डेक: %2$d।</string>
     <string name="naminori_default_deck">खाते का डिफ़ॉल्ट डेक</string>
     <string name="naminori_privacy_hint">इस प्रोफ़ाइल से जोड़े गए कार्ड, वाक्य, स्क्रीनशॉट और ऑडियो naminori.fun पर भेजे जाते हैं। डुप्लिकेट जाँच चालू होने पर खोजे गए जापानी शब्द और पठन भी वहाँ भेजे जाते हैं।</string>
-    <string name="naminori_adding_media_title">डुप्लिकेट और मीडिया</string>
     <string name="naminori_duplicate_check_hint">Naminori में खोजे गए शब्दों की जाँच करता है। मौजूदा शब्द पर टैप करने से नया उदाहरण जुड़ जाता है।</string>
     <string name="naminori_include_screenshot">स्क्रीनशॉट</string>
     <string name="naminori_include_word_audio">शब्द ऑडियो</string>

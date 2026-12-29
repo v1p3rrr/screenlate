@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">A keresett szó nem található a mondatban; az Anki kiemelés üres marad.</string>
     <string name="overlay_sentence_too_long">Legfeljebb %1$d karakter.</string>
     <string name="overlay_ai_sentence_changed">A mondat megváltozott</string>
-    <string name="overlay_menu_flashcards_profile">Kártyák: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Kártyaprofil</string>
     <string name="overlay_menu_profiles_expand">Kártyaprofilok megjelenítése</string>
     <string name="overlay_menu_profiles_collapse">Kártyaprofilok elrejtése</string>
     <string name="overlay_open_in_naminori">Megnyitás a Naminoriban</string>

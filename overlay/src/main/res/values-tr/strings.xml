@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Aranan kelime cümlede bulunamadı; Anki vurgusu boş bırakılacak.</string>
     <string name="overlay_sentence_too_long">En fazla %1$d karakter.</string>
     <string name="overlay_ai_sentence_changed">Cümle değişti</string>
-    <string name="overlay_menu_flashcards_profile">Kartlar: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Kart profili</string>
     <string name="overlay_menu_profiles_expand">Kart profillerini göster</string>
     <string name="overlay_menu_profiles_collapse">Kart profillerini gizle</string>
     <string name="overlay_open_in_naminori">Naminori\'de aç</string>

@@ -1365,7 +1365,6 @@
     <string name="naminori_test_success_named">Подключено: %1$s. Загружено колод: %2$d.</string>
     <string name="naminori_default_deck">Колода аккаунта по умолчанию</string>
     <string name="naminori_privacy_hint">Карточки, предложения, скриншоты и аудио этого профиля отправляются на naminori.fun. При включённой проверке дубликатов туда также передаются просматриваемые японские слова и чтения.</string>
-    <string name="naminori_adding_media_title">Дубликаты и медиа</string>
     <string name="naminori_duplicate_check_hint">Проверяет просматриваемые слова в Naminori. Нажатие на существующее слово добавляет к нему новый пример.</string>
     <string name="naminori_include_screenshot">Скриншот</string>
     <string name="naminori_include_word_audio">Аудио слова</string>

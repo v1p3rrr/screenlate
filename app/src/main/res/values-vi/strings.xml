@@ -1325,7 +1325,6 @@
     <string name="naminori_test_success_named">Đã kết nối: %1$s. Đã tải %2$d bộ thẻ.</string>
     <string name="naminori_default_deck">Bộ thẻ mặc định của tài khoản</string>
     <string name="naminori_privacy_hint">Thẻ, câu, ảnh chụp màn hình và âm thanh được thêm bằng hồ sơ này sẽ gửi tới naminori.fun. Khi bật kiểm tra trùng lặp, từ và cách đọc tiếng Nhật tra cứu cũng được gửi tới đó.</string>
-    <string name="naminori_adding_media_title">Trùng lặp và phương tiện</string>
     <string name="naminori_duplicate_check_hint">Kiểm tra từ đã tra trên Naminori. Chạm vào từ đã có vẫn thêm ví dụ mới.</string>
     <string name="naminori_include_screenshot">Ảnh chụp màn hình</string>
     <string name="naminori_include_word_audio">Âm thanh từ</string>

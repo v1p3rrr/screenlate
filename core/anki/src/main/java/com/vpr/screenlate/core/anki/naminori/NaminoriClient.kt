@@ -61,8 +61,9 @@ data class NaminoriWordQuery(
 
 data class NaminoriMineText(
     val kind: String = "manga",
-    val sourceTitle: String? = null,
-    val snippet: String? = null,
+    val sourceUrl: String = "",
+    val sourceTitle: String = "",
+    val snippet: String = "",
     val image: String? = null,
     val audio: String? = null,
 )
@@ -288,8 +289,9 @@ class NaminoriClient internal constructor(
             request.selection?.takeIf { it.isNotBlank() }?.let { put("selection", it) }
             request.wordAudio?.takeIf { it.isNotBlank() }?.let { put("wordAudio", it) }
             request.text?.let { text ->
-                val hasTextField = !text.sourceTitle.isNullOrBlank() ||
-                    !text.snippet.isNullOrBlank() ||
+                val hasTextField = text.sourceUrl.isNotBlank() ||
+                    text.sourceTitle.isNotBlank() ||
+                    text.snippet.isNotBlank() ||
                     !text.image.isNullOrBlank() ||
                     !text.audio.isNullOrBlank()
                 if (hasTextField) {
@@ -297,8 +299,10 @@ class NaminoriClient internal constructor(
                         "text",
                         buildJsonObject {
                             put("kind", text.kind)
-                            text.sourceTitle?.takeIf { it.isNotBlank() }?.let { put("sourceTitle", it) }
-                            text.snippet?.takeIf { it.isNotBlank() }?.let { put("snippet", it) }
+                            // Server schema requires sourceUrl, sourceTitle, and snippet as strings (empty allowed).
+                            put("sourceUrl", text.sourceUrl)
+                            put("sourceTitle", text.sourceTitle)
+                            put("snippet", text.snippet)
                             text.image?.takeIf { it.isNotBlank() }?.let { put("image", it) }
                             text.audio?.takeIf { it.isNotBlank() }?.let { put("audio", it) }
                         },
@@ -306,7 +310,7 @@ class NaminoriClient internal constructor(
                 }
             }
         }
-        return executeJson(
+        val result = executeJson(
             path = "/api/v1/vocab/mine",
             hasMedia = request.wordAudio != null || request.text?.image != null || request.text?.audio != null,
             builder = {
@@ -329,6 +333,8 @@ class NaminoriClient internal constructor(
             val contextElem = obj["context"]
             val contextAdded = when {
                 obj["contextAdded"]?.booleanOrNull() != null -> obj["contextAdded"]!!.booleanOrNull()!!
+                contextElem is JsonPrimitive && contextElem.isString ->
+                    contextElem.content.isNotBlank() && contextElem.content != "none"
                 contextElem != null && contextElem !is JsonNull -> true
                 else -> status == "added"
             }
@@ -342,6 +348,19 @@ class NaminoriClient internal constructor(
                 ),
             )
         }
+        if (result == NaminoriResult.Failure(NaminoriError.BadResponse)) {
+            Log.w(
+                TAG,
+                "mineWord shape: jpLen=${request.jp.length} kanaLen=${request.kana.length} " +
+                    "ruLen=${request.ru.length} writtenLen=${request.written?.length ?: 0} " +
+                    "hasDeckId=${!request.deckId.isNullOrBlank()} selLen=${request.selection?.length ?: 0} " +
+                    "hasWordAudio=${!request.wordAudio.isNullOrBlank()} textKind=${request.text?.kind} " +
+                    "urlLen=${request.text?.sourceUrl?.length ?: 0} " +
+                    "srcLen=${request.text?.sourceTitle?.length ?: 0} snipLen=${request.text?.snippet?.length ?: 0} " +
+                    "hasImg=${!request.text?.image.isNullOrBlank()} hasSentAudio=${!request.text?.audio.isNullOrBlank()}",
+            )
+        }
+        return result
     }
 
     suspend fun addTags(cardId: String, tags: List<String>): NaminoriResult<Unit> {
@@ -390,7 +409,9 @@ class NaminoriClient internal constructor(
     private fun parseWordStatus(item: JsonObject): NaminoriWordStatus {
         val card = item["card"]?.booleanOrNull() ?: false
         val cardId = item["cardId"]?.stringOrNull()?.trim()?.takeIf { it.isNotEmpty() }
-        val deckName = item["deckName"]?.stringOrNull()?.let {
+        val rawDeckName = (item["deck"] as? JsonObject)?.get("name")?.stringOrNull()
+            ?: item["deckName"]?.stringOrNull()
+        val deckName = rawDeckName?.let {
             NaminoriTextFormatter.sanitizeDisplayText(it, maxLength = 200).takeIf(String::isNotEmpty)
         }
         val state = item["state"]?.stringOrNull()?.trim()?.takeIf { it.isNotEmpty() }
@@ -504,6 +525,10 @@ class NaminoriClient internal constructor(
         )
 
         if (!response.isSuccessful) {
+            val detail = summarizeSafeErrorBody(bodyText)
+            if (detail.isNotEmpty()) {
+                Log.w(TAG, "$path -> HTTP $code detail=$detail")
+            }
             return NaminoriResult.Failure(classifyHttpError(path, code, bodyText, retryAfter))
         }
         val element = runCatching { json.parseToJsonElement(bodyText) }.getOrNull()
@@ -574,5 +599,66 @@ class NaminoriClient internal constructor(
         private const val TAG = "NaminoriClient"
         private const val USER_AGENT = "Screenlate (https://github.com/v1p3rrr/screenlate)"
         private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+        private val SAFE_ASCII_DETAIL = Regex("""[^A-Za-z0-9_.:/\- ,()\[\]]""")
+        private val ERROR_JSON = Json { ignoreUnknownKeys = true }
+
+        /**
+         * Summarizes a JSON error body strictly into schema/metadata tokens (keys, ASCII-only error/code,
+         * and Zod-style `issues`/`errors`/`details` fields) so non-ASCII user text can never enter logs.
+         */
+        internal fun summarizeSafeErrorBody(bodyText: String): String {
+            val obj = runCatching {
+                ERROR_JSON.parseToJsonElement(bodyText) as? JsonObject
+            }.getOrNull() ?: return ""
+            fun cleanAscii(raw: String, maxLen: Int = 80): String =
+                SAFE_ASCII_DETAIL.replace(raw, "").replace(Regex("""\s+"""), " ").trim().take(maxLen)
+
+            val parts = mutableListOf<String>()
+            val keys = obj.keys.map { cleanAscii(it, 32) }.filter { it.isNotEmpty() }.take(8)
+            if (keys.isNotEmpty()) parts += "keys=[${keys.joinToString(",")}]"
+            listOf("error", "code", "field").forEach { key ->
+                val v = (obj[key] as? JsonPrimitive)?.takeIf { it.isString }?.content?.let { cleanAscii(it) }
+                if (!v.isNullOrEmpty()) parts += "$key=$v"
+            }
+            val issueList = listOf("issues", "errors", "details")
+                .firstNotNullOfOrNull { obj[it] as? JsonArray }
+            if (issueList != null && issueList.isNotEmpty()) {
+                val formatted = issueList.take(5).mapNotNull { elem ->
+                    val issue = elem as? JsonObject ?: return@mapNotNull null
+                    val fields = mutableListOf<String>()
+                    val path = (issue["path"] as? JsonArray)?.mapNotNull {
+                        (it as? JsonPrimitive)?.content?.let { seg -> cleanAscii(seg, 32) }
+                    }?.filter { it.isNotEmpty() }?.joinToString(".")
+                        ?: (issue["path"] as? JsonPrimitive)?.content?.let { cleanAscii(it, 48) }
+                    if (!path.isNullOrEmpty()) fields += "path=$path"
+                    listOf("code", "expected", "received", "maximum", "minimum").forEach { meta ->
+                        val v = (issue[meta] as? JsonPrimitive)?.content?.let { cleanAscii(it, 32) }
+                        if (!v.isNullOrEmpty()) fields += "$meta=$v"
+                    }
+                    fields.takeIf { it.isNotEmpty() }?.joinToString(" ")?.let { "{$it}" }
+                }
+                if (formatted.isNotEmpty()) parts += "issues=[${formatted.joinToString("; ")}]"
+            }
+            val detailsObj = obj["details"] as? JsonObject
+            if (detailsObj != null && detailsObj.isNotEmpty()) {
+                val formatted = detailsObj.entries.take(5).mapNotNull { (field, value) ->
+                    val cleanField = cleanAscii(field, 32)
+                    if (cleanField.isEmpty()) return@mapNotNull null
+                    val messages = (value as? JsonArray)
+                        ?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content }
+                        ?.take(3)
+                        ?.map { cleanAscii(it, 64) }
+                        ?.filter { it.isNotEmpty() }
+                        .orEmpty()
+                    if (messages.isNotEmpty()) {
+                        "$cleanField=[${messages.joinToString("; ")}]"
+                    } else {
+                        cleanField
+                    }
+                }
+                if (formatted.isNotEmpty()) parts += "details={${formatted.joinToString(", ")}}"
+            }
+            return parts.joinToString(" ").take(240)
+        }
     }
 }

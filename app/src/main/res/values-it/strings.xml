@@ -1351,7 +1351,6 @@
     <string name="naminori_test_success_named">Connesso: %1$s. Mazzi caricati: %2$d.</string>
     <string name="naminori_default_deck">Mazzo predefinito dell’account</string>
     <string name="naminori_privacy_hint">Carte, frasi, schermate e audio aggiunti con questo profilo vengono inviati a naminori.fun. Con il controllo duplicati attivo vengono inviate anche le parole e letture cercate.</string>
-    <string name="naminori_adding_media_title">Duplicati e media</string>
     <string name="naminori_duplicate_check_hint">Controlla le parole cercate su Naminori. Toccando una parola esistente aggiunge comunque il nuovo esempio.</string>
     <string name="naminori_include_screenshot">Schermata</string>
     <string name="naminori_include_word_audio">Audio parola</string>

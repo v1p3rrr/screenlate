@@ -53,8 +53,19 @@ class NaminoriTextFormatterTest {
     }
 
     @Test
+    fun `server field length limits match Naminori API`() {
+        assertThat(NaminoriTextFormatter.MAX_JP).isEqualTo(60)
+        assertThat(NaminoriTextFormatter.MAX_KANA).isEqualTo(60)
+        assertThat(NaminoriTextFormatter.MAX_WRITTEN).isEqualTo(60)
+        assertThat(NaminoriTextFormatter.MAX_RU).isEqualTo(1500)
+        assertThat(NaminoriTextFormatter.MAX_SELECTION).isEqualTo(1500)
+        assertThat(NaminoriTextFormatter.MAX_SOURCE_URL).isEqualTo(2000)
+    }
+
+    @Test
     fun `media path and UUID validators reject traversal and external URLs`() {
         assertThat(NaminoriTextFormatter.isValidMediaPath("/api/media/abc_123.webp")).isTrue()
+        assertThat(NaminoriTextFormatter.isValidMediaPath("/api/media/" + "a".repeat(81))).isFalse()
         assertThat(NaminoriTextFormatter.isValidMediaPath("/api/media/../secret")).isFalse()
         assertThat(NaminoriTextFormatter.isValidMediaPath("/api/media/file?x=1")).isFalse()
         assertThat(NaminoriTextFormatter.isValidMediaPath("https://evil.test/api/media/a.png")).isFalse()

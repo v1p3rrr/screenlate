@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Cuvântul căutat nu a fost găsit în propoziție; evidențierea Anki va rămâne goală.</string>
     <string name="overlay_sentence_too_long">Maximum %1$d caractere.</string>
     <string name="overlay_ai_sentence_changed">Propoziție modificată</string>
-    <string name="overlay_menu_flashcards_profile">Cartonașe: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Profil de carduri</string>
     <string name="overlay_menu_profiles_expand">Arată profilurile de cartonașe</string>
     <string name="overlay_menu_profiles_collapse">Ascunde profilurile de cartonașe</string>
     <string name="overlay_open_in_naminori">Deschide în Naminori</string>

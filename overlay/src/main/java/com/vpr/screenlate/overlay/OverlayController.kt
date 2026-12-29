@@ -1639,7 +1639,7 @@ class OverlayController(
                 }
             }
             BubbleMenu.ProfileSelector(
-                label = service.getString(R.string.overlay_menu_flashcards_profile, activeProfile.displayName()),
+                label = service.getString(R.string.overlay_menu_flashcards_profile),
                 expandContentDescription = service.getString(R.string.overlay_menu_profiles_expand),
                 collapseContentDescription = service.getString(R.string.overlay_menu_profiles_collapse),
                 options = options,

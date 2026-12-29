@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">検索語が文内に見つかりません。Anki の強調表示は空になります。</string>
     <string name="overlay_sentence_too_long">最大 %1$d 文字です。</string>
     <string name="overlay_ai_sentence_changed">文が変更されました</string>
-    <string name="overlay_menu_flashcards_profile">単語カード：%1$s</string>
+    <string name="overlay_menu_flashcards_profile">カードプロフィール</string>
     <string name="overlay_menu_profiles_expand">カードプロファイルを表示</string>
     <string name="overlay_menu_profiles_collapse">カードプロファイルを非表示</string>
     <string name="overlay_open_in_naminori">Naminori で開く</string>

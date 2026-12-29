@@ -1330,7 +1330,6 @@
     <string name="naminori_test_success_named">সংযুক্ত: %1$s। লোড হওয়া ডেক: %2$d।</string>
     <string name="naminori_default_deck">অ্যাকাউন্টের ডিফল্ট ডেক</string>
     <string name="naminori_privacy_hint">এই প্রোফাইলে যোগ করা কার্ড, বাক্য, স্ক্রিনশট ও অডিও naminori.fun-এ পাঠানো হয়। ডুপ্লিকেট পরীক্ষা চালু থাকলে খোঁজা জাপানি শব্দ ও পাঠও সেখানে পাঠানো হয়।</string>
-    <string name="naminori_adding_media_title">ডুপ্লিকেট ও মিডিয়া</string>
     <string name="naminori_duplicate_check_hint">খোঁজা শব্দ Naminori-তে পরীক্ষা করে। বিদ্যমান শব্দে ট্যাপ করলে নতুন উদাহরণ যোগ হয়।</string>
     <string name="naminori_include_screenshot">স্ক্রিনশট</string>
     <string name="naminori_include_word_audio">শব্দের অডিও</string>

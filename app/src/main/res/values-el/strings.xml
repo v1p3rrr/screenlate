@@ -1330,7 +1330,6 @@
     <string name="naminori_test_success_named">Συνδέθηκε: %1$s. Φορτώθηκαν δέσμες: %2$d.</string>
     <string name="naminori_default_deck">Προεπιλεγμένη δέσμη λογαριασμού</string>
     <string name="naminori_privacy_hint">Οι κάρτες, οι προτάσεις, τα στιγμιότυπα οθόνης και ο ήχος που προστίθενται με αυτό το προφίλ αποστέλλονται στο naminori.fun. Όταν είναι ενεργός ο έλεγχος διπλοτύπων, αποστέλλονται εκεί και οι αναζητούμενες ιαπωνικές λέξεις και αναγνώσεις.</string>
-    <string name="naminori_adding_media_title">Διπλότυπα και πολυμέσα</string>
     <string name="naminori_duplicate_check_hint">Ελέγχει τις αναζητούμενες λέξεις στο Naminori. Πατώντας μια υπάρχουσα λέξη προστίθεται το νέο παράδειγμα.</string>
     <string name="naminori_include_screenshot">Στιγμιότυπο οθόνης</string>
     <string name="naminori_include_word_audio">Ήχος λέξης</string>

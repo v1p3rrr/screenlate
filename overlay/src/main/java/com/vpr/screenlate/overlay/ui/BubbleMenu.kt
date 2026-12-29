@@ -13,6 +13,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.provider.Settings
+import android.text.TextUtils
 import android.util.TypedValue
 import android.view.ContextThemeWrapper
 import android.view.Gravity
@@ -111,6 +112,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     private var currentCard: View? = null
     private var currentParams: WindowManager.LayoutParams? = null
     private var currentMaxWidth = 0
+    private var placedAbove: Boolean? = null
 
     /**
      * Overlays stay above the lock screen, where the menu would take the first touch of the unlock. The broadcast
@@ -148,6 +150,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val card = card(items, chips, selector)
         val maxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
         val (x, y) = measureAndPositionCard(card, maxWidth, area, anchor)
+        placedAbove = y < anchor.top
         // Room around the card for its shadow.
         val shadow = (SHADOW_DP * density).roundToInt()
         val root = root(card, shadow)
@@ -187,6 +190,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         currentArea = null
         currentCard = null
         currentParams = null
+        placedAbove = null
         runCatching { context.unregisterReceiver(screenOff) }
         runCatching { windowManager.removeView(view) }
     }
@@ -211,7 +215,24 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val anchor = currentAnchor ?: return
         val area = currentArea ?: return
         val params = currentParams ?: return
-        val (x, y) = measureAndPositionCard(card, currentMaxWidth, area, anchor)
+        val above = placedAbove
+        val (x, y) = if (above != null) {
+            val availHeight = MenuPlacement.availableHeight(anchor, area, GAP_DP * density, above)
+            card.measure(
+                MeasureSpec.makeMeasureSpec(currentMaxWidth, MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(availHeight.roundToInt(), MeasureSpec.AT_MOST),
+            )
+            MenuPlacement.positionFixedSide(
+                card.measuredWidth.toFloat(),
+                card.measuredHeight.toFloat(),
+                anchor,
+                area,
+                GAP_DP * density,
+                above,
+            )
+        } else {
+            measureAndPositionCard(card, currentMaxWidth, area, anchor)
+        }
         params.x = x.roundToInt() - currentShadow
         params.y = y.roundToInt() - currentShadow
         params.width = card.measuredWidth + 2 * currentShadow
@@ -270,7 +291,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             attr(android.R.attr.textAppearanceLargePopupMenu).resourceId.takeIf { it != 0 }?.let(::setTextAppearance)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
             typeface = Typeface.DEFAULT_BOLD
-            isSingleLine = false
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
             if (eInk) setTextColor(Color.BLACK)
             layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
         }
@@ -315,7 +337,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                             setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                             setTextColor(primary)
                             if (option.selected) typeface = Typeface.DEFAULT_BOLD
-                            isSingleLine = false
+                            maxLines = 1
+                            ellipsize = TextUtils.TruncateAt.END
                         })
                         val sub = option.subtitle?.takeIf { it.isNotBlank() }
                         if (sub != null) {
@@ -323,7 +346,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                                 text = sub
                                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                                 setTextColor(secondary)
-                                isSingleLine = false
+                                maxLines = 1
+                                ellipsize = TextUtils.TruncateAt.END
                             })
                         }
                     }
@@ -685,5 +709,28 @@ internal object MenuPlacement {
         }
         return x.coerceIn(bounds.left, max(bounds.left, bounds.right - width)) to
             y.coerceIn(bounds.top, max(bounds.top, bounds.bottom - height))
+    }
+
+    /** Available vertical room on the chosen side of [anchor] inside [bounds]. */
+    fun availableHeight(anchor: Box, bounds: Box, gap: Float, above: Boolean): Float =
+        if (above) (anchor.top - gap - bounds.top).coerceAtLeast(1f)
+        else (bounds.bottom - (anchor.bottom + gap)).coerceAtLeast(1f)
+
+    /** Keeps a resized menu on the same vertical side ([above]) of [anchor] so expanding never jumps across it. */
+    fun positionFixedSide(
+        width: Float,
+        height: Float,
+        anchor: Box,
+        bounds: Box,
+        gap: Float,
+        above: Boolean,
+    ): Pair<Float, Float> {
+        val x = if (anchor.centerX > bounds.centerX) anchor.right - width else anchor.left
+        val y = if (above) {
+            (anchor.top - gap - height).coerceAtLeast(bounds.top)
+        } else {
+            (anchor.bottom + gap).coerceAtMost(max(bounds.top, bounds.bottom - height))
+        }
+        return x.coerceIn(bounds.left, max(bounds.left, bounds.right - width)) to y
     }
 }

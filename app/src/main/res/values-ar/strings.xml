@@ -1390,7 +1390,6 @@
     <string name="naminori_test_success_named">متصل: %1$s. الرزم المحمّلة: %2$d.</string>
     <string name="naminori_default_deck">رزمة الحساب الافتراضية</string>
     <string name="naminori_privacy_hint">تُرسل البطاقات والجمل ولقطات الشاشة والصوتيات المضافة بهذا الملف إلى naminori.fun. وعند تفعيل فحص التكرار تُرسل الكلمات والقراءات اليابانية التي يتم البحث عنها أيضًا.</string>
-    <string name="naminori_adding_media_title">التكرار والوسائط</string>
     <string name="naminori_duplicate_check_hint">يفحص الكلمات في Naminori. النقر على كلمة موجودة يضيف المثال الجديد إليها.</string>
     <string name="naminori_include_screenshot">لقطة شاشة</string>
     <string name="naminori_include_word_audio">صوت الكلمة</string>

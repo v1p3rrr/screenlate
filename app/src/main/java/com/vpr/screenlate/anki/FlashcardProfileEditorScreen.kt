@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -116,10 +117,31 @@ fun FlashcardProfileEditorScreen(
     }
 
     val dirty = existing == null || draft != initialProfile || tokenInput.isNotBlank()
+    val canSave = if (draft.kind == FlashcardProfileKind.NAMINORI) {
+        draft.naminori.wordTemplate.isNotBlank() && draft.naminori.readingTemplate.isNotBlank()
+    } else {
+        state.availability == AnkiAvailability.READY || existing != null
+    }
+    fun saveAndClose() {
+        val candidateToken = if (draft.kind == FlashcardProfileKind.NAMINORI && tokenInput.isNotBlank()) {
+            tokenInput.trim()
+        } else {
+            null
+        }
+        if (viewModel.saveProfile(
+                language = language,
+                profile = draft,
+                updatedSavedTemplates = draftSavedTemplates,
+                naminoriTokenInput = candidateToken,
+            )
+        ) {
+            onBack()
+        }
+    }
     fun handleBack() {
         if (dirty) confirmingDiscard = true else onBack()
     }
-    BackHandler(enabled = true) { handleBack() }
+    BackHandler(enabled = dirty) { confirmingDiscard = true }
 
     val screenTitle = when {
         existing != null -> stringResource(R.string.flashcards_editor_edit_title)
@@ -131,6 +153,9 @@ fun FlashcardProfileEditorScreen(
         title = screenTitle,
         onBack = ::handleBack,
         actions = {
+            TextButton(onClick = ::saveAndClose, enabled = canSave) {
+                Text(stringResource(R.string.ai_action_save), maxLines = 1)
+            }
             if (existing != null) {
                 TooltipIconButton(
                     icon = R.drawable.ic_delete,
@@ -286,11 +311,6 @@ fun FlashcardProfileEditorScreen(
                 }
             }
 
-            val canSave = if (draft.kind == FlashcardProfileKind.NAMINORI) {
-                draft.naminori.wordTemplate.isNotBlank() && draft.naminori.readingTemplate.isNotBlank()
-            } else {
-                state.availability == AnkiAvailability.READY || existing != null
-            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -302,22 +322,7 @@ fun FlashcardProfileEditorScreen(
                     Text(stringResource(R.string.action_cancel), textAlign = TextAlign.Center)
                 }
                 Button(
-                    onClick = {
-                        val candidateToken = if (draft.kind == FlashcardProfileKind.NAMINORI && tokenInput.isNotBlank()) {
-                            tokenInput.trim()
-                        } else {
-                            null
-                        }
-                        if (viewModel.saveProfile(
-                                language = language,
-                                profile = draft,
-                                updatedSavedTemplates = draftSavedTemplates,
-                                naminoriTokenInput = candidateToken,
-                            )
-                        ) {
-                            onBack()
-                        }
-                    },
+                    onClick = ::saveAndClose,
                     enabled = canSave,
                     modifier = Modifier.weight(1f),
                     colors = AccentDefaults.buttonColors(),
@@ -334,13 +339,25 @@ fun FlashcardProfileEditorScreen(
             title = { Text(stringResource(R.string.flashcards_discard_title)) },
             text = { Text(stringResource(R.string.flashcards_discard_text)) },
             confirmButton = {
-                TextButton(onClick = {
-                    confirmingDiscard = false
-                    onBack()
-                }) { Text(stringResource(R.string.flashcards_discard_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmingDiscard = false }) { Text(stringResource(R.string.action_cancel)) }
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(onClick = { confirmingDiscard = false }) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                    TextButton(onClick = {
+                        confirmingDiscard = false
+                        onBack()
+                    }) {
+                        Text(stringResource(R.string.flashcards_discard_confirm))
+                    }
+                    if (canSave) {
+                        TextButton(onClick = {
+                            confirmingDiscard = false
+                            saveAndClose()
+                        }) {
+                            Text(stringResource(R.string.ai_action_save))
+                        }
+                    }
+                }
             },
         )
     }

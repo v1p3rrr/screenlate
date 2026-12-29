@@ -337,7 +337,7 @@
     <string name="overlay_sentence_word_missing">Gesuchtes Wort nicht im Satz gefunden; Anki-Hervorhebung bleibt leer.</string>
     <string name="overlay_sentence_too_long">Maximal %1$d Zeichen.</string>
     <string name="overlay_ai_sentence_changed">Satz geändert</string>
-    <string name="overlay_menu_flashcards_profile">Lernkarten: %1$s</string>
+    <string name="overlay_menu_flashcards_profile">Kartenprofil</string>
     <string name="overlay_menu_profiles_expand">Lernkartenprofile anzeigen</string>
     <string name="overlay_menu_profiles_collapse">Lernkartenprofile ausblenden</string>
     <string name="overlay_open_in_naminori">In Naminori öffnen</string>

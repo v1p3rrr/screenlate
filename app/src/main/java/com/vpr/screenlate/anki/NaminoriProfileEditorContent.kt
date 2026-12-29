@@ -216,51 +216,22 @@ internal fun NaminoriProfileEditorContent(
         Hint(stringResource(R.string.naminori_privacy_hint))
     }
 
-    SectionCard(title = stringResource(R.string.naminori_adding_media_title)) {
+    SectionCard(title = stringResource(R.string.anki_adding)) {
         SwitchRow(
             label = stringResource(R.string.anki_duplicate_check),
             checked = profile.duplicateCheck,
             onChange = { checked -> onUpdateProfile { it.copy(duplicateCheck = checked) } },
             hint = stringResource(R.string.naminori_duplicate_check_hint),
         )
-        HorizontalDivider()
-        SwitchRow(
-            label = stringResource(R.string.naminori_include_screenshot),
-            checked = cfg.includeScreenshot,
-            onChange = { enabled ->
-                onUpdateProfile { p ->
-                    p.copy(
-                        naminori = p.naminori.copy(includeScreenshot = enabled),
-                        screenshotByDefault = if (enabled) p.screenshotByDefault else false,
-                    )
-                }
-            },
-        )
         SwitchRow(
             label = stringResource(R.string.anki_screenshot_by_default),
             checked = profile.screenshotByDefault,
             onChange = { enabled -> onUpdateProfile { it.copy(screenshotByDefault = enabled) } },
-            hint = stringResource(R.string.anki_screenshot_by_default_hint),
+            hint = stringResource(
+                if (cfg.includeScreenshot) R.string.anki_screenshot_by_default_hint else R.string.anki_screenshot_missing_marker,
+            ),
             enabled = cfg.includeScreenshot,
         )
-        SwitchRow(
-            label = stringResource(R.string.naminori_include_word_audio),
-            checked = cfg.includeWordAudio,
-            onChange = { enabled ->
-                onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(includeWordAudio = enabled)) }
-            },
-            hint = stringResource(R.string.naminori_include_word_audio_hint),
-        )
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            SwitchRow(
-                label = stringResource(R.string.naminori_include_sentence_audio),
-                checked = cfg.includeSentenceAudio,
-                onChange = { enabled ->
-                    onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(includeSentenceAudio = enabled)) }
-                },
-                hint = stringResource(R.string.naminori_include_sentence_audio_hint),
-            )
-        }
     }
 
     SectionCard(title = stringResource(R.string.anki_fields)) {
@@ -308,8 +279,11 @@ internal fun NaminoriProfileEditorContent(
                 markers = textMarkers,
                 dictionaryMarkers = dictionaryMarkers,
                 hints = hints,
+                showLabel = false,
                 onChange = { v -> onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(customMeaningTemplate = v)) } },
             )
+        } else {
+            DisabledTemplatePreview(cfg.customMeaningTemplate)
         }
         SwitchRow(
             label = stringResource(R.string.naminori_field_sentence),
@@ -325,8 +299,11 @@ internal fun NaminoriProfileEditorContent(
                 markers = textMarkers,
                 dictionaryMarkers = dictionaryMarkers,
                 hints = hints,
+                showLabel = false,
                 onChange = { v -> onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(sentenceTemplate = v)) } },
             )
+        } else {
+            DisabledTemplatePreview(cfg.sentenceTemplate)
         }
         SwitchRow(
             label = stringResource(R.string.naminori_field_source_title),
@@ -342,9 +319,47 @@ internal fun NaminoriProfileEditorContent(
                 markers = textMarkers,
                 dictionaryMarkers = dictionaryMarkers,
                 hints = hints,
+                showLabel = false,
                 onChange = { v -> onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(sourceTitleTemplate = v)) } },
             )
+        } else {
+            DisabledTemplatePreview(cfg.sourceTitleTemplate)
         }
+        HorizontalDivider()
+        FixedMediaField(
+            label = stringResource(R.string.naminori_include_screenshot),
+            marker = "screenshot",
+            checked = cfg.includeScreenshot,
+            onCheckedChange = { enabled ->
+                onUpdateProfile { p ->
+                    p.copy(
+                        naminori = p.naminori.copy(includeScreenshot = enabled),
+                        screenshotByDefault = if (enabled) p.screenshotByDefault else false,
+                    )
+                }
+            },
+        )
+        FixedMediaField(
+            label = stringResource(R.string.naminori_include_word_audio),
+            marker = "audio",
+            checked = cfg.includeWordAudio,
+            onCheckedChange = { enabled ->
+                onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(includeWordAudio = enabled)) }
+            },
+            hint = stringResource(R.string.naminori_include_word_audio_hint),
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            FixedMediaField(
+                label = stringResource(R.string.naminori_include_sentence_audio),
+                marker = FieldTemplate.SENTENCE_AUDIO,
+                checked = cfg.includeSentenceAudio,
+                onCheckedChange = { enabled ->
+                    onUpdateProfile { p -> p.copy(naminori = p.naminori.copy(includeSentenceAudio = enabled)) }
+                },
+                hint = stringResource(R.string.naminori_include_sentence_audio_hint),
+            )
+        }
+        HorizontalDivider()
         EditableText(
             key = "naminori_tags_${profile.id}",
             initial = profile.tags,
@@ -363,6 +378,9 @@ internal fun NaminoriProfileEditorContent(
             cfg.sentenceTemplate != defaults.sentenceTemplate ||
             cfg.sourceTitleEnabled != defaults.sourceTitleEnabled ||
             cfg.sourceTitleTemplate != defaults.sourceTitleTemplate ||
+            cfg.includeScreenshot != defaults.includeScreenshot ||
+            cfg.includeWordAudio != defaults.includeWordAudio ||
+            cfg.includeSentenceAudio != defaults.includeSentenceAudio ||
             profile.tags.isNotEmpty()
         OutlinedButton(
             onClick = {
@@ -399,6 +417,9 @@ internal fun NaminoriProfileEditorContent(
                                 sentenceTemplate = def.sentenceTemplate,
                                 sourceTitleEnabled = def.sourceTitleEnabled,
                                 sourceTitleTemplate = def.sourceTitleTemplate,
+                                includeScreenshot = def.includeScreenshot,
+                                includeWordAudio = def.includeWordAudio,
+                                includeSentenceAudio = def.includeSentenceAudio,
                             ),
                         )
                     }

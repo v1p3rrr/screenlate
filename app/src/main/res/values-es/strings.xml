@@ -1351,7 +1351,6 @@
     <string name="naminori_test_success_named">Conectado: %1$s. Mazos cargados: %2$d.</string>
     <string name="naminori_default_deck">Mazo predeterminado de la cuenta</string>
     <string name="naminori_privacy_hint">Las tarjetas, frases, capturas y audios añadidos con este perfil se envían a naminori.fun. Con la detección de duplicados activa, las palabras y lecturas consultadas también se envían allí.</string>
-    <string name="naminori_adding_media_title">Duplicados y multimedia</string>
     <string name="naminori_duplicate_check_hint">Comprueba las palabras consultadas en Naminori. Tocar una palabra existente añade igualmente el nuevo ejemplo.</string>
     <string name="naminori_include_screenshot">Captura de pantalla</string>
     <string name="naminori_include_word_audio">Audio de palabra</string>
