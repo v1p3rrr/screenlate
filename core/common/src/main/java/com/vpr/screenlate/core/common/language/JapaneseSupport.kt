@@ -168,6 +168,7 @@ object JapaneseSupport : LanguageSupport {
         out: StringBuilder?,
         ends: ArrayList<Int>?,
     ): Unit? {
+        if (end - start < 2) return null
         if (start > 0 && isRomajiDigit(lower[start - 1])) return null
         if (end < lower.length && isRomajiDigit(lower[end])) return null
         val savedOut = out?.length ?: 0

@@ -65,6 +65,8 @@ class JapaneseSupportTest {
         assertThat(start("3taberu", romaji = true)).isEqualTo(LookupStart.Whole(7))
         assertThat(start("Wi-Fi", romaji = true)).isEqualTo(LookupStart.Any) // Mozc maps wi-fi -> うぃーふぃ completely.
         assertThat(start("W", romaji = true)).isNull()
+        assertThat(start("I", romaji = true)).isNull()
+        assertThat(start("a", romaji = true)).isNull()
         assertThat(start("123", romaji = true)).isNull()
     }
 
@@ -101,6 +103,8 @@ class JapaneseSupportTest {
     @Test
     fun `leaves non-romaji english words unconverted`() {
         assertThat(romaji("conscience")).isNull()
+        assertThat(romaji("I")).isNull()
+        assertThat(romaji("a")).isNull()
         assertThat(romaji("IT")).isNull()
         assertThat(romaji("OK")).isNull()
         assertThat(romaji("don't")).isNull()
