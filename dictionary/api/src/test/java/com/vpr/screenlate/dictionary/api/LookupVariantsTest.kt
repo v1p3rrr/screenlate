@@ -32,8 +32,12 @@ class LookupVariantsTest {
     }
 
     @Test
-    fun `romaji adds a kana text`() {
+    fun `romaji adds a kana text only for complete romaji words`() {
         assertThat(variants("taberu", LookupSettings(romaji = true))).containsExactly("taberu", "たべる").inOrder()
+        assertThat(variants("conscience", LookupSettings(romaji = true))).containsExactly("conscience")
+        assertThat(variants("IT", LookupSettings(romaji = true))).containsExactly("IT")
+        assertThat(variants("taberu conscience", LookupSettings(romaji = true)))
+            .containsExactly("taberu conscience", "たべる conscience", "taberuconscience").inOrder()
         assertThat(variants("食べる", LookupSettings(romaji = true))).containsExactly("食べる")
     }
 

@@ -60,13 +60,14 @@ object JapaneseSupport : LanguageSupport {
      * Japanese text starts a word, and so do Latin letters and digits that Japanese follows directly (Tシャツ, ３月,
      * ＣＤ-ＲＯＭドライブ). A Latin word on its own (ＯＬ, ＤＮＡ, Ｗｉ-Ｆｉ) counts only as a whole and with at least two
      * characters, one of them a letter: dictionaries list single letters, and English text should not bring up
-     * entries for its first letters. Converted romaji takes any match.
+     * entries for its first letters. Converted romaji takes any match only when the whole Latin word converts to kana
+     * without leftover Latin letters (so English words like `conscience` or `IT` stay whole-word Latin lookups).
      */
     override fun lookupStart(text: String, latinAsNative: Boolean): LookupStart? {
         if (text.isEmpty()) return null
         val first = text.codePointAt(0)
         if (isJapaneseLetter(first)) return LookupStart.Any
-        if (latinAsNative && CjkText.isLatinLetter(first)) return LookupStart.Any
+        if (latinAsNative && CjkText.isLatinLetter(first) && startsWithCompleteRomaji(text)) return LookupStart.Any
         return CjkText.latinStart(text, ::isJapaneseLetter)
     }
 
@@ -84,53 +85,133 @@ object JapaneseSupport : LanguageSupport {
     }
 
     /**
-     * Romaji to hiragana with Mozc's input rules, longest rule first. `nn` before a vowel is read as ん + n
-     * (konnichiha → こんにちは), and `-` becomes ー only after a letter.
+     * Romaji to hiragana with Mozc's input rules, longest rule first. `nn` before a vowel (or `'`) is read as ん + n
+     * (konnichiha → こんにちは), and `-`/`－` becomes ー only after a letter. Only Latin words that convert completely
+     * to kana without leftover Latin letters (and are not joined to digits) are converted, so English words like
+     * `conscience`, `IT`, `don’t`, or `do–it` are left intact instead of turning into partial kana prefixes (`こん`).
      */
     override fun fromLatin(text: MappedText): MappedText? {
         val source = text.text
         if (source.none { CjkText.isLatinLetter(it.code) }) return null
-        val lower = String(CharArray(source.length) { asciiLower(source[it]) })
+        val lower = String(CharArray(source.length) { normalizeRomajiChar(source[it]) })
         val out = StringBuilder()
         val ends = ArrayList<Int>(source.length)
+        var changed = false
         var i = 0
         while (i < lower.length) {
             val c = lower[i]
-            val convertible = c in 'a'..'z' || c == '\'' || (c == '-' && i > 0 && lower[i - 1] in 'a'..'z')
-            if (!convertible) {
+            if (c !in 'a'..'z') {
                 out.append(source[i])
                 ends += i + 1
                 i++
                 continue
             }
-            if (c == 'n' && lower.getOrNull(i + 1) == 'n' && lower.getOrNull(i + 2)?.let { it in "aiueoy" } == true) {
-                out.append('ん')
-                ends += i + 1
+            val wordEnd = romajiWordEnd(lower, i)
+            if (convertRomajiWord(lower, i, wordEnd, out, ends) != null) {
+                changed = true
+            } else {
+                for (j in i until wordEnd) {
+                    out.append(source[j])
+                    ends += j + 1
+                }
+            }
+            i = wordEnd
+        }
+        return if (changed) text.then(MappedText(out.toString(), ends.toIntArray())) else null
+    }
+
+    private fun startsWithCompleteRomaji(text: String): Boolean {
+        val buf = StringBuilder()
+        var i = 0
+        while (i < text.length) {
+            val c = normalizeRomajiChar(text[i])
+            val part = c in 'a'..'z' ||
+                (isRomajiApostrophe(c) && i > 0) ||
+                (isRomajiDash(c) && i > 0 && buf[i - 1] in 'a'..'z')
+            if (!part) break
+            buf.append(c)
+            i++
+        }
+        if (i == 0) return false
+        // Include one trailing char (if digit) so convertRomajiWord's trailing-digit guard sees it.
+        if (i < text.length) buf.append(normalizeRomajiChar(text[i]))
+        val prefix = buf.toString()
+        val wordEnd = romajiWordEnd(prefix, 0)
+        if (wordEnd == 0) return false
+        return convertRomajiWord(prefix, 0, wordEnd, null, null) != null
+    }
+
+    private fun romajiWordEnd(lower: String, start: Int): Int {
+        var i = start
+        while (i < lower.length) {
+            val c = lower[i]
+            val part = c in 'a'..'z' ||
+                (isRomajiApostrophe(c) && i > start &&
+                    ((i + 1 < lower.length && lower[i + 1] in 'a'..'z') || lower[i - 1] == 'n')) ||
+                (c == '–' && i > start && i + 1 < lower.length && lower[i + 1] in 'a'..'z') ||
+                (c == '-' && i > start && lower[i - 1] in 'a'..'z')
+            if (!part) break
+            i++
+        }
+        return i
+    }
+
+    /**
+     * Converts `lower[start until end]` using Mozc rules into [out]/[ends] (or validates only when [out] is null).
+     * Returns null if any character cannot be converted, is adjacent to a digit, or produces a Latin letter, rolling
+     * back any appended output.
+     */
+    private fun convertRomajiWord(
+        lower: String,
+        start: Int,
+        end: Int,
+        out: StringBuilder?,
+        ends: ArrayList<Int>?,
+    ): Unit? {
+        if (start > 0 && isRomajiDigit(lower[start - 1])) return null
+        if (end < lower.length && isRomajiDigit(lower[end])) return null
+        val savedOut = out?.length ?: 0
+        val savedEnds = ends?.size ?: 0
+        var i = start
+        while (i < end) {
+            val c = lower[i]
+            if (c == 'n' && i + 1 < end && lower[i + 1] == 'n' &&
+                i + 2 < end && lower[i + 2] in "aiueoy'"
+            ) {
+                out?.append('ん')
+                ends?.add(i + 1)
                 i++
                 continue
             }
             var rule: MozcRomaji.Rule? = null
-            var length = minOf(MozcRomaji.MAX_INPUT, lower.length - i)
+            var length = minOf(MozcRomaji.MAX_INPUT, end - i)
             while (length > 0) {
                 rule = MozcRomaji.RULES[lower.substring(i, i + length)]
                 if (rule != null) break
                 length--
             }
-            if (rule == null) {
-                out.append(source[i])
-                ends += i + 1
-                i++
-                continue
+            if (rule == null || rule.output.any { CjkText.isLatinLetter(it.code) }) {
+                out?.setLength(savedOut)
+                if (ends != null) {
+                    while (ends.size > savedEnds) ends.removeAt(ends.lastIndex)
+                }
+                return null
             }
             val consumed = length - rule.pending.length
-            rule.output.forEach {
-                out.append(it)
-                ends += i + consumed
+            if (out != null && ends != null) {
+                rule.output.forEach {
+                    out.append(it)
+                    ends += i + consumed
+                }
             }
             i += consumed
         }
-        return text.then(MappedText(out.toString(), ends.toIntArray()))
+        return Unit
     }
+
+    private fun isRomajiApostrophe(c: Char): Boolean = c == '\''
+    private fun isRomajiDash(c: Char): Boolean = c == '-' || c == '–'
+    private fun isRomajiDigit(c: Char): Boolean = c in '0'..'9' || c in '０'..'９'
 
     /**
      * One variant with all rules applied in order, a common set of Yomitan text replacements: digits 1–9 (ASCII and
@@ -169,11 +250,13 @@ object JapaneseSupport : LanguageSupport {
     private fun isJapaneseLetter(codePoint: Int): Boolean =
         isKana(codePoint) || isKanji(codePoint) || CjkText.isRadical(codePoint) || codePoint in 0x3005..0x3007
 
-    /** ASCII and full-width Latin letters to lower-case ASCII; other characters unchanged. */
-    private fun asciiLower(c: Char): Char = when (c) {
+    /** ASCII and full-width Latin letters to lower-case ASCII, plus curly apostrophe and full-width hyphen. */
+    private fun normalizeRomajiChar(c: Char): Char = when (c) {
         in 'A'..'Z' -> c + ('a' - 'A')
         in 'Ａ'..'Ｚ' -> 'a' + (c - 'Ａ')
         in 'ａ'..'ｚ' -> 'a' + (c - 'ａ')
+        '’' -> '\''
+        '－' -> '-'
         else -> c
     }
 }

@@ -52,8 +52,19 @@ class JapaneseSupportTest {
     }
 
     @Test
-    fun `latin text takes any match when romaji is converted`() {
+    fun `latin text takes any match only when the whole word converts to romaji`() {
         assertThat(start("taberu", romaji = true)).isEqualTo(LookupStart.Any)
+        assertThat(start("taberu yo", romaji = true)).isEqualTo(LookupStart.Any)
+        assertThat(start("conscience", romaji = true)).isEqualTo(LookupStart.Whole(10))
+        assertThat(start("IT", romaji = true)).isEqualTo(LookupStart.Whole(2))
+        assertThat(start("OK です", romaji = true)).isEqualTo(LookupStart.Whole(2))
+        assertThat(start("don’t", romaji = true)).isEqualTo(LookupStart.Whole(3))
+        assertThat(start("do–it", romaji = true)).isEqualTo(LookupStart.Whole(2))
+        assertThat(start("taberu2", romaji = true)).isEqualTo(LookupStart.Whole(7))
+        assertThat(start("ｔａｂｅｒｕ２", romaji = true)).isEqualTo(LookupStart.Whole(7))
+        assertThat(start("3taberu", romaji = true)).isEqualTo(LookupStart.Whole(7))
+        assertThat(start("Wi-Fi", romaji = true)).isEqualTo(LookupStart.Any) // Mozc maps wi-fi -> うぃーふぃ completely.
+        assertThat(start("W", romaji = true)).isNull()
         assertThat(start("123", romaji = true)).isNull()
     }
 
@@ -78,14 +89,34 @@ class JapaneseSupportTest {
         assertThat(romaji("ra-men")).isEqualTo("らーめん")
         assertThat(romaji("shinbun")).isEqualTo("しんぶん")
         assertThat(romaji("kan'i")).isEqualTo("かんい")
+        assertThat(romaji("konn'i")).isEqualTo("こんんい")
+        assertThat(romaji("'taberu'")).isEqualTo("'たべる'")
+        assertThat(romaji("ko-hi-")).isEqualTo("こーひー")
+        assertThat(romaji("ra－men")).isEqualTo("らーめん")
+        assertThat(romaji("Wi-Fi")).isEqualTo("うぃーふぃ")
         assertThat(romaji("ｔａｂｅｒｕ")).isEqualTo("たべる")
         assertThat(romaji("食べる")).isNull()
     }
 
     @Test
+    fun `leaves non-romaji english words unconverted`() {
+        assertThat(romaji("conscience")).isNull()
+        assertThat(romaji("IT")).isNull()
+        assertThat(romaji("OK")).isNull()
+        assertThat(romaji("don't")).isNull()
+        assertThat(romaji("don’t")).isNull()
+        assertThat(romaji("do–it")).isNull()
+        assertThat(romaji("taberu2")).isNull()
+        assertThat(romaji("ｔａｂｅｒｕ２")).isNull()
+        assertThat(romaji("3taberu")).isNull()
+        assertThat(romaji("www")).isNull()
+        assertThat(romaji("taberu conscience")).isEqualTo("たべる conscience")
+    }
+
+    @Test
     fun `keeps other characters`() {
         assertThat(romaji("taberu。")).isEqualTo("たべる。")
-        assertThat(romaji("- x")).isEqualTo("- x")
+        assertThat(romaji("- x")).isNull()
     }
 
     @Test
