@@ -62,7 +62,12 @@ sealed interface UpdateState {
 
     data class Available(val release: Release) : UpdateState
 
-    data class Downloading(val release: Release, val fraction: Float) : UpdateState
+    data class Downloading(
+        val release: Release,
+        val fraction: Float,
+        val downloadedBytes: Long = 0L,
+        val totalBytes: Long = 0L,
+    ) : UpdateState
 
     /**
      * Handed to Android, which closes the app when the update is installed. [confirmation] is Android's prompt when
@@ -245,7 +250,7 @@ class AppUpdates internal constructor(
                 mutableState.value = UpdateState.Failed(UpdateError.NO_APK, release)
                 return@launch
             }
-            mutableState.value = UpdateState.Downloading(release, 0f)
+            mutableState.value = UpdateState.Downloading(release, 0f, 0L, asset.size.coerceAtLeast(0L))
             val file = runCatching { download(asset, release) }
                 .onFailure { Log.w(TAG, "Update download failed", it.redacted()) }
                 .getOrElse {
@@ -327,25 +332,37 @@ class AppUpdates internal constructor(
         return file
     }
 
-    private fun downloadTo(file: File, asset: ReleaseAsset, release: Release) {
+    internal fun downloadTo(file: File, asset: ReleaseAsset, release: Release) {
         client.newCall(Request.Builder().url(asset.url).build()).execute().use { response ->
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            val total = response.body.contentLength().takeIf { it > 0 } ?: asset.size
+            val total = response.body.contentLength().takeIf { it > 0 } ?: asset.size.coerceAtLeast(0L)
+            mutableState.value = UpdateState.Downloading(release, 0f, 0L, total)
             response.body.byteStream().use { input ->
                 file.outputStream().use { output ->
                     val buffer = ByteArray(BUFFER)
                     var copied = 0L
-                    var reported = 0f
+                    var reportedFraction = 0f
+                    var reportedBytes = 0L
                     while (true) {
                         val read = input.read(buffer)
                         if (read < 0) break
                         output.write(buffer, 0, read)
                         copied += read
-                        val fraction = if (total > 0) (copied.toFloat() / total).coerceAtMost(1f) else 0f
-                        if (fraction - reported >= PROGRESS_STEP) {
-                            reported = fraction
-                            mutableState.value = UpdateState.Downloading(release, fraction)
+                        val fraction = if (total > 0L) (copied.toFloat() / total).coerceIn(0f, 1f) else 0f
+                        val shouldReport = if (total > 0L) {
+                            fraction - reportedFraction >= PROGRESS_STEP
+                        } else {
+                            copied - reportedBytes >= UNKNOWN_TOTAL_STEP_BYTES
                         }
+                        if (shouldReport) {
+                            reportedFraction = fraction
+                            reportedBytes = copied
+                            mutableState.value = UpdateState.Downloading(release, fraction, copied, total)
+                        }
+                    }
+                    if (copied != reportedBytes) {
+                        val finalFraction = if (total > 0L) (copied.toFloat() / total).coerceIn(0f, 1f) else 0f
+                        mutableState.value = UpdateState.Downloading(release, finalFraction, copied, total)
                     }
                 }
             }
@@ -421,6 +438,7 @@ class AppUpdates internal constructor(
         const val STAGED_APK = "screenlate.apk"
         const val BUFFER = 64 * 1024
         const val PROGRESS_STEP = 0.01f
+        const val UNKNOWN_TOTAL_STEP_BYTES = 256L * 1024L
         const val CHECK_INTERVAL_MS = 24L * 60 * 60 * 1000
         const val CHANNEL_ID = "app_updates"
         const val NOTIFICATION_ID = 5

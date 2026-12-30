@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.emptyPreferences
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -269,5 +270,108 @@ class AppUpdatesTest {
         assertThat(updateSettings.pendingUpdate()).isNull()
         assertThat(updateSettings.installedRelease()).isEqualTo(release)
         assertThat(updates.state.value).isEqualTo(UpdateState.UpToDate)
+    }
+
+    private fun testUpdates(cache: File, client: OkHttpClient): AppUpdates {
+        val store = MemoryDataStore()
+        return AppUpdates(
+            context = object : ContextWrapper(null) {
+                override fun getCacheDir() = cache
+            },
+            client = client,
+            settings = UpdateSettingsRepository(store),
+            appSettings = AppSettingsRepository(store),
+            installedCodeProvider = { 10300L },
+            isCommitted = { false },
+            notifyConfirmation = { _, _ -> },
+            startConfirmActivity = {},
+            scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            supported = true,
+        )
+    }
+
+    private fun unknownLengthBody(payload: ByteArray): ResponseBody {
+        val source = object : Source {
+            private var sent = false
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                if (sent) return -1
+                sent = true
+                sink.write(payload)
+                return payload.size.toLong()
+            }
+            override fun timeout() = Timeout.NONE
+            override fun close() {}
+        }
+        return object : ResponseBody() {
+            override fun contentType() = null
+            override fun contentLength() = -1L
+            override fun source() = source.buffer()
+        }
+    }
+
+    @Test
+    fun `download reports copied and total bytes including final state`() = runBlocking<Unit> {
+        val payload = ByteArray(100_000) { (it % 127).toByte() }
+        val release = Release(
+            tag = "v1.3.1",
+            assets = listOf(ReleaseAsset("screenlate-v1.3.1-universal.apk", "http://localhost/update.apk", size = payload.size.toLong())),
+        )
+        val cache = folder.newFolder()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK")
+                .body(payload.toResponseBody())
+                .build()
+        }.build()
+        val updates = testUpdates(cache, client)
+        updates.downloadTo(File(cache, "update.apk"), release.assets.single(), release)
+        val finalState = updates.state.value as UpdateState.Downloading
+        assertThat(finalState.downloadedBytes).isEqualTo(payload.size.toLong())
+        assertThat(finalState.totalBytes).isEqualTo(payload.size.toLong())
+        assertThat(finalState.fraction).isEqualTo(1f)
+    }
+
+    @Test
+    fun `download falls back to asset size and clamps oversized payload fraction`() = runBlocking<Unit> {
+        val payload = ByteArray(50_000) { 1 }
+        val release = Release(
+            tag = "v1.3.1",
+            assets = listOf(ReleaseAsset("screenlate-v1.3.1-universal.apk", "http://localhost/update.apk", size = 40_000L)),
+        )
+        val cache = folder.newFolder()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK")
+                .body(unknownLengthBody(payload))
+                .build()
+        }.build()
+        val updates = testUpdates(cache, client)
+        updates.downloadTo(File(cache, "update.apk"), release.assets.single(), release)
+        val finalState = updates.state.value as UpdateState.Downloading
+        assertThat(finalState.totalBytes).isEqualTo(40_000L)
+        assertThat(finalState.downloadedBytes).isEqualTo(50_000L)
+        assertThat(finalState.fraction).isEqualTo(1f)
+    }
+
+    @Test
+    fun `download with unknown total and negative asset size reports raw bytes`() = runBlocking<Unit> {
+        val payload = ByteArray(10_000) { 2 }
+        val release = Release(
+            tag = "v1.3.1",
+            assets = listOf(ReleaseAsset("screenlate-v1.3.1-universal.apk", "http://localhost/update.apk", size = -10L)),
+        )
+        val cache = folder.newFolder()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1)
+                .code(200).message("OK")
+                .body(unknownLengthBody(payload))
+                .build()
+        }.build()
+        val updates = testUpdates(cache, client)
+        updates.downloadTo(File(cache, "update.apk"), release.assets.single(), release)
+        val finalState = updates.state.value as UpdateState.Downloading
+        assertThat(finalState.totalBytes).isEqualTo(0L)
+        assertThat(finalState.downloadedBytes).isEqualTo(10_000L)
+        assertThat(finalState.fraction).isEqualTo(0f)
     }
 }

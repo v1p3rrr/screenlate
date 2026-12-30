@@ -3,6 +3,7 @@ package com.vpr.screenlate.update
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.text.format.Formatter
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
@@ -39,6 +40,9 @@ fun UpdateAnnouncementCard(viewModel: UpdateViewModel) {
     val shown = release
     if (shown != null) {
         SectionCard(title = stringResource(R.string.update_available_title, shown.tag.removePrefix("v"))) {
+            if (state !is UpdateState.Downloading && state !is UpdateState.Installing) {
+                ApkSizeHint(shown)
+            }
             ReleaseNotes(shown)
             UpdateProgress(shown, state, viewModel)
             if (state !is UpdateState.Downloading && state !is UpdateState.Installing) {
@@ -79,6 +83,7 @@ fun AboutUpdateCard(viewModel: UpdateViewModel, currentVersion: String) {
             UpdateState.UpToDate -> Text(stringResource(R.string.update_up_to_date, currentVersion))
             is UpdateState.Available -> {
                 Text(stringResource(R.string.update_available_title, current.release.tag.removePrefix("v")))
+                ApkSizeHint(current.release)
                 ReleaseNotes(current.release)
             }
             else -> Unit
@@ -91,6 +96,10 @@ fun AboutUpdateCard(viewModel: UpdateViewModel, currentVersion: String) {
             else -> null
         }
         if (release != null) {
+            if (state is UpdateState.Failed) {
+                Text(stringResource(R.string.update_available_title, release.tag.removePrefix("v")))
+                ApkSizeHint(release)
+            }
             UpdateProgress(release, state, viewModel)
         } else if (state is UpdateState.Failed) {
             ErrorText(errorText((state as UpdateState.Failed).error))
@@ -150,8 +159,22 @@ private fun UpdateProgress(release: Release, state: UpdateState, viewModel: Upda
     }
     when (state) {
         is UpdateState.Downloading -> {
-            Text(stringResource(R.string.update_downloading, (state.fraction * 100).toInt()))
-            LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
+            val downloaded = state.downloadedBytes.coerceAtLeast(0L)
+            if (state.totalBytes > 0L) {
+                Text(stringResource(R.string.update_downloading, (state.fraction * 100).toInt()))
+                Hint(
+                    stringResource(
+                        R.string.audio_pack_progress,
+                        Formatter.formatFileSize(context, downloaded),
+                        Formatter.formatFileSize(context, state.totalBytes),
+                    ),
+                )
+                LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
+            } else {
+                Text(stringResource(R.string.dictionaries_stage_downloading))
+                if (downloaded > 0L) Hint(Formatter.formatFileSize(context, downloaded))
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth(), color = AccentDefaults.progress)
+            }
         }
         is UpdateState.Installing -> {
             Text(stringResource(R.string.update_installing))
@@ -200,6 +223,15 @@ private fun errorText(error: UpdateError): String = stringResource(
         UpdateError.INSTALL_FAILED -> R.string.update_error_install
     },
 )
+
+@Composable
+private fun ApkSizeHint(release: Release) {
+    val context = LocalContext.current
+    val size = remember(release) {
+        Releases.apkFor(release, Build.SUPPORTED_ABIS.orEmpty().toList())?.size?.takeIf { it > 0L }
+    } ?: return
+    Hint(Formatter.formatFileSize(context, size))
+}
 
 @Composable
 private fun ErrorText(text: String) {
