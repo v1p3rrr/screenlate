@@ -18,6 +18,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.google.common.truth.Truth.assertThat
+import com.vpr.screenlate.R
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.anki.AnkiDeck
 import com.vpr.screenlate.core.anki.AnkiModel
@@ -32,6 +33,7 @@ import com.vpr.screenlate.core.common.settings.ThemeMode
 import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.formContent
 import com.vpr.screenlate.ui.theme.ScreenlateTheme
+import com.vpr.screenlate.ui.verifyCredentialFieldKeyboard
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
@@ -202,7 +204,7 @@ class FlashcardProfilesDeviceTest {
                                     offlineMode = false,
                                     corrupted = false,
                                     hasStoredToken = true,
-                                    tokenInput = "",
+                                    tokenInput = "nmn_test_token",
                                     onTokenInputChange = {},
                                     testState = NaminoriTestUiState.Success("Taro", 2),
                                     decks = sampleDecks,
@@ -249,6 +251,8 @@ class FlashcardProfilesDeviceTest {
         compose.onNodeWithText("{screenshot}").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("{audio}").performScrollTo().assertIsDisplayed()
         saveScreenshot("flashcards_dark_naminori.png")
+
+        compose.verifyCredentialFieldKeyboard(baseContext.getString(R.string.naminori_token_label), "nmn_test_token")
     }
 
     private fun saveScreenshot(name: String) {

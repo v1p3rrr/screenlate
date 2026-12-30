@@ -1546,6 +1546,41 @@ class OverlayController(
      */
     private fun showBubbleMenu() {
         cancelPendingSingleTap()
+        val activeSource = scanSource ?: lookupSources.source.value
+        val content = bubbleMenuContent(activeSource)
+        val locale = service.resources.configuration.locales[0]
+        val shown = languages.quick.takeIf { it.size > 1 && activeSource !is LookupSource.Photo }.orEmpty()
+        val codes = FlagCodes(languages)
+        val chips = shown.map { language ->
+            val flag = if (eInk) null else Flags.of(languages, language)
+            BubbleMenu.Chip(
+                name = language.displayName(locale),
+                code = Flags.code(language),
+                flag = flag,
+                selected = language == activeLanguage,
+                coded = flag != null && codes.coded(language),
+            ) {
+                if (language != activeLanguage) {
+                    Log.d(TAG, "Active language ${language.code} from the bubble menu")
+                    selectBubbleLanguage(language)
+                }
+            }
+        }
+        if (content.items.isEmpty() && chips.isEmpty() && content.profileSelector == null) return
+        haptic()
+        bubbleMenu.show(
+            content.items,
+            bubbleBox(),
+            usableBounds(),
+            dark = isDarkTheme(),
+            eInk = eInk,
+            chips = chips,
+            profileSelector = content.profileSelector,
+            avoidAnchorHorizontally = state == State.DOCKED && !settings.dockSide.horizontal,
+        )
+    }
+
+    private fun bubbleMenuContent(activeSource: LookupSource): BubbleMenu.Content {
         // The docked bubble has no aim, and its scan is not shown.
         val photo = scanSource as? LookupSource.Photo
         val storedPhotoText = photoLayout?.takeIf { photo != null && it.first == (photo.documentId to photo.revision) }?.second
@@ -1559,7 +1594,6 @@ class OverlayController(
             }
             CopyMenuText.paragraph(layout, aimed, shown)
         }
-        val activeSource = scanSource ?: lookupSources.source.value
         val inApp = foregroundPackage == service.packageName || activeSource is LookupSource.Photo
         val flashcardLanguage = when (activeSource) {
             is LookupSource.Photo -> glyphLanguage(activeSource, activeLanguage)
@@ -1632,24 +1666,6 @@ class OverlayController(
             }
             if (!inApp) add(BubbleMenu.Item(service.getString(R.string.overlay_menu_open_app), ::openApp))
         }
-        val locale = service.resources.configuration.locales[0]
-        val shown = languages.quick.takeIf { it.size > 1 && activeSource !is LookupSource.Photo }.orEmpty()
-        val codes = FlagCodes(languages)
-        val chips = shown.map { language ->
-            val flag = if (eInk) null else Flags.of(languages, language)
-            BubbleMenu.Chip(
-                name = language.displayName(locale),
-                code = Flags.code(language),
-                flag = flag,
-                selected = language == activeLanguage,
-                coded = flag != null && codes.coded(language),
-            ) {
-                if (language != activeLanguage) {
-                    Log.d(TAG, "Active language ${language.code} from the bubble menu")
-                    selectBubbleLanguage(language)
-                }
-            }
-        }
         val configuredProfiles = flashcardSettings?.profiles.orEmpty().filter { it.configured }
         val profileSelector = if (configuredProfiles.size >= 2) {
             val activeProfile = flashcardSettings?.activeProfile ?: configuredProfiles.first()
@@ -1669,37 +1685,39 @@ class OverlayController(
                     subtitle = subtitle,
                     selected = profile.id == activeProfile.id,
                     warning = profile.kind == FlashcardProfileKind.NAMINORI && offline,
-                ) {
-                    scope.launch {
-                        anki.notes.setActiveProfile(flashcardLanguage, profile.id)
-                        if (flashcardLanguage == scanLanguage.value && lastObservedFlashcardProfile != flashcardLanguage to profile.id) {
-                            lastObservedFlashcardProfile = flashcardLanguage to profile.id
-                            popupNotes.onActiveProfileChanged(flashcardLanguage)
-                        }
-                    }
-                }
+                )
             }
             BubbleMenu.ProfileSelector(
                 label = service.getString(R.string.overlay_menu_flashcards_profile),
                 expandContentDescription = service.getString(R.string.overlay_menu_profiles_expand),
                 collapseContentDescription = service.getString(R.string.overlay_menu_profiles_collapse),
                 options = options,
-            )
+            ) { profileId, onSaved ->
+                scope.launch {
+                    try {
+                        anki.notes.setActiveProfile(flashcardLanguage, profileId)
+                    } catch (error: java.io.IOException) {
+                        Log.w(TAG, "Could not switch flashcard profile", error)
+                        onSaved(null)
+                        return@launch
+                    }
+                    val actualId = anki.notes.cachedActiveProfile(flashcardLanguage)?.id
+                    if (flashcardLanguage == scanLanguage.value && lastObservedFlashcardProfile != flashcardLanguage to actualId) {
+                        lastObservedFlashcardProfile = flashcardLanguage to actualId
+                        popupNotes.onActiveProfileChanged(flashcardLanguage)
+                    }
+                    val content = if (bubbleMenu.isProfileMenuOpen) {
+                        bubbleMenuContent(scanSource ?: lookupSources.source.value)
+                    } else {
+                        null
+                    }
+                    onSaved(content)
+                }
+            }
         } else {
             null
         }
-        if (items.isEmpty() && chips.isEmpty() && profileSelector == null) return
-        haptic()
-        bubbleMenu.show(
-            items,
-            bubbleBox(),
-            usableBounds(),
-            dark = isDarkTheme(),
-            eInk = eInk,
-            chips = chips,
-            profileSelector = profileSelector,
-            avoidAnchorHorizontally = state == State.DOCKED && !settings.dockSide.horizontal,
-        )
+        return BubbleMenu.Content(items, profileSelector)
     }
 
     private fun openLastAnkiNote() {

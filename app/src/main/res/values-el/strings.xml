@@ -160,7 +160,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Πρόταση με σημεία τονισμού στις λέξεις σε τύπο λεξικού, ως κείμενο</string>
     <string name="anki_adding">Προσθήκη σημειώσεων</string>
     <string name="anki_screenshot_by_default">Στιγμιότυπο από προεπιλογή</string>
-    <string name="anki_screenshot_by_default_hint">Το απλό πάτημα λαμβάνει στιγμιότυπο περιοχής· το παρατεταμένο πάτημα προσθέτει χωρίς εικόνα.</string>
+    <string name="anki_screenshot_by_default_hint">Επισύναψη στιγμιότυπου οθόνης με πάτημα του +. Κράτησε πατημένο το + για να αλλάξεις την επιλογή «Εικόνα» για μία κάρτα ή να επιλέξεις «Αποθήκευση ως προεπιλογή».</string>
     <string name="anki_remember_crop_area">Απομνημόνευση περιοχής στιγμιοτύπου</string>
     <string name="anki_remember_crop_area_hint">Επαναχρησιμοποιεί την τελευταία επιβεβαιωμένη περιοχή περικοπής αντί να επιλέγει το κείμενο γύρω από τη λέξη.</string>
     <string name="anki_duplicates">Διπλότυπα</string>
@@ -1073,7 +1073,7 @@
     <string name="sentence_recording_toggle">Εγγραφή ήχου αναπαραγωγής</string>
     <string name="sentence_recording_toggle_hint">Καταγράφει ήχο πολυμέσων στο παρασκήνιο για αποθήκευση ήχου προτάσεων στις κάρτες.</string>
     <string name="sentence_audio_default_editor">Πρόγραμμα επεξεργασίας ήχου από προεπιλογή</string>
-    <string name="sentence_audio_default_editor_hint">Άνοιγμα με κανονικό πάτημα στο «Προσθήκη». Όταν είναι ανενεργό, επιλέξτε ήχο από το μενού παρατεταμένου πατήματος. Απαιτείται εγγραφή ήχου.</string>
+    <string name="sentence_audio_default_editor_hint">Αν υπάρχει ηχογράφηση της πρότασης, το πάτημα του + ανοίγει τον επεξεργαστή. Κράτησε πατημένο το + για να αλλάξεις την επιλογή «Ήχος» για μία κάρτα ή να επιλέξεις «Αποθήκευση ως προεπιλογή».</string>
     <string name="sentence_recording_limits_label">Όρια διάρκειας</string>
     <string name="sentence_recording_limits_hint">Εφαρμόζονται από την επόμενη σάρωση.</string>
     <string name="sentence_recording_limit_history">Ιστορικό πριν από τη σάρωση</string>

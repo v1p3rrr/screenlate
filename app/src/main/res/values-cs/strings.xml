@@ -164,7 +164,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Věta se značkami přízvuku u slov ve slovníkovém tvaru jako text</string>
     <string name="anki_adding">Přidávání poznámek</string>
     <string name="anki_screenshot_by_default">Snímek obrazovky ve výchozím nastavení</string>
-    <string name="anki_screenshot_by_default_hint">Klepnutí zachytí výřez obrazovky; podržení přidá poznámku bez obrázku.</string>
+    <string name="anki_screenshot_by_default_hint">Klepnutím na + připojíte snímek obrazovky. Podržením + změníte volbu „Obrázek“ pro jednu kartu nebo vyberete „Uložit jako výchozí“.</string>
     <string name="anki_remember_crop_area">Zapamatovat oblast snímku</string>
     <string name="anki_remember_crop_area_hint">Znovu použije naposledy potvrzený výřez obrazovky místo výběru textu kolem slova.</string>
     <string name="anki_duplicates">Duplicity</string>
@@ -1099,7 +1099,7 @@
     <string name="sentence_recording_toggle">Nahrávat zvuk přehrávání</string>
     <string name="sentence_recording_toggle_hint">Zaznamenává zvuk médií na pozadí pro uložení zvuku vět ke kartám.</string>
     <string name="sentence_audio_default_editor">Editor zvuku ve výchozím nastavení</string>
-    <string name="sentence_audio_default_editor_hint">Otevřít běžným klepnutím na „Přidat“. Při vypnutí vyberte zvuk v nabídce dlouhého stisku. Vyžaduje nahrávání zvuku.</string>
+    <string name="sentence_audio_default_editor_hint">Pokud je k dispozici nahrávka věty, klepnutím na + otevřete editor. Podržením + změníte volbu „Zvuk“ pro jednu kartu nebo vyberete „Uložit jako výchozí“.</string>
     <string name="sentence_recording_limits_label">Limity trvání</string>
     <string name="sentence_recording_limits_hint">Platí od příštího skenu.</string>
     <string name="sentence_recording_limit_history">Historie před skenem</string>

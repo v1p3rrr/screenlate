@@ -91,6 +91,7 @@ import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SettingsScaffold
 import com.vpr.screenlate.ui.components.TooltipIconButton
 import com.vpr.screenlate.ui.components.formContent
+import com.vpr.screenlate.ui.components.rememberCredentialFieldFocus
 import com.vpr.screenlate.ui.theme.AccentDefaults
 import java.text.Collator
 import java.util.Locale
@@ -565,6 +566,7 @@ private fun rememberProfileFormState(initialProfile: AiProfile, initialKey: Stri
 @Composable
 private fun ProfileFormFields(state: ProfileFormState) {
     val context = LocalContext.current
+    val keyFocus = rememberCredentialFieldFocus(masked = !state.showKey)
     var presetMenuOpen by remember { mutableStateOf(false) }
     val selectedPreset = AiProviderPreset.byId(state.presetId)
 
@@ -653,11 +655,14 @@ private fun ProfileFormFields(state: ProfileFormState) {
                 TooltipIconButton(
                     icon = if (state.showKey) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
                     tooltip = stringResource(if (state.showKey) R.string.ai_api_key_hide else R.string.ai_api_key_show),
-                    onClick = { state.showKey = !state.showKey },
+                    onClick = {
+                        state.showKey = !state.showKey
+                        if (!state.showKey) keyFocus.onMasked()
+                    },
                 )
             },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(keyFocus.modifier),
         )
 
         if (AiHttpPolicy.isCleartextWithKey(state.baseUrl, state.apiKey)) {

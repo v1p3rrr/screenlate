@@ -160,7 +160,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">লেখা হিসেবে অভিধান রূপে থাকা শব্দের শ্বাসাঘাত চিহ্নসহ বাক্য</string>
     <string name="anki_adding">নোট যোগ করা</string>
     <string name="anki_screenshot_by_default">ডিফল্টভাবে স্ক্রিনশট</string>
-    <string name="anki_screenshot_by_default_hint">ট্যাপ করলে স্ক্রিনশটের অংশ নির্বাচন করা যায়; চেপে ধরলে ছবি ছাড়াই যোগ হয়।</string>
+    <string name="anki_screenshot_by_default_hint">+ ট্যাপ করলে স্ক্রিনশট সংযুক্ত হবে। একটি কার্ডের জন্য ‘ছবি’ বদলাতে বা ‘ডিফল্ট হিসেবে সংরক্ষণ করুন’ বেছে নিতে + চেপে ধরুন।</string>
     <string name="anki_remember_crop_area">স্ক্রিনশটের অংশ মনে রাখুন</string>
     <string name="anki_remember_crop_area_hint">শব্দের আশপাশের লেখা নির্বাচনের বদলে সর্বশেষ নিশ্চিত করা স্ক্রিন ক্রপ অংশ পুনরায় ব্যবহার করে।</string>
     <string name="anki_duplicates">ডুপ্লিকেট</string>
@@ -1073,7 +1073,7 @@
     <string name="sentence_recording_toggle">প্লেব্যাক অডিও রেকর্ড করুন</string>
     <string name="sentence_recording_toggle_hint">কার্ডের সাথে বাক্যের অডিও সংরক্ষণ করতে পটভূমিতে মিডিয়া অডিও ধারণ করে।</string>
     <string name="sentence_audio_default_editor">ডিফল্টভাবে অডিও সম্পাদক</string>
-    <string name="sentence_audio_default_editor_hint">“যোগ করুন”-এ সাধারণ ট্যাপে খুলুন। বন্ধ থাকলে, চেপে ধরে রাখা মেনু থেকে অডিও বেছে নিন। অডিও রেকর্ডিং প্রয়োজন।</string>
+    <string name="sentence_audio_default_editor_hint">বাক্যের রেকর্ডিং থাকলে + ট্যাপ করলে এডিটর খুলবে। একটি কার্ডের জন্য ‘অডিও’ বদলাতে বা ‘ডিফল্ট হিসেবে সংরক্ষণ করুন’ বেছে নিতে + চেপে ধরুন।</string>
     <string name="sentence_recording_limits_label">স্থায়িত্বের সীমা</string>
     <string name="sentence_recording_limits_hint">পরবর্তী স্ক্যান থেকে প্রযোজ্য হবে।</string>
     <string name="sentence_recording_limit_history">স্ক্যানের পূর্বের ইতিহাস</string>

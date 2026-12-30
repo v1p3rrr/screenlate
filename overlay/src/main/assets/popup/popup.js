@@ -103,6 +103,7 @@ const Popup = (() => {
     const HOLD_MS = 450;
     const buttonsWithHoldMenu = new WeakSet();
     const SELECTION_GAP = 8;
+    const SELECTION_HANDLE_GAP = 32;
     const KANJI_STATS = ['strokes', 'grade', 'jlpt', 'freq'];
     /** Characters of a headword that open their own entry when tapped (drawSegments). */
     const HAN_CHARACTER = /[\p{Script=Han}〇]/u;
@@ -1948,6 +1949,19 @@ const Popup = (() => {
     document.addEventListener('selectionchange', scheduleSelectionCopy);
     content.addEventListener('scroll', scheduleSelectionCopy);
     aiPanelBody.addEventListener('scroll', scheduleSelectionCopy);
+    window.addEventListener('resize', scheduleSelectionCopy);
+    if (typeof ResizeObserver === 'function') {
+        const observer = new ResizeObserver(scheduleSelectionCopy);
+        observer.observe(content);
+        observer.observe(aiPanelBody);
+    }
+
+    function selectionScrollArea(range) {
+        const ancestor = range.commonAncestorContainer;
+        if (content.contains(ancestor)) return content;
+        if (aiPanelBody.contains(ancestor)) return aiPanelBody;
+        return null;
+    }
 
     /**
      * The selected text inside the entries or AI panel, or '' when nothing there is selected. [withoutReadings] leaves out
@@ -1956,8 +1970,7 @@ const Popup = (() => {
     function selectedText(withoutReadings = false) {
         const selection = window.getSelection();
         if (!selection || selection.isCollapsed || selection.rangeCount === 0) return '';
-        const ancestor = selection.getRangeAt(0).commonAncestorContainer;
-        if (!content.contains(ancestor) && !aiPanelBody.contains(ancestor)) return '';
+        if (!selectionScrollArea(selection.getRangeAt(0))) return '';
         if (!withoutReadings) return selection.toString().trim();
         document.documentElement.classList.add('copying');
         try {
@@ -1967,21 +1980,60 @@ const Popup = (() => {
         }
     }
 
-    /** Shows Copy above the selection (below when there is no room above); inside the app the system toolbar does it. */
+    /** Keep Copy in the scrolling pane and clear of the selection handles when there is room. */
     function placeSelectionCopy() {
-        if (document.documentElement.dataset.embedded === 'true' || !selectedText()) {
+        const selection = window.getSelection();
+        if (document.documentElement.dataset.embedded === 'true' || !selection ||
+            selection.isCollapsed || !selection.rangeCount) {
+            clearSelectionCopy();
+            return;
+        }
+        const range = selection.getRangeAt(0);
+        const area = selectionScrollArea(range);
+        if (!area) {
+            clearSelectionCopy();
+            return;
+        }
+        const pane = area.getBoundingClientRect();
+        const rect = range.getBoundingClientRect();
+        const viewportTop = Math.max(0, pane.top);
+        const viewportBottom = Math.min(window.innerHeight, pane.bottom);
+        const visibleLeft = Math.max(0, pane.left, rect.left);
+        const visibleRight = Math.min(window.innerWidth, pane.right, rect.right);
+        if (Math.max(viewportTop, rect.top) >= Math.min(viewportBottom, rect.bottom) ||
+            visibleLeft >= visibleRight || !selection.toString().trim()) {
             clearSelectionCopy();
             return;
         }
         const label = labelOf('copy');
         if (selectionCopy.textContent !== label) selectionCopy.textContent = label;
         if (selectionCopy.hidden) selectionCopy.hidden = false;
-        const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
         const width = selectionCopy.offsetWidth;
         const height = selectionCopy.offsetHeight;
+        const minTop = viewportTop + 4;
+        const maxTop = viewportBottom - height - 4;
+        const minLeft = Math.max(0, pane.left) + 4;
+        const maxLeft = Math.min(window.innerWidth, pane.right) - width - 4;
+        if (maxTop < minTop || maxLeft < minLeft) {
+            clearSelectionCopy();
+            return;
+        }
         const above = rect.top - height - SELECTION_GAP;
-        const top = above >= 0 ? above : Math.min(rect.bottom + SELECTION_GAP, window.innerHeight - height);
-        const left = Math.max(4, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 4));
+        const below = rect.bottom + SELECTION_HANDLE_GAP;
+        let top = above;
+        if (above < minTop) {
+            if (below <= maxTop) {
+                top = below;
+            } else if (rect.top < viewportTop && rect.bottom <= viewportBottom) {
+                // The start handle is offscreen, so keep Copy away from the visible end handle.
+                top = minTop;
+            } else if (rect.bottom > viewportBottom && rect.top >= viewportTop) {
+                top = maxTop;
+            } else {
+                top = rect.top - viewportTop >= viewportBottom - rect.bottom ? minTop : maxTop;
+            }
+        }
+        const left = Math.max(minLeft, Math.min((visibleLeft + visibleRight - width) / 2, maxLeft));
         const topPx = `${top}px`;
         const leftPx = `${left}px`;
         if (lastCopyTop !== topPx) {

@@ -2,9 +2,12 @@ package com.vpr.screenlate.languages
 
 import android.content.ContextWrapper
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.room.Room
 import androidx.test.platform.app.InstrumentationRegistry
+import com.vpr.screenlate.anki.AnkiConnectionCache
+import com.vpr.screenlate.anki.AnkiSettingsViewModel
 import com.vpr.screenlate.core.anki.AnkiAvailability
 import com.vpr.screenlate.core.ai.AiAvailability
 import com.vpr.screenlate.core.ai.AiService
@@ -20,9 +23,15 @@ import com.vpr.screenlate.core.anki.audio.AudioFinder
 import com.vpr.screenlate.core.anki.audio.AudioPlayer
 import com.vpr.screenlate.core.anki.audio.AudioSettingsRepository
 import com.vpr.screenlate.core.anki.audio.OfflineAudioCollections
+import com.vpr.screenlate.core.anki.naminori.InMemoryNaminoriSecretStore
+import com.vpr.screenlate.core.anki.naminori.NaminoriClient
+import com.vpr.screenlate.core.anki.naminori.NaminoriStatusCache
 import com.vpr.screenlate.core.anki.settings.AnkiSettingsRepository
+import com.vpr.screenlate.core.anki.settings.CropAreaRepository
 import com.vpr.screenlate.core.anki.settings.DuplicateScope
+import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.settings.AppSettingsRepository
+import com.vpr.screenlate.core.media.RecordingSettingsRepository
 import com.vpr.screenlate.core.common.audio.PlaybackCoordinator
 import com.vpr.screenlate.core.common.settings.LanguageProfiles
 import com.vpr.screenlate.core.ocr.model.OcrModelStore
@@ -57,6 +66,8 @@ import com.vpr.screenlate.overlay.fonts.PopupFonts
 import com.vpr.screenlate.overlay.settings.PopupAppearanceRepository
 import com.vpr.screenlate.overlay.translate.SentenceTranslation
 import com.vpr.screenlate.search.SearchViewModel
+import com.vpr.screenlate.settings.EInkSizes
+import com.vpr.screenlate.settings.SettingsReset
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.CoroutineScope
@@ -125,6 +136,37 @@ internal class LanguageTestFixture : AutoCloseable {
             appSettings, ankiSettings, PageAppearance(PopupAppearanceRepository(preferences), PopupFonts(context, client), appSettings, context), profiles,
             LanguageInstallation(repository, imports, catalog, bundled, models, DeviceOcr(MlKitOcrEngine(), emptySet(), models, CatalogLanguageModels(catalog), OcrModelChoices(preferences)), OverlaySettingsRepository(preferences), appSettings),
         ).also { viewModels.put("search", it) }
+    }
+
+    fun flashcardEditor(language: Language): AnkiSettingsViewModel {
+        val app = AppSettingsRepository(preferences)
+        val anki = ReadOnlyAnki()
+        val ai = AiSettingsRepository(preferences)
+        val aiSecrets = InMemoryAiSecretStore()
+        val audio = AudioSettingsRepository(preferences, OfflineAudioCollections(context))
+        val sizes = EInkSizes(app, OverlaySettingsRepository(preferences), PopupAppearanceRepository(preferences))
+        val reset = SettingsReset(context, preferences, sizes, audio, aiSecrets, AiService(ai, aiSecrets, { false }, client, { false }))
+        val secret = InMemoryNaminoriSecretStore()
+        val status = NaminoriStatusCache()
+        val naminori = NaminoriClient(client, secret, app)
+        return AnkiSettingsViewModel(
+            anki = anki,
+            notes = AnkiNotes(context, anki, ankiSettings, naminori, secret, status, app),
+            settingsRepository = ankiSettings,
+            settingsReset = reset,
+            cache = AnkiConnectionCache(),
+            translationSettings = TranslationSettingsRepository(preferences),
+            aiSettings = ai,
+            cropAreaSettings = CropAreaRepository(preferences),
+            recordingSettings = RecordingSettingsRepository(preferences),
+            naminoriClient = naminori,
+            naminoriSecretStore = secret,
+            naminoriStatusCache = status,
+            appSettings = app,
+            dictionaries = repository,
+            profiles = profiles,
+            savedState = SavedStateHandle(mapOf(AnkiSettingsViewModel.ARG_LANGUAGE to language.code)),
+        ).also { viewModels.put("flashcards", it) }
     }
 
     override fun close() {

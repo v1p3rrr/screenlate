@@ -168,7 +168,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Phrase avec l’accent tonique marqué sur les mots sous leur forme de dictionnaire, en texte</string>
     <string name="anki_adding">Ajout de notes</string>
     <string name="anki_screenshot_by_default">Capture d’écran par défaut</string>
-    <string name="anki_screenshot_by_default_hint">Un appui capture une zone d’écran ; un appui long ajoute sans image.</string>
+    <string name="anki_screenshot_by_default_hint">Joindre une capture d’écran en touchant +. Maintiens + enfoncé pour modifier « Image » pour une seule carte ou choisir « Définir par défaut ».</string>
     <string name="anki_remember_crop_area">Mémoriser la zone de capture</string>
     <string name="anki_remember_crop_area_hint">Réutilise la dernière zone d’écran confirmée au lieu de sélectionner le texte autour du mot.</string>
 
@@ -1094,7 +1094,7 @@
     <string name="sentence_recording_toggle">Enregistrer le son des médias</string>
     <string name="sentence_recording_toggle_hint">Enregistre le son multimédia en arrière-plan pour joindre l’audio de phrases aux notes.</string>
     <string name="sentence_audio_default_editor">Éditeur audio par défaut</string>
-    <string name="sentence_audio_default_editor_hint">Ouvrir d’un simple appui sur « Ajouter ». Si désactivé, choisir l’audio dans le menu d’appui long. Nécessite l’enregistrement audio.</string>
+    <string name="sentence_audio_default_editor_hint">Ouvrir l’éditeur en touchant + si un enregistrement de la phrase est disponible. Maintiens + enfoncé pour modifier « Audio » pour une seule carte ou choisir « Définir par défaut ».</string>
     <string name="sentence_recording_limits_label">Limites de durée</string>
     <string name="sentence_recording_limits_hint">S’appliquent à partir de la prochaine analyse.</string>
     <string name="sentence_recording_limit_history">Historique avant l’analyse</string>

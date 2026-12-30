@@ -170,7 +170,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Zdanie z akcentem zaznaczonym w słowach w formie podstawowej, jako tekst</string>
     <string name="anki_adding">Dodawanie notatek</string>
     <string name="anki_screenshot_by_default">Domyślnie zrzut ekranu</string>
-    <string name="anki_screenshot_by_default_hint">Dotknięcie wybiera obszar zrzutu ekranu; przytrzymanie dodaje bez obrazu.</string>
+    <string name="anki_screenshot_by_default_hint">Dołącz zrzut ekranu po dotknięciu +. Przytrzymaj +, aby zmienić opcję „Obraz” dla jednej karty lub wybrać „Zapisz jako domyślne”.</string>
     <string name="anki_remember_crop_area">Zapamiętuj obszar zrzutu</string>
     <string name="anki_remember_crop_area_hint">Używa ostatnio zatwierdzonego obszaru ekranu zamiast automatycznego zaznaczania tekstu wokół słowa.</string>
 
@@ -1107,7 +1107,7 @@
     <string name="sentence_recording_toggle">Nagraj dźwięk odtwarzania</string>
     <string name="sentence_recording_toggle_hint">Przechwytuje dźwięk multimediów w tle, aby dołączać audio zdań do notatek.</string>
     <string name="sentence_audio_default_editor">Domyślnie edytor audio</string>
-    <string name="sentence_audio_default_editor_hint">Otwieraj zwykłym stuknięciem w „Dodaj”. Gdy wyłączone, wybierz audio z menu przytrzymania. Wymaga nagrywania dźwięku.</string>
+    <string name="sentence_audio_default_editor_hint">Dotknij +, aby otworzyć edytor, jeśli jest dostępne nagranie zdania. Przytrzymaj +, aby zmienić opcję „Dźwięk” dla jednej karty lub wybrać „Zapisz jako domyślne”.</string>
     <string name="sentence_recording_limits_label">Limity czasu trwania</string>
     <string name="sentence_recording_limits_hint">Obowiązują od następnego skanu.</string>
     <string name="sentence_recording_limit_history">Historia przed skanem</string>

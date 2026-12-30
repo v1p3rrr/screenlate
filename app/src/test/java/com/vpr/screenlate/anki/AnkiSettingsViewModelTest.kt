@@ -188,6 +188,27 @@ class AnkiSettingsViewModelTest {
         }
 
     @Test
+    fun `saving an unrelated edit keeps the latest screenshot default`() = runTest(testDispatcher) {
+        val h = createHarness()
+        val language = Language.JAPANESE
+        val draft = FlashcardProfile(id = "anki", name = "Mining", screenshotByDefault = false)
+        h.settingsRepository.updateLanguageSettings(language) {
+            it.copy(profiles = listOf(draft.copy(screenshotByDefault = true)))
+        }
+
+        h.viewModel.saveProfile(language, draft.copy(name = "Vocabulary"), preserveScreenshotDefault = true)
+        advanceUntilIdle()
+        var saved = h.settingsRepository.currentLanguageSettings(language).profile(draft.id)!!
+        assertThat(saved.name).isEqualTo("Vocabulary")
+        assertThat(saved.screenshotByDefault).isTrue()
+
+        h.viewModel.saveProfile(language, saved.copy(screenshotByDefault = false))
+        advanceUntilIdle()
+        saved = h.settingsRepository.currentLanguageSettings(language).profile(draft.id)!!
+        assertThat(saved.screenshotByDefault).isFalse()
+    }
+
+    @Test
     fun `cross language prefill keeps deck only on same language and gates pronunciation colors`() =
         runTest(testDispatcher) {
             val h = createHarness()

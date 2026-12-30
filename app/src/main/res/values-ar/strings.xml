@@ -174,7 +174,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">الجملة مع علامات النبر على الكلمات بصيغتها المعجمية، كنص</string>
     <string name="anki_adding">إضافة الملاحظات</string>
     <string name="anki_screenshot_by_default">لقطة شاشة بشكل افتراضي</string>
-    <string name="anki_screenshot_by_default_hint">النقر يلتقط منطقة من الشاشة؛ والنقر مع الاستمرار يضيف دون صورة.</string>
+    <string name="anki_screenshot_by_default_hint">أرفق لقطة شاشة عند النقر على +. اضغط مطولًا على + لتغيير «صورة» لبطاقة واحدة أو اختر «حفظ كافتراضي».</string>
     <string name="anki_remember_crop_area">تذكّر منطقة لقطة الشاشة</string>
     <string name="anki_remember_crop_area_hint">يعيد استخدام آخر منطقة قصّ مؤكدة للشاشة بدلاً من تحديد النص حول الكلمة.</string>
 
@@ -1133,7 +1133,7 @@
     <string name="sentence_recording_toggle">تسجيل صوت التشغيل</string>
     <string name="sentence_recording_toggle_hint">يلتقط صوت الوسائط في الخلفية لحفظ صوت الجمل مع البطاقات.</string>
     <string name="sentence_audio_default_editor">محرر الصوت افتراضيًا</string>
-    <string name="sentence_audio_default_editor_hint">يفتح بالنقر العادي على «إضافة». عند التعطيل، اختر الصوت من قائمة الضغط المطول. يتطلب تسجيل الصوت.</string>
+    <string name="sentence_audio_default_editor_hint">افتح المحرّر عند النقر على + إذا كان تسجيل الجملة متاحًا. اضغط مطولًا على + لتغيير «صوت» لبطاقة واحدة أو اختر «حفظ كافتراضي».</string>
     <string name="sentence_recording_limits_label">حدود المدة</string>
     <string name="sentence_recording_limits_hint">تُطبّق بدءًا من الفحص التالي.</string>
     <string name="sentence_recording_limit_history">السجل قبل الفحص</string>

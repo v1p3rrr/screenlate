@@ -82,22 +82,17 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val subtitle: String? = null,
         val selected: Boolean,
         val warning: Boolean = false,
-        val onClick: () -> Unit,
     )
+
+    class Content(val items: List<Item>, val profileSelector: ProfileSelector?)
 
     class ProfileSelector(
         val label: String,
         val expandContentDescription: String,
         val collapseContentDescription: String,
         val options: List<ProfileOption>,
-    ) {
-        constructor(label: String, options: List<ProfileOption>) : this(
-            label = label,
-            expandContentDescription = label,
-            collapseContentDescription = label,
-            options = options,
-        )
-    }
+        val onSelect: (profileId: String, onSaved: (Content?) -> Unit) -> Unit,
+    )
 
     /** Made again for each menu: a theme keeps the day or night look it was made with. */
     private var themed: Context = context
@@ -115,6 +110,11 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
     private var placedAbove: Boolean? = null
     private var currentTopY: Float? = null
     private var currentAvoidHorizontal = false
+    private var selectingProfile = false
+    private var profileItems: LinearLayout? = null
+    private var profilesExpanded = false
+
+    internal val isProfileMenuOpen: Boolean get() = window != null && profileItems != null
 
     /**
      * Overlays stay above the lock screen, where the menu would take the first touch of the unlock. The broadcast
@@ -151,7 +151,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         val margin = MARGIN_DP * density
         val area = Box(bounds.left + margin, bounds.top + margin, bounds.right - margin, bounds.bottom - margin)
         val selector = profileSelector?.takeIf { it.options.isNotEmpty() }
-        val card = card(items, chips, selector)
+        val itemList = LinearLayout(themed).apply { orientation = LinearLayout.VERTICAL }
+        val card = card(items, chips, selector, itemList)
         val gap = GAP_DP * density
         val fullMaxWidth = min(area.width, MAX_WIDTH_DP * density).roundToInt().coerceAtLeast(1)
         val sideWidth = if (avoidAnchorHorizontally) {
@@ -177,6 +178,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         }
         if (!OverlayWindows.add(windowManager, root, params)) return
         window = root
+        profileItems = itemList.takeIf { selector != null }
         currentAnchor = anchor
         currentArea = area
         currentShadow = shadow
@@ -211,6 +213,8 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         placedAbove = null
         currentTopY = null
         currentAvoidHorizontal = false
+        profileItems = null
+        profilesExpanded = false
         runCatching { context.unregisterReceiver(screenOff) }
         runCatching { windowManager.removeView(view) }
     }
@@ -287,7 +291,12 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         runCatching { windowManager.updateViewLayout(root, params) }
     }
 
-    private fun card(items: List<Item>, chips: List<Chip>, profileSelector: ProfileSelector?) = LinearLayout(themed).apply {
+    private fun card(
+        items: List<Item>,
+        chips: List<Chip>,
+        profileSelector: ProfileSelector?,
+        itemList: LinearLayout,
+    ) = LinearLayout(themed).apply {
         orientation = LinearLayout.VERTICAL
         background = popupBackground()
         elevation = if (eInk) 0f else ELEVATION_DP * density
@@ -299,17 +308,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             addView(chipRow(chips))
             if (profileSelector != null || items.isNotEmpty()) addView(itemDivider())
         }
-        val itemList = LinearLayout(themed).apply {
-            orientation = LinearLayout.VERTICAL
-            if (profileSelector != null) {
-                addView(profileSelectorView(profileSelector))
-                if (items.isNotEmpty()) addView(itemDivider())
-            }
-            items.forEachIndexed { index, item ->
-                if (index > 0) addView(itemDivider())
-                addView(itemView(item))
-            }
-        }
+        bindItems(itemList, items, profileSelector)
         val scroll = ScrollView(themed).apply {
             isVerticalScrollBarEnabled = false
             addView(itemList, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
@@ -317,16 +316,46 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
-    private fun profileSelectorView(selector: ProfileSelector): View {
+    private fun bindItems(
+        itemList: LinearLayout,
+        items: List<Item>,
+        selector: ProfileSelector?,
+    ) {
+        itemList.removeAllViews()
+        if (selector != null) {
+            itemList.addView(profileSelectorView(selector) { option ->
+                if (window == null || option.selected || selectingProfile) return@profileSelectorView
+                selectingProfile = true
+                selector.onSelect(option.id) { content ->
+                    selectingProfile = false
+                    // Refresh an open profile menu, including one reopened while the save was in flight.
+                    val openItems = profileItems
+                    if (window != null && openItems != null && content != null) {
+                        bindItems(openItems, content.items, content.profileSelector)
+                        relayoutForExpansion()
+                    }
+                }
+            })
+            if (items.isNotEmpty()) itemList.addView(itemDivider())
+        }
+        items.forEachIndexed { index, item ->
+            if (index > 0) itemList.addView(itemDivider())
+            itemList.addView(itemView(item))
+        }
+    }
+
+    private fun profileSelectorView(
+        selector: ProfileSelector,
+        onSelect: (ProfileOption) -> Unit,
+    ): View {
         val horizontal = (ITEM_PADDING_DP * density).roundToInt()
         val vertical = (ITEM_VERTICAL_PADDING_DP * density).roundToInt()
         val primary = if (eInk) Color.BLACK else color(android.R.attr.textColorPrimary)
         val secondary = if (eInk) Color.BLACK else color(android.R.attr.textColorSecondary)
         val accent = if (eInk) Color.BLACK else color(android.R.attr.colorAccent)
 
-        var expanded = false
         val chevronView = TextView(themed).apply {
-            text = "\u25BE"
+            text = if (profilesExpanded) "\u25B4" else "\u25BE"
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(secondary)
             gravity = Gravity.CENTER
@@ -349,7 +378,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             isClickable = true
             isFocusable = true
             setPaddingRelative(horizontal, vertical, horizontal, vertical)
-            contentDescription = selector.expandContentDescription
+            contentDescription = if (profilesExpanded) selector.collapseContentDescription else selector.expandContentDescription
             if (!eInk) {
                 attr(android.R.attr.selectableItemBackground).resourceId.takeIf { it != 0 }?.let {
                     background = themed.getDrawable(it)
@@ -360,7 +389,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
         }
         val optionsContainer = LinearLayout(themed).apply {
             orientation = LinearLayout.VERTICAL
-            visibility = View.GONE
+            visibility = if (profilesExpanded) View.VISIBLE else View.GONE
             setPaddingRelative((8 * density).roundToInt(), 0, 0, (4 * density).roundToInt())
             selector.options.forEach { option ->
                 val optionRow = LinearLayout(themed).apply {
@@ -432,19 +461,17 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
                         }
                         addView(check)
                     }
-                    setOnClickListener {
-                        dismiss()
-                        option.onClick()
-                    }
+                    setOnClickListener { onSelect(option) }
                 }
                 addView(optionRow, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
             }
         }
         headerRow.setOnClickListener {
-            expanded = !expanded
-            optionsContainer.visibility = if (expanded) View.VISIBLE else View.GONE
-            chevronView.text = if (expanded) "\u25B4" else "\u25BE"
-            headerRow.contentDescription = if (expanded) selector.collapseContentDescription else selector.expandContentDescription
+            if (selectingProfile) return@setOnClickListener
+            profilesExpanded = !profilesExpanded
+            optionsContainer.visibility = if (profilesExpanded) View.VISIBLE else View.GONE
+            chevronView.text = if (profilesExpanded) "\u25B4" else "\u25BE"
+            headerRow.contentDescription = if (profilesExpanded) selector.collapseContentDescription else selector.expandContentDescription
             relayoutForExpansion()
         }
         return LinearLayout(themed).apply {
@@ -591,6 +618,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             }
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
             setOnClickListener {
+                if (selectingProfile && profileItems != null) return@setOnClickListener
                 dismiss()
                 item.onClick()
             }
@@ -616,6 +644,7 @@ class BubbleMenu(private val context: Context, private val windowManager: Window
             }
             layoutParams = ViewGroup.LayoutParams(iconSize, iconSize)
             setOnClickListener {
+                if (selectingProfile && profileItems != null) return@setOnClickListener
                 dismiss()
                 trailing.onClick()
             }

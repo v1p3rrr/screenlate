@@ -56,7 +56,7 @@ class PhotoViewerGestureTest {
         try {
             compose.setContent {
                 ScreenlateTheme {
-                    if (visible.value) PhotoViewer(document) { _, viewport ->
+                    if (visible.value) PhotoViewer(document.drawFrame()) { _, viewport ->
                         shown.set(viewport)
                         lookup.show(if (viewport == null) CameraView.Nothing else CameraView.Photo(document, viewport))
                     }

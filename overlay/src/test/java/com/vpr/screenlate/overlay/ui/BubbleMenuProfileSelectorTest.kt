@@ -7,20 +7,22 @@ import org.junit.Test
 class BubbleMenuProfileSelectorTest {
 
     @Test
-    fun `ProfileSelector keeps options and defaults accessibility labels`() {
+    fun `ProfileSelector keeps options and forwards the selected profile id`() {
         val clicked = mutableListOf<String>()
         val options = listOf(
-            BubbleMenu.ProfileOption("p1", "Anki Mining", "Mining · Lapis", selected = true, warning = false) { clicked += "p1" },
-            BubbleMenu.ProfileOption("p2", "Naminori", "Naminori · Anime", selected = false, warning = true) { clicked += "p2" },
+            BubbleMenu.ProfileOption("p1", "Anki Mining", "Mining · Lapis", selected = true),
+            BubbleMenu.ProfileOption("p2", "Naminori", "Naminori · Anime", selected = false, warning = true),
         )
-        val selector = BubbleMenu.ProfileSelector("Flashcards: Anki Mining", options)
-        assertThat(selector.label).isEqualTo("Flashcards: Anki Mining")
-        assertThat(selector.expandContentDescription).isEqualTo(selector.label)
-        assertThat(selector.collapseContentDescription).isEqualTo(selector.label)
+        val selector = BubbleMenu.ProfileSelector("Flashcards profile", "Expand profiles", "Collapse profiles", options) { id, _ ->
+            clicked += id
+        }
+        assertThat(selector.label).isEqualTo("Flashcards profile")
+        assertThat(selector.expandContentDescription).isEqualTo("Expand profiles")
+        assertThat(selector.collapseContentDescription).isEqualTo("Collapse profiles")
         assertThat(selector.options).hasSize(2)
         assertThat(selector.options[0].selected).isTrue()
         assertThat(selector.options[1].warning).isTrue()
-        selector.options[1].onClick()
+        selector.onSelect(selector.options[1].id) {}
         assertThat(clicked).containsExactly("p2")
     }
 

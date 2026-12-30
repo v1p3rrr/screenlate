@@ -168,7 +168,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">משפט עם סימני הטעמה על מילים בצורתן המילונית, כטקסט</string>
     <string name="anki_adding">הוספת רשומות</string>
     <string name="anki_screenshot_by_default">צילום מסך כברירת מחדל</string>
-    <string name="anki_screenshot_by_default_hint">הקשה בוחרת אזור לצילום מסך; לחיצה ארוכה מוסיפה ללא תמונה.</string>
+    <string name="anki_screenshot_by_default_hint">צירוף צילום מסך בהקשה על +. בלחיצה ממושכת על + אפשר לשנות את „תמונה” לכרטיס אחד או לבחור „שמירה כברירת מחדל”.</string>
     <string name="anki_remember_crop_area">זכירת אזור צילום המסך</string>
     <string name="anki_remember_crop_area_hint">משתמש באזור המסך האחרון שאושר במקום לבחור את האזור שסביב הטקסט.</string>
 
@@ -1095,7 +1095,7 @@
     <string name="sentence_recording_toggle">הקלטת שמע מושמע</string>
     <string name="sentence_recording_toggle_hint">לוכד את שמע המדיה ברקע לשמירת שמע המשפט עם הכרטיסיות.</string>
     <string name="sentence_audio_default_editor">עורך שמע כברירת מחדל</string>
-    <string name="sentence_audio_default_editor_hint">נפתח בהקשה רגילה על \"הוסף\". כאשר כבוי, בחר שמע מתפריט לחיצה ארוכה. דורש הקלטת שמע.</string>
+    <string name="sentence_audio_default_editor_hint">אם יש הקלטה של המשפט, הקשה על + תפתח את העורך. בלחיצה ממושכת על + אפשר לשנות את „שמע” לכרטיס אחד או לבחור „שמירה כברירת מחדל”.</string>
     <string name="sentence_recording_limits_label">מגבלות משך זמן</string>
     <string name="sentence_recording_limits_hint">מוחל מהסריקה הבאה.</string>
     <string name="sentence_recording_limit_history">היסטוריה לפני הסריקה</string>

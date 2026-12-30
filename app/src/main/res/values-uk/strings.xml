@@ -164,7 +164,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Речення з наголосами на словах у словниковій формі, текстом</string>
     <string name="anki_adding">Додавання нотаток</string>
     <string name="anki_screenshot_by_default">Знімок екрана за замовчуванням</string>
-    <string name="anki_screenshot_by_default_hint">Натискання — знімок ділянки екрана; утримання — додавання без зображення.</string>
+    <string name="anki_screenshot_by_default_hint">Натискання + додає знімок екрана до картки. Утримуйте +, щоб змінити «Зображення» для однієї картки або вибрати «Зберегти за замовчуванням».</string>
     <string name="anki_remember_crop_area">Запам’ятовувати ділянку знімка</string>
     <string name="anki_remember_crop_area_hint">Повторно використовує останню підтверджену ділянку знімка замість виділення тексту навколо слова.</string>
     <string name="anki_duplicates">Дублікати</string>
@@ -1099,7 +1099,7 @@
     <string name="sentence_recording_toggle">Запис звуку програм</string>
     <string name="sentence_recording_toggle_hint">Записує відтворюваний звук у фоні для збереження аудіо реплік у картки.</string>
     <string name="sentence_audio_default_editor">Аудіоредактор за замовчуванням</string>
-    <string name="sentence_audio_default_editor_hint">Відкривати за звичайного натискання на «Додати». Якщо вимкнено, звук можна вибрати в меню довгого натискання. Потрібен запис звуку.</string>
+    <string name="sentence_audio_default_editor_hint">Натискання + відкриває редактор, якщо є запис речення. Утримуйте +, щоб змінити «Аудіо» для однієї картки або вибрати «Зберегти за замовчуванням».</string>
     <string name="sentence_recording_limits_label">Обмеження тривалості</string>
     <string name="sentence_recording_limits_hint">Застосовуються з наступного сканування.</string>
     <string name="sentence_recording_limit_history">До сканування</string>

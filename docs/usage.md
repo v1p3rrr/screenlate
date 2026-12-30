@@ -366,7 +366,7 @@ Settings → AI lets you connect your own API-backed AI provider (cloud or local
 
 - **Answer language**: defaults to the interface language; choose any language or enter a custom language name for AI explanations (separate from the sentence translation target language under Settings → Translation).
 - **Connection profiles**: add one or more profiles from built-in presets (OpenAI, Anthropic (Claude), Google Gemini, DeepSeek, xAI (Grok), Qwen (DashScope), GLM (Z.ai), Kimi (Moonshot), Mistral, OpenRouter, Groq, Ollama, LM Studio) or a custom OpenAI-compatible / Anthropic-compatible URL. Set the model ID, optional API key, and optional timeout / max output tokens / temperature, then tap **Test connection** to verify reachability and credentials.
-  - API keys are encrypted in Android Keystore on the device and are never included in backups, diagnostic logs, or WebView pages.
+  - API keys are encrypted in Android Keystore on the device and are never included in backups, diagnostic logs, or WebView pages. You can hide the key and continue typing. Editing ends when the key is hidden and the keyboard is closed.
   - Plain `http://` URLs are supported for local servers (such as Ollama or LM Studio on the phone or home network); entering an API key with any plain `http://` URL shows a security warning because the key would travel unencrypted. On Android 17+, servers on the local network require the local-network permission.
   - Screenlate never retries failed AI requests automatically and never silently switches to another AI profile.
 - **External apps & prompt copy**: add installed Android apps from the searchable picker (text-capable apps by default, or toggle **Show all apps** for copy-and-open fallback), configure each app's delivery mode (**Auto**, **Process text**, **Share**, or **Copy & open**), or choose **System share sheet** / **Copy prompt**. Any API profile, external app, share sheet, or copy target can be set as the global default or assigned per scenario. External targets and prompt copy continue to work when Offline mode is enabled. If a saved external app is uninstalled, Settings → AI marks it as not installed, the popup menu hides scenarios bound to it, and the start screen warns when an actively used app is missing.
@@ -440,14 +440,15 @@ Tips & gestures shows what the flashcard duplicate icons do and lets you expand 
 popup icon without an action menu to see what it does. In the Add menu, a missing picture or sentence-audio field
 offers a shortcut to Flashcards (Anki) settings for the lookup language. When two or more configured profiles exist
 for the current lookup language, you can switch the active profile directly from the bubble hold menu (or from the
-camera photo's language when viewing a saved photo) and from the top bar in Search; the bubble's **Open last note**
-shortcut opens the last saved note in either AnkiDroid or Naminori. If the AnkiDroid browser
+camera photo's language when viewing a saved photo) and from the top bar in Search. After a profile switch, the bubble
+menu stays open and updates its flashcard shortcut for the selected profile. If the AnkiDroid browser
 keeps a different deck selected and shows no matches, select All decks.
 
 For Japanese (`ja`), you can also add a **Naminori** profile: enter your API token (stored in the Android Keystore
 and excluded from backups), tap **Test & load decks**, pick a destination deck, configure which plain-text fields and
 media (`Word`, `Reading`, `Meaning`, `Sentence`, `Sentence translation`, `Word audio`, `Sentence audio`, `Image`) to send,
-and choose pronunciation color or attachment defaults. In the popup, Naminori entries check duplicate status lazily
+and choose pronunciation color or attachment defaults. You can hide the token and continue typing. Editing ends when the token is hidden and the keyboard is closed.
+In the popup, Naminori entries check duplicate status lazily
 with an animated `...` indicator (`...` stays static in e-ink mode); existing cards show a green non-blocking icon so you
 can still tap to add or hold for **Add example** or **Open in Naminori**. When **Forced Offline Mode** is active,
 Naminori popup lookups and Home warnings let you switch straight back to an Anki profile.

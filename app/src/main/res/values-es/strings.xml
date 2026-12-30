@@ -168,7 +168,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Frase con el acento marcado en las palabras en forma de diccionario, como texto</string>
     <string name="anki_adding">Añadir notas</string>
     <string name="anki_screenshot_by_default">Captura de pantalla por defecto</string>
-    <string name="anki_screenshot_by_default_hint">Al tocar se selecciona un área de captura; al mantener pulsado se añade la nota sin imagen.</string>
+    <string name="anki_screenshot_by_default_hint">Adjunta una captura de pantalla al tocar +. Mantén pulsado + para cambiar «Imagen» para una tarjeta o elegir «Guardar como predeterminado».</string>
     <string name="anki_remember_crop_area">Recordar área de captura</string>
     <string name="anki_remember_crop_area_hint">Reutiliza la última área de pantalla confirmada en lugar de seleccionar la zona alrededor del texto.</string>
 
@@ -1094,7 +1094,7 @@
     <string name="sentence_recording_toggle">Grabar audio de reproducción</string>
     <string name="sentence_recording_toggle_hint">Graba audio multimedia en segundo plano para guardar el audio de frases con las notas.</string>
     <string name="sentence_audio_default_editor">Editor de audio de forma predeterminada</string>
-    <string name="sentence_audio_default_editor_hint">Abrir con un toque normal en «Añadir». Si está desactivado, elige el audio en el menú al mantener pulsado. Requiere grabación de audio.</string>
+    <string name="sentence_audio_default_editor_hint">Abre el editor al tocar + si hay una grabación de la frase. Mantén pulsado + para cambiar «Audio» para una tarjeta o elegir «Guardar como predeterminado».</string>
     <string name="sentence_recording_limits_label">Límites de duración</string>
     <string name="sentence_recording_limits_hint">Se aplican a partir del siguiente análisis.</string>
     <string name="sentence_recording_limit_history">Historial antes del análisis</string>

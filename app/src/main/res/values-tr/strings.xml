@@ -166,7 +166,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Sözlük biçimindeki kelimelerde vurgu işaretli cümle, metin olarak</string>
     <string name="anki_adding">Not ekleme</string>
     <string name="anki_screenshot_by_default">Varsayılan olarak ekran görüntüsü</string>
-    <string name="anki_screenshot_by_default_hint">Dokunulduğunda ekran görüntüsü alanı seçilir; basılı tutulduğunda görselsiz eklenir.</string>
+    <string name="anki_screenshot_by_default_hint">+ düğmesine dokunulduğunda ekran görüntüsü eklenir. Tek bir kart için “Görsel” seçeneğini değiştirmek veya “Varsayılan olarak kaydet” seçeneğini seçmek için + düğmesini basılı tut.</string>
     <string name="anki_remember_crop_area">Ekran görüntüsü alanını hatırla</string>
     <string name="anki_remember_crop_area_hint">Kelimenin çevresindeki metin yerine son onaylanan ekran kırpma alanını yeniden kullanır.</string>
 
@@ -1081,7 +1081,7 @@
     <string name="sentence_recording_toggle">Oynatma sesini kaydet</string>
     <string name="sentence_recording_toggle_hint">Cümle sesini notlara kaydetmek için arka planda medya sesini yakalar.</string>
     <string name="sentence_audio_default_editor">Varsayılan olarak ses düzenleyici</string>
-    <string name="sentence_audio_default_editor_hint">“Ekle”ye normal dokunulduğunda açılır. Kapalıyken basılı tutma menüsünden sesi seçin. Ses kaydı gerektirir.</string>
+    <string name="sentence_audio_default_editor_hint">Cümle kaydı varsa + düğmesine dokunulduğunda düzenleyici açılır. Tek bir kart için “Ses” seçeneğini değiştirmek veya “Varsayılan olarak kaydet” seçeneğini seçmek için + düğmesini basılı tut.</string>
     <string name="sentence_recording_limits_label">Süre sınırları</string>
     <string name="sentence_recording_limits_hint">Bir sonraki taramadan itibaren uygulanır.</string>
     <string name="sentence_recording_limit_history">Taramadan önceki geçmiş</string>

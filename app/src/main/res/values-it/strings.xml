@@ -168,7 +168,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Frase con l’accento tonico segnato sulle parole nella forma base, come testo</string>
     <string name="anki_adding">Aggiunta di note</string>
     <string name="anki_screenshot_by_default">Screenshot per impostazione predefinita</string>
-    <string name="anki_screenshot_by_default_hint">Tocca per selezionare un’area di screenshot; tieni premuto per aggiungere senza immagine.</string>
+    <string name="anki_screenshot_by_default_hint">Allega uno screenshot quando tocchi +. Tieni premuto + per cambiare “Immagine” per una sola carta o scegliere “Salva come predefinito”.</string>
     <string name="anki_remember_crop_area">Ricorda area dello screenshot</string>
     <string name="anki_remember_crop_area_hint">Riutilizza l’ultima area dello schermo confermata invece di selezionare la zona attorno al testo.</string>
 
@@ -1094,7 +1094,7 @@
     <string name="sentence_recording_toggle">Registra audio multimediale</string>
     <string name="sentence_recording_toggle_hint">Registra l’audio multimediale in background per salvare l’audio delle frasi con le note.</string>
     <string name="sentence_audio_default_editor">Editor audio predefinito</string>
-    <string name="sentence_audio_default_editor_hint">Apri con un normale tocco su “Aggiungi”. Se disattivato, scegli l’audio dal menu a pressione prolungata. Richiede la registrazione audio.</string>
+    <string name="sentence_audio_default_editor_hint">Se è disponibile una registrazione della frase, toccando + si apre l’editor. Tieni premuto + per cambiare “Audio” per una sola carta o scegliere “Salva come predefinito”.</string>
     <string name="sentence_recording_limits_label">Limiti di durata</string>
     <string name="sentence_recording_limits_hint">Applicati a partire dalla scansione successiva.</string>
     <string name="sentence_recording_limit_history">Cronologia prima della scansione</string>

@@ -164,7 +164,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">原形單字帶重音符號的句子（文字）</string>
     <string name="anki_adding">新增筆記</string>
     <string name="anki_screenshot_by_default">預設附帶螢幕截圖</string>
-    <string name="anki_screenshot_by_default_hint">輕觸可選取截圖區域；長按則不附圖片直接新增。</string>
+    <string name="anki_screenshot_by_default_hint">輕觸 + 時附加螢幕截圖。 長按 +，可為單張卡片切換「圖片」，或選擇「設為預設」。</string>
     <string name="anki_remember_crop_area">記住螢幕截圖區域</string>
     <string name="anki_remember_crop_area_hint">重複使用上次確認的螢幕裁切區域，而不再自動框選單字周圍的文字。</string>
 
@@ -1068,7 +1068,7 @@
     <string name="sentence_recording_toggle">錄製播放音訊</string>
     <string name="sentence_recording_toggle_hint">在背景擷取媒體聲音，以便將句子音訊儲存至筆記中。</string>
     <string name="sentence_audio_default_editor">預設開啟音訊編輯器</string>
-    <string name="sentence_audio_default_editor_hint">一般輕觸「新增」時開啟。關閉時可在長按選單中選擇音訊。需要開啟錄音。</string>
+    <string name="sentence_audio_default_editor_hint">有例句錄音時，輕觸 + 開啟編輯器。 長按 +，可為單張卡片切換「音訊」，或選擇「設為預設」。</string>
     <string name="sentence_recording_limits_label">時長限制</string>
     <string name="sentence_recording_limits_hint">從下一次掃描開始套用。</string>
     <string name="sentence_recording_limit_history">掃描前的歷史聲音</string>

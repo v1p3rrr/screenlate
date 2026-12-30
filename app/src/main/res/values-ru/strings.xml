@@ -171,7 +171,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Предложение с ударениями в словах в начальной форме, текстом</string>
     <string name="anki_adding">Добавление карточек</string>
     <string name="anki_screenshot_by_default">Скриншот по умолчанию</string>
-    <string name="anki_screenshot_by_default_hint">По нажатию открывается выбор области для скриншота, по удержанию карточка добавляется без картинки.</string>
+    <string name="anki_screenshot_by_default_hint">При нажатии на + к карточке добавляется скриншот. Удерживайте +, чтобы переключить «Картинка» для одной карточки или нажать «Сохранить по умолчанию».</string>
     <string name="anki_remember_crop_area">Запоминать область скриншота</string>
     <string name="anki_remember_crop_area_hint">Использует последнюю выбранную область экрана вместо автоматического выделения зоны вокруг текста.</string>
 
@@ -1108,7 +1108,7 @@
     <string name="sentence_recording_toggle">Запись звука приложений</string>
     <string name="sentence_recording_toggle_hint">Записывает воспроизводимый звук в фоне для прикрепления аудио предложений к карточкам.</string>
     <string name="sentence_audio_default_editor">Аудиоредактор по умолчанию</string>
-    <string name="sentence_audio_default_editor_hint">Открывать при обычном нажатии на «Добавить». Если выключено, звук можно выбрать в меню долгого нажатия. Требуется запись звука.</string>
+    <string name="sentence_audio_default_editor_hint">При нажатии на + открывается аудиоредактор, если есть запись предложения. Удерживайте +, чтобы переключить «Аудио» для одной карточки или нажать «Сохранить по умолчанию».</string>
     <string name="sentence_recording_limits_label">Ограничения длительности</string>
     <string name="sentence_recording_limits_hint">Применяются со следующего сканирования.</string>
     <string name="sentence_recording_limit_history">До сканирования</string>

@@ -158,7 +158,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Kalimat dengan tanda tekanan pada kata dalam bentuk kamus, sebagai teks</string>
     <string name="anki_adding">Penambahan catatan</string>
     <string name="anki_screenshot_by_default">Tangkapan layar secara bawaan</string>
-    <string name="anki_screenshot_by_default_hint">Ketuk untuk mengambil area tangkapan layar; tahan untuk menambah tanpa gambar.</string>
+    <string name="anki_screenshot_by_default_hint">Lampirkan tangkapan layar saat mengetuk +. Tekan lama + untuk mengubah “Gambar” bagi satu kartu atau pilih “Simpan sebagai default”.</string>
     <string name="anki_remember_crop_area">Ingat area tangkapan layar</string>
     <string name="anki_remember_crop_area_hint">Menggunakan kembali area pemotongan layar yang terakhir dikonfirmasi alih-alih memilih teks di sekitar kata.</string>
     <string name="anki_duplicates">Duplikat</string>
@@ -1060,7 +1060,7 @@
     <string name="sentence_recording_toggle">Rekam audio pemutaran</string>
     <string name="sentence_recording_toggle_hint">Merekam audio media di latar belakang untuk menyimpan audio kalimat bersama kartu.</string>
     <string name="sentence_audio_default_editor">Editor audio secara default</string>
-    <string name="sentence_audio_default_editor_hint">Buka dengan ketukan biasa pada “Tambah”. Jika nonaktif, pilih audio dari menu tekan lama. Memerlukan perekaman audio.</string>
+    <string name="sentence_audio_default_editor_hint">Buka editor saat mengetuk + jika rekaman kalimat tersedia. Tekan lama + untuk mengubah “Audio” bagi satu kartu atau pilih “Simpan sebagai default”.</string>
     <string name="sentence_recording_limits_label">Batas durasi</string>
     <string name="sentence_recording_limits_hint">Diterapkan mulai pemindaian berikutnya.</string>
     <string name="sentence_recording_limit_history">Riwayat sebelum pemindaian</string>

@@ -1521,8 +1521,9 @@ test('a selection in the entries offers Copy, which sends the text without furig
     let measures = 0;
     page.window.Range.prototype.getBoundingClientRect = () => {
         measures++;
-        return { top: 100, bottom: 120, left: 10, width: 50 };
+        return { top: 100, bottom: 120, left: 10, right: 60 };
     };
+    content.getBoundingClientRect = () => ({ top: 40, bottom: 400, left: 0, right: 300 });
     const frames = [];
     page.window.requestAnimationFrame = callback => frames.push(callback);
 
@@ -1556,6 +1557,38 @@ test('a selection in the entries offers Copy, which sends the text without furig
     assert.equal(copy.hidden, true);
 });
 
+test('selection Copy stays inside the scroll pane, keeps space for a handle, and hides offscreen', () => {
+    Popup.render(state());
+    const copy = page.document.querySelector('.selection-copy');
+    Object.defineProperties(copy, { offsetWidth: { value: 80 }, offsetHeight: { value: 32 } });
+    content.getBoundingClientRect = () => ({ top: 64, bottom: 296, left: 20, right: 300 });
+    let rect;
+    page.window.Range.prototype.getBoundingClientRect = () => rect;
+    const frames = [];
+    page.window.requestAnimationFrame = callback => frames.push(callback);
+    const range = page.document.createRange();
+    range.selectNodeContents(content.querySelector('.definition-body'));
+    page.window.getSelection().addRange(range);
+    const scrollToSelection = (top, bottom) => {
+        rect = { top, bottom, left: 90, right: 120 };
+        content.dispatchEvent(new page.window.Event('scroll'));
+        frames.shift()();
+    };
+
+    scrollToSelection(180, 214);
+    assert.equal(copy.style.top, '140px');
+    scrollToSelection(30, 100);
+    assert.equal(copy.style.top, '132px');
+    scrollToSelection(30, 275);
+    assert.equal(copy.style.top, '68px');
+    scrollToSelection(82, 330);
+    assert.equal(copy.style.top, '260px');
+    scrollToSelection(21, 64);
+    assert.equal(copy.hidden, true);
+    scrollToSelection(296, 340);
+    assert.equal(copy.hidden, true);
+});
+
 test('inside the app the system toolbar copies, so no Copy button appears', async () => {
     Popup.configure({ embedded: true });
     Popup.render(state());
@@ -1586,8 +1619,11 @@ test('selection copy tracks moves between entries and AI panel, skips redundant 
     page.window.cancelAnimationFrame = id => {
         if (frames.delete(id)) cancelled++;
     };
-    let rect = { top: 100, bottom: 120, left: 10, width: 50 };
+    let rect = { top: 100, bottom: 120, left: 10, right: 60 };
     page.window.Range.prototype.getBoundingClientRect = () => rect;
+    content.getBoundingClientRect = () => ({ top: 40, bottom: 180, left: 0, right: 300 });
+    page.document.getElementById('ai-panel-body').getBoundingClientRect =
+        () => ({ top: 180, bottom: 400, left: 0, right: 300 });
 
     // Open AI panel so we can select across main entries and AI panel.
     page.document.getElementById('ai-action').click();
@@ -1621,7 +1657,7 @@ test('selection copy tracks moves between entries and AI panel, skips redundant 
     assert.equal(topWrites, 1);
 
     // Move selection into AI panel with a new rect.
-    rect = { top: 200, bottom: 220, left: 20, width: 80 };
+    rect = { top: 200, bottom: 220, left: 20, right: 100 };
     const aiRange = page.document.createRange();
     aiRange.selectNodeContents(page.document.getElementById('ai-panel-content'));
     selection.removeAllRanges();

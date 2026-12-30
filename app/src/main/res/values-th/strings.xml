@@ -158,7 +158,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">ประโยคพร้อมเครื่องหมายเน้นเสียงบนคำในรูปพจนานุกรมแบบข้อความ</string>
     <string name="anki_adding">การเพิ่มโน้ต</string>
     <string name="anki_screenshot_by_default">แนบภาพหน้าจอเป็นค่าเริ่มต้น</string>
-    <string name="anki_screenshot_by_default_hint">แตะเพื่อเลือกพื้นที่จับภาพหน้าจอ กดค้างเพื่อเพิ่มโดยไม่แนบภาพ</string>
+    <string name="anki_screenshot_by_default_hint">แนบภาพหน้าจอเมื่อแตะ + แตะ + ค้างไว้เพื่อเปลี่ยนตัวเลือก “รูปภาพ” สำหรับการ์ดหนึ่งใบ หรือเลือก “บันทึกเป็นค่าเริ่มต้น”</string>
     <string name="anki_remember_crop_area">จำพื้นที่จับภาพหน้าจอ</string>
     <string name="anki_remember_crop_area_hint">ใช้พื้นที่ครอบตัดหน้าจอล่าสุดที่ยืนยันไว้แทนการเลือกบริเวณข้อความรอบคำ</string>
     <string name="anki_duplicates">โน้ตซ้ำ</string>
@@ -1060,7 +1060,7 @@
     <string name="sentence_recording_toggle">บันทึกเสียงที่เล่น</string>
     <string name="sentence_recording_toggle_hint">บันทึกเสียงสื่อในพื้นหลังเพื่อบันทึกเสียงประโยคลงในการ์ด</string>
     <string name="sentence_audio_default_editor">เปิดตัวแก้ไขเสียงเป็นค่าเริ่มต้น</string>
-    <string name="sentence_audio_default_editor_hint">เปิดเมื่อแตะ “เพิ่ม” ตามปกติ หากปิดอยู่ ให้เลือกเสียงจากเมนูกดค้าง ต้องเปิดการบันทึกเสียง</string>
+    <string name="sentence_audio_default_editor_hint">หากมีเสียงบันทึกของประโยค การแตะ + จะเปิดตัวแก้ไข แตะ + ค้างไว้เพื่อเปลี่ยนตัวเลือก “เสียง” สำหรับการ์ดหนึ่งใบ หรือเลือก “บันทึกเป็นค่าเริ่มต้น”</string>
     <string name="sentence_recording_limits_label">ขีดจำกัดระยะเวลา</string>
     <string name="sentence_recording_limits_hint">มีผลตั้งแต่การสแกนครั้งถัดไป</string>
     <string name="sentence_recording_limit_history">ประวัติก่อนการสแกน</string>

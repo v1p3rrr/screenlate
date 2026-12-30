@@ -111,8 +111,22 @@
     --divider: rgba(255, 255, 255, 0.1);
     --background-color-dark1: #2e2b35;
     --text-color-light2: #9a93a6;
+    --text-color-light3: var(--muted);
+    --text-color-light4: var(--muted);
+    --link-color: var(--accent);
     --gloss-image-background-color: rgba(255, 255, 255, 0.06);
     color-scheme: dark;
+}
+
+:root[data-theme="dark"] ::selection {
+    background-color: #315d85;
+    color: #ffffff;
+    -webkit-text-fill-color: #ffffff;
+    -webkit-text-stroke-color: transparent;
+}
+
+:root[data-theme="dark"] .yomitan-glossary [data-sc-content="sense-label"] {
+    color: var(--muted);
 }
 
 :root[data-theme="eink"] {

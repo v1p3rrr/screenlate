@@ -412,6 +412,7 @@ class AnkiSettingsViewModel @Inject constructor(
         setActiveIfFirst: Boolean = true,
         updatedSavedTemplates: Map<String, NoteTemplate>? = null,
         naminoriTokenInput: String? = null,
+        preserveScreenshotDefault: Boolean = false,
     ): Boolean {
         val candidateToken = naminoriTokenInput?.trim()?.takeIf { it.isNotEmpty() }
         val validatedToken = candidateToken?.let { NaminoriSecretStore.validateToken(it) }
@@ -452,9 +453,13 @@ class AnkiSettingsViewModel @Inject constructor(
                                 others.map { it.displayName() },
                             )
                         }
-                        val resolved = effectiveProfile.copy(name = normalizedName)
-                        val replaced = current.profiles.any { it.id == resolved.id }
-                        val nextProfiles = if (replaced) {
+                        val screenshotDefault = if (preserveScreenshotDefault && existing != null) {
+                            existing.screenshotByDefault
+                        } else {
+                            effectiveProfile.screenshotByDefault
+                        }
+                        val resolved = effectiveProfile.copy(name = normalizedName, screenshotByDefault = screenshotDefault)
+                        val nextProfiles = if (existing != null) {
                             current.profiles.map { if (it.id == resolved.id) resolved else it }
                         } else {
                             current.profiles + resolved

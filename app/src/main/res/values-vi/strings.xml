@@ -164,7 +164,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Câu có dấu trọng âm ở các từ dạng từ điển, dạng văn bản</string>
     <string name="anki_adding">Thêm ghi chú</string>
     <string name="anki_screenshot_by_default">Mặc định chụp màn hình</string>
-    <string name="anki_screenshot_by_default_hint">Chạm để chọn vùng chụp màn hình; giữ để thêm không kèm ảnh.</string>
+    <string name="anki_screenshot_by_default_hint">Đính kèm ảnh chụp màn hình khi chạm +. Nhấn giữ + để đổi mục “Hình ảnh” cho một thẻ hoặc chọn “Lưu làm mặc định”.</string>
     <string name="anki_remember_crop_area">Nhớ vùng chụp màn hình</string>
     <string name="anki_remember_crop_area_hint">Dùng lại vùng màn hình đã xác nhận gần nhất thay vì tự chọn vùng quanh văn bản.</string>
 
@@ -1068,7 +1068,7 @@
     <string name="sentence_recording_toggle">Ghi âm phát lại</string>
     <string name="sentence_recording_toggle_hint">Ghi lại âm thanh phát trong nền để lưu âm thanh câu vào ghi chú.</string>
     <string name="sentence_audio_default_editor">Mặc định mở trình chỉnh sửa âm thanh</string>
-    <string name="sentence_audio_default_editor_hint">Mở khi chạm bình thường vào “Thêm”. Khi tắt, chọn âm thanh từ menu nhấn giữ. Yêu cầu bật ghi âm.</string>
+    <string name="sentence_audio_default_editor_hint">Nếu có bản ghi âm câu, chạm + để mở trình chỉnh sửa. Nhấn giữ + để đổi mục “Âm thanh” cho một thẻ hoặc chọn “Lưu làm mặc định”.</string>
     <string name="sentence_recording_limits_label">Giới hạn thời lượng</string>
     <string name="sentence_recording_limits_hint">Áp dụng từ lần quét tiếp theo.</string>
     <string name="sentence_recording_limit_history">Lịch sử trước khi quét</string>

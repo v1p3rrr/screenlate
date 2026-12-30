@@ -1,5 +1,43 @@
 # Status
 
+## v1.3.2 release preparation (2026-12-30)
+
+- An open flashcard profile editor follows the screenshot default saved from the Add menu. Explicit draft edits are preserved until the editor saves or discards them.
+- Passed the app JVM tests and both profile editor regression tests on API 30. Built the minified ARM64 Dev APK for the owner's device check.
+- Prepared the v1.3.2 release notes and local tag. Pushing main and the tag triggers the existing release workflow.
+
+## Recent UI review loop and popup selection (2026-12-30)
+
+- Fixed the Camera test fixture compile failures, refresh of a reopened bubble menu after a pending profile switch, and stale screenshot defaults on saving an unrelated profile draft edit.
+- Keep Copy inside the visible definition or AI pane, leave space for the selection handle, hide it when the selection scrolls offscreen, and update it after pane resize. Adapt WTY sense label and selection colors for the dark theme.
+- Four review passes closed with no confirmed blocking findings. The API 30 credential test now waits for Compose to apply focus release after platform IME insets report dismissal.
+- Passed normal debug APK and Android test builds without exclusions, 398 app and 515 overlay JVM tests, release vital lint, 352 page tests, and seven targeted API 30 instrumented tests. A real Chromium fixture verified pane resize and scrolling, copy delivery, and both palettes. Phone WebView selection handles remain to be checked. Full Debug lint was stopped after prolonged execution in BidirectionalTextDetector.
+
+- Built the minified ARM64 Dev APK for the phone check: screenlate-dev-c0a91ffe-popup-copy-min.apk (37,079,294 bytes). Verified both packaged popup assets, the unchanged Dev package and signing certificate, and the DEX method size limit.
+
+## Attachment default hints and recent UI review (2026-12-30)
+
+- Updated both settings hints in all 27 locales to describe the Add hold menu, a one-card change, and Save as default. The audio hint retains the sentence-recording prerequisite.
+- The initial review found an instrumented APK compilation blocker and two profile-setting races. The review loop above fixed all three.
+- App and overlay JVM tests, Android resource compilation, and 351 page tests passed.
+
+## Search field width with flashcard profiles (2026-12-30)
+
+- Size the Search profile button from the available row width, reserving 144 dp for the query field when possible. The button keeps its 128 dp cap where there is room.
+- An API 30 layout test with a long profile name verified the query field and profile button at 320 dp and 384 dp, including the 320 dp layout without a language button. The app JVM suite passed. The isolated test APK used the existing verification exclusions for two incompatible PhotoViewer tests.
+
+## Release focus when hiding API credentials (2026-12-30)
+
+- The owner confirmed system screenshots work on MagicOS when the keyboard is dismissed, even with text left in the credential field. Android 11 also captured the editor with a nonempty test token. This matches the scope of MagicOS Secure Input while editing.
+- Hiding a revealed AI key or Naminori token keeps the field focused while the keyboard is visible. Dismissing the keyboard releases focus if the credential is masked. Hiding a credential after keyboard dismissal also releases focus. The draft stays intact. The capture and Google gesture on MagicOS still need a device check.
+- Passed 397 app JVM tests and both targeted credential UI cases using the software keyboard on API 30. The targeted test APK excluded the existing PhotoViewer tests that still pass PhotoDocument to the PhotoFrame-based viewer. Those sources were left untouched.
+
+## Bubble profile switching and masked credential capture (2026-12-30)
+
+- Keep the bubble menu open after a flashcard profile switch. Refresh the selection and flashcard shortcut after the settings write. Back and outside taps still dismiss the menu, and a late write does not reopen it.
+- Verified 515 overlay JVM tests, overlay debug lint, app debug Kotlin compilation, and ANK62's instrumented menu test on API 30. The device test covers repeated taps during a write, refreshed options and shortcuts, late completion after Back, and outside dismissal.
+- System screenshots on API 30 included the AI and Naminori settings with their credential fields masked and focused. No app-window screenshot restriction was found on either screen. The reported device behavior and a scan through the bubble on those screens remain unverified.
+
 ## Performance audit follow-up implementation (2026-12-30)
 
 - Implemented all three Medium items from the [follow-up audit](plans/2026-12-29-performance-and-concurrency-follow-up-audit.md) on `adad324e7`. Camera writes incremental tile files and retains legacy checkpoint reads. Search uses language-scoped dictionary inputs and preserves offline-mode handling. Offline audio reconciles grants on job identity, lifecycle and tag changes.

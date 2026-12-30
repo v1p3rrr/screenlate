@@ -170,7 +170,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Sentence with stress marks on words in dictionary form, as text</string>
     <string name="anki_adding">Adding notes</string>
     <string name="anki_screenshot_by_default">Screenshot by default</string>
-    <string name="anki_screenshot_by_default_hint">Tap captures a screenshot area; hold adds without a picture.</string>
+    <string name="anki_screenshot_by_default_hint">Attach a screenshot when tapping +. Hold + to change “Picture” for one card or select “Save as default”.</string>
     <string name="anki_remember_crop_area">Remember screenshot area</string>
     <string name="anki_remember_crop_area_hint">Reuses the last confirmed screen crop area instead of selecting the text around the word.</string>
 
@@ -1085,7 +1085,7 @@
     <string name="sentence_recording_toggle">Record playback audio</string>
     <string name="sentence_recording_toggle_hint">Captures media audio in the background for saving sentence audio with notes.</string>
     <string name="sentence_audio_default_editor">Audio editor by default</string>
-    <string name="sentence_audio_default_editor_hint">Open on a normal tap of Add. When off, choose audio from the Add hold menu. Requires audio recording.</string>
+    <string name="sentence_audio_default_editor_hint">Open the editor when tapping + if a sentence recording is available. Hold + to change “Audio” for one card or select “Save as default”.</string>
     <string name="sentence_recording_limits_label">Duration limits</string>
     <string name="sentence_recording_limits_hint">Applied starting from the next scan.</string>
     <string name="sentence_recording_limit_history">History before scan</string>

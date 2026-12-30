@@ -5,6 +5,7 @@ import android.view.View
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -58,6 +59,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.net.toUri
@@ -127,7 +129,6 @@ fun SearchScreen(
         dark -> PageTheme.DARK
         else -> PageTheme.LIGHT
     }
-    val focusManager = LocalFocusManager.current
     val currentTheme by rememberUpdatedState(theme)
     val noKanji by rememberUpdatedState(stringResource(OverlayR.string.overlay_no_kanji))
     val openAnkiSettings by rememberUpdatedState(onOpenAnkiSettings)
@@ -334,29 +335,16 @@ fun SearchScreen(
         },
     ) { padding ->
         Column(modifier = Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { viewModel.query.value = it },
-                    placeholder = { Text(stringResource(R.string.search_hint)) },
-                    singleLine = true,
-                    textStyle = LocalTextStyle.current.copy(localeList = LocaleList(language.support.languageTag)),
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                    keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            TooltipIconButton(R.drawable.ic_close, stringResource(R.string.action_clear), onClick = { viewModel.query.value = "" })
-                        }
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-                if (allowLanguageSelection && profiles.several) SearchLanguageButton(language, profiles, viewModel::selectLanguage)
-                SearchFlashcardProfileButton(flashcardSettings, viewModel::selectFlashcardProfile)
-            }
+            SearchInputRow(
+                query = query,
+                onQueryChange = { viewModel.query.value = it },
+                language = language,
+                profiles = profiles,
+                allowLanguageSelection = allowLanguageSelection,
+                onSelectLanguage = viewModel::selectLanguage,
+                flashcardSettings = flashcardSettings,
+                onSelectProfile = viewModel::selectFlashcardProfile,
+            )
             // Nothing can be found until a dictionary with definitions is on; the page says why.
             if (query.isNotBlank() && results?.language == language &&
                 (results?.noTermDictionary != null || results?.installation != null)) {
@@ -394,6 +382,53 @@ fun SearchScreen(
     }
 }
 
+private val SearchControlSize = 48.dp
+private val PreferredSearchFieldWidth = 144.dp
+
+@Composable
+internal fun SearchInputRow(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    language: Language,
+    profiles: LanguageProfilesState,
+    allowLanguageSelection: Boolean,
+    onSelectLanguage: (Language) -> Unit,
+    flashcardSettings: LanguageFlashcardSettings,
+    onSelectProfile: (String) -> Unit,
+) {
+    val focusManager = LocalFocusManager.current
+    val showLanguageButton = allowLanguageSelection && profiles.several
+    val spacing = 8.dp
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+        val languageWidth = if (showLanguageButton) SearchControlSize + spacing else 0.dp
+        val profileMaxWidth = (maxWidth - languageWidth - spacing - PreferredSearchFieldWidth)
+            .coerceIn(SearchControlSize, 128.dp)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing),
+        ) {
+            OutlinedTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                placeholder = { Text(stringResource(R.string.search_hint)) },
+                singleLine = true,
+                textStyle = LocalTextStyle.current.copy(localeList = LocaleList(language.support.languageTag)),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
+                trailingIcon = {
+                    if (query.isNotEmpty()) {
+                        TooltipIconButton(R.drawable.ic_close, stringResource(R.string.action_clear), onClick = { onQueryChange("") })
+                    }
+                },
+                modifier = Modifier.weight(1f),
+            )
+            if (showLanguageButton) SearchLanguageButton(language, profiles, onSelectLanguage)
+            SearchFlashcardProfileButton(flashcardSettings, profileMaxWidth, onSelectProfile)
+        }
+    }
+}
+
 @Composable
 private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesState, onSelect: (Language) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
@@ -401,7 +436,7 @@ private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesS
     Box {
         OutlinedIconButton(
             onClick = { expanded = true },
-            modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+            modifier = Modifier.size(SearchControlSize).semantics { contentDescription = label },
             shape = MaterialTheme.shapes.extraSmall,
         ) {
             ChipFlag(language, profiles.flagCountry(language), sizeDp = 24)
@@ -434,6 +469,7 @@ private fun SearchLanguageButton(language: Language, profiles: LanguageProfilesS
 @Composable
 private fun SearchFlashcardProfileButton(
     flashcardSettings: LanguageFlashcardSettings,
+    maxWidth: Dp,
     onSelect: (String) -> Unit,
 ) {
     val configured = remember(flashcardSettings.profiles) {
@@ -450,8 +486,8 @@ private fun SearchFlashcardProfileButton(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
             shape = MaterialTheme.shapes.extraSmall,
             modifier = Modifier
-                .heightIn(min = 48.dp)
-                .widthIn(max = 128.dp)
+                .heightIn(min = SearchControlSize)
+                .widthIn(max = maxWidth)
                 .semantics { contentDescription = description },
         ) {
             Text(

@@ -160,7 +160,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">टेक्स्ट के रूप में शब्दकोश रूप वाले शब्दों पर बलाघात चिह्न सहित वाक्य</string>
     <string name="anki_adding">नोट जोड़ना</string>
     <string name="anki_screenshot_by_default">डिफ़ॉल्ट रूप से स्क्रीनशॉट</string>
-    <string name="anki_screenshot_by_default_hint">टैप करने पर स्क्रीनशॉट क्षेत्र कैप्चर होता है; दबाए रखने पर बिना चित्र के जुड़ता है।</string>
+    <string name="anki_screenshot_by_default_hint">+ टैप करने पर स्क्रीनशॉट जोड़ें। एक कार्ड के लिए ‘चित्र’ बदलने या ‘डिफ़ॉल्ट के रूप में सहेजें’ चुनने के लिए + दबाकर रखें।</string>
     <string name="anki_remember_crop_area">स्क्रीनशॉट क्षेत्र याद रखें</string>
     <string name="anki_remember_crop_area_hint">शब्द के आसपास का टेक्स्ट चुनने के बजाय पिछली बार चुने गए स्क्रीन क्रॉप क्षेत्र का पुनः उपयोग करता है।</string>
     <string name="anki_duplicates">डुप्लिकेट</string>
@@ -1073,7 +1073,7 @@
     <string name="sentence_recording_toggle">प्लेबैक ऑडियो रिकॉर्ड करें</string>
     <string name="sentence_recording_toggle_hint">कार्ड के साथ वाक्य ऑडियो सहेजने के लिए पृष्ठभूमि में मीडिया ऑडियो रिकॉर्ड करता है।</string>
     <string name="sentence_audio_default_editor">डिफ़ॉल्ट रूप से ऑडियो संपादक</string>
-    <string name="sentence_audio_default_editor_hint">“जोड़ें” पर सामान्य टैप करने पर खोलें। बंद होने पर, देर तक दबाकर रखने वाले मेनू से ऑडियो चुनें। ऑडियो रिकॉर्डिंग आवश्यक है।</string>
+    <string name="sentence_audio_default_editor_hint">वाक्य की रिकॉर्डिंग उपलब्ध हो, तो + टैप करने पर संपादक खोलें। एक कार्ड के लिए ‘ऑडियो’ बदलने या ‘डिफ़ॉल्ट के रूप में सहेजें’ चुनने के लिए + दबाकर रखें।</string>
     <string name="sentence_recording_limits_label">अवधि सीमाएं</string>
     <string name="sentence_recording_limits_hint">अगले स्कैन से लागू होंगी।</string>
     <string name="sentence_recording_limit_history">स्कैन से पहले का इतिहास</string>

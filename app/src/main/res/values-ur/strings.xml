@@ -160,7 +160,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">لغوی صورت کے الفاظ پر زور کے نشان کے ساتھ جملہ، بطور متن</string>
     <string name="anki_adding">نوٹس شامل کرنا</string>
     <string name="anki_screenshot_by_default">بطورِ طے شدہ اسکرین شاٹ</string>
-    <string name="anki_screenshot_by_default_hint">ٹیپ کرنے سے اسکرین شاٹ کا حصہ لیا جاتا ہے؛ دبا کر رکھنے سے تصویر کے بغیر نوٹ شامل ہوتا ہے۔</string>
+    <string name="anki_screenshot_by_default_hint">+ پر ٹیپ کرنے سے اسکرین شاٹ منسلک ہو گا۔ ایک کارڈ کے لیے ”تصویر“ بدلنے یا ”بطور ڈیفالٹ محفوظ کریں“ منتخب کرنے کے لیے + کو دبا کر رکھیں۔</string>
     <string name="anki_remember_crop_area">اسکرین شاٹ کا حصہ یاد رکھیں</string>
     <string name="anki_remember_crop_area_hint">لفظ کے گرد متن منتخب کرنے کے بجائے اسکرین کا آخری تصدیق شدہ منتخب حصہ دوبارہ استعمال کرتا ہے۔</string>
     <string name="anki_duplicates">نقول</string>
@@ -1073,7 +1073,7 @@
     <string name="sentence_recording_toggle">پلے بیک آڈیو ریکارڈ کریں</string>
     <string name="sentence_recording_toggle_hint">کارڈز کے ساتھ جملے کی آڈیو محفوظ کرنے کے لیے پس منظر میں میڈیا آڈیو ریکارڈ کرتا ہے۔</string>
     <string name="sentence_audio_default_editor">بنیادی طور پر آڈیو ایڈیٹر</string>
-    <string name="sentence_audio_default_editor_hint">“شامل کریں” پر عام ٹیپ کرنے پر کھولیں۔ بند ہونے پر، دیر تک دبانے والے مینو سے آڈیو منتخب کریں۔ آڈیو ریکارڈنگ درکار ہے۔</string>
+    <string name="sentence_audio_default_editor_hint">اگر جملے کی ریکارڈنگ موجود ہو تو + پر ٹیپ کرنے سے ایڈیٹر کھل جائے گا۔ ایک کارڈ کے لیے ”آڈیو“ بدلنے یا ”بطور ڈیفالٹ محفوظ کریں“ منتخب کرنے کے لیے + کو دبا کر رکھیں۔</string>
     <string name="sentence_recording_limits_label">مدت کی حدیں</string>
     <string name="sentence_recording_limits_hint">اگلے اسکین سے لاگو ہوں گی۔</string>
     <string name="sentence_recording_limit_history">اسکین سے پہلے کی ہسٹری</string>

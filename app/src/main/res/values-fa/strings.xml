@@ -166,7 +166,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">جمله با علامت تکیه روی واژه‌هایی که در صورت واژه‌نامه‌ای هستند، به‌صورت متن</string>
     <string name="anki_adding">افزودن یادداشت‌ها</string>
     <string name="anki_screenshot_by_default">نماگرفت به‌طور پیش‌فرض</string>
-    <string name="anki_screenshot_by_default_hint">با ضربه زدن، ناحیه نماگرفت انتخاب می‌شود؛ با نگه داشتن، بدون تصویر اضافه می‌شود.</string>
+    <string name="anki_screenshot_by_default_hint">با زدن + نماگرفت پیوست شود. برای تغییر «تصویر» در یک کارت یا انتخاب «ذخیره به‌عنوان پیش‌فرض»، + را نگه دارید.</string>
     <string name="anki_remember_crop_area">به‌خاطر سپردن ناحیه نماگرفت</string>
     <string name="anki_remember_crop_area_hint">به‌جای انتخاب محدوده اطراف متن، آخرین ناحیه تأییدشده صفحه را دوباره استفاده می‌کند.</string>
 
@@ -1082,7 +1082,7 @@
     <string name="sentence_recording_toggle">ضبط صدای پخش</string>
     <string name="sentence_recording_toggle_hint">صدای رسانه را در پس‌زمینه ضبط می‌کند تا صدای جمله به همراه کارت‌ها ذخیره شود.</string>
     <string name="sentence_audio_default_editor">ویرایشگر صدا به‌طور پیش‌فرض</string>
-    <string name="sentence_audio_default_editor_hint">با ضربه عادی روی «افزودن» باز می‌شود. در صورت غیرفعال بودن، صدا را از منوی نگه‌داشتن انتخاب کنید. به ضبط صدا نیاز دارد.</string>
+    <string name="sentence_audio_default_editor_hint">اگر صدای جمله ضبط شده باشد، با زدن + ویرایشگر باز شود. برای تغییر «صدا» در یک کارت یا انتخاب «ذخیره به‌عنوان پیش‌فرض»، + را نگه دارید.</string>
     <string name="sentence_recording_limits_label">محدودیت‌های زمان</string>
     <string name="sentence_recording_limits_hint">از اسکن بعدی اعمال می‌شود.</string>
     <string name="sentence_recording_limit_history">تاریخچه قبل از اسکن</string>

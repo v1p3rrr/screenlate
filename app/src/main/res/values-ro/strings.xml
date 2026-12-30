@@ -162,7 +162,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Propoziție cu accente pe cuvintele în forma de dicționar, ca text</string>
     <string name="anki_adding">Adăugare note</string>
     <string name="anki_screenshot_by_default">Captură de ecran implicit</string>
-    <string name="anki_screenshot_by_default_hint">Atingerea capturează o zonă a ecranului; apăsarea lungă adaugă fără imagine.</string>
+    <string name="anki_screenshot_by_default_hint">Atașează o captură de ecran la atingerea butonului +. Ține apăsat + pentru a schimba opțiunea „Imagine” pentru un singur card sau a alege „Salvează ca implicit”.</string>
     <string name="anki_remember_crop_area">Reține zona capturii</string>
     <string name="anki_remember_crop_area_hint">Refolosește ultima zonă de decupare confirmată în locul selectării textului din jurul cuvântului.</string>
     <string name="anki_duplicates">Duplicate</string>
@@ -1086,7 +1086,7 @@
     <string name="sentence_recording_toggle">Înregistrează redarea audio</string>
     <string name="sentence_recording_toggle_hint">Captează sunetul media în fundal pentru a salva audio-ul propozițiilor cu notițele.</string>
     <string name="sentence_audio_default_editor">Editor audio în mod implicit</string>
-    <string name="sentence_audio_default_editor_hint">Se deschide la o atingere normală pe „Adaugă”. Când este dezactivat, alege audio din meniul de apăsare lungă. Necesită înregistrare audio.</string>
+    <string name="sentence_audio_default_editor_hint">Deschide editorul la atingerea butonului + dacă există o înregistrare a propoziției. Ține apăsat + pentru a schimba opțiunea „Audio” pentru un singur card sau a alege „Salvează ca implicit”.</string>
     <string name="sentence_recording_limits_label">Limite de durată</string>
     <string name="sentence_recording_limits_hint">Se aplică începând cu următoarea scanare.</string>
     <string name="sentence_recording_limit_history">Istoric înainte de scanare</string>

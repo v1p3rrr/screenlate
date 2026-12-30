@@ -50,7 +50,7 @@ class PhotoViewerTest {
                     it.setContent {
                         ScreenlateTheme {
                             document.value?.let { photo ->
-                                PhotoViewer(photo) { id, viewport ->
+                                PhotoViewer(photo.drawFrame()) { id, viewport ->
                                     if (viewport != null) shown.set(id to viewport)
                                     else if (shown.get()?.first == id) shown.set(null)
                                 }

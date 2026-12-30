@@ -47,6 +47,7 @@ import com.vpr.screenlate.settings.SettingsReset
 import com.vpr.screenlate.settings.SettingsSection
 import com.vpr.screenlate.settings.TipsScreen
 import com.vpr.screenlate.ui.theme.ScreenlateTheme
+import com.vpr.screenlate.ui.verifyCredentialFieldKeyboard
 import java.io.BufferedReader
 import java.io.File
 import java.io.InputStreamReader
@@ -172,6 +173,8 @@ class AiSettingsDeviceTest {
         compose.onNodeWithText(warningText)
             .performScrollTo()
             .assertIsDisplayed()
+
+        compose.verifyCredentialFieldKeyboard(baseContext.getString(R.string.ai_api_key_label), "sk-ant-test-key")
     }
 
     @Test

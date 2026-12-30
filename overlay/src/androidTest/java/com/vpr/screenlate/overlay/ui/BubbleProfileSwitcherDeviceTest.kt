@@ -2,6 +2,8 @@ package com.vpr.screenlate.overlay.ui
 
 import android.graphics.Bitmap
 import android.provider.Settings
+import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -22,7 +24,7 @@ import org.junit.Test
 
 /**
  * Verifies [BubbleMenu] inline flashcard profile selector expands cleanly inside the scrollable menu,
- * invokes the selected option callback, and renders Light, Dark, and E-ink themes (ANK62).
+ * keeps the menu open and updates its actions on selection, and renders Light, Dark, and E-ink themes (ANK62).
  */
 class BubbleProfileSwitcherDeviceTest {
 
@@ -67,42 +69,48 @@ class BubbleProfileSwitcherDeviceTest {
         val bounds = Box(0f, 80f, screen.width().toFloat(), screen.height().toFloat() - 80f)
         val anchor = Box(screen.width() - 160f, 420f, screen.width() - 24f, 556f)
         val menu = BubbleMenu(context, manager)
-        var pickedProfileId: String? = null
+        val pickedProfileIds = mutableListOf<String>()
+        var finishSave: (() -> Unit)? = null
+        var openedShortcut = false
 
-        fun buildSelector() = BubbleMenu.ProfileSelector(
-            label = "Mining Senren",
-            expandContentDescription = "Expand profiles",
-            collapseContentDescription = "Collapse profiles",
-            options = listOf(
-                BubbleMenu.ProfileOption("anki-1", "Mining Senren", "JP Mining · Senren", selected = true) {
-                    pickedProfileId = "anki-1"
-                },
-                BubbleMenu.ProfileOption("anki-2", "Kaishi 1.5k", "Kaishi · Basic", selected = false) {
-                    pickedProfileId = "anki-2"
-                },
-                BubbleMenu.ProfileOption("naminori", "Naminori", "Naminori · Anime", selected = false, warning = true) {
-                    pickedProfileId = "naminori"
-                },
-            ),
-        )
+        fun buildContent(selectedId: String): BubbleMenu.Content {
+            val selector = BubbleMenu.ProfileSelector(
+                label = "Flashcards profile",
+                expandContentDescription = "Expand profiles",
+                collapseContentDescription = "Collapse profiles",
+                options = listOf(
+                    BubbleMenu.ProfileOption("anki-1", "Mining Senren", "JP Mining · Senren", selected = selectedId == "anki-1"),
+                    BubbleMenu.ProfileOption("anki-2", "Kaishi 1.5k", "Kaishi · Basic", selected = selectedId == "anki-2"),
+                    BubbleMenu.ProfileOption("naminori", "Naminori", "Naminori · Anime", selected = selectedId == "naminori"),
+                ),
+            ) { id, onSaved ->
+                pickedProfileIds += id
+                finishSave = { onSaved(buildContent(id)) }
+            }
+            val shortcut = if (selectedId == "naminori") "Open in Naminori" else "Open last note"
+            return BubbleMenu.Content(
+                listOf(
+                    BubbleMenu.Item("Scan screen") {},
+                    BubbleMenu.Item(shortcut) { openedShortcut = true },
+                    BubbleMenu.Item("Open Screenlate") {},
+                ),
+                selector,
+            )
+        }
 
-        val items = listOf(
-            BubbleMenu.Item("Scan screen") {},
-            BubbleMenu.Item("Open last note") {},
-            BubbleMenu.Item("Open Screenlate") {},
-        )
+        val initial = buildContent("anki-1")
 
         try {
             // Light theme + expand + click
             withContext(Dispatchers.Main) {
-                menu.show(items, anchor, bounds, dark = false, eInk = false, profileSelector = buildSelector())
+                menu.show(initial.items, anchor, bounds, dark = false, eInk = false, profileSelector = initial.profileSelector)
             }
             delay(250)
             val root = windows.last()
             val collapsedLoc = IntArray(2)
             withContext(Dispatchers.Main) {
                 root.getLocationOnScreen(collapsedLoc)
-                val header = findText(root, "Mining Senren")
+                val header = findText(root, "Flashcards profile")
                 assertThat(header).isNotNull()
                 clickableAncestor(header!!)?.performClick()
             }
@@ -115,35 +123,72 @@ class BubbleProfileSwitcherDeviceTest {
             saveScreenshot(context, "bubble_menu_light.png")
 
             withContext(Dispatchers.Main) {
-                val naminoriRow = findText(root, "Naminori")
-                assertThat(naminoriRow).isNotNull()
-                clickableAncestor(naminoriRow!!)?.performClick()
+                clickableAncestor(findText(root, "Naminori")!!)?.performClick()
+                clickableAncestor(findText(root, "Kaishi 1.5k")!!)?.performClick()
+                findText(root, "Open last note")!!.performClick()
+                assertThat(pickedProfileIds).containsExactly("naminori")
+                assertThat(openedShortcut).isFalse()
+                assertThat(windows).containsExactly(root)
+
+                requireNotNull(finishSave).invoke()
+                assertThat(windows).containsExactly(root)
+                assertThat(clickableAncestor(findText(root, "Naminori")!!)!!.isSelected).isTrue()
+                assertThat(clickableAncestor(findText(root, "Mining Senren")!!)!!.isSelected).isFalse()
+                assertThat(findText(root, "Open last note")).isNull()
+                assertThat(findText(root, "Open in Naminori")).isNotNull()
+
+                clickableAncestor(findText(root, "Kaishi 1.5k")!!)?.performClick()
+                assertThat(pickedProfileIds).containsExactly("naminori", "anki-2").inOrder()
+                root.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+                val beforeSave = buildContent("naminori")
+                menu.show(beforeSave.items, anchor, bounds, dark = false, profileSelector = beforeSave.profileSelector)
+                val reopened = windows.single()
+                findText(reopened, "Open in Naminori")!!.performClick()
+                assertThat(openedShortcut).isFalse()
+                requireNotNull(finishSave).invoke()
+                assertThat(windows).containsExactly(reopened)
+                assertThat(findText(reopened, "Open in Naminori")).isNull()
+                assertThat(findText(reopened, "Open last note")).isNotNull()
+                clickableAncestor(findText(reopened, "Flashcards profile")!!)?.performClick()
+                assertThat(clickableAncestor(findText(reopened, "Kaishi 1.5k")!!)!!.isSelected).isTrue()
+                clickableAncestor(findText(reopened, "Naminori")!!)?.performClick()
+                reopened.dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK))
+                requireNotNull(finishSave).invoke()
+                assertThat(windows).isEmpty()
             }
-            assertThat(pickedProfileId).isEqualTo("naminori")
 
             // Dark theme expanded
             withContext(Dispatchers.Main) {
-                menu.show(items, anchor, bounds, dark = true, eInk = false, profileSelector = buildSelector())
+                menu.show(initial.items, anchor, bounds, dark = true, eInk = false, profileSelector = initial.profileSelector)
             }
             delay(250)
             val darkRoot = windows.last()
             withContext(Dispatchers.Main) {
-                findText(darkRoot, "Mining Senren")?.let { clickableAncestor(it)?.performClick() }
+                findText(darkRoot, "Flashcards profile")?.let { clickableAncestor(it)?.performClick() }
             }
             delay(250)
             saveScreenshot(context, "bubble_menu_dark.png")
 
             // E-ink theme expanded
             withContext(Dispatchers.Main) {
-                menu.show(items, anchor, bounds, dark = false, eInk = true, profileSelector = buildSelector())
+                menu.show(initial.items, anchor, bounds, dark = false, eInk = true, profileSelector = initial.profileSelector)
             }
             delay(250)
             val eInkRoot = windows.last()
             withContext(Dispatchers.Main) {
-                findText(eInkRoot, "Mining Senren")?.let { clickableAncestor(it)?.performClick() }
+                findText(eInkRoot, "Flashcards profile")?.let { clickableAncestor(it)?.performClick() }
             }
             delay(250)
             saveScreenshot(context, "bubble_menu_eink.png")
+            withContext(Dispatchers.Main) {
+                val outside = MotionEvent.obtain(0, 0, MotionEvent.ACTION_OUTSIDE, 0f, 0f, 0)
+                try {
+                    eInkRoot.dispatchTouchEvent(outside)
+                    assertThat(windows).isEmpty()
+                } finally {
+                    outside.recycle()
+                }
+            }
         } finally {
             withContext(Dispatchers.Main) { menu.dismiss() }
         }

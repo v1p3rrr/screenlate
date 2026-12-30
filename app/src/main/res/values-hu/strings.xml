@@ -160,7 +160,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Mondat hangsúlyjelekkel a szótári alakú szavakon, szövegként</string>
     <string name="anki_adding">Jegyzetek hozzáadása</string>
     <string name="anki_screenshot_by_default">Képernyőkép alapértelmezés szerint</string>
-    <string name="anki_screenshot_by_default_hint">Koppintás: képernyőterület kivágása; nyomva tartás: hozzáadás kép nélkül.</string>
+    <string name="anki_screenshot_by_default_hint">Képernyőkép csatolása a + megérintésekor. A + nyomva tartásával csak ehhez a kártyához módosíthatod a(z) „Kép” beállítást, vagy választhatod a „Mentés alapértelmezettként” lehetőséget.</string>
     <string name="anki_remember_crop_area">Kivágási terület megjegyzése</string>
     <string name="anki_remember_crop_area_hint">A legutóbb megerősített kivágási terület újrafelhasználása a szó körüli szöveg kijelölése helyett.</string>
     <string name="anki_duplicates">Ismétlődések</string>
@@ -1073,7 +1073,7 @@
     <string name="sentence_recording_toggle">Lejátszott hang felvétele</string>
     <string name="sentence_recording_toggle_hint">Médiahangot rögzít a háttérben a mondathangok kártyákhoz mentéséhez.</string>
     <string name="sentence_audio_default_editor">Alapértelmezés szerint hangszerkesztő</string>
-    <string name="sentence_audio_default_editor_hint">Megnyitás a „Hozzáadás” normál megérintésekor. Ha ki van kapcsolva, válassza a hangot a hosszan nyomva tartás menüjéből. Hangfelvételt igényel.</string>
+    <string name="sentence_audio_default_editor_hint">Ha van mondatfelvétel, a + megérintése megnyitja a szerkesztőt. A + nyomva tartásával csak ehhez a kártyához módosíthatod a(z) „Hang” beállítást, vagy választhatod a „Mentés alapértelmezettként” lehetőséget.</string>
     <string name="sentence_recording_limits_label">Időtartam-korlátok</string>
     <string name="sentence_recording_limits_hint">A következő beolvasástól érvényes.</string>
     <string name="sentence_recording_limit_history">Előzmények a beolvasás előtt</string>

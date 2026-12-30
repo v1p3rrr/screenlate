@@ -100,6 +100,7 @@ fun FlashcardProfileEditorScreen(
     }
 
     var draft by remember(initialProfile.id) { mutableStateOf(initialProfile) }
+    var screenshotDefaultEdited by remember(initialProfile.id) { mutableStateOf(false) }
     var draftSavedTemplates by remember(initialProfile.id) { mutableStateOf(state.languageSettings.savedTemplates) }
     var tokenInput by remember(initialProfile.id) { mutableStateOf("") }
     var draftFields by remember(initialProfile.id) { mutableStateOf(state.fieldsFor(initialProfile)) }
@@ -117,7 +118,25 @@ fun FlashcardProfileEditorScreen(
         }
     }
 
-    val dirty = draft != initialProfile || tokenInput.isNotBlank()
+    val savedScreenshotDefault = existing?.screenshotByDefault ?: initialProfile.screenshotByDefault
+    fun preserveScreenshotDefault(): Boolean {
+        val disabledNaminoriScreenshot = draft.kind == FlashcardProfileKind.NAMINORI &&
+            initialProfile.naminori.includeScreenshot && !draft.naminori.includeScreenshot
+        return !screenshotDefaultEdited && !disabledNaminoriScreenshot
+    }
+    // An open editor follows the saved default until the user edits this field in the draft.
+    fun readDraft(): FlashcardProfile {
+        return if (existing != null && preserveScreenshotDefault() &&
+            draft.screenshotByDefault != savedScreenshotDefault
+        ) {
+            draft.copy(screenshotByDefault = savedScreenshotDefault)
+        } else {
+            draft
+        }
+    }
+    val effectiveDraft = readDraft()
+    val dirty = effectiveDraft != initialProfile.copy(screenshotByDefault = savedScreenshotDefault) ||
+        tokenInput.isNotBlank()
     val canSave = !saving && if (draft.kind == FlashcardProfileKind.NAMINORI) {
         draft.naminori.wordTemplate.isNotBlank() && draft.naminori.readingTemplate.isNotBlank()
     } else {
@@ -133,9 +152,10 @@ fun FlashcardProfileEditorScreen(
         saving = true
         if (viewModel.saveProfile(
                 language = language,
-                profile = draft,
+                profile = readDraft(),
                 updatedSavedTemplates = draftSavedTemplates,
                 naminoriTokenInput = candidateToken,
+                preserveScreenshotDefault = preserveScreenshotDefault(),
             )
         ) {
             onBack()
@@ -180,7 +200,7 @@ fun FlashcardProfileEditorScreen(
         ) {
             if (draft.kind == FlashcardProfileKind.NAMINORI) {
                 NaminoriProfileEditorContent(
-                    profile = draft,
+                    profile = effectiveDraft,
                     offlineMode = offlineMode,
                     corrupted = naminoriCorrupted,
                     hasStoredToken = hasStoredToken,
@@ -198,7 +218,14 @@ fun FlashcardProfileEditorScreen(
                             persistOnSuccess = false,
                         )
                     },
-                    onUpdateProfile = { transform -> draft = transform(draft) },
+                    onUpdateProfile = { transform ->
+                        val currentDraft = readDraft()
+                        val updated = transform(currentDraft)
+                        if (updated.screenshotByDefault != currentDraft.screenshotByDefault) {
+                            screenshotDefaultEdited = updated.screenshotByDefault != savedScreenshotDefault
+                        }
+                        draft = updated
+                    },
                 )
             } else {
                 when (state.availability) {
@@ -219,7 +246,7 @@ fun FlashcardProfileEditorScreen(
                         AnkiProfileEditors(language, "${draft.id}_${draft.modelId}") {
                             AnkiProfileEditorContent(
                                 language = language,
-                                profile = draft,
+                                profile = effectiveDraft,
                                 fieldNames = draftFields,
                                 decks = state.decks,
                                 models = state.models,
@@ -303,7 +330,10 @@ fun FlashcardProfileEditorScreen(
                                 onSetFieldTemplate = { f, t -> draft = draft.copy(fields = draft.fields + (f to t)) },
                                 onSetOverwriteMode = { f, m -> draft = draft.copy(overwriteModes = draft.overwriteModes + (f to m)) },
                                 onSetTags = { t -> draft = draft.copy(tags = t) },
-                                onSetScreenshotByDefault = { s -> draft = draft.copy(screenshotByDefault = s) },
+                                onSetScreenshotByDefault = { enabled ->
+                                    screenshotDefaultEdited = enabled != savedScreenshotDefault
+                                    draft = draft.copy(screenshotByDefault = enabled)
+                                },
                                 onSetDuplicateCheck = { d -> draft = draft.copy(duplicateCheck = d) },
                                 onSetDuplicateScope = { s -> draft = draft.copy(duplicateScope = s) },
                                 onSetDuplicateAllModels = { a -> draft = draft.copy(duplicateAllModels = a) },

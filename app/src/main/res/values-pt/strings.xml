@@ -168,7 +168,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Frase com o acento tônico marcado nas palavras na forma de dicionário, como texto</string>
     <string name="anki_adding">Adição de notas</string>
     <string name="anki_screenshot_by_default">Captura de tela por padrão</string>
-    <string name="anki_screenshot_by_default_hint">Toque para capturar uma área da tela; segure para adicionar sem imagem.</string>
+    <string name="anki_screenshot_by_default_hint">Anexa uma captura de tela ao tocar em +. Toque e segure + para alterar “Imagem” em um único cartão ou escolher “Salvar como padrão”.</string>
     <string name="anki_remember_crop_area">Lembrar área da captura</string>
     <string name="anki_remember_crop_area_hint">Reutiliza a última área de tela confirmada em vez de selecionar a região ao redor do texto.</string>
 
@@ -1094,7 +1094,7 @@
     <string name="sentence_recording_toggle">Gravar áudio da reprodução</string>
     <string name="sentence_recording_toggle_hint">Captura áudio de mídia em segundo plano para salvar o áudio de frases nas notas.</string>
     <string name="sentence_audio_default_editor">Editor de áudio por padrão</string>
-    <string name="sentence_audio_default_editor_hint">Abrir com um toque comum em “Adicionar”. Quando desativado, escolha o áudio no menu de toque longo. Requer gravação de áudio.</string>
+    <string name="sentence_audio_default_editor_hint">Abre o editor ao tocar em + se houver uma gravação da frase. Toque e segure + para alterar “Áudio” em um único cartão ou escolher “Salvar como padrão”.</string>
     <string name="sentence_recording_limits_label">Limites de duração</string>
     <string name="sentence_recording_limits_hint">Aplicados a partir da próxima varredura.</string>
     <string name="sentence_recording_limit_history">Histórico antes da varredura</string>

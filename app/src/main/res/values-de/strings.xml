@@ -166,7 +166,7 @@
     <string name="anki_marker_sentence_furigana_plain_ru">Satz mit Betonungszeichen auf Wörtern in Grundform, als Text</string>
     <string name="anki_adding">Notizen hinzufügen</string>
     <string name="anki_screenshot_by_default">Standardmäßig mit Screenshot</string>
-    <string name="anki_screenshot_by_default_hint">Tippen wählt einen Screenshot-Bereich aus; Halten fügt ohne Bild hinzu.</string>
+    <string name="anki_screenshot_by_default_hint">Beim Tippen auf + einen Screenshot anhängen. Halte + gedrückt, um „Bild“ für eine Karte zu ändern oder „Als Standard speichern“ zu wählen.</string>
     <string name="anki_remember_crop_area">Screenshot-Bereich merken</string>
     <string name="anki_remember_crop_area_hint">Verwendet den zuletzt bestätigten Bildschirmausschnitt statt des Bereichs um den Text.</string>
 
@@ -1081,7 +1081,7 @@
     <string name="sentence_recording_toggle">Medien-Audio aufnehmen</string>
     <string name="sentence_recording_toggle_hint">Nimmt Medien-Audio im Hintergrund auf, um Satz-Audio mit Notizen zu speichern.</string>
     <string name="sentence_audio_default_editor">Audio-Editor standardmäßig</string>
-    <string name="sentence_audio_default_editor_hint">Bei normalem Tippen auf „Hinzufügen“ öffnen. Wenn aus, Audio im Menü durch langes Drücken wählen. Erfordert Audioaufnahme.</string>
+    <string name="sentence_audio_default_editor_hint">Beim Tippen auf + den Editor öffnen, wenn eine Satzaufnahme vorliegt. Halte + gedrückt, um „Audio“ für eine Karte zu ändern oder „Als Standard speichern“ zu wählen.</string>
     <string name="sentence_recording_limits_label">Dauerlimits</string>
     <string name="sentence_recording_limits_hint">Gilt ab dem nächsten Scan.</string>
     <string name="sentence_recording_limit_history">Verlauf vor dem Scan</string>

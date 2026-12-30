@@ -48,7 +48,7 @@ import com.vpr.screenlate.ui.components.OfflineNoticeCard
 import com.vpr.screenlate.ui.components.SectionCard
 import com.vpr.screenlate.ui.components.SwitchRow
 import com.vpr.screenlate.ui.components.TooltipIconButton
-import com.vpr.screenlate.ui.components.doneClearsFocus
+import com.vpr.screenlate.ui.components.rememberCredentialFieldFocus
 import com.vpr.screenlate.ui.theme.AccentDefaults
 
 /**
@@ -74,6 +74,7 @@ internal fun NaminoriProfileEditorContent(
     val context = LocalContext.current
     val cfg = profile.naminori
     var tokenVisible by remember { mutableStateOf(false) }
+    val tokenFocus = rememberCredentialFieldFocus(masked = !tokenVisible)
     var confirmingResetFields by remember { mutableStateOf(false) }
 
     if (offlineMode) {
@@ -134,16 +135,17 @@ internal fun NaminoriProfileEditorContent(
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Done,
             ),
-            keyboardActions = doneClearsFocus(),
             trailingIcon = {
                 TooltipIconButton(
                     icon = if (tokenVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,
                     tooltip = stringResource(if (tokenVisible) R.string.ai_api_key_hide else R.string.ai_api_key_show),
-                    onClick = { tokenVisible = !tokenVisible },
+                    onClick = {
+                        tokenVisible = !tokenVisible
+                        if (!tokenVisible) tokenFocus.onMasked()
+                    },
                 )
             },
-            modifier = Modifier
-                .fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().then(tokenFocus.modifier),
         )
 
         val isTesting = testState is NaminoriTestUiState.Testing
