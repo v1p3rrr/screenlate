@@ -49,6 +49,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -117,6 +118,14 @@ internal fun audioFailureCards(
     val own = currentFailures(failures.filter { it.language == language }, its)
     own.takeIf { it.isNotEmpty() }?.let { HomeProblem.AudioSources(it, language.takeIf { several }) }
 }
+
+/** Strips download progress percentages so summary and repair flows ignore percent-only ticks. */
+internal fun semanticImportTasks(tasks: List<ImportTask>): List<ImportTask> =
+    tasks.map { if (it.percent == null) it else it.copy(percent = null) }
+
+/** Strips task progress percentages from [status] for percent-free Home problem cards. */
+internal fun withoutTaskProgress(status: InstallationStatus): InstallationStatus =
+    if (status.tasks.none { it.percent != null }) status else status.copy(tasks = semanticImportTasks(status.tasks))
 
 /** Whether an unfinished task of [tasks] installs dictionaries; a recognition model's download does not. */
 internal fun installsDictionaries(tasks: List<ImportTask>): Boolean = tasks.any { !it.finished && it.source != SOURCE_MODEL }
@@ -258,10 +267,18 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { profiles.setActive(language) }
     }
 
-    private val languageInstallations = combine(profiles.state, turnedOnInstallations) { languages, statuses ->
-        val list = languages.turnedOn.mapNotNull { statuses[it] }
+    private val semanticTasks: Flow<List<ImportTask>> = imports.tasks
+        .map(::semanticImportTasks)
+        .distinctUntilChanged()
+
+    private val installingDictionaries: Flow<Boolean> = semanticTasks
+        .map(::installsDictionaries)
+        .distinctUntilChanged()
+
+    private val problemLanguageInstallations = combine(profiles.state, turnedOnInstallations) { languages, statuses ->
+        val list = languages.turnedOn.mapNotNull { statuses[it]?.let(::withoutTaskProgress) }
         if (list.size == languages.turnedOn.size) languages to list else null
-    }.filterNotNull()
+    }.filterNotNull().distinctUntilChanged()
 
     /** The active language's active flashcard profile summary. */
     val anki: StateFlow<AnkiSummary?> = profiles.active
@@ -274,11 +291,11 @@ class HomeViewModel @Inject constructor(
         )
 
     val dictionaries: StateFlow<DictionarySummary> =
-        combine(repository.dictionaries, imports.tasks) { dictionaries, tasks ->
+        combine(repository.dictionaries, installingDictionaries) { dictionaries, importing ->
             DictionarySummary(
                 installed = dictionaries.size,
                 enabled = dictionaries.count { it.enabled },
-                importing = installsDictionaries(tasks),
+                importing = importing,
             )
         }.stateIn(
             viewModelScope,
@@ -328,7 +345,7 @@ class HomeViewModel @Inject constructor(
      * mandatory components.
      */
     val problems: StateFlow<List<HomeProblem>> =
-        combine(checked, languageInstallations, models.damaged, catalogEntries, imports.tasks) { found, (languages, statuses), damaged, entries, tasks ->
+        combine(checked, problemLanguageInstallations, models.damaged, catalogEntries, semanticTasks) { found, (languages, statuses), damaged, entries, tasks ->
             val without = statuses.associate { it.language to missingNotInstalling(it, entries) }.filterValues { it.isNotEmpty() }
             val noTerms = HomeProblem.NoTermDictionaries(without, languages.several).takeIf { without.isNotEmpty() }
             val broken = damagedModels(damaged, entries, tasks).takeIf { it.isNotEmpty() }?.let(HomeProblem::DamagedModels)

@@ -32,9 +32,15 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.sync.Mutex
@@ -81,35 +87,24 @@ class OfflineAudioWork @Inject constructor(
 
     private val grantObserver by lazy {
         scope.launch {
-            work.collect {
+            collectOfflineAudioGrantReconciliation(work) {
                 lock.withLock {
-                    val currentJobs = try {
-                        manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).await()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        return@withLock
-                    }
-                    val activePacks = currentJobs.filterNot { it.state.isFinished }
-                        .mapNotNullTo(mutableSetOf()) { OfflineAudioWorker.packIdFromTags(it.tags) }
-                    currentJobs.filter { it.state == WorkInfo.State.CANCELLED || it.state == WorkInfo.State.FAILED }
-                        .forEach { job ->
-                            running[job.id]?.await()
-                            val pack = OfflineAudioWorker.packIdFromTags(job.tags)
-                            if (pack != null && pack !in activePacks) OfflineAudioWorker.deleteDownloadPartial(context, pack)
-                        }
+                    // The observed snapshot can predate an enqueue or cancel that held the mutex.
+                    val currentJobs = manager.getWorkInfosForUniqueWork(OfflineAudioWorker.WORK).await()
                     val recorded = grants.all.filterKeys { it != DISMISSED_FAILURE }
                         .mapNotNull { (id, value) -> (value as? String)?.let { id to it } }.toMap()
-                    if (recorded.isEmpty()) return@withLock
-                    val active = currentJobs.filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
-                    val inUse = recorded.filterKeys { it in active }.values.toSet()
-                    val finished = recorded.filterKeys { it !in active }
-                    finished.values.toSet().filterNot { it in inUse }.forEach { uri ->
-                        releaseAudioImportPermission(context.contentResolver, uri)
+                    val finishedIds = reconcileOfflineAudioGrants(
+                        currentJobs = currentJobs,
+                        recordedGrants = recorded,
+                        awaitRunning = { running[it]?.await() },
+                        deletePartial = { OfflineAudioWorker.deleteDownloadPartial(context, it) },
+                        releasePermission = { releaseAudioImportPermission(context.contentResolver, it) },
+                    )
+                    if (finishedIds.isNotEmpty()) {
+                        val edit = grants.edit()
+                        finishedIds.forEach(edit::remove)
+                        edit.apply()
                     }
-                    val edit = grants.edit()
-                    finished.keys.forEach(edit::remove)
-                    edit.apply()
                 }
             }
         }
@@ -380,4 +375,50 @@ class OfflineAudioWork @Inject constructor(
             }
         }
     }
+}
+
+internal fun offlineAudioGrantChanges(work: Flow<List<WorkInfo>>) = work
+    .map { jobs -> jobs.mapTo(hashSetOf()) { Triple(it.id, it.state, it.tags) } }
+    .distinctUntilChanged()
+
+internal suspend fun collectOfflineAudioGrantReconciliation(
+    work: Flow<List<WorkInfo>>,
+    retryDelayMs: Long = 1_000L,
+    reconcile: suspend () -> Unit,
+) {
+    offlineAudioGrantChanges(work).onEach {
+        reconcile()
+    }.retryWhen { error, _ ->
+        if (error !is Exception || error is CancellationException) return@retryWhen false
+        // A failed read must retry even when the jobs have no further state changes.
+        delay(retryDelayMs)
+        true
+    }.collect {}
+}
+
+/**
+ * Deletes partials for finished/cancelled packs no longer owned by an active job and releases URI grants that no
+ * remaining active job references. Returns the finished grant record keys to remove from preferences.
+ */
+internal suspend fun reconcileOfflineAudioGrants(
+    currentJobs: List<WorkInfo>,
+    recordedGrants: Map<String, String>,
+    awaitRunning: suspend (UUID) -> Unit,
+    deletePartial: (String) -> Unit,
+    releasePermission: (String) -> Unit,
+): Set<String> {
+    val activePacks = currentJobs.filterNot { it.state.isFinished }
+        .mapNotNullTo(mutableSetOf()) { OfflineAudioWorker.packIdFromTags(it.tags) }
+    currentJobs.filter { it.state == WorkInfo.State.CANCELLED || it.state == WorkInfo.State.FAILED }
+        .forEach { job ->
+            awaitRunning(job.id)
+            val pack = OfflineAudioWorker.packIdFromTags(job.tags)
+            if (pack != null && pack !in activePacks) deletePartial(pack)
+        }
+    if (recordedGrants.isEmpty()) return emptySet()
+    val active = currentJobs.filterNot { it.state.isFinished }.mapTo(mutableSetOf()) { it.id.toString() }
+    val inUse = recordedGrants.filterKeys { it in active }.values.toSet()
+    val finished = recordedGrants.filterKeys { it !in active }
+    finished.values.toSet().filterNot { it in inUse }.forEach(releasePermission)
+    return finished.keys
 }

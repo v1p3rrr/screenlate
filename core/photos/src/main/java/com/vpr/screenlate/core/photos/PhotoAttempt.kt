@@ -17,12 +17,17 @@ data class PhotoAttempt(
 ) {
     init {
         require(id.isNotBlank() && id.length <= 64 && basedOn >= 0)
-        require(tiles.isNotEmpty() && tiles.distinct().size == tiles.size)
-        require(results.map { it.tile }.distinct().size == results.size && results.all { it.tile in tiles })
+        val planned = tiles.toHashSet()
+        require(planned.isNotEmpty() && planned.size == tiles.size)
+        require(results.mapTo(hashSetOf()) { it.tile }.size == results.size && results.all { it.tile in planned })
         require(!finished || results.size == tiles.size)
     }
 
-    val remaining: List<PhotoTile> get() = tiles.filter { tile -> results.none { it.tile == tile && it.page != null } }
+    val remaining: List<PhotoTile>
+        get() {
+            val successful = results.mapNotNullTo(hashSetOf()) { it.tile.takeIf { _ -> it.page != null } }
+            return tiles.filterNot { it in successful }
+        }
 }
 
 /** Exactly one terminal tile outcome, still in the tile's pixel coordinates. */

@@ -39,6 +39,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -77,6 +80,9 @@ class PhotoStore internal constructor(
     private val mutex = Mutex()
     private val staging = File(root, STAGING)
     private var tidied = false
+    private val checkpointChanges = MutableStateFlow(0L)
+    private var cachedAttempt: Pair<File, PhotoAttempt>? = null
+    private var cachedText: Pair<File, PhotoText.Recognized>? = null
 
     /** Open [PhotoImage]s per photo directory. Guarded by itself, as images close on any thread. */
     private val pins = HashMap<String, Int>()
@@ -94,7 +100,7 @@ class PhotoStore internal constructor(
             locked {
                 val row = index.get(documentId) ?: return@locked null
                 if (!imageOf(row).isFile) return@locked null
-                val document = documentOf(row, PhotoText.None)
+                val document = documentOf(row.copy(attemptFile = null), PhotoText.None)
                 synchronized(pins) { pins[row.directory] = (pins[row.directory] ?: 0) + 1 }
                 PhotoImage(document) { unpin(row.directory) }
             }
@@ -125,7 +131,9 @@ class PhotoStore internal constructor(
 
     override val current: Flow<PhotoDocument?> = index.observeCurrent()
         .distinctUntilChanged()
-        .map { mutex.withLock { index.current()?.let(::load) } }
+        .combine(checkpointChanges) { _, _ ->
+            mutex.withLock { index.current()?.let(::load) }
+        }
         .distinctUntilChanged()
         .flowOn(io)
 
@@ -163,6 +171,7 @@ class PhotoStore internal constructor(
             imageBytes = image.length(),
             createdAt = clock(),
         )
+        clearReadCache()
         val id = try {
             index.insertCurrent(row)
         } catch (e: Exception) {
@@ -181,36 +190,65 @@ class PhotoStore internal constructor(
     override suspend fun clearCurrent() {
         locked {
             val current = index.current() ?: return@locked
+            clearReadCache()
             index.clearCurrent()
             if (!current.saved) removeClosed(current)
         }
     }
 
     override suspend fun saveAttempt(documentId: Long, attempt: PhotoAttempt, replace: Boolean): Boolean = locked {
-        val row = index.get(documentId)?.takeIf {
-            it.recognitionRevision == attempt.basedOn && index.current()?.id == documentId
+        val row = index.current()?.takeIf {
+            it.id == documentId && it.recognitionRevision == attempt.basedOn
         } ?: return@locked false
-        if (!replace && attemptOf(row)?.id != attempt.id) return@locked false
+        val previous = if (replace) null else {
+            attemptOf(row)?.takeIf { it.id == attempt.id } ?: return@locked false
+        }
+        if (previous == attempt) return@locked true
         val orientation = PhotoOrientation.fromExif(row.orientation)
         val width = if (orientation.swapsAxes) row.rawHeight else row.rawWidth
         val height = if (orientation.swapsAxes) row.rawWidth else row.rawHeight
         require(attempt.tiles.all { it.right <= width && it.bottom <= height })
         val directory = File(root, row.directory)
+        val old = row.attemptFile?.let { File(directory, it) }
+        if (previous != null && old != null && old.isDirectory && appendCheckpoint(old, previous, attempt)) {
+            cachedAttempt = old to attempt
+            checkpointChanges.update { it + 1 }
+            return@locked true
+        }
+
+        // Initial and legacy checkpoints publish a new path only after the base snapshot is ready.
         val name = "attempt-${UUID.randomUUID()}"
         val file = File(directory, name)
-        // Intermediate tile checkpoints stay crash-safe via atomic rename without per-tile fsync stalls.
-        writeAtomically(file, AttemptCodec.encode(attempt), sync = false)
         try {
+            if (!file.mkdir()) throw IOException("Cannot create photo attempt")
+            writeAtomically(File(file, ATTEMPT_BASE), AttemptCodec.encode(attempt), sync = false)
             if (!stored { index.setAttempt(documentId, attempt.basedOn, name) }) {
-                file.delete()
+                file.deleteRecursively()
                 return@locked false
             }
         } catch (e: Exception) {
-            file.delete()
+            file.deleteRecursively()
             throw e
         }
-        row.attemptFile?.let { File(directory, it).delete() }
+        cachedAttempt = file to attempt
+        old?.deleteRecursively()
         true
+    }
+
+    private fun appendCheckpoint(folder: File, previous: PhotoAttempt, attempt: PhotoAttempt): Boolean {
+        if (previous.finished || previous.tiles != attempt.tiles || previous.startedAt != attempt.startedAt ||
+            previous.language != attempt.language || previous.settings != attempt.settings
+        ) return false
+        val count = previous.results.size
+        if (attempt.finished && attempt.results == previous.results) {
+            writeAtomically(File(folder, ATTEMPT_FINISHED), byteArrayOf(), sync = false)
+        } else {
+            if (attempt.finished || attempt.results.size != count + 1 || attempt.results.subList(0, count) != previous.results) return false
+            val result = attempt.results.last()
+            val tile = attempt.copy(tiles = listOf(result.tile), results = listOf(result))
+            writeAtomically(File(folder, "$ATTEMPT_TILE$count"), AttemptCodec.encode(tile), sync = false)
+        }
+        return true
     }
 
     override suspend fun commitRecognition(documentId: Long, basedOn: Int, recognition: PhotoRecognition): PhotoDocument? = locked {
@@ -230,7 +268,8 @@ class PhotoStore internal constructor(
             throw e
         }
         row.recognitionFile?.let { File(directory, it).delete() }
-        row.attemptFile?.let { File(directory, it).delete() }
+        removeAttempt(row)
+        cachedText = file to PhotoText.Recognized(recognition)
         documentOf(row.copy(recognitionFile = name, recognitionRevision = revision, attemptFile = null), PhotoText.Recognized(recognition))
     }
 
@@ -239,8 +278,12 @@ class PhotoStore internal constructor(
         val orientation = PhotoOrientation.fromExif(row.orientation).rotateClockwise()
         val directory = File(root, row.directory)
         if (!stored { index.rotate(documentId, orientation.exif) }) return@locked null
-        row.recognitionFile?.let { File(directory, it).delete() }
-        row.attemptFile?.let { File(directory, it).delete() }
+        row.recognitionFile?.let {
+            val file = File(directory, it)
+            if (cachedText?.first == file) cachedText = null
+            file.delete()
+        }
+        removeAttempt(row)
         val updated = row.copy(
             orientation = orientation.exif,
             recognitionFile = null,
@@ -310,6 +353,7 @@ class PhotoStore internal constructor(
         }
         val previous = index.current()
         if (previous?.id != documentId) {
+            clearReadCache()
             index.setCurrent(documentId)
             if (previous != null && !previous.saved) removeClosed(previous)
         }
@@ -355,7 +399,8 @@ class PhotoStore internal constructor(
         bytes = bytesOf(row),
     )
 
-    private fun bytesOf(row: PhotoEntity): Long = File(root, row.directory).listFiles()?.sumOf { it.length() } ?: 0L
+    private fun bytesOf(row: PhotoEntity): Long =
+        File(root, row.directory).walkTopDown().filter { it.isFile && !it.name.endsWith(TEMP_SUFFIX) }.sumOf(File::length)
 
     /**
      * Runs an index write that names a new file. A cancelled caller would get no answer from a suspending write that
@@ -397,6 +442,11 @@ class PhotoStore internal constructor(
                             it.name != IMAGE && it.name != THUMBNAIL && it.name != row.recognitionFile && it.name != row.attemptFile
                         }
                         ?.forEach { it.deleteRecursively() }
+                    row.attemptFile?.let { name ->
+                        File(File(root, row.directory), name).listFiles()
+                            ?.filter { it.name.endsWith(TEMP_SUFFIX) }
+                            ?.forEach { it.delete() }
+                    }
                 }
             }
         }
@@ -409,6 +459,8 @@ class PhotoStore internal constructor(
      */
     private suspend fun remove(row: PhotoEntity) {
         index.delete(row.id)
+        if (cachedAttempt?.first?.parentFile == File(root, row.directory)) cachedAttempt = null
+        if (cachedText?.first?.parentFile == File(root, row.directory)) cachedText = null
         synchronized(pins) {
             if (row.directory in pins) {
                 deferred += row.directory
@@ -442,8 +494,10 @@ class PhotoStore internal constructor(
 
     private fun textOf(row: PhotoEntity): PhotoText {
         val name = row.recognitionFile ?: return PhotoText.None
+        val file = File(File(root, row.directory), name)
+        cachedText?.takeIf { it.first == file }?.let { return it.second }
         val bytes = try {
-            File(File(root, row.directory), name).readBytes()
+            file.readBytes()
         } catch (e: IOException) {
             Log.w(TAG, "Cannot read the text of photo ${row.id}: " + e.javaClass.simpleName)
             null
@@ -453,15 +507,49 @@ class PhotoStore internal constructor(
             Log.w(TAG, "The stored text of photo ${row.id} is unreadable")
             return PhotoText.Unreadable
         }
-        return PhotoText.Recognized(recognition)
+        return PhotoText.Recognized(recognition).also { cachedText = file to it }
+    }
+
+    private fun clearReadCache() {
+        cachedAttempt = null
+        cachedText = null
+    }
+
+    private fun removeAttempt(row: PhotoEntity) {
+        val name = row.attemptFile ?: return
+        val file = File(File(root, row.directory), name)
+        if (cachedAttempt?.first == file) cachedAttempt = null
+        file.deleteRecursively()
     }
 
     private fun attemptOf(row: PhotoEntity): PhotoAttempt? {
         val name = row.attemptFile ?: return null
+        val file = File(File(root, row.directory), name)
+        cachedAttempt?.takeIf { it.first == file }?.let { return it.second }
         return try {
-            AttemptCodec.decode(File(File(root, row.directory), name).readBytes())?.takeIf { it.basedOn == row.recognitionRevision }
+            val attempt = if (file.isDirectory) readCheckpoints(file) else AttemptCodec.decode(file.readBytes())
+            attempt?.takeIf { it.basedOn == row.recognitionRevision }?.also { cachedAttempt = file to it }
         } catch (e: IOException) {
             Log.w(TAG, "Cannot read attempt of photo ${row.id}: " + e.javaClass.simpleName)
+            null
+        }
+    }
+
+    /** Only renamed files are visible. An interrupted write leaves the previous complete prefix. */
+    private fun readCheckpoints(folder: File): PhotoAttempt? {
+        val base = AttemptCodec.decode(File(folder, ATTEMPT_BASE).readBytes()) ?: return null
+        val results = base.results.toMutableList()
+        for (index in results.size until base.tiles.size) {
+            val file = File(folder, "$ATTEMPT_TILE$index")
+            if (!file.isFile) break
+            val tile = AttemptCodec.decode(file.readBytes()) ?: return null
+            if (tile.id != base.id || tile.basedOn != base.basedOn) return null
+            results += tile.results.singleOrNull() ?: return null
+        }
+        return try {
+            val finished = base.finished || File(folder, ATTEMPT_FINISHED).isFile
+            base.copy(results = results, finished = finished && results.size == base.tiles.size)
+        } catch (_: IllegalArgumentException) {
             null
         }
     }
@@ -495,6 +583,9 @@ class PhotoStore internal constructor(
         const val IMAGE = "image"
         const val THUMBNAIL = "thumbnail"
         const val RECOGNITION = "recognition-"
+        const val ATTEMPT_BASE = "base"
+        const val ATTEMPT_TILE = "tile-"
+        const val ATTEMPT_FINISHED = "finished"
         const val TEMP_SUFFIX = ".tmp"
 
         /** Written under a temporary name, optionally flushed to disk, then renamed: readers see the old file or the new. */

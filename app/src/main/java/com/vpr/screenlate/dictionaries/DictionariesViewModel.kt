@@ -270,6 +270,18 @@ class DictionariesViewModel @Inject constructor(
     private val mutableDeleteError = MutableStateFlow<String?>(null)
     private val updateCheck = MutableStateFlow<UpdateCheck?>(null)
     private val integrityCheck = MutableStateFlow<IntegrityCheckState?>(null)
+    private data class LinksKey(val entries: List<CatalogEntry>, val dictionaries: List<DictionaryEntity>)
+    private data class RepairableKey(
+        val entries: List<CatalogEntry>,
+        val dictionaries: List<DictionaryEntity>,
+        val withoutFiles: Set<Long>,
+        val bundledRepairable: Set<Long>,
+    )
+
+    private val catalogSections = CatalogSections()
+    // Confined to DictionariesViewModel's single state flow producer.
+    private var cachedLinks: Pair<LinksKey, Map<Long, DictionaryLinks>>? = null
+    private var cachedRepairable: Pair<RepairableKey, Set<Long>>? = null
 
     /** Null until the user checks for updates. */
     val updateState: StateFlow<UpdateCheck?> = updateCheck
@@ -326,7 +338,6 @@ class DictionariesViewModel @Inject constructor(
             FileChecks(remoteCss, storage.withoutFiles, storage.bundledRepairable, storage.sizes, storage.models)
         },
     ) { dictionaries, env, entries, (sortIds, profileState, shown), checks ->
-        val items = catalogItems(entries, dictionaries, env.tasks)
         val shownDictionaries = dictionaries.filter { it.isReadBy(shown) }
         val damagedDictionaries = checks.withoutFiles.mapNotNull { id -> dictionaries.firstOrNull { it.id == id } }
         DictionariesState(
@@ -341,17 +352,12 @@ class DictionariesViewModel @Inject constructor(
             waitingForNetwork = waitingForNetwork(env.tasks, env.online),
             offlineMode = env.offlineMode,
             downloadSource = env.downloadSource,
-            catalog = groupCatalog(items.filter { !it.entry.isModel && it.entry.isReadBy(shown) }, shown),
+            catalog = catalogSections.show(entries, dictionaries, env.tasks, shown),
             sortDictionaryId = sortDictionaryId(shownDictionaries.filter { it.id !in checks.withoutFiles }, sortIds[shown]),
-            links = dictionaries.associate { dictionary ->
-                dictionary.id to DictionaryLinks.of(dictionary, entries.firstOrNull { it.matches(dictionary) })
-            },
+            links = dictionaryLinks(entries, dictionaries),
             remoteCss = checks.remoteCss,
             withoutFiles = checks.withoutFiles,
-            repairableIds = checks.withoutFiles.filterTo(hashSetOf()) { id ->
-                val dictionary = dictionaries.firstOrNull { it.id == id }
-                dictionary != null && (id in checks.bundledRepairable || entries.any { it.matches(dictionary) })
-            },
+            repairableIds = repairableDictionaryIds(entries, dictionaries, checks.withoutFiles, checks.bundledRepairable),
             bundledRepairableIds = checks.bundledRepairable,
             repairingIds = repairingDictionaryIds(damagedDictionaries, checks.bundledRepairable, entries, env.tasks),
             sizes = checks.sizes,
@@ -364,6 +370,31 @@ class DictionariesViewModel @Inject constructor(
         .flowOn(Dispatchers.Default)
         .onEach { cache.last = it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), cache.last ?: DictionariesState())
+
+    private fun dictionaryLinks(
+        entries: List<CatalogEntry>,
+        dictionaries: List<DictionaryEntity>,
+    ): Map<Long, DictionaryLinks> {
+        val key = LinksKey(entries, dictionaries)
+        cachedLinks?.takeIf { it.first == key }?.let { return it.second }
+        return dictionaries.associate { dictionary ->
+            dictionary.id to DictionaryLinks.of(dictionary, entries.firstOrNull { it.matches(dictionary) })
+        }.also { cachedLinks = key to it }
+    }
+
+    private fun repairableDictionaryIds(
+        entries: List<CatalogEntry>,
+        dictionaries: List<DictionaryEntity>,
+        withoutFiles: Set<Long>,
+        bundledRepairable: Set<Long>,
+    ): Set<Long> {
+        val key = RepairableKey(entries, dictionaries, withoutFiles, bundledRepairable)
+        cachedRepairable?.takeIf { it.first == key }?.let { return it.second }
+        return withoutFiles.filterTo(hashSetOf()) { id ->
+            val dictionary = dictionaries.firstOrNull { it.id == id }
+            dictionary != null && (id in bundledRepairable || entries.any { it.matches(dictionary) })
+        }.also { cachedRepairable = key to it }
+    }
 
     /** Only the currently shown language's loaded dictionaries are checked, avoiding engine reloads across all languages. */
     private suspend fun remoteCss(language: Language): Map<String, List<String>> = try {
@@ -779,12 +810,52 @@ internal fun otherLanguages(
         .sortedWith(compareBy(Collator.getInstance(locale)) { languageName(it.code, locale) })
 }
 
+/** Reuses catalog matching and grouping across updates to the same unfinished jobs. */
+internal class CatalogSections {
+    private data class Inputs(
+        val entries: List<CatalogEntry>,
+        val dictionaries: List<DictionaryEntity>,
+        val jobs: List<Pair<UUID, String>>,
+        val shown: Language,
+        val locale: Locale,
+    )
+
+    // Confined to DictionariesViewModel's single state flow producer.
+    private var cached: Pair<Inputs, List<CatalogGroup>>? = null
+
+    fun show(
+        entries: List<CatalogEntry>,
+        dictionaries: List<DictionaryEntity>,
+        tasks: List<ImportTask>,
+        shown: Language,
+    ): List<CatalogGroup> {
+        val running = tasks.filterNot { it.finished }
+        val inputs = Inputs(entries, dictionaries, running.map { it.id to it.name }, shown, Locale.getDefault())
+        val groups = cached?.takeIf { it.first == inputs }?.second ?: run {
+            val shownEntries = entries.filter { !it.isModel && it.isReadBy(shown) }
+            groupCatalog(catalogItems(shownEntries, dictionaries, running), shown, inputs.locale)
+                .also { cached = inputs to it }
+        }
+        if (running.isEmpty()) return groups
+        val byId = running.associateBy { it.id }
+        return groups.map { group ->
+            val sections = group.sections.map { section ->
+                if (section.items.none { item -> item.task?.let { byId[it.id] != it } == true }) section
+                else section.copy(items = section.items.map { item ->
+                    val task = item.task?.let { byId[it.id] }
+                    if (task == item.task) item else item.copy(task = task)
+                })
+            }
+            if (sections == group.sections) group else group.copy(sections = sections)
+        }
+    }
+}
+
 /**
  * Source language, then term dictionaries by target language, then the other kinds. The [active] language's
  * dictionaries come first, then those for the interface language.
  */
-private fun groupCatalog(items: List<CatalogItem>, active: Language): List<CatalogGroup> {
-    val locale = Locale.getDefault()
+private fun groupCatalog(items: List<CatalogItem>, active: Language, locale: Locale): List<CatalogGroup> {
     val userLanguage = locale.language
     return items.groupBy { it.entry.sourceLanguage }
         .toSortedMap(compareBy<String> { it != active.dictionaryCode }.thenBy { it != userLanguage }.thenBy { it })

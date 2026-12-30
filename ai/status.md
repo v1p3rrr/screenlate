@@ -1,5 +1,14 @@
 # Status
 
+## Performance audit follow-up implementation (2026-12-30)
+
+- Implemented all three Medium items from the [follow-up audit](plans/2026-12-29-performance-and-concurrency-follow-up-audit.md) on `adad324e7`. Camera writes incremental tile files and retains legacy checkpoint reads. Search uses language-scoped dictionary inputs and preserves offline-mode handling. Offline audio reconciles grants on job identity, lifecycle and tag changes.
+- Implemented the three selected Low items. The popup coalesces selection positioning per frame, accessibility diagnostics classifies packages on IO with bounded caches, and Dictionaries reuses catalog sections while applying live task progress.
+- Two full Medium review rounds, one full Low review, and targeted review of final cleanup left zero blocking findings. The Medium review found and fixed photo cache retention on photo transitions.
+- Verified 1,482 JVM tests across app, overlay, photos and dictionary API, 350 page tests, and all 10 `PhotoDatabaseTest` cases on API 30. Debug lint, release vital lint and convention tests passed. A standalone Chromium smoke test with the popup's CSP verified real selection geometry, bridge copying and suppression of stale placement. The API 37 AVD did not appear in ADB, so the Android WebView confirmation remains pending.
+- Verified the handoff fixes for package classification expiry, selection copy lifecycle, Search batching, grant reconciliation, and Home and Dictionaries progress projections. A fresh full Gradle gate (`assembleDebug testDebugUnitTest lintDebug :build-logic:convention:test :app:lintVitalRelease`), 351 page tests, and the Chromium smoke test passed on the reviewed working tree.
+- The other three Low items remain deferred per owner scope.
+
 ## Language-switch regression, BubbleMenu shortcut & systemic sync/cache fixes (2026-12-30)
 
 - Fixed the `v1.3.1` overlay language-switch regression and seven confirmed systemic sync, cache, and main-thread I/O bugs (`C1`–`C7`), plus updated the `BubbleMenu` flashcard shortcut behavior (`D14`):

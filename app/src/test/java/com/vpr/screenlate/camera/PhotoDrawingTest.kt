@@ -13,7 +13,7 @@ class PhotoDrawingTest {
         for (orientation in PhotoOrientation.entries) {
             val document = photo().copy(orientation = orientation)
             val view = PhotoViewport.fit(document.width, document.height, Box(80f, 190f, 1080f, 1800f))
-            val matrix = imageToViewer(document, view, 80f, 190f)
+            val matrix = imageToViewer(document.drawFrame(), view, 80f, 190f)
             for ((x, y) in listOf(0f to 0f, 4000f to 3000f, 180f to 750f, 2000f to 1500f)) {
                 val (uprightX, uprightY) = orientation.toOriented(x, y, 4000, 3000)
                 val actual = matrix.map(Offset(x, y))

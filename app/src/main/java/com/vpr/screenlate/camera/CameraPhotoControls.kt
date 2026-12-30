@@ -419,23 +419,24 @@ internal fun CameraRecognitionWarning(document: PhotoDocument, state: CameraReco
 /** A small picture of the photo with the [regions] that are missing from its text marked on it. */
 @Composable
 private fun RegionMap(document: PhotoDocument, regions: List<PhotoBox>, modifier: Modifier = Modifier) {
+    val frame = document.drawFrame()
     val density = LocalDensity.current
     val widthPx = with(density) { 96.dp.toPx() }
-    var bitmap by remember(document.id) { mutableStateOf<Bitmap?>(null) }
-    LaunchedEffect(document.id) {
-        val sample = displaySampleSize(widthPx / document.width)
-        bitmap = withContext(Dispatchers.IO) { runCatching { decodeForDisplay(document, sample) }.getOrNull() }
+    var bitmap by remember(frame.id) { mutableStateOf<Bitmap?>(null) }
+    LaunchedEffect(frame.id) {
+        val sample = displaySampleSize(widthPx / frame.width)
+        bitmap = withContext(Dispatchers.IO) { runCatching { decodeForDisplay(frame, sample) }.getOrNull() }
     }
     val error = MaterialTheme.colorScheme.error
     val outline = MaterialTheme.colorScheme.outline
-    Canvas(modifier.aspectRatio(document.width.toFloat() / document.height)) {
+    Canvas(modifier.aspectRatio(frame.width.toFloat() / frame.height)) {
         // A very wide image can round to no height at all, and an empty area has no viewport.
         if (size.width <= 0f || size.height <= 0f) return@Canvas
-        val viewport = PhotoViewport.fit(document.width, document.height, PhotoBox(0f, 0f, size.width, size.height))
+        val viewport = PhotoViewport.fit(frame.width, frame.height, PhotoBox(0f, 0f, size.width, size.height))
         bitmap?.let { image ->
             val composed = image.asImageBitmap()
-            withTransform({ transform(imageToViewer(document, viewport, 0f, 0f)) }) {
-                drawImage(composed, dstSize = IntSize(document.rawWidth, document.rawHeight))
+            withTransform({ transform(imageToViewer(frame, viewport, 0f, 0f)) }) {
+                drawImage(composed, dstSize = IntSize(frame.rawWidth, frame.rawHeight))
             }
         }
         drawRect(outline, style = Stroke(1.dp.toPx()))

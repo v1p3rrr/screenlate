@@ -63,4 +63,15 @@ class InstallingTest {
         )
         assertThat(installationButtonLabel(failedStatus)).isEqualTo(OverlayR.string.installation_open)
     }
+
+    @Test
+    fun `percent-only download ticks collapse to equal semantic tasks and installation status`() {
+        val base = task("jitendex", SOURCE_URL).copy(percent = 10)
+        val tick = base.copy(percent = 75)
+        assertThat(semanticImportTasks(listOf(tick))).isEqualTo(semanticImportTasks(listOf(base)))
+        assertThat(withoutTaskProgress(status(setOf(CatalogCategory.MAIN), listOf(tick))))
+            .isEqualTo(withoutTaskProgress(status(setOf(CatalogCategory.MAIN), listOf(base))))
+        assertThat(semanticImportTasks(listOf(base.copy(state = ImportTask.State.SUCCEEDED))))
+            .isNotEqualTo(semanticImportTasks(listOf(base)))
+    }
 }

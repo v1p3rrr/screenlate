@@ -473,6 +473,18 @@ class DictionaryRepository @Inject constructor(
         }
     }
 
+    /** Lookup inputs for one language. Loading a different engine session does not emit a change. */
+    fun lookupInputs(language: Language): Flow<DictionaryLookupInputs> = registryChanges.map {
+        withContext(Dispatchers.IO) {
+            mutex.withLock {
+                val dictionaries = dao.getAll().filter { isLoadedCandidate(it, language) }
+                    // Relative order is significant. Unrelated rows can shift absolute priority values.
+                    .map { it.copy(priority = 0) }
+                DictionaryLookupInputs(dictionaries, preferences.data.first()[sortKey(language)])
+            }
+        }
+    }.distinctUntilChanged()
+
     /** Keeps [language]'s dictionaries loaded and unchanged until [query] finishes. Do not call registry mutations inside it. */
     suspend fun <T> withLookup(language: Language, query: suspend (PreparedLookup) -> T): T = mutex.withLock {
         query(prepareLookupLocked(language))
@@ -726,6 +738,12 @@ data class PreparedLookup(
     val termDictionaries: List<String>,
     val fallbackDictionaries: Set<String> = emptySet(),
     val frequencyModes: Map<String, String> = emptyMap(),
+)
+
+/** Registry inputs that affect a lookup or its page assets. */
+data class DictionaryLookupInputs internal constructor(
+    private val dictionaries: List<DictionaryEntity>,
+    private val sortId: Long?,
 )
 
 /** Updated dictionary rows and sort-dictionary preferences written atomically by [DictionaryRepository.updateStates]. */

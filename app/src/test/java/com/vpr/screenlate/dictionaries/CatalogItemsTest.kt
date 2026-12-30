@@ -1,5 +1,6 @@
 package com.vpr.screenlate.dictionaries
 
+import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.dictionary.api.catalog.CatalogEntry
 import com.vpr.screenlate.dictionary.api.imports.ImportTask
 import com.vpr.screenlate.dictionary.api.registry.DictionaryEntity
@@ -8,6 +9,7 @@ import java.util.UUID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -26,6 +28,29 @@ class CatalogItemsTest {
 
     private fun task(name: String, state: ImportTask.State, percent: Int? = null) =
         ImportTask(UUID.randomUUID(), name, state, percent, titles = emptyList(), error = null)
+
+    @Test
+    fun `catalog sections reuse unchanged matches while applying current progress and replacement jobs`() {
+        val a = entry("A").copy(targetLanguage = "en")
+        val b = entry("B").copy(targetLanguage = "ru")
+        val first = task("A", ImportTask.State.DOWNLOADING, 10)
+        val second = task("B", ImportTask.State.DOWNLOADING, 30)
+        val sections = CatalogSections()
+        fun show(vararg tasks: ImportTask) =
+            sections.show(listOf(a, b), emptyList(), tasks.toList(), Language.JAPANESE).single()
+                .sections.associateBy { it.targetLanguage }
+
+        val initial = show(first, second)
+        val tick = first.copy(percent = 20)
+        val progressed = show(tick, second)
+        assertSame(initial.getValue("ru"), progressed.getValue("ru"))
+        assertEquals(tick, progressed.getValue("en").items.single().task)
+
+        val replacement = task("A", ImportTask.State.QUEUED)
+        assertEquals(replacement, show(second, replacement).getValue("en").items.single().task)
+        val done = replacement.copy(state = ImportTask.State.SUCCEEDED)
+        assertNull(show(second, done).getValue("en").items.single().task)
+    }
 
     @Test
     fun `an entry gets its unfinished import, finished ones are left out`() {

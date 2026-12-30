@@ -22,6 +22,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -536,6 +537,46 @@ class DictionaryIntegrityTest {
         assertThat(repository.verifyIntegrity().damaged).isEmpty()
         assertThat(repository.registryGeneration).isGreaterThan(regAfterDamage)
         assertThat(repository.registryChanges.value).isEqualTo(repository.registryGeneration)
+    }
+
+    @Test
+    fun `lookup inputs track relevant order enablement fallback and integrity`(): Unit = runBlocking {
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            FakeDictionaryDao(), FakeEngine(), storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_lookup_inputs.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+        suspend fun add(title: String, language: Language): DictionaryEntity =
+            repository.import(fakeArchive(title)).also { repository.setLanguages(it.id, language.dictionaryCode, null) }
+
+        val first = add("FirstSlovak", Language.SLOVAK)
+        val second = add("SecondSlovak", Language.SLOVAK)
+        val fallback = add("FallbackCzech", Language.CZECH)
+        val unrelated = add("UnrelatedEnglish", Language.ENGLISH)
+        val inputs = repository.lookupInputs(Language.SLOVAK)
+        val initial = inputs.first()
+
+        repository.reorder(listOf(unrelated.id, first.id, second.id, fallback.id))
+        repository.withLookup(Language.ENGLISH) {}
+        assertThat(inputs.first()).isEqualTo(initial)
+
+        repository.reorder(listOf(unrelated.id, second.id, first.id, fallback.id))
+        val reordered = inputs.first()
+        assertThat(reordered).isNotEqualTo(initial)
+        repository.setEnabled(fallback.id, false)
+        val withoutFallback = inputs.first()
+        assertThat(withoutFallback).isNotEqualTo(reordered)
+        repository.setEnabled(fallback.id, true)
+        assertThat(inputs.first()).isEqualTo(reordered)
+
+        File(storage.directoryOf(second), "blobs.bin").writeText("Payload")
+        assertThat(repository.verifyIntegrity().damaged.map { it.id }).containsExactly(second.id)
+        val afterDamage = inputs.first()
+        assertThat(afterDamage).isNotEqualTo(reordered)
+
+        repository.setSortDictionary(Language.SLOVAK, first.id)
+        assertThat(inputs.first()).isNotEqualTo(afterDamage)
     }
 
     @Test

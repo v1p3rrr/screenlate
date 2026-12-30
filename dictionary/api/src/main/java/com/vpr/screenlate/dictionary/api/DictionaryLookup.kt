@@ -13,6 +13,7 @@ import com.vpr.screenlate.dictionary.api.model.DictionaryStyle
 import com.vpr.screenlate.dictionary.api.model.DictionaryTagNotes
 import com.vpr.screenlate.dictionary.api.model.KanjiResult
 import com.vpr.screenlate.dictionary.api.model.LookupResult
+import com.vpr.screenlate.dictionary.api.registry.DictionaryLookupInputs
 import com.vpr.screenlate.dictionary.api.registry.DictionaryRepository
 import com.vpr.screenlate.dictionary.api.registry.ReadingIndex
 import com.vpr.screenlate.dictionary.api.registry.TranscriptionTags
@@ -303,6 +304,9 @@ class DictionaryLookup @Inject constructor(
         val tags = cachedTranscriptionTags.get(repository.registryGeneration) { repository.transcriptionTags() }
         return map { Transcriptions.prepare(it, tags, support.transcriptionRegionNames, support::firstTranscription) }
     }
+
+    /** Semantic dictionary inputs that affect lookups or page assets for [language]. */
+    fun dictionaryInputs(language: Language): Flow<DictionaryLookupInputs> = repository.lookupInputs(language)
 
     /** The lookup settings in effect for [language]. */
     suspend fun settings(language: Language): LookupSettings = lookupSettings.current(language)

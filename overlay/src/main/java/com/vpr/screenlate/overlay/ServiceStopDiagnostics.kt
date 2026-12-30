@@ -1,6 +1,9 @@
 package com.vpr.screenlate.overlay
 
 import android.view.accessibility.AccessibilityWindowInfo
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * What happened in the seconds before the accessibility service stopped, for the log: some phones turn the service
@@ -84,6 +87,46 @@ class ServiceStopDiagnostics(
         const val WINDOW_MS = 10_000L
         const val MAX_EVENTS = 40
         const val MAX_WINDOWS = 64
+    }
+}
+
+/** Main-confined bounded cache with expiry for package updates. Until classification finishes, the event stays anonymous. */
+internal class DiagnosticPackages(
+    private val scope: CoroutineScope,
+    private val classify: suspend (String) -> Boolean,
+    private val cacheLimit: Int = 128,
+    private val ttlMs: Long = DEFAULT_TTL_MS,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private data class Entry(val system: Boolean, val at: Long)
+
+    private val cache = LinkedHashMap<String, Entry>()
+    private val pending = mutableSetOf<String>()
+
+    fun isSystem(name: String): Boolean {
+        val now = clock()
+        val cached = cache[name]
+        if (cached != null && now - cached.at < ttlMs) return cached.system
+        if (cached != null) cache.remove(name)
+        if (pending.size >= 16 || !pending.add(name)) return false
+        scope.launch {
+            try {
+                val system = classify(name)
+                if (name !in cache && cache.size >= cacheLimit) cache.remove(cache.keys.first())
+                cache[name] = Entry(system, clock())
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Keep package anonymous when PackageManager or the classifier fails.
+            } finally {
+                pending.remove(name)
+            }
+        }
+        return false
+    }
+
+    private companion object {
+        const val DEFAULT_TTL_MS = 5 * 60_000L
     }
 }
 

@@ -282,7 +282,7 @@ fun CameraScreen(
                             )
                         }
                         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                            PhotoViewer(photo, viewModel::showPhoto)
+                            PhotoViewer(photo.drawFrame(), viewModel::showPhoto)
                             if (state.busy) CircularProgressIndicator()
                         }
                     }

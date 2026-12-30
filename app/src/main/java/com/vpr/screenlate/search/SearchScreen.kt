@@ -114,6 +114,7 @@ fun SearchScreen(
     val scope = rememberCoroutineScope()
     val query by viewModel.query.collectAsStateWithLifecycle()
     val results by viewModel.results.collectAsStateWithLifecycle()
+    val dictionaryInputs by viewModel.dictionaryInputs.collectAsStateWithLifecycle()
     val language by viewModel.language.collectAsStateWithLifecycle()
     val profiles by viewModel.profilesState.collectAsStateWithLifecycle()
     val flashcardSettings by viewModel.flashcardSettings.collectAsStateWithLifecycle()
@@ -251,18 +252,19 @@ fun SearchScreen(
 
     LaunchedEffect(Unit) {
         if (initialQuery.isNotBlank() && viewModel.query.value.isBlank()) viewModel.query.value = initialQuery
+    }
+    LaunchedEffect(language, dictionaryInputs) {
+        if (dictionaryInputs?.first != language) return@LaunchedEffect
         val tagNotes = viewModel.tagNotes(context.resources)
         val encoded = withContext(Dispatchers.Default) {
             Json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), tagNotes)
         }
         page.setTagNotes(encoded)
-    }
-    LaunchedEffect(language) {
         val styles = viewModel.styles(language)
-        val encoded = withContext(Dispatchers.Default) {
+        val encodedStyles = withContext(Dispatchers.Default) {
             Json.encodeToJsonElement(ListSerializer(DictionaryStyle.serializer()), styles)
         }
-        page.setStyles(encoded)
+        page.setStyles(encodedStyles)
     }
     var observedProfileKey by remember { mutableStateOf<Pair<Language, String?>?>(null) }
     LaunchedEffect(language, flashcardSettings.activeProfileId) {

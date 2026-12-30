@@ -1517,8 +1517,14 @@ test('a selection in the entries offers Copy, which sends the text without furig
     Popup.render(state({ results: [{ matched: '猫', term: { expression: '猫', reading: 'ねこ', glossaries: [{ dictionary: 'Dict', content: JSON.stringify([ruby]) }] } }] }));
     const copy = page.document.querySelector('.selection-copy');
     assert.equal(copy.hidden, true);
-    // jsdom has no layout: a rect for placing the button.
-    page.window.Range.prototype.getBoundingClientRect = () => ({ top: 100, bottom: 120, left: 10, width: 50 });
+    // jsdom has no layout: provide geometry and run each queued paint explicitly.
+    let measures = 0;
+    page.window.Range.prototype.getBoundingClientRect = () => {
+        measures++;
+        return { top: 100, bottom: 120, left: 10, width: 50 };
+    };
+    const frames = [];
+    page.window.requestAnimationFrame = callback => frames.push(callback);
 
     const range = page.document.createRange();
     range.selectNodeContents(content.querySelector('.definition-body'));
@@ -1526,6 +1532,12 @@ test('a selection in the entries offers Copy, which sends the text without furig
     selection.removeAllRanges();
     selection.addRange(range);
     page.document.dispatchEvent(new page.window.Event('selectionchange'));
+    content.dispatchEvent(new page.window.Event('scroll'));
+    content.dispatchEvent(new page.window.Event('scroll'));
+    assert.equal(copy.hidden, true);
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    assert.equal(measures, 1);
     assert.equal(copy.hidden, false);
 
     copy.click();
@@ -1534,16 +1546,111 @@ test('a selection in the entries offers Copy, which sends the text without furig
     assert.match(text, /is a cat/);
     assert.equal(copy.hidden, true);
     assert.equal(page.window.getSelection().rangeCount, 0);
+
+    selection.addRange(range);
+    content.dispatchEvent(new page.window.Event('scroll'));
+    selection.removeAllRanges();
+    assert.equal(frames.length, 1);
+    frames.shift()();
+    assert.equal(measures, 1);
+    assert.equal(copy.hidden, true);
 });
 
-test('inside the app the system toolbar copies, so no Copy button appears', () => {
+test('inside the app the system toolbar copies, so no Copy button appears', async () => {
     Popup.configure({ embedded: true });
     Popup.render(state());
     const range = page.document.createRange();
     range.selectNodeContents(content.querySelector('.definition-body'));
     page.window.getSelection().addRange(range);
     page.document.dispatchEvent(new page.window.Event('selectionchange'));
+    await new Promise(resolve => page.window.requestAnimationFrame(resolve));
     assert.equal(page.document.querySelector('.selection-copy').hidden, true);
+});
+
+test('selection copy tracks moves between entries and AI panel, skips redundant writes, and clears on panel/view close', () => {
+    Popup.setAiScenarios([{ id: 'explain', title: 'Explain' }]);
+    Popup.render(state({
+        source: { text: '猫', matched: 1 },
+        sentence: '猫がいる。',
+        results: [{ matched: '猫', term: { expression: '猫', reading: 'ねこ', glossaries: [{ dictionary: 'Dict', content: '["cat"]' }] } }],
+    }));
+    const copy = page.document.querySelector('.selection-copy');
+    const frames = new Map();
+    let nextId = 1;
+    let cancelled = 0;
+    page.window.requestAnimationFrame = callback => {
+        const id = nextId++;
+        frames.set(id, callback);
+        return id;
+    };
+    page.window.cancelAnimationFrame = id => {
+        if (frames.delete(id)) cancelled++;
+    };
+    let rect = { top: 100, bottom: 120, left: 10, width: 50 };
+    page.window.Range.prototype.getBoundingClientRect = () => rect;
+
+    // Open AI panel so we can select across main entries and AI panel.
+    page.document.getElementById('ai-action').click();
+    tap(page.document.querySelector('.ai-menu-row'));
+    const aiReq = page.calls.findLast(([name]) => name === 'onAiRun')[1];
+    Popup.showAiResult(aiReq, 'AI explanation text.', false, false);
+
+    // Track style.top writes to verify unchanged geometry skips DOM style mutation.
+    let topWrites = 0;
+    const styleProto = Object.getPrototypeOf(copy.style);
+    const origTop = Object.getOwnPropertyDescriptor(styleProto, 'top');
+    Object.defineProperty(copy.style, 'top', {
+        configurable: true,
+        get() { return origTop.get.call(this); },
+        set(v) { topWrites++; origTop.set.call(this, v); },
+    });
+
+    const selection = page.window.getSelection();
+    const entryRange = page.document.createRange();
+    entryRange.selectNodeContents(content.querySelector('.definition-body'));
+    selection.removeAllRanges();
+    selection.addRange(entryRange);
+    page.document.dispatchEvent(new page.window.Event('selectionchange'));
+    for (const [id, cb] of Array.from(frames)) { frames.delete(id); cb(); }
+    assert.equal(copy.hidden, false);
+    assert.equal(topWrites, 1);
+
+    // Scroll with unchanged rect: no redundant style.top write.
+    content.dispatchEvent(new page.window.Event('scroll'));
+    for (const [id, cb] of Array.from(frames)) { frames.delete(id); cb(); }
+    assert.equal(topWrites, 1);
+
+    // Move selection into AI panel with a new rect.
+    rect = { top: 200, bottom: 220, left: 20, width: 80 };
+    const aiRange = page.document.createRange();
+    aiRange.selectNodeContents(page.document.getElementById('ai-panel-content'));
+    selection.removeAllRanges();
+    selection.addRange(aiRange);
+    page.document.dispatchEvent(new page.window.Event('selectionchange'));
+    for (const [id, cb] of Array.from(frames)) { frames.delete(id); cb(); }
+    assert.equal(copy.hidden, false);
+    assert.equal(topWrites, 2);
+
+    // Queue a frame, then close AI panel: queued rAF must be cancelled and button hidden.
+    page.document.getElementById('ai-panel-body').dispatchEvent(new page.window.Event('scroll'));
+    assert.equal(frames.size, 1);
+    Popup.closeAiPanel();
+    assert.equal(frames.size, 0);
+    assert.equal(cancelled, 1);
+    assert.equal(copy.hidden, true);
+
+    // Queue a frame on main entries, then replace view via render(): queued rAF cancelled and button hidden.
+    selection.removeAllRanges();
+    selection.addRange(entryRange);
+    page.document.dispatchEvent(new page.window.Event('selectionchange'));
+    assert.equal(frames.size, 1);
+    Popup.render(state({
+        source: { text: '犬', matched: 1 },
+        results: [{ matched: '犬', term: { expression: '犬', reading: 'いぬ', glossaries: [{ dictionary: 'Dict', content: '["dog"]' }] } }],
+    }));
+    assert.equal(frames.size, 0);
+    assert.equal(cancelled, 2);
+    assert.equal(copy.hidden, true);
 });
 
 function holdAudio(index = 0) {

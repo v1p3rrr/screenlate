@@ -175,6 +175,57 @@ class PhotoStoreTest {
     }
 
     @Test
+    fun `tile checkpoints keep the index and committed OCR stable and recover a complete prefix`() = runTest {
+        val store = store()
+        val photo = store.replaceCurrent(store.capture())
+        val recognition = TestPhotos.recognition()
+        val recognized = store.commitRecognition(photo.id, photo.revision, recognition)!!
+        val initial = attempt(recognized).copy(tiles = listOf(PhotoTile(0, 0, 1500, 1500), PhotoTile(1300, 0, 2800, 1500)))
+        assertThat(store.saveAttempt(photo.id, initial, replace = true)).isTrue()
+        val initialText = store.currentNow()!!.text
+        val row = index.current()!!
+        val checkpoint = File(photo.image.parentFile, row.attemptFile!!)
+        val base = File(checkpoint, "base").readBytes()
+        val first = PhotoTileResult(initial.tiles.first(), page = recognition.page)
+        val partial = initial.copy(results = listOf(first))
+        assertThat(store.saveAttempt(photo.id, partial)).isTrue()
+        val savedFirstTile = File(checkpoint, "tile-0").readBytes()
+
+        // Simulate process loss before the second tile's temporary output could be published.
+        File(checkpoint, "tile-1.tmp").writeText("incomplete")
+        val reopened = store()
+        assertThat(reopened.currentNow()!!.attempt).isEqualTo(partial)
+        reopened.newCaptureFile()
+        assertThat(File(checkpoint, "tile-1.tmp").exists()).isFalse()
+        assertThat(store.currentNow()!!.text).isSameInstanceAs(initialText)
+        val second = PhotoTileResult(initial.tiles.last(), failure = com.vpr.screenlate.core.photos.FailureCause.NETWORK)
+        val complete = partial.copy(results = listOf(first, second))
+        assertThat(store.saveAttempt(photo.id, complete)).isTrue()
+        assertThat(store.saveAttempt(photo.id, complete.copy(finished = true))).isTrue()
+
+        assertThat(index.current()).isEqualTo(row)
+        assertThat(File(checkpoint, "base").readBytes()).isEqualTo(base)
+        assertThat(File(checkpoint, "tile-0").readBytes()).isEqualTo(savedFirstTile)
+        assertThat(store().currentNow()!!.attempt).isEqualTo(complete.copy(finished = true))
+    }
+
+    @Test
+    fun `legacy attempt checkpoint remains readable and can be replaced`() = runTest {
+        val store = store()
+        val photo = store.replaceCurrent(store.capture())
+        val initial = attempt(photo)
+        val legacy = File(photo.image.parentFile, "attempt-legacy")
+        legacy.writeBytes(AttemptCodec.encode(initial))
+        assertThat(index.setAttempt(photo.id, photo.revision, legacy.name)).isTrue()
+        assertThat(store.currentNow()!!.attempt).isEqualTo(initial)
+
+        val next = initial.copy(results = listOf(PhotoTileResult(initial.tiles.single(), page = TestPhotos.recognition().page)))
+        assertThat(store.saveAttempt(photo.id, next)).isTrue()
+        assertThat(legacy.exists()).isFalse()
+        assertThat(store().currentNow()!!.attempt).isEqualTo(next)
+    }
+
+    @Test
     fun supersededAttemptAndRevisionCannotWriteLateProgress() = runTest {
         val store = store()
         val photo = store.replaceCurrent(store.capture())
@@ -197,7 +248,7 @@ class PhotoStoreTest {
         val recognized = store.commitRecognition(photo.id, 0, TestPhotos.recognition())!!
         store.saveAttempt(photo.id, attempt(recognized), true)
         val row = index.current()!!
-        File(photo.image.parentFile, row.attemptFile!!).writeText("damaged")
+        File(File(photo.image.parentFile, row.attemptFile!!), "base").writeText("damaged")
         val restored = store().currentNow()!!
         assertThat(restored.attemptUnreadable).isTrue()
         assertThat(restored.text).isEqualTo(recognized.text)

@@ -452,6 +452,12 @@ const Popup = (() => {
         hideInfo();
         // A menu belongs to the buttons of the entries it was opened from.
         closeMenu();
+        const selection = window.getSelection();
+        const inAiPanel = Boolean(
+            aiPanelState && selection && selection.rangeCount > 0 &&
+            aiPanelBody.contains(selection.getRangeAt(0).commonAncestorContainer),
+        );
+        if (!inAiPanel) clearSelectionCopy();
         if (state.kanji) {
             content.replaceChildren(kanjiView(state.kanji, state.labels || {}));
             return;
@@ -1183,6 +1189,7 @@ const Popup = (() => {
         aiPanel.hidden = true;
         aiPanelContent.replaceChildren();
         aiPanelBody.classList.remove('regenerating');
+        clearSelectionCopy();
         if (wasExpanded && savedScroll !== null) {
             content.classList.toggle('restore-scroll', savedScroll > 0);
             content.scrollTop = savedScroll;
@@ -1917,11 +1924,30 @@ const Popup = (() => {
         if (text) ScreenlateBridge.onCopy(text);
         const selection = window.getSelection();
         if (selection) selection.removeAllRanges();
-        selectionCopy.hidden = true;
+        clearSelectionCopy();
     });
-    document.addEventListener('selectionchange', placeSelectionCopy);
-    content.addEventListener('scroll', placeSelectionCopy);
-    aiPanelBody.addEventListener('scroll', placeSelectionCopy);
+    let selectionCopyFrame = null;
+    let lastCopyTop = '';
+    let lastCopyLeft = '';
+    function clearSelectionCopy() {
+        if (selectionCopyFrame !== null) {
+            cancelAnimationFrame(selectionCopyFrame);
+            selectionCopyFrame = null;
+        }
+        selectionCopy.hidden = true;
+        lastCopyTop = '';
+        lastCopyLeft = '';
+    }
+    function scheduleSelectionCopy() {
+        if (selectionCopyFrame !== null) return;
+        selectionCopyFrame = requestAnimationFrame(() => {
+            selectionCopyFrame = null;
+            placeSelectionCopy();
+        });
+    }
+    document.addEventListener('selectionchange', scheduleSelectionCopy);
+    content.addEventListener('scroll', scheduleSelectionCopy);
+    aiPanelBody.addEventListener('scroll', scheduleSelectionCopy);
 
     /**
      * The selected text inside the entries or AI panel, or '' when nothing there is selected. [withoutReadings] leaves out
@@ -1944,19 +1970,28 @@ const Popup = (() => {
     /** Shows Copy above the selection (below when there is no room above); inside the app the system toolbar does it. */
     function placeSelectionCopy() {
         if (document.documentElement.dataset.embedded === 'true' || !selectedText()) {
-            selectionCopy.hidden = true;
+            clearSelectionCopy();
             return;
         }
-        selectionCopy.textContent = labelOf('copy');
+        const label = labelOf('copy');
+        if (selectionCopy.textContent !== label) selectionCopy.textContent = label;
+        if (selectionCopy.hidden) selectionCopy.hidden = false;
         const rect = window.getSelection().getRangeAt(0).getBoundingClientRect();
-        selectionCopy.hidden = false;
         const width = selectionCopy.offsetWidth;
         const height = selectionCopy.offsetHeight;
         const above = rect.top - height - SELECTION_GAP;
         const top = above >= 0 ? above : Math.min(rect.bottom + SELECTION_GAP, window.innerHeight - height);
         const left = Math.max(4, Math.min(rect.left + rect.width / 2 - width / 2, window.innerWidth - width - 4));
-        selectionCopy.style.top = `${top}px`;
-        selectionCopy.style.left = `${left}px`;
+        const topPx = `${top}px`;
+        const leftPx = `${left}px`;
+        if (lastCopyTop !== topPx) {
+            lastCopyTop = topPx;
+            selectionCopy.style.top = topPx;
+        }
+        if (lastCopyLeft !== leftPx) {
+            lastCopyLeft = leftPx;
+            selectionCopy.style.left = leftPx;
+        }
     }
 
     // endregion

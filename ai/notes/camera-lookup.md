@@ -140,6 +140,8 @@ all attempt metadata. `RecognitionCodec` v3 keeps raw successful tiles, reads v1
 Unreadable progress leaves old text and the original photo usable. Current-document reads share the store mutex and
 reload the current index pointer, avoiding a stale pointer after an old file has been removed.
 
+Since the 2026-12-30 follow-up, the Room pointer can also name an attempt directory. Its base and per-tile files use the existing checksummed payload. A tile is published by rename and the finish marker is written separately. Readers recover the completed prefix, and tidying removes abandoned temporary children. The store accepts the previous single-file format. Current-photo transitions release cached OCR and attempt payloads, and the viewer draws from image geometry independently of checkpoint updates.
+
 `PhotoRecognitionJobs` owns a process scope. It does not observe progress to launch work; only explicit recognition
 or retry starts it. Capture calls recognition once after successful replacement. Leaving Camera/backgrounding keeps
 work alive; replacement/deletion cancels obsolete work. A global semaphore limits tile workers to two, including

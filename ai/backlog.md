@@ -205,6 +205,7 @@ This document is the consolidated master backlog for Screenlate. It gathers all 
 ### 3.4. Performance audit measurements
 
 * **Record:** [Performance audit verification](notes/performance-audit-2026-12-24.md#code-verification-on-main-at-6329d3f89).
+* The [follow-up audit](plans/2026-12-29-performance-and-concurrency-follow-up-audit.md) tracks the three implemented Medium items and three selected Low items. The remaining Low items are deferred. Device timing and Android WebView verification remain open.
 * **Open checks:** Compare frame timing and cold start on matched APKs with and without debuggable builds. Measure the Languages screen and installation subscriptions, WebView and native lookup on large dictionaries, and waveform and crop memory. Check AnkiDroid's supported card lookup contract before changing duplicate discovery across decks.
 
 ---

@@ -99,8 +99,8 @@ class ScreenlateAccessibilityService : AccessibilityService() {
     private var connection = 0
     private var controller: OverlayController? = null
     private var languageResources: AppLanguageResources? = null
-    private val systemPackages = HashMap<String, Boolean>()
-    private val stopDiagnostics by lazy { ServiceStopDiagnostics(packageName, ::isSystemPackage) }
+    private val systemPackages = DiagnosticPackages(scope, ::classifySystemPackage, clock = SystemClock::elapsedRealtime)
+    private val stopDiagnostics by lazy { ServiceStopDiagnostics(packageName, systemPackages::isSystem) }
     private var foregroundCheckJob: Job? = null
     private val pendingAddedWindows = HashMap<Int, Job>()
 
@@ -306,13 +306,17 @@ class ScreenlateAccessibilityService : AccessibilityService() {
         }
     }
 
-    private fun isSystemPackage(name: String): Boolean = systemPackages.getOrPut(name) {
+    private suspend fun classifySystemPackage(name: String): Boolean = withContext(Dispatchers.IO) {
         try {
             val flags = packageManager.getApplicationInfo(name, 0).flags
             flags and (ApplicationInfo.FLAG_SYSTEM or ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) != 0
         } catch (_: PackageManager.NameNotFoundException) {
             // Apps with a launcher icon are visible through the app's <queries>; most hidden ones are the system's own.
             hasSystemPackagePrefix(name)
+        } catch (_: SecurityException) {
+            false
+        } catch (_: RuntimeException) {
+            false
         }
     }
 

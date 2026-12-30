@@ -36,7 +36,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.vpr.screenlate.R
 import com.vpr.screenlate.core.common.geometry.Box as PhotoBox
-import com.vpr.screenlate.core.photos.PhotoDocument
 import com.vpr.screenlate.core.photos.PhotoViewport
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -47,27 +46,27 @@ import kotlinx.coroutines.CancellationException
 
 /** Pan/zoom changes only the viewport. A small fitted bitmap and a visible-region detail keep display memory bounded. */
 @Composable
-internal fun PhotoViewer(document: PhotoDocument, onViewport: (Long, PhotoViewport?) -> Unit) {
-    var area by remember(document.id) { mutableStateOf<PhotoBox?>(null) }
+internal fun PhotoViewer(frame: PhotoFrame, onViewport: (Long, PhotoViewport?) -> Unit) {
+    var area by remember(frame.id) { mutableStateOf<PhotoBox?>(null) }
     val photoLabel = stringResource(R.string.camera_photo_description)
     val fit = area?.takeIf { it.width > 0f && it.height > 0f }?.let {
-        PhotoViewport.fit(document.width, document.height, it)
+        PhotoViewport.fit(frame.width, frame.height, it)
     }
-    var moved by remember(document.id, document.orientation) { mutableStateOf<PhotoViewport?>(null) }
+    var moved by remember(frame.id, frame.orientation) { mutableStateOf<PhotoViewport?>(null) }
     // The status strip above may change height; the photo keeps its zoom and center instead of fitting again.
     val viewport = fit?.let { moved?.resized(it.area) } ?: fit
     val sample = fit?.let { displaySampleSize(it.scale) }
-    var bitmap by remember(document.id, document.orientation, sample) { mutableStateOf<Bitmap?>(null) }
-    var failed by remember(document.id, document.orientation, sample) { mutableStateOf(false) }
-    var detail by remember(document.id, document.orientation) { mutableStateOf<PhotoDetail?>(null) }
+    var bitmap by remember(frame.id, frame.orientation, sample) { mutableStateOf<Bitmap?>(null) }
+    var failed by remember(frame.id, frame.orientation, sample) { mutableStateOf(false) }
+    var detail by remember(frame.id, frame.orientation) { mutableStateOf<PhotoDetail?>(null) }
     val detailSample = viewport?.let { displaySampleSize(it.scale) }
-    val detailRegion = if (detailSample != null && sample != null && detailSample < sample) visibleRawRegion(document, viewport) else null
-    LaunchedEffect(document.id, document.orientation, sample) {
+    val detailRegion = if (detailSample != null && sample != null && detailSample < sample) visibleRawRegion(frame, viewport) else null
+    LaunchedEffect(frame.id, frame.orientation, sample) {
         if (sample == null) return@LaunchedEffect
         var decoded: Bitmap? = null
         var published = false
         try {
-            withContext(Dispatchers.IO + NonCancellable) { decoded = decodeForDisplay(document, sample) }
+            withContext(Dispatchers.IO + NonCancellable) { decoded = decodeForDisplay(frame, sample) }
             coroutineContext.ensureActive()
             bitmap = decoded
             failed = decoded == null
@@ -79,13 +78,13 @@ internal fun PhotoViewer(document: PhotoDocument, onViewport: (Long, PhotoViewpo
             if (!published) decoded?.recycle()
         }
     }
-    LaunchedEffect(document.id, document.orientation, detailRegion, detailSample) {
+    LaunchedEffect(frame.id, frame.orientation, detailRegion, detailSample) {
         if (detailRegion == null || detailSample == null) { detail = null; return@LaunchedEffect }
         delay(150)
         var decoded: PhotoDetail? = null
         var published = false
         try {
-            withContext(Dispatchers.IO + NonCancellable) { decoded = decodeDetail(document, detailRegion, detailSample) }
+            withContext(Dispatchers.IO + NonCancellable) { decoded = decodeDetail(frame, detailRegion, detailSample) }
             coroutineContext.ensureActive()
             detail = decoded
             published = true
@@ -93,17 +92,17 @@ internal fun PhotoViewer(document: PhotoDocument, onViewport: (Long, PhotoViewpo
         catch (_: java.io.IOException) { /* The fitted image remains usable while a detail patch fails. */ }
         finally { if (!published) decoded?.bitmap?.recycle() }
     }
-    LaunchedEffect(document.id, document.orientation, viewport, bitmap) {
-        onViewport(document.id, viewport.takeIf { bitmap != null })
+    LaunchedEffect(frame.id, frame.orientation, viewport, bitmap) {
+        onViewport(frame.id, viewport.takeIf { bitmap != null })
     }
-    DisposableEffect(document.id) {
-        onDispose { onViewport(document.id, null) }
+    DisposableEffect(frame.id) {
+        onDispose { onViewport(frame.id, null) }
     }
     Box(
         Modifier.fillMaxSize().clipToBounds().background(MaterialTheme.colorScheme.surfaceContainerHigh).semantics {
             contentDescription = photoLabel
             if (viewport != null && fit != null) stateDescription = java.text.NumberFormat.getPercentInstance().format(viewport.scale / fit.scale)
-        }.pointerInput(document.id, fit) {
+        }.pointerInput(frame.id, fit) {
             detectTransformGestures { centroid, pan, zoom, _ ->
                 val initial = fit?.let { moved?.resized(it.area) } ?: fit
                 val bounds = area
@@ -118,15 +117,15 @@ internal fun PhotoViewer(document: PhotoDocument, onViewport: (Long, PhotoViewpo
         contentAlignment = Alignment.Center,
     ) {
         val image = bitmap
-        val frame = viewport
+        val activeViewport = viewport
         val bounds = area
-        if (image != null && frame != null && bounds != null) {
+        if (image != null && activeViewport != null && bounds != null) {
             val composed = remember(image) { image.asImageBitmap() }
             val detailImage = remember(detail) { detail?.bitmap?.asImageBitmap() }
-            val transform = imageToViewer(document, frame, bounds.left, bounds.top)
+            val transform = imageToViewer(frame, activeViewport, bounds.left, bounds.top)
             Canvas(Modifier.fillMaxSize()) {
                 withTransform({ transform(transform) }) {
-                    drawImage(composed, dstSize = IntSize(document.rawWidth, document.rawHeight))
+                    drawImage(composed, dstSize = IntSize(frame.rawWidth, frame.rawHeight))
                     val patch = detail
                     if (patch != null && detailImage != null) {
                         drawImage(detailImage, dstOffset = IntOffset(patch.raw.left, patch.raw.top),

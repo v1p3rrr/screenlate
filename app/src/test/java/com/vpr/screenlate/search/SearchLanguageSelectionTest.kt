@@ -7,6 +7,13 @@ import com.vpr.screenlate.dictionary.api.catalog.CatalogCategory
 import com.vpr.screenlate.dictionary.api.imports.ImportTask
 import com.vpr.screenlate.overlay.install.InstallationStatus
 import java.util.UUID
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
 class SearchLanguageSelectionTest {
@@ -35,6 +42,67 @@ class SearchLanguageSelectionTest {
         assertThat(previous.matches(english.copy(), Language.ENGLISH, "word")).isFalse()
         assertThat(next.matches(japanese, Language.JAPANESE, "word")).isTrue()
         assertThat(next.sourceId).isNotEqualTo(previous.sourceId)
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `same ready query re-runs on dictionary inputs while download ticks do not`() = runTest {
+        val task = ImportTask(UUID.randomUUID(), "dict", ImportTask.State.DOWNLOADING, percent = 10,
+            titles = emptyList(), error = null)
+        val ready = InstallationStatus(Language.JAPANESE, emptySet(), true, false, listOf(task), 0)
+        val statuses = MutableStateFlow(ready)
+        val inputs = MutableSharedFlow<Language>(replay = 1).apply { tryEmit(Language.JAPANESE) }
+        val requests = mutableListOf<SearchRequest?>()
+        backgroundScope.launch {
+            searchRequests(MutableStateFlow("query"), statuses, inputs, batchDelayMs = 0L).collect { requests += it }
+        }
+        runCurrent()
+        statuses.value = ready.copy(tasks = listOf(task.copy(percent = 20)))
+        runCurrent()
+        assertThat(requests).hasSize(1)
+
+        inputs.emit(Language.JAPANESE)
+        runCurrent()
+        assertThat(requests).hasSize(2)
+        assertThat(requests[1]).isEqualTo(requests[0])
+
+        statuses.value = ready.copy(tasks = emptyList())
+        runCurrent()
+        assertThat(requests).hasSize(3)
+        inputs.emit(Language.ENGLISH)
+        runCurrent()
+        assertThat(requests.last()).isNull()
+    }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
+    fun `simultaneous readiness and dictionary input updates batch into one search request`() = runTest {
+        val task = ImportTask(UUID.randomUUID(), "dict", ImportTask.State.DOWNLOADING, percent = 100,
+            titles = emptyList(), error = null)
+        val ready = InstallationStatus(Language.JAPANESE, emptySet(), true, false, listOf(task), 0)
+        val query = MutableStateFlow("query")
+        val statuses = MutableStateFlow(ready)
+        val inputs = MutableSharedFlow<Language>(replay = 1).apply { tryEmit(Language.JAPANESE) }
+        val requests = mutableListOf<SearchRequest?>()
+        backgroundScope.launch { searchRequests(query, statuses, inputs, batchDelayMs = 16L).collect { requests += it } }
+        advanceTimeBy(16L)
+        runCurrent()
+        assertThat(requests).hasSize(1)
+
+        // Query changes still emit immediately without waiting for batchDelayMs.
+        query.value = "next"
+        runCurrent()
+        assertThat(requests).hasSize(2)
+        assertThat(requests.last()?.query).isEqualTo("next")
+
+        // Task completion and registry input emission arriving together produce a single request.
+        statuses.value = ready.copy(tasks = emptyList())
+        advanceTimeBy(5L)
+        inputs.emit(Language.JAPANESE)
+        advanceTimeBy(16L)
+        runCurrent()
+        assertThat(requests).hasSize(3)
+        assertThat(requests.last()?.status?.tasks).isEmpty()
     }
 
     @Test

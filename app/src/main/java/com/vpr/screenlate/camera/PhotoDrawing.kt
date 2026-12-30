@@ -4,30 +4,47 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.BitmapRegionDecoder
 import android.graphics.Rect
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Matrix
 import com.vpr.screenlate.core.photos.PhotoDocument
+import com.vpr.screenlate.core.photos.PhotoOrientation
 import com.vpr.screenlate.core.photos.PhotoViewport
 import kotlin.math.ceil
 import kotlin.math.floor
 
+/** Image geometry for drawing, independent of recognition and retry progress. */
+@Immutable
+internal data class PhotoFrame(
+    val id: Long,
+    val path: String,
+    val rawWidth: Int,
+    val rawHeight: Int,
+    val orientation: PhotoOrientation,
+) {
+    val width: Int get() = if (orientation.swapsAxes) rawHeight else rawWidth
+    val height: Int get() = if (orientation.swapsAxes) rawWidth else rawHeight
+}
+
+internal fun PhotoDocument.drawFrame() = PhotoFrame(id, image.path, rawWidth, rawHeight, orientation)
+
 internal data class PhotoDetail(val bitmap: Bitmap, val raw: Rect)
 
 /** The raw region visible through the current viewport; display quality never requires a full-resolution whole image. */
-internal fun visibleRawRegion(document: PhotoDocument, viewport: PhotoViewport): Rect? {
+internal fun visibleRawRegion(frame: PhotoFrame, viewport: PhotoViewport): Rect? {
     val shown = viewport.visible ?: return null
     val photo = com.vpr.screenlate.core.common.geometry.Box(
         (shown.left - viewport.offsetX) / viewport.scale, (shown.top - viewport.offsetY) / viewport.scale,
         (shown.right - viewport.offsetX) / viewport.scale, (shown.bottom - viewport.offsetY) / viewport.scale,
     )
-    val raw = document.orientation.toRaw(photo, document.rawWidth, document.rawHeight)
-    return Rect(floor(raw.left).toInt().coerceIn(0, document.rawWidth), floor(raw.top).toInt().coerceIn(0, document.rawHeight),
-        ceil(raw.right).toInt().coerceIn(0, document.rawWidth), ceil(raw.bottom).toInt().coerceIn(0, document.rawHeight))
+    val raw = frame.orientation.toRaw(photo, frame.rawWidth, frame.rawHeight)
+    return Rect(floor(raw.left).toInt().coerceIn(0, frame.rawWidth), floor(raw.top).toInt().coerceIn(0, frame.rawHeight),
+        ceil(raw.right).toInt().coerceIn(0, frame.rawWidth), ceil(raw.bottom).toInt().coerceIn(0, frame.rawHeight))
 }
 
 /** A sharper display patch only for the visible region, decoded independently of OCR. */
 @Suppress("DEPRECATION") // minSdk 30 supports this overload.
-internal fun decodeDetail(document: PhotoDocument, raw: Rect, sample: Int): PhotoDetail? {
-    val decoder = BitmapRegionDecoder.newInstance(document.image.path, false)
+internal fun decodeDetail(frame: PhotoFrame, raw: Rect, sample: Int): PhotoDetail? {
+    val decoder = BitmapRegionDecoder.newInstance(frame.path, false)
     return try {
         decoder.decodeRegion(raw, BitmapFactory.Options().apply { inSampleSize = sample })?.let { PhotoDetail(it, raw) }
     } finally { decoder.recycle() }
@@ -45,17 +62,17 @@ internal fun displaySampleSize(scale: Float): Int {
 }
 
 /** The stored image reduced by [sampleSize], as stored (not turned upright); null when it cannot be decoded. */
-internal fun decodeForDisplay(document: PhotoDocument, sampleSize: Int): Bitmap? =
-    BitmapFactory.decodeFile(document.image.path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
+internal fun decodeForDisplay(frame: PhotoFrame, sampleSize: Int): Bitmap? =
+    BitmapFactory.decodeFile(frame.path, BitmapFactory.Options().apply { inSampleSize = sampleSize })
 
 /**
  * Maps a pixel of the stored image to the viewer: turned upright as its orientation says, then placed where
  * [viewport] puts the photo on the screen, relative to the viewer's top left corner ([originX], [originY]) there.
  */
-internal fun imageToViewer(document: PhotoDocument, viewport: PhotoViewport, originX: Float, originY: Float): Matrix {
-    val orientation = document.orientation
-    val w = document.rawWidth
-    val h = document.rawHeight
+internal fun imageToViewer(frame: PhotoFrame, viewport: PhotoViewport, originX: Float, originY: Float): Matrix {
+    val orientation = frame.orientation
+    val w = frame.rawWidth
+    val h = frame.rawHeight
     // The orientation is a flip or a quarter turn, so three points fix it.
     val (x0, y0) = orientation.toOriented(0f, 0f, w, h)
     val (x1, y1) = orientation.toOriented(1f, 0f, w, h)

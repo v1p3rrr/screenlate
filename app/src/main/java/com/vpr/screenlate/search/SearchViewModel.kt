@@ -37,6 +37,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
@@ -113,15 +114,19 @@ class SearchViewModel @Inject constructor(
 
     val isOffline: () -> Boolean = appSettings::blocksRemoteAccess
 
-    val results: StateFlow<SearchResults?> = combine(
+    val dictionaryInputs = language.flatMapLatest { selected ->
+        lookup.dictionaryInputs(selected).map { selected to it }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000, replayExpirationMillis = 0), null)
+
+    val results: StateFlow<SearchResults?> = searchRequests(
         query.debounce(SEARCH_DELAY_MS),
-        language.flatMapLatest { selected ->
-            installation.observe(selected)
-                .distinctUntilChanged(::sameSearchReadiness)
-                .map { selected to it }
-        },
-    ) { text, (language, status) -> Triple(text, language, status) }
-        .mapLatest { (text, language, status) -> if (text.isBlank()) null else search(text, language, status = status) }
+        language.flatMapLatest { installation.observe(it) },
+        dictionaryInputs.filterNotNull().map { it.first },
+    ).mapLatest { request ->
+        request?.let { (text, language, status) ->
+            if (text.isBlank()) null else search(text, language, status = status)
+        }
+    }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     val dictionaryLookup: DictionaryLookup get() = lookup
@@ -164,6 +169,36 @@ class SearchViewModel @Inject constructor(
 
     companion object {
         const val SEARCH_DELAY_MS = 150L
+        const val SEARCH_INPUT_BATCH_MS = 16L
+    }
+}
+
+internal data class SearchRequest(
+    val query: String,
+    val language: Language,
+    val status: InstallationStatus,
+)
+
+/**
+ * Each dictionary input emission can change a ready query, even when readiness itself stays equal.
+ * Simultaneous readiness and dictionary-input updates are batched over [batchDelayMs] without delaying typing.
+ */
+@OptIn(FlowPreview::class)
+internal fun searchRequests(
+    query: Flow<String>,
+    readiness: Flow<InstallationStatus>,
+    dictionaryInputs: Flow<Language>,
+    batchDelayMs: Long = SearchViewModel.SEARCH_INPUT_BATCH_MS,
+): Flow<SearchRequest?> {
+    val combinedInputs = combine(
+        readiness.distinctUntilChanged(::sameSearchReadiness),
+        dictionaryInputs,
+    ) { status, language ->
+        if (status.language == language) language to status else null
+    }
+    val batchedInputs = if (batchDelayMs > 0L) combinedInputs.debounce(batchDelayMs) else combinedInputs
+    return combine(query, batchedInputs) { text, ready ->
+        ready?.let { (language, status) -> SearchRequest(text, language, status) }
     }
 }
 
