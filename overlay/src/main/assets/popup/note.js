@@ -49,7 +49,10 @@ const NoteData = (() => {
      * the card; written as `<\/style` it is the same text inside CSS strings and no longer an end tag.
      */
     function styleElement(css) {
-        return css.trim() ? `<style>${css.replace(/<\/(style)/gi, '<\\/$1')}</style>` : '';
+        if (!css.trim()) return '';
+        // Scoping can discard malformed statements that prevented normalization of the source stylesheet.
+        const oneLine = render ? render.singleLineCss(css) : css;
+        return `<style>${oneLine.replace(/<\/(style)/gi, '<\\/$1')}</style>`;
     }
 
     /** Yomitan's getKebabCase: the dictionary part of single-glossary-* and single-frequency-* markers. */
@@ -214,7 +217,7 @@ const NoteData = (() => {
         };
         const styleOf = dictionary => {
             const style = (context.styles || []).find(entry => entry.dictionary === dictionary);
-            return (style && style.css) || '';
+            return render && style && style.css ? render.singleLineCss(style.css) : '';
         };
 
         function formatItem(dictionary, item) {

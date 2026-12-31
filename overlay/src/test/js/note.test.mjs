@@ -297,6 +297,36 @@ test('dictionary styles go into glossary fields unchanged', () => {
     assert.match(values['glossary-first'], /<style>\.yomitan-glossary b \{ color: red; \}.*<\/style><\/div>$/);
 });
 
+test('glossary fields keep CSS and visible text breaks when AnkiDroid converts newlines', () => {
+    const item = { type: 'structured-content', content: { tag: 'span', data: { class: 'tag' }, content: 'a\r\nb' } };
+    const term = { glossaries: [{ dictionary: 'D', content: JSON.stringify([item, 'c\nd']) }] };
+    const css = 'div\r\nspan[data-sc-class="tag"] {\n  background-color: #565656;\r  margin-right: 0.5em;\n}'
+        + '\n@media (width < 600px) { span { color: red; & b { color: blue; } } }';
+    const markers = ['glossary', 'glossary-first', 'single-glossary-d'];
+    const { values } = NoteData.build({ term }, { styles: [{ dictionary: 'D', css }] }, markers);
+
+    for (const marker of markers) {
+        const html = values[marker];
+        assert.equal(html.replace(/\r?\n/g, '<br>'), html, marker);
+        const template = page.document.createElement('template');
+        template.innerHTML = html;
+        const style = template.content.querySelector('style').textContent;
+        assert.doesNotMatch(style, /[\r\n\f]/, marker);
+        assert.match(style, /div span\[data-sc-class="tag"\].*background-color: #565656;.*margin-right: 0\.5em;/, marker);
+        assert.match(style, /@media \(width < 600px\).*& b \{ color: blue; \}/, marker);
+        assert.equal(template.content.querySelector('[data-sc-class="tag"]').innerHTML, 'a<br>b', marker);
+        assert.equal(template.content.querySelector('ul').lastElementChild.innerHTML, 'c<br>d', marker);
+    }
+});
+
+test('a discarded malformed CSS statement does not leave newlines in the glossary styles', () => {
+    const term = { glossaries: [{ dictionary: 'D', content: '["meaning"]' }] };
+    const css = '@charset "utf-8;\n.entry {\n color: red;\n}';
+    const { values } = NoteData.build({ term }, { styles: [{ dictionary: 'D', css }] }, ['glossary']);
+    assert.doesNotMatch(values.glossary, /@charset|[\r\n]/);
+    assert.match(values.glossary, /\.entry \{ +color: red;/);
+});
+
 test('russian furigana put the stress into the word', () => {
     const word = (expression, reading) => NoteData.build({ lang: 'ru', term: { expression, reading, glossaries: [] } }, {}).values;
     assert.equal(word('кошка', 'ко\u0301шка').furigana, 'ко\u0301шка');

@@ -78,6 +78,31 @@ test('dictionary css is scoped to the glossary', () => {
     assert.match(anki.glossaryCss('.a { color: red }'), /\.yomitan-glossary \.a/);
 });
 
+test('one-line dictionary CSS preserves whitespace and CSS escapes', () => {
+    const { singleLineCss } = window.YomitanRender;
+    const css = [
+        '.entry',
+        '[title="double  space"]::before { content: "line\\',
+        'break \\61\\',
+        String.raw`b\62`,
+        String.raw`c\A next"; background: url(../x/*asset); }`,
+        '/* comment',
+        'continues */ .next { color: blue }',
+    ].join('\r\n');
+
+    assert.equal(singleLineCss(css), String.raw`.entry [title="double  space"]::before { content: "linebreak \61 b\62 c\A next"; background: url(../x/*asset); } /* comment continues */ .next { color: blue }`);
+    const invalid = '.entry { content: "unescaped\nnewline"; }';
+    assert.equal(singleLineCss(invalid), invalid);
+});
+
+test('one-line dictionary CSS distinguishes unquoted URLs from hash tokens', () => {
+    const { singleLineCss } = window.YomitanRender;
+    const continuation = '"a\\\nb"';
+    const css = String.raw`.entry { background: u\72l(../x/*asset); content: ${continuation}; /* comment */ --hash: #url(foo ${continuation}); --token: <!--url(../x/*asset); content: ${continuation}; }`;
+    const expected = String.raw`.entry { background: u\72l(../x/*asset); content: "ab"; /* comment */ --hash: #url(foo "ab"); --token: <!--url(../x/*asset); content: "ab"; }`;
+    assert.equal(singleLineCss(css), expected);
+});
+
 test('a line break in the dictionary title stays inside the scope selector', () => {
     const title = 'A' + String.fromCharCode(10) + '] {} * { display: none } z' + String.fromCharCode(34, 92);
     const css = window.YomitanRender.dictionaryCss('.a { color: red }', title);

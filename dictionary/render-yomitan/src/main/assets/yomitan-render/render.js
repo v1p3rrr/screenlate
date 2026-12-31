@@ -381,6 +381,88 @@ window.YomitanRender = (() => {
     const LINE_BREAK = /[\n\r\f]/;
     const CSS_SPACE = /[ \t\n\r\f]/;
     const NAME_CHAR = /[A-Za-z0-9_\u0080-\uffff-]/;
+    const CSS_ESCAPE = /\\(?:([0-9a-f]{1,6})(?:\r\n|[ \t\r\n\f])?|(\r\n|[\s\S]|$))/iy;
+    const CSS_NAME = /(?:[a-z0-9_\0\u0080-\uffff-]|\\(?:[0-9a-f]{1,6}(?:\r\n|[ \t\r\n\f])?|[^\r\n\f]))+/iy;
+    const UNTERMINATED_HEX_ESCAPE = /^\\[0-9a-f]{1,6}$/i;
+
+    function isUrlName(name) {
+        if (!name.includes('\\')) return name.toLowerCase() === 'url';
+        let i = 0;
+        for (const letter of 'url') {
+            let character = name.charAt(i++);
+            if (character === '\\') {
+                CSS_ESCAPE.lastIndex = i - 1;
+                const [, hex, other] = CSS_ESCAPE.exec(name);
+                character = hex ? String.fromCodePoint(Math.min(parseInt(hex, 16), 0x10ffff)) : other;
+                i = CSS_ESCAPE.lastIndex;
+            }
+            if (character.toLowerCase() !== letter) return false;
+        }
+        return i === name.length;
+    }
+
+    /** AnkiDroid's note editor can turn physical newlines inside a field's style element into HTML breaks. */
+    function singleLineCss(css) {
+        if (!LINE_BREAK.test(css)) return css;
+
+        const parts = [];
+        let start = 0;
+        let quote = '';
+        let urlEnd = 0;
+        let needsEscapeTerminator = false;
+        for (let i = 0; i < css.length;) {
+            const c = css[i];
+            if (!quote && i >= urlEnd) {
+                if (css.startsWith('<!--', i)) {
+                    i += 4;
+                    continue;
+                }
+                if (css.startsWith('-->', i)) {
+                    i += 3;
+                    continue;
+                }
+                if (css.startsWith('/*', i)) {
+                    i = textTokenEnd(css, i);
+                    continue;
+                }
+                // A hash or at-keyword consumes its name even when followed by an opening parenthesis.
+                const namedToken = c === '#' || c === '@';
+                CSS_NAME.lastIndex = namedToken ? i + 1 : i;
+                const match = CSS_NAME.exec(css);
+                if (match) {
+                    i = CSS_NAME.lastIndex;
+                    if (!namedToken && css[i] === '(' && isUrlName(match[0])) urlEnd = unquotedUrlEnd(css, i + 1);
+                    continue;
+                }
+            }
+            if (c === '\\') {
+                CSS_ESCAPE.lastIndex = i;
+                const escape = CSS_ESCAPE.exec(css)[0];
+                if (LINE_BREAK.test(escape.charAt(1))) {
+                    // This is a continuation only in a quoted string. Keep malformed CSS as supplied.
+                    if (!quote) return css;
+                    parts.push(css.slice(start, i));
+                    if (needsEscapeTerminator) parts.push(' ');
+                    start = i + escape.length;
+                    needsEscapeTerminator = false;
+                } else {
+                    needsEscapeTerminator = Boolean(quote) && UNTERMINATED_HEX_ESCAPE.test(escape);
+                }
+                i += escape.length;
+                continue;
+            }
+            needsEscapeTerminator = false;
+            if (quote) {
+                if (c === quote) quote = '';
+                else if (LINE_BREAK.test(c)) return css;
+            } else if (i >= urlEnd && (c === '"' || c === "'")) {
+                quote = c;
+            }
+            i++;
+        }
+        parts.push(css.slice(start));
+        return parts.join('').replace(/\r\n|[\n\r\f]/g, ' ');
+    }
 
     /**
      * The index of the `;` that ends the statement at-rule at `start`, or -1 when a block or the end comes first.
@@ -438,7 +520,11 @@ window.YomitanRender = (() => {
      */
     function urlTokenEnd(css, start) {
         if (!/^url\(/i.test(css.slice(start, start + 4)) || NAME_CHAR.test(css[start - 1] || '')) return -1;
-        let i = start + 4;
+        return unquotedUrlEnd(css, start + 4);
+    }
+
+    function unquotedUrlEnd(css, start) {
+        let i = start;
         while (i < css.length && CSS_SPACE.test(css[i])) i++;
         if (i < css.length && (css[i] === '"' || css[i] === "'")) return -1;
         while (i < css.length && css[i] !== ')') i = css[i] === '\\' ? escapeEnd(css, i) : i + 1;
@@ -745,6 +831,7 @@ window.YomitanRender = (() => {
     return {
         renderGlossary,
         dictionaryCss,
+        singleLineCss,
         scopeCss,
         undakuten,
         furigana,

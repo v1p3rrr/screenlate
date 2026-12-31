@@ -467,6 +467,8 @@ Note on sentence audio: Screenlate checks `{sentence-audio}` against the **activ
 
 If AnkiDroid cannot finish checking for duplicates, retry the note after it responds. The Prevent and Overwrite modes stop the save when the check is incomplete.
 
+New Anki notes keep dictionary styling and line breaks in formatted glossary fields when previewed with AnkiDroid's **Replace newlines with HTML** setting enabled.
+
 With **Collection** scope, **Current deck only** limits duplicate prevention and overwriting to the destination deck.
 When the match is only in another deck, the add button shows a dashed book with a plus. Tap it to add a note to the
 current deck. Hold it for **Add note** and **Open in another deck**. With **Deck root** scope, sibling subdecks

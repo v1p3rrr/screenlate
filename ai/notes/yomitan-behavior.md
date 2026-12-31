@@ -88,6 +88,7 @@ Definitions inside an entry: frequency order → dictionary order → score → 
 - Internal links look like `?query=…&wildcards=off&primary_reading=…`.
 - Images: `path`, `width`/`height` + `sizeUnits` (`px`/`em`), `appearance: monochrome` (render as a mask in text color), `collapsible`/`collapsed`, `background`, `border`, `borderRadius`. Jitendex ships AVIF illustrations and HanaMinA SVG glyphs.
 - Dictionary CSS is scoped as `[data-dictionary="<title>"] { … }` (CSS nesting). Kolobok's CSS uses nesting, `color-mix()` and `var(--font-size-no-units)`, `var(--text-color)`, `var(--fg)`.
+- Anki glossary fields serialize well-formed dictionary CSS without physical line breaks so AnkiDroid's **Replace newlines with HTML** preview setting does not insert `<br>` inside the style element. Malformed strings and escapes retain their original line breaks to avoid activating invalid rules. Definition text still uses HTML line breaks. The popup uses the dictionary stylesheet independently.
 - `scopeCss` drops statement at-rules (`@charset`, `@import`, `@namespace`) and leaves `@keyframes` blocks unprefixed.
 
 ## Glossary shapes for "only meanings" copying (`definition.js`)

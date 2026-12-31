@@ -1,5 +1,12 @@
 # Status
 
+## AnkiDroid glossary preview compatibility (2026-12-31)
+
+- Export dictionary CSS in glossary fields without physical line breaks so AnkiDroid's **Replace newlines with HTML** preview setting preserves dictionary styling. Definition text keeps its HTML line breaks.
+- Three review rounds found and resolved CSS tokenization and export-scoping edge cases. All 357 page tests passed. Chromium retained tag styling, note borders and tables for both Jitendex and Kolobok across the three formatted glossary markers under simulated AnkiDroid newline replacement.
+- Built `screenlate-dev-2e31084a-anki-css-preview-min.apk` (37,094,238 bytes) from the current working tree and preserved the R8 mapping. Verified the Dev package, ARM64 ABI, matching debug signing key, packaged export scripts and DEX limits.
+- The owner confirmed that badges and notes in newly exported Kolobok and Jitendex cards render in the AnkiDroid editor preview on the phone with **Replace newlines with HTML** enabled (ANK68).
+
 ## v1.3.2 release preparation (2026-12-30)
 
 - An open flashcard profile editor follows the screenshot default saved from the Add menu. Explicit draft edits are preserved until the editor saves or discards them.
