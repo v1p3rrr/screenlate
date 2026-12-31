@@ -441,17 +441,18 @@ popup icon without an action menu to see what it does. In the Add menu, a missin
 offers a shortcut to Flashcards (Anki) settings for the lookup language. When two or more configured profiles exist
 for the current lookup language, you can switch the active profile directly from the bubble hold menu (or from the
 camera photo's language when viewing a saved photo) and from the top bar in Search. After a profile switch, the bubble
-menu stays open and updates its flashcard shortcut for the selected profile. If the AnkiDroid browser
-keeps a different deck selected and shows no matches, select All decks.
+menu stays open and updates its flashcard shortcut for the selected profile. **Open last saved note** opens the
+last AnkiDroid note. If the AnkiDroid browser keeps a different deck selected and shows no matches, select All decks.
 
 For Japanese (`ja`), you can also add a **Naminori** profile: enter your API token (stored in the Android Keystore
 and excluded from backups), tap **Test & load decks**, pick a destination deck, configure which plain-text fields and
 media (`Word`, `Reading`, `Meaning`, `Sentence`, `Sentence translation`, `Word audio`, `Sentence audio`, `Image`) to send,
 and choose pronunciation color or attachment defaults. You can hide the token and continue typing. Editing ends when the token is hidden and the keyboard is closed.
-In the popup, Naminori entries check duplicate status lazily
-with an animated `...` indicator (`...` stays static in e-ink mode); existing cards show a green non-blocking icon so you
-can still tap to add or hold for **Add example** or **Open in Naminori**. When **Forced Offline Mode** is active,
-Naminori popup lookups and Home warnings let you switch straight back to an Anki profile.
+In the popup, Naminori entries check duplicate status lazily with an animated `...` indicator
+(`...` stays static in e-ink mode). Existing cards show a green icon. Tap to add an example or hold for
+**Add example** with attachment choices. The bubble hold menu opens the Naminori app, or its website when
+online if the app is unavailable. When **Forced Offline Mode** is active, Naminori popup lookups and Home
+warnings let you switch straight back to an Anki profile.
 
 Note on sentence audio: Screenlate checks `{sentence-audio}` against the **active** flashcard profile; if another profile for that language already enables sentence audio, the warning offers switching profiles.
 

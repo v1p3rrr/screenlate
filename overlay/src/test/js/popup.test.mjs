@@ -239,17 +239,36 @@ test('a tap on the note button sends the note data', () => {
 
 test('attachment chooser prepares frozen note data before showing choices and commits its token', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
-    Popup.setNoteConfig({ sentenceAudioEligible: true, markers: ['expression', 'glossary'] });
+    Popup.setNoteConfig({ revision: 'profile-2', sentenceAudioEligible: true, markers: ['expression', 'glossary'] });
     Popup.render(state({ noteSourceId: 'original' }));
     hold(content.querySelector('.action-add'));
     const prepared = page.calls.find(c => c[0] === 'onPrepareNote');
     assert.ok(prepared);
     assert.equal(JSON.parse(prepared[3]).values.expression, '猫');
     assert.equal(prepared[4], 'original');
+    assert.equal(prepared[5], 'profile-2');
     assert.equal(page.calls.some(c => c[0] === 'onCommitPreparedNote'), false);
     page.document.querySelector('.menu-item').click();
     assert.equal(page.calls.at(-1)[0], 'onCommitPreparedNote');
     assert.equal(page.calls.at(-1)[1], prepared[1]);
+});
+
+test('a new profile configuration closes the old attachment menu before it can save defaults', () => {
+    Popup.setActions({ anki: true });
+    Popup.setNoteConfig({ revision: 'original', markers: ['screenshot'] });
+    Popup.render(state());
+    hold(content.querySelector('.action-add'));
+    const request = page.calls.find(c => c[0] === 'onPrepareNote')[1];
+    const menu = page.document.querySelector('.add-menu');
+    menu.querySelector('[data-attachment="picture"]').click();
+    const save = menu.querySelector('.add-menu-default');
+    assert.equal(save.disabled, false);
+
+    Popup.setNoteConfig({ revision: 'new', markers: ['screenshot'] });
+    assert.equal(page.document.querySelector('.add-menu'), null);
+    assert.ok(page.calls.some(c => c[0] === 'onDismissPreparedNote' && c[1] === request));
+    save.click();
+    assert.equal(page.calls.some(c => c[0] === 'onSaveNoteDefaults'), false);
 });
 
 test('dismissed attachment menu releases its preparation and cannot commit a late choice', () => {
@@ -443,7 +462,7 @@ test('duplicate notes with NEW and OVERWRITE behavior show openAdd and openUpdat
 
 test('when screenshotByDefault is true, tap adds with picture and hold opens Variant C menu with one-off toggles and Save as default', () => {
     Popup.setActions({ anki: true, audio: false, ankiProblem: null });
-    Popup.setNoteConfig({ screenshotByDefault: true, markers: ['screenshot'] });
+    Popup.setNoteConfig({ revision: 'original', screenshotByDefault: true, markers: ['screenshot'] });
     Popup.render(state());
     const [first, second] = content.querySelectorAll('.action-add');
 
@@ -489,7 +508,7 @@ test('when screenshotByDefault is true, tap adds with picture and hold opens Var
     const dupSave = menu.querySelector('.add-menu-default');
     dupPicChip.click();
     dupSave.click();
-    assert.deepEqual(page.calls.find(c => c[0] === 'onSaveNoteDefaults'), ['onSaveNoteDefaults', 0, -1]);
+    assert.deepEqual(page.calls.find(c => c[0] === 'onSaveNoteDefaults'), ['onSaveNoteDefaults', 0, -1, 'original']);
     assert.equal(dupSave.disabled, true);
     assert.equal(first.getAttribute('aria-label'), 'Add');
     menu.querySelectorAll('.menu-item')[0].click(); // Add
@@ -1111,7 +1130,7 @@ test('a kana value alone in its dictionary needs no "+N"', () => {
 });
 
 test('a dictionary counting occurrences shows its highest value first; values without a number go last', () => {
-    Popup.setNoteConfig({ markers: null, frequencyModes: { Counts: 'occurrence-based' } });
+    Popup.setFrequencyConfig({ Counts: 'occurrence-based' }, '');
     Popup.render(state({
         results: [frequent([
             { dictionary: 'Counts', values: [{ value: 3, displayValue: '' }, { value: 0, displayValue: '★' }, { value: 90, displayValue: '' }] },
@@ -2397,13 +2416,8 @@ test('harmonic and average frequency sort modes display the aggregate chip first
         { dictionary: 'BCCWJ', values: [{ value: 300, displayValue: '300' }] },
         { dictionary: 'OccDict', values: [{ value: 5000, displayValue: '5000' }] },
     ];
-    Popup.setNoteConfig({
-        markers: null,
-        frequencyModes: { JPDB: 'rank-based', BCCWJ: 'rank-based', OccDict: 'occurrence-based' },
-        regions: [],
-        screenshotByDefault: false,
-        sortFrequencyMode: 'harmonic',
-    });
+    const modes = { JPDB: 'rank-based', BCCWJ: 'rank-based', OccDict: 'occurrence-based' };
+    Popup.setFrequencyConfig(modes, 'harmonic');
     Popup.render(state({
         results: [entry],
         labels: { ...labels, freqHarmonic: 'Harm', freqAverage: 'Avg' },
@@ -2418,14 +2432,13 @@ test('harmonic and average frequency sort modes display the aggregate chip first
     assert.equal(chips()[0].textContent, 'Harm150');
 
     // Switching to average updates live.
-    Popup.setNoteConfig({
-        markers: null,
-        frequencyModes: { JPDB: 'rank-based', BCCWJ: 'rank-based', OccDict: 'occurrence-based' },
-        regions: [],
-        screenshotByDefault: false,
-        sortFrequencyMode: 'average',
-    });
+    content.scrollTop = 73;
+    Popup.setFrequencyConfig(modes, 'average');
     assert.equal(chips()[0].textContent, 'Avg200');
+    assert.equal(content.scrollTop, 73);
+    Popup.setFrequencyConfig({ ...modes, BCCWJ: 'occurrence-based' }, 'average');
+    assert.equal(chips()[0].textContent, 'Avg100');
+    assert.equal(content.scrollTop, 73);
 });
 
 test('alternative expressions from merged variants render next to the headword', () => {
@@ -2514,10 +2527,7 @@ test('alternative expressions use language-appropriate separators', () => {
 });
 
 test('reading-less entry does not show aggregate frequency chip', () => {
-    Popup.setNoteConfig({
-        sortFrequencyMode: 'harmonic',
-        frequencyModes: { Freq: 'rank-based' },
-    });
+    Popup.setFrequencyConfig({ Freq: 'rank-based' }, 'harmonic');
     const withReading = result('感心', 'かんしん');
     withReading.term.frequencies = [{ dictionary: 'Freq', values: [{ value: 996, displayValue: '996' }] }];
     Popup.render(state({ results: [withReading] }));

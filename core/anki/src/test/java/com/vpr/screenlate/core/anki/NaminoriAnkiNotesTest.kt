@@ -21,8 +21,10 @@ import java.io.File
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
+import mockwebserver3.RecordedRequest
 import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Before
@@ -188,6 +190,91 @@ class NaminoriAnkiNotesTest {
         val dupes = notes.checkNaminoriDuplicates(Language.JAPANESE, listOf(mapOf("expression" to "コーヒー", "reading" to "")))
         assertThat(dupes.single().kind).isEqualTo(DuplicateMatchKind.NAMINORI_EXISTS)
         assertThat(server.requestCount).isEqualTo(4)
+    }
+
+    @Test
+    fun `rotating the token during export keeps media mine and tags on the original account`() = runBlocking<Unit> {
+        setupProfiles()
+        settings.updateLanguageSettings(Language.JAPANESE) { current ->
+            current.copy(profiles = current.profiles.map {
+                if (it.kind == FlashcardProfileKind.NAMINORI) {
+                    it.copy(tags = "example", naminori = it.naminori.copy(deckId = null, deckName = null))
+                } else {
+                    it
+                }
+            })
+        }
+        val shot = folder.newFile("example.webp").apply { writeBytes(byteArrayOf(1, 2)) }
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse = when (request.url.encodedPath) {
+                "/api/media/store" -> {
+                    secrets.setToken("nmn_replacement")
+                    statusCache.invalidateAll()
+                    statusCache.markTokenInvalid()
+                    jsonResponse("""{"ok":true,"url":"/api/media/example.webp"}""")
+                }
+                "/api/v1/vocab/mine" -> jsonResponse("""{"ok":true,"status":"added","cardId":"original-card"}""")
+                "/api/v1/cards" -> jsonResponse("""{"ok":true}""")
+                else -> MockResponse.Builder().code(404).build()
+            }
+        }
+
+        val result = notes.add(
+            Language.JAPANESE,
+            NoteRequest(values = mapOf("expression" to "猫", "reading" to "ねこ"), screenshot = shot),
+        )
+
+        assertThat((result as AddResult.AddedNaminori).cardId).isEqualTo("original-card")
+        assertThat(server.requestCount).isEqualTo(3)
+        repeat(3) { assertThat(server.takeRequest().headers["Authorization"]).isEqualTo("Bearer nmn_token") }
+        assertThat(statusCache.tokenInvalid).isTrue()
+        assertThat(statusCache.get(null, "猫", "ねこ")).isNull()
+        assertThat(notes.lastSavedNote()).isNull()
+    }
+
+    @Test
+    fun `a response from the previous deck cannot mark the selected deck missing`() = runBlocking<Unit> {
+        setupProfiles()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                runBlocking {
+                    settings.updateLanguageSettings(Language.JAPANESE) { current ->
+                        current.copy(profiles = current.profiles.map {
+                            if (it.kind == FlashcardProfileKind.NAMINORI) {
+                                it.copy(naminori = it.naminori.copy(deckId = null, deckName = null))
+                            } else {
+                                it
+                            }
+                        })
+                    }
+                }
+                return MockResponse.Builder().code(404).build()
+            }
+        }
+
+        val result = notes.add(Language.JAPANESE, NoteRequest(values = mapOf("expression" to "猫", "reading" to "ねこ")))
+
+        assertThat(result).isEqualTo(AddResult.NaminoriFailed(NaminoriError.DeckNotFound))
+        assertThat(notes.status(Language.JAPANESE)).isEqualTo(AnkiStatus.Ready)
+    }
+
+    @Test
+    fun `a duplicate check from a replaced token does not cache a late response`() = runBlocking<Unit> {
+        setupProfiles()
+        server.dispatcher = object : Dispatcher() {
+            override fun dispatch(request: RecordedRequest): MockResponse {
+                secrets.setToken("nmn_replacement")
+                statusCache.invalidateAll()
+                return jsonResponse("""{"statuses":{"猫\u0000ねこ":{"card":true,"cardId":"original-card"}}}""")
+            }
+        }
+
+        val duplicate = notes.checkNaminoriDuplicates(
+            Language.JAPANESE, listOf(mapOf("expression" to "猫", "reading" to "ねこ")),
+        )
+
+        assertThat(duplicate.single()).isEqualTo(DuplicateLookup.FAILED)
+        assertThat(statusCache.get("123e4567-e89b-12d3-a456-426614174000", "猫", "ねこ")).isNull()
     }
 
     @Test

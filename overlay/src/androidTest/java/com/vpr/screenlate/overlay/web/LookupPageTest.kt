@@ -28,6 +28,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -123,10 +125,13 @@ class LookupPageTest {
     @Test
     fun addedNoteCanOpenFromTheBookMenu() = onMain {
         page.noteActions = object : LookupPage.NoteActions {
-            override fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean?) {
-                events += "add"
-            }
-            override fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) {
+            override fun onPrepareNote(
+                request: String,
+                index: Int,
+                noteData: String,
+                noteSourceId: String?,
+                configRevision: String?,
+            ) {
                 events += "prepare:$index"
             }
             override fun onCommitPreparedNote(request: String, withScreenshot: Boolean, force: Boolean, audio: Int) {
@@ -141,6 +146,7 @@ class LookupPageTest {
             override fun onOpenApp() = Unit
             override fun onViewRestored() = Unit
         }
+        page.setNoteConfig(JsonObject(mapOf("revision" to JsonPrimitive("test"))))
         page.setActions(anki = true, audio = false)
         page.render(PageState.build(
             context, theme = PageTheme.DARK, text = "猫", matched = 1,

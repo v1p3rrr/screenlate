@@ -13,6 +13,18 @@
 - Built `screenlate-dev-2e31084a-anki-css-preview-min.apk` (37,094,238 bytes) from the current working tree and preserved the R8 mapping. Verified the Dev package, ARM64 ABI, matching debug signing key, packaged export scripts and DEX limits.
 - The owner confirmed that badges and notes in newly exported Kolobok and Jitendex cards render in the AnkiDroid editor preview on the phone with **Replace newlines with HTML** enabled (ANK68).
 
+## Review since v1.3.1 (2026-12-31)
+
+- Reviewed the four release commits through `v1.3.2` and their affected callers. Rounds 1 and 2 covered the full scope. Rounds 3 and 4 covered the fixes and adjoining contracts. Round 5 covered the final dictionary integrity changes and glossary export commit `607168192`. Rounds 4 and 5 found no blocking issues.
+- Fixed settings snapshot resynchronization after a cancelled DataStore write and kept URI grants until WorkManager acknowledges offline-audio imports. Search now receives frequency display settings from the registry projection and retries transient registry reads. Integrity checks refresh the currently loaded dictionary set after a language switch and retire it after cancellation.
+- Bound lookup-page note preparation and attachment defaults to the rendered profile. Naminori writes use one credential for media, mining and tags. Outdated account or deck responses cannot update the main status cache. Removing a Naminori profile clears its saved reference within the settings write. Updated the credential Done behavior and shortcut documentation.
+- Restored the registry generation change with no engine session loaded and used in-memory settings for the frequency test to avoid the Windows DataStore rename failure. The final Gradle run passed `assembleDebug`, `testDebugUnitTest`, `lintDebug`, `assembleDebugAndroidTest`, `:build-logic:convention:test` and `:app:lintVitalRelease`, including all 20 dictionary integrity tests.
+- All 357 page tests passed. A Chromium fixture submitted a popup note with the configured source and profile revision, then verified the three formatted glossary markers with Kolobok CSS under simulated AnkiDroid newline replacement. Badge color, note border and the explicit definition break survived. A separate Chromium fixture covered popup text selection and copying. The final debug APK contained the expected popup and glossary scripts.
+- Passed 10 API 30 instrumented tests: profile editing and credential entry, the Search input row, the bubble profile switcher and WebView smoke tests.
+- Dismissed the minimum-Android discrepancy because the build sets `minSdk` to 24. Exporting a pinned photo only reads its image and geometry. Catalog task progress joins by work ID. The interruption window between the final camera checkpoint and the OCR commit predates v1.3.1.
+- Follow-up P2 items: partition the popup's per-scan Naminori marks by account and deck, guard saved-card metadata against a late success from the previous deck, and prevent an older concurrent success from clearing a newer 401 or 404 status.
+- Other nonblocking follow-ups: write bundled tag-note backfills atomically so a concurrent Search refresh cannot cache partial content. Encode physical line breaks in dictionary names when writing glossary HTML attributes so AnkiDroid preview preserves their scoped CSS selectors.
+
 ## v1.3.2 release preparation (2026-12-30)
 
 - An open flashcard profile editor follows the screenshot default saved from the Add menu. Explicit draft edits are preserved until the editor saves or discards them.

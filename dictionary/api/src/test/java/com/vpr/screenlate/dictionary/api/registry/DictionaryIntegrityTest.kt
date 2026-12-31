@@ -1,6 +1,9 @@
 package com.vpr.screenlate.dictionary.api.registry
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
 import com.google.common.truth.Truth.assertThat
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.dictionary.api.DictionaryEngine
@@ -8,6 +11,7 @@ import com.vpr.screenlate.dictionary.api.DictionaryImportException
 import com.vpr.screenlate.dictionary.api.DictionaryLookup
 import com.vpr.screenlate.dictionary.api.DictionaryMetadata
 import com.vpr.screenlate.dictionary.api.DictionarySet
+import com.vpr.screenlate.dictionary.api.FrequencySort
 import com.vpr.screenlate.dictionary.api.ImportedDictionary
 import com.vpr.screenlate.dictionary.api.LookupOptions
 import com.vpr.screenlate.dictionary.api.languages.DictionaryLanguageDetector
@@ -17,14 +21,19 @@ import com.vpr.screenlate.dictionary.api.model.LookupResult
 import com.vpr.screenlate.dictionary.api.settings.LookupSettingsRepository
 import javax.inject.Provider
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertThrows
 import org.junit.Test
@@ -598,6 +607,150 @@ class DictionaryIntegrityTest {
         repository.import(fakeArchive("SignalDict", blobsContent = "v2"), replaces = original.id)
         assertThat(repository.registryChanges.value).isGreaterThan(regBeforeRepair)
         assertThat(repository.cachedMissingFiles()).isEmpty()
+    }
+
+    @Test
+    fun `bundled tag note backfill changes lookup inputs only for the relevant language`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, FakeEngine(), storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_tag_notes.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+        File(storage.root, "legacy-tags").apply {
+            mkdirs()
+            writeCompleteLayout(this, "payload")
+        }
+        dao.insert(entity("LegacyTags", "legacy-tags").copy(bundled = true))
+        val english = repository.lookupInputs(Language.ENGLISH)
+        val japanese = repository.lookupInputs(Language.JAPANESE)
+        val before = english.first()
+        val unrelated = japanese.first()
+
+        repository.fillBundledTagNotes { mapOf("test" to "Example tag") }
+
+        assertThat(english.first()).isNotEqualTo(before)
+        assertThat(japanese.first()).isEqualTo(unrelated)
+    }
+
+    @Test
+    fun `lookup inputs recover from a transient settings read failure without another registry change`(): Unit = runBlocking {
+        var attempts = 0
+        val preferences = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow {
+                if (++attempts == 1) throw IOException("Settings read failed")
+                emit(emptyPreferences())
+            }
+
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                error("Unexpected settings write")
+        }
+        val repository = DictionaryRepository(
+            FakeDictionaryDao(), FakeEngine(), DictionaryStorage(filesDir, noBackupDir, cacheDir),
+            preferences, DictionaryLanguageDetector(null),
+        )
+
+        withTimeout(5_000) { repository.lookupInputs(Language.ENGLISH).first() }
+
+        assertThat(attempts).isEqualTo(2)
+    }
+
+    @Test
+    fun `a cancelled integrity scan retires the engine session after marking a dictionary damaged`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_cancel_integrity.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+        for (name in listOf("Damaged", "Healthy")) {
+            File(storage.root, name).apply {
+                mkdirs()
+                writeCompleteLayout(this, "payload")
+            }
+            dao.insert(entity(name, name))
+        }
+        val language = Language.ENGLISH
+        assertThat(repository.withLookup(language) { it.termDictionaries }).containsExactly("Damaged", "Healthy")
+        val scan = launch(start = CoroutineStart.LAZY) { repository.verifyIntegrity() }
+        engine.onVerify = { directory ->
+            if (directory.name == "Damaged") {
+                scan.cancel()
+                false
+            } else {
+                true
+            }
+        }
+
+        scan.join()
+
+        assertThat(scan.isCancelled).isTrue()
+        assertThat(repository.withLookup(language) { it.termDictionaries }).containsExactly("Healthy")
+    }
+
+    @Test
+    fun `integrity verification refreshes the language that loaded during the scan`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val engine = FakeEngine()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val repository = DictionaryRepository(
+            dao, engine, storage,
+            PreferenceDataStoreFactory.create { File(base, "prefs_switch_during_integrity.preferences_pb") },
+            DictionaryLanguageDetector(null),
+        )
+        File(storage.root, "damaged").apply {
+            mkdirs()
+            writeCompleteLayout(this, "payload")
+        }
+        dao.insert(entity("Damaged", "damaged"))
+
+        assertThat(repository.withLookup(Language.JAPANESE) { it.termDictionaries }).isEmpty()
+        engine.onVerify = {
+            runBlocking {
+                assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).containsExactly("Damaged")
+            }
+            false
+        }
+
+        assertThat(repository.verifyIntegrity().damaged.map { it.title }).containsExactly("Damaged")
+        assertThat(repository.withLookup(Language.ENGLISH) { it.termDictionaries }).isEmpty()
+    }
+
+    @Test
+    fun `lookup inputs carry the effective frequency modes and aggregate sort for Search`(): Unit = runBlocking {
+        val dao = FakeDictionaryDao()
+        val storage = DictionaryStorage(filesDir, noBackupDir, cacheDir)
+        val preferences = object : DataStore<Preferences> {
+            override val data = MutableStateFlow(emptyPreferences())
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences =
+                transform(data.value).also { data.value = it }
+        }
+        val repository = DictionaryRepository(
+            dao, FakeEngine(), storage, preferences, DictionaryLanguageDetector(null),
+        )
+        for (name in listOf("RankA", "RankB", "JapaneseRank")) {
+            File(storage.root, name).apply {
+                mkdirs()
+                writeCompleteLayout(this, "payload")
+            }
+            dao.insert(entity(name, name).copy(
+                sourceLanguage = if (name == "JapaneseRank") "ja" else "en",
+                termCount = 0,
+                frequencyCount = 1,
+                frequencyMode = "rank-based",
+            ))
+        }
+        val language = Language.ENGLISH
+        val inputs = repository.lookupInputs(language)
+        repository.setSortDictionary(language, FrequencySort.HARMONIC_ID)
+        val harmonic = inputs.first()
+        assertThat(harmonic.frequencyModes).containsExactly("RankA", "rank-based", "RankB", "rank-based")
+        assertThat(harmonic.sortFrequencyMode).isEqualTo("harmonic")
+        repository.setSortDictionary(language, FrequencySort.AVERAGE_ID)
+        assertThat(inputs.first().sortFrequencyMode).isEqualTo("average")
     }
 
     private fun fakeArchive(title: String, blobsContent: String = "payload"): File {

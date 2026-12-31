@@ -77,7 +77,14 @@ internal class SnapshotDataStore(private val delegate: DataStore<Preferences>) :
                 updated
             } catch (t: Throwable) {
                 withContext(NonCancellable) {
-                    runCatching { delegate.data.first() }.getOrNull()?.let { synced ->
+                    val synced = if (t is CancellationException) {
+                        // The caller can stop awaiting while DataStore's actor is still committing this write.
+                        // Queue an unchanged update behind it so the snapshot reads the completed transaction.
+                        runCatching { delegate.updateData { it } }.getOrNull()
+                    } else {
+                        runCatching { delegate.data.first() }.getOrNull()
+                    }
+                    synced?.let {
                         mutableSnapshot.value = synced
                         state.value = SnapshotState.Loaded(synced)
                     }

@@ -16,6 +16,7 @@ import com.vpr.screenlate.core.anki.AnkiNotes
 import com.vpr.screenlate.core.anki.R as CoreAnkiR
 import com.vpr.screenlate.core.anki.NotePreparation
 import com.vpr.screenlate.core.anki.NoteRequest
+import com.vpr.screenlate.core.anki.NoteTarget
 import com.vpr.screenlate.core.anki.NoteWriteDeadline
 import com.vpr.screenlate.core.anki.NotePreparationResult
 import com.vpr.screenlate.core.anki.SentenceAudioAttachment
@@ -307,6 +308,12 @@ class PopupNotes(
     /** The clip chosen for each term; the choice goes into `{audio}`. */
     private val chosenClips = mutableMapOf<Pair<String, String>, AudioClip>()
     private var lastNoteConfig: JsonObject? = null
+    private var renderedNoteTarget: RenderedNoteTarget? = null
+
+    private data class RenderedNoteTarget(
+        val revision: String,
+        val target: NoteTarget,
+    )
 
     /** Transient manual translation choices and cache for this popup session. */
     val translationSession = PopupTranslationSession()
@@ -351,7 +358,9 @@ class PopupNotes(
         val langSettings = notes.languageSettings(currentLang)
         val activeProfile = langSettings.activeProfile
         val flags = activeProfileNoteFlags(activeProfile)
-        val status = ankiStatus(currentLang, statusKey(currentLang, activeProfile))
+        val key = statusKey(currentLang, activeProfile)
+        val target = activeProfile?.let { notes.freezeTarget(currentLang, it, key.offline) }
+        val status = ankiStatus(key)
         if (stale()) return false
         val ankiReady = status == AnkiStatus.Ready
         val isNaminori = activeProfile?.kind == FlashcardProfileKind.NAMINORI
@@ -360,11 +369,14 @@ class PopupNotes(
         val audioEnabled = currentAudio.wordSources().isNotEmpty()
         val problem = (status as? AnkiStatus.Broken)?.problem?.let { context.getString(it.message) }
         val regions = AudioRegion.ordered(currentAudio.regions, currentLang.support.audioRegions)
-        val markers = if (ankiReady) notes.usedMarkers(currentLang) else emptySet()
-        val frequencyModes = lookup.frequencyModes()
-        val sortFrequencyMode = lookup.sortFrequencyMode(currentLang).orEmpty()
+        val markers = if (ankiReady) target?.markers.orEmpty() else emptySet()
+        if (!page.embedded) {
+            val modes = lookup.frequencyModes()
+            val sort = lookup.sortFrequencyMode(currentLang)
+            if (stale()) return false
+            page.setFrequencyConfig(modes, sort)
+        }
         if (stale()) return false
-        page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         val offerPictureSetup = ankiReady && if (isNaminori) {
             !activeProfile.naminori.includeScreenshot
         } else {
@@ -375,9 +387,10 @@ class PopupNotes(
         } else {
             FieldTemplate.SENTENCE_AUDIO !in markers
         }
+        val rendered = target?.takeIf { ankiReady }?.let { RenderedNoteTarget(revision.toString(), it) }
         val config = buildJsonObject {
+            put("revision", rendered?.let { JsonPrimitive(it.revision) } ?: JsonNull)
             put("markers", if (ankiReady) buildJsonArray { markers.forEach { add(JsonPrimitive(it)) } } else JsonNull)
-            put("frequencyModes", buildJsonObject { frequencyModes.forEach { (title, mode) -> put(title, mode) } })
             put("regions", buildJsonArray {
                 regions.forEach { region ->
                     add(buildJsonObject {
@@ -393,19 +406,20 @@ class PopupNotes(
             put("offerPictureFieldSetup", JsonPrimitive(offerPictureSetup))
             put("offerAudioFieldSetup", JsonPrimitive(offerAudioSetup))
             put("sentenceAudioEligible", JsonPrimitive(ankiReady && FieldTemplate.SENTENCE_AUDIO in markers && hasAudio))
-            put("sortFrequencyMode", JsonPrimitive(sortFrequencyMode))
             put("targetKind", JsonPrimitive(if (isNaminori) "naminori" else "anki"))
-            put("naminoriOpenMode", JsonPrimitive("none"))
             put("naminoriDeckName", JsonPrimitive(activeProfile?.naminori?.deckName.orEmpty()))
         }
+        renderedNoteTarget = rendered
         lastNoteConfig = config
         page.setNoteConfig(config)
+        page.setActions(anki = ankiReady, audio = audioEnabled, ankiProblem = problem)
         return true
     }
 
     /** The Anki setup is checked against AnkiDroid at most every few seconds, not for every word. */
-    private suspend fun ankiStatus(currentLang: Language, key: AnkiStatusKey): AnkiStatus =
-        statusCache.get(currentLang, key, notes::status)
+    private suspend fun ankiStatus(key: AnkiStatusKey): AnkiStatus = statusCache.get(key.language, key) { language ->
+        key.profile?.let { notes.profileStatus(language, it) } ?: AnkiStatus.NotConfigured
+    }
 
     /** Called after a view with results is shown: schedules the duplicate check and auto-play. */
     fun onResultsShown(results: List<LookupResult>, position: TextPosition? = null) {
@@ -488,6 +502,7 @@ class PopupNotes(
         actionsRevision++
         actionsJob?.cancel()
         actionsJob = null
+        renderedNoteTarget = null
         onResultsHidden()
         statusCache.clear()
         lastAutoPlayed = null
@@ -514,7 +529,7 @@ class PopupNotes(
         val activeProfile = langSettings.activeProfile
         val flags = activeProfileNoteFlags(activeProfile)
         val activeProfileId = activeProfile?.id.orEmpty()
-        if (ankiStatus(currentLang, statusKey(currentLang, activeProfile)) != AnkiStatus.Ready) return
+        if (ankiStatus(statusKey(currentLang, activeProfile)) != AnkiStatus.Ready) return
         val terms = currentTerms() ?: return
         openableNotes.clear()
         naminoriOpenable.clear()
@@ -650,12 +665,6 @@ class PopupNotes(
         return runCatching { json.decodeFromString<T>(raw) }.getOrNull()
     }
 
-    override fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean?) {
-        val request = java.util.UUID.randomUUID().toString()
-        onPrepareNote(request, index, noteData, currentNoteSourceId?.invoke())
-        pendingNote.choose(request, PendingNoteController.Attachments(withScreenshot, force, withAudio))
-    }
-
     override fun onCommitPreparedNote(request: String, withScreenshot: Boolean, force: Boolean, audio: Int) {
         if (audio !in -1..1) return
         pendingNote.choose(request, PendingNoteController.Attachments(withScreenshot, force, when (audio) {
@@ -667,12 +676,16 @@ class PopupNotes(
 
     override fun onDismissPreparedNote(request: String) { pendingNote.dismiss(request) }
 
-    override fun onSaveNoteDefaults(screenshot: Int, audio: Int) {
-        val noteLanguage = language()
+    private fun renderedTargetFor(configRevision: String): RenderedNoteTarget? =
+        renderedNoteTarget?.takeIf { it.revision == configRevision && it.target.language == language() }
+
+    override fun onSaveNoteDefaults(screenshot: Int, audio: Int, configRevision: String) {
+        val rendered = renderedTargetFor(configRevision) ?: return
         scope.launch {
-            if (screenshot in 0..1) notes.setScreenshotByDefault(noteLanguage, screenshot == 1)
+            if (!notes.isCurrent(rendered.target) || renderedTargetFor(configRevision) != rendered) return@launch
+            if (screenshot in 0..1 && !notes.setScreenshotByDefault(rendered.target, screenshot == 1)) return@launch
             if (audio in 0..1) recordingSettings?.setDefaultEditor(audio == 1)
-            if (language() != noteLanguage) return@launch
+            if (renderedTargetFor(configRevision) != rendered) return@launch
             val current = lastNoteConfig ?: return@launch
             val updated = buildJsonObject {
                 current.forEach { (k, v) -> put(k, v) }
@@ -684,7 +697,13 @@ class PopupNotes(
         }
     }
 
-    override fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) {
+    override fun onPrepareNote(
+        request: String,
+        index: Int,
+        noteData: String,
+        noteSourceId: String?,
+        configRevision: String?,
+    ) {
         if (request.length > 100) return
         if (currentNoteSourceId != null && (noteSourceId == null || noteSourceId != currentNoteSourceId())) {
             page.cancelNotePreparation(request)
@@ -695,12 +714,21 @@ class PopupNotes(
             onNoteWaiting()
             return
         }
+        // The note keeps the language it was asked for, even if the scan closes before it is added.
+        val noteLanguage = language()
+        val targetAtPress = if (configRevision != null) {
+            val rendered = renderedTargetFor(configRevision)
+            if (rendered == null) {
+                page.cancelNotePreparation(request)
+                return
+            }
+            rendered.target
+        } else {
+            notes.cachedTarget(noteLanguage)
+        }
         val defaultAudio = recordingSettings?.cachedSettings?.defaultEditor ?: true
         val source = noteSource()
         val scan = scanNotes.scan
-        // The note keeps the language it was asked for, even if the scan closes before it is added.
-        val noteLanguage = language()
-        val targetAtPress = notes.cachedTarget(noteLanguage)
         val audioLease = source.retainAudio()
         pendingNote.prepare(request, noteLanguage, onRetired = {
             try { audioLease?.close() } finally {
@@ -959,7 +987,7 @@ class PopupNotes(
         source: NoteSource,
         scan: Int,
         noteLanguage: Language,
-        targetAtPress: com.vpr.screenlate.core.anki.NoteTarget?,
+        targetAtPress: NoteTarget?,
         defaultAudio: Boolean,
     ): String? {
         val data = json.decodeFromString<NoteDataDto>(noteData)
@@ -967,6 +995,11 @@ class PopupNotes(
         val noteTerm = data.term.expression to data.term.reading
         session.term = noteTerm
         val target = targetAtPress ?: notes.freezeTarget(noteLanguage)
+        if (!notes.isCurrent(target)) {
+            refreshVisibleNoteState()
+            toast(context.getString(R.string.anki_operation_settings_changed))
+            return null
+        }
         val pronunciationConfigChanged = data.pronunciationColors != null &&
             data.pronunciationColors != target.pronunciationColorsInAnki
         val operation = this

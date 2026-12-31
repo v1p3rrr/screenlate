@@ -1,5 +1,6 @@
 package com.vpr.screenlate.dictionary.api.registry
 
+import android.database.sqlite.SQLiteException
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.core.common.language.support
 import com.vpr.screenlate.core.common.log.Log
@@ -26,6 +27,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,11 +36,13 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.atomic.AtomicInteger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -477,12 +481,26 @@ class DictionaryRepository @Inject constructor(
     fun lookupInputs(language: Language): Flow<DictionaryLookupInputs> = registryChanges.map {
         withContext(Dispatchers.IO) {
             mutex.withLock {
-                val dictionaries = dao.getAll().filter { isLoadedCandidate(it, language) }
+                val candidates = dao.getAll().filter { isLoadedCandidate(it, language) }
+                val dictionaries = candidates
                     // Relative order is significant. Unrelated rows can shift absolute priority values.
                     .map { it.copy(priority = 0) }
-                DictionaryLookupInputs(dictionaries, preferences.data.first()[sortKey(language)])
+                val tagNotes = candidates.filter { it.bundled && storage.hasTagNotes(it) }.mapTo(hashSetOf()) { it.id }
+                val sortId = preferences.data.first()[sortKey(language)]
+                val frequencies = candidates.filter { it.isFor(language) && it.frequencyCount > 0 }
+                val modes = frequencies.mapNotNull { dictionary ->
+                    dictionary.frequencyMode?.let { dictionary.title to it }
+                }.toMap()
+                val sortMode = FrequencySort.modeForId(sortId)?.takeIf {
+                    frequencies.count { dictionary -> FrequencySort.isRankBased(dictionary.frequencyMode) } >= 2
+                }
+                DictionaryLookupInputs(dictionaries, sortId, tagNotes, modes, sortMode)
             }
         }
+    }.retryWhen { cause, _ ->
+        if (cause !is IOException && cause !is SQLiteException) return@retryWhen false
+        delay(LOOKUP_INPUT_RETRY_MS)
+        true
     }.distinctUntilChanged()
 
     /** Keeps [language]'s dictionaries loaded and unchanged until [query] finishes. Do not call registry mutations inside it. */
@@ -632,43 +650,53 @@ class DictionaryRepository @Inject constructor(
             var verified = 0
             var legacyBaselined = 0
             val damaged = mutableListOf<DictionaryEntity>()
-            var activeIntactStateChanged = false
             var reloaded = false
             var scannedAny = false
+            var completed = false
+            var availabilityChanged = false
             try {
                 for (dictionary in dao.getAll()) {
                     currentCoroutineContext().ensureActive()
                     val directory = storage.directoryOf(dictionary)
-                    val loaded = loadedState
-                    val activeLang = loaded?.language
-                    val wasLoaded = if (loaded != null) dictionary.id in loaded.ids else isIntactQuick(dictionary)
+                    val wasIntact = dictionary.enabled && isIntactQuick(dictionary)
                     scannedAny = true
                     val status = storage.verifyIntegrity(dictionary) { engine.verifyStructure(directory) }
                     if (dao.get(dictionary.id)?.directory != dictionary.directory) continue
-                    val nowLoaded = when (status) {
-                        DictionaryIntegrityStatus.VERIFIED -> {
-                            verified++
-                            if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
-                        }
-                        DictionaryIntegrityStatus.LEGACY_BASELINED -> {
-                            legacyBaselined++
-                            if (activeLang != null) isLoadedCandidate(dictionary, activeLang) else true
-                        }
-                        DictionaryIntegrityStatus.DAMAGED -> {
-                            damaged += dictionary
-                            false
-                        }
+                    if (dictionary.enabled && wasIntact != (status != DictionaryIntegrityStatus.DAMAGED)) {
+                        availabilityChanged = true
                     }
-                    if (nowLoaded != wasLoaded && dictionary.enabled) {
-                        activeIntactStateChanged = true
+                    when (status) {
+                        DictionaryIntegrityStatus.VERIFIED -> verified++
+                        DictionaryIntegrityStatus.LEGACY_BASELINED -> legacyBaselined++
+                        DictionaryIntegrityStatus.DAMAGED -> damaged += dictionary
                     }
                 }
-                if (activeIntactStateChanged) {
-                    mutex.withLock { reloadLocked() }
-                    reloaded = true
+                mutex.withLock {
+                    val loaded = loadedState
+                    if (loaded == null) {
+                        if (availabilityChanged) {
+                            reloadLocked()
+                            reloaded = true
+                        }
+                    } else {
+                        // The engine can switch languages while the files are being verified.
+                        val intact = dao.getAll().filter { isLoadedCandidate(it, loaded.language) }.mapTo(hashSetOf()) { it.id }
+                        if (intact != loaded.ids) {
+                            reloadLocked()
+                            reloaded = true
+                        }
+                    }
                 }
+                completed = true
             } finally {
                 if (scannedAny) {
+                    if (!completed) withContext(NonCancellable) {
+                        mutex.withLock {
+                            // A marker may have changed before a cancelled scan could reload the engine.
+                            loadedState = null
+                            loadedChanges.incrementAndGet()
+                        }
+                    }
                     missingFilesCache = null
                     if (!reloaded) mutableRegistryChanges.update { it + 1 }
                     mutableIntegrityChanges.update { it + 1 }
@@ -744,6 +772,9 @@ data class PreparedLookup(
 data class DictionaryLookupInputs internal constructor(
     private val dictionaries: List<DictionaryEntity>,
     private val sortId: Long?,
+    private val bundledTagNotes: Set<Long>,
+    val frequencyModes: Map<String, String>,
+    val sortFrequencyMode: String?,
 )
 
 /** Updated dictionary rows and sort-dictionary preferences written atomically by [DictionaryRepository.updateStates]. */
@@ -755,6 +786,8 @@ data class StatesUpdate(
 private val sortKeys = Language.entries.associateWith { longPreferencesKey(it.preferenceKey("sort_dictionary_id")) }
 
 private fun sortKey(language: Language) = sortKeys.getValue(language)
+
+private const val LOOKUP_INPUT_RETRY_MS = 1_000L
 private val TEXTS_DECODED = booleanPreferencesKey("index_texts_decoded")
 private const val TAG = "DictionaryRepository"
 

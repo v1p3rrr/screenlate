@@ -31,8 +31,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -134,7 +137,6 @@ class OfflineAudioWork @Inject constructor(
                 ).build()
             val resolver = context.contentResolver
             val uriValue = uri.toString()
-            var newlyAcquired = false
             try {
                 if (language !in profiles.current().turnedOn) {
                     _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.FILE, language)
@@ -142,20 +144,30 @@ class OfflineAudioWork @Inject constructor(
                 }
                 if (!readyToQueue()) return@withLock
                 _queueError.value = null
-                val alreadyHeld = resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
-                val managed = uriValue in grants.all.values
-                if (!alreadyHeld) {
-                    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    newlyAcquired = true
-                }
-                if ((newlyAcquired || managed) && !grants.edit().putString(request.id.toString(), uriValue).commit()) {
-                    throw IllegalStateException("Cannot record audio import")
-                }
-                manager.enqueueUniqueWork(OfflineAudioWorker.WORK, ExistingWorkPolicy.REPLACE, request).result.await()
-            } catch (e: Exception) {
-                grants.edit().remove(request.id.toString()).apply()
-                if (newlyAcquired) releaseAudioImportPermission(resolver, uriValue)
-                if (e is CancellationException) throw e
+                var newlyAcquired = false
+                enqueueOfflineAudioImport(
+                    recordGrant = {
+                        val alreadyHeld = resolver.persistedUriPermissions.any { it.uri == uri && it.isReadPermission }
+                        val managed = uriValue in grants.all.values
+                        if (!alreadyHeld) {
+                            resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            newlyAcquired = true
+                        }
+                        if ((newlyAcquired || managed) && !grants.edit().putString(request.id.toString(), uriValue).commit()) {
+                            throw IllegalStateException("Cannot record audio import")
+                        }
+                    },
+                    enqueue = {
+                        manager.enqueueUniqueWork(OfflineAudioWorker.WORK, ExistingWorkPolicy.REPLACE, request).result.await()
+                    },
+                    rollbackGrant = {
+                        grants.edit().remove(request.id.toString()).apply()
+                        if (newlyAcquired) releaseAudioImportPermission(resolver, uriValue)
+                    },
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
                 _queueError.value = OfflineAudioQueueError(OfflineAudioQueueError.Kind.FILE, language)
             }
         }
@@ -373,6 +385,25 @@ class OfflineAudioWork @Inject constructor(
                 )
                 cont.invokeOnCancellation { cancel(false) }
             }
+        }
+    }
+}
+
+/** Keeps the recorded grant until WorkManager confirms whether it accepted the import. */
+internal suspend fun enqueueOfflineAudioImport(
+    recordGrant: () -> Unit,
+    enqueue: suspend () -> Unit,
+    rollbackGrant: () -> Unit,
+) {
+    currentCoroutineContext().ensureActive()
+    // Canceling the caller's wait does not cancel WorkManager's queued database operation.
+    withContext(NonCancellable) {
+        try {
+            recordGrant()
+            enqueue()
+        } catch (error: Exception) {
+            rollbackGrant()
+            throw error
         }
     }
 }

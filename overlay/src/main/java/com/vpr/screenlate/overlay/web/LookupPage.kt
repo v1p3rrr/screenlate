@@ -50,7 +50,7 @@ import com.vpr.screenlate.core.common.redacted
 class LookupPage internal constructor(
     context: Context,
     private val callbacks: Callbacks,
-    embedded: Boolean = false,
+    internal val embedded: Boolean = false,
     private val isOffline: () -> Boolean = { false },
     private val webViewFactory: (Context) -> WebView = ::WebView,
 ) {
@@ -123,21 +123,19 @@ class LookupPage internal constructor(
 
     /** The note and audio buttons of entries; entries are identified by their [index] in the current view. */
     interface NoteActions {
-        /**
-         * ➕ on an entry; [noteData] is the JSON from the page's NoteData.build.
-         *
-         * @param force add even if the note is a duplicate that the settings would prevent.
-         * @param withAudio include recorded sentence audio if eligible.
-         */
-        fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean? = null)
-
-        fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String? = null)
+        /** Prepares an entry using the configuration that produced [noteData]. */
+        fun onPrepareNote(
+            request: String,
+            index: Int,
+            noteData: String,
+            noteSourceId: String? = null,
+            configRevision: String? = null,
+        )
         fun onCommitPreparedNote(request: String, withScreenshot: Boolean, force: Boolean, audio: Int)
         fun onDismissPreparedNote(request: String)
 
         /** Saves default attachment toggles from the ➕ menu (-1 = unchanged, 0 = off, 1 = on). */
-        fun onSaveNoteDefaults(screenshot: Int, audio: Int) {}
-
+        fun onSaveNoteDefaults(screenshot: Int, audio: Int, configRevision: String) {}
 
         /** ➕ was tapped while it waits for the scan's final text. */
         fun onNoteWaiting()
@@ -375,6 +373,11 @@ class LookupPage internal constructor(
     /** Markers used by the note fields and frequency dictionary modes (see `Popup.setNoteConfig`). */
     fun setNoteConfig(config: JsonElement) = setPersistent("noteConfig", "Popup.setNoteConfig($config)")
 
+    fun setFrequencyConfig(modes: Map<String, String>, sort: String?) {
+        val encoded = buildJsonObject { modes.forEach { (dictionary, mode) -> put(dictionary, JsonPrimitive(mode)) } }
+        setPersistent("frequencyConfig", "Popup.setFrequencyConfig($encoded, ${JsonPrimitive(sort.orEmpty())})")
+    }
+
     /** Fills the menu opened by holding 🔊 (see `Popup.showAudioMenu`); [items] is a JSON array. */
     fun showAudioMenu(request: Int, items: JsonElement, loading: Boolean) =
         run("Popup.showAudioMenu($request, $items, $loading)")
@@ -590,16 +593,12 @@ class LookupPage internal constructor(
         fun onOpenUrl(url: String) = post { callbacks.onOpenUrl(url) }
 
         @JavascriptInterface
-        fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean) =
-            post { noteActions?.onAddNote(index, noteData, withScreenshot, force, null) }
-
-        @JavascriptInterface
-        fun onAddNote(index: Int, noteData: String, withScreenshot: Boolean, force: Boolean, withAudio: Boolean) =
-            post { noteActions?.onAddNote(index, noteData, withScreenshot, force, withAudio) }
-
-        @JavascriptInterface
-        fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?) = post {
-            noteActions?.onPrepareNote(request, index, noteData, noteSourceId)
+        fun onPrepareNote(request: String, index: Int, noteData: String, noteSourceId: String?, configRevision: String?) = post {
+            if (configRevision != null) {
+                noteActions?.onPrepareNote(request, index, noteData, noteSourceId, configRevision)
+            } else {
+                cancelNotePreparation(request)
+            }
         }
 
         @JavascriptInterface
@@ -611,7 +610,9 @@ class LookupPage internal constructor(
         fun onDismissPreparedNote(request: String) = post { noteActions?.onDismissPreparedNote(request) }
 
         @JavascriptInterface
-        fun onSaveNoteDefaults(screenshot: Int, audio: Int) = post { noteActions?.onSaveNoteDefaults(screenshot, audio) }
+        fun onSaveNoteDefaults(screenshot: Int, audio: Int, configRevision: String?) = post {
+            if (configRevision != null) noteActions?.onSaveNoteDefaults(screenshot, audio, configRevision)
+        }
 
         @JavascriptInterface
         fun onAudioEditorCommand(payload: String) = post {

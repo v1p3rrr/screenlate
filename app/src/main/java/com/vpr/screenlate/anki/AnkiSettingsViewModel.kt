@@ -502,11 +502,6 @@ class AnkiSettingsViewModel @Inject constructor(
                     }
                     if (deletedNaminori) {
                         withContext(Dispatchers.IO) { naminoriSecretStore.clearToken() }
-                        try {
-                            settingsRepository.clearLastSavedNaminoriNote()
-                        } catch (_: java.io.IOException) {
-                            // Shortcut cleanup is best-effort.
-                        }
                         naminoriStatusCache.invalidateAll()
                         mutableNaminoriTest.value = NaminoriTestUiState.Idle
                         cache.naminoriDecks.value = emptyList()

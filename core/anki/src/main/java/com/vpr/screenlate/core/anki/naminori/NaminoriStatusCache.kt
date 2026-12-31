@@ -27,6 +27,8 @@ class NaminoriStatusCache internal constructor(
     private data class Entry(val status: NaminoriWordStatus, val cachedAtMs: Long)
 
     private val lock = Any()
+    private var revision = 0L
+    internal val generation: Long get() = synchronized(lock) { revision }
     private val entries = object : LinkedHashMap<CacheKey, Entry>(16, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<CacheKey, Entry>): Boolean =
             size > MAX_ENTRIES
@@ -75,12 +77,14 @@ class NaminoriStatusCache internal constructor(
     fun invalidateEntries() {
         synchronized(lock) {
             entries.clear()
+            revision++
         }
     }
 
     fun invalidateAll() {
         synchronized(lock) {
             entries.clear()
+            revision++
             tokenInvalid = false
             deckMissing = false
             rateLimitUntilMs = 0L
@@ -109,6 +113,12 @@ class NaminoriStatusCache internal constructor(
     }
 
     fun isRateLimited(): Boolean = clock() < rateLimitUntilMs
+
+    internal fun updateIf(expectedGeneration: Long, current: () -> Boolean, update: NaminoriStatusCache.() -> Unit) {
+        synchronized(lock) {
+            if (revision == expectedGeneration && current()) update()
+        }
+    }
 
     companion object {
         const val MAX_ENTRIES = 500

@@ -255,7 +255,8 @@ fun SearchScreen(
         if (initialQuery.isNotBlank() && viewModel.query.value.isBlank()) viewModel.query.value = initialQuery
     }
     LaunchedEffect(language, dictionaryInputs) {
-        if (dictionaryInputs?.first != language) return@LaunchedEffect
+        val inputs = dictionaryInputs?.takeIf { it.first == language }?.second ?: return@LaunchedEffect
+        page.setFrequencyConfig(inputs.frequencyModes, inputs.sortFrequencyMode)
         val tagNotes = viewModel.tagNotes(context.resources)
         val encoded = withContext(Dispatchers.Default) {
             Json.encodeToJsonElement(ListSerializer(DictionaryTagNotes.serializer()), tagNotes)

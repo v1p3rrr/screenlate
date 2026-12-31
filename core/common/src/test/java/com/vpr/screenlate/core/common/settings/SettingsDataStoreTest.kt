@@ -9,6 +9,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.mutablePreferencesOf
 import com.google.common.truth.Truth.assertThat
 import java.io.IOException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -16,6 +18,8 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -139,6 +143,56 @@ class SettingsDataStoreTest {
         runCatching { settings.setOfflineMode(true) }
         withTimeout(5_000) { snapshotStore.snapshot.first { settings.cachedOfflineMode == true } }
         assertThat(settings.blocksRemoteAccess()).isTrue()
+    }
+
+    @Test
+    fun `cancelling the update waits for the independent writer before resyncing`() = runBlocking<Unit> {
+        val state = MutableStateFlow(emptyPreferences())
+        val actorLock = Mutex()
+        val writing = CompletableDeferred<Unit>()
+        val resyncStarted = CompletableDeferred<Unit>()
+        val permitCommit = CompletableDeferred<Unit>()
+        val committed = CompletableDeferred<Unit>()
+        val actorScope = this
+        val delegate = object : DataStore<Preferences> {
+            override val data: Flow<Preferences> = flow {
+                val value = state.value
+                if (writing.isCompleted) resyncStarted.complete(Unit)
+                emit(value)
+            }
+
+            override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
+                if (writing.isCompleted) resyncStarted.complete(Unit)
+                return actorScope.async {
+                    actorLock.withLock {
+                        val updated = transform(state.value)
+                        val firstWrite = writing.complete(Unit)
+                        if (firstWrite) permitCommit.await()
+                        state.value = updated
+                        if (firstWrite) committed.complete(Unit)
+                        updated
+                    }
+                }.await()
+            }
+        }
+        val snapshotStore = SnapshotDataStore(delegate)
+        val settings = AppSettingsRepository(snapshotStore)
+        withTimeout(5_000) {
+            assertThat(settings.offlineMode.first()).isFalse()
+            val writer = launch { settings.setOfflineMode(true) }
+            try {
+                writing.await()
+                writer.cancel()
+                resyncStarted.await()
+            } finally {
+                permitCommit.complete(Unit)
+            }
+            writer.join()
+            committed.await()
+            assertThat(state.value[booleanPreferencesKey("offline_mode")]).isTrue()
+            assertThat(settings.cachedOfflineMode).isTrue()
+            assertThat(settings.offlineMode.first()).isTrue()
+        }
     }
 
     @Test

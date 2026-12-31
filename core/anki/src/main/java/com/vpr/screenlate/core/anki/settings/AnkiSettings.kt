@@ -490,8 +490,15 @@ class AnkiSettingsRepository @Inject constructor(
         transform: (LanguageFlashcardSettings) -> LanguageFlashcardSettings,
     ) {
         dataStore.edit { prefs ->
-            val updated = normalize(transform(readLanguageSettings(prefs, language)), language)
+            val previous = readLanguageSettings(prefs, language)
+            val updated = normalize(transform(previous), language)
             prefs[key(language)] = json.encodeToString(LanguageFlashcardSettings.serializer(), updated)
+            val deletedNaminori = previous.profiles.any {
+                it.kind == FlashcardProfileKind.NAMINORI && updated.profile(it.id)?.kind != FlashcardProfileKind.NAMINORI
+            }
+            if (deletedNaminori && readLastSavedNote(prefs) is LastSavedNote.Naminori) {
+                prefs.remove(LAST_SAVED_NOTE_JSON)
+            }
         }
     }
 
@@ -597,10 +604,16 @@ class AnkiSettingsRepository @Inject constructor(
         }
     }
 
-    suspend fun clearLastSavedNaminoriNote() {
+    /** A remote save can finish after the profile was removed. */
+    suspend fun rememberSavedNaminoriNote(
+        language: Language,
+        profileId: String,
+        note: LastSavedNote.Naminori,
+        tokenStillCurrent: () -> Boolean = { true },
+    ) {
         dataStore.edit { prefs ->
-            if (readLastSavedNote(prefs) is LastSavedNote.Naminori) {
-                prefs.remove(LAST_SAVED_NOTE_JSON)
+            if (tokenStillCurrent() && readLanguageSettings(prefs, language).profile(profileId)?.kind == FlashcardProfileKind.NAMINORI) {
+                prefs[LAST_SAVED_NOTE_JSON] = json.encodeToString(LastSavedNote.serializer(), note)
             }
         }
     }

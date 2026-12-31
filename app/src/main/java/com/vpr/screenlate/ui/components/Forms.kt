@@ -52,7 +52,11 @@ internal class CredentialFieldFocus(private val focusManager: FocusManager) {
     val modifier = Modifier.onFocusChanged { focused = it.isFocused }
 
     fun onMasked() {
-        if (focused && !keyboardVisible) focusManager.clearFocus()
+        if (!keyboardVisible) finishEditing()
+    }
+
+    fun finishEditing() {
+        if (focused) focusManager.clearFocus()
     }
 
     fun onKeyboardVisibilityChanged(visible: Boolean, masked: Boolean) {

@@ -18,6 +18,48 @@ import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class OfflineAudioGrantChangesTest {
+    @Test
+    fun `caller cancellation keeps the grant until the accepted import finishes`() = runTest {
+        val enqueuing = CompletableDeferred<Unit>()
+        val accept = CompletableDeferred<Unit>()
+        var recorded = false
+        var accepted = false
+        val submit = launch {
+            enqueueOfflineAudioImport(
+                recordGrant = { recorded = true },
+                enqueue = {
+                    enqueuing.complete(Unit)
+                    accept.await()
+                    accepted = true
+                },
+                rollbackGrant = { recorded = false },
+            )
+        }
+        enqueuing.await()
+        submit.cancel()
+        runCurrent()
+        assertThat(recorded).isTrue()
+        assertThat(submit.isCompleted).isFalse()
+        accept.complete(Unit)
+        submit.join()
+        assertThat(accepted).isTrue()
+        assertThat(recorded).isTrue()
+    }
+
+    @Test
+    fun `a failed import enqueue rolls back the grant`() = runTest {
+        var recorded = false
+        val failure = runCatching {
+            enqueueOfflineAudioImport(
+                recordGrant = { recorded = true },
+                enqueue = { throw IOException("Enqueue failed") },
+                rollbackGrant = { recorded = false },
+            )
+        }
+        assertThat(recorded).isFalse()
+        assertThat(failure.exceptionOrNull()).isInstanceOf(IOException::class.java)
+    }
+
     private fun job(
         state: WorkInfo.State,
         progress: Int = 0,

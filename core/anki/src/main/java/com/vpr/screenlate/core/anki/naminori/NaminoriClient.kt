@@ -203,6 +203,7 @@ class NaminoriClient internal constructor(
     suspend fun checkStatus(
         words: List<NaminoriWordQuery>,
         deckId: String? = null,
+        tokenOverride: String? = null,
     ): NaminoriResult<Map<String, NaminoriWordStatus>> {
         if (words.isEmpty()) return NaminoriResult.Success(emptyMap())
         val combined = LinkedHashMap<String, NaminoriWordStatus>(words.size)
@@ -226,6 +227,7 @@ class NaminoriClient internal constructor(
             }
             val result = executeJson(
                 path = "/api/v1/vocab/status",
+                tokenOverride = tokenOverride,
                 builder = {
                     Request.Builder()
                         .url("$baseUrl/api/v1/vocab/status")
@@ -246,6 +248,7 @@ class NaminoriClient internal constructor(
         file: File,
         mimeType: String,
         idempotencyKey: String,
+        tokenOverride: String? = null,
     ): NaminoriResult<String> {
         if (!file.exists() || !file.isFile) {
             return NaminoriResult.Failure(NaminoriError.BadResponse)
@@ -261,6 +264,7 @@ class NaminoriClient internal constructor(
         return executeJson(
             path = "/api/media/store",
             hasMedia = true,
+            tokenOverride = tokenOverride,
             builder = {
                 Request.Builder()
                     .url("$baseUrl/api/media/store")
@@ -279,7 +283,7 @@ class NaminoriClient internal constructor(
         }
     }
 
-    suspend fun mineWord(request: NaminoriMineRequest): NaminoriResult<NaminoriMineResponse> {
+    suspend fun mineWord(request: NaminoriMineRequest, tokenOverride: String? = null): NaminoriResult<NaminoriMineResponse> {
         val bodyJson = buildJsonObject {
             put("jp", request.jp)
             put("kana", request.kana)
@@ -313,6 +317,7 @@ class NaminoriClient internal constructor(
         val result = executeJson(
             path = "/api/v1/vocab/mine",
             hasMedia = request.wordAudio != null || request.text?.image != null || request.text?.audio != null,
+            tokenOverride = tokenOverride,
             builder = {
                 Request.Builder()
                     .url("$baseUrl/api/v1/vocab/mine")
@@ -364,7 +369,7 @@ class NaminoriClient internal constructor(
         return result
     }
 
-    suspend fun addTags(cardId: String, tags: List<String>): NaminoriResult<Unit> {
+    suspend fun addTags(cardId: String, tags: List<String>, tokenOverride: String? = null): NaminoriResult<Unit> {
         val cleanTags = tags.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         if (cleanTags.isEmpty()) return NaminoriResult.Success(Unit)
         val bodyJson = buildJsonObject {
@@ -374,6 +379,7 @@ class NaminoriClient internal constructor(
         }
         return executeJson(
             path = "/api/v1/cards",
+            tokenOverride = tokenOverride,
             builder = {
                 Request.Builder()
                     .url("$baseUrl/api/v1/cards")

@@ -270,15 +270,19 @@ class AnkiNotes internal constructor(
 
     suspend fun forgetSavedNote(id: Long) = settingsRepository.forgetSavedNote(id)
 
-    suspend fun setScreenshotByDefault(language: Language, enabled: Boolean) {
-        settingsRepository.updateLanguageSettings(language) { langSettings ->
+    suspend fun setScreenshotByDefault(target: NoteTarget, enabled: Boolean): Boolean {
+        var saved = false
+        settingsRepository.updateLanguageSettings(target.language) { langSettings ->
             val active = langSettings.activeProfile ?: return@updateLanguageSettings langSettings
+            if (active.effectiveForTarget() != target.profile) return@updateLanguageSettings langSettings
+            saved = true
             langSettings.copy(
                 profiles = langSettings.profiles.map {
                     if (it.id == active.id) it.copy(screenshotByDefault = enabled) else it
                 },
             )
         }
+        return saved
     }
 
     private fun effectiveProfileOrPlaceholder(profile: FlashcardProfile?): FlashcardProfile =
@@ -293,6 +297,10 @@ class AnkiNotes internal constructor(
             wasOffline = isOffline(),
         )
     }
+
+    /** Captures the same destination and fields used to configure an open lookup page. */
+    fun freezeTarget(language: Language, profile: FlashcardProfile, offline: Boolean): NoteTarget =
+        NoteTarget(language, profile.effectiveForTarget(), naminoriSecrets.tokenVersion.value, offline)
 
     fun cachedTarget(language: Language): NoteTarget? =
         settingsRepository.cachedLanguageSettings(language)?.activeProfile?.let { profile ->
@@ -327,7 +335,8 @@ class AnkiNotes internal constructor(
         }
     }
 
-    private suspend fun isCurrent(target: NoteTarget): Boolean {
+    /** Checks whether the captured configuration can still be used to prepare a note. */
+    suspend fun isCurrent(target: NoteTarget): Boolean {
         val active = effectiveProfileOrPlaceholder(activeProfile(target.language))
         if (active != target.profile) return false
         if (target.kind == FlashcardProfileKind.NAMINORI) {
@@ -587,11 +596,15 @@ class AnkiNotes internal constructor(
         entryValues: List<Map<String, String>>,
     ): List<DuplicateLookup> {
         if (entryValues.isEmpty()) return emptyList()
+        val tokenVersion = naminoriSecrets.tokenVersion.value
+        val cacheGeneration = naminoriStatusCache.generation
         val profile = activeProfile(language) ?: return List(entryValues.size) { DuplicateLookup.NONE }
         if (profile.kind != FlashcardProfileKind.NAMINORI || !profile.configured || !profile.duplicateCheck) {
             return List(entryValues.size) { DuplicateLookup.NONE }
         }
-        if (isOffline() || naminoriSecrets.isCorrupted() || !naminoriSecrets.hasToken() || naminoriClient == null) {
+        if (isOffline() || naminoriClient == null) return List(entryValues.size) { DuplicateLookup.FAILED }
+        val token = withContext(Dispatchers.IO) { naminoriSecrets.getToken() }
+        if (token == null || tokenVersion != naminoriSecrets.tokenVersion.value) {
             return List(entryValues.size) { DuplicateLookup.FAILED }
         }
         val deckId = profile.naminori.deckId
@@ -629,10 +642,15 @@ class AnkiNotes internal constructor(
             return results.map { it ?: DuplicateLookup.FAILED }
         }
 
-        when (val response = naminoriClient.checkStatus(misses.values.toList(), deckId)) {
+        val response = naminoriClient.checkStatus(misses.values.toList(), deckId, tokenOverride = token)
+        if (!isCurrentNaminoriDeck(language, deckId) || tokenVersion != naminoriSecrets.tokenVersion.value ||
+            cacheGeneration != naminoriStatusCache.generation
+        ) {
+            return List(entryValues.size) { DuplicateLookup.FAILED }
+        }
+        fun tokenStillCurrent() = tokenVersion == naminoriSecrets.tokenVersion.value
+        when (response) {
             is NaminoriResult.Success -> {
-                naminoriStatusCache.clearTokenInvalid()
-                naminoriStatusCache.clearDeckMissing()
                 val fetched = response.value
                 val cachePut = LinkedHashMap<Pair<String, String>, com.vpr.screenlate.core.anki.naminori.NaminoriWordStatus>()
                 for ((key, query) in misses) {
@@ -641,7 +659,11 @@ class AnkiNotes internal constructor(
                         cachePut[query.jp to query.kana] = status
                     }
                 }
-                if (cachePut.isNotEmpty()) naminoriStatusCache.putAll(deckId, cachePut)
+                naminoriStatusCache.updateIf(cacheGeneration, ::tokenStillCurrent) {
+                    clearTokenInvalid()
+                    clearDeckMissing()
+                    if (cachePut.isNotEmpty()) putAll(deckId, cachePut)
+                }
                 queriesByIndex.forEachIndexed { index, (jp, kana) ->
                     if (results[index] != null) return@forEachIndexed
                     val status = fetched["$jp\u0000$kana"]
@@ -649,7 +671,9 @@ class AnkiNotes internal constructor(
                 }
             }
             is NaminoriResult.Failure -> {
-                handleNaminoriErrorSideEffects(response.error)
+                naminoriStatusCache.updateIf(cacheGeneration, ::tokenStillCurrent) {
+                    handleNaminoriErrorSideEffects(response.error)
+                }
                 return results.map { it ?: DuplicateLookup.FAILED }
             }
         }
@@ -1052,10 +1076,18 @@ class AnkiNotes internal constructor(
         onWriteAttempt: () -> Unit,
     ): AddResult {
         val client = naminoriClient ?: return AddResult.NotConfigured
+        val cacheGeneration = naminoriStatusCache.generation
         if (!isCurrent(note.target)) return AddResult.ConfigurationChanged
         if (isOffline()) return AddResult.NaminoriFailed(NaminoriError.Offline)
-        if (naminoriSecrets.isCorrupted() || !naminoriSecrets.hasToken()) {
-            return AddResult.NaminoriFailed(NaminoriError.NoToken)
+        // Every request in one write uses the same account, even if credentials change after submission.
+        val token = withContext(Dispatchers.IO) { naminoriSecrets.getToken() }
+        fun tokenStillCurrent() = naminoriSecrets.tokenVersion.value == note.target.tokenVersion
+        if (!tokenStillCurrent()) return AddResult.ConfigurationChanged
+        if (token == null) return AddResult.NaminoriFailed(NaminoriError.NoToken)
+        suspend fun recordFailure(error: NaminoriError) {
+            if (isCurrentNaminoriDeck(note.target.language, payload.deckId)) {
+                naminoriStatusCache.updateIf(cacheGeneration, ::tokenStillCurrent) { handleNaminoriErrorSideEffects(error) }
+            }
         }
         if (!beginMutation(note.target, onWriteAttempt)) return AddResult.ConfigurationChanged
 
@@ -1072,13 +1104,13 @@ class AnkiNotes internal constructor(
                         ?: return@withContext AddResult.NaminoriFailed(NaminoriError.PayloadTooLarge)
                     try {
                         val key = preparation.idempotencyKey(NoteMediaRole.SCREENSHOT)
-                        when (val res = client.uploadMedia(preparedImg.file, preparedImg.mimeType, key)) {
+                        when (val res = client.uploadMedia(preparedImg.file, preparedImg.mimeType, key, tokenOverride = token)) {
                             is NaminoriResult.Success -> {
                                 imageUrl = res.value
                                 preparation.uploadedNaminoriMedia[NoteMediaRole.SCREENSHOT] = payload.screenshot to res.value
                             }
                             is NaminoriResult.Failure -> {
-                                handleNaminoriErrorSideEffects(res.error)
+                                recordFailure(res.error)
                                 return@withContext AddResult.NaminoriFailed(res.error)
                             }
                         }
@@ -1098,7 +1130,7 @@ class AnkiNotes internal constructor(
                 } else if (payload.wordAudio.length() <= NaminoriMediaPrep.MAX_UPLOAD_BYTES) {
                     val key = preparation.idempotencyKey(NoteMediaRole.PRONUNCIATION)
                     val mime = NaminoriMediaPrep.guessAudioMimeType(payload.wordAudio)
-                    when (val res = client.uploadMedia(payload.wordAudio, mime, key)) {
+                    when (val res = client.uploadMedia(payload.wordAudio, mime, key, tokenOverride = token)) {
                         is NaminoriResult.Success -> {
                             wordAudioUrl = res.value
                             preparation.uploadedNaminoriMedia[NoteMediaRole.PRONUNCIATION] = payload.wordAudio to res.value
@@ -1107,7 +1139,7 @@ class AnkiNotes internal constructor(
                             if (res.error == NaminoriError.SilentAudio) {
                                 silentAudioDropped = true
                             } else {
-                                handleNaminoriErrorSideEffects(res.error)
+                                recordFailure(res.error)
                                 return@withContext AddResult.NaminoriFailed(res.error)
                             }
                         }
@@ -1126,7 +1158,7 @@ class AnkiNotes internal constructor(
                 } else {
                     val key = preparation.idempotencyKey(NoteMediaRole.SENTENCE)
                     val mime = NaminoriMediaPrep.guessAudioMimeType(payload.sentenceAudio)
-                    when (val res = client.uploadMedia(payload.sentenceAudio, mime, key)) {
+                    when (val res = client.uploadMedia(payload.sentenceAudio, mime, key, tokenOverride = token)) {
                         is NaminoriResult.Success -> {
                             sentenceAudioUrl = res.value
                             preparation.uploadedNaminoriMedia[NoteMediaRole.SENTENCE] = payload.sentenceAudio to res.value
@@ -1135,7 +1167,7 @@ class AnkiNotes internal constructor(
                             if (res.error == NaminoriError.SilentAudio) {
                                 silentAudioDropped = true
                             } else {
-                                handleNaminoriErrorSideEffects(res.error)
+                                recordFailure(res.error)
                                 return@withContext AddResult.NaminoriFailed(res.error)
                             }
                         }
@@ -1153,28 +1185,35 @@ class AnkiNotes internal constructor(
                 wordAudio = wordAudioUrl,
                 text = payload.buildMineText(imageUrl, sentenceAudioUrl),
             )
-            when (val mined = client.mineWord(mineRequest)) {
+            when (val mined = client.mineWord(mineRequest, tokenOverride = token)) {
                 is NaminoriResult.Failure -> {
-                    handleNaminoriErrorSideEffects(mined.error)
+                    recordFailure(mined.error)
                     AddResult.NaminoriFailed(mined.error)
                 }
                 is NaminoriResult.Success -> {
                     val resp = mined.value
-                    naminoriStatusCache.clearTokenInvalid()
-                    naminoriStatusCache.clearDeckMissing()
-                    naminoriStatusCache.markExists(payload.deckId, payload.jp, payload.kana, resp.cardId, resp.deckName)
+                    if (isCurrentNaminoriDeck(note.target.language, payload.deckId)) {
+                        naminoriStatusCache.updateIf(cacheGeneration, ::tokenStillCurrent) {
+                            clearTokenInvalid()
+                            clearDeckMissing()
+                            markExists(payload.deckId, payload.jp, payload.kana, resp.cardId, resp.deckName)
+                        }
+                    }
                     var tagsFailed = false
                     if (payload.tags.isNotEmpty()) {
-                        val tagResult = client.addTags(resp.cardId, payload.tags)
+                        val tagResult = client.addTags(resp.cardId, payload.tags, tokenOverride = token)
                         if (tagResult is NaminoriResult.Failure) tagsFailed = true
                     }
                     try {
-                        settingsRepository.rememberSavedNote(
+                        settingsRepository.rememberSavedNaminoriNote(
+                            note.target.language,
+                            note.target.profileId,
                             LastSavedNote.Naminori(
                                 cardId = resp.cardId,
                                 deckId = resp.deckId ?: payload.deckId,
                                 deckName = resp.deckName,
                             ),
+                            tokenStillCurrent = ::tokenStillCurrent,
                         )
                     } catch (_: java.io.IOException) {
                         // Shortcut is best-effort.
@@ -1190,6 +1229,12 @@ class AnkiNotes internal constructor(
                 }
             }
         }
+    }
+
+    private suspend fun isCurrentNaminoriDeck(language: Language, deckId: String?): Boolean = try {
+        activeProfile(language)?.let { it.kind == FlashcardProfileKind.NAMINORI && it.naminori.deckId == deckId } == true
+    } catch (_: java.io.IOException) {
+        false
     }
 
     private fun handleNaminoriErrorSideEffects(error: NaminoriError) {

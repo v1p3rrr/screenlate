@@ -65,6 +65,11 @@ class SearchLanguageTest {
                                 window.searchTestSourceId = state.noteSourceId;
                                 return render(state, options);
                             };
+                            const setNoteConfig = Popup.setNoteConfig;
+                            Popup.setNoteConfig = function (config) {
+                                window.searchTestConfigRevision = config.revision;
+                                setNoteConfig(config);
+                            };
                             window.searchTestTracksRender = true;
                         }
                         return true;
@@ -93,11 +98,14 @@ class SearchLanguageTest {
                                 return cancel(request);
                             };
                             const note = JSON.stringify({values: {expression: 'walk'}, term: {expression: 'walk'}});
-                            ScreenlateBridge.onPrepareNote('previous-page', 0, note, window.searchTestPreviousSourceId);
-                            ScreenlateBridge.onPrepareNote('current-page', 0, note, window.searchTestSourceId);
+                            const revision = window.searchTestConfigRevision;
+                            ScreenlateBridge.onPrepareNote('previous-page', 0, note, window.searchTestPreviousSourceId, revision);
+                            ScreenlateBridge.onPrepareNote('previous-config', 0, note, window.searchTestSourceId, 'older-' + revision);
+                            ScreenlateBridge.onPrepareNote('current-page', 0, note, window.searchTestSourceId, revision);
                             return false;
                         }
-                        return Boolean(window.searchTestRejected['previous-page']) && !window.searchTestRejected['current-page'];
+                        return Boolean(window.searchTestRejected['previous-page']) &&
+                            Boolean(window.searchTestRejected['previous-config']) && !window.searchTestRejected['current-page'];
                     }())
                 """.trimIndent())
                 waitForPage("""

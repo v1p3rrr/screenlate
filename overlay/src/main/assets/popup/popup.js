@@ -162,7 +162,10 @@ const Popup = (() => {
     let actions = { anki: false, audio: false };
     /** The drawn entries' language is written right to left (state.rightToLeft). */
     let rightToLeft = false;
-    let noteConfig = { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, pronunciationColorsInAnki: false, targetKind: 'anki', naminoriOpenMode: 'none', naminoriDeckName: '' };
+    const emptyNoteConfig = { markers: null, regions: [], screenshotByDefault: false, editorByDefault: false, sentenceAudioEligible: false, pronunciationColorsInAnki: false, targetKind: 'anki', naminoriDeckName: '' };
+    let noteConfig = { ...emptyNoteConfig };
+    let frequencyModes = {};
+    let sortFrequencyMode = '';
     const screenshotAvailable = () => (noteConfig.markers || []).includes('screenshot');
     const defaultScreenshot = () => screenshotAvailable() && Boolean(noteConfig.screenshotByDefault);
     let menu = null;
@@ -1405,7 +1408,9 @@ const Popup = (() => {
                 data.matchedText = result.matched || '';
                 data.hasDeinflectionTrace = Array.isArray(result.trace) && result.trace.length > 0;
                 add.dataset.noteRequest = request;
-                ScreenlateBridge.onPrepareNote(request, index, JSON.stringify(data), (current && current.noteSourceId) || null);
+                ScreenlateBridge.onPrepareNote(
+                    request, index, JSON.stringify(data), (current && current.noteSourceId) || null, noteConfig.revision || null,
+                );
                 return request;
             };
             const dismissPrepared = () => {
@@ -1509,7 +1514,7 @@ const Popup = (() => {
     function noteContext(selection = '') {
         return {
             styles,
-            frequencyModes: noteConfig.frequencyModes || {},
+            frequencyModes,
             query: (current && current.source && current.source.text) || '',
             selection,
             pronunciationColors: Boolean(noteConfig.pronunciationColorsInAnki),
@@ -1575,6 +1580,7 @@ const Popup = (() => {
     /** Variant C attachment menu for holding ➕: one-off toggle chips, explicit Save as default, and action buttons. */
     function showAddMenu(anchor, options) {
         closeMenu();
+        const configRevision = noteConfig.revision;
         menu = element('div', 'menu add-menu');
         menuAnchor = anchor;
         const scroll = element('div', 'add-menu-scroll');
@@ -1655,7 +1661,7 @@ const Popup = (() => {
             if (options.offerAudioFieldSetup) setupChip(ICONS.waveform, labelOf('attachAudio'));
             saveDefault.addEventListener('click', event => {
                 event.stopPropagation();
-                if (saveDefault.disabled) return;
+                if (saveDefault.disabled || configRevision !== noteConfig.revision) return;
                 const nextPic = options.hasPicture ? (pic ? 1 : 0) : -1;
                 const nextAudio = options.hasAudio ? (audio ? 1 : 0) : -1;
                 if (options.hasPicture) {
@@ -1669,7 +1675,7 @@ const Popup = (() => {
                 syncDefaultButton();
                 refreshAddButtonLabels();
                 if (ScreenlateBridge.onSaveNoteDefaults) {
-                    ScreenlateBridge.onSaveNoteDefaults(nextPic, nextAudio);
+                    ScreenlateBridge.onSaveNoteDefaults(nextPic, nextAudio, configRevision || null);
                 }
             });
             syncDefaultButton();
@@ -2454,7 +2460,7 @@ const Popup = (() => {
      * counts occurrences. A dictionary may give several, e.g. one for the word written in kana (marked ㋕).
      */
     function frequencyValues(group) {
-        const occurrences = (noteConfig.frequencyModes || {})[group.dictionary] === 'occurrence-based';
+        const occurrences = frequencyModes[group.dictionary] === 'occurrence-based';
         return (group.values || [])
             .map(value => ({ text: value.displayValue || String(value.value), number: frequencyNumber(value) }))
             .sort((a, b) => {
@@ -2473,12 +2479,12 @@ const Popup = (() => {
 
     /** Harmonic or arithmetic average rank across rank-based frequency dictionaries when that sort mode is active. */
     function aggregateFrequency(term, labels) {
-        const mode = noteConfig.sortFrequencyMode;
+        const mode = sortFrequencyMode;
         if (!mode) return null;
         const hasIdeograph = HAN_CHARACTER.test(term.expression || '');
         if (!term.reading || (term.reading === term.expression && hasIdeograph)) return null;
         if (typeof NoteData === 'undefined' || typeof NoteData.aggregateFrequency !== 'function') return null;
-        const value = NoteData.aggregateFrequency(term, noteConfig.frequencyModes || {}, mode);
+        const value = NoteData.aggregateFrequency(term, frequencyModes, mode);
         if (value === null) return null;
         const label = mode === 'harmonic'
             ? (labels.freqHarmonic || 'Harm')
@@ -3256,9 +3262,7 @@ const Popup = (() => {
     }
 
     /**
-     * Which markers the note fields use, how frequency dictionaries count, and the audio regions in the user's order,
-     * which also order transcriptions: { markers: [name], frequencyModes: { dictionary: 'rank-based' |
-     * 'occurrence-based' }, regions: [{ id, codes: [code] }] }.
+     * Which markers the note fields use and the audio regions in the user's order, which also order transcriptions.
      */
     function refreshAddButtonLabels() {
         const buttons = document.querySelectorAll('.action-add');
@@ -3276,16 +3280,23 @@ const Popup = (() => {
     }
 
     function setNoteConfig(config) {
-        const prevSort = (noteConfig && noteConfig.sortFrequencyMode) || '';
-        noteConfig = config || { markers: null, frequencyModes: {}, regions: [], screenshotByDefault: false, sortFrequencyMode: '', editorByDefault: false, sentenceAudioEligible: false, targetKind: 'anki', naminoriOpenMode: 'none', naminoriDeckName: '' };
-        const nextSort = noteConfig.sortFrequencyMode || '';
-        if (prevSort !== nextSort && current) {
+        if (updateAddMenu && noteConfig.revision !== (config && config.revision)) closeMenu();
+        noteConfig = config || { ...emptyNoteConfig };
+        refreshAddButtonLabels();
+    }
+
+    function setFrequencyConfig(modes, sort) {
+        const changed = sortFrequencyMode !== sort || Object.keys(frequencyModes).length !== Object.keys(modes).length ||
+            Object.keys(frequencyModes).some(dictionary => frequencyModes[dictionary] !== modes[dictionary]);
+        frequencyModes = modes;
+        sortFrequencyMode = sort;
+        if (changed && current) {
             const states = captureNoteStates();
+            const scroll = content.scrollTop;
             drawResults(current);
             setNoteStates(states);
-            return;
+            content.scrollTop = scroll;
         }
-        refreshAddButtonLabels();
     }
 
     /** Values of [markers] for every entry in the current view, for the duplicate check. */
@@ -3316,6 +3327,7 @@ const Popup = (() => {
         setNoteStates,
         setNoteWrite,
         setNoteConfig,
+        setFrequencyConfig,
         setTranslation,
         showTranslation,
         clearTranslation: clearTranslationForRequest,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -135,6 +136,9 @@ internal fun NaminoriProfileEditorContent(
                 autoCorrectEnabled = false,
                 imeAction = ImeAction.Done,
             ),
+            keyboardActions = KeyboardActions(onDone = {
+                if (tokenVisible) defaultKeyboardAction(ImeAction.Done) else tokenFocus.finishEditing()
+            }),
             trailingIcon = {
                 TooltipIconButton(
                     icon = if (tokenVisible) R.drawable.ic_visibility_off else R.drawable.ic_visibility,

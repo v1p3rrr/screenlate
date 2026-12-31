@@ -158,7 +158,9 @@ class AnkiSettingsMigrationTest {
 
         // Saving a Naminori card must not wipe the last Anki note ID.
         val naminoriNote = LastSavedNote.Naminori(cardId = "card-123", deckId = "deck-1", deckName = "Core")
-        repo.rememberSavedNote(naminoriNote)
+        val profile = FlashcardProfile.newNaminori()
+        repo.updateLanguageSettings(Language.JAPANESE) { it.copy(profiles = listOf(profile), activeProfileId = profile.id) }
+        repo.rememberSavedNaminoriNote(Language.JAPANESE, profile.id, naminoriNote)
         assertThat(repo.lastSavedNote()).isEqualTo(naminoriNote)
         assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 
@@ -168,7 +170,8 @@ class AnkiSettingsMigrationTest {
         assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 
         // Clearing Naminori on profile deletion removes the Naminori entry while keeping Anki's last note ID.
-        repo.clearLastSavedNaminoriNote()
+        repo.updateLanguageSettings(Language.JAPANESE) { it.copy(profiles = emptyList(), activeProfileId = null) }
+        repo.rememberSavedNaminoriNote(Language.JAPANESE, profile.id, naminoriNote)
         assertThat(repo.lastSavedNote()).isEqualTo(LastSavedNote.Anki(77L))
         assertThat(repo.lastSavedNoteId()).isEqualTo(77L)
 

@@ -143,6 +143,24 @@ class AnkiNotesTest {
     private val request = NoteRequest(mapOf("expression" to "猫", "glossary" to "cat"))
 
     @Test
+    fun `a pending screenshot default cannot change the active replacement profile`() = runBlocking<Unit> {
+        configure()
+        val language = Language.JAPANESE
+        val original = checkNotNull(settings.currentLanguageSettings(language).activeProfile)
+        val other = original.copy(id = "other", name = "Other")
+        val frozen = notes.freezeTarget(language)
+        settings.updateLanguageSettings(language) {
+            it.copy(profiles = it.profiles + other, activeProfileId = other.id)
+        }
+
+        assertThat(notes.setScreenshotByDefault(frozen, true)).isFalse()
+        assertThat(settings.currentLanguageSettings(language).profiles.none { it.screenshotByDefault }).isTrue()
+        assertThat(notes.setScreenshotByDefault(notes.freezeTarget(language), true)).isTrue()
+        assertThat(settings.currentLanguageSettings(language).profiles.filter { it.screenshotByDefault }.map { it.id })
+            .containsExactly(other.id)
+    }
+
+    @Test
     fun `last saved note is shared across languages and follows an update`() = runBlocking {
         configure()
         assertThat(settings.lastSavedNoteId()).isNull()
