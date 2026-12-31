@@ -1,5 +1,12 @@
 # Status
 
+## v1.3.3 release preparation (2027-01-01)
+
+- Prepared the release notes in `.github/release-notes/v1.3.3.md` for the changes from `v1.3.2` through `338d8ccc8`.
+- Built `screenlate-dev-338d8ccc8-pre-v1.3.3-min.apk` (28,281,129 bytes) from the clean `main` snapshot. Verified the package, ARM64 ABI, signing certificate, version code and packaged scripts. Preserved the R8 mapping.
+- Passed the full local Gradle verification and all 357 page tests on `338d8ccc8`. The owner approved release after checking the Dev build on the phone.
+- Updated the flashcard profile CRUD test to await Naminori token-store changes across the IO dispatcher. The app JVM suite passed with the updated test.
+
 ## Anki screenshot default (2027-01-01)
 
 - New Anki profiles enable Screenshot by default, including new profiles created by Yomitan settings import. Existing profiles keep their saved value, with missing flags still read as off. Explicitly prefilling from an existing profile copies its saved value.

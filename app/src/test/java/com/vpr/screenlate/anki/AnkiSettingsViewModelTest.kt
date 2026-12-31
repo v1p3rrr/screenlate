@@ -60,6 +60,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -172,11 +173,13 @@ class AnkiSettingsViewModelTest {
             h.viewModel.show(Language.JAPANESE)
             advanceUntilIdle()
             h.viewModel.setActiveProfile(naminori.id)
+            val initialTokenVersion = h.secretStore.tokenVersion.value
             assertThat(h.viewModel.saveNaminoriTokenIfValid("nmn_secret_token")).isTrue()
-            advanceUntilIdle()
+            val savedTokenVersion = h.secretStore.tokenVersion.first { it > initialTokenVersion }
             assertThat(h.secretStore.hasToken()).isTrue()
 
             h.viewModel.deleteProfile(naminori.id)
+            h.secretStore.tokenVersion.first { it > savedTokenVersion }
             advanceUntilIdle()
 
             val afterDelete = h.settingsRepository.currentLanguageSettings(Language.JAPANESE)
