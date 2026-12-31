@@ -249,10 +249,8 @@ class YomitanSettingsImporter @Inject constructor(
                 } else {
                     UUID.randomUUID().toString()
                 }
-                val importedProfile = FlashcardProfile(
-                    id = profileId,
+                val importedProfile = (existingMatch ?: FlashcardProfile.newAnki(profileId)).copy(
                     name = resolvedName,
-                    kind = FlashcardProfileKind.ANKI,
                     deckId = deck?.id,
                     deckName = deck?.name ?: format.deck,
                     modelId = model?.id,
@@ -262,11 +260,8 @@ class YomitanSettingsImporter @Inject constructor(
                     tags = baseTags,
                     duplicateCheck = dupCheck,
                     duplicateScope = dupScope,
-                    duplicateScopeDeckOnly = existingMatch?.duplicateScopeDeckOnly ?: true,
                     duplicateAllModels = dupAllModels,
                     duplicateBehavior = dupBehavior,
-                    pronunciationColorsInAnki = existingMatch?.pronunciationColorsInAnki ?: false,
-                    screenshotByDefault = existingMatch?.screenshotByDefault ?: false,
                 )
 
                 if (matchIndex != null) {

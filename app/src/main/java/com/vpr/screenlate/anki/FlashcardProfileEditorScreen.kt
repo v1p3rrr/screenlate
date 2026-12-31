@@ -91,11 +91,7 @@ fun FlashcardProfileEditorScreen(
         existing ?: if (targetKind == FlashcardProfileKind.NAMINORI) {
             FlashcardProfile.newNaminori()
         } else {
-            FlashcardProfile(
-                id = UUID.randomUUID().toString(),
-                name = "",
-                kind = FlashcardProfileKind.ANKI,
-            )
+            FlashcardProfile.newAnki(id = UUID.randomUUID().toString())
         }
     }
 

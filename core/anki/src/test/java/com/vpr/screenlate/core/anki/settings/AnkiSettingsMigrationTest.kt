@@ -64,6 +64,33 @@ class AnkiSettingsMigrationTest {
     }
 
     @Test
+    fun `existing profiles without a stored screenshot flag stay off when a new Anki profile is added`() = runBlocking {
+        val store = MemoryDataStore()
+        store.edit { prefs ->
+            prefs[stringPreferencesKey(Language.JAPANESE.preferenceKey(AnkiSettingsRepository.KEY))] = """
+                {
+                  "version": 2,
+                  "activeProfileId": "old",
+                  "profiles": [
+                    {"id": "old", "name": "Mining", "fields": {"Picture": "{screenshot}"}},
+                    {"id": "on", "name": "Pictures", "screenshotByDefault": true}
+                  ]
+                }
+            """.trimIndent()
+        }
+
+        val repo = AnkiSettingsRepository(store)
+        repo.updateLanguageSettings(Language.JAPANESE) {
+            it.copy(profiles = it.profiles + FlashcardProfile.newAnki("new"))
+        }
+
+        val saved = repo.currentLanguageSettings(Language.JAPANESE)
+        assertThat(saved.activeProfile?.id).isEqualTo("old")
+        assertThat(saved.profiles.associate { it.id to it.screenshotByDefault })
+            .containsExactly("old", false, "on", true, "new", true).inOrder()
+    }
+
+    @Test
     fun `empty v1 settings migrate to zero profiles while preserving saved templates`() = runBlocking {
         val store = MemoryDataStore()
         store.edit { prefs ->

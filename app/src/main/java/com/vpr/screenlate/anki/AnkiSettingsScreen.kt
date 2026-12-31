@@ -55,7 +55,6 @@ import com.vpr.screenlate.core.anki.message
 import com.vpr.screenlate.core.anki.note.FieldTemplate
 import com.vpr.screenlate.core.anki.settings.FlashcardProfile
 import com.vpr.screenlate.core.anki.settings.FlashcardProfileKind
-import com.vpr.screenlate.core.anki.settings.LanguageFlashcardSettings
 import com.vpr.screenlate.core.common.Language
 import com.vpr.screenlate.languages.LanguageCard
 import com.vpr.screenlate.settings.SectionResetButton
@@ -244,11 +243,7 @@ fun AnkiSettingsScreen(
                         }
                     } else {
                         // 0 profiles on non-Japanese OR 1 Anki profile on any language: inline Anki editor.
-                        val profile = single ?: FlashcardProfile(
-                            id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
-                            name = "",
-                            kind = FlashcardProfileKind.ANKI,
-                        )
+                        val profile = single ?: FlashcardProfile.newAnki()
                         when (state.availability) {
                             AnkiAvailability.NOT_INSTALLED, AnkiAvailability.NO_PERMISSION -> {
                                 if (single != null) {

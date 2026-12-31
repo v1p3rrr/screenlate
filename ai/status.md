@@ -1,5 +1,11 @@
 # Status
 
+## Anki screenshot default (2027-01-01)
+
+- New Anki profiles enable Screenshot by default, including new profiles created by Yomitan settings import. Existing profiles keep their saved value, with missing flags still read as off. Explicitly prefilling from an existing profile copies its saved value.
+- Passed the app and core Anki JVM suites, debug and test APK builds, and all three profile editor tests on API 30 (ANK69).
+- The standalone change passed the standards and spec review and the same JVM and API 30 checks. The usage guide specifies the scan popup as the source of the screenshot.
+
 ## AnkiDroid glossary preview compatibility (2026-12-31)
 
 - Export dictionary CSS in glossary fields without physical line breaks so AnkiDroid's **Replace newlines with HTML** preview setting preserves dictionary styling. Definition text keeps its HTML line breaks.

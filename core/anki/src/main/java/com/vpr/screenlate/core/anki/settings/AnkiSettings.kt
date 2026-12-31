@@ -259,6 +259,13 @@ data class FlashcardProfile(
         )
 
     companion object {
+        /** Creates an Anki profile with current defaults, independently of stored profile decoding. */
+        fun newAnki(id: String = LanguageFlashcardSettings.DEFAULT_PROFILE_ID): FlashcardProfile = FlashcardProfile(
+            id = id,
+            name = "",
+            screenshotByDefault = true,
+        )
+
         fun newNaminori(
             id: String = LanguageFlashcardSettings.NAMINORI_PROFILE_ID,
             name: String = "Naminori",

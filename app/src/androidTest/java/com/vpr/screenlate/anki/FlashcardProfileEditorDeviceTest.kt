@@ -37,6 +37,28 @@ class FlashcardProfileEditorDeviceTest {
     @get:Rule val compose = createComposeRule()
 
     @Test
+    fun newAnkiProfileStartsWithScreenshotDefaultOn() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val language = Language.JAPANESE
+        LanguageTestFixture().use { fixture ->
+            val model = fixture.flashcardEditor(language)
+            compose.setContent {
+                ScreenlateTheme {
+                    FlashcardProfileEditorScreen(
+                        language.code,
+                        profileId = null,
+                        kindName = FlashcardProfileKind.ANKI.name,
+                        onBack = {},
+                        viewModel = model,
+                    )
+                }
+            }
+            compose.onNodeWithText(context.getString(R.string.anki_screenshot_by_default)).performScrollTo()
+            compose.onAllNodes(isToggleable())[0].assertIsOn()
+        }
+    }
+
+    @Test
     fun openAnkiEditorFollowsSavedScreenshotDefaultUntilLocallyEdited() {
         verifyScreenshotDefault(FlashcardProfile(
             id = "anki",

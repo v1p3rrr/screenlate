@@ -377,11 +377,7 @@ class AnkiSettingsViewModel @Inject constructor(
         viewModelScope.launch {
             settingsRepository.updateLanguageSettings(language) { current ->
                 if (current.profiles.any { it.kind == FlashcardProfileKind.ANKI }) return@updateLanguageSettings current
-                val created = FlashcardProfile(
-                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
-                    name = "",
-                    kind = FlashcardProfileKind.ANKI,
-                )
+                val created = FlashcardProfile.newAnki()
                 current.copy(
                     activeProfileId = current.activeProfileId ?: created.id,
                     profiles = current.profiles + created,
@@ -776,11 +772,7 @@ class AnkiSettingsViewModel @Inject constructor(
             var statusInputsChanged = refreshAfter
             settingsRepository.updateLanguageSettings(language) { current ->
                 val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
-                val base = existing ?: FlashcardProfile(
-                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
-                    name = "",
-                    kind = FlashcardProfileKind.ANKI,
-                )
+                val base = existing ?: FlashcardProfile.newAnki()
                 val updated = transform(base, current)
                 if (updated.kind == FlashcardProfileKind.NAMINORI && updated.naminori.deckId != base.naminori.deckId) {
                     naminoriDeckChanged = true
@@ -830,11 +822,7 @@ class AnkiSettingsViewModel @Inject constructor(
             }
             settingsRepository.updateLanguageSettings(language) { current ->
                 val existing = profileId?.let { current.profile(it) } ?: current.activeProfile
-                val base = existing ?: FlashcardProfile(
-                    id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
-                    name = "",
-                    kind = FlashcardProfileKind.ANKI,
-                )
+                val base = existing ?: FlashcardProfile.newAnki()
                 val saved = base.modelName
                     ?.let { current.savedTemplates + (it to NoteTemplate(base.fields, base.overwriteModes)) }
                     ?: current.savedTemplates
@@ -918,11 +906,7 @@ class AnkiSettingsViewModel @Inject constructor(
         val language = shown.language.value
         viewModelScope.launch {
             val current = settingsRepository.currentLanguageSettings(language)
-            val base = profileId?.let { current.profile(it) } ?: current.activeProfile ?: FlashcardProfile(
-                id = LanguageFlashcardSettings.DEFAULT_PROFILE_ID,
-                name = "",
-                kind = FlashcardProfileKind.ANKI,
-            )
+            val base = profileId?.let { current.profile(it) } ?: current.activeProfile ?: FlashcardProfile.newAnki()
             val prefilled = prefillProfileFrom(language, source, base)
             settingsRepository.updateLanguageSettings(language) { langSettings ->
                 val exists = langSettings.profiles.any { it.id == prefilled.id }

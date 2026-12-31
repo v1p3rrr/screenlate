@@ -140,6 +140,7 @@ class AnkiSettingsViewModelTest {
             val afterFirst = h.settingsRepository.currentLanguageSettings(Language.JAPANESE)
             assertThat(afterFirst.profiles).hasSize(1)
             assertThat(afterFirst.activeProfileId).isEqualTo(afterFirst.profiles.first().id)
+            assertThat(afterFirst.activeProfile?.screenshotByDefault).isTrue()
 
             val second = FlashcardProfile(
                 id = "anki-2",
@@ -186,6 +187,26 @@ class AnkiSettingsViewModelTest {
             assertThat(h.viewModel.naminoriDecks.value).isEmpty()
             collectJob.cancel()
         }
+
+    @Test
+    fun `inline setup enables screenshots for a new Anki profile and preserves a later opt out`() = runTest(testDispatcher) {
+        val h = createHarness()
+        val language = Language.JAPANESE
+
+        h.viewModel.selectInlineDeck(null, AnkiDeck(1L, "Mining"))
+        advanceUntilIdle()
+        val created = h.settingsRepository.currentLanguageSettings(language).activeProfile!!
+        assertThat(created.screenshotByDefault).isTrue()
+
+        h.viewModel.updateInlineProfile(created.id) { it.copy(screenshotByDefault = false) }
+        advanceUntilIdle()
+        h.viewModel.selectInlineDeck(created.id, AnkiDeck(2L, "Vocabulary"))
+        advanceUntilIdle()
+
+        val updated = h.settingsRepository.currentLanguageSettings(language).activeProfile!!
+        assertThat(updated.deckId).isEqualTo(2L)
+        assertThat(updated.screenshotByDefault).isFalse()
+    }
 
     @Test
     fun `saving an unrelated edit keeps the latest screenshot default`() = runTest(testDispatcher) {
